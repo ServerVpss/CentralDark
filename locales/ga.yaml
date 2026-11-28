@@ -690,6 +690,9 @@ gateway:
     native_stream_placeholder: "💬 Ag fanacht le do rogha..."
     skip_hint: 'Freagair "skip" chun an cheist seo a scipeáil.'
   errors:
+    repetition_truncated: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so continuing would only produce more repeated text. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stream_cut: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the stream was stopped instead of running on. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stopped: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the repeated output was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
     rate_limited: "⏱️ Tá seirbhís na samhla AI ag teorannú ráta na n-iarratas. Fan nóiméad, ansin úsáid /retry."
     auth_failed: "⚠️ Theip ar shíniú isteach i seirbhís na samhla AI. Úsáid /login chun síniú isteach arís, nó iarr ar an duine a ritheann an bot seo `hermes doctor` a rith ar an óstach."
     bad_request: "⚠️ Dhiúltaigh seirbhís na samhla AI don iarratas seo. Bain triail as do theachtaireacht a athfhoclú, nó úsáid /model chun samhail eile a roghnú."

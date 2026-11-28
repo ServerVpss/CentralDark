@@ -690,6 +690,9 @@ gateway:
     native_stream_placeholder: "💬 等待你的选择..."
     skip_hint: '回复“skip”即可跳过此问题。'
   errors:
+    repetition_truncated: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so continuing would only produce more repeated text. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stream_cut: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the stream was stopped instead of running on. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stopped: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the repeated output was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
     rate_limited: "⏱️ AI 模型服务正在限流。请稍等片刻，然后使用 /retry。"
     auth_failed: "⚠️ 登录 AI 模型服务失败。请使用 /login 重新登录，或请运行此机器人的人在主机上执行 `hermes doctor`。"
     bad_request: "⚠️ AI 模型服务拒绝了此请求。请尝试换种说法，或用 /model 切换模型。"

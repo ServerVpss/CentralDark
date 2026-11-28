@@ -690,6 +690,9 @@ gateway:
     native_stream_placeholder: "💬 Seçiminiz bekleniyor..."
     skip_hint: 'Bu soruyu atlamak için "skip" yazın.'
   errors:
+    repetition_truncated: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so continuing would only produce more repeated text. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stream_cut: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the stream was stopped instead of running on. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stopped: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the repeated output was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
     rate_limited: "⏱️ Yapay zekâ model servisi istekleri hız sınırlamasına tabi tutuyor. Biraz bekleyin, ardından /retry kullanın."
     auth_failed: "⚠️ Yapay zekâ model servisine giriş başarısız oldu. Yeniden giriş yapmak için /login kullanın veya bu botu işleten kişiden ana makinede `hermes doctor` çalıştırmasını isteyin."
     bad_request: "⚠️ Yapay zekâ model servisi bu isteği reddetti. Mesajınızı farklı ifade etmeyi deneyin veya model değiştirmek için /model kullanın."
