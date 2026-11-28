@@ -135,3 +135,20 @@ class TestContinuationRepetitionGuard:
 
         assert result["partial"] is True
         assert loop_agent.client.chat.completions.create.call_count == 4
+
+
+@pytest.mark.parametrize("notice_key", ["gateway.errors.repetition_truncated", "gateway.errors.repetition_stream_cut", "gateway.errors.repetition_stopped"])
+def test_repetition_notice_respects_current_language(monkeypatch, notice_key):
+    from agent.turn_truncation import repetition_copy
+
+    monkeypatch.setenv("HERMES_LANGUAGE", "en")
+    english = repetition_copy("before delivery", notice_key, "; discarding the")
+    monkeypatch.setenv("HERMES_LANGUAGE", "pt-BR")
+    portuguese = repetition_copy("before delivery", notice_key, "; discarding the")
+
+    assert "Response Stopped — Repetition Detected" in english[1]
+    assert "Resposta interrompida — Repetição detectada" in portuguese[1]
+    assert "histórico da conversa foi preservado" in portuguese[1]
+    assert "`/model`" in english[1] and "`/model`" in portuguese[1]
+    assert english[0] == portuguese[0]
+    assert english[2] == portuguese[2]
