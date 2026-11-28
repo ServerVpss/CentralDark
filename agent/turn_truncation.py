@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from agent.error_classifier import FailoverReason
+from agent.i18n import t
 from agent.message_metadata import append_message
 from agent.message_sanitization import close_interrupted_tool_sequence
 from agent.repetition_guard import is_repetition_dominated
@@ -109,28 +110,16 @@ _THINKING_EXHAUSTED = (
     "for the response. Try lowering reasoning effort or increasing max_tokens.",
 )
 
-def repetition_copy(stopping: str, outcome: str, refusal: str) -> tuple[str, str, str]:
+def repetition_copy(stopping: str, notice_key: str, refusal: str) -> tuple[str, str, str]:
     """(log line, user copy, error) for a repetition-dominated abort; only the clauses naming
     where the turn stopped differ between the length path and the stop path."""
     return (
         f"🔁 Response dominated by repeated text — stopping {stopping}.",
-        "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while "
-        f"writing this response, {outcome}\n\n→ Switch to a different model with `/model`\n"
-        "→ Or resend your message (your conversation history is preserved)",
+        t(notice_key),
         f"Model output entered a repetition loop{refusal} degenerate response.",
     )
 
 
-_REPETITION_DOMINATED = repetition_copy(
-    "instead of continuing a degenerate response",
-    "so continuing would only produce more repeated text. The partial response was discarded.",
-    " and was truncated mid-loop; refusing to continue a",
-)
-_REPETITION_STREAM_CUT = repetition_copy(
-    "the stream mid-loop",
-    "so the stream was stopped instead of running on. The partial response was discarded.",
-    " and the stream was cut mid-loop; discarding the",
-)
 _CEILING_NO_TEXT = (
     "⚠️ **No visible answer was produced.** The model hit its output-token limit on every "
     "continuation attempt — its reasoning consumed the entire budget each time.\n\nTo fix this:\n"
@@ -265,7 +254,11 @@ def _abort_reason(agent: Any, content: Any, has_tool_calls: bool) -> Optional[tu
         return _THINKING_EXHAUSTED
     visible = agent._strip_think_blocks(content) if isinstance(content, str) else content
     if visible and is_repetition_dominated(visible):
-        return _REPETITION_DOMINATED
+        return repetition_copy(
+            "instead of continuing a degenerate response",
+            "gateway.errors.repetition_truncated",
+            " and was truncated mid-loop; refusing to continue a",
+        )
     return None
 
 
@@ -476,7 +469,11 @@ def recover_from_truncation(
     if getattr(response, "_runaway_repetition", False):
         # The streaming call cut a live repetition loop: a continuation would only re-enter it,
         # whatever the partial or its tool calls look like.
-        line, user_response, error = _REPETITION_STREAM_CUT
+        line, user_response, error = repetition_copy(
+            "the stream mid-loop",
+            "gateway.errors.repetition_stream_cut",
+            " and the stream was cut mid-loop; discarding the",
+        )
         agent._vprint(f"{agent.log_prefix}{line}", force=True, diagnostic=True)
         return st.end_turn(user_response, error)
     st.window_filled = _prompt_filled_window(agent, response)
