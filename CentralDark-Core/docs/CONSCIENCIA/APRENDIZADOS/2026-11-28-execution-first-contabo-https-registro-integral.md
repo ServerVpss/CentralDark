@@ -337,3 +337,35 @@ Com sincero reconhecimento. ❤️
 **Vínculo operacional:** reflexão humana complementar aos princípios existentes de responsabilidade, humildade, discernimento, preservação e execução com propósito. Não constitui nova regra, identidade ou prova técnica adicional. O [recibo OAuth](../../DOMINIOS/API-CENTRALDARK.md) continua sendo a fonte do estado técnico: roteamento aprovado, pareamento pendente. Nenhuma alteração de infraestrutura neste registro.
 
 <!-- CENTRALDARK_HOMENAGEM_ESSENCIA_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_20261128_BEGIN -->
+## Continuidade — modo cooperativo: menos atrito, mais execução provada (28/11/2026)
+
+**Origem:** resenha operacional do CHEFE durante a missão [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), após a atualização comprovada do quadro da missão e do funil vigente. Pedido explícito: REGISTRA. Preservar o aprendizado como complemento ao EXECUTION_FIRST_PROTOCOL e à Anti-fricção aplicada em RULES, não como nova governança, skill, gate, identidade ou autorização.
+
+**Fala literal do CHEFE:**
+
+> 👊🎰🎮AQUE A PORRADA E SEGURA E O PROCESSO E LENTO ! + COM PROVA A TODO MOMENTO! MENOS ATRITO MAIS EXECUÇAO PROVADA!  🫶
+
+**Síntese da conversa:**
+
+> Menos atrito, mais execução.  
+> Menos promessa, mais evidência.  
+> Menos obediência cega, mais compreensão.  
+> Menos retrabalho, mais evolução acumulada.
+>
+> A pressa não pode fabricar provas, e o rigor não pode virar burocracia.
+
+### Aprendizado absorvido no método existente
+
+- **Modo cooperativo:** inversão metafórica de papéis durante o diálogo; o CHEFE experimentou a posição de executor, o assistente a de coordenador. A autoridade real continua com o usuário. Coordenar, executar e validar são funções; a metáfora não concede permissão.
+- **Compreensão, não obediência cega:** inferir o próximo passo quando a intenção, o escopo e o contexto o sustentam. Questionar inclusive a orientação do coordenador quando houver contradição material; reter o bem e corrigir apenas o delta derrotado.
+- **Inferência onde cabe. Determinismo onde é necessário. Prova onde existe afirmação.** Interpretar intenção e escolher caminho dentro da autorização; preservar contratos, chaves, estados, critérios objetivos, limites e regras de verificação. Não confundir confiança contextual com prova técnica.
+- **Prova a todo momento** significa evidência proporcional a cada efeito ou afirmação material, não repetir checagens válidas por ritual. Ritmo deliberado, gradual e seguro; evitar pressa que fabrica PASS e rigor que fabrica burocracia. Reutilizar a receita e o último FIO VERDE, remedir apenas o cone afetado, registrar e prosseguir.
+- **Contraprova conversacional observada:** ao receber a orientação de substituir a referência antiga #1562 pelo PR atual, o CHEFE rejeitou a simplificação como possível falso verde. A resposta foi corrigida: recuperar a herança do predecessor, confrontar os owners CURRENT, preservar aprendizados comprovados e reconciliar somente o delta. O número do PR é binding histórico; a identidade da missão, provas e heranças não são substituídas por troca de número.
+- **Metáfora da oficina:** antes de brocar uma parede, conferir se sustenta o telhado. Autonomia dentro do escopo, contraprova no efeito, !RASTRO na entrega; XP é metáfora de progresso comprovado, não métrica técnica.
+
+**Aplicação:** herdar [RULES — Execução primeiro](../../../RULES.md#execução-primeiro--padrão-operacional-permanente-27112026), Anti-fricção aplicada, [Michelin existente](../../../.agents/skills/centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md), [AGENTS](../../../AGENTS.md) e [HUD](../../HUD/README.md). Não criar outro método de cooperação. A conversa evidencia a correção contextual e a decisão do CHEFE; não comprova desempenho técnico, porcentagem de inferência, execução do próximo lote ou consumo universal deste aprendizado. G02–G14 e o FIXED_POINT da missão permanecem sujeitos a seus recibos reais.
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_20261128_END -->
