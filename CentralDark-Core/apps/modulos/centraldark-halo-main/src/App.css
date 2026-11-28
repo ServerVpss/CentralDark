@@ -442,14 +442,7 @@ body,
   cursor: default;
 }
 .agent-titlebar-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  color: #e4b953;
-  background: rgba(190, 139, 52, .11);
-  border: 1px solid rgba(210, 165, 80, .28);
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: oklch(0.82 0.15 88); background: oklch(0.12 0.012 260); border: 1px solid oklch(0.82 0.15 88 / 40%);
   pointer-events: none;
 }
 .agent-titlebar-wordmark {

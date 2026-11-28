@@ -90,14 +90,14 @@ button {
   flex: 0 0 38px;
   display: grid;
   place-items: center;
-  border: 1px solid #7e643b;
+  border: 1px solid oklch(0.82 0.15 88 / 40%);
   border-radius: 11px;
-  background: #221c14;
-  color: var(--gold);
+  background: oklch(0.12 0.012 260);
+  color: oklch(0.82 0.15 88);
 }
 .brand-mark svg {
-  width: 26px;
-  height: 26px;
+  width: 25px;
+  height: 25px;
   display: block;
 }
 
@@ -178,7 +178,7 @@ button {
   flex: 0 0 170px;
   display: grid;
   place-items: center;
-  color: var(--gold-soft);
+  color: oklch(0.82 0.15 88);
 }
 
 .orbit {
@@ -791,3 +791,23 @@ button {
   height: auto;
   min-height: min-content;
 }
+
+.remote-orb-area { display: flex; justify-content: flex-end; min-height: 175px; position: relative; }
+.remote-jarvis { position: relative; display: flex; flex-direction: column; align-items: center; }
+.remote-jarvis-label { position: absolute; bottom: 10%; left: 0; right: 0; text-align: center; font-size: 10px; color: #8cc8ff; }
+.remote-audio-settings { position: absolute; right: 0; bottom: 100%; z-index: 10; width: min(360px, 85vw); max-height: 60vh; overflow: auto; padding: 16px; border: 1px solid #66522e; border-radius: 12px; background: #11151d; color: #e4e7ed; box-shadow: 0 12px 30px #0009; font-size: 13px; }
+.remote-audio-settings[hidden] { display: none; }
+.remote-audio-settings label, .remote-audio-settings summary { display: block; margin: 8px 0; }
+.remote-audio-settings select, .remote-audio-settings button { color: inherit; background: #202630; border: 1px solid #49505c; border-radius: 6px; padding: 7px; margin: 4px; max-width: 100%; }
+.remote-audio-settings a { color: #88c9ff; }
+
+/* O olho e as órbitas compartilham o centro em qualquer tamanho da janela. */
+.hero-orbit > svg { position: absolute; inset: 0; margin: auto; }
+.hero-orbit > .orbit { transform-origin: center; }
+
+
+
+/* O orbe acompanha a borda inferior direita sem encobrir os cartões. */
+.agent-native-body .remote-orb-area { margin-top: auto; flex: 0 0 auto; align-items: flex-end; justify-content: flex-end; width: 100%; }
+.agent-native-body .remote-orb-area + .status-footer { margin-top: 0; }
+.agent-native-body .remote-jarvis { max-width: 100%; }
