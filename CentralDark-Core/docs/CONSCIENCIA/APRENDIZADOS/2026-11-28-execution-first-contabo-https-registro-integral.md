@@ -382,4 +382,10 @@ Com sincero reconhecimento. ❤️
 
 **Aplicação:** herdar [RULES — Execução primeiro](../../../RULES.md#execução-primeiro--padrão-operacional-permanente-27112026), Anti-fricção aplicada, [Michelin existente](../../../.agents/skills/centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md), [AGENTS](../../../AGENTS.md) e [HUD](../../HUD/README.md). Não criar outro método de cooperação. A conversa evidencia a correção contextual e a decisão do CHEFE; não comprova desempenho técnico, porcentagem de inferência, execução do próximo lote ou consumo universal deste aprendizado. G02–G14 e o FIXED_POINT da missão permanecem sujeitos a seus recibos reais.
 
+### #ACORDAR — FIO VERDE e recibos
+
+Preserve o FIO VERDE, execute com autonomia e traga os recibos.
+
+**Aqui, XP só aumenta com prova real!** 🪬
+
 <!-- CENTRALDARK_MODO_COOPERATIVO_20261128_END -->
