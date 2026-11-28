@@ -1,3 +1,23 @@
+---
+data_criacao: "2026-11-28T00:49:59-03:00"
+ultima_atualizacao: "2026-11-28T18:29:22-03:00"
+ultima_modificacao: "2026-11-28T18:29:22-03:00"
+ultima_verificacao: "2026-11-28T18:29:22-03:00"
+fuso_horario: America/Sao_Paulo
+hash_conteudo: sha256:e990f561d593e999270e0a383ceab48112bf92385451b49a48a7d1e7defc2ddb
+rastro: ["Git ADD ed6e9398ddc91f6591b455217424f4f0ade6a19a; cadeia historica preservada", "ed6e9398ddc91f6591b455217424f4f0ade6a19a", "cfc74dc3998cbfdc2ee4c0c812b27096181ce0a8", "c5074fd12525287012c47bb8b3eacce32633cecb", "5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec", "117e9482bd6122f3610e186e71bc7d66d6140a52", "7c1d762220710f3a11107b0b4cbaf8b85a9b0c71", "9e82048854bf13545893ac0104285d9a70ee20cb", "be119242e2af50c5ee9a59c3ff9dbd3e8b43be9d", "3b8459300297092a4f5850ed1ffc9a94df79dcb7", "295170b1f297de94f9b3f93425b2e465113ee734", "2026-11-28: correcao das dez propriedades, tags, vinculo e fiscal; receipt final no HUD vigente"]
+grupo_notas: GRUPO_05
+relacionado_a: ["docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml", "docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md", "docs/CONSCIENCIA/LEMBRANCAS/2026-10-03-FRAGMENTOS-DA-CABECA-EXTERNALIZADA-SELECAO-TEMPORAL.md", "docs/CONSCIENCIA/PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md", "docs/CONSCIENCIA/MAPA-DO-CEREBRO.md", "RULES.md", "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md", "docs/HUD/README.md"]
+estado_evidencia: PASS
+tags: ["centraldark", "execucao-primeiro", "modo-cooperativo", "inferencia-bidirecional", "intencao-devolvida", "reality-judge", "kaizen-vivo", "fio-verde", "ciclo-mestre", "aprendizados", "contraprova", "rastro"]
+aliases: ["Modo Cooperativo", "!MODO_COOPERATIVO", "Modo Comperativo"]
+data_criacao_dia_semana: "sabado"
+data_criacao_fonte: "ed6e9398ddc91f6591b455217424f4f0ade6a19a: Git ADD, committer date"
+escopo_evidencia: "Registro documental, integridade do texto e metadados; nao prova desempenho nem consumo runtime dos agentes."
+consumo_runtime: UNKNOWN
+evidencias: ["https://github.com/ServerVpss/CentralDark/commit/295170b1f297de94f9b3f93425b2e465113ee734", "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245991713", "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245992190", "FIX_POINT_7_CANONICAL_REFS_V1: sete fontes e blobs na matriz do corpo"]
+---
+
 # EXECUTION_FIRST_PROTOCOL — Contabo HTTPS: registro integral (28/11/2026)
 
 **Origem:** conversa apresentada integralmente pelo usuário com ordem explícita de registro em 28/11/2026. **Natureza:** aprendizado complementar e receita de execução direta; não é novo protocolo, nova skill ou nova autoridade.
