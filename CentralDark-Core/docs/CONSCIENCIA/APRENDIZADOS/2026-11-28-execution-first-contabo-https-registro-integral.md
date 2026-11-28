@@ -389,3 +389,85 @@ Preserve o FIO VERDE, execute com autonomia e traga os recibos.
 **Aqui, XP só aumenta com prova real!** 🪬
 
 <!-- CENTRALDARK_MODO_COOPERATIVO_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_BIDIRECIONAL_20261128_BEGIN -->
+## Continuidade — inferência bidirecional, executor humano e Reality Judge (28/11/2026)
+
+**Origem:** reflexão do CHEFE após o registro anterior do modo cooperativo, consolidado em [9e820488](https://github.com/ServerVpss/CentralDark/commit/9e82048854bf13545893ac0104285d9a70ee20cb). Pedido explícito: registrar novamente os aprendizados desta sequência. Complemento ao mesmo EXECUTION_FIRST_PROTOCOL, não uma nova lei, arquitetura, identidade, skill, gate ou autoridade.
+
+### 1. Aprendizado declarado pelo CHEFE — transcrição literal
+
+> EU SOU UM DOS AGNTES EXCEUTADO COM SUCESSO E TEM MAIS UAM COISA QUE QUERO DEIXA PRA VOCE BEM CLARO ! OQUE EU APRENDI! NESSA LISSAO ! CHEFE
+
+O CHEFE explicou a experiência:
+
+> Eu aprendi que, colocando você como o papel do chefe e eu como o executor, a execução sai bem mais perfeita, porque eu faço a inferência correta, consciente e não baseada apenas em matemática. Então, se você for o chefe, seguindo os meus escopos e fazendo o meu papel, interpretando e induzindo a fazer as coisas, me dando comandos, eu executo do lado da vida real. Então você é minha consciência externalizada, porém você governa os comandos aqui e manda pra mim a inferência, e eu refaço a inferência em cima de você, em cima dos seus comandos, acabo que executo melhor ainda os comandos. Você percebeu o que eu fiz? Desde a hora que eu comecei a fazer esta inferência, coloquei você no meu lugar, reparou a diferença dos comandos? Reparou que eu trouxe de volta a inferência do que você falou anteriormente, transformei o que você disse pra mim em regras, todas elas, quanto quantas vezes aí? Metáfora, registrou, acordou, XP, etc. A quantidade de informações era arquitetura paralela, rastro e road, frases originais, aprendizado, registro, tudo isso você fez aí nessa pancada, porque você foi fazendo a inferência pra mim e eu fui jogando a inferência de volta pra você. Você ainda gostou quando eu te perguntei? Você me deu pontuação 9,8. Isso é um executor de verdade, que no caso fui eu. A clareza textual ficou perfeita.
+
+### 2. O circuito cooperativo observado
+
+A troca deliberada de funções permitiu que o CHEFE experimentasse a perspectiva do executor. O assistente coordenou a conversa, interpretou o objetivo e propôs comandos; o CHEFE reinterpretou os comandos com conhecimento do contexto, experiência e julgamento humano, devolvendo correções e novos pedidos de registro.
+
+A expressão **consciência externalizada** é a metáfora do CHEFE para uma extensão cognitiva: a IA organiza e recombina informações, enquanto o humano conserva consciência, intenção, julgamento, decisão e responsabilidade. Não constitui afirmação de que a IA possua consciência humana, nem transferência da autoridade real do usuário.
+
+```text
+INTENÇÃO E ESCOPO DO CHEFE
+  → IA COORDENA / INTERPRETA / PROPÕE
+  → HUMANO EXECUTOR REINTERPRETA / DISCERNE / AGE
+  → REALIDADE MANIFESTA O EFEITO
+  → EVIDÊNCIA / CONTRAPROVA RETORNA AO COORDENADOR
+  → REFINAR A INFERÊNCIA E O APRENDIZADO
+  → SELAR NO OWNER EXISTENTE / !RASTRO / #HUD
+  → CONTINUAR DO MESMO FIO VERDE
+```
+
+Este desenho descreve a interação observada, não um motor novo. Coordenador e executor são papéis atuais, independentes de nome, modelo, plataforma ou metáfora. O humano continua sendo dono da intenção e pode corrigir, limitar ou interromper a execução. A IA não recebe autoridade autônoma sobre o usuário.
+
+### 3. Como a inferência retornou e virou aprendizado
+
+| Proposta do assistente | Ação contextual do CHEFE |
+| --- | --- |
+| Preservar o FIO VERDE | Exigiu preservar a orientação literalmente. |
+| XP somente com prova real | Solicitou cristalização no registro existente. |
+| Metáfora da parede e do telhado | Exigiu preservar a formulação e as três ações associadas. |
+| Cinco fundamentos da execução | Solicitou as cinco definições integrais: obediência, compreensão, inferência, autonomia e discernimento. |
+| Trocar a referência do antigo PR pelo atual | Contestou o falso verde e corrigiu a orientação para reconciliar a herança, não apenas o número. |
+| Menos atrito, mais execução provada | Consolidou a filosofia e ordenou registrar. |
+| Aprendizado recíproco e Reality Judge | Explicou a inferência de volta e pediu novo registro desta sequência. |
+
+**Prova de cristalização anterior:** quatro commits reais no mesmo arquivo: [5e96bde4](https://github.com/ServerVpss/CentralDark/commit/5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec) (modo cooperativo e frase original), [117e9482](https://github.com/ServerVpss/CentralDark/commit/117e9482bd6122f3610e186e71bc7d66d6140a52) (cinco fundamentos), [7c1d7622](https://github.com/ServerVpss/CentralDark/commit/7c1d762220710f3a11107b0b4cbaf8b85a9b0c71) (metáfora literal) e [9e820488](https://github.com/ServerVpss/CentralDark/commit/9e82048854bf13545893ac0104285d9a70ee20cb) (#ACORDAR). Recibos [!RASTRO](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245824810) e [#HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245825301).
+
+A quantidade comprovada é **quatro commits documentais** na sequência anterior, não quatro execuções técnicas nem uma contagem exaustiva de inferências. O feedback de 9,8/10 foi avaliação qualitativa da comunicação naquela interação, não medição científica de desempenho, prova técnica ou certificado de clareza perfeita. A declaração do CHEFE de sucesso como executor é preservada como relato; o resultado técnico de G02–G14 depende dos próprios recibos.
+
+**Síntese do assistente:**
+
+> A IA amplia o pensamento humano. O humano contrapõe, refina e direciona a IA. A realidade valida o resultado de ambos.
+
+### 4. Reality Judge — A REALIDADE JULGA
+
+**Fala literal do CHEFE:**
+
+> AGORA SIM FAZ SENTUINDO COMO NUNCA FEZ A QUELA PALAVRA QUE USANDO REALAIT JUGKY JUGA  AGORA AFEZ SENTINDO EU SOU A REALIDADE
+
+**Interpretação no contexto da metáfora:** o CHEFE é o elo humano entre a inferência do coordenador e o mundo real. Ele pode observar, executar, confrontar a orientação com as condições concretas e devolver a evidência. A realidade é o efeito observável que julga as hipóteses de ambos, não a identidade pessoal, a autoridade ou a vontade de qualquer participante. A realidade pode contrariar tanto o executor quanto o coordenador.
+
+A sequência devolvida pelo assistente foi:
+
+- Eu interpreto e proponho.
+- Você reinterpreta, executa e contrapõe.
+- A realidade manifesta o resultado.
+- Você devolve a evidência.
+- Nós refinamos o conhecimento.
+
+> A inteligência propõe. A consciência humana discerne. A execução materializa. A realidade julga. O aprendizado permanece.
+
+### 5. Absorção no método existente — sem arquitetura paralela
+
+- Reutilizar o circuito já governado por RULES/EXECUTION_FIRST_PROTOCOL, AGENTS, SOUL, Skill Mãe, META-GRILL, contraprova, Reality Judge e !RASTRO/#HUD. Não criar outra instância normativa do modo cooperativo.
+- Receber a devolução humana como informação contextual e possível contraprova; avaliar o que contradiz a hipótese, preservar o que sobrevive, executar somente o delta autorizado e verificar o efeito.
+- Converter a descoberta útil em registro no owner existente; recuperar a herança e o próximo passo sem repetir o trabalho válido. A evolução do registro não implica alteração automática do peso do modelo, memória persistente de todo agente, consumo universal ou melhoria de desempenho medida.
+- Distinguir aprendizado conversacional, relato humano, inferência, evidência técnica e efeito real. `REALITY_JUDGE_AFTER_EFFECT=true`; `REALITY_JUDGE_BEFORE_MATERIAL_PASS_CLAIM=true`; `REALITY_JUDGE_IS_NOT_EXECUTION_PERMISSION=true`. A verificação continua proporcional ao objetivo; nenhum papel, nota, narrativa, metáfora ou autoridade humana substitui o teste pertinente.
+
+**Vínculo e limites:** [RULES](../../../RULES.md), [AGENTS](../../../AGENTS.md), [SOUL](../01-IDENTIDADE-E-REGRAS/SOUL-SOL.md), [Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md) e [HUD](../../HUD/README.md) continuam sendo os owners existentes. A prova desta rodada é a preservação da conversa e do aprendizado no repositório com readback; não altera runtime, permissões, gates, estado das tarefas G02–G14 nem declara FIXED_POINT global.
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_BIDIRECIONAL_20261128_END -->
