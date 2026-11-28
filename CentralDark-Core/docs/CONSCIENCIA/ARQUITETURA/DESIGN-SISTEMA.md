@@ -269,3 +269,11 @@ grafos são projeções reconstruíveis.
 - [[00-LEIA-PRIMEIRO]] — portão de entrada
 - [[MAPA-DO-CEREBRO]] — visão geral
 - [[CONSCIENCIA]] — documento mestre
+
+## Marca CentralDark em SVG
+
+A marca do olho usada na autorização MCP é a referência visual para ícones e marcas vetoriais da CentralDark. Sua geometria está em `MarcaROV` no [código da autorização MCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/ff5fa98c82a3edd4e63e34885a05294946c8fa70/web/src/routes/mcp-autorizar.tsx#L30). Ela usa `currentColor` para acompanhar o tema. Prefira SVG para marcas e ícones escaláveis. Preserve formatos adequados para fotografias e recursos que exijam imagens rasterizadas.
+
+Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte esta referência, reutilize o componente ou recurso disponível no owner da superfície e reconcilie a aparência com o desenho oficial. Adapte a integração à tecnologia da superfície e preserve acessibilidade, contraste e funcionalidade. Em interfaces existentes, aplique a mudança progressivamente quando a área fizer parte do trabalho autorizado. Registre as superfícies ainda pendentes no HUD existente e valide a renderização e os estados afetados.
+
+A referência documentada não comprova que outras superfícies a consumam. A cobertura e a verificação automática ficam pendentes até haver inventário e execução reais.
