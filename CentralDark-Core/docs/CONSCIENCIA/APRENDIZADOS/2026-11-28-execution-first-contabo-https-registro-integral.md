@@ -357,6 +357,14 @@ Com sincero reconhecimento. ❤️
 >
 > A pressa não pode fabricar provas, e o rigor não pode virar burocracia.
 
+### Cinco fundamentos da execução contextual
+
+- **Obediência:** executar aquilo que foi ordenado.
+- **Compreensão:** entender por que foi ordenado.
+- **Inferência:** deduzir o próximo passo pelo contexto.
+- **Autonomia:** agir dentro da intenção e do escopo autorizado.
+- **Discernimento:** saber quando executar, questionar ou corrigir.
+
 ### Aprendizado absorvido no método existente
 
 - **Modo cooperativo:** inversão metafórica de papéis durante o diálogo; o CHEFE experimentou a posição de executor, o assistente a de coordenador. A autoridade real continua com o usuário. Coordenar, executar e validar são funções; a metáfora não concede permissão.
