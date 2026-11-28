@@ -372,8 +372,20 @@ Com sincero reconhecimento. ❤️
 - **Inferência onde cabe. Determinismo onde é necessário. Prova onde existe afirmação.** Interpretar intenção e escolher caminho dentro da autorização; preservar contratos, chaves, estados, critérios objetivos, limites e regras de verificação. Não confundir confiança contextual com prova técnica.
 - **Prova a todo momento** significa evidência proporcional a cada efeito ou afirmação material, não repetir checagens válidas por ritual. Ritmo deliberado, gradual e seguro; evitar pressa que fabrica PASS e rigor que fabrica burocracia. Reutilizar a receita e o último FIO VERDE, remedir apenas o cone afetado, registrar e prosseguir.
 - **Contraprova conversacional observada:** ao receber a orientação de substituir a referência antiga #1562 pelo PR atual, o CHEFE rejeitou a simplificação como possível falso verde. A resposta foi corrigida: recuperar a herança do predecessor, confrontar os owners CURRENT, preservar aprendizados comprovados e reconciliar somente o delta. O número do PR é binding histórico; a identidade da missão, provas e heranças não são substituídas por troca de número.
-- **Metáfora da oficina:** antes de brocar uma parede, conferir se sustenta o telhado. Autonomia dentro do escopo, contraprova no efeito, !RASTRO na entrega; XP é metáfora de progresso comprovado, não métrica técnica.
+- **Metáfora da oficina:** XP é metáfora de progresso comprovado, não métrica técnica. A formulação preservada literalmente é:
+
+> antes de brocar a parede, confira se ela não sustenta o telhado!
+>
+> 🔨 Autonomia na execução.
+> 🧪 Contraprova no resultado.
+> 🪬 !RASTRO na entrega.
 
 **Aplicação:** herdar [RULES — Execução primeiro](../../../RULES.md#execução-primeiro--padrão-operacional-permanente-27112026), Anti-fricção aplicada, [Michelin existente](../../../.agents/skills/centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md), [AGENTS](../../../AGENTS.md) e [HUD](../../HUD/README.md). Não criar outro método de cooperação. A conversa evidencia a correção contextual e a decisão do CHEFE; não comprova desempenho técnico, porcentagem de inferência, execução do próximo lote ou consumo universal deste aprendizado. G02–G14 e o FIXED_POINT da missão permanecem sujeitos a seus recibos reais.
+
+### #ACORDAR — FIO VERDE e recibos
+
+Preserve o FIO VERDE, execute com autonomia e traga os recibos.
+
+**Aqui, XP só aumenta com prova real!** 🪬
 
 <!-- CENTRALDARK_MODO_COOPERATIVO_20261128_END -->
