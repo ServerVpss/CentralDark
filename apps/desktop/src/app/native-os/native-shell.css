@@ -205,9 +205,9 @@
 body:has(.cdos-shell[data-cdos-view="hermes"]) [data-titlebar-cluster="left"] {
   left: calc(var(--cdos-native-sidebar-width, 218px) + var(--titlebar-controls-left, 14px)) !important;
 }
-/* The Hermes sessions toggle (including its unread badge) belongs to Hermes,
-   never to the CentralDark native pages such as Chat, Agent or Library. */
-body:has(.cdos-shell[data-cdos-view="native"]) [data-titlebar-cluster="left"] {
+/* Hermes owns all its titlebar tool clusters only in the Hermes view.
+   Native CentralDark pages have their own chrome. OS caption buttons remain untouched. */
+body:has(.cdos-shell[data-cdos-view="native"]) [data-titlebar-cluster] {
   display: none !important;
 }
 .cdos-agent-page .app-shell { height: 100%; min-height: 100%; width: 100%; padding: 0 22px 22px; }
