@@ -16,7 +16,10 @@ use std::time::{Duration, Instant};
 use tauri::{
     AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
+#[cfg(not(windows))]
 use tauri_plugin_notification::NotificationExt;
+#[cfg(windows)]
+mod notification_windows;
 
 const OVERLAY_PREFIX: &str = "overlay-";
 const CONTROL_LABEL: &str = "agent-control";
@@ -242,6 +245,24 @@ fn render_state(app: &AppHandle, state: HaloState, target: &HaloTarget) {
     let _ = app.emit("halo-state", payload);
 }
 
+#[cfg(windows)]
+fn notify(app: &AppHandle, body: &str) {
+    if let Err(error) = notification_windows::show(&app.config().identifier, body) {
+        log::warn!("Falha ao enviar a notifica\u{00e7}\u{00e3}o nativa: {error}");
+    }
+}
+
+// Debug-only one-shot test: calls the same native sender, without initializing
+// the Tauri runtime, overlays, watchers, bridge or credentials.
+#[cfg(all(windows, debug_assertions))]
+pub fn preview_notification() -> Result<(), String> {
+    notification_windows::show(
+        notification_windows::APP_ID,
+        "Oi! Este \u{00e9} um aviso de teste. Tudo continua como estava.",
+    )
+}
+
+#[cfg(not(windows))]
 fn notify(app: &AppHandle, body: &str) {
     if let Err(error) = app
         .notification()
@@ -280,8 +301,8 @@ fn apply_state(
     if state != previous {
         log::info!("Estado: {previous} -> {state}");
         match state {
-            HaloState::Attention => notify(app, "O Segredo Agente precisa da sua atenção"),
-            HaloState::Completed => notify(app, "O Segredo Agente concluiu a etapa"),
+            HaloState::Attention => notify(app, "Preciso da sua aten\u{00e7}\u{00e3}o. Pode conferir?"),
+            HaloState::Completed => notify(app, "Pronto! Terminei essa etapa."),
             HaloState::Idle | HaloState::Working => {}
         }
     }
