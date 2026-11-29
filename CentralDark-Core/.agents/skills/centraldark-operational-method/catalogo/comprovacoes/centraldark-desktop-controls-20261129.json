@@ -55,7 +55,20 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "SVG observado; suíte 15/15 não prova cada clique",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "surface_isolation": {
+        "source_commit": "578d9021e756222a7daba935451d1156d7500fec",
+        "observed_at": "2026-11-29T20:29:16.560Z",
+        "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+        "owner": "apps/desktop/src/app/shell/titlebar-controls.tsx",
+        "selector": "body:has(.cdos-shell[data-cdos-view=\"native\"]) [data-titlebar-cluster]",
+        "native_chat": "HIDDEN_PROVEN",
+        "native_admin": "HIDDEN_PROVEN",
+        "hermes": "VISIBLE_PROVEN",
+        "windows_caption": "OVERLAY_UNCHANGED",
+        "scope": "DOM atual da Casa; grupo condicional pane marcado no código, não exercitado em runtime; sem deploy",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609"
+      }
     },
     {
       "id": "titlebar.layout",
@@ -76,7 +89,20 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "SVG observado; suíte 15/15 não prova cada clique",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "surface_isolation": {
+        "source_commit": "578d9021e756222a7daba935451d1156d7500fec",
+        "observed_at": "2026-11-29T20:29:16.560Z",
+        "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+        "owner": "apps/desktop/src/app/shell/titlebar-controls.tsx",
+        "selector": "body:has(.cdos-shell[data-cdos-view=\"native\"]) [data-titlebar-cluster]",
+        "native_chat": "HIDDEN_PROVEN",
+        "native_admin": "HIDDEN_PROVEN",
+        "hermes": "VISIBLE_PROVEN",
+        "windows_caption": "OVERLAY_UNCHANGED",
+        "scope": "DOM atual da Casa; grupo condicional pane marcado no código, não exercitado em runtime; sem deploy",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609"
+      }
     },
     {
       "id": "titlebar.hud",
@@ -97,7 +123,20 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "SVG observado; suíte 15/15 não prova cada clique",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "surface_isolation": {
+        "source_commit": "578d9021e756222a7daba935451d1156d7500fec",
+        "observed_at": "2026-11-29T20:29:16.560Z",
+        "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+        "owner": "apps/desktop/src/app/shell/titlebar-controls.tsx",
+        "selector": "body:has(.cdos-shell[data-cdos-view=\"native\"]) [data-titlebar-cluster]",
+        "native_chat": "HIDDEN_PROVEN",
+        "native_admin": "HIDDEN_PROVEN",
+        "hermes": "VISIBLE_PROVEN",
+        "windows_caption": "OVERLAY_UNCHANGED",
+        "scope": "DOM atual da Casa; grupo condicional pane marcado no código, não exercitado em runtime; sem deploy",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609"
+      }
     },
     {
       "id": "titlebar.flip",
@@ -118,7 +157,20 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "SVG observado; suíte 15/15 não prova cada clique",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "surface_isolation": {
+        "source_commit": "578d9021e756222a7daba935451d1156d7500fec",
+        "observed_at": "2026-11-29T20:29:16.560Z",
+        "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+        "owner": "apps/desktop/src/app/shell/titlebar-controls.tsx",
+        "selector": "body:has(.cdos-shell[data-cdos-view=\"native\"]) [data-titlebar-cluster]",
+        "native_chat": "HIDDEN_PROVEN",
+        "native_admin": "HIDDEN_PROVEN",
+        "hermes": "VISIBLE_PROVEN",
+        "windows_caption": "OVERLAY_UNCHANGED",
+        "scope": "DOM atual da Casa; grupo condicional pane marcado no código, não exercitado em runtime; sem deploy",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609"
+      }
     },
     {
       "id": "titlebar.right-sidebar",
@@ -139,7 +191,20 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "SVG observado; suíte 15/15 não prova cada clique",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "surface_isolation": {
+        "source_commit": "578d9021e756222a7daba935451d1156d7500fec",
+        "observed_at": "2026-11-29T20:29:16.560Z",
+        "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+        "owner": "apps/desktop/src/app/shell/titlebar-controls.tsx",
+        "selector": "body:has(.cdos-shell[data-cdos-view=\"native\"]) [data-titlebar-cluster]",
+        "native_chat": "HIDDEN_PROVEN",
+        "native_admin": "HIDDEN_PROVEN",
+        "hermes": "VISIBLE_PROVEN",
+        "windows_caption": "OVERLAY_UNCHANGED",
+        "scope": "DOM atual da Casa; grupo condicional pane marcado no código, não exercitado em runtime; sem deploy",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609"
+      }
     },
     {
       "id": "shell.toggle",
@@ -928,6 +993,12 @@
       "sha256": "2ccff5105fbfdd972a572d260fdcb30f8db84ecf617cbec7de8181e97c5b0390",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262007320",
       "escopo": "Remoção da camada externa e contraprova de geometria e estilos preservados"
+    },
+    {
+      "arquivo": "titlebar-leak-20261129.json",
+      "sha256": "90ca490defe25c22c66cc51d0eff6136034c2d2d8bcac7f84ad7b321ad26d753",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262128609",
+      "escopo": "Isolamento dos controles Hermes entre páginas nativas e renderer Hermes, preservando janela Windows"
     }
   ],
   "contraprova": [
