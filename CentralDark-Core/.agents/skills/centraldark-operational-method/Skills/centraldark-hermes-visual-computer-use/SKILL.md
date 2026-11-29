@@ -370,3 +370,26 @@ Proximo passo: reconciliar o owner nativo do Halo, preservar os gates e
 testar o fluxo de envio compacto integrado ao mesmo Halo, sem renderer
 duplicado. Medir latencia real; nao extrapolar ganho percentual.
 <!-- /CENTRALDARK_HALO_CANONICAL_VISUAL_20261126 -->
+
+<!-- CENTRALDARK_HALO_HUMAN_VISUAL_GATE_20261129 -->
+## 29/11/2026 - ROV Halo + mouse virtual: pergunta natural, contraprova e cadeado
+
+**Owner:** mesmo Agente Remoto `apps/modulos/centraldark-halo-main/`, orquestrado por esta Skill e pela Skill Mãe. Reutilizar `scripts/windows/Test-State.ps1`, renderer Halo por monitor/HWND, watcher de state.json e cursor Cua já presentes. Jarvis/Chat internos não substituem a moldura operacional; não criar outro aplicativo, driver, overlay concorrente ou motor.
+
+**Gate de validação humana solicitado pelo CHEFE:** no início de cada teste visual que precisa de aceite humano, anunciar o monitor/efeito, acionar a receita autorizada e, assim que o sinal estiver ativo, emitir a pergunta natural determinística, com emojis, na primeira resposta útil:
+
+> 👑 Chefe, o senhor viu se o Halo e o mouse virtual funcionaram corretamente no monitor que o senhor pediu? 👀🪬
+
+Adaptar somente a descrição do efeito e do monitor/janela à intenção efetiva. Não exigir palavra-chave, YAML, código ou confirmação de autorização já concedida. A pergunta é uma verificação do efeito, não uma autorização para começar. Não esperar toda a compilação/relatório para mostrar a pergunta quando o efeito estiver ativo. Se o teste já terminou, perguntar pelo efeito observado no replay identificado.
+
+- Resposta humana inequívoca afirmativa sobre o efeito e alvo solicitados + prova técnica pertinente: HUMAN_VISUAL=PASS; registrar literalmente o trecho de aceite, data, alvo, fingerprint, receipt e contraprova; concluir apenas o cone aprovado.
+- Resposta negativa ou parcial: separar moldura, cursor, alvo e limpeza; HUMAN_VISUAL=FAIL/PARTIAL; preservar verdes independentes, usar recovery ladder existente, corrigir causa material e repetir a pergunta no novo teste.
+- Ausência de resposta ou resposta ambígua: HUMAN_VISUAL=PENDING; não inferir PASS do exit code, log, screenshot isolado ou silêncio.
+- Omitir a pergunta somente quando a confirmação humana aplicável ao mesmo teste já foi recebida, ou em reutilização rotineira do mesmo caminho selado sem nova exigência de aceite. Uma nova validação visual, mudança material de fingerprint ou relato de regressão reabre apenas o cone dependente; perguntar novamente. Não transformar validação humana em microgestão de toda ação técnica.
+
+**Receita de replay do escopo comprovado:** recuperar o último receipt e cadeado, medir processo e alvo vivos, conferir fingerprint e escritor único; com estado idle e monitor inequívoco, executar `scripts/windows/Test-State.ps1 -State working -Monitor N -BlinkCursor` no owner ativo. Reler state.json e enumerar janelas do mesmo PID: somente uma moldura no retângulo do alvo, sem alterar a janela de controle nem o mouse físico. Emitir a pergunta acima durante a janela de observação. Encerrar a própria sessão com `-State idle` sem sobrescrever evento de outro escritor; conferir zero overlays visíveis, log do Cua e limpeza. Não prender o renderer aguardando resposta humana; o aceite é registrado depois do cleanup. O pedido de novo replay não reutiliza a confirmação do replay anterior como prova de pixels atuais.
+
+**Prova e antirreceita de 29/11:** [recibo #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7264006895). Baseline false: zero superfícies, Cua visível e moldura ausente. Correção DEV `EXTERNAL_HALO_OVERLAYS_ENABLED=true`: 20/20 testes Rust, build exit 0, blob do exe `a4ce6ceb047b737dc2b83c691bab5d1a5d03918f`; quatro superfícies criadas pelo mesmo processo, apenas a do monitor humano 1 visível; controle preservado no monitor 3; idle→working→idle, três piscadas Cua e zero overlays ao final. O CHEFE confirmou: "inclusive agora funcionou corretamente". Não repetir desativação do renderer para substituir moldura por Orb interno. Cadeado existente `HALO_CUA_TARGETED_CASA_DEV_VISUAL` no registry `docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json`. Fingerprint comprovado `57a650c13ce88660a68fd875bbb282f1e76b768cbd44955e60d924c4d7bb4ae0`.
+
+**Limites:** prova selada para a exibição Halo+Cua no monitor 1 da Casa DEV, não para todos os monitores, envio entre chats, paridade DEV/MAIN ou deploy. Pergunta nova registrada por intenção do CHEFE; próximo replay deve demonstrar seu consumo. Não declarar execução automática do loader nem FIXED_POINT global sem prova própria. Um escritor por escopo, REPLAY_BEFORE_REDISCOVERY, REMEASURE_BEFORE_CREATE.
+<!-- /CENTRALDARK_HALO_HUMAN_VISUAL_GATE_20261129 -->
