@@ -276,6 +276,22 @@ A marca do olho usada na autorização MCP é a referência visual para ícones 
 
 Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte esta referência, reutilize o componente ou recurso disponível no owner da superfície e reconcilie a aparência com o desenho oficial. Adapte a integração à tecnologia da superfície e preserve acessibilidade, contraste e funcionalidade. Em interfaces existentes, aplique a mudança progressivamente quando a área fizer parte do trabalho autorizado. Registre as superfícies ainda pendentes no HUD existente e valide a renderização e os estados afetados.
 
+**Lei permanente — um olho, uma fonte SVG (29/11/2026).** A identidade CentralDark usa uma única definição editável da geometria do olho ROV (a referência `MarcaROV` acima), sem variantes redesenhadas nem cópias independentes. Reutilizar o owner visual existente `apps/desktop/src/components/brand-mark.tsx`, componente `CentralDarkEye` em consolidação na missão [#2172](https://github.com/ServerVpss/CentralDark/pull/2172). Os consumidores devem importar a definição comum; quando a tecnologia ou o empacotamento não permitir importação direta, derivar o recurso no build da mesma fonte, com proveniência verificável, nunca manter outra geometria editável. Preservar as referências históricas.
+
+- Usar o olho oficial na identidade, logomarca, cabeçalhos e entradas de navegação que representam a CentralDark e seu agente. Escudos continuam reservados às funções de segurança, autorização e proteção; não substituem a marca.
+- Preservar `viewBox`, paths, círculo externo, pupila e proporções do SVG. A superfície controla apenas tamanho, moldura, cor semântica por `currentColor` e ativação de movimento. O olho principal mantém a animação original `ObservingEye` do Agente Remoto (piscar, olhar, focar, voltar ao centro), inclusive redução de movimento; marcas compactas podem permanecer estáticas. Animação não representa saúde ou autorização.
+- Reusar antes de criar. Em cada alteração visual, conferir a origem do SVG, ausência de definição concorrente no cone alterado, igualdade da geometria no runtime, legibilidade e estados afetados. Registrar no HUD existente o consumidor, revisão e contraprova.
+- Migração progressiva dos consumidores legados (Desktop, Halo, instalador/atualizador, autorização MCP, Web e demais superfícies autorizadas). Não afirmar cobertura global pela presença da regra nem reconstruir aplicativos fora do escopo. A adoção de uma única fonte entre todos os pacotes ainda exige reconciliação de seus builds.
+
+```yaml
+ONE_CENTRALDARK_EYE_SOURCE: true
+DUPLICATE_EDITABLE_EYE_GEOMETRY: false
+PRESERVE_OFFICIAL_ROV_GEOMETRY: true
+EYE_SIZE_AND_MOTION_BY_CONTEXT: true
+SHIELD_RESERVED_FOR_SECURITY_SEMANTICS: true
+CROSS_SURFACE_CONSUMER_COVERAGE: PENDING
+```
+
 A referência documentada não comprova que outras superfícies a consumam. A cobertura e a verificação automática ficam pendentes até haver inventário e execução reais.
 
 <!-- CENTRALDARK_VECTOR_ICON_FRAME_TOKENS_20261129 -->
