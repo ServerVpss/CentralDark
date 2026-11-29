@@ -450,12 +450,59 @@ body,
   border-radius: 11px;
   display: grid;
   place-items: center;
-  color: oklch(0.82 0.15 88);
-  background: oklch(0.12 0.012 260);
-  border: 1px solid oklch(0.82 0.15 88 / 40%);
+  --cd-icon-motion-duration: 700ms;
+  --cd-icon-motion-easing: ease-in-out;
+  --cd-icon-motion-stagger: 120ms;
+  color: var(--gold, oklch(0.82 0.15 88));
+  background: var(--vscode-editor-background, oklch(0.12 0.012 260));
+  border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
 }
 .agent-titlebar-icon {
   pointer-events: none;
+}
+
+/* Decorative motion on the existing Lucide SVGs; never changes connection state. */
+@keyframes cd-icon-cable-flex {
+  0%, 100% {
+    d: path("M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10");
+    stroke-width: 1.8;
+  }
+  45% {
+    d: path("M19 14V5.5a1 1 0 0 0-7 0v13a1 1 0 0 1-7 0V10");
+    stroke-width: 2.15;
+  }
+  75% {
+    d: path("M19 14V7a1 1 0 0 0-7 0v10a1 1 0 0 1-7 0V10");
+    stroke-width: 1.8;
+  }
+}
+@keyframes cd-icon-signal-wave {
+  0%, 100% { opacity: 1; stroke-width: 1.8; }
+  28% { opacity: .3; stroke-width: 1.8; }
+  62% { opacity: 1; stroke-width: 2.2; }
+}
+@keyframes cd-icon-cloud-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  45% { transform: translate(1px, -2px) scale(1.05); }
+  75% { transform: translate(-.5px, -.5px) scale(1); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Bind to actual wire/arc geometry rather than child order. */
+  .status-card:hover > .card-icon > svg.lucide-cable > path[d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10"] {
+    animation: cd-icon-cable-flex var(--cd-icon-motion-duration) var(--cd-icon-motion-easing) 1;
+  }
+  .status-card:hover > .card-icon > svg.lucide-router > path[d="M17.84 7.17a4 4 0 0 0-5.66 0"],
+  .status-card:hover > .card-icon > svg.lucide-router > path[d="M20.66 4.34a8 8 0 0 0-11.31 0"] {
+    animation: cd-icon-signal-wave var(--cd-icon-motion-duration) var(--cd-icon-motion-easing) 1;
+  }
+  .status-card:hover > .card-icon > svg.lucide-router > path[d="M20.66 4.34a8 8 0 0 0-11.31 0"] {
+    animation-delay: var(--cd-icon-motion-stagger);
+  }
+  .status-card:hover > .card-icon > svg.lucide-cloud {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cd-icon-cloud-drift var(--cd-icon-motion-duration) var(--cd-icon-motion-easing) 1;
+  }
 }
 .agent-titlebar-wordmark {
   display: flex;
