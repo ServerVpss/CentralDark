@@ -782,6 +782,12 @@
       "sha256": "66545731395773d95a6c4f50da3a1ebb5fb2a5549d69217c5186cd58d8f5e8b8",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261194799",
       "escopo": "SVG oficial nos dois acessos ao Hermes e contraprova de rota; fonte PR, execução DEV"
+    },
+    {
+      "arquivo": "eye-rust-header-20261129.json",
+      "sha256": "53989d295e5f10f19c1de3628918303fc2ecbf320d243efada472202338c1491",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998",
+      "escopo": "paridade de geometria estática e moldura dos dois olhos do topo; hero preservado"
     }
   ],
   "contraprova": [
@@ -797,5 +803,51 @@
   "rollback": "não aplicável ao mapa documental; restaurar apenas delta próprio na edição",
   "prompt_self_cache_p15": "APLICÁVEL como reuso; HIT não medido",
   "kv_cache_p16": "UNKNOWN",
-  "next_cursor": "REPLAY_FINGERPRINT_MATCH_OR_REMEASURE_AFFECTED_CONTROL_ONLY"
+  "next_cursor": "REPLAY_FINGERPRINT_MATCH_OR_REMEASURE_AFFECTED_CONTROL_ONLY",
+  "visual_identity_revisions": [
+    {
+      "id": "desktop.compact-header-eye",
+      "source_commit": "34db31507d5669dde6fc417b20d34a1515d54502",
+      "observed_at": "2026-11-29T19:30:52.488Z",
+      "reference": {
+        "owner": "CentralDark-Core/apps/modulos/centraldark-halo-main/src/App.tsx",
+        "selector": ".agent-titlebar-icon",
+        "style_owner": "CentralDark-Core/apps/modulos/centraldark-halo-main/src/App.css",
+        "source_local_sha256": "57edb70e9947f51af2c9dc7ed8ca2877dbc28c7d3a63b56be00a23095260a401",
+        "style_local_sha256": "054e55d0d11ac339cbf97c9038b7d494471b2a3d9394368c1cf81e58a9a768ef"
+      },
+      "consumers": [
+        ".cdos-brand-box > svg",
+        ".bridge-brand-mark > svg"
+      ],
+      "owner": "apps/desktop/src/components/brand-mark.tsx#CentralDarkEye",
+      "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+      "before": {
+        "size_px": [
+          29,
+          26
+        ],
+        "different_frames": true
+      },
+      "after": {
+        "size_px": 25,
+        "frame_px": 38,
+        "radius_px": 11,
+        "color": "oklch(0.82 0.15 88)",
+        "background": "oklch(0.12 0.012 260)",
+        "border": "color-mix(in oklab, currentColor 40%, transparent)",
+        "viewBox": "0 0 32 32",
+        "static_nodes": [
+          "circle",
+          "path",
+          "circle",
+          "path"
+        ],
+        "hero_px": 116
+      },
+      "status": "PROVEN",
+      "proof_scope": "Fonte do agente local comparada com DOM e CSS computado do Desktop DEV; não é comparação pixel a pixel do binário Tauri, nem deploy",
+      "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998"
+    }
+  ]
 }
