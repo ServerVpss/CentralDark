@@ -1417,7 +1417,8 @@
         "positive": "SEAL_ONLY_PROVED_SCOPE",
         "partial_or_negative": "RECOVER_AFFECTED_CONE_AND_RETEST",
         "missing_or_ambiguous": "PENDING",
-        "new_question_consumption": "PENDING_NEXT_REPLAY"
+        "new_question_consumption": "PASS_MANUAL_ORCHESTRATION_M2_20261129",
+        "timing_proof": "NOT_MEASURED_M2"
       },
       "limits": {
         "all_monitors": "NOT_PROVEN",
@@ -1425,7 +1426,52 @@
         "chat_handoff": "NOT_PROVEN",
         "automated_loader_replay": "PENDING"
       },
-      "next_cursor": "REPLAY_M1_WITH_NATURAL_QUESTION_AND_RECORD_NEW_HUMAN_RESPONSE"
+      "next_cursor": "REUSE_VISUAL_COOPERATIVE_RECIPE; VALIDATE_AUTH_READ_ONLY_AFTER_HUMAN_INPUT; PROVE_AUTOMATED_REPLAY_SEPARATELY",
+      "validated_replays": [
+        {
+          "replay_key": "COOPERATIVE_TERMINAL_M2_20261129",
+          "state": "SEALED_PROVEN",
+          "scope": "CASA_DEV_M2_HALO_AND_COOPERATIVE_TERMINAL_OPEN",
+          "receipt_ref": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7264356388",
+          "observed_at": "2026-11-29T23:11:18.918Z",
+          "readback_at": "2026-11-29T23:17:55.6068489Z",
+          "dependency_material": "SAME_AS_M1_VERIFIED_BY_BLOB_READBACK",
+          "monitor_human": 2,
+          "display": "DISPLAY4",
+          "bounds": [
+            0,
+            -1080,
+            1920,
+            1080
+          ],
+          "proof": {
+            "halo_owner_pid_observed": 20288,
+            "terminal_pid_observed": 31288,
+            "terminal_hwnd_observed": 4068104,
+            "terminal_title": "CENTRALDARK - Contabo CLI",
+            "helper_consumed": true,
+            "exit_code": 0,
+            "runtime_seconds": 6.26,
+            "cua_blinks": 3,
+            "final_state": "idle",
+            "human_visual": "PASS",
+            "human_confirmation": "funcionou perfeitamente no monitor correto ainda que foi o monitor superior onde fica terminais monitor 2 corretamente assim como foi esperado",
+            "natural_question": "👑 Chefe, o senhor viu o Halo no monitor superior e o terminal de autenticação abrir corretamente? 👀🪬",
+            "question_answer": "PASS_MANUAL"
+          },
+          "anti_recipe": {
+            "attempt": "attention -BlinkCursor",
+            "observed_error": "HALO_CURSOR_REQUIRES_WORKING",
+            "correction": "working -Monitor N -BlinkCursor; reuse existing helper and terminal"
+          },
+          "limits": {
+            "independent_overlay_enumeration_during_m2": "NOT_MEASURED",
+            "question_delivery_timing": "NOT_MEASURED",
+            "contabo_api_auth": "NOT_PROVEN_BY_REPLAY",
+            "autonomous_loader_replay": "PENDING"
+          }
+        }
+      ]
     }
   }
 }
