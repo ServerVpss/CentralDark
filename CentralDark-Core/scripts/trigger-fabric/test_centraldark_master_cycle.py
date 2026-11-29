@@ -16,6 +16,23 @@ SPEC.loader.exec_module(MODULE)
 
 
 class ContinuousDeltaContractTest(unittest.TestCase):
+    def test_cooperative_mode_is_explicit_trusted_existing_master_mode(self):
+        for command in ("!MODO_COOPERATIVO", "#MODO COOPERATIVO", "Modo Cooperativo",
+                        "modo comperativo", "ative o modo cooperativo",
+                        "vamos trabalhar em modo cooperativo"):
+            with self.subTest(command=command):
+                receipt = MODULE.resolve(command, chefe_source=True)
+                self.assertTrue(receipt["master_cycle_active"])
+                self.assertIn("MODO_COOPERATIVO", receipt["master_funnel"]["requested_modes"])
+                self.assertNotIn("MODO_COOPERATIVO", receipt["master_funnel"]["requested_phases"])
+        for discussion in ("o que e modo cooperativo", "quando se pede modo cooperativo",
+                           "estou falando sobre !MODO_COOPERATIVO", "nao ative o modo cooperativo"):
+            with self.subTest(discussion=discussion):
+                self.assertFalse(MODULE.resolve(discussion, chefe_source=True)["master_cycle_active"])
+        untrusted = MODULE.resolve("!MODO_COOPERATIVO", chefe_source=False)
+        self.assertFalse(untrusted["master_cycle_active"])
+        self.assertNotIn("MODO_COOPERATIVO", untrusted["master_funnel"]["requested_modes"])
+
     def test_aureola_is_explicit_trigger_and_renders_truthful_route(self):
         for alias in ("!AUREULA", "#AUREOLA", "!AUREURLA", "!AURÉOLA CANÔNICA"):
             with self.subTest(alias=alias):

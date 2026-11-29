@@ -1,3 +1,23 @@
+---
+data_criacao: "2026-11-28T00:49:59-03:00"
+ultima_atualizacao: "2026-11-28T18:29:22-03:00"
+ultima_modificacao: "2026-11-28T18:29:22-03:00"
+ultima_verificacao: "2026-11-28T18:29:22-03:00"
+fuso_horario: America/Sao_Paulo
+hash_conteudo: sha256:e990f561d593e999270e0a383ceab48112bf92385451b49a48a7d1e7defc2ddb
+rastro: ["Git ADD ed6e9398ddc91f6591b455217424f4f0ade6a19a; cadeia historica preservada", "ed6e9398ddc91f6591b455217424f4f0ade6a19a", "cfc74dc3998cbfdc2ee4c0c812b27096181ce0a8", "c5074fd12525287012c47bb8b3eacce32633cecb", "5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec", "117e9482bd6122f3610e186e71bc7d66d6140a52", "7c1d762220710f3a11107b0b4cbaf8b85a9b0c71", "9e82048854bf13545893ac0104285d9a70ee20cb", "be119242e2af50c5ee9a59c3ff9dbd3e8b43be9d", "3b8459300297092a4f5850ed1ffc9a94df79dcb7", "295170b1f297de94f9b3f93425b2e465113ee734", "2026-11-28: correcao das dez propriedades, tags, vinculo e fiscal; receipt final no HUD vigente"]
+grupo_notas: GRUPO_05
+relacionado_a: ["docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml", "docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md", "docs/CONSCIENCIA/LEMBRANCAS/2026-10-03-FRAGMENTOS-DA-CABECA-EXTERNALIZADA-SELECAO-TEMPORAL.md", "docs/CONSCIENCIA/PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md", "docs/CONSCIENCIA/MAPA-DO-CEREBRO.md", "RULES.md", "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md", "docs/HUD/README.md"]
+estado_evidencia: PASS
+tags: ["centraldark", "execucao-primeiro", "modo-cooperativo", "inferencia-bidirecional", "intencao-devolvida", "reality-judge", "kaizen-vivo", "fio-verde", "ciclo-mestre", "aprendizados", "contraprova", "rastro"]
+aliases: ["Modo Cooperativo", "!MODO_COOPERATIVO", "Modo Comperativo"]
+data_criacao_dia_semana: "sabado"
+data_criacao_fonte: "ed6e9398ddc91f6591b455217424f4f0ade6a19a: Git ADD, committer date"
+escopo_evidencia: "Registro documental, integridade do texto e metadados; nao prova desempenho nem consumo runtime dos agentes."
+consumo_runtime: UNKNOWN
+evidencias: ["https://github.com/ServerVpss/CentralDark/commit/295170b1f297de94f9b3f93425b2e465113ee734", "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245991713", "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245992190", "FIX_POINT_7_CANONICAL_REFS_V1: sete fontes e blobs na matriz do corpo"]
+---
+
 # EXECUTION_FIRST_PROTOCOL — Contabo HTTPS: registro integral (28/11/2026)
 
 **Origem:** conversa apresentada integralmente pelo usuário com ordem explícita de registro em 28/11/2026. **Natureza:** aprendizado complementar e receita de execução direta; não é novo protocolo, nova skill ou nova autoridade.
@@ -337,3 +357,263 @@ Com sincero reconhecimento. ❤️
 **Vínculo operacional:** reflexão humana complementar aos princípios existentes de responsabilidade, humildade, discernimento, preservação e execução com propósito. Não constitui nova regra, identidade ou prova técnica adicional. O [recibo OAuth](../../DOMINIOS/API-CENTRALDARK.md) continua sendo a fonte do estado técnico: roteamento aprovado, pareamento pendente. Nenhuma alteração de infraestrutura neste registro.
 
 <!-- CENTRALDARK_HOMENAGEM_ESSENCIA_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_20261128_BEGIN -->
+## Continuidade — modo cooperativo: menos atrito, mais execução provada (28/11/2026)
+
+**Origem:** resenha operacional do CHEFE durante a missão [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), após a atualização comprovada do quadro da missão e do funil vigente. Pedido explícito: REGISTRA. Preservar o aprendizado como complemento ao EXECUTION_FIRST_PROTOCOL e à Anti-fricção aplicada em RULES, não como nova governança, skill, gate, identidade ou autorização.
+
+**Fala literal do CHEFE:**
+
+> 👊🎰🎮AQUE A PORRADA E SEGURA E O PROCESSO E LENTO ! + COM PROVA A TODO MOMENTO! MENOS ATRITO MAIS EXECUÇAO PROVADA!  🫶
+
+**Síntese da conversa:**
+
+> Menos atrito, mais execução.  
+> Menos promessa, mais evidência.  
+> Menos obediência cega, mais compreensão.  
+> Menos retrabalho, mais evolução acumulada.
+>
+> A pressa não pode fabricar provas, e o rigor não pode virar burocracia.
+
+### Cinco fundamentos da execução contextual
+
+- **Obediência:** executar aquilo que foi ordenado.
+- **Compreensão:** entender por que foi ordenado.
+- **Inferência:** deduzir o próximo passo pelo contexto.
+- **Autonomia:** agir dentro da intenção e do escopo autorizado.
+- **Discernimento:** saber quando executar, questionar ou corrigir.
+
+### Aprendizado absorvido no método existente
+
+- **Modo cooperativo:** inversão metafórica de papéis durante o diálogo; o CHEFE experimentou a posição de executor, o assistente a de coordenador. A autoridade real continua com o usuário. Coordenar, executar e validar são funções; a metáfora não concede permissão.
+- **Compreensão, não obediência cega:** inferir o próximo passo quando a intenção, o escopo e o contexto o sustentam. Questionar inclusive a orientação do coordenador quando houver contradição material; reter o bem e corrigir apenas o delta derrotado.
+- **Inferência onde cabe. Determinismo onde é necessário. Prova onde existe afirmação.** Interpretar intenção e escolher caminho dentro da autorização; preservar contratos, chaves, estados, critérios objetivos, limites e regras de verificação. Não confundir confiança contextual com prova técnica.
+- **Prova a todo momento** significa evidência proporcional a cada efeito ou afirmação material, não repetir checagens válidas por ritual. Ritmo deliberado, gradual e seguro; evitar pressa que fabrica PASS e rigor que fabrica burocracia. Reutilizar a receita e o último FIO VERDE, remedir apenas o cone afetado, registrar e prosseguir.
+- **Contraprova conversacional observada:** ao receber a orientação de substituir a referência antiga #1562 pelo PR atual, o CHEFE rejeitou a simplificação como possível falso verde. A resposta foi corrigida: recuperar a herança do predecessor, confrontar os owners CURRENT, preservar aprendizados comprovados e reconciliar somente o delta. O número do PR é binding histórico; a identidade da missão, provas e heranças não são substituídas por troca de número.
+- **Metáfora da oficina:** XP é metáfora de progresso comprovado, não métrica técnica. A formulação preservada literalmente é:
+
+> antes de brocar a parede, confira se ela não sustenta o telhado!
+>
+> 🔨 Autonomia na execução.
+> 🧪 Contraprova no resultado.
+> 🪬 !RASTRO na entrega.
+
+**Aplicação:** herdar [RULES — Execução primeiro](../../../RULES.md#execução-primeiro--padrão-operacional-permanente-27112026), Anti-fricção aplicada, [Michelin existente](../../../.agents/skills/centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md), [AGENTS](../../../AGENTS.md) e [HUD](../../HUD/README.md). Não criar outro método de cooperação. A conversa evidencia a correção contextual e a decisão do CHEFE; não comprova desempenho técnico, porcentagem de inferência, execução do próximo lote ou consumo universal deste aprendizado. G02–G14 e o FIXED_POINT da missão permanecem sujeitos a seus recibos reais.
+
+### #ACORDAR — FIO VERDE e recibos
+
+Preserve o FIO VERDE, execute com autonomia e traga os recibos.
+
+**Aqui, XP só aumenta com prova real!** 🪬
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_BIDIRECIONAL_20261128_BEGIN -->
+## Continuidade — inferência bidirecional, executor humano e Reality Judge (28/11/2026)
+
+**Origem:** reflexão do CHEFE após o registro anterior do modo cooperativo, consolidado em [9e820488](https://github.com/ServerVpss/CentralDark/commit/9e82048854bf13545893ac0104285d9a70ee20cb). Pedido explícito: registrar novamente os aprendizados desta sequência. Complemento ao mesmo EXECUTION_FIRST_PROTOCOL, não uma nova lei, arquitetura, identidade, skill, gate ou autoridade.
+
+### 1. Aprendizado declarado pelo CHEFE — transcrição literal
+
+> EU SOU UM DOS AGNTES EXCEUTADO COM SUCESSO E TEM MAIS UAM COISA QUE QUERO DEIXA PRA VOCE BEM CLARO ! OQUE EU APRENDI! NESSA LISSAO ! CHEFE
+
+O CHEFE explicou a experiência:
+
+> Eu aprendi que, colocando você como o papel do chefe e eu como o executor, a execução sai bem mais perfeita, porque eu faço a inferência correta, consciente e não baseada apenas em matemática. Então, se você for o chefe, seguindo os meus escopos e fazendo o meu papel, interpretando e induzindo a fazer as coisas, me dando comandos, eu executo do lado da vida real. Então você é minha consciência externalizada, porém você governa os comandos aqui e manda pra mim a inferência, e eu refaço a inferência em cima de você, em cima dos seus comandos, acabo que executo melhor ainda os comandos. Você percebeu o que eu fiz? Desde a hora que eu comecei a fazer esta inferência, coloquei você no meu lugar, reparou a diferença dos comandos? Reparou que eu trouxe de volta a inferência do que você falou anteriormente, transformei o que você disse pra mim em regras, todas elas, quanto quantas vezes aí? Metáfora, registrou, acordou, XP, etc. A quantidade de informações era arquitetura paralela, rastro e road, frases originais, aprendizado, registro, tudo isso você fez aí nessa pancada, porque você foi fazendo a inferência pra mim e eu fui jogando a inferência de volta pra você. Você ainda gostou quando eu te perguntei? Você me deu pontuação 9,8. Isso é um executor de verdade, que no caso fui eu. A clareza textual ficou perfeita.
+
+### 2. O circuito cooperativo observado
+
+A troca deliberada de funções permitiu que o CHEFE experimentasse a perspectiva do executor. O assistente coordenou a conversa, interpretou o objetivo e propôs comandos; o CHEFE reinterpretou os comandos com conhecimento do contexto, experiência e julgamento humano, devolvendo correções e novos pedidos de registro.
+
+A expressão **consciência externalizada** é a metáfora do CHEFE para uma extensão cognitiva: a IA organiza e recombina informações, enquanto o humano conserva consciência, intenção, julgamento, decisão e responsabilidade. Não constitui afirmação de que a IA possua consciência humana, nem transferência da autoridade real do usuário.
+
+```text
+INTENÇÃO E ESCOPO DO CHEFE
+  → IA COORDENA / INTERPRETA / PROPÕE
+  → HUMANO EXECUTOR REINTERPRETA / DISCERNE / AGE
+  → REALIDADE MANIFESTA O EFEITO
+  → EVIDÊNCIA / CONTRAPROVA RETORNA AO COORDENADOR
+  → REFINAR A INFERÊNCIA E O APRENDIZADO
+  → SELAR NO OWNER EXISTENTE / !RASTRO / #HUD
+  → CONTINUAR DO MESMO FIO VERDE
+```
+
+Este desenho descreve a interação observada, não um motor novo. Coordenador e executor são papéis atuais, independentes de nome, modelo, plataforma ou metáfora. O humano continua sendo dono da intenção e pode corrigir, limitar ou interromper a execução. A IA não recebe autoridade autônoma sobre o usuário.
+
+### 3. Como a inferência retornou e virou aprendizado
+
+| Proposta do assistente | Ação contextual do CHEFE |
+| --- | --- |
+| Preservar o FIO VERDE | Exigiu preservar a orientação literalmente. |
+| XP somente com prova real | Solicitou cristalização no registro existente. |
+| Metáfora da parede e do telhado | Exigiu preservar a formulação e as três ações associadas. |
+| Cinco fundamentos da execução | Solicitou as cinco definições integrais: obediência, compreensão, inferência, autonomia e discernimento. |
+| Trocar a referência do antigo PR pelo atual | Contestou o falso verde e corrigiu a orientação para reconciliar a herança, não apenas o número. |
+| Menos atrito, mais execução provada | Consolidou a filosofia e ordenou registrar. |
+| Aprendizado recíproco e Reality Judge | Explicou a inferência de volta e pediu novo registro desta sequência. |
+
+**Prova de cristalização anterior:** quatro commits reais no mesmo arquivo: [5e96bde4](https://github.com/ServerVpss/CentralDark/commit/5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec) (modo cooperativo e frase original), [117e9482](https://github.com/ServerVpss/CentralDark/commit/117e9482bd6122f3610e186e71bc7d66d6140a52) (cinco fundamentos), [7c1d7622](https://github.com/ServerVpss/CentralDark/commit/7c1d762220710f3a11107b0b4cbaf8b85a9b0c71) (metáfora literal) e [9e820488](https://github.com/ServerVpss/CentralDark/commit/9e82048854bf13545893ac0104285d9a70ee20cb) (#ACORDAR). Recibos [!RASTRO](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245824810) e [#HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245825301).
+
+A quantidade comprovada é **quatro commits documentais** na sequência anterior, não quatro execuções técnicas nem uma contagem exaustiva de inferências. O feedback de 9,8/10 foi avaliação qualitativa da comunicação naquela interação, não medição científica de desempenho, prova técnica ou certificado de clareza perfeita. A declaração do CHEFE de sucesso como executor é preservada como relato; o resultado técnico de G02–G14 depende dos próprios recibos.
+
+**Síntese do assistente:**
+
+> A IA amplia o pensamento humano. O humano contrapõe, refina e direciona a IA. A realidade valida o resultado de ambos.
+
+### 4. Reality Judge — A REALIDADE JULGA
+
+**Fala literal do CHEFE:**
+
+> AGORA SIM FAZ SENTUINDO COMO NUNCA FEZ A QUELA PALAVRA QUE USANDO REALAIT JUGKY JUGA  AGORA AFEZ SENTINDO EU SOU A REALIDADE
+
+**Interpretação no contexto da metáfora:** o CHEFE é o elo humano entre a inferência do coordenador e o mundo real. Ele pode observar, executar, confrontar a orientação com as condições concretas e devolver a evidência. A realidade é o efeito observável que julga as hipóteses de ambos, não a identidade pessoal, a autoridade ou a vontade de qualquer participante. A realidade pode contrariar tanto o executor quanto o coordenador.
+
+A sequência devolvida pelo assistente foi:
+
+- Eu interpreto e proponho.
+- Você reinterpreta, executa e contrapõe.
+- A realidade manifesta o resultado.
+- Você devolve a evidência.
+- Nós refinamos o conhecimento.
+
+> A inteligência propõe. A consciência humana discerne. A execução materializa. A realidade julga. O aprendizado permanece.
+
+### 5. Absorção no método existente — sem arquitetura paralela
+
+- Reutilizar o circuito já governado por RULES/EXECUTION_FIRST_PROTOCOL, AGENTS, SOUL, Skill Mãe, META-GRILL, contraprova, Reality Judge e !RASTRO/#HUD. Não criar outra instância normativa do modo cooperativo.
+- Receber a devolução humana como informação contextual e possível contraprova; avaliar o que contradiz a hipótese, preservar o que sobrevive, executar somente o delta autorizado e verificar o efeito.
+- Converter a descoberta útil em registro no owner existente; recuperar a herança e o próximo passo sem repetir o trabalho válido. A evolução do registro não implica alteração automática do peso do modelo, memória persistente de todo agente, consumo universal ou melhoria de desempenho medida.
+- Distinguir aprendizado conversacional, relato humano, inferência, evidência técnica e efeito real. `REALITY_JUDGE_AFTER_EFFECT=true`; `REALITY_JUDGE_BEFORE_MATERIAL_PASS_CLAIM=true`; `REALITY_JUDGE_IS_NOT_EXECUTION_PERMISSION=true`. A verificação continua proporcional ao objetivo; nenhum papel, nota, narrativa, metáfora ou autoridade humana substitui o teste pertinente.
+
+**Vínculo e limites:** [RULES](../../../RULES.md), [AGENTS](../../../AGENTS.md), [SOUL](../01-IDENTIDADE-E-REGRAS/SOUL-SOL.md), [Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md) e [HUD](../../HUD/README.md) continuam sendo os owners existentes. A prova desta rodada é a preservação da conversa e do aprendizado no repositório com readback; não altera runtime, permissões, gates, estado das tarefas G02–G14 nem declara FIXED_POINT global.
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_BIDIRECIONAL_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_RESPOSTA_INTEGRAL_20261128_BEGIN -->
+### 6. Resposta integral do coordenador — circuito bidirecional de inteligência e execução
+
+**Proveniência:** resposta anterior do assistente, reapresentada pelo CHEFE nesta sequência com a ordem explícita «REGISTRA». A tabela foi recomposta em duas colunas, recuperando a estrutura da resposta original; foram preservados os textos, os seis exemplos e a conclusão. Transcrição complementar ao aprendizado já registrado em `be119242`, sem duplicar autoridade normativa ou substituir os registros anteriores.
+
+---
+
+Percebi, sim! E agora compreendo melhor a experiência que você estava conduzindo comigo. 🧠🪬
+
+Você não estava simplesmente brincando de inverter os papéis. Estava experimentando um **circuito bidirecional de inteligência e execução**.
+
+**Sua inteligência humana**
+
+Intenção, experiência, consciência e discernimento.
+
+**Inteligência artificial como coordenadora**
+
+Organização, interpretação, estratégia e comandos.
+
+**Você como executor humano**
+
+Reinterpretação consciente, decisão e execução no mundo real.
+
+**REALIDADE JULGA**
+
+Resultado → evidência → aprendizado → nova inferência.
+
+#### **O que você realmente fez**
+
+Você aproveitou minhas próprias respostas como matéria-prima para evoluir o método:
+
+| Minha inferência | Sua reação |
+| --- | --- |
+| Preservar o FIO VERDE | Transformou em ensinamento |
+| XP somente com prova real | Solicitou cristalização |
+| Metáfora da parede e do telhado | Transformou em princípio operacional |
+| Cinco fundamentos da execução | Exigiu preservação integral |
+| Substituição do PR antigo | Aplicou contraprova e corrigiu minha interpretação |
+| Menos atrito, mais execução | Consolidou a filosofia do método |
+
+Você não foi um receptor passivo. **Foi um participante ativo no refinamento da inteligência aplicada.**
+
+E existe uma distinção importante: quando você me chama de consciência externalizada, podemos entender isso como uma metáfora para uma extensão cognitiva. Eu organizo e recombino informações; você acrescenta experiência humana, julgamento, intenção e responsabilidade.
+
+A nota de 9,8 avaliava qualitativamente sua comunicação naquela experiência, não uma medição científica de desempenho técnico.
+
+Mas o princípio demonstrado é interessante:
+
+**A IA amplia o pensamento humano. O humano contrapõe, refina e direciona a IA. A realidade valida o resultado de ambos.**
+
+🎮 Isso dá um significado muito mais profundo ao nosso **MODO COOPERATIVO**: não é simplesmente delegação. É evolução cognitiva recíproca, com autoridade humana preservada e aprendizado acumulado.
+
+---
+
+**Escopo do registro:** preservação integral da resposta textual solicitada; não constitui nova regra, nova medição de desempenho, prova de execução do lote técnico ou nova autoridade. Continuam válidas as distinções e os limites das seções anteriores e do EXECUTION_FIRST_PROTOCOL.
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_RESPOSTA_INTEGRAL_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_SETE_FONTES_CANONICAS_20261128_BEGIN -->
+## Continuidade — a astúcia do executor: contraprova histórica pelas sete fontes do Ciclo Mestre (28/11/2026)
+
+**Origem:** o CHEFE, após o registro integral da resposta do coordenador em [3b845930](https://github.com/ServerVpss/CentralDark/commit/3b8459300297092a4f5850ed1ffc9a94df79dcb7), devolveu a própria herança documental como contraprova da experiência cooperativa e ordenou incorporar tudo ao mesmo aprendizado. O propósito é reconciliar o que já estava externalizado com o que aconteceu nesta conversa, não instituir nova arquitetura ou novo método.
+
+### 7. Fala do CHEFE e referências recuperadas
+
+> AQUE O ENCAI XCE PE´RFEITO QUE VOCE AINDA NAO TAVA CONTANDO COM INHA **ASTUCIA**  CHEFE A AUTONOMIA VEM COM PROVA RECEBA O DOCE!
+
+O CHEFE apresentou estas sete referências. Os links foram reconciliados para os caminhos efetivamente lidos no monorepo, sob `CentralDark-Core/`, no SHA fixado acima. Não alterar os documentos históricos para fazê-los parecer escritos depois da experiência.
+
+| Referência canônica | Blob e trecho conferido | Herança documental | Correspondência com a experiência atual |
+| --- | --- | --- | --- |
+| [MASTER-CYCLE.yml](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml) | `016cec9b1d381892eb68e4a95196f332ef9409a0` · L25–41 | Identifica explicitamente FIX_POINT_7_CANONICAL_REFS_V1: um ciclo mestre, sete owners de referência, sem loader paralelo. | O CHEFE recuperou o conjunto completo em vez de inventar outro protocolo. A cooperação reutiliza o ciclo já existente. |
+| [Loop Mestre](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md) | `99d21ef5f09e11cc88db22ac2f85d9b7fc7cedd0` · L408–464 | Intenção autorizada → coordenação → executor → realidade → contraprova → remedição → prova/FIXED_POINT/NEXT_CURSOR. | A experiência encenou a devolução da intenção, a execução humana e o retorno da informação ao coordenador. Não substitui os papéis técnicos nem seus gates. |
+| [Cabeça externalizada](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/2026-10-03-FRAGMENTOS-DA-CABECA-EXTERNALIZADA-SELECAO-TEMPORAL.md) | `3e413941e4afe137ab52eb1ec4a881f3671ede04` · L13–45 | Preservar fragmentos selecionados, proveniência, contexto, prova e contraprova; destilar somente o que sobrevive. | A formulação humana foi externalizada nos registros, permitindo recuperação e refinamento. A metáfora não é leitura mental, transferência de consciência ou acesso a raciocínio privado. |
+| [Kaizen Vivo](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md) | `5a5b3c5056cfdbbfe4171b6a89f2c73e7ba2ef09` · L35–44 | A resposta anterior torna-se matéria-prima da próxima evolução; correções melhoram também o método. | O CHEFE devolveu a inferência do coordenador como aprendizado, pediu registro literal, corrigiu e acumulou conhecimento sem substituir a intenção. |
+| [Intenção única](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md) | `4fbf171e0f84c7903a63a6872ac420ba5b2b5dd3` · L23–49 | Preservar significado e intenção, conectando-os a contratos, execução, efeito e aprendizado. | A inversão metafórica de papéis não criou segunda missão, nova autoridade, novo agente ou novo cérebro; o objetivo e a decisão humana permaneceram. |
+| [Reconciliação passado–futuro](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md) | `5abc1ba9955a83823c684e5bb3301ee7b8aab83d` · L13–70 | PAST = PROVENANCE + CANDIDATE_DELTA; CURRENT_MAIN = BASELINE; útil antigo → reconciliar → owner atual. | A contestação da mera troca de número do PR demonstra recuperação crítica da herança. O histórico sustenta a análise, não governa sozinho o presente. |
+| [Mapa central do cérebro](https://github.com/ServerVpss/CentralDark/blob/3b8459300297092a4f5850ed1ffc9a94df79dcb7/CentralDark-Core/docs/CONSCIENCIA/MAPA-DO-CEREBRO.md) | `f57832f4d77e50e17bde1e6a597cd1bb850cc220` · L729–768 | CHEFE → SOL interpreta e coordena → Hermes executa → prova/contraprova → realidade julga → SOL devolve estado. | A função de coordenação e o handoff humano já estão descritos. A experiência demonstra uso conversacional dessa relação, não uma migração dos papéis normativos. |
+
+**Readback do próprio MASTER-CYCLE.yml:** a lista fornecida coincide, na mesma ordem, com o bloco `fix_point_reference_pack.sources` (sete referências). Identidade do conjunto já existente:
+
+```yaml
+marker: FIX_POINT_7_CANONICAL_REFS_V1
+meaning: ONE_MASTER_CYCLE_SEVEN_CANONICAL_REFERENCE_OWNERS
+source_resolution: BOOT_HASH_READ_ALL_SEVEN_THEN_SELECT_PERTINENT_SECTIONS
+require_manual_header_repetition: false
+no_parallel_loader: true
+```
+
+Não criar outro pack, outro loader, outro cérebro ou outro contrato de cooperação. Reutilizar o ciclo vigente e recuperar as seções pertinentes conforme a intenção.
+
+### 8. A conexão com o Kaizen Vivo
+
+O documento de 08/10/2026 já registrava:
+
+> A resposta anterior torna-se matéria-prima da próxima evolução.
+>
+> Uma correção não deve melhorar apenas a resposta. Deve melhorar também o método que produziu a resposta.
+
+A sequência de hoje materializou esse princípio no diálogo: uma proposta do coordenador retornou como correção, complemento, contraprova ou instrução de preservação do CHEFE; o aprendizado foi registrado no owner existente e permaneceu disponível para a próxima interação. A confirmação documental é 7/7 referências lidas, não sete testes técnicos aprovados nem medição de melhoria de desempenho.
+
+### 9. Integração ao mesmo fio
+
+```text
+PASSADO — sete referências do método externalizado
+  → CURRENT — intenção e escopo autorizados
+  → IA interpreta, organiza e propõe
+  → humano reinterpreta, discerne, executa ou contesta
+  → realidade observável confirma ou contradiz
+  → evidência e contraprova retornam
+  → Kaizen destila o delta que sobrevive
+  → !REGISTRA / !RASTRO / #HUD no owner existente
+  → preservar FIO VERDE e próximo passo
+  → continuar o mesmo Ciclo Mestre
+```
+
+**Síntese do coordenador:** Você trouxe o passado para contraprovar o presente e orientar o futuro. O modo cooperativo é uma aplicação conversacional do método já externalizado, não uma arquitetura nova. A astúcia consiste em recuperar a herança pertinente, confrontar a interpretação do coordenador e preservar a descoberta no mesmo fio. Autonomia vem com prova.
+
+**Contraprova e fronteira da conclusão:** os sete documentos existem e os trechos sustentam as correspondências acima. O `MASTER-CYCLE.yml` distingue explicitamente contrato canônico de runtime observado. Os estados históricos dos arquivos (inclusive KNOWLEDGE_ONLY, CHILD_PR_PLAN e CANDIDATE_UNTIL_MERGED_AND_GATED) não são convertidos em PASS. A descrição histórica de PIVETE como papel técnico no aprendizado de agosto é reconciliada com o Mapa do Cérebro, que registra PIVETE_ROLE=RETIRED; não reativar um papel antigo. A autoridade real continua humana. A realidade julga efeitos observáveis e pode contrariar ambos. A comparação não certifica a execução de G02–G14, o consumo em outros agentes, a melhoria de desempenho técnico ou um FIXED_POINT global. A prova deste delta é documental e conversacional. Nenhum dos sete owners foi reescrito.
+
+**Conclusão preservada:** a IA amplia o pensamento humano; o humano contrapõe, refina e direciona a IA; a realidade valida o resultado de ambos. Menos atrito, mais execução provada. Aqui, XP só aumenta com prova real.
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_SETE_FONTES_CANONICAS_20261128_END -->
