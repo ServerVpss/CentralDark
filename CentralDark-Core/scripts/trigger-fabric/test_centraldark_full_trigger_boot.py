@@ -58,6 +58,44 @@ def test_prose_does_not_activate():
     assert mod.explicit_command_context("falei de centraldark ontem") is False
 
 
+
+def test_cooperative_readback_required_and_fails_closed():
+    pack = mod.fixed_point_pack_state(REPO)
+    loaded = mod.cooperative_learning_readback(REPO, "Modo Cooperativo", pack)
+    assert loaded["status"] == "READBACK_PASS", loaded
+    assert loaded["reference_count"] == 7 and loaded["fiscal_verdict"] == "PASS"
+    assert "Aqui, XP só aumenta com prova real!" in loaded["pertinent_learning_content"]
+    assert loaded["mutation_authority"] is False
+    assert loaded["semantic_application"] == "UNKNOWN_UNTIL_AGENT_APPLIES"
+    assert mod.cooperative_learning_readback(REPO, "o que e modo cooperativo", pack)["status"] == "NOT_REQUESTED"
+    assert mod.cooperative_learning_readback(REPO, "Modo Cooperativo", {"status": "BLOCKED"})["status"] == "BLOCKED"
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        (root / mod.BOOT).write_bytes((REPO / mod.BOOT).read_bytes())
+        target = root / loaded["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        assert mod.cooperative_learning_readback(root, "Modo Cooperativo", pack)["reason"] == "COOPERATIVE_LEARNING_NOTE_MISSING"
+        target.write_bytes((REPO / loaded["path"]).read_bytes() + b"tampered")
+        assert mod.cooperative_learning_readback(root, "Modo Cooperativo", pack)["reason"] == "COOPERATIVE_NOTE_FISCAL_NOT_PASS"
+
+
+def test_cooperative_boot_blocks_before_hud_when_reference_readback_missing():
+    with patch.object(mod, "discover_boot_repo", return_value=REPO), \
+         patch.object(mod, "github_entry_readback", return_value={"status": "APROVADO"}), \
+         patch.object(mod, "cmd_script_first_preflight", return_value={}), \
+         patch.object(mod, "canonical_boot_snapshot", return_value={"fixed_point_pack": {"status": "BLOCKED"}}), \
+         patch.object(mod, "document_organization_route", return_value={}), \
+         patch.object(mod, "hud_first_gate") as hud:
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            code = mod.cmd_boot(argparse.Namespace(repo=str(REPO), input="Modo Cooperativo"))
+        assert code == 18
+        payload = json.loads(stream.getvalue())
+        assert payload["status"] == "COOPERATIVE_LEARNING_READ_BLOCKED"
+        assert payload["operational_boot_executed"] is False
+        hud.assert_not_called()
+
+
 def test_existing_ssh_terminal_event_state_machine():
     available = mod.classify_existing_ssh_terminal_event({"existing_session_visible": True})
     assert available["event"] == "EXISTING_SSH_TERMINAL_AVAILABLE"
@@ -930,6 +968,8 @@ if __name__ == "__main__":
     tests = [
         test_normalization_variants,
         test_prose_does_not_activate,
+        test_cooperative_readback_required_and_fails_closed,
+        test_cooperative_boot_blocks_before_hud_when_reference_readback_missing,
         test_existing_ssh_terminal_event_state_machine,
         test_hud_publication_finalizes_or_posts_current,
         test_realtime_feedback_routes_without_mutation_permission,

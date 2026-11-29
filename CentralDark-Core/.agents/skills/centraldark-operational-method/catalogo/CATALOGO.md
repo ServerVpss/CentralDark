@@ -2,6 +2,11 @@
 
 **Owner único:** `centraldark-operational-method`. Cópias importadas com SHA-256; originais preservados para manter compatibilidade.
 
+## ROV — controles, replay e edição veloz
+
+Reutilizar [mapa Gênesis Desktop](comprovacoes/centraldark-desktop-controls-20261129.json), [rotas UI](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md#rov--mapa-persistente-de-controles-do-desktop-29112026) e [auto-melhoria com prova](../references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização). Revisar só o delta útil após cada execução; não converter mapa em autorização nem presença em prova. Usar indexador e scripts existentes. Vínculo autoral fora de AUTOCATALOGO.
+
+
 ## CentralDark Desktop - self builder (Code-OSS)
 
 Receita operacional unica: [centraldark-builder-destop](../Skills/centraldark-builder-destop/SKILL.md). SOURCE e ZIP intactos em C:\CENTRALDAR DESKTOP; projeto aponta para F:\CentralDark e builder aponta para build/ nativo. Falha MSB4019 em node-gyp foi identificada; cada install, compile e EXE precisa de exit e readback separado. Nao confundir builder nativo com saida nem publicar etapas ainda pendentes.

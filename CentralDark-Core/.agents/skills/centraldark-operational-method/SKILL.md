@@ -15,6 +15,11 @@ Ordem obrigatória: GITHUB_OFICIAL → CENTRALDARK_MCP → GH_CLI_CASA. Reusar o
 <!-- CENTRALDARK_MISSION_HUD_FIXED_PROTOCOL -->
 HUD UNIVERSAL: aplicar `AGENTS.md#CENTRALDARK_MISSION_HUD_AUTO_PRESENTATION_20261124` e o owner `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`. Em resposta operacional sobre missão, checkpoint, progresso, teste, PR, retomada ou próximo passo, apresentar o HUD humano automaticamente (intenção, fio, dimensões numeradas, 🟢/🟡/🔴/⚪, andamento, continuidade, FIXED_POINT), mesmo sem `!HUD`/`#HUD`. Em pergunta factual curta sem status de missão, responder curto. Rich UI no ChatGPT quando disponível; Markdown equivalente no Hermes/CLI/Cockpit. O quadro técnico monoespaçado permanece opcional. Nunca declarar adoção em outro consumidor sem prova de carregamento e resposta real; `UNKNOWN != PASS`.
 <!-- /CENTRALDARK_MISSION_HUD_FIXED_PROTOCOL -->
+
+<!-- CENTRALDARK_ROV_REPLAY_EDICAO_VELOZ_20261129 -->
+**🍒+1 ROV — mapa persistente, edição veloz e melhoria a cada execução (29/11/2026).** Antes de redescobrir controle ou método, recuperar [índice de intenção](catalogo/INDICE-PESQUISA.md), [mapas e receipts Gênesis](references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md#rov--mapa-persistente-de-controles-do-desktop-29112026), [Live Editing Fabric](Skills/centraldark-live-editing-fabric/SKILL.md) e [auto-melhoria com prova](references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização). Reusar selector semântico, owner, função, efeito, teste e fingerprint enquanto aplicáveis; ler estado atual e autorização antes de agir. Não fixar PID/HWND/coordenadas históricos. Mapear e salvar cada controle encontrado no cone da missão, sem clicar tudo nem ampliar escopo. Editar somente o menor delta com âncora única, blob/base conferido, contraprova, receipt e readback; reusar HMR/teste nativo quando pertinente, sem rebuild por ritual. Na saída de cada execução, revisar Skill Mãe, receita, catálogo, gates, scripts e guardrails; incorporar só ganho causal demonstrado no owner existente, ou registrar NOOP_JUSTIFIED/BLOCKED. Aplicar META-RSI/Kimetsu/Michelin conforme pertinência. Nova pasta somente quando necessária, com README.md de finalidade, owner, entradas e provas; Skill nova somente quando faltar capacidade, com SKILL.md e metadados nativos. Sem segundo catálogo, gate ou escritor. Documentação na MAIN não comprova carregamento no runtime.
+<!-- /CENTRALDARK_ROV_REPLAY_EDICAO_VELOZ_20261129 -->
+
 # CENTRALDARK — Capacidade Operacional de Todo o Sistema
 
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
@@ -977,6 +982,15 @@ Para identificar monitores dinamicamente, capturar um monitor com borda nativa e
 - Travas de segurança, permissões, proteção de dados e gates canônicos continuam válidos; eliminar burocracia redundante não significa contorná-los.
 - Critério de FIXED_POINT: intenção atendida + owner alinhado + prova técnica + contraprova independente + sem regressão + registro verificado + aceite do CHEFE quando exigido. UNKNOWN nunca vira PASS.
 - Exemplo aprovado: Hermes Visual Computer Use, quatro monitores, satisfação humana de 100%, registrado no commit a8912ecce04062e0942f2adc973121dde4ec22f5.
+
+<!-- CENTRALDARK_EXECUTION_FIRST_HTTPS_RECIPE_20261128 -->
+<a id="receita-aplicada-execucao-direta-https"></a>
+### Receita aplicada — execução direta HTTPS (28/11/2026)
+
+Ao continuar uma execução já diagnosticada ou recuperar o método aprovado na Contabo, carregar o [registro integral existente](../../../docs/CONSCIENCIA/APRENDIZADOS/2026-11-28-execution-first-contabo-https-registro-integral.md). Aplicar a sequência e o YAML da receita sob o [EXECUTION_FIRST_PROTOCOL](../../../RULES.md#execução-primeiro--padrão-operacional-permanente-27112026): checkpoint da mesma missão, reuso, frentes independentes, escritor único, menor delta, efeito, contraprova, registro/readback e continuidade. Reutilizar autorização e prova ainda válidas; mudança de fingerprint exige apenas a verificação do componente afetado.
+
+Os bindings e a prova histórica ficam no [owner da API](../../../docs/DOMINIOS/API-CENTRALDARK.md), commit `a5f152abb9c70807382ae07fb4d4dfa73224fbec`. FIXED_POINT do transporte HTTPS e da barreira sem credencial não comprova OAuth, `tools/list`, pareamento, replay integral em outro ambiente nem consumo automático do método. Preservar o histórico e aplicar o menor delta autorizado; não duplicar receita, executor ou gate.
+<!-- /CENTRALDARK_EXECUTION_FIRST_HTTPS_RECIPE_20261128 -->
 
 ### 🍒+1 Verificação por código, sem acionar Hermes por rotina (CHEFE, 02/11/2026)
 

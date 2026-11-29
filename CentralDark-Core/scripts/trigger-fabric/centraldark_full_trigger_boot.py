@@ -567,6 +567,55 @@ def fixed_point_pack_state(repo: Path) -> dict:
     return result
 
 
+
+def cooperative_learning_readback(repo: Path, text: str, fixed_pack: dict | None = None) -> dict:
+    """Required cooperative note read through the existing boot and RASTRO fiscal."""
+    receipt = resolve_master_cycle(text, chefe_source=True, input_mode="text")
+    if "MODO_COOPERATIVO" not in receipt["master_funnel"]["requested_modes"]:
+        return {"status": "NOT_REQUESTED"}
+    result = {
+        "status": "BLOCKED", "mode": "MODO_COOPERATIVO",
+        "mutation_authority": False, "semantic_application": "UNKNOWN_UNTIL_AGENT_APPLIES",
+        "owner": "MASTER-CYCLE.yml#fix_point_reference_pack",
+    }
+    pack = fixed_pack if fixed_pack is not None else fixed_point_pack_state(repo)
+    if pack.get("status") != "BOUND" or len(pack.get("references", [])) != 7:
+        return {**result, "reason": "SEVEN_REFERENCE_READBACK_REQUIRED"}
+    try:
+        from rastro_fiscal import verify_note_metadata
+
+        root = repo.resolve()
+        boot_text = (root / BOOT).read_text(encoding="utf-8")
+        section = re.search(r"(?ms)^  execution_first_recorded_recipe:\s*\n(.*?)(?=^  [a-z][\w-]*:|\Z)", boot_text)
+        owner = re.search(r'(?m)^    learning_owner:\s*"([^"]+)"', section.group(1)) if section else None
+        if not owner:
+            return {**result, "reason": "CANONICAL_LEARNING_OWNER_MISSING"}
+        name = owner.group(1)
+        path = (root / name).resolve()
+        if not path.is_relative_to(root) or not path.is_file():
+            return {**result, "reason": "COOPERATIVE_LEARNING_NOTE_MISSING", "path": name}
+        raw = path.read_bytes()
+        note = raw.decode("utf-8")
+        checked = verify_note_metadata(note, name)
+        if checked["verdict"] != "PASS":
+            return {**result, "reason": "COOPERATIVE_NOTE_FISCAL_NOT_PASS", "path": name, "fiscal": checked}
+        begin = note.find("<!-- CENTRALDARK_MODO_COOPERATIVO_20261128_BEGIN -->")
+        end = note.find("<!-- CENTRALDARK_MODO_COOPERATIVO_SETE_FONTES_CANONICAS_20261128_END -->")
+        if begin < 0 or end < begin:
+            return {**result, "reason": "COOPERATIVE_LEARNING_CONTENT_MISSING", "path": name}
+        result.update({
+            "status": "READBACK_PASS", "path": name, "note_bytes": len(raw),
+            "note_sha256": hashlib.sha256(raw).hexdigest(),
+            "fiscal_verdict": checked["verdict"], "checked_at": checked["checked_at"],
+            "references": pack["references"], "reference_count": 7,
+            "pertinent_learning_content": note[begin:],
+            "required_next": "APPLY_PERTINENT_LEARNING_AND_REFERENCE_CONTENT_BEFORE_COORDINATING",
+        })
+        return result
+    except (OSError, UnicodeError, ImportError, ValueError) as exc:
+        return {**result, "reason": "COOPERATIVE_READBACK_FAILED:" + type(exc).__name__}
+
+
 def cognitive_bios_state(repo: Path) -> dict:
     boot_text = (repo / BOOT).read_text(encoding="utf-8")
     capabilities_text = (repo / COGNITIVE_CAPABILITIES).read_text(encoding="utf-8")
@@ -1592,6 +1641,16 @@ def cmd_boot(args: argparse.Namespace) -> int:
     canonical = canonical_boot_snapshot(repo)
     canonical["github_entry_readback"] = github_entry
     canonical["document_organization_route"] = document_organization_route(repo, args.input)
+    cooperative = cooperative_learning_readback(repo, args.input, canonical.get("fixed_point_pack"))
+    canonical["cooperative_learning_readback"] = cooperative
+    if cooperative["status"] == "BLOCKED":
+        print(json.dumps({
+            "schema": "centraldark.full-trigger-boot.v1",
+            "status": "COOPERATIVE_LEARNING_READ_BLOCKED",
+            "canonical_boot": canonical,
+            "operational_boot_executed": False,
+        }, ensure_ascii=False, indent=2))
+        return 18
     hud_first = hud_first_gate(repo)
     if hud_first["status"] != "PASS":
         print(json.dumps({
