@@ -2,7 +2,7 @@
 title: "DESIGN SISTEMA"
 date: 2026-07-02
 tags: ["consciencia"]
-updated: 2026-07-02
+updated: 2026-11-29
 ---
 
 # Design System — Sistema 3D Tátil "Esmeralda"
@@ -277,3 +277,64 @@ A marca do olho usada na autorização MCP é a referência visual para ícones 
 Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte esta referência, reutilize o componente ou recurso disponível no owner da superfície e reconcilie a aparência com o desenho oficial. Adapte a integração à tecnologia da superfície e preserve acessibilidade, contraste e funcionalidade. Em interfaces existentes, aplique a mudança progressivamente quando a área fizer parte do trabalho autorizado. Registre as superfícies ainda pendentes no HUD existente e valide a renderização e os estados afetados.
 
 A referência documentada não comprova que outras superfícies a consumam. A cobertura e a verificação automática ficam pendentes até haver inventário e execução reais.
+
+<!-- CENTRALDARK_VECTOR_ICON_FRAME_TOKENS_20261129 -->
+
+### Padrão profissional de ícones, molduras e tokens — 29/11/2026
+
+**Decisão do CHEFE:** priorizar SVG leve nos ícones, manter o acabamento visual das molduras coerente com o olho CentralDark e integrar a aparência aos tokens do Design System. Este padrão complementa a marca vetorial acima e se aplica ao ecossistema existente. Não cria nova paleta, tema, biblioteca de componentes, runtime ou owner paralelo.
+
+#### Ícones vetoriais: qualidade e leveza
+
+- SVG é a primeira opção para ícones de interface, marcas, estados, navegação e símbolos escaláveis. Reutilizar a biblioteca vetorial já instalada na superfície (por exemplo, `lucide-react` no Halo) ou o recurso oficial existente. Importar somente os ícones necessários; não incluir outro pacote ou toda uma coleção para um único símbolo.
+- Preservar `viewBox`, proporções, geometria oficial da marca, alinhamento óptico, espessura de traço e legibilidade no tamanho real. Preferir `stroke="currentColor"` ou `fill="currentColor"` conforme o desenho. A cor semântica pertence ao componente/tema, não ao arquivo SVG.
+- Evitar PNG de ícones simples, SVG convertido em imagem raster, base64 desnecessário, paths duplicados, metadados de editor e efeitos caros sem benefício medido. Reutilizar um componente/recurso vetorial comum quando o desenho se repete. Otimizar sem alterar a silhueta, o contraste ou a acessibilidade. Fotografias, texturas e outras imagens para as quais raster seja mais adequado continuam permitidas.
+- Ícones decorativos não duplicam o texto para tecnologias assistivas; controles somente com ícone têm nome acessível, foco visível e área de interação adequada. Estados importantes não dependem apenas de cor, brilho ou animação.
+
+#### Moldura de ícone: um componente visual compartilhado
+
+Separar o desenho do ícone de sua moldura. Reusar a classe/componente de moldura do owner da superfície em cabeçalhos, marcas e cards equivalentes. Centralizar dimensões, raio, fundo, contorno, cor e alinhamento; deixar apenas ajustes de layout no consumidor. Não duplicar CSS por card nem redesenhar cada ícone para obter o mesmo acabamento.
+
+Referência funcional: [Halo / Agente Remoto, commit 6db8a6a](https://github.com/ServerVpss/CentralDark/commit/6db8a6a7cfb1c8221ec5505b7ae30c126cbaaf8d). Em `apps/modulos/centraldark-halo-main/src/App.css`, a regra compartilhada `.agent-titlebar-icon, .brand-mark, .card-icon` reúne os três consumidores. `src/components/BridgePanel.css` conserva flex e ajustes responsivos da superfície. SVGs, handlers e estados operacionais permanecem intactos.
+
+A referência atual no Halo é uma moldura de 38 × 38 px, raio de 11 px, contorno de 1 px, centralização por grid, fundo `oklch(0.12 0.012 260)`, cor `oklch(0.82 0.15 88)` e contorno dourado com 40% de opacidade. Os SVGs existentes dos cards são de 20 px e o olho de 25 px. São medidas do exemplo local, não novos valores universais para todos os temas, tamanhos ou dispositivos.
+
+#### Integração aos tokens existentes
+
+| Papel semântico | Fonte e regra |
+| --- | --- |
+| Cor do ícone | Token semântico de primeiro plano, destaque ou estado do tema ativo; o SVG herda `currentColor`. |
+| Fundo da moldura | Token de superfície existente, reconciliado com o acabamento da pele ativa. |
+| Borda da moldura | Token de contorno existente, com destaque derivado da paleta quando apropriado. |
+| Raio, tamanho e espaçamento | Tokens de geometria do owner; variantes dimensionais somente quando necessárias para a ergonomia/responsividade. |
+| Profundidade, brilho e foco | Utilitários de sombra/contorno já existentes (por exemplo, `shadow-3d*`, `icon-glow`, `--ring`) onde realmente disponíveis; não impor sombras ou animações novas. |
+| Estado operacional | Tokens de sucesso, aviso, erro e neutro, acompanhados de texto/semântica; a aparência não simula uma conexão ou execução inexistente. |
+
+Consultar os tokens e componentes reais antes de escrever CSS. Reutilizar `--primary`, `--foreground`, `--card`, `--border`, `--radius` e demais equivalentes do owner, respeitando a representação de valores de cada stack. Quando um papel não existir, estender o catálogo de tokens vigente e suas variantes no mesmo owner, sem nova árvore de tokens. Não presumir que esses nomes já existem em todas as superfícies.
+
+As molduras compartilham estrutura, não uma cor fixa. Cada tema/pelé existente define seus valores semânticos. O acabamento preto/dourado aprovado como referência da superfície Halo não obriga Esmeralda, Ops ou outra pele a adotar dourado. Preservar os três temas globais registrados e os quatro IDs de pele do Cockpit como contratos distintos; não alterar a preferência salva nem criar um tema adicional. A regra Halo de 6db8a6a ainda contém literais OKLCH; a migração para tokens e a cobertura global são trabalho de implementação a comprovar, não conclusão deste registro.
+
+#### Método e prova proporcional
+
+1. Ler este owner e a skill existente `visual-design-method`; localizar os componentes, tokens e biblioteca de ícones vivos da superfície.
+2. Reutilizar SVG e moldura; separar estrutura, aparência e estado; aplicar o menor delta autorizado. Evitar dependências e assets desnecessários.
+3. Conferir sintaxe, build, imports e recursos gerados. Em alterações de peso/performance, medir tamanho do bundle ou dos assets antes/depois, sem alegar ganho por ser SVG apenas.
+4. Conferir renderização real no tamanho de uso, contraste, alinhamento, temas afetados, teclado/foco, responsividade e redução de movimento quando pertinente. Preservar os handlers e testar os estados atingidos.
+5. Registrar owner, revisão, provas e superfícies pendentes no HUD existente. `CSS_COMPILED != VISUAL_PASS`; `DOCUMENTED != IMPLEMENTED`; `UNKNOWN != PASS`.
+
+**Rastro medido da origem deste padrão:** [PR #2172, recibo 7257167638](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7257167638). Na Casa, typecheck, Vite, regra CSS compilada, build Tauri, relançamento do Halo e leitura dos cards por UI Automation aprovados; Bridge permaneceu saudável. A comparação dos pixels, consumo semântico dos tokens e cobertura das demais superfícies ainda não foram comprovados. Aplicar progressivamente às áreas autorizadas, sem reescrever o ecossistema de uma vez.
+
+```yaml
+VECTOR_ICONS_PREFERRED: true
+REUSE_EXISTING_ICON_LIBRARY: true
+SVG_INHERITS_SEMANTIC_COLOR: true
+SHARED_ICON_FRAME: true
+REUSE_ACTIVE_THEME_TOKENS: true
+ONE_DESIGN_SYSTEM: true
+NO_PARALLEL_PALETTE: true
+ACCESSIBILITY_AND_PERFORMANCE_VERIFY: true
+HALO_SHARED_FRAME_CODE_BUILD_RUNTIME: PASS
+HALO_PIXEL_READBACK: PENDING
+HALO_THEME_TOKEN_INTEGRATION: PENDING
+GLOBAL_CONSUMER_COVERAGE: PENDING
+```
