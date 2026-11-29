@@ -181,7 +181,54 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7260946660",
       "restricao": "Novo chat e retorno observados no recibo do olho",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "chat_orb_revision": {
+        "source_commit": "fee9058b374e96232dc87af3662b7c530e0a7233",
+        "observed_at": "2026-11-29T19:47:08.890Z",
+        "surface": "Desktop DEV; monitor humano 4 no momento da prova (revalidar posição)",
+        "owner": "apps/desktop/src/app/native-os/NativePages.tsx#Chat",
+        "source_blob": "9461d3f2842a12080effc2d5d9dddcf78f401ba6",
+        "orb_owner": "apps/desktop/src/app/native-os/JarvisParticleOrb.tsx",
+        "orb_blob": "bb94eeff10488117da4078a7950be6fde8ca0141",
+        "halo_source_blob": "80ad32f7ade491421bd75cb3018663216197c862",
+        "controls": [
+          {
+            "id": "chat.audio-settings",
+            "role": "button",
+            "name": "Microfone",
+            "selector": ".cdos-chat-icon-btn[aria-label=\"Microfone\"]",
+            "binding": "onAudioSettings → setAudioSettingsOpen",
+            "effect": "Abre e fecha configurações reais do Orb; seletor presente, sem captura",
+            "status": "PROVEN"
+          },
+          {
+            "id": "chat.voice",
+            "role": "button",
+            "name": "Ligar microfone do Jarvis",
+            "selector": ".cdos-chat-send",
+            "binding": "onVoiceToggle → jarvisControl.current.toggleMicrophone",
+            "effect": "Captura local somente mediante clique autorizado; execução de áudio não medida",
+            "status": "OBSERVED"
+          },
+          {
+            "id": "chat.approval",
+            "role": "button",
+            "selector": ".cdos-chat-approval-trigger",
+            "effect": "Abre e fecha menu; não altera permissões reais",
+            "status": "PROVEN"
+          },
+          {
+            "id": "chat.orb",
+            "role": "img",
+            "selector": "[data-jarvis-particle-orb] canvas",
+            "effect": "Canvas real 175px; quadros diferentes em movimento e estáveis em reduced-motion",
+            "status": "PROVEN"
+          }
+        ],
+        "status": "PROVEN",
+        "proof_scope": "Visual, navegação e menus. Não comprova voz, envio Hermes, alteração de autorização ou deploy; código do cliente preservado, fonte compartilhada física ainda pendente.",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261583686"
+      }
     },
     {
       "id": "shell.agent",
@@ -788,6 +835,12 @@
       "sha256": "53989d295e5f10f19c1de3628918303fc2ecbf320d243efada472202338c1491",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998",
       "escopo": "paridade de geometria estática e moldura dos dois olhos do topo; hero preservado"
+    },
+    {
+      "arquivo": "chat-orb-20261129.json",
+      "sha256": "42e88b49a94a99b6ac37c4bd301e3cd82795ad79bd2eac2ff74be8826d6cdc05",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261583686",
+      "escopo": "Chat/Orb do cliente absorvido no Desktop DEV; animação, menu áudio e regressão navegação"
     }
   ],
   "contraprova": [
