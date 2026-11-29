@@ -1,0 +1,35 @@
+# EasyPanel — Contabo
+
+## Snapshot de infraestrutura (2026-11-29, UTC)
+
+Host observado: `vmi3790535`. Checkout limpo `/srv/centraldark/source`, branch `main`, revisão `c32d9b50c65cb2611e61a504e0be35133018f653`. Git 2.43.0, Supabase CLI 3.4.0 (instalação comprovada, autenticação não medida nesta etapa).
+
+| Arquivo versionado | Origem viva | Evidência |
+| --- | --- | --- |
+| [traefik/centraldark-api.yaml](traefik/centraldark-api.yaml) | `/etc/easypanel/traefik/config/centraldark-api.yaml` | Cópia exata; SHA-256 `677d7a697086d40b8127e9db2a1ded1437126ab0412d35ec1c934a9057e4ef7a`; blob Git `6dd9b0b301ec5389e414fd9ca83bc7c077e26b6c` |
+| [mcp/docker-compose.yml](mcp/docker-compose.yml) | `/etc/easypanel/projects/centraldark/mcp/code/docker-compose.yml` | Representação JSON válida como YAML, obtida por parse estrutural do arquivo fonte; SHA-256 da origem `2c2f946e67a5687905e3fbc7768106a0fb238f42ba14f233d16a303fde98f88b`; blob da receita normalizada `56a4b870d38e8e455bd83bc187be8bf5baacb989` |
+| [network/contabo-private.nft](network/contabo-private.nft) | `/etc/centraldark/contabo-private.nft` | Cópia exata; SHA-256 `b3cf9e59800a013ae11d8a0f5283488e34d348d52232e7df972180a701c3f060`; blob Git `c10bf9c988a18dc59e2dbb07e677368164f83b48` |
+
+O `docker-compose.yml` da raiz do repositório já é versionado. Sua cópia nas fontes EasyPanel de `centraldark-agent` e `status` bateu byte a byte com a origem Git: SHA-256 `cf2cd030fcb516e904a422eb64619164636db3724199c912fa2883f072bcf9ad`. Não duplicar esse arquivo.
+
+O `main.yaml` do Traefik é gerenciado pelo EasyPanel; referência de drift, sem exportar o conteúdo gerado: SHA-256 observado `c6c539c98ea0e348dbd3a768cc71e826719f0f80b2dd745267264a6887396141`. Não substituir a configuração gerada do painel por uma cópia manual.
+
+## Runtime observado
+
+- `centraldark_centraldark-agent`: 1/1; contêiner observado `57bd8517c0ee`, imagem `easypanel/centraldark/centraldark-agent:latest`. Stamp runtime fallback com SHA zerado: origem do binário ainda UNKNOWN.
+- `centraldark_hermes`: 0/0; preservar, não iniciar outra instância.
+- `centraldark_status`: 1/1.
+- `easypanel-traefik`: 1/1, Traefik 3.7.13.
+- MCP: projeto Compose `centraldark_mcp`, serviço `mcp`, imagem `centraldark/mcp:b4bd434d-durable-candidate`, contêiner observado `b04a9376bf5c`. Porta 9100 apenas em loopback no host; alias interno `centraldark-mcp-api` na rede EasyPanel; volume externo existente `centraldark-mcp-stage-data`. Receita mantém read-only, cap_drop ALL e no-new-privileges.
+
+Os caminhos `env_file` e `keyFile` são apenas referências locais de infraestrutura. Valores dos arquivos de ambiente, chaves privadas, sessões, volumes e credenciais NÃO foram exportados. O manifesto de origem do EasyPanel e a configuração estática do entrypoint `cdapi` continuam gerenciados pelo painel/host; o snapshot dinâmico isolado não é uma instalação completa nem autorização de aplicação.
+
+## Promoção
+
+Reutilizar a [receita canônica de operações](../../.agents/skills/centraldark-operational-method/Skills/centraldark-ops/SKILL.md#easypanel-promover-da-casa-para-a-contabo), [sincronizador existente](../../scripts/vps/auto-sync-main.sh) e o [gerador de stamp nativo](../../../scripts/write_install_stamp.py). Preparar o SHA autorizado fora do contêiner e atualizar só o serviço afetado. Preservar projeto/volume e impedir escritores concorrentes. Não executar o Compose aqui para abrir outra stack. Antes de aplicar as regras nft, conferir interfaces, portas, lista de IPs da Cloudflare vigente e reversão; não aplicar automaticamente este snapshot.
+
+## Provas e limites
+
+JSON do Traefik parseado; 15 caminhos distintos no router positivo; alias/porta correspondem ao Compose; negação padrão e negação de outros hosts preservadas. O Compose fonte foi parseado e projetado com os quatro valores de configuração não secretos e referências de ambiente. Hashes de Traefik/firewall conferidos. Provas HTTP prévias na mesma configuração: health/metadata 200, MCP anônimo 401, rotas não publicadas 418. Nenhuma aplicação, alteração de firewall, restart ou nova implantação nesta versionagem. O webhook de deploy segue pendente de assinatura, autorização de publicação e integração seletiva à esteira. A atualização automatizada e o stamp da imagem ativa seguem pendentes.
+
+Fonte de política: [API-CENTRALDARK.md](../../docs/DOMINIOS/API-CENTRALDARK.md).
