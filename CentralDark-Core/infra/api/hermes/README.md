@@ -20,3 +20,26 @@ Owner do motor: [receita de build Docker](../../../../Dockerfile) e [gateway nat
 Bindings de serviço no MCP, ainda não persistidos na medição: `CENTRALDARK_HERMES_API_URL=http://centraldark_centraldark-agent:8642` e `CENTRALDARK_HERMES_API_KEY` (referência privada à credencial nativa do Hermes; nunca inserir valor no repositório). O adapter aceita apenas origem interna conhecida, sem redirects ou URLs fornecidas por cliente. Recibos são assinados pelo serviço e deixam de validar após rotação da chave. O identificador estável é obrigatório para delegação; dados do cliente não concedem novas permissões nem callbacks externos.
 
 Testes: [hermes-native.test.mjs](../../../apps/modulos/mcp/tests/hermes-native.test.mjs), 8/8 fonte e 8/8 artefato dist em bancada isolada na Casa com dependências existentes. Nenhum run real foi admitido por esse adapter. `delegar` permanece sujeita ao [manifesto-destrutivas.json](../../../apps/modulos/mcp/manifesto-destrutivas.json); não chamar diretamente o handler para contornar o dispatcher. Não publicar 8642/9900 no Traefik, não criar outro motor ou fila. Próximo passo: vínculo privado persistente e microdeploy do MCP autorizado, validar OAuth/admin e leitura do catálogo, comprovar efeito delimitado antes de liberar a ação mutante.
+
+## Contraprova e candidato de promoção — 29/11/2026
+
+Regra do CHEFE incorporada ao [EXECUTION_FIRST_PROTOCOL](../../../RULES.md) na revisão `1c4d870a0fcdce5e14dee19c999fe2f01e99f10e`, blob `441e0b43a7dbfec9851a10e494710d10a4fcb978`: primeira tentativa frustrada é indício; refutar diagnóstico por rota independente autorizada, medir bytes e efeito separadamente. Checkout Contabo sincronizado com essa revisão e limpo.
+
+### Proveniência do runtime e candidato
+
+A imagem MCP ativa, `centraldark/mcp:b4bd434d-durable-candidate` (ID `sha256:4a8dd431adbb187bc094d41cd69f120887e388d4198e8ca48dfe5ccdb0755336`), declara a revisão b4bd434d. Comparação de 93 arquivos Git de dist, package/lock e manifesto: 87 correspondem byte a byte; ausente `dist/events.js`; divergentes `dist/github-deploy-webhook.js`, `dist/intent-cycle-adapter.js`, `dist/mcp-server.js`, `dist/sessions.js`, `dist/tools/cognitivo/semantic.js`. A normalização CRLF/LF não elimina as cinco divergências. Não atribuir identidade integral da main à imagem. O arquivo sessions.js ativo tem SHA-256 `6a46352f2f46b4587e52c6c79d4c878416003dc7d61066a80600cb6d443ff41f`, coincidente com o candidato histórico já registrado no owner da API. Os demais deltas históricos ainda requerem reconciliação; não sobrescrevê-los às cegas.
+
+Reutilizado o microdeploy seletivo sobre a imagem ativa, sem instalar dependências ou criar outro serviço. Candidato local `centraldark/mcp:94e0aa19-hermes-native-candidate`, ID `sha256:396a47188b16fbb3dab5785aae7eaa6f09b2d50bb213722f0343c5fa79409c33`. Contexto isolado `/srv/centraldark/mcp-hermes-native-build.gljFX6`. Docker build --pull=false --network none, base acima; COPY apenas adapter compilado e manifesto nas posições do runtime existente. 19 camadas originais idênticas, 2 camadas novas. Label de proveniência escopada ao delta `94e0aa190bafb5b0d10fff86acf8abb0cac6a21a`; revisão integral permanece unknown.
+
+| Artefato | SHA-256 checkout = candidato |
+| --- | --- |
+| dist/tools/core/hermes_delegar_tarefa.js | `52fa4b3e9c0b5d8b0b3d048b02571fe64e7254a3168c1edb0159589226db86cf` |
+| manifesto-destrutivas.json | `de68006a70855bb5f3e93dc6424b8a3367a2f09ed5aa3f7da4f8c33a5a9d6af8` |
+
+Sintaxe e 8/8 regressões do artefato dentro de contêiner isolado Node 22, sem rede, PASS. Candidato não implantado. O teste de ligação do candidato à credencial real foi bloqueado pelo controle de segurança da ferramenta antes de executar; não contornar essa recusa. O vínculo persistente de serviço continua pendente.
+
+### Contraprova real por outra interface
+
+A API Hermes nativa respondeu GET health 200, GET capabilities autenticado 200; recursos Runs, status, SSE, stop, steer e approval anunciados. Sonda de texto delimitada pelo endpoint nativo documentado (sem comandos ou ferramentas solicitados), com chave de idempotência: POST /v1/runs HTTP 202; repetição exata HTTP 202, mesmo run_id `run_800dc5899a514cdaa3e6afc0fac7b1c1`. GET do run HTTP 200, estado terminal failed, nonce não reproduzido. Não declarar efeito. Leitura independente dos logs em janela de 30 minutos: um registro correlacionado ao run, sete indicadores de autenticação do provedor na janela e nenhum indicador de quota pelos padrões utilizados. Indício de falha de autenticação do motor; não atribuir causalidade somente pela contagem de logs. O transporte e a idempotência estão provados, a inferência não.
+
+Conector ChatGPT em sessão real: papel admin, oauth_scope mcp, admin_authorized=false; não promover esse papel a escopo sem consentimento real. MCP ativo health 200, ID de imagem anterior preservado. Nenhuma troca de imagem produtiva, alteração de firewall, credencial persistida ou restart foi realizada nesta rodada. Próximo passo: vínculo de serviço pelo caminho administrativo autorizado, consentimento OAuth admin, diagnóstico nativo do provedor de inferência quando necessário para a tarefa autônoma, microdeploy seletivo e prova autenticada do mesmo catálogo/recibo. Não liberar automaticamente a ação mutante em revisão. As chamadas MCP diretas não dependem de uma segunda inferência.
