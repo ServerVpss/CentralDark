@@ -209,6 +209,13 @@ MASTER_INGRESS_ALIASES = {
         "centraldark comitar", "central dark comitar",
         "centraldark rodar", "central dark rodar",
     ),
+    "MODO_COOPERATIVO": (
+        "!modo_cooperativo", "#modo_cooperativo", "!modo cooperativo", "#modo cooperativo",
+        "!modo_comperativo", "#modo_comperativo", "!modo comperativo", "#modo comperativo",
+        "ative modo cooperativo", "ative o modo cooperativo", "ativar modo cooperativo",
+        "entre no modo cooperativo", "vamos trabalhar em modo cooperativo",
+        "modo cooperativo agora", "modo cooperativo", "modo comperativo",
+    ),
     "ACORDAR": ("#acordar", "#acorda", "!acordar", "!acorda"),
     "CALIBRAR": ("!calibrar", "#calibrar"),
     "CRISTALIZAR": ("#cristalizar", "!cristalizar", "#crystalizar", "!crystalizar", "#crystalaizar", "!crystalaizar"),
@@ -363,6 +370,10 @@ def _collect_alias_matches(normalized: str, alias_map):
             match = _phrase_match(normalized, alias)
             if not match:
                 continue
+            if trigger_id == "MODO_COOPERATIVO" and alias in ("modo cooperativo", "modo comperativo", "modo cooperativo agora"):
+                # Standalone request, not a mention in prose or a question about the mode.
+                if normalized != normalize(alias):
+                    continue
             if trigger_id == "CENTRALDARK_MASTER" and alias.startswith(("centraldark ", "central dark ")):
                 _, end = match
                 verb = alias.split()[-1]
@@ -839,8 +850,8 @@ def resolve(
             "ambiguous_trigger_ids": ambiguous_ids,
             "normalized_to_master": bool(explicit_subtrigger and not inherited),
             "master_reentry_guard": bool(inherited and ids),
-            "requested_phases": [i for i in ids if i not in ("CENTRALDARK_MASTER", "FABLE_LOOP", "CRISTALIZAR", "GARIMPO_UNIVERSAL")],
-            "requested_modes": [i for i in ids if i == "GARIMPO_UNIVERSAL"],
+            "requested_phases": [i for i in ids if i not in ("CENTRALDARK_MASTER", "FABLE_LOOP", "CRISTALIZAR", "GARIMPO_UNIVERSAL", "MODO_COOPERATIVO")],
+            "requested_modes": [i for i in ids if i == "GARIMPO_UNIVERSAL" or (i == "MODO_COOPERATIVO" and chefe_source)],
             "requested_methods": [i for i in ids if i == "FABLE_LOOP"],
             "phase_markers": [i for i in ids if i == "CRISTALIZAR"],
             "cristalizar_is_phase_marker_not_engine": True,

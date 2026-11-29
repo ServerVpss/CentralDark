@@ -1,0 +1,85 @@
+{
+  "http": {
+    "routers": {
+      "cd-api-mcp": {
+        "rule": "Host(`api.centralldark.com`) && Path(`/api/mcp`)",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 300,
+        "tls": {},
+        "service": "cd-api-mcp"
+      },
+      "cd-api-mcp-health": {
+        "rule": "Host(`api.centralldark.com`) && Path(`/mcp/health`) && (Method(`GET`) || Method(`HEAD`))",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 300,
+        "tls": {},
+        "middlewares": [
+          "cd-api-mcp-health-path"
+        ],
+        "service": "cd-api-mcp"
+      },
+      "cd-api-unmapped": {
+        "rule": "Host(`api.centralldark.com`)",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 200,
+        "tls": {},
+        "service": "noop@internal"
+      },
+      "cd-api-edge-deny-other-hosts": {
+        "rule": "PathPrefix(`/`) && !Host(`api.centralldark.com`)",
+        "entryPoints": [
+          "cdapi"
+        ],
+        "priority": 10000,
+        "tls": {},
+        "service": "noop@internal"
+      },
+      "cd-api-mcp-auth": {
+        "rule": "Host(`api.centralldark.com`) && (((Path(`/.well-known/oauth-authorization-server`) || Path(`/.well-known/oauth-protected-resource`) || Path(`/api/mcp-info`) || Path(`/authorize`) || Path(`/device/pair/status`)) && (Method(`GET`) || Method(`HEAD`))) || ((Path(`/authorize`) || Path(`/token`) || Path(`/register`) || Path(`/device/desktop/start`) || Path(`/device/desktop/session/check`) || Path(`/device/pair/start`) || Path(`/device/pair/status`) || Path(`/device/token/refresh`) || Path(`/device/heartbeat`) || Path(`/device/devices/self/revoke`)) && Method(`POST`)) || ((Path(`/.well-known/oauth-authorization-server`) || Path(`/.well-known/oauth-protected-resource`) || Path(`/api/mcp-info`) || Path(`/authorize`) || Path(`/device/pair/status`) || Path(`/token`) || Path(`/register`) || Path(`/device/desktop/start`) || Path(`/device/desktop/session/check`) || Path(`/device/pair/start`) || Path(`/device/token/refresh`) || Path(`/device/heartbeat`) || Path(`/device/devices/self/revoke`)) && Method(`OPTIONS`)))",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 300,
+        "tls": {},
+        "service": "cd-api-mcp"
+      }
+    },
+    "middlewares": {
+      "cd-api-mcp-health-path": {
+        "replacePath": {
+          "path": "/health"
+        }
+      }
+    },
+    "services": {
+      "cd-api-mcp": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://centraldark-mcp-api:9100"
+            }
+          ],
+          "passHostHeader": true
+        }
+      }
+    }
+  },
+  "tls": {
+    "certificates": [
+      {
+        "certFile": "/data/centraldark-api.crt",
+        "keyFile": "/data/centraldark-api.key"
+      }
+    ]
+  }
+}
