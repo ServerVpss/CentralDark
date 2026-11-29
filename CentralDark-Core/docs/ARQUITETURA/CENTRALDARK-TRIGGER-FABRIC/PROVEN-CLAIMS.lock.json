@@ -1339,6 +1339,93 @@
         "screen/audio status"
       ],
       "runtime_pass_claimed": false
+    },
+    "HALO_CUA_TARGETED_CASA_DEV_VISUAL": {
+      "claim_key": "HALO_CUA_TARGETED_CASA_DEV_VISUAL",
+      "owner": "apps/modulos/centraldark-halo-main/",
+      "lock_key": "4fb8b127ddc7512ee1bdd1b5125b4c004bdf345c33e0277d7ba7326b0532160b",
+      "state": "SEALED_PROVEN",
+      "proof_target": "CASA_SEGREDO_DEV_MONITOR_1_HALO_AND_CUA_VISUAL",
+      "observed_at": "2026-11-29T22:49:10.370Z",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7264006895",
+      "receipt_ref": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7264006895",
+      "counterproof": "PASS",
+      "proof": {
+        "baseline": "MOLDURA_ABSENT_CUA_VISIBLE",
+        "native_tests": "20/20",
+        "build_exit": 0,
+        "process": "SAME_REMOTE_AGENT_OWNER",
+        "overlay_before": 0,
+        "overlay_target_only": 1,
+        "overlay_after": 0,
+        "monitor_human": 1,
+        "control_monitor_human": 3,
+        "cua_blinks": 3,
+        "final_state": "idle",
+        "human_visual": "PASS",
+        "human_confirmation": "inclusive agora funcionou corretamente"
+      },
+      "proven_path_replay": {
+        "marker": "PROVEN_PATH_REPLAY_LOCK",
+        "dependency_fingerprint": "57a650c13ce88660a68fd875bbb282f1e76b768cbd44955e60d924c4d7bb4ae0",
+        "fingerprint_material": [
+          "exe_blob:a4ce6ceb047b737dc2b83c691bab5d1a5d03918f",
+          "focus_blob:fac1ecea93deb3bd950f6f7dacf7a427fa827798",
+          "lib_blob:59dd659d9ae9831e3a45e6e8265f4c6765505f91",
+          "renderer:centraldark-halo-lite",
+          "runtime_host:SEGREDO",
+          "state_script_blob:833a133853e787bce46b064a078c76d34f33890a"
+        ],
+        "recipe_owner": ".agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/SKILL.md#29112026---rov-halo--mouse-virtual-pergunta-natural-contraprova-e-cadeado",
+        "execution_policy": "MUTATING_AUTHORIZED_ONLY",
+        "commands_executable": false,
+        "execution_commands": [
+          "Recover prior receipt and compare dependency fingerprint; resolve current monitor and owner PID/HWND, check idle and one writer",
+          "& \"${HALO_OWNER_ROOT}\\scripts\\windows\\Test-State.ps1\" -State working -Monitor ${HUMAN_MONITOR} -BlinkCursor",
+          "Emit natural visual confirmation question while signal is active",
+          "Read current state and enumerate visible owned overlay windows; verify exactly one on target",
+          "In finally, if the same event is still owned, run & \"${HALO_OWNER_ROOT}\\scripts\\windows\\Test-State.ps1\" -State idle",
+          "Record human answer against this replay and classify effect"
+        ],
+        "proof_commands": [
+          "Verify owner and target live; visible overlays before=0, during=1 at target, after=0",
+          "Check native log for three Cua blinks and cleanup; verify control window remains on intended monitor",
+          "Require explicit human affirmation for new visual validation; negative or partial answer reopens affected cone only"
+        ],
+        "expected_results": [
+          "SAME_AGENT_OWNER",
+          "TARGET_ONLY_OVERLAY",
+          "CUA_VISIBLE_HUMAN_CONFIRMED",
+          "FINAL_STATE_IDLE",
+          "NO_OVERLAY_LEAK"
+        ],
+        "environment_bindings": [
+          "HALO_OWNER_ROOT",
+          "HUMAN_MONITOR"
+        ],
+        "self_test_command": "Replay existing Test-State.ps1 with monitor 1 and BlinkCursor; independent Win32 enumeration before/during/after; human counterproof",
+        "self_test_result": "PASS_CASA_DEV_M1_20261129",
+        "result_match_policy": "RESULT_SCHEMA_AND_EXPECTED_EFFECT_MUST_MATCH",
+        "raw_output_byte_equality_required": false
+      },
+      "human_gate": {
+        "question": "👑 Chefe, o senhor viu se o Halo e o mouse virtual funcionaram corretamente no monitor que o senhor pediu? 👀🪬",
+        "timing": "WHEN_VISUAL_SIGNAL_ACTIVE",
+        "new_replay_requires_own_answer": true,
+        "prior_confirmation_not_current_pixels": true,
+        "answer_language": "PT_BR_NATURAL",
+        "positive": "SEAL_ONLY_PROVED_SCOPE",
+        "partial_or_negative": "RECOVER_AFFECTED_CONE_AND_RETEST",
+        "missing_or_ambiguous": "PENDING",
+        "new_question_consumption": "PENDING_NEXT_REPLAY"
+      },
+      "limits": {
+        "all_monitors": "NOT_PROVEN",
+        "dev_main_parity": "PENDING",
+        "chat_handoff": "NOT_PROVEN",
+        "automated_loader_replay": "PENDING"
+      },
+      "next_cursor": "REPLAY_M1_WITH_NATURAL_QUESTION_AND_RECORD_NEW_HUMAN_RESPONSE"
     }
   }
 }
