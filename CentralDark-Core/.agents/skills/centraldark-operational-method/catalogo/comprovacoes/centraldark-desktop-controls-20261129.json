@@ -258,6 +258,50 @@
           "status": "PROVEN",
           "scope": "DOM/CSS medidos na Casa, sem prova pixel a pixel ou outros viewports; Orb e cliente intactos. Não confundir herança de controles com permissão/voz real.",
           "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261731845"
+        },
+        "unified_background": {
+          "source_commit": "86dac59cf4a75dad2dde07b7ca344d8eb3970359",
+          "observed_at": "2026-11-29T20:20:16.139Z",
+          "owner": "apps/desktop/src/app/native-os/native-shell.css",
+          "selector": ".cdos-chat[data-cdos-conversation=halo]",
+          "local_blob": "28773d2b1dee8812e9408497e73b72e5f5a75345",
+          "pr_blob": "2cfcde8b6a109a30bf6c6f286cf2913a1da78c4b",
+          "before": {
+            "background": "oklch(0.165 0.016 265)",
+            "border_px": 1,
+            "radius_px": 16,
+            "padding_px": 12
+          },
+          "after": {
+            "background": "transparent",
+            "border_px": 0,
+            "radius_px": 0,
+            "padding_px": 13,
+            "ancestor_background": "rgb(16, 17, 19)"
+          },
+          "proof": {
+            "viewport_px": [
+              1920,
+              992
+            ],
+            "composer_rect_unchanged": [
+              535.5,
+              791.3125,
+              938,
+              147.359375
+            ],
+            "orb_rect_unchanged": [
+              1489.5,
+              791,
+              175,
+              175
+            ],
+            "gap_px": 16,
+            "composer_styles_unchanged": true
+          },
+          "status": "PROVEN",
+          "scope": "Somente fundo externo no Desktop DEV; sem alterar chat, Orb, cliente, motor ou outras superfícies.",
+          "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262007320"
         }
       }
     },
@@ -878,6 +922,12 @@
       "sha256": "b24ed0feb61b90e174ef7107b0b007120d028e7d432bcd633e31909144cee786",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261731845",
       "escopo": "Correção humana: Orb lateral e paridade de acabamento; medir eixo horizontal e sobreposição vertical, não só existência do componente."
+    },
+    {
+      "arquivo": "chat-unified-background-20261129.json",
+      "sha256": "2ccff5105fbfdd972a572d260fdcb30f8db84ecf617cbec7de8181e97c5b0390",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7262007320",
+      "escopo": "Remoção da camada externa e contraprova de geometria e estilos preservados"
     }
   ],
   "contraprova": [
