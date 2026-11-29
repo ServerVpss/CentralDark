@@ -25,7 +25,7 @@ const ICONS = {
   centraldarkbot: Bot, design: Sparkles, arquitetura: FolderKanban,
   "agent-mode": Bot, "html-consolidation": FileText, forja: Wrench,
   "forja-regras": ShieldCheck, "forja-inventario": ClipboardList,
-  "gram-permissions": ShieldCheck, hermes: Bot, goals: Target,
+  "gram-permissions": ShieldCheck, hermes: CentralDarkEye, goals: Target,
   "dream-reviewer": Clock3, genesis: Sparkles, obsidian: BookText,
   pr1873: Code2, gram: MessageCircle, unigram: MessageCircle,
   downloads: FileText, evidencias: ClipboardList

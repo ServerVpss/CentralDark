@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, Monitor, MonitorPlay, Users,
+  Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, Monitor, Users,
   LogOut, Play, RefreshCw, Router, ShieldCheck, TriangleAlert
 } from "lucide-react";
 import { CentralDarkEye } from "@/components/brand-mark";
@@ -172,7 +172,7 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
         <div className="bridge-hero-controls">
           <StatusPill level={localLevel}>{localLevel==="pass"?"CASA CONECTADA":localLevel==="fail"?"CASA SEM RESPOSTA":"VÍNCULO A CONFIRMAR"}</StatusPill>
           <button type="button" className="bridge-os-entry-button bridge-action-primary" onClick={onOpenOs}>
-            <MonitorPlay size={19}/> Abrir CENTRALDARK · OS
+            <CentralDarkEye size={19}/> Abrir CENTRALDARK · OS
           </button>
         </div>
         <div className="bridge-orbit bridge-control-eye" aria-hidden="true">
