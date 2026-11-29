@@ -462,7 +462,7 @@ function Chat({ openDesktop }) {
     }
   };
 
-  return <section className="cdos-chat" aria-label="Conversa CENTRALDARK · OS">
+  return <section className="cdos-chat" data-cdos-conversation="halo" aria-label="Conversa CENTRALDARK · OS">
     <div className="cdos-chat-hero">
       <span className="cdos-eyebrow">CENTRALDARK · CONVERSA</span>
       <h1>Como posso ajudar?</h1>
@@ -477,9 +477,7 @@ function Chat({ openDesktop }) {
         </article>)}
     </div>
 
-    <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
-      <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} controlRef={jarvisControl} onMicStateChange={setJarvisMic} />
-    </aside>
+    <div className="cdos-chat-bottom-row">
     <div className="cdos-chat-bottom" ref={composerRef}>
       <form className="cdos-chat-compose" onSubmit={submitLocal}>
         <textarea ref={inputRef} aria-label="Sua mensagem"
@@ -574,6 +572,10 @@ function Chat({ openDesktop }) {
         </button>
       </div>
       {launchState && <small className="cdos-chat-launch-state" role="status">{launchState}</small>}
+    </div>
+    <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
+      <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} controlRef={jarvisControl} onMicStateChange={setJarvisMic} />
+    </aside>
     </div>
   </section>;
 }
