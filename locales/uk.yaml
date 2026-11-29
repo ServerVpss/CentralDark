@@ -690,6 +690,9 @@ gateway:
     native_stream_placeholder: "💬 Очікую на ваш вибір..."
     skip_hint: 'Відповідайте «skip», щоб пропустити це питання.'
   errors:
+    repetition_truncated: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so continuing would only produce more repeated text. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stream_cut: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the stream was stopped instead of running on. The partial response was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
+    repetition_stopped: "⚠️ **Response Stopped — Repetition Detected**\n\nThe model fell into a repetition loop while writing this response, so the repeated output was discarded.\n\n→ Switch to a different model with `/model`\n→ Or resend your message (your conversation history is preserved)"
     rate_limited: "⏱️ Сервіс AI-моделі обмежує частоту запитів. Зачекайте трохи, а потім скористайтеся /retry."
     auth_failed: "⚠️ Не вдалося ввійти в сервіс AI-моделі. Скористайтеся /login, щоб увійти знову, або попросіть того, хто адмініструє цього бота, виконати `hermes doctor` на хості."
     bad_request: "⚠️ Сервіс AI-моделі відхилив цей запит. Спробуйте переформулювати повідомлення або скористайтеся /model, щоб змінити модель."

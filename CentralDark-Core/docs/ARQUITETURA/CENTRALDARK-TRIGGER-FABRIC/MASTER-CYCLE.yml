@@ -38,6 +38,18 @@ fix_point_reference_pack:
     - docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md
     - docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md
     - docs/CONSCIENCIA/MAPA-DO-CEREBRO.md
+  cooperative_mode:
+    trigger_id: MODO_COOPERATIVO
+    learning_owner_ref: "CENTRALDARK_AI_BOOT.yaml#execution_first_recorded_recipe.learning_owner"
+    required_on_explicit_request: true
+    required_reading: [BOOT_THEN_LEIA, ALL_SEVEN_REFERENCE_OWNERS, EXISTING_LEARNING_NOTE, PERTINENT_CONTENT]
+    fiscal: scripts/trigger-fabric/rastro_fiscal.py
+    readback_consumer: "scripts/trigger-fabric/centraldark_full_trigger_boot.py#cooperative_learning_readback"
+    missing_or_invalid_read: BLOCK_COOPERATIVE_ACTIVATION
+    no_mutation_authority: true
+    human_authority_preserved: true
+    hash_is_not_semantic_application: true
+    no_parallel_loader: true
   presentation:
     compact_hud: "🪬 CENTRALDARK — !MICHELIN ⭐⭐⭐"
     show_for_active_master_session: true

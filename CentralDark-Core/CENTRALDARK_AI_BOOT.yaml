@@ -262,6 +262,14 @@ CENTRALDARK_AI_BOOT:
     evidence_scope: "HTTPS_TRANSPORT_AND_ANONYMOUS_MCP_BARRIER"
     reuse: "RECOVER_SAME_MISSION_CHECKPOINT; COMPARE_RELEVANT_FINGERPRINT; REVALIDATE_AFFECTED_CONE_ONLY"
     automatic_runtime_consumption: "NOT_PROVEN"
+    cooperative_mode:
+      owner: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml#fix_point_reference_pack"
+      trigger: MODO_COOPERATIVO
+      explicit_request_requires: [BOOT_THEN_LEIA, READ_ALL_SEVEN_REFERENCE_OWNERS, READ_EXISTING_LEARNING_OWNER, VERIFY_NOTE_FISCAL, APPLY_PERTINENT_CONTENT]
+      reading_is_mandatory: true
+      use_existing_learning_owner_above: true
+      no_readback_no_cooperative_activation: true
+      no_new_authority_or_loader: true
 
   # Contrato compacto e portátil para qualquer chat/superfície.
   # Identidade e invariantes são fixas; HEADs, writer, rotas e evidência são resolvidos no boot.
