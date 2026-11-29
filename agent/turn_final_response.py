@@ -22,11 +22,6 @@ from agent.turn_empty_response import (
 from agent.turn_stop_gates import apply_stop_gates
 from agent.turn_truncation import partial_result, repetition_copy
 
-_REPETITION_STOPPED = repetition_copy(
-    "before delivery",
-    "so the repeated output was discarded.",
-    "; refusing to return a",
-)
 logger = logging.getLogger("agent.conversation_loop")
 
 # Ephemeral retry scaffolding rows popped before the final answer becomes durable.
@@ -312,7 +307,11 @@ def finish_text_response(
         and len(final_response) >= STOP_PATH_MIN_CHARS
         and is_runaway_repetition(final_response)
     ):
-        line, user_response, error = _REPETITION_STOPPED
+        line, user_response, error = repetition_copy(
+            "before delivery",
+            "gateway.errors.repetition_stopped",
+            "; refusing to return a",
+        )
         agent._vprint(f"{agent.log_prefix}{line}", force=True, diagnostic=True)
         agent._cleanup_task_resources(effective_task_id)
         agent._persist_session(messages, conversation_history)

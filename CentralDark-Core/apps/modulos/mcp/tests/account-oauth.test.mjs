@@ -18,6 +18,20 @@ assert.ok(["src","dist"].includes(target));
 if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
     globalThis.fetch = async (input, options = {}) => {
         const url = new URL(input);
+        if (url.origin === "http://centraldark_centraldark-agent:8642") {
+            assert.equal(options.redirect, "error");
+            assert.equal(options.method, "GET", "fixture only allows native GET");
+            if (url.pathname === "/health") {
+                assert.equal(options.headers.Authorization, undefined);
+                return Response.json({status:"ok"});
+            }
+            assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
+            const fixture = JSON.parse(readFileSync(process.env.CD_ACCOUNT_FIXTURE, "utf8"));
+            if (fixture.hermesAuthRejected) return Response.json({}, {status:401});
+            if (url.pathname === "/v1/capabilities")
+                return Response.json({endpoints:{runs:"/v1/runs"},fixture:true});
+            return Response.json({}, {status:404});
+        }
         if (url.origin !== supabase) throw Error("FIXTURE_EXTERNAL_NETWORK_DENIED");
         assert.equal(options.redirect, "error");
         const fixture = JSON.parse(readFileSync(process.env.CD_ACCOUNT_FIXTURE, "utf8"));
@@ -72,6 +86,9 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
         MCP_ADMIN_COOKIE_SECRET:"fixture_cookie_secret",MCP_ADMIN_PASSWORD:"fixture_admin_password",
         HUB_SUPABASE_URL:supabase,HUB_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_fixture",
         MCP_STATE_FILE:statePath,CENTRALDARK_DEVICE_REGISTRY_PATH:registryPath,CENTRALDARK_DESKTOP_PAIRING_ENABLED:"1",
+        CENTRALDARK_HERMES_API_URL:"http://centraldark_centraldark-agent:8642",
+        CENTRALDARK_HERMES_API_KEY:"fixture-hermes-key",
+        MCP_AUDIT_DIR:join(dir,"audit"),
         CD_ACCOUNT_TEST_CHILD:"1",CD_ACCOUNT_TEST_TARGET:target,CD_ACCOUNT_FIXTURE:fixturePath,
         ...(durable?{CENTRALDARK_MCP_SESSION_VALIDATOR_KEY:proofKey}:{})};
     let child, childOutput="";
@@ -207,6 +224,39 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.ok(!init.body.result.capabilities.events);
             assert.match(init.body.result.instructions,/mcp_account_info/);
             assert.equal((await rpc(user,"resources/list")).body.result.resources.length,0);
+        });
+        await t.test("Hermes native result envelope through real fixture OAuth HTTP dispatcher",async()=>{
+            const list=await names(admin);
+            assert.ok(list.includes("mcp_admin_call"));
+            assert.ok(!list.includes("hermes_delegar_tarefa"));
+            const query={tool:"hermes_delegar_tarefa",input:{acao:"status"}};
+            const deny=await call(adminPersonal,"mcp_admin_call",query);
+            assert.equal(deny.body.result.isError,true);
+            const res=await call(admin,"mcp_admin_call",query);
+            assert.equal(res.status,200);
+            assert.equal(res.body.result.isError,false);
+            const value=decode(res);
+            assert.deepEqual(res.body.result.structuredContent.result,value);
+            assert.equal(value.status,"HERMES_NATIVE_AUTH_READ_VERIFIED");
+            assert.equal(value.ok,true);
+            assert.equal(value.capabilitiesHttp,200);
+            assert.equal(value.effectVerified,false);
+            fixture.hermesAuthRejected=true;
+            save();
+            try {
+                const failed=await call(admin,"mcp_admin_call",query);
+                assert.equal(failed.body.result.isError,true);
+                assert.equal(decode(failed).status,"HERMES_NATIVE_AUTH_REQUIRED");
+                assert.equal(decode(failed).effectVerified,false);
+                assert.deepEqual(failed.body.result.structuredContent.result,decode(failed));
+            } finally {
+                delete fixture.hermesAuthRejected;
+                save();
+            }
+            const write=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"delegar",objetivo:"fixture",identificador:"fixture-guard"}});
+            const rejected=decode(write);
+            assert.equal(rejected.ok,false);
+            assert.equal(rejected.status,"DESTRUTIVA_EM_QUARENTENA");
         });
         await t.test("owner-bound device list excludes other and unbound devices",async()=>{
             const list=decode(await call(user,"mcp_my_devices"));
