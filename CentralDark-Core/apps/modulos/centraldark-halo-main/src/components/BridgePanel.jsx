@@ -15,6 +15,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import "./BridgePanel.css";
+import { JarvisParticleOrb } from "./JarvisParticleOrb";
 import {
   Activity,
   Cable,
@@ -25,6 +26,7 @@ import {
   Play,
   RefreshCw,
   Router,
+  Settings,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
@@ -41,6 +43,71 @@ const initialState = {
  * POR_QUE: um indicador verde nao substitui prova de motor/pareamento.
  * CONTRATO: somente apresenta state e children; nao chama backend.
  */
+function ObservingEye() {
+  const [blink, setBlink] = useState(false);
+  const [gaze, setGaze] = useState(0);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let blinkTimer, openTimer, gazeTimer, focusTimer, returnTimer;
+    const scheduleBlink = () => {
+      blinkTimer = window.setTimeout(() => {
+        setBlink(true);
+        openTimer = window.setTimeout(() => {
+          setBlink(false);
+          scheduleBlink();
+        }, 180);
+      }, 4500 + Math.random() * 6500);
+    };
+    const scheduleGaze = () => {
+      gazeTimer = window.setTimeout(() => {
+        setFocused(false);
+        setGaze(Math.random() < 0.5 ? -0.8 : 0.8);
+        focusTimer = window.setTimeout(() => setFocused(true), 800);
+        returnTimer = window.setTimeout(() => setGaze(0), 1400 + Math.random() * 800);
+        scheduleGaze();
+      }, 3000 + Math.random() * 5000);
+    };
+    const updateMotion = () => {
+      window.clearTimeout(blinkTimer);
+      window.clearTimeout(openTimer);
+      window.clearTimeout(gazeTimer);
+      window.clearTimeout(focusTimer);
+      window.clearTimeout(returnTimer);
+      setFocused(false);
+      setBlink(false);
+      setGaze(0);
+      if (!motion.matches) {
+        scheduleBlink();
+        scheduleGaze();
+      }
+    };
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    return () => {
+      motion.removeEventListener("change", updateMotion);
+      window.clearTimeout(blinkTimer);
+      window.clearTimeout(openTimer);
+      window.clearTimeout(gazeTimer);
+      window.clearTimeout(focusTimer);
+      window.clearTimeout(returnTimer);
+    };
+  }, []);
+
+  return (
+    <svg width="94" height="94" viewBox="0 0 32 32" fill="none"
+      stroke="currentColor" strokeWidth="1.2" focusable="false" aria-hidden="true">
+      <circle cx="16" cy="16" r="12" />
+      <g style={{ transformOrigin: "16px 16px", transform: blink ? "scaleY(0.08)" : "scaleY(1)", transition: "transform 90ms ease-in-out" }}>
+        <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
+        <circle cx="16" cy="16" r={focused ? 3.45 : 3.7} style={{ transform: `translateX(${gaze}px)`, transition: "transform 700ms ease-in-out, r 450ms ease-in-out" }} />
+      </g>
+      <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
+    </svg>
+  );
+}
+
 function StatusPill({ state, children }) {
   return <span className={`status-pill ${state}`}>{children}</span>;
 }
@@ -117,6 +184,7 @@ export default function BridgePanel({ centralDark }) {
   const [loading, setLoading] = useState(true);
   const [action, setAction] = useState(null);
   const [clockNow, setClockNow] = useState(0);
+  const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
 
   // Contagem local a cada segundo; nenhuma nova requisição ao backend.
   useEffect(() => {
@@ -195,8 +263,8 @@ export default function BridgePanel({ centralDark }) {
       setAction({
         name,
         state: complete ? "pass" : "running",
-        text: result.state === "AUTH_RESULT_PENDING" ? "Estamos verificando o vínculo."
-          : result.code ? "Confira o código e confirme o vínculo nesta janela."
+        text: result.state === "AUTH_RESULT_PENDING" ? "Digite o código na página do MCP para vincular o dispositivo."
+          : result.code ? "Confira o código e confirme o vínculo no MCP."
           : result.state === "LOCAL_TOKEN_UNVERIFIED" ? "Estamos verificando o dispositivo."
           : result.state === "PAIRED_VERIFIED" ? "Dispositivo vinculado." : complete ? "Ação concluída." : "Aguardando confirmação.",
       });
@@ -273,6 +341,7 @@ export default function BridgePanel({ centralDark }) {
           </div>
         </div>
         <div className="topbar-actions">
+          <button className="icon-button" type="button" aria-label="Configurações de áudio" aria-expanded={audioSettingsOpen} onClick={() => setAudioSettingsOpen((open) => !open)}><Settings size={18} /></button>
           <button className="icon-button" onClick={() => void runAction("logout", logout)} title={auth.user?.email || ""}>Sair da conta</button>
           <button className="icon-button" onClick={() => void runAction("refresh", refresh)} disabled={loading} aria-label="Atualizar status">
             <RefreshCw size={16} className={loading ? "spin" : ""} />
@@ -294,7 +363,7 @@ export default function BridgePanel({ centralDark }) {
         <div className="hero-orbit">
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
-          <ShieldCheck size={54} />
+          <ObservingEye />
         </div>
       </section>
 
@@ -355,7 +424,7 @@ export default function BridgePanel({ centralDark }) {
         <section className="pairing-options" aria-label="Confirmar vínculo do dispositivo">
           <div>
             <strong>Seu código: <code>{status.pairing.code}</code></strong>
-            <p>Confira o código e confirme para vincular este computador à sua conta.</p>
+            <p>Digite o código na página do MCP. Se fechou a página, use Confirmar vínculo para abri-la novamente.</p>
           </div>
           <div className="pairing-option-buttons"><button disabled={!centralDark.canPair} onClick={() => runAction("confirmar-codigo", (traceId) => centralDark.confirmPair(traceId))}><ShieldCheck size={17} /> Confirmar vínculo</button></div>
         </section>
@@ -428,6 +497,10 @@ export default function BridgePanel({ centralDark }) {
           }
         />
       </section>
+
+      <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
+        <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} />
+      </aside>
 
       <footer className="status-footer">
         <span className="status-footer-last">

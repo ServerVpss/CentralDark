@@ -45,9 +45,9 @@
   "revisadoPor": "Hermes (reconciliacao casa_pulse) sob ordem do Chefe",
   "geradoPor": "scripts/gerar-manifesto-destrutivas.mjs",
   "resumo": {
-    "descobertasNoCodigo": 22,
+    "descobertasNoCodigo": 23,
     "aprovadas": 12,
-    "emEngenhariaDeCompensacao": 10,
+    "emEngenhariaDeCompensacao": 11,
     "aprovadasNestaRodada": 0
   },
   "destrutivasAprovadas": [
@@ -464,15 +464,43 @@
       "responsavel": "Hermes (reconciliacao de inventario) — implementacao; Chefe/SEGREDO — aprovacao final",
       "ultimoTeste": "2026-11-17: reconciliacao de inventario — 22 destrutivas no runtime x 21 no manifesto; casa_pulse era a UNICA desconhecida e derrubava auditStartupReady",
       "proximoExperimento": "gravar event_id no dedupe persistente antes do despacho, despachar um evento de teste e provar cancelamento do item no Trigger Fabric"
+    },
+    {
+      "nome": "hermes_delegar_tarefa",
+      "grupo": "core",
+      "arquivo": "src/tools/core/hermes_delegar_tarefa.js",
+      "anunciadaEmToolsJson": false,
+      "provider": "Hermes API nativa / rede interna EasyPanel",
+      "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
+      "efeitoAtual": "QUARENTENA da ação delegar; status e consultar são classificadas somente-leitura pelo dispatcher existente.",
+      "porQueNaoPassa": "A admissão de uma tarefa autônoma pode produzir mutações; HTTP 202 e testes simulados não provam efeito, persistência e compensação real.",
+      "compensacaoAConstruir": "Reutilizar os controles nativos do run, verificar estado anterior, stop e efeitos reais; não prometer rollback de efeitos externos pelo simples cancelamento do run.",
+      "comoDescobrir": "Provar admissão autorizada e leitura do mesmo run_id, efeitos limitados, cancelamento e contraprova pelo dispatcher canônico.",
+      "faltaNoHandler": "Vínculo de serviço persistente e autorização/efeito/compensação comprovados no runtime implantado.",
+      "gateFinal": {
+        "AUTHORIZATION_PROVED": false,
+        "STATE_BEFORE_CAPTURED": false,
+        "ACTION_PROVED": false,
+        "RECEIPT_PERSISTED": false,
+        "COMPENSATION_EXECUTED": false,
+        "ORIGINAL_STATE_RESTORED": false,
+        "DOUBLE_COMPENSATION_SAFE": false,
+        "NEGATIVE_TESTS_PASS": false,
+        "NO_SECRET_LEAK": false
+      },
+      "avaliadaEm": "2026-11-29",
+      "responsavel": "CentralDark MCP / Hermes; autoridade final CHEFE",
+      "ultimoTeste": "2026-11-29: 8/8 src, 8/8 dist com fixtures; rede privada e GET autenticados /v1/models e /v1/capabilities HTTP 200 no runtime Contabo. Não houve POST real pelo adaptador.",
+      "proximoExperimento": "Promover somente MCP com vínculo de serviço privado, validar catálogo e status via OAuth admin; provar uma tarefa delimitada pela rota canônica antes de retirar a quarentena."
     }
   ],
   "politicaCatalogo": {
-    "modo": "RECONHECER_20_POR_NOME_SEM_APROVACAO_AUTOMATICA",
+    "modo": "RECONHECER_23_POR_NOME_SEM_APROVACAO_AUTOMATICA",
     "fonteUnica": "destrutivasAprovadas + destrutivasEmRevisao",
     "revisaoEmQuarentenaPontual": true,
     "novaDestrutivaDesconhecida": "BLOQUEADA",
     "diferencaEntreAprovadasERuntimeNaoEBloqueioGlobal": true,
     "confirmacaoAdminEAuditoriaContinuam": true,
-    "nota": "20 ferramentas conhecidas nao significa 20 executaveis. As 8 em revisao aguardam os gates declarados."
+    "nota": "23 ferramentas conhecidas nao significa 23 executaveis. As 11 em revisao aguardam os gates declarados."
   }
 }
