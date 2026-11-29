@@ -1451,10 +1451,10 @@ body:has(.cdos-agent-bridge) .cdos-titlebar-svg { display:block; flex:none; }
   --cdos-gold: var(--gold);
   box-sizing: border-box;
   max-width: 1155px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface);
+  padding: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; flex: 0 0 auto; width: 100%; min-width: 0; }
 .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom { min-width: 0; margin-top: 0; }
