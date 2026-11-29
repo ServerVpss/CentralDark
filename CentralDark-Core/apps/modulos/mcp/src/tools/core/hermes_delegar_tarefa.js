@@ -10,7 +10,15 @@ const ID = /^[A-Za-z0-9._:@-]{1,160}$/;
 const STATES = new Set(["queued", "started", "running", "completed", "failed", "cancelled", "interrupted", "unknown"]);
 
 function result(ok, status, extra = {}) {
-  return { ok, tool: NAME, status, ...extra, effectVerified: false };
+  const text = JSON.stringify({ ok, tool: NAME, status, ...extra, effectVerified: false });
+  const payload = JSON.parse(text);
+  // The dispatcher and SDK require the canonical MCP result envelope.
+  // Mirror the same payload in both representations; never report a failed read as success.
+  return {
+    content: [{ type: "text", text }],
+    structuredContent: { result: payload },
+    isError: !ok,
+  };
 }
 function adminContext(ctx) {
   return ctx?.admin === true
@@ -84,16 +92,16 @@ const inputSchema = z.object({
   recibo: z.string().max(120).optional(),
 }).superRefine((v, ctx) => {
   if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
-    ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estÃ¡vel." });
+    ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estável." });
   if (v.acao === "delegar" && (v.entregarEm || v.autorizacoes?.length))
-    ctx.addIssue({ code: "custom", message: "Callbacks externos e autorizaÃ§Ãµes declaradas pelo cliente nÃ£o sÃ£o aceitos." });
+    ctx.addIssue({ code: "custom", message: "Callbacks externos e autorizações declaradas pelo cliente não são aceitos." });
   if (v.acao === "consultar" && !v.recibo)
-    ctx.addIssue({ code: "custom", message: "Consultar exige o recibo retornado na admissÃ£o." });
+    ctx.addIssue({ code: "custom", message: "Consultar exige o recibo retornado na admissão." });
 });
 const DELEGATION_A2A_TOOL = {
   name: NAME,
-  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saÃºde/capacidades, acao=delegar com identificador estÃ¡vel para admissÃ£o e acao=consultar com recibo prÃ³prio. DelegaÃ§Ã£o autÃ´noma Ã© mutante e segue o manifesto administrativo; nÃ£o confirma efeito nem amplia permissÃµes.",
-  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegaÃ§Ã£o e recibo" },
+  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
   inputSchema,
   classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" }),
   handler: async (raw, ctx) => {

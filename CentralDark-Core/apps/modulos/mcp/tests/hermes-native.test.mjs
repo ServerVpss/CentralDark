@@ -24,7 +24,15 @@ globalThis.fetch=async (target,options)=>{
   if(target.endsWith("/v1/runs/"+runId)) return new Response(JSON.stringify({run_id:runId,status:"completed",output:"fixture-private"}),{status:200});
   return new Response(JSON.stringify({endpoints:{runs:"/v1/runs"},runtime:{secret:"fixture-private"}}),{status:200});
 };
-const invoke = (input, c=ctx) => tool.handler(input,c);
+const invoke = async (input, c=ctx) => {
+  const wire = await tool.handler(input,c);
+  assert.equal(wire.content.length,1);
+  assert.equal(wire.content[0].type,"text");
+  const payload = JSON.parse(wire.content[0].text);
+  assert.deepEqual(wire.structuredContent.result,payload);
+  assert.equal(wire.isError,!payload.ok);
+  return payload;
+};
 const delegation = {acao:"delegar",objetivo:"fixture task",identificador:"fixture-operation"};
 test("native health and authenticated capabilities; no raw secret",async()=>{
   const r=await invoke({acao:"status"});
