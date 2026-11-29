@@ -517,7 +517,21 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261037218",
       "restricao": "Antes/depois CDP: renderer Hermes, hash #/, mesmo target",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "visual_revision": {
+        "source_commit": "68639c3de1be94533f4946c92392666df687a369",
+        "visual_owner": "apps/desktop/src/app/native-os/AgentBridgeView.tsx",
+        "source_blob": "44dba81612bba1dcbc450bb5f6faff2f13b84846",
+        "icon_before": "MonitorPlay",
+        "icon_after": "CentralDarkEye",
+        "icon_source": "apps/desktop/src/components/brand-mark.tsx",
+        "icon_source_blob": "eccbf9bb2001d7c00566b4c6262993f354f8e26f",
+        "size_px": 19,
+        "observed_at": "2026-11-29T19:19:09.769Z",
+        "status": "PROVEN",
+        "effect": "Mesmo SVG oficial da marca; rota Hermes preservada",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261194799"
+      }
     },
     {
       "id": "bridge.pair",
@@ -685,7 +699,21 @@
       "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261037218",
       "restricao": "Antes cd:hermes mostrava NativePage; depois Hermes e flyout fechado",
       "acao_autorizada_por_mapa": false,
-      "condicional": false
+      "condicional": false,
+      "visual_revision": {
+        "source_commit": "68639c3de1be94533f4946c92392666df687a369",
+        "visual_owner": "apps/desktop/src/app/native-os/NativeShell.tsx",
+        "source_blob": "37b640b62fe6ea8d7a52571287214dafe531e8cd",
+        "icon_before": "Bot",
+        "icon_after": "CentralDarkEye",
+        "icon_source": "apps/desktop/src/components/brand-mark.tsx",
+        "icon_source_blob": "eccbf9bb2001d7c00566b4c6262993f354f8e26f",
+        "size_px": 18,
+        "observed_at": "2026-11-29T19:19:09.769Z",
+        "status": "PROVEN",
+        "effect": "Mesmo SVG oficial da marca; rota Hermes preservada",
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261194799"
+      }
     },
     {
       "id": "assistants.goals",
@@ -748,6 +776,12 @@
       "sha256": "24df39de803e0e4e17f32077cb986eee803bb9af4430ad77194e9060356abc85",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261037218",
       "escopo": "antes/depois, paridade Hermes e regressão Metas"
+    },
+    {
+      "arquivo": "eye-os-entry-20261129.json",
+      "sha256": "66545731395773d95a6c4f50da3a1ebb5fb2a5549d69217c5186cd58d8f5e8b8",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261194799",
+      "escopo": "SVG oficial nos dois acessos ao Hermes e contraprova de rota; fonte PR, execução DEV"
     }
   ],
   "contraprova": [
