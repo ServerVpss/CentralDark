@@ -36,6 +36,8 @@ const GROUP_ICONS = {
   "Assistentes e ideias": Bot, "Mensagens e arquivos": MessageCircle
 };
 const EXCLUDED = new Set(["geral", "visao", "biblioteca", "pendencias"]);
+// Hermes is the original renderer, not a separate NativePage.
+const sectionDestination = id => id === "hermes" ? "hermes" : "cd:" + id;
 const clamp = value => Math.min(420, Math.max(160, Math.round(value)));
 const readWidth = () => {
   try {
@@ -181,7 +183,7 @@ export function NativeShell({ children }) {
     }
     setFlyout({ key, pinned: true });
     if (firstId && key !== "library") {
-      navigate("cd:" + firstId, { keepFlyout: true });
+      navigate(sectionDestination(firstId), { keepFlyout: true });
     }
   };
 
@@ -331,7 +333,7 @@ export function NativeShell({ children }) {
           if (!links.length) return null;
           const GroupIcon = GROUP_ICONS[group.label] || Layers3;
           const open = flyout?.key === group.label;
-          const selected = links.some(([id]) => page === "cd:" + id);
+          const selected = links.some(([id]) => page === sectionDestination(id));
           return <div key={group.label} className="cdos-section cdos-flyout-anchor"
             onPointerEnter={event => hoverGroup(group.label, event)}
             onPointerLeave={leaveGroup}>
@@ -367,7 +369,7 @@ export function NativeShell({ children }) {
       {page === "hermes"
         ? <div className="cdos-hermes-page">{children}</div>
         : page === "agent"
-          ? <AgentBridgeView onOpenOs={() => navigate("os")} onNavigate={navigate} />
+          ? <AgentBridgeView onOpenOs={() => navigate("hermes")} onNavigate={navigate} />
           : <NativePage page={page} onNavigate={navigate}
               openDesktop={() => { navigate("os"); return { ready: true }; }} />}
     </div>
@@ -385,7 +387,7 @@ export function NativeShell({ children }) {
         onPointerLeave={leaveGroup}>
         {flyoutItems.map(([id, label]) => {
           const Icon = ICONS[id] || Grid2X2;
-          const target = "cd:" + id;
+          const target = sectionDestination(id);
           return <button type="button" role="menuitem" key={id}
             aria-current={page === target ? "page" : undefined}
             onClick={() => { dismissFlyout(); navigate(target); }}>
