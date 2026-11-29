@@ -13,8 +13,11 @@
 // @estado SOURCE_EDITED_BUILD_PENDING
 // @next_cursor testar novo pacote, autorizar somente com clique humano
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import "./BridgePanel.css";
+import NativeConversation from "./NativeConversation";
+import packageInfo from "../../package.json";
 import { JarvisParticleOrb } from "./JarvisParticleOrb";
 import {
   Activity,
@@ -23,6 +26,8 @@ import {
   Cloud,
   ExternalLink,
   KeyRound,
+  LogOut,
+  Monitor,
   Play,
   RefreshCw,
   Router,
@@ -37,6 +42,20 @@ const initialState = {
   tailscale: { available: false, state: "UNKNOWN" },
   pairing: { state: "UNPAIRED", code: null, deviceId: null },
 };
+
+const LIVE_LOG_DEFAULT_HEIGHT = 218;
+const LIVE_LOG_MIN_HEIGHT = 58;
+const LIVE_LOG_MAX_HEIGHT = 620;
+const LIVE_LOG_HEIGHT_STORAGE_KEY = "centraldark.remote.live-log-height";
+
+function readSavedLiveLogHeight() {
+  try {
+    const saved = Number(window.localStorage.getItem(LIVE_LOG_HEIGHT_STORAGE_KEY));
+    return Number.isFinite(saved) && saved >= LIVE_LOG_MIN_HEIGHT ? Math.min(LIVE_LOG_MAX_HEIGHT, saved) : LIVE_LOG_DEFAULT_HEIGHT;
+  } catch {
+    return LIVE_LOG_DEFAULT_HEIGHT;
+  }
+}
 
 /**
  * @rastro Sinalizacao visual para o estado recebido, sem inferir conectividade.
@@ -153,7 +172,7 @@ function formatSessionDuration(startedAt, now) {
  */
 function StatusCard({ icon: Icon, title, state, headline, detail }) {
   return (
-    <article className="status-card">
+    <article className="status-card" title={`${headline} · ${detail}`}>
       <div className="card-icon">
         <Icon size={20} strokeWidth={1.8} />
       </div>
@@ -185,6 +204,127 @@ export default function BridgePanel({ centralDark }) {
   const [action, setAction] = useState(null);
   const [clockNow, setClockNow] = useState(0);
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
+  const jarvisControl = useRef(null);
+  const [jarvisMic, setJarvisMic] = useState({ active: false, busy: false, error: "" });
+  // Temporário: trilha visível de leituras realmente feitas pelo app nativo.
+  const [liveEvents, setLiveEvents] = useState([]);
+  const [liveLogHeight, setLiveLogHeight] = useState(readSavedLiveLogHeight);
+  const [isResizingLiveLog, setIsResizingLiveLog] = useState(false);
+  const liveLogPanelRef = useRef(null);
+  const liveLogResizeRef = useRef(null);
+  const [liveLogBounds, setLiveLogBounds] = useState({ min: 180, max: LIVE_LOG_MAX_HEIGHT, actual: LIVE_LOG_DEFAULT_HEIGHT });
+
+  // Keep a preferred height, bounded by the actual shared viewport and chat reserve.
+  const measureLiveLogBounds = useCallback(() => {
+    const panel = liveLogPanelRef.current;
+    const shell = panel?.parentElement;
+    const chat = shell?.querySelector(".remote-conversation");
+    if (!panel || !chat) return { min: 180, max: LIVE_LOG_MAX_HEIGHT, actual: LIVE_LOG_DEFAULT_HEIGHT };
+    const actual = Math.round(panel.getBoundingClientRect().height);
+    const min = Math.max(LIVE_LOG_MIN_HEIGHT, Math.ceil(parseFloat(getComputedStyle(panel).minHeight) || LIVE_LOG_MIN_HEIGHT));
+    const reserve = Math.ceil(parseFloat(getComputedStyle(chat).minHeight) || 0);
+    const available = actual + Math.max(0, chat.getBoundingClientRect().height - reserve);
+    return { min, max: Math.max(min, Math.min(LIVE_LOG_MAX_HEIGHT, Math.floor(available))), actual };
+  }, []);
+
+  const clampLiveLogHeight = useCallback((candidate) => {
+    const { min, max } = measureLiveLogBounds();
+    return Math.round(Math.min(max, Math.max(min, candidate)));
+  }, [measureLiveLogBounds]);
+
+  const persistLiveLogHeight = useCallback((height) => {
+    try {
+      window.localStorage.setItem(LIVE_LOG_HEIGHT_STORAGE_KEY, String(height));
+    } catch {
+      // Memória de sessão continua funcional quando o armazenamento não está disponível.
+    }
+  }, []);
+
+  const appendLiveEvent = useCallback((level, message) => {
+    setLiveEvents((previous) => [
+      { id: globalThis.crypto.randomUUID(), at: Date.now(), level, message },
+      ...previous,
+    ].slice(0, 200));
+  }, []);
+
+  // Mesmo contrato da sidebar: captura o ponteiro, mede o delta e só persiste ao soltar.
+  const beginLiveLogResize = useCallback((event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    liveLogResizeRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeight: Math.round(liveLogPanelRef.current.getBoundingClientRect().height),
+      height: Math.round(liveLogPanelRef.current.getBoundingClientRect().height),
+    };
+    setIsResizingLiveLog(true);
+  }, []);
+
+  const moveLiveLogResize = useCallback((event) => {
+    const resize = liveLogResizeRef.current;
+    if (!resize || resize.pointerId !== event.pointerId) return;
+    const height = clampLiveLogHeight(resize.startHeight + event.clientY - resize.startY);
+    resize.height = height;
+    setLiveLogHeight(height);
+  }, [clampLiveLogHeight]);
+
+  const endLiveLogResize = useCallback((event) => {
+    const resize = liveLogResizeRef.current;
+    if (!resize || resize.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    persistLiveLogHeight(resize.height);
+    liveLogResizeRef.current = null;
+    setIsResizingLiveLog(false);
+  }, [persistLiveLogHeight]);
+
+  const restoreLiveLogHeight = useCallback(() => {
+    setLiveLogHeight(LIVE_LOG_DEFAULT_HEIGHT);
+    persistLiveLogHeight(LIVE_LOG_DEFAULT_HEIGHT);
+  }, [persistLiveLogHeight]);
+
+  useEffect(() => {
+    const panel = liveLogPanelRef.current;
+    if (!panel) return undefined;
+    const chat = panel.parentElement?.querySelector(".remote-conversation");
+    const sync = () => {
+      const next = measureLiveLogBounds();
+      setLiveLogBounds(previous => previous.min === next.min && previous.max === next.max && previous.actual === next.actual ? previous : next);
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(panel);
+    if (chat) observer.observe(chat);
+    sync();
+    return () => observer.disconnect();
+  }, [measureLiveLogBounds]);
+
+  // Fluxo nativo em tempo real do mesmo log sanitizado do CentralDark Casa Commander.
+  useEffect(() => {
+    if (!centralDark.isNative) return undefined;
+    let active = true;
+    const receive = (payload) => {
+      const event = payload && typeof payload === "object" ? payload : {};
+      appendLiveEvent(
+        ["ok", "warn", "error"].includes(event.level) ? event.level : "info",
+        typeof event.message === "string" ? event.message : "Evento do motor local",
+      );
+    };
+    if (typeof centralDark.getLiveLogs === "function") {
+      void centralDark.getLiveLogs().then((lines) => {
+        if (!active || !Array.isArray(lines)) return;
+        lines.forEach((message) => receive({ level: "info", message }));
+      }).catch(() => undefined);
+    }
+    const unlisten = listen("remote-bridge-log", (event) => {
+      if (active) receive(event.payload);
+    });
+    return () => {
+      active = false;
+      void unlisten.then((stop) => stop());
+    };
+  }, [centralDark, appendLiveEvent]);
 
   // Contagem local a cada segundo; nenhuma nova requisição ao backend.
   useEffect(() => {
@@ -200,28 +340,50 @@ export default function BridgePanel({ centralDark }) {
       const next = await centralDark.getStatus();
       setStatus(next);
       setClockNow(Date.now());
+      const mqtt = next.health?.mqtt || {};
+      const mqttState = typeof mqtt.state === "string" ? mqtt.state : "UNKNOWN";
+      const mqttSummary = mqtt.enabled && mqtt.connected
+        ? "MQTT_TRANSPORT_ENABLED"
+        : `MQTT_TRANSPORT_DISABLED (${mqttState})`;
+      appendLiveEvent(
+        next.health?.reachable ? "ok" : "warn",
+        next.health?.reachable
+          ? `Motor local respondeu · engine ${next.health?.engineConnected ? "conectado" : "aguardando"} · ${mqttSummary}`
+          : `Motor local ainda não respondeu · ${mqttSummary}`,
+      );
       void centralDark.recordDiagnostic("monitor-refresh", "ok");
       return next;
+    } catch (error) {
+      appendLiveEvent("error", "Falha ao consultar o motor local");
+      throw error;
     } finally {
       setLoading(false);
     }
-  }, [centralDark]);
+  }, [centralDark, appendLiveEvent]);
 
   useEffect(() => {
     let live = true;
     const bridge = centralDark;
 
     bridge.getAuthStatus().then((data) => {
-      if (live) setAuth({ ...data, checking: false });
-    }).catch(() => { if (live) setAuth({ authenticated: false, checking: false }); });
+      if (!live) return;
+      setAuth({ ...data, checking: false });
+      appendLiveEvent(data.authenticated ? "ok" : "warn",
+        data.authenticated ? "Sessão local confirmada" : "Sessão local indisponível");
+    }).catch(() => {
+      if (!live) return;
+      setAuth({ authenticated: false, checking: false });
+      appendLiveEvent("error", "Não foi possível ler a sessão local");
+    });
     return () => { live = false; };
-  }, [centralDark]);
+  }, [centralDark, appendLiveEvent]);
 
   useEffect(() => {
     if (!auth.authenticated) return;
     const refreshInBackground = () => { void refresh().catch((error) => centralDark.recordDiagnostic("monitor-refresh", "error", error)); };
     const kickoff = window.setTimeout(refreshInBackground, 0);
-    const timer = window.setInterval(refreshInBackground, 10000);
+    // Temporário: leitura curta para tornar a partida do motor observável.
+    const timer = window.setInterval(refreshInBackground, 5000);
     return () => { window.clearTimeout(kickoff); window.clearInterval(timer); };
   }, [refresh, auth.authenticated, centralDark]);
 
@@ -231,8 +393,10 @@ export default function BridgePanel({ centralDark }) {
     if (!auth.authenticated || typeof centralDark?.onPairingStatus !== "function") return;
     return centralDark.onPairingStatus((next) => {
       setStatus((current) => ({ ...current, pairing: next }));
+      appendLiveEvent(next.state === "PAIRED_VERIFIED" ? "ok" : "warn",
+        `Pareamento: ${next.state || "estado não informado"}`);
     });
-  }, [auth.authenticated, centralDark]);
+  }, [auth.authenticated, centralDark, appendLiveEvent]);
 
   /**
    * @rastro Encerrar a sessao de UI e descartar o estado exibido.
@@ -340,9 +504,10 @@ export default function BridgePanel({ centralDark }) {
             <strong>Agente Remoto</strong>
           </div>
         </div>
+        <span className="remote-product-version">CentralDark OS · Agente Remoto v{packageInfo.version}</span>
         <div className="topbar-actions">
-          <button className="icon-button" type="button" aria-label="Configurações de áudio" aria-expanded={audioSettingsOpen} onClick={() => setAudioSettingsOpen((open) => !open)}><Settings size={18} /></button>
-          <button className="icon-button" onClick={() => void runAction("logout", logout)} title={auth.user?.email || ""}>Sair da conta</button>
+          <button className="icon-button" type="button" aria-label="Configurações de áudio" aria-expanded={audioSettingsOpen} onClick={() => setAudioSettingsOpen((open) => !open)}><Settings size={18} aria-hidden="true" /><span>Configurações</span></button>
+          <button className="icon-button" onClick={() => void runAction("logout", logout)} title={auth.user?.email || ""}><LogOut size={16} aria-hidden="true" />Sair da conta</button>
           <button className="icon-button" onClick={() => void runAction("refresh", refresh)} disabled={loading} aria-label="Atualizar status">
             <RefreshCw size={16} className={loading ? "spin" : ""} />
             {loading ? "Atualizando" : "Atualizar"}
@@ -350,15 +515,21 @@ export default function BridgePanel({ centralDark }) {
         </div>
       </header>
 
+      <div className="remote-overview">
       <section className="hero">
         <div>
           <StatusPill state={bridgeState}>
             {!centralDark.isNative ? "PRÉVIA DEV" : health.reachable ? "CASA CONECTADA" : "CASA SEM RESPOSTA"}
           </StatusPill>
-          <h1>Segredo GSM Server.</h1>
+          <h1>Segredo GSM Server</h1>
           <p>
             Conecte o seu computador e acompanhe cada etapa com segurança.
           </p>
+          <div className="hero-meta" aria-label="Informações da sessão">
+            <span><Monitor size={16} aria-hidden="true" />Dispositivo: <strong>{typeof tailscale.self === "string" && tailscale.self ? tailscale.self : "Não identificado"}</strong></span>
+            <span><Clock3 size={16} aria-hidden="true" />Sessão: <strong>{formatSessionDuration(auth.sessionStartedAt, clockNow)}</strong></span>
+            <span><span className={"live-dot " + (monitoringActive && health.reachable ? "online cd-port-dot--pass" : "idle")} aria-hidden="true" />Monitoramento: <strong>{monitoringActive && health.reachable ? "Ativo" : "Aguardando"}</strong></span>
+          </div>
         </div>
         <div className="hero-orbit">
           <div className="orbit orbit-one" />
@@ -367,7 +538,9 @@ export default function BridgePanel({ centralDark }) {
         </div>
       </section>
 
-      <section className="actions">
+      <section className="remote-section" aria-labelledby="remote-actions-title">
+        <h2 id="remote-actions-title">Ações rápidas</h2>
+        <div className="actions">
         <button
           className={`primary-action ${pairingVerified ? "pairing-verified" : ""}`}
           onClick={() =>
@@ -377,7 +550,7 @@ export default function BridgePanel({ centralDark }) {
           title={!centralDark.canPair ? "Entre na sua conta e ative Permanecer conectado para vincular este dispositivo." : "Autorizar este dispositivo"}
           aria-label={pairingVerified ? "Pareamento verificado com sucesso" : "Vincular dispositivo"}
         >
-          {pairingVerified ? <AnimatedDoneIcon size={20} /> : <KeyRound size={20} />}
+          <span className="card-icon" aria-hidden="true">{pairingVerified ? <AnimatedDoneIcon size={20} /> : <KeyRound size={20} />}</span>
           <span>
             <strong>{pairingVerified ? "Pareamento verificado com sucesso" : "Vincular dispositivo"}</strong>
             <small>{pairingVerified ? "Este dispositivo está vinculado à sua conta." : "Conecte este computador à sua conta"}</small>
@@ -391,7 +564,7 @@ export default function BridgePanel({ centralDark }) {
             runAction("start", () => centralDark.startBridge())
           }
         >
-          <Play size={20} />
+          <span className="card-icon" aria-hidden="true"><Play size={20} /></span>
           <span>
             <strong>Iniciar atendimento</strong>
             <small>{centralDark.canStartBridge ? "Atender com autorização" : "Aguardando ativação do atendimento"}</small>
@@ -401,12 +574,13 @@ export default function BridgePanel({ centralDark }) {
           className="secondary-action"
           onClick={() => void runAction("open-panel", centralDark.openCockpit)}
         >
-          <ExternalLink size={20} />
+          <span className="card-icon" aria-hidden="true"><ExternalLink size={20} /></span>
           <span>
             <strong>Abrir painel</strong>
             <small>Painel de controle</small>
           </span>
         </button>
+        </div>
       </section>
 
       {status.pairing?.state && status.pairing.state !== "UNPAIRED" && !pairingVerified && (
@@ -460,7 +634,9 @@ export default function BridgePanel({ centralDark }) {
         </div>
       )}
 
-      <section className="status-grid">
+      <section className="remote-section" aria-labelledby="remote-connections-title">
+        <h2 id="remote-connections-title">Conexões e serviços</h2>
+        <div className="status-grid">
         <StatusCard
           icon={Cable}
           title="Este computador"
@@ -496,12 +672,58 @@ export default function BridgePanel({ centralDark }) {
             : "Aguardando verificação da rede."
           }
         />
+        </div>
+      </section>
+      </div>
+
+      <div className="remote-workspace">
+      <section
+        ref={liveLogPanelRef}
+        className={`live-log-panel ${isResizingLiveLog ? "is-resizing" : ""}`}
+        style={{ height: `${liveLogHeight}px` }}
+        aria-label="Eventos do motor local"
+      >
+        <div className="live-log-head">
+          <div><span className={"live-dot " + (monitoringActive && health.reachable ? "online cd-port-dot--pass" : "idle")} aria-hidden="true" /><strong>Execução ao vivo</strong></div>
+          <small>stream nativo · leitura de saúde 5 s</small>
+        </div>
+        <div className="live-log-feed" role="log" aria-live="polite">
+          {liveEvents.length === 0 ? (
+            <div className="live-log-empty">Aguardando a primeira leitura do motor local…</div>
+          ) : liveEvents.map((event) => (
+            <div className={`live-log-row ${event.level}`} key={event.id}>
+              <time>{new Date(event.at).toLocaleTimeString("pt-BR")}</time>
+              <span>{event.message}</span>
+            </div>
+          ))}
+        </div>
+        <div
+          className="live-log-resize-handle"
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Redimensionar altura da execução ao vivo"
+          aria-valuemin={liveLogBounds.min}
+          aria-valuemax={liveLogBounds.max}
+          aria-valuenow={liveLogBounds.actual}
+          tabIndex={0}
+          aria-description="Arraste para redimensionar; duplo clique restaura a altura original"
+          onPointerDown={beginLiveLogResize}
+          onPointerMove={moveLiveLogResize}
+          onPointerUp={endLiveLogResize}
+          onPointerCancel={endLiveLogResize}
+          onDoubleClick={restoreLiveLogHeight}
+          onKeyDown={(event) => {
+            const delta = event.key === "ArrowUp" ? -16 : event.key === "ArrowDown" ? 16 : 0;
+            if (!delta && event.key !== "Home" && event.key !== "End") return;
+            event.preventDefault();
+            const next = clampLiveLogHeight(event.key === "Home" ? liveLogBounds.min : event.key === "End" ? liveLogBounds.max : liveLogBounds.actual + delta);
+            setLiveLogHeight(next);
+            persistLiveLogHeight(next);
+          }}
+        />
       </section>
 
-      <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
-        <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} />
-      </aside>
-
+      <div className="remote-bottom-row">
       <footer className="status-footer">
         <span className="status-footer-last">
           <Activity size={15} aria-hidden="true" />
@@ -516,12 +738,20 @@ export default function BridgePanel({ centralDark }) {
           <strong role="timer" aria-live="off">{formatSessionDuration(auth.sessionStartedAt, clockNow)}</strong>
         </span>
         <span className="status-footer-refresh">
-          <span className={`live-dot ${loading ? "busy" : monitoringActive ? "online cd-port-dot--pass" : "idle"}`} aria-hidden="true" />
-          {loading ? "Verificando conexões…" : monitoringActive ? "Monitoramento ativo" : "Aguardando verificação"}
+          <span className={`live-dot ${loading ? "busy" : monitoringActive && health.reachable ? "online cd-port-dot--pass" : "idle"}`} aria-hidden="true" />
+          {loading ? "Verificando conexões…" : monitoringActive && health.reachable ? "Monitoramento ativo" : monitoringActive ? "Monitorando · sem resposta" : "Aguardando verificação"}
           <span className="status-footer-separator" aria-hidden="true">·</span>
-          A cada 10 segundos
+          A cada 5 segundos
         </span>
       </footer>
+      <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
+        <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} controlRef={jarvisControl} onMicStateChange={setJarvisMic} />
+      </aside>
+      </div>
+      <section className="remote-conversation" aria-label="Conversa CentralDark">
+        <NativeConversation compact jarvisMic={jarvisMic} audioSettingsOpen={audioSettingsOpen} onAudioSettings={() => setAudioSettingsOpen(open => !open)} onVoiceToggle={() => void jarvisControl.current?.toggleMicrophone()} />
+      </section>
+      </div>
     </main>
   );
 }
