@@ -21,6 +21,7 @@
 | Descobrir ferramenta/capacidade | Capability HUD | `capability`, `preflight` |
 | Localizar dono e evitar duplicação | Reuse Runtime | `reuse`, `owner` |
 | Operar Cockpit/boot | Boot, Intent Router e Live Editing | `boot`, `HUD`, `Cockpit` |
+| Mapear botão, reutilizar rota, editar rápido, cristalizar ROV | [Mapa Gênesis Desktop](comprovacoes/centraldark-desktop-controls-20261129.json) + [receita UI](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md#rov--mapa-persistente-de-controles-do-desktop-29112026) + [Kaizen por execução](../references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização) | `ROV`, `sectionDestination`, `controle`, `Hermes`, `fingerprint`, `edição veloz`, `guardrails`, `README` |
 
 | Ler aba, enviar Goal ou clicar no navegador com o Commander nativo | [Browser → Casa Commander → Browser](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) + [Skill-Mãe](../SKILL.md) | `navegador`, `aba`, `browser`, `siga o roteiro`, `mande um goal`, `botão focado`, `!CENTRALDARK`, `!EXECUTOR_CENTRALDARK` |
 | Deploy, esteira, GitHub e VPS | Esteira Motor + Intent Router | `workflow`, `VPS`, `CI` |
