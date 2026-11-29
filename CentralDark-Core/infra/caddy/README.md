@@ -25,3 +25,7 @@ curl -I https://crm.centralldark.com
 curl -I https://financeiro.centralldark.com
 ```
 Todos devem responder `HTTP/2 200` com certificado Let's Encrypt válido.
+
+## Estado da Contabo — 29/11/2026
+
+Os snippets acima são referências da arquitetura Caddy histórica, não instrução de instalação na Contabo atual. O proxy vigente é o Traefik do EasyPanel. A configuração efetiva e a evidência estão em [infra/easypanel](../easypanel/README.md); os contratos da API em [infra/api](../api/README.md). Preservar as receitas históricas e não ativar um segundo proxy ou importar fragmentos candidatos automaticamente.
