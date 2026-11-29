@@ -227,7 +227,38 @@
         ],
         "status": "PROVEN",
         "proof_scope": "Visual, navegação e menus. Não comprova voz, envio Hermes, alteração de autorização ou deploy; código do cliente preservado, fonte compartilhada física ainda pendente.",
-        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261583686"
+        "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261583686",
+        "side_layout": {
+          "source_commit": "6bc64d06600e2aa3bd579f4513e66bbef8bfb571",
+          "observed_at": "2026-11-29T19:59:44.294Z",
+          "owner": "apps/desktop/src/app/native-os/NativePages.tsx#Chat",
+          "source_blob": "f0e36bcebc0de2cee96ee7470296545a9a09e6f4",
+          "style_owner": "apps/desktop/src/app/native-os/native-shell.css",
+          "selector": ".cdos-chat[data-cdos-conversation=halo] .cdos-chat-bottom-row",
+          "halo_style_blobs": [
+            "0a923732b1e9f83d742fcefe12e0d557a2144dc1",
+            "429661a50569c4d4028869a92d315e3787004ccb"
+          ],
+          "layout": {
+            "viewport_px": [
+              1920,
+              992
+            ],
+            "composer_width_px": 938,
+            "orb_px": 175,
+            "gap_px": 16,
+            "vertical_overlap_px": 147.359375
+          },
+          "tokens": {
+            "composer": "oklch(0.12 0.012 260)",
+            "panel": "oklch(0.165 0.016 265)",
+            "line": "oklch(0.32 0.02 265 / 55%)",
+            "gold": "oklch(0.82 0.15 88)"
+          },
+          "status": "PROVEN",
+          "scope": "DOM/CSS medidos na Casa, sem prova pixel a pixel ou outros viewports; Orb e cliente intactos. Não confundir herança de controles com permissão/voz real.",
+          "receipt": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261731845"
+        }
       }
     },
     {
@@ -841,6 +872,12 @@
       "sha256": "42e88b49a94a99b6ac37c4bd301e3cd82795ad79bd2eac2ff74be8826d6cdc05",
       "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261583686",
       "escopo": "Chat/Orb do cliente absorvido no Desktop DEV; animação, menu áudio e regressão navegação"
+    },
+    {
+      "arquivo": "chat-orb-side-20261129.json",
+      "sha256": "b24ed0feb61b90e174ef7107b0b007120d028e7d432bcd633e31909144cee786",
+      "recibo": "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261731845",
+      "escopo": "Correção humana: Orb lateral e paridade de acabamento; medir eixo horizontal e sobreposição vertical, não só existência do componente."
     }
   ],
   "contraprova": [
