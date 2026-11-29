@@ -312,7 +312,7 @@ A referência atual no Halo é uma moldura de 38 × 38 px, raio de 11 px, contor
 
 Consultar os tokens e componentes reais antes de escrever CSS. Reutilizar `--primary`, `--foreground`, `--card`, `--border`, `--radius` e demais equivalentes do owner, respeitando a representação de valores de cada stack. Quando um papel não existir, estender o catálogo de tokens vigente e suas variantes no mesmo owner, sem nova árvore de tokens. Não presumir que esses nomes já existem em todas as superfícies.
 
-As molduras compartilham estrutura, não uma cor fixa. Cada tema/pelé existente define seus valores semânticos. O acabamento preto/dourado aprovado como referência da superfície Halo não obriga Esmeralda, Ops ou outra pele a adotar dourado. Preservar os três temas globais registrados e os quatro IDs de pele do Cockpit como contratos distintos; não alterar a preferência salva nem criar um tema adicional. A regra Halo de 6db8a6a ainda contém literais OKLCH; a migração para tokens e a cobertura global são trabalho de implementação a comprovar, não conclusão deste registro.
+As molduras compartilham estrutura, não uma cor fixa. Cada tema/pelé existente define seus valores semânticos. O acabamento preto/dourado aprovado como referência da superfície Halo não obriga Esmeralda, Ops ou outra pele a adotar dourado. Preservar os três temas globais registrados e os quatro IDs de pele do Cockpit como contratos distintos; não alterar a preferência salva nem criar um tema adicional. A regra Halo evoluiu em `8a2a764a9051082dd261539ef968fb1460c65990`: reusa `--gold` e `--vscode-editor-background` com fallbacks preservados, e deriva o contorno de `currentColor`. O consumo no Halo está verificado no navegador de teste; a cobertura de todos os temas e demais superfícies continua pendente.
 
 #### Método e prova proporcional
 
@@ -335,6 +335,34 @@ NO_PARALLEL_PALETTE: true
 ACCESSIBILITY_AND_PERFORMANCE_VERIFY: true
 HALO_SHARED_FRAME_CODE_BUILD_RUNTIME: PASS
 HALO_PIXEL_READBACK: PENDING
-HALO_THEME_TOKEN_INTEGRATION: PENDING
+HALO_THEME_TOKEN_INTEGRATION: PASS_LOCAL_EXISTING_PALETTE_ONLY
 GLOBAL_CONSUMER_COVERAGE: PENDING
+```
+
+<!-- CENTRALDARK_ICON_HOVER_MOTION_20261129 -->
+
+#### Microanimações SVG de interação — 29/11/2026
+
+**Decisão do CHEFE:** reaproveitar o princípio visual do olho CentralDark (movimento suave da geometria vetorial, sem rasterização) nos ícones de conexão. A animação é decorativa: não comunica transmissão real, não muda estados de conexão, não chama backend, não cria novos timers nem outro motor visual. Preservar a animação e a geometria do olho existente.
+
+Owner de referência: `apps/modulos/centraldark-halo-main/src/App.css`, commit [8a2a764](https://github.com/ServerVpss/CentralDark/commit/8a2a764a9051082dd261539ef968fb1460c65990). Mesmo componente StatusCard, mesmos SVGs Lucide e moldura compartilhada.
+
+- Cabo: deformação suave do path do fio, com extremos fixos e retorno ao desenho original.
+- Roteador: pulsação sequencial das duas ondas do sinal; corpo do equipamento intacto.
+- Nuvem: deslocamento curto e escala discreta, com retorno ao repouso.
+- Tokens comuns: `--cd-icon-motion-duration: 700ms`, `--cd-icon-motion-easing: ease-in-out`, `--cd-icon-motion-stagger: 120ms`. Referência local derivada da cadência do olho, não obrigação de uma duração idêntica para qualquer interação.
+- Uma sequência por entrada do ponteiro no card, sem loop infinito decorativo; ativação apenas em dispositivos com hover e ponteiro fino, respeitando `prefers-reduced-motion`.
+- Não transformar cards informativos em botões ou alvos de tabulação apenas pela animação. Nos controles reais, preservar foco, acessibilidade e operação por teclado. Não animar o layout ou mover a área clicável.
+- Vincular animações à geometria efetivamente fornecida pela biblioteca existente e retestar na atualização de dependências. Não criar SVGs duplicados, GIFs ou bibliotecas novas para obter estes efeitos.
+
+Provas locais: typecheck + Vite aprovados; Chromium isolado usando o CSS compilado e os três SVGs produzidos pela biblioteca instalada verificou hover 3/3, mudança real de path/opacidade/transform, dimensões 38 × 38 preservadas, retorno ao repouso 3/3 e movimento reduzido 3/3. Build Tauri offline/locked concluído; novo executável SHA-256 `489c22dabd732ffadf1675117aef657e71324c632037a92880dbabbf031ce729` relançado na Casa. Bridge manteve PID 16256 e health ok=true, engine_connected=true. A janela nativa foi identificada; a leitura dos cards por UI Automation nesta rodada não os localizou. Não confundir teste de fixture e janela aberta com inspeção visual de hover no WebView nativo.
+
+```yaml
+SVG_HOVER_FIXTURE: PASS_3_OF_3
+REDUCED_MOTION_FIXTURE: PASS_3_OF_3
+NATIVE_BUILD: PASS
+NATIVE_WINDOW_RELAUNCHED: PASS
+BRIDGE_PRESERVED: PASS
+NATIVE_HOVER_VISUAL_READBACK: PENDING
+GLOBAL_THEME_COVERAGE: PENDING
 ```
