@@ -517,9 +517,9 @@ body:has(.cdos-shell[data-cdos-view="native"]) [data-titlebar-cluster="left"] {
   height: 6px;
   flex: none;
   border-radius: 50%;
-  background: #e6bd75;
+  background: transparent;
   color: #e6bd75;
-  animation: cdos-status-pulse 5.8s ease-in-out -1.8s infinite;
+  animation: none;
 }
 .cdos-collapsed .cdos-section-trigger:has(> .cdos-library-pulse) {
   position: relative;
@@ -1398,4 +1398,19 @@ body:has(.cdos-shell[data-cdos-view="native"]) [data-titlebar-cluster="left"] {
 @media (prefers-reduced-motion: reduce) {
   .cdos-rov-card,.cdos-rov-dialog { animation: none !important; }
   .cdos-rov-filter,.cdos-rov-card,.cdos-rov-card::after { transition: none !important; }
+}
+
+/* Scoped titlebar icon projection. Native OS window buttons are untouched. */
+.cdos-titlebar-svg { display:none; }
+body:has(.cdos-agent-bridge) .cdos-titlebar-legacy { display:none; }
+body:has(.cdos-agent-bridge) .cdos-titlebar-svg { display:block; flex:none; }
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body:has(.cdos-agent-bridge) [data-titlebar-cluster] button:hover .cdos-titlebar-svg:not(.codicon-modifier-spin) { animation:cdos-titlebar-icon-lift 700ms ease-in-out 1; }
+  .cdos-shell:has(.cdos-agent-bridge) .cdos-section-trigger:hover > .cdos-chevron { animation:cdos-chevron-shift 700ms ease-in-out 1; }
+}
+@keyframes cdos-titlebar-icon-lift { 0%,100% { scale:1; } 45% { scale:1.06; } }
+@keyframes cdos-chevron-shift { 0%,100% { translate:0; } 45% { translate:2px 0; } }
+@media (prefers-reduced-motion:reduce) {
+  body:has(.cdos-agent-bridge) .cdos-titlebar-svg,
+  .cdos-shell:has(.cdos-agent-bridge) .cdos-section-trigger > .cdos-chevron { animation:none !important; transition:none !important; }
 }

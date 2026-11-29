@@ -3,13 +3,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import {
-  Activity, BookOpen, BookText, Bot, Boxes, Cable, ChevronDown, ChevronRight,
+  Activity, BookOpen, BookText, Bot, Boxes, Cable, ChevronDown, ChevronRight, Circle,
   ClipboardList, Clock3, Code2, Columns2, Compass, ExternalLink, FileText,
   FolderKanban, Grid2X2, Layers3, LayoutGrid, ListChecks, MessageCircle,
   Monitor, PanelLeftClose, PanelLeftOpen, PenSquare, Radar, ScrollText, Settings,
   ShieldCheck, Sparkles, Target, Wrench
 } from "lucide-react";
 import data from "./native-data.json";
+import { CentralDarkEye } from "@/components/brand-mark";
 import { NativePage } from "./NativePages";
 import { AgentBridgeView } from "./AgentBridgeView";
 import "./native-shell.css";
@@ -47,15 +48,6 @@ const readCollapsed = () => {
   catch { return false; }
 };
 
-function BrandMark() {
-  return <svg className="cdos-brand-mark" viewBox="0 0 32 32" fill="none"
-    stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-    <circle cx="16" cy="16" r="12" />
-    <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
-    <circle cx="16" cy="16" r="3.7" />
-    <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
-  </svg>;
-}
 
 function NavEntry({ id, label, active, collapsed, onNavigate, Icon = Grid2X2, prominent = false }) {
   return <button type="button" translate="no" className={[
@@ -294,7 +286,7 @@ export function NativeShell({ children }) {
     <aside ref={sidebarRef} id="cdos-sidebar" className="cdos-sidebar" aria-label="Navegação CENTRALDARK · OS">
       <div className="cdos-sidebar-header">
         <div className="cdos-brand">
-          <span className="cdos-brand-box"><BrandMark /></span>
+          <span className="cdos-brand-box"><CentralDarkEye className="cdos-brand-mark" /></span>
           <span className="cdos-brand-text"><strong>CentralDark</strong>
             <small>CENTRALDARK · OS</small></span>
         </div>
@@ -309,7 +301,7 @@ export function NativeShell({ children }) {
       <div className="cdos-sidebar-scroll">
         <NavEntry id="chat" label="Novo chat" Icon={PenSquare}
           active={page === "chat"} collapsed={collapsed} onNavigate={navigate} prominent />
-        <NavEntry id="agent" label="CENTRALDARK AGENTE" Icon={ShieldCheck}
+        <NavEntry id="agent" label="CENTRALDARK AGENTE" Icon={CentralDarkEye}
           active={page === "agent"} collapsed={collapsed} onNavigate={navigate} prominent />
         <div className="cdos-heading">ACOMPANHAMENTO</div>
         <nav className="cdos-navigation" aria-label="Páginas do sistema">
@@ -328,7 +320,7 @@ export function NativeShell({ children }) {
             title={collapsed ? "Biblioteca" : undefined}
             onClick={() => navigate("rov")}>
             <BookOpen size={19} /><span className="cdos-nav-label">Biblioteca</span>
-            <span className="cdos-library-pulse" aria-hidden="true" />
+            <Circle size={6} strokeWidth={0} fill="currentColor" className="cdos-library-pulse" aria-hidden="true" />
             <ChevronRight className="cdos-chevron" size={17} />
           </button>
         </div>
@@ -375,7 +367,7 @@ export function NativeShell({ children }) {
       {page === "hermes"
         ? <div className="cdos-hermes-page">{children}</div>
         : page === "agent"
-          ? <AgentBridgeView onOpenOs={() => navigate("os")} />
+          ? <AgentBridgeView onOpenOs={() => navigate("os")} onNavigate={navigate} />
           : <NativePage page={page} onNavigate={navigate}
               openDesktop={() => { navigate("os"); return { ready: true }; }} />}
     </div>
