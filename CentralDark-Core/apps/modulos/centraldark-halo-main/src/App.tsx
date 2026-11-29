@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy, Minus, ShieldCheck, Square, X } from "lucide-react";
+import { Copy, Minus, Square, X } from "lucide-react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 
 type ResizeDirection = "East" | "North" | "NorthEast" | "NorthWest" | "South" | "SouthEast" | "SouthWest" | "West";
@@ -72,7 +72,12 @@ function AgentWindowChrome() {
           title="Arraste para mover; dois cliques para maximizar"
         >
           <span className="agent-titlebar-icon" data-tauri-drag-region>
-            <ShieldCheck size={17} strokeWidth={1.9} aria-hidden="true" />
+            <svg width="25" height="25" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.2" focusable="false" aria-hidden="true">
+              <circle cx="16" cy="16" r="12" />
+              <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
+              <circle cx="16" cy="16" r="3.7" />
+              <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
+            </svg>
           </span>
           <span className="agent-titlebar-wordmark" data-tauri-drag-region>
             <span className="agent-titlebar-eyebrow" data-tauri-drag-region>SEGREDO GSM SERVER</span>
