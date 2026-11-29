@@ -7,6 +7,7 @@
 }
 
 .cdos-shell {
+  --cdos-bg: #101113;
   --cdos-nav: #131416;
   --cdos-panel: #191a1d;
   --cdos-inset: #121315;
@@ -57,18 +58,23 @@
   padding: 13px 9px 10px 14px;
 }
 .cdos-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.cdos-brand-box {
-  display: grid;
-  flex: none;
-  place-items: center;
-  height: 38px;
+/* Same compact identity frame as Halo App.css .agent-titlebar-icon. */
+.cdos-brand-box,
+.cdos-shell .bridge-brand-mark {
   width: 38px;
-  color: var(--cdos-gold);
-  border: 1px solid #a88343;
-  border-radius: 10px;
-  background: linear-gradient(135deg,#392d19,#151515);
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  --gold: oklch(0.82 0.15 88);
+  --vscode-editor-background: oklch(0.12 0.012 260);
+  color: var(--gold);
+  background: var(--vscode-editor-background);
+  border: 1px solid color-mix(in oklab, currentColor 40%, transparent);
 }
-.cdos-brand-mark { height: 29px; width: 29px; }
+.cdos-brand-box > svg,
+.cdos-shell .bridge-brand-mark > svg { width: 25px; height: 25px; display: block; }
 .cdos-brand-text { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 .cdos-brand-text strong { font-size: 17px; letter-spacing: -.025em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cdos-brand-text small { font-size: 9px; font-weight: 750; letter-spacing: .075em; color: var(--cdos-gold); white-space: nowrap; }

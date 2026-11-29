@@ -153,7 +153,7 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
     <div className="bridge-dashboard">
       <header className="bridge-topbar">
         <div className="bridge-brand">
-          <div className="bridge-brand-mark"><CentralDarkEye size={26}/></div>
+          <div className="bridge-brand-mark"><CentralDarkEye size={25}/></div>
           <div><span>CENTRALDARK-OS</span><strong>Centraldark Agent</strong></div>
         </div>
         <div className="bridge-top-actions">

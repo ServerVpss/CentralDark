@@ -65,22 +65,7 @@ button {
   gap: 12px;
 }
 
-.bridge-brand-mark {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #7e643b;
-  border-radius: 11px;
-  background: #221c14;
-  color: var(--gold);
-}
-.bridge-brand-mark svg {
-  width: 26px;
-  height: 26px;
-  display: block;
-}
+/* Compact identity frame is shared with .cdos-brand-box in native-shell.css. */
 
 .bridge-brand div:last-child {
   display: grid;

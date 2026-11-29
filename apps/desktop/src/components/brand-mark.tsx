@@ -80,14 +80,22 @@ export function CentralDarkEye({ size = 25, className, animated = false }: {
     };
   }, [animated]);
 
+  const iris = (
+    <>
+        <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
+        <circle cx="16" cy="16" r={animated && focused ? 3.45 : 3.7} style={animated ? { transform: `translateX(${gaze}px)`, transition: "transform 700ms ease-in-out, r 450ms ease-in-out" } : undefined} />
+    </>
+  );
+
   return (
     <svg className={className} data-centraldark-eye="official" width={size} height={size} viewBox="0 0 32 32" fill="none"
       stroke="currentColor" strokeWidth="1.2" focusable="false" aria-hidden="true">
       <circle cx="16" cy="16" r="12" />
-      <g style={{ transformOrigin: "16px 16px", transform: animated && blink ? "scaleY(0.08)" : "scaleY(1)", transition: animated ? "transform 90ms ease-in-out" : "none" }}>
-        <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
-        <circle cx="16" cy="16" r={animated && focused ? 3.45 : 3.7} style={{ transform: `translateX(${animated ? gaze : 0}px)`, transition: animated ? "transform 700ms ease-in-out, r 450ms ease-in-out" : "none" }} />
-      </g>
+      {animated ? (
+        <g style={{ transformOrigin: "16px 16px", transform: blink ? "scaleY(0.08)" : "scaleY(1)", transition: "transform 90ms ease-in-out" }}>
+          {iris}
+        </g>
+      ) : iris}
       <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
     </svg>
   );
