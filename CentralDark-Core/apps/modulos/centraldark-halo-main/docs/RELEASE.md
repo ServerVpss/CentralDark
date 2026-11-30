@@ -441,3 +441,18 @@ O repositório não contém SPR, ACT, PNG ou ANI do jogo. A materialização loc
 
 **FIXED_POINT_CURSOR_RAGNAROK_MONITOR4=APROVADO.**
 
+<!-- CENTRALDARK_RAGNAROK_CURSOR_ALL_MONITORS_20261130 -->
+### Correção da cobertura — quatro monitores da Casa (30/11/2026, 17:53 BRT)
+
+O CHEFE observou que o mesmo cursor não estava visível no monitor principal e em toda a esquerda. A restrição anterior ao DISPLAY4 era intencional no código e não atendia à nova abrangência. A prova anterior continua válida apenas para seu escopo histórico; não deve ser extrapolada.
+
+O mesmo owner Halo aceita `cursor_scope: "all_monitors"` em `%APPDATA%\CentralDark\assets\ragnarok-cursor\metadata.json`. Nesse modo aplica o ANI local original uma única vez aos cursores padrão do Windows na sessão, sem polling de coordenadas nem restauração ao cruzar monitores. A configuração legada sem esse campo mantém o modo Monitor4, com validação dos bounds. O fluxo existente de restauração no encerramento permanece. Nenhum daemon novo, nenhuma gravação do esquema no Registro, nenhum asset do jogo no Git.
+
+Prova da Casa:
+- Build isolado: `cargo check` PASS, 5,57 s; `cargo build` PASS, 33,33 s; saída 0.
+- Halo implantado no caminho produtivo existente, PID 32556 responsivo, SHA256 `99f06c409c75f06c676befbf61c1a2b1e6ac6fd3adcbddc230e508266296337a`; log às 20:53:26.045Z: `Cursor Ragnarok real ativo em todos os monitores (ALL_MONITORS)`.
+- Cursor visível medido via GetCursorInfo e DrawIconEx em DISPLAY1 direita (1930,-830; ChatGPT), DISPLAY2 esquerda (-1070,-830; Explorer), DISPLAY3 principal (25,68; Chrome), DISPLAY4 superior (294,-1003; Explorer). Todos os quatro: frame0 SHA256 `2396cc8e3b4e1fe6aed2cd93a440a673d659997fcb71f71822433007df73b645`, frame1 SHA256 `7a18c1232cad31d9e202e8c0ad9c4bd7636ac4042a2007449d1039288947e20c`, idênticos à referência ANI do Ragnarok. SYSTEM_AFTER_SCREEN_CROSSING=PASS.
+- Posição original do ponteiro restaurada após a prova; sem clique. Backup do binário, metadata e fontes anteriores preservado em `%APPDATA%\CentralDark\backups\halo-ragnarok-all-monitors`. O asset original e o instalador não foram alterados neste delta.
+
+**Cobertura física 4/4=PASS; aceite visual do CHEFE=PENDENTE.** A prova cobre cursores nativos nas quatro telas e nas superfícies amostradas. Aplicativos que desenham um cursor próprio podem substituir a imagem nativa; não se afirma cobertura de todos os controles/aplicativos. Reinício do Windows e restauração em encerramento neste novo modo não foram retestados neste delta. O checkout DEV ativo continua divergente da MAIN fora deste cone.
+<!-- /CENTRALDARK_RAGNAROK_CURSOR_ALL_MONITORS_20261130 -->

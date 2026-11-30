@@ -29,9 +29,19 @@ mod windows_impl {
         height: i32,
     }
 
+    #[derive(Clone, Copy, Debug, Default, Deserialize)]
+    #[serde(rename_all = "snake_case")]
+    enum CursorScope {
+        #[default]
+        Monitor4,
+        AllMonitors,
+    }
+
     #[derive(Debug, Deserialize)]
     struct Metadata {
-        monitor4_bounds: Bounds,
+        #[serde(default)]
+        cursor_scope: CursorScope,
+        monitor4_bounds: Option<Bounds>,
     }
 
     fn root() -> Result<PathBuf, String> {
@@ -44,7 +54,7 @@ mod windows_impl {
         OsStr::new(path).encode_wide().chain(Some(0)).collect()
     }
 
-    fn load_config() -> Result<(Bounds, PathBuf), String> {
+    fn load_config() -> Result<(CursorScope, Option<Bounds>, PathBuf), String> {
         let root = root()?;
         let mut metadata_bytes =
             fs::read(root.join("metadata.json")).map_err(|e| e.to_string())?;
@@ -58,10 +68,12 @@ mod windows_impl {
         if bytes.len() != 2140 || bytes.get(0..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"ACON") {
             return Err("ANI local inesperado; cursor nao ativado".to_string());
         }
-        if metadata.monitor4_bounds.width <= 0 || metadata.monitor4_bounds.height <= 0 {
+        if matches!(metadata.cursor_scope, CursorScope::Monitor4)
+            && !metadata.monitor4_bounds.is_some_and(|b| b.width > 0 && b.height > 0)
+        {
             return Err("bounds do Monitor 4 invalidos".to_string());
         }
-        Ok((metadata.monitor4_bounds, ani))
+        Ok((metadata.cursor_scope, metadata.monitor4_bounds, ani))
     }
 
     fn contains(bounds: Bounds, point: POINT) -> bool {
@@ -99,14 +111,25 @@ mod windows_impl {
         }
     }
 
-    pub fn spawn_monitor4_cursor() {
-        let (bounds, ani) = match load_config() {
+    pub fn spawn_ragnarok_cursor() {
+        let (scope, bounds, ani) = match load_config() {
             Ok(value) => value,
             Err(error) => {
-                log::warn!("Cursor Ragnarok Monitor 4 desativado: {error}");
+                log::warn!("Cursor Ragnarok desativado: {error}");
                 return;
             }
         };
+
+        // Windows system cursors are global. In all-monitor mode apply once,
+        // without polling or restoring at screen boundaries.
+        if matches!(scope, CursorScope::AllMonitors) {
+            match unsafe { apply(&ani) } {
+                Ok(()) => log::info!("Cursor Ragnarok real ativo em todos os monitores (ALL_MONITORS)"),
+                Err(error) => log::warn!("Cursor Ragnarok ALL_MONITORS falhou fechado: {error}"),
+            }
+            return;
+        }
+        let Some(bounds) = bounds else { return; };
 
         std::thread::spawn(move || {
             let mut applied = false;
@@ -139,10 +162,10 @@ mod windows_impl {
 }
 
 #[cfg(target_os = "windows")]
-pub use windows_impl::{restore_system_cursors, spawn_monitor4_cursor};
+pub use windows_impl::{restore_system_cursors, spawn_ragnarok_cursor};
 
 #[cfg(not(target_os = "windows"))]
-pub fn spawn_monitor4_cursor() {}
+pub fn spawn_ragnarok_cursor() {}
 
 #[cfg(not(target_os = "windows"))]
 pub fn restore_system_cursors() {}

@@ -519,7 +519,7 @@ pub fn run() {
                 .set_activation_policy(tauri::ActivationPolicy::Accessory)?;
 
             let overlays = sync_overlays(app.handle()).map_err(std::io::Error::other)?;
-            ragnarok_cursor::spawn_monitor4_cursor();
+            ragnarok_cursor::spawn_ragnarok_cursor();
             log::info!("Sobreposições prontas para {} monitor(es)", overlays.len());
             tray::create_tray(app.handle())?;
             // O DEV abre a MESMA janela React automaticamente para personalização;
