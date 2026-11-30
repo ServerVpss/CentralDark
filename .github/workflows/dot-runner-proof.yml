@@ -27,6 +27,10 @@ jobs:
           done
           test "$(git hash-object "$p/resolve-conflicts.sh")" = f7eca4011bb83572746acef5e904f068da5bc90b
           test "$(git hash-object "$p/resolve-conflicts-policy.test.sh")" = e0710d9ad310db44959638b0edf3c3368b24f930
+          skill="$RUNNER_TEMP/cd-proof/.agents/skills/git-conflict-resolve-house-standard/SKILL.md"
+          mkdir -p "$(dirname "$skill")"
+          curl -fsSL --retry 2 --max-time 20 "https://raw.githubusercontent.com/ServerVpss/CentralDark/$SOURCE_SHA/CentralDark-Core/.agents/skills/git-conflict-resolve-house-standard/SKILL.md" -o "$skill"
+          grep -Fq 'PRIMARY_SOURCE_REQUIRED_BEFORE_RESOLUTION=true' "$skill"
           chmod u+x "$p/resolve-conflicts.sh"
       - name: Run COSTURA policy suite against local Git fixture
         shell: bash
