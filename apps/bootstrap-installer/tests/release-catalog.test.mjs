@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog } from '../src/lib/release-catalog.ts'
+import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews } from '../src/lib/release-catalog.ts'
 const item = { draft: false, tag_name: 'v1.2.3', prerelease: false, assets: [{}], published_at: '2026-11-30T12:00:00Z' }
 test('preserves tag, channel and asset count, skips drafts', () => {
   assert.deepEqual(parseReleases([item, { draft: true }, { ...item, tag_name: 'rc', prerelease: true }]), [
@@ -34,4 +34,17 @@ test('one failed fetch does not erase successful sources', async () => {
   })
   assert.equal(rows[4].status, 'unavailable')
   assert.equal(rows.filter(r => r.status === 'available').length, 4)
+})
+
+test('news leads with own publications, one per source, and never includes unavailable data', () => {
+  const release = (tag, prerelease, publishedAt) => ({ tag, prerelease, publishedAt, assets: 1 })
+  const rows = [
+    { source: RELEASE_SOURCES[0], status: 'available', releases: [release('canary', true, '2026-11-30'), release('stable', false, '2026-11-29')] },
+    { source: RELEASE_SOURCES[1], status: 'unavailable', releases: [release('stale', false, '2026-11-30')] },
+    { source: RELEASE_SOURCES[2], status: 'available', releases: [release('pre', true, '2026-11-30')] },
+    { source: RELEASE_SOURCES[3], status: 'available', releases: [release('official', false, '2026-11-30')] },
+    { source: RELEASE_SOURCES[4], status: 'empty', releases: [] }
+  ]
+  assert.deepEqual(selectLauncherNews(rows).map(row => row.item.tag), ['pre', 'stable', 'official'])
+  assert.equal(rows[0].releases[0].tag, 'canary')
 })

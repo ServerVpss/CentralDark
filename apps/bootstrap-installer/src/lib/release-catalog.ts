@@ -59,3 +59,19 @@ export async function fetchReleaseCatalog(
     }
   }))
 }
+
+/** One recent publication per source, stable when present. Own releases lead;
+ * upstream is reference only. Never infer an installed version or upgrade. */
+export function selectLauncherNews(rows: readonly ReleaseResult[]) {
+  const time = (item: ReleaseItem) => {
+    const value = Date.parse(item.publishedAt ?? '')
+    return Number.isFinite(value) ? value : 0
+  }
+  return rows.flatMap(row => {
+    if (row.status !== 'available') {return []}
+    const sorted = [...row.releases].sort((a, b) => time(b) - time(a))
+    const item = sorted.find(release => !release.prerelease) ?? sorted[0]
+    return item ? [{ source: row.source, item }] : []
+  }).sort((a, b) => Number(a.source.kind === 'upstream') - Number(b.source.kind === 'upstream')
+    || time(b.item) - time(a.item))
+}
