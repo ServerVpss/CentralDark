@@ -1,21 +1,21 @@
 ---
 data_criacao: "2026-11-28T00:49:59-03:00"
-ultima_atualizacao: "2026-11-28T18:29:22-03:00"
-ultima_modificacao: "2026-11-28T18:29:22-03:00"
-ultima_verificacao: "2026-11-28T18:29:22-03:00"
+ultima_atualizacao: "2026-11-30T08:17:14-03:00"
+ultima_modificacao: "2026-11-30T08:17:14-03:00"
+ultima_verificacao: "2026-11-30T08:17:14-03:00"
 fuso_horario: America/Sao_Paulo
-hash_conteudo: sha256:e990f561d593e999270e0a383ceab48112bf92385451b49a48a7d1e7defc2ddb
-rastro: ["Git ADD ed6e9398ddc91f6591b455217424f4f0ade6a19a; cadeia historica preservada", "ed6e9398ddc91f6591b455217424f4f0ade6a19a", "cfc74dc3998cbfdc2ee4c0c812b27096181ce0a8", "c5074fd12525287012c47bb8b3eacce32633cecb", "5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec", "117e9482bd6122f3610e186e71bc7d66d6140a52", "7c1d762220710f3a11107b0b4cbaf8b85a9b0c71", "9e82048854bf13545893ac0104285d9a70ee20cb", "be119242e2af50c5ee9a59c3ff9dbd3e8b43be9d", "3b8459300297092a4f5850ed1ffc9a94df79dcb7", "295170b1f297de94f9b3f93425b2e465113ee734", "2026-11-28: correcao das dez propriedades, tags, vinculo e fiscal; receipt final no HUD vigente"]
+hash_conteudo: sha256:bb32d2916877fc321fc021d6054786d12046db417820714b0525c4405168276d
+rastro: ["Git ADD ed6e9398ddc91f6591b455217424f4f0ade6a19a; cadeia historica preservada", "ed6e9398ddc91f6591b455217424f4f0ade6a19a", "cfc74dc3998cbfdc2ee4c0c812b27096181ce0a8", "c5074fd12525287012c47bb8b3eacce32633cecb", "5e96bde4312ecee0908e132ce7f6ae52e6e2b9ec", "117e9482bd6122f3610e186e71bc7d66d6140a52", "7c1d762220710f3a11107b0b4cbaf8b85a9b0c71", "9e82048854bf13545893ac0104285d9a70ee20cb", "be119242e2af50c5ee9a59c3ff9dbd3e8b43be9d", "3b8459300297092a4f5850ed1ffc9a94df79dcb7", "295170b1f297de94f9b3f93425b2e465113ee734", "2026-11-28: correcao das dez propriedades, tags, vinculo e fiscal; receipt final no HUD vigente", "2026-11-30: complemento do Modo Cooperativo; inferencia e experiencia humana; fiscal e recibo no HUD vigente"]
 grupo_notas: GRUPO_05
-relacionado_a: ["docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml", "docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md", "docs/CONSCIENCIA/LEMBRANCAS/2026-10-03-FRAGMENTOS-DA-CABECA-EXTERNALIZADA-SELECAO-TEMPORAL.md", "docs/CONSCIENCIA/PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md", "docs/CONSCIENCIA/MAPA-DO-CEREBRO.md", "RULES.md", "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md", "docs/HUD/README.md"]
+relacionado_a: ["docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml", "docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md", "docs/CONSCIENCIA/LEMBRANCAS/2026-10-03-FRAGMENTOS-DA-CABECA-EXTERNALIZADA-SELECAO-TEMPORAL.md", "docs/CONSCIENCIA/PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-intencao-unica-propriedades-ciclo-mestre.md", "docs/CONSCIENCIA/APRENDIZADOS/2026-08-26-ciclo-mestre-reconciliacao-passado-futuro.md", "docs/CONSCIENCIA/MAPA-DO-CEREBRO.md", "RULES.md", "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md", "docs/HUD/README.md", "docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md", "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml"]
 estado_evidencia: PASS
-tags: ["centraldark", "execucao-primeiro", "modo-cooperativo", "inferencia-bidirecional", "intencao-devolvida", "reality-judge", "kaizen-vivo", "fio-verde", "ciclo-mestre", "aprendizados", "contraprova", "rastro"]
+tags: ["centraldark", "execucao-primeiro", "modo-cooperativo", "inferencia-bidirecional", "intencao-devolvida", "reality-judge", "kaizen-vivo", "fio-verde", "ciclo-mestre", "aprendizados", "contraprova", "rastro", "experiencia-vivida", "analise-estatica", "verificacao-proporcional"]
 aliases: ["Modo Cooperativo", "!MODO_COOPERATIVO", "Modo Comperativo"]
 data_criacao_dia_semana: "sabado"
 data_criacao_fonte: "ed6e9398ddc91f6591b455217424f4f0ade6a19a: Git ADD, committer date"
 escopo_evidencia: "Registro documental, integridade do texto e metadados; nao prova desempenho nem consumo runtime dos agentes."
 consumo_runtime: UNKNOWN
-evidencias: ["https://github.com/ServerVpss/CentralDark/commit/295170b1f297de94f9b3f93425b2e465113ee734", "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245991713", "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245992190", "FIX_POINT_7_CANONICAL_REFS_V1: sete fontes e blobs na matriz do corpo"]
+evidencias: ["https://github.com/ServerVpss/CentralDark/commit/295170b1f297de94f9b3f93425b2e465113ee734", "https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7245991713", "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7245992190", "FIX_POINT_7_CANONICAL_REFS_V1: sete fontes e blobs na matriz do corpo", "https://github.com/ServerVpss/CentralDark/commit/c38437a3f75248c2f88f3e12eb2f12e7512c98ba", "2026-11-30: decisao humana e sintese conversacional; sem benchmark ou runtime provado"]
 ---
 
 # EXECUTION_FIRST_PROTOCOL — Contabo HTTPS: registro integral (28/11/2026)
@@ -617,3 +617,41 @@ PASSADO — sete referências do método externalizado
 **Conclusão preservada:** a IA amplia o pensamento humano; o humano contrapõe, refina e direciona a IA; a realidade valida o resultado de ambos. Menos atrito, mais execução provada. Aqui, XP só aumenta com prova real.
 
 <!-- CENTRALDARK_MODO_COOPERATIVO_SETE_FONTES_CANONICAS_20261128_END -->
+
+
+<!-- CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_E_EXPERIENCIA_VIVIDA_20261130 -->
+<a id="inferencia-experiencia-vivida"></a>
+## Continuidade — inferência computacional e experiência humana vivida (30/11/2026)
+
+**Proveniência:** reflexão do CHEFE em diálogo com a IA após a incorporação integral do CC2003 ao RULES.md ([commit c38437a3](https://github.com/ServerVpss/CentralDark/commit/c38437a3f75248c2f88f3e12eb2f12e7512c98ba)). O CHEFE observou que a IA pode antecipar falhas pela leitura do código, formular a correção antes de executá-la e coordenar o humano com instruções operacionais; o humano, por sua vez, traz experiência vivida, observações do ambiente e inferências contextuais que podem acelerar ou corrigir a interpretação da IA. A referência ao humano como executor/Android é metáfora cooperativa de papéis, não descrição literal da pessoa ou perda de sua autoridade. Não atribuir porcentagem de acerto, experiência vivida humana à IA ou certeza de 100% a qualquer participante.
+
+### Complementaridade, sem hierarquia artificial de inteligência
+
+| IA | Humano |
+|---|---|
+| Análise estática e simulação lógica de código | Experiência vivida e observação direta do ambiente |
+| Reconhecimento de padrões e antecipação de falhas | Intuição contextual e percepção prática |
+| Formulação de hipóteses, correções e instruções | Discernimento, execução autorizada e retorno do observado |
+| Inferência computacional | Inferência empírica |
+
+**Distinção de prova:** analisar ou simular o código não é executá-lo; uma hipótese de erro ou correção não é efeito observado. A análise estática pode ser evidência suficiente para uma afirmação estritamente estática, quando as premissas, dependências e escopo estão demonstrados. Se a afirmação depender de estado do ambiente, efeito, concorrência, integração ou comportamento real, usar o menor teste discriminante necessário. Relato humano é evidência contextual com proveniência; observação direta, registro técnico e efeito mensurado são classes distintas. Nem humano nem IA se autocertificam. Não confundir confiança de inferência com certeza de realidade.
+
+### Aplicação no Modo Cooperativo já existente
+
+```text
+CHEFE_INTENT + CURRENT + OWNER + PROVAS_VALIDAS
+→ IA analisa, infere e propõe o menor delta ou ação
+↔ humano confronta pela experiência, informa, executa ou orienta
+→ reconciliar premissas, fatos, relato, hipótese e UNKNOWN
+→ reutilizar prova válida; testar somente a incerteza material restante
+→ realidade observável confirma, refuta ou corrige o efeito
+→ Kaizen absorve o aprendizado comprovado no owner existente
+→ RASTRO + NEXT_CURSOR; preservar o mesmo fio
+```
+
+Coordenador e executor são funções intercambiáveis conforme a tarefa e as capacidades autorizadas. Quando o humano é a rota de execução necessária, a IA entrega instrução ou comando padrão claro, alvo, precondições pertinentes e observação esperada; o humano devolve o efeito ou impedimento real. Quando a IA tem rota suficiente e autorizada, executar diretamente, sem transferir ao humano trabalho desnecessário. Uma falha de inferência deve retornar como correção de premissas e menor delta, não como repetição cega. A decisão de intenção, escopo, prioridade e autorização continua humana; papéis não concedem permissões. Reality Judge avalia evidência após o efeito e não se torna autoridade humana.
+
+**Princípio preservado:** testar por testar é desperdício; inferir sem evidência suficiente é apostar. Inferência onde cabe, determinismo onde é necessário, prova onde existe afirmação. Reutilizar evidência vigente quando o fingerprint pertinente não mudou; remedir somente o cone afetado e preservar gates obrigatórios, autorização, contraprova e limites aplicáveis. Incerteza material não resolvida permanece UNKNOWN/PENDENTE, nunca PASS por confiança. Não declarar execução de código, sucesso de integração ou teste não realizado.
+
+**Referências canônicas:** [RULES — execução primeiro e CC2003](../../../RULES.md#cc2003-regra-integral), [PDF-CONFORMANCE-CC2003](../04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md), [ARTIFACT-PROPERTIES](../../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml), [Ciclo Mestre — Modo Cooperativo](../../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml#fix_point_reference_pack), [Kaizen Vivo](../PROGRAMAS/KAIZEN-VIVO-INTENCAO-VIVA-20261008.md), [Mapa do Cérebro](../MAPA-DO-CEREBRO.md). O vínculo já existente no BOOT requer a leitura desta nota e o fiscal de metadados; não criar outra nota, loader, gatilho, gate ou método. Este complemento registra a decisão e a reflexão conversacional; não é benchmark de desempenho, taxa de acerto, execução de código ou consumo runtime comprovado.
+<!-- /CENTRALDARK_MODO_COOPERATIVO_INFERENCIA_E_EXPERIENCIA_VIVIDA_20261130 -->
