@@ -15,7 +15,7 @@ import { HackeryButton } from '../components/hackery-button'
  * 99% of users; the rest will use the CLI installer with a -HermesHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  */
-export default function Welcome({ onForja, onInstall, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; installLabel?: string; embedded?: boolean }) {
+export default function Welcome({ onForja, onInstall, onCatalog, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; onCatalog?: () => void; installLabel?: string; embedded?: boolean }) {
   return (
     <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
       {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
@@ -44,6 +44,7 @@ export default function Welcome({ onForja, onInstall, installLabel = "Instalar",
           <HackeryButton className="centraldark-install-button" label={installLabel} onClick={onInstall} />
           <HackeryButton className="centraldark-install-button" label="Inventário / Forja" onClick={onForja} />
         </div>
+        {onCatalog && <HackeryButton className="centraldark-install-button mt-3 w-full justify-center" label="Central de releases" onClick={onCatalog} />}
       </div>
     </div>
   )

@@ -1,0 +1,61 @@
+/** Read-only GitHub release discovery. Upstream is reference, not an approved update. */
+export const RELEASE_SOURCES = [
+  { name: 'CentralDark · OS', repo: 'ServerVpss/CentralDark', kind: 'fork' },
+  { name: 'CentralDark Bot', repo: 'ServerVpss/Centraldark-OS-Bot', kind: 'fork' },
+  { name: 'Agente Remoto / MCP', repo: 'ServerVpss/CentralDarkDesktopCommanderMCP', kind: 'fork' },
+  { name: 'Hermes oficial', repo: 'NousResearch/hermes-agent', kind: 'upstream' },
+  { name: 'OpenBot oficial', repo: 'nightly-labs/openbot', kind: 'upstream' }
+] as const
+
+export type ReleaseSource = typeof RELEASE_SOURCES[number]
+export interface ReleaseItem {
+  tag: string
+  prerelease: boolean
+  publishedAt: string | null
+  assets: number
+}
+export interface ReleaseResult {
+  source: ReleaseSource
+  status: 'available' | 'empty' | 'unavailable'
+  releases: ReleaseItem[]
+}
+export function parseReleases(value: unknown): ReleaseItem[] {
+  if (!Array.isArray(value)) {throw new Error('Invalid release list')}
+  return value.flatMap((entry: unknown): ReleaseItem[] => {
+    if (!entry || typeof entry !== 'object') {throw new Error('Invalid release')}
+    const row = entry as Record<string, unknown>
+    if (row.draft === true) {return []}
+    if (row.draft !== false || typeof row.tag_name !== 'string' || !row.tag_name.trim()
+      || typeof row.prerelease !== 'boolean' || !Array.isArray(row.assets)) {
+      throw new Error('Invalid release metadata')
+    }
+    return [{
+      tag: row.tag_name,
+      prerelease: row.prerelease,
+      publishedAt: typeof row.published_at === 'string' ? row.published_at : null,
+      assets: row.assets.length
+    }]
+  })
+}
+export async function fetchReleaseCatalog(
+  request: typeof fetch = fetch,
+  signal?: AbortSignal
+): Promise<ReleaseResult[]> {
+  return Promise.all(RELEASE_SOURCES.map(async (source): Promise<ReleaseResult> => {
+    try {
+      const timeout = AbortSignal.timeout(8000)
+      const response = await request('https://api.github.com/repos/' + source.repo + '/releases?per_page=5', {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store'
+      })
+      if (!response.ok) {throw new Error('Release source unavailable')}
+      const releases = parseReleases(await response.json())
+      return { source, status: releases.length ? 'available' : 'empty', releases }
+    } catch {
+      return { source, status: 'unavailable', releases: [] }
+    }
+  }))
+}

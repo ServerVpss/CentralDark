@@ -8,6 +8,7 @@ import { BrandMark } from './components/brand-mark'
 import Failure from './routes/failure'
 import Forja, { type Result } from './routes/forja'
 import Progress from './routes/progress'
+import ReleaseCatalog from './routes/release-catalog'
 import Success from './routes/success'
 import Welcome from './routes/welcome'
 import { $bootstrap, $route, initialize, startInstall } from './store'
@@ -39,6 +40,7 @@ export default function App() {
   const bootstrap = useStore($bootstrap)
   const [maximized, setMaximized] = useState(false)
   const [showForja, setShowForja] = useState(false)
+  const [showCatalog, setShowCatalog] = useState(false)
   const [windowError, setWindowError] = useState('')
 
   useEffect(() => {
@@ -103,7 +105,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body">
-        {route === 'welcome' && (showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
