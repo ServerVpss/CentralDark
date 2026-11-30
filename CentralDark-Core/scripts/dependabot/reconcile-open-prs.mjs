@@ -24,7 +24,7 @@ if (reconciliationOnly) {
   for (const ledger of [1562, 1757, 1977]) protectedPrs.add(ledger);
 }
 function reconciliationEligible(pr) {
-  return pr?.state === 'open' && !pr.draft && !protectedPrs.has(Number(pr.number)) &&
+  return pr?.state === 'open' && !pr.draft && !pr.auto_merge && !protectedPrs.has(Number(pr.number)) &&
     pr.head?.repo?.full_name === repository && pr.base?.ref === 'main' &&
     Boolean(pr.head?.ref) && pr.head.ref !== 'main' &&
     /^[0-9a-f]{40}$/.test(pr.head?.sha || '') &&
@@ -208,7 +208,29 @@ for (const item of prs) {
       summary.push(receipt);
       continue;
     }
-    if (pr.mergeable !== false && !['dirty', 'behind'].includes(pr.mergeable_state)) {
+    // mergeable_state can report check status (for example unstable) on a branch
+    // that is still behind main. Measure ancestry independently of the checks.
+    if (pr.mergeable === true && pr.mergeable_state === 'unstable') {
+      // The PR's base.sha can lag the actual main tip; resolve main in Compare.
+      const compare = await api(`/compare/${encodeURIComponent(pr.base.ref)}...${pr.head.sha}?per_page=1`);
+      const base = compare.data?.base_commit?.sha;
+      const behind = compare.data?.behind_by;
+      if (!compare.ok || !/^[0-9a-f]{40}$/.test(base || '') || !Number.isSafeInteger(behind) || behind < 0) {
+        receipt.action = 'UPDATE_BRANCH_COMPARE_UNKNOWN';
+        receipt.state = compare.ok ? (/^[0-9a-f]{40}$/.test(base || '') ? 'BEHIND_COUNT_UNKNOWN' : 'BASE_SHA_UNKNOWN') : `COMPARE_HTTP_${compare.status}`;
+        blocked += 1;
+        summary.push(receipt);
+        continue;
+      }
+      receipt.behind_before = behind;
+      receipt.base_before = base;
+      if (behind === 0) {
+        receipt.action = 'SKIP_NO_RECONCILIATION_NEEDED';
+        receipt.state = 'NOOP';
+        summary.push(receipt);
+        continue;
+      }
+    } else if (pr.mergeable !== false && !['dirty', 'behind'].includes(pr.mergeable_state)) {
       receipt.action = 'SKIP_NO_RECONCILIATION_NEEDED';
       receipt.state = 'NOOP';
       summary.push(receipt);
