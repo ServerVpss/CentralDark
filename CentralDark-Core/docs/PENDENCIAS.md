@@ -1129,4 +1129,15 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 `CURRENT_FOCUS=PR_2199 | FUTURE_STATUS=NOT_STARTED | CURRENT_RUNTIME_BLOCKED_BY_THIS=false | NO_INFRA_PURCHASE=true | ONE_SYSTEM_ONLY=true | FIXED_POINT_FUTURE=NOT_PROVEN`
 
 **Próximo passo atual:** continuar o fio do instalador #2199. **NEXT_CURSOR futuro:** `REUSE_CURRENT_INSTALLER_AND_INVENTORY → ADAPTIVE_PROFILES → WSL_IMAGE → NATIVE_ISO → REMOTE_SESSION_PILOT → TENANT_ISOLATION_AND_QUOTAS → CAPACITY_AND_COST → COMMERCIAL_PLANS`.
+
+#### Foco empresarial e reinvestimento progressivo (decisão do CHEFE, 30/11/2026)
+
+- [ ] **Curto prazo:** concluir o produto atual (#2199 e provas existentes); selecionar oferta inicial comercializável, validar demanda com clientes, medir custo por atendimento, tempo economizado e margem; registrar receita efetivamente recebida. Sem meta financeira inventada.
+- [ ] **Curto prazo, condicionado a orçamento:** verificar preço e compatibilidade de um DDR4 UDIMM 32 GiB na B460M-PLUS/i5-10400F; preservar 16+8 GiB a 2400 inicialmente (56 GiB). Testar estabilidade, canais, paginação e desempenho sob mesma carga; não comprar automaticamente.
+- [ ] **Médio prazo:** substituir módulos antigos por segundo 32 GiB do mesmo modelo, atingir 64 GiB; testar 2666 quando suportado; vender antigos somente após validação. Organizar oferta, atendimento, cobrança e receita recorrente com owners existentes.
+- [ ] **Longo prazo:** expandir para 96/128 GiB (3/4 módulos de 32 GiB), conforme necessidade comprovada e retorno financeiro; avaliar nova plataforma para capacidades superiores sem presumir compatibilidade de módulos de 64 GiB. Escalar infraestrutura e GPU conforme os critérios já descritos acima.
+- [ ] **Acompanhamento empresarial:** revisar receita recebida, custos diretos, margem, clientes ativos, horas poupadas e capacidade utilizada; priorizar trabalho que aproxima produto de venda ou reduz custo/risco material. Frequência e metas a definir pelo CHEFE. Nenhuma automação nova por este registro.
+
+Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). Todas as expansões são futuras, não compras autorizadas. Não bloquear o PR #2199 por tarefas futuras.
+
 <!-- /CENTRALDARK_OS_DISTRIBUICAO_ADAPTATIVA_CLOUD_FUTURO_20261130 -->
