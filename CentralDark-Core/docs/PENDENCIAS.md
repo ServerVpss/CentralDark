@@ -1440,6 +1440,23 @@ Captura do OpenBot enviada pelo CHEFE nesta conversa: **203 etapas, 1 com falha 
 
 <!-- /CENTRALDARK_AGENTE_REMOTO_OPENAI_TUNNEL_BYOT_20261130 -->
 
+<!-- CENTRALDARK_DOT_MUNDO_PERSISTENTE_CLOUD_20261130 -->
+##### Complemento transversal D/G/H/N/R/Y/Z — Mundo persistente na nuvem e Dot como orquestrador — ⚪ FUTURO (30/11/2026)
+
+**Intenção do CHEFE:** o mundo Ragnarok/CentralDark deve poder viver na nuvem, permitindo jogar e operar por linguagem natural sem abrir cliente no computador do jogador. Considerar (a) Dot como orquestrador que coordena, delega ao Hermes executor e acompanha um servidor hospedado na infraestrutura própria; (b) teste de hospedagem no próprio ambiente cloud do Dot, somente se suportado, autorizado e comprovado; (c) acesso direto ao servidor próprio por agentes/jogadores, sem dependência obrigatória do Dot. Preservar um mundo lógico, identidade e estado persistente, sem novos motores ou orquestradores paralelos.
+
+**Evidência de laboratório e limite:** depois da correção do Secure MCP Tunnel, capturas fornecidas pelo CHEFE mostram o Dot reconhecendo 28 ferramentas rag, consultando status, abrindo a sessão aiagent com apoio humano no login e confirmando inGame=true por RAG e Computer Use. Consulta independente do ChatGPT retornou ok=true/inGame=true e contador de 51 erros ainda não classificados. O CHEFE relata observar o Dot andando, clicando, consultando mapas/quests e avaliando uma carroça de frutas de forma autônoma. Este último é relato de observação humana, não log primário nem prova de quest concluída. Não interferir na sessão do Dot nem presumir múltiplos controladores simultâneos da mesma conta. A prova anterior de conexão rag permanece histórica; a sessão carregada é um avanço posterior, não comprovação de hospedagem cloud.
+
+**Capacidade documentada, não inferida:** a [OpenAI](https://openai.com/pt-BR/index/introducing-dots/) informa que o Dot possui computador cloud próprio e pode trabalhar em objetivos contínuos; [controles cloud](https://help.openai.com/pt-br/articles/20001554-managing-dots-in-chatgpt-workspaces) descrevem navegador, rede, comandos e aplicativos conforme permissões. Essas fontes não garantem VPS de produção, portas públicas, processos de servidor continuamente ativos, armazenamento durável com SLA, VPN herdada, capacidade multiusuário ou direito de revender hospedagem. A pesquisa proativa em repouso tem ferramentas limitadas à leitura segundo a apresentação oficial; não equivale a um daemon de produção. Verificar limites, termos e custos atuais antes de qualquer experimento.
+
+- [ ] **Hospedagem e continuidade:** comparar servidor do mundo na Contabo/infraestrutura própria existente com ensaio autorizado no computador cloud do Dot, quando suportado. Medir persistência de processos, dados, rede e sessão, comportamento após pausa/reinício, recursos, backup/restauração, acesso MCP remoto, capacidade e custos; não contornar limites da plataforma nem depender de exposição pública não suportada.
+- [ ] **Orquestração desacoplada:** testar Dot coordenando Hermes e agentes por rotas existentes, com identidade/conta isolada, um escritor por personagem, tarefas e recibos; manter acesso direto ao mundo por agentes/clientes autorizados e continuidade do servidor independente da disponibilidade do Dot. Medir retomada, falhas, concorrência e trabalho útil.
+- [ ] **Experiência sem cliente local:** testar sessão de jogador por ChatGPT/Dot via MCP enquanto o mundo está hospedado remotamente, usando estado, mapa, quests, diálogo, movimento, combate e evidência visual quando aplicável. Preservar opção de cliente convencional; comprovar missão, recuperação e aprendizado transferível, sem prometer execução 24h, hospedagem comercial ou autonomia integral antes dos testes.
+
+**Herança:** manter vínculos com frentes D, N, R, receitas e [transporte do agente remoto](https://github.com/ServerVpss/CentralDark/commit/6025c0cb64eb5e7a7edebdf613385a1d3ce7780e). Nenhuma alteração de prioridade do PR #2199, deploy, contratação ou criação de infraestrutura autorizada por este registro. `DOT_RAG_STATUS=REPORTED_WITH_CAPTURE | RAG_INGAME=OBSERVED | DOT_AUTONOMOUS_GAMEPLAY=USER_OBSERVATION | DOT_HOSTING=UNPROVEN | PRODUCTION_DEPLOY=FUTURE | ONE_SYSTEM_ONLY=true`.
+
+<!-- /CENTRALDARK_DOT_MUNDO_PERSISTENTE_CLOUD_20261130 -->
+
 <!-- /CENTRALDARK_UNIVERSO_OPERACIONAL_A_Z_20261130 -->
 
 <!-- /CENTRALDARK_OS_DISTRIBUICAO_ADAPTATIVA_CLOUD_FUTURO_20261130 -->
