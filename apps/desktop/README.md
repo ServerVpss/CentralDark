@@ -292,3 +292,34 @@ renderer e não aplica alterações automaticamente. **Planejar instalação**
 executa `--forja-deps-plan`; instalação efetiva e ações confirmadas continuam
 no instalador nativo existente. O Bridge de autenticação/telemetria da Casa
 é um owner separado: sem vínculo real, métricas permanecem indisponíveis.
+
+
+### Ocorrência 2026-11-30 — identidade visual do atualizador
+
+**Missão:** `FORJA_DESKTOP_INTEGRATION_LOCAL` · [PR #2199](https://github.com/ServerVpss/CentralDark/pull/2199) · [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
+**Estado:** ocorrência comprovada; modernização e contraprova ainda pendentes.
+**Registro:** 30/11/2026, 14:59 BRT (UTC−03:00).
+**Fonte canônica:** BOOT `8552647ecbca812b675ea32db1caf4774929e76c` → LEIA-ME-IA `805929672365128c0c43b87b1025402c6a66538b`.
+
+#### Evidência da ocorrência
+
+- Captura do executor: janela independente de atualização com fundo branco, texto cinza e loader neutro, enquanto a casca CentralDark · OS utiliza identidade escura e dourada. A tela exibia “Baixando atualizações”, 54 segundos decorridos. Não há evidência de falha do download nessa captura.
+- Leitura real do log `HERMES_HOME/logs/desktop-update-handoff.log`: às 14:58:35 o hand-off adotou o marcador do Desktop PID 30764; às 14:58:37 abriu a janela de navegador em modo app; às 14:58:38 o Desktop encerrou; às 14:58:41 delegou ao Python PID 18548; às 14:58:53 entrou em `Downloading updates`. Bot PID 26772 e gateway PID 15232 ainda respondendo na leitura das 14:58:59. Perfil original do Bot e snapshot SQLite permaneciam presentes.
+- O aviso anterior `Hermes backend start was superseded by a newer connection attempt` foi observado na casca. A atualização não é prova de que esse erro foi corrigido.
+- Owner visual atual: `scripts/desktop-update/ui.html` (blob `3bb46376e26a13cac9028210abdb0963576ae3a6`): tema claro `#ffffff`, escuro neutro `#232323`, loader Fourier Flow herdado; `scripts/desktop-update/windows.ps1` (blob `f57ba2ce15a55904be5c5492cffd983524e50961`) fornece também fallback WinForms. A aparência não é reconciliada com os tokens CentralDark da casca.
+- Referência visual existente: `apps/desktop/src/app/native-os/native-shell.css` (blob `71866d95e547ac6ef2f5d5fd3412c0285c1e0b3e`), com `--cdos-bg: #101113`, `--cdos-panel: #191a1d`, `--cdos-ink: #f1efec`, `--cdos-muted: #a3a4ab`, `--cdos-gold: #e6bd75`. Marca vetorial existente: `apps/desktop/src/components/brand-mark.tsx` (blob `8d4cc0eb698c911f1cfc6d1fcb53f2d5a9e227e1`), `CentralDarkEye` / `CentralDarkBrandMark`.
+
+#### Delta de modernização — critérios de aceitação
+
+- [ ] Reutilizar os tokens e a marca SVG existentes na janela de preparação, no shim HTML Windows/POSIX e no fallback nativo, sem segunda identidade visual nem novo atualizador.
+- [ ] Preservar o loader existente, modernizando cor, tipografia, espaçamento, contraste, título e estados em PT-BR. Renderização deve continuar independente do processo Electron que encerra durante a atualização.
+- [ ] Preservar contrato de `/progress`, tempo decorrido fornecido pelo owner, sinais reais de sucesso/erro/desconexão e relançamento automático. Não fabricar porcentagem quando o owner não fornecer progresso mensurável.
+- [ ] Verificar tema e identidade em Windows, fallback e POSIX; provar estados preparação, download, instalação, conclusão, falha e desconexão, incluindo acessibilidade e legibilidade.
+- [ ] Executar a suíte de atualização/boot existente e contraprova real em ciclo controlado; preservar perfis, estado, Bot, autenticação e rotinas. Não introduzir um segundo executor.
+- [ ] Reconciliar o resultado e registrar a revisão efetivamente carregada, distinguindo código versionado de execução real.
+
+**Limites:** não editar os arquivos da instalação que está sob atualização, não reiniciar serviços, não remover o perfil original. A modernização é um delta próprio, não condição para declarar o download bem-sucedido. O backup de emergência automático do Hermes estava desabilitado conforme log de 14:58:34; verificar política de backup em delta separado, sem alterar durante a atualização.
+
+**Rastro anterior:** [contraprova física DISPLAY4](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7287081065), [recuperação ativa 0.81.2](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7286618948), [candidato estabilidade](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7286816268).
+
+`FIXED_POINT=PENDENTE` — ocorrência registrada; implementação visual, testes e confirmação da atualização real ainda não executados.
