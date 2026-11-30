@@ -31,6 +31,10 @@ updated: 2026-08-27
 
 <!-- NEUROLINK_GLOBAL_END -->
 
+**Aprendizado complementar (30/11/2026):** [Foco empresarial e reinvestimento gradual](LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). Capacidade técnica deve servir à entrega de valor comercial; medir receita, margem, tempo e custo antes de ampliar infraestrutura. Preservar o produto funcional durante expansão incremental e distinguir capacidade de RAM de ganho de velocidade. Intenção do CHEFE e inventário observado; retorno financeiro e desempenho pós-upgrade ainda não comprovados. Sem renumerar NeuroLink.
+
+
+
 
 **Aprendizado aplicado ao Método Operacional CentralDark (28/11/2026):** [Contabo Hermes: paridade e proveniência real do build EasyPanel](APRENDIZADOS/2026-11-28-contabo-hermes-proveniencia-build.md). Comparar contêiner com contêiner, provar fonte antes de gerar stamp; 44.805 arquivos da fonte reconciliados e 2.774 do runtime verificados. Stamp preparado no contexto existente, imagem ativa ainda não reconstruída. Registro complementar, sem renumerar NeuroLink.
 
