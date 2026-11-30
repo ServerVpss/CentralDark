@@ -241,7 +241,7 @@ else:
 
     def test_forja_sections_reject_unknown_and_unconfirmed_actions(self):
         before = self.receipt.read_bytes()
-        for args in ((), ("0",), ("16",), ("7",), ("15",), ("1", "--confirm"),
+        for args in ((), ("0",), ("17",), ("7",), ("15",), ("1", "--confirm"),
                      ("7", "--confirm", "extra"), ("15", "--confirm", "extra")):
             result = self.run_owner("--section", *args)
             self.assertEqual(result.returncode, 64, result.stdout + result.stderr)
@@ -284,6 +284,26 @@ raise SystemExit(17)
                                 text=True, capture_output=True, timeout=20)
         self.assertEqual(failed.returncode, 17, failed.stdout + failed.stderr)
         self.assertEqual(json.loads(marker.read_text()), ["agent", "-m", question])
+
+    def test_forja_toolchain_reuses_owner_and_receipt(self):
+        (self.bin / "bash").symlink_to(BASH)
+        installer = self.owner.parent / "installer"
+        installer.mkdir()
+        probe = installer / "centraldark-installer-deterministic-beta1.sh"
+        probe.write_text("""#!/usr/bin/env bash
+printf 'FORJA_DEPS_STATUS=PENDING\\nFORJA_DEPS_MISSING_APT=libwebkit2gtk-4.1-dev\\n'
+exit 3
+""")
+        result = self.run_owner()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        value = json.loads(self.receipt.read_text())
+        measured = value["sources"]["forja_graphical_dependencies"]
+        self.assertEqual(measured["status"], "PENDING")
+        self.assertEqual(measured["facts"]["FORJA_DEPS_MISSING_APT"], "libwebkit2gtk-4.1-dev")
+        self.assertEqual(value["replay"], self.seed["replay"])
+        self.assertEqual(value["pulse"], self.seed["pulse"])
+        self.assertEqual(sorted(p.name for p in self.state.iterdir()),
+                         [".lock", "centraldark-inventory-reconcile.json"])
 
     def test_invalid_python_override_fails_before_receipt_mutation(self):
         before = self.receipt.read_bytes()

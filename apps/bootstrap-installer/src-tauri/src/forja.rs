@@ -36,7 +36,7 @@ fn checkout() -> Result<PathBuf, String> {
 
 fn validate(section: u8, confirmed: bool, question: Option<&str>) -> Result<(), String> {
     match section {
-        1..=6 | 8..=14 if !confirmed && question.is_none() => Ok(()),
+        1..=6 | 8..=14 | 16 if !confirmed && question.is_none() => Ok(()),
         7 if confirmed
             && question.is_some_and(|q| {
                 !q.trim().is_empty() && q.len() <= 8192 && !q.contains(['\n', '\r', '\0'])
@@ -126,11 +126,11 @@ mod tests {
 
     #[test]
     fn read_sections_are_exact() {
-        for n in 1..=15 {
+        for n in 1..=16 {
             assert_eq!(validate(n, false, None).is_ok(), n != 7 && n != 15);
         }
         assert!(validate(0, false, None).is_err());
-        assert!(validate(16, false, None).is_err());
+        assert!(validate(17, false, None).is_err());
     }
 
     #[test]

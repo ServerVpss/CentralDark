@@ -20,7 +20,8 @@ const sections = [
   { id: 12, title: 'Xiao K / KART', description: 'IA gráfica', icon: HardDrive },
   { id: 13, title: 'MCP / canais', description: 'Multimodal e integrações', icon: Network },
   { id: 14, title: 'Semáforo', description: 'Conferência de conformidade', icon: ShieldCheck },
-  { id: 15, title: 'Reconciliar', description: 'Aplicar com cópia de segurança', icon: RefreshCw }
+  { id: 15, title: 'Reconciliar', description: 'Aplicar com cópia de segurança', icon: RefreshCw },
+  { id: 16, title: 'Dependências gráficas', description: 'Inventário incremental da toolchain', icon: Cpu }
 ]
 
 interface Result {

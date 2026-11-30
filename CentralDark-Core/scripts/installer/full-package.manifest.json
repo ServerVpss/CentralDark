@@ -80,6 +80,17 @@
       "proof": "PROCESS_ACTIVE != DEVICE_ONLINE; ping/health required"
     },
     {
+      "id": "forja-graphical-toolchain",
+      "owner": "scripts/installer/centraldark-installer-deterministic-beta1.sh",
+      "required": false,
+      "scope": "explicit Linux x64 graphical installer build only",
+      "check": "./install.sh --forja-deps-check",
+      "plan": "./install.sh --forja-deps-plan",
+      "install": "./install.sh --forja-deps-apply",
+      "proof": "missing APT packages empty; Node >=26; pnpm ^12; Rust/Cargo >=1.100; GTK/WebKit pkg-config",
+      "inventory": "centraldark-inventory-reconcile.sh sources.forja_graphical_dependencies"
+    },
+    {
       "id": "site-apps-cli",
       "owner": "DISCOVER_BEFORE_INSTALL",
       "required": false,

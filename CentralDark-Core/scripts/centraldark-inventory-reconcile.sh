@@ -353,6 +353,10 @@ except (ValueError,TypeError):
         printf '\nPressione ENTER para voltar ao menu... '
         IFS= read -r _cd_enter || true
         ;;
+      16)
+        _cd_title 'DEPENDÊNCIAS GRÁFICAS DA FORJA'
+        bash "$CD_SCRIPT_DIR/installer/centraldark-installer-deterministic-beta1.sh" --forja-deps-check
+        ;;
       15)
         _cd_title '🛡️ SEMÁFORO CENTRALDARK | APLICAR COM CÓPIA DE SEGURANÇA'
         bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo-apply
@@ -364,7 +368,7 @@ except (ValueError,TypeError):
   # GUI and CLI consume the same section functions; no menu parsing or second inventory.
   if [[ "${1:-}" == "--section" ]]; then
     case "${2:-}" in
-      1|2|3|4|5|6|8|9|10|11|12|13|14)
+      1|2|3|4|5|6|8|9|10|11|12|13|14|16)
         [[ $# -eq 2 ]] || { echo 'BLOCKED: unexpected section arguments' >&2; exit 64; }
         if [[ "$2" == 14 ]]; then
           exec bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo
@@ -398,6 +402,7 @@ except (ValueError,TypeError):
     printf '║ 📊 11 MONITOR      🧿 12 XIAO K/KART ║\n'
     printf '║ 🪬 13 MCP / MULTIMODAL / CANAIS    ║\n'
     printf '║ 14 SEMÁFORO        15 RECONCILIAR   ║\n'
+    printf '║ 16 DEPENDÊNCIAS GRÁFICAS            ║\n'
 
 
     printf '%s╚══════════════════════════════════════╝%s\n' "$_cd_cyan" "$_cd_reset"
@@ -405,7 +410,7 @@ except (ValueError,TypeError):
     IFS= read -r _cd_choice || exit 0
     case "$_cd_choice" in
       0|00|q|Q) exit 0 ;;
-      1|01|2|02|3|03|4|04|5|05|6|06|7|07|8|08|9|09|10|11|12|13|14|15) _cd_section "$((10#$_cd_choice))" ;;
+      1|01|2|02|3|03|4|04|5|05|6|06|7|07|8|08|9|09|10|11|12|13|14|15|16) _cd_section "$((10#$_cd_choice))" ;;
       *) _cd_status 'Opcao invalida' ;;
     esac
   done
@@ -804,6 +809,18 @@ for rel in ('scripts/centraldark-inventory-reconcile.sh','scripts/vps/centraldar
  except (OSError,PermissionError):sha=None
  v['owners'][rel]={'status':'EXISTS' if sha else 'UNKNOWN','sha256':sha}
 s['gmail']={'status':'SEM_ACESSO','reason':'Gmail is an external authorized connector, not an env to scrape'}
+# Dependency facts belong to the existing deterministic installer; reuse its
+# read-only probe, not a second dependency inventory or receipt.
+forja_owner=next((p for p in (root/'scripts/installer/centraldark-installer-deterministic-beta1.sh',
+ root/'CentralDark-Core/scripts/installer/centraldark-installer-deterministic-beta1.sh') if p.is_file()),None)
+if platform.system()=='Linux' and forja_owner is not None:
+ k,o=call(['bash',str(forja_owner),'--forja-deps-check'],25)
+ facts=dict(line.split('=',1) for line in o.splitlines() if line.startswith('FORJA_DEPS_') and '=' in line)
+ status=facts.get('FORJA_DEPS_STATUS','UNKNOWN')
+ if (k,status) not in ((0,'PROVED'),(3,'PENDING')):status='UNKNOWN'
+ s['forja_graphical_dependencies']={'status':status,'facts':facts}
+else:
+ s['forja_graphical_dependencies']={'status':'UNKNOWN','reason':'NOT_LINUX_OR_OWNER_UNAVAILABLE'}
 
 import collections,re,time
 from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
