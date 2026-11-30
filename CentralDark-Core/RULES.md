@@ -1091,3 +1091,35 @@ scripts legados fora do delta.
 Aceite mínimo: teste/validator não destrutivo executado a partir de diretório
 externo, readback da raiz/owner resolvido, contraprova de override fora da
 fronteira e receipt com SHA. `DOCUMENTED != EXECUTED` e `UNKNOWN != PASS`.
+
+
+<!-- CENTRALDARK_PORTABLE_LOCATION_IDENTITY_20261130 -->
+### Localização automática, caminhos relativos e identidade verificável (30/11/2026)
+
+**Decisão do CHEFE:** explicitar os mecanismos existentes de portabilidade e identidade no mesmo contrato global, aplicáveis a agentes, instaladores, scripts, verificadores, workflows, CI/CD e artefatos. Reutilizar os resolvedores e gates canônicos; não criar outro localizador ou governança paralela.
+
+| Mecanismo existente | Boa prática obrigatória |
+|---|---|
+| `CENTRALDARK_REPO_ROOT` | Raiz configurável e validada. |
+| `_resolve_repo_root()` | Descoberta automática por marcadores canônicos. |
+| `import.meta.url` / `__file__` | Localização relativa ao próprio script (em PowerShell, `$PSScriptRoot`; em Bash, o resolvedor existente). |
+| `DISCOVER_BY_HASH_FIRST` | Identificação de documentos pelo conteúdo, conferindo SHA-256 e tamanho quando conhecidos. |
+| `KNOWN_LOCATIONS_FIRST` | Procurar primeiro nos locais conhecidos e autorizados. |
+| `UNKNOWN_IS_NOT_PASS` | Não aprovar arquivo ou execução não encontrados ou não comprovados. |
+
+O caminho lógico persistido é relativo ao owner canônico. O caminho absoluto é resolvido e validado no ambiente corrente, nunca imposto por letra de unidade, usuário, host ou diretório histórico. Distinguir raiz Git, raiz Core e local de execução; validar marcadores, existência, fronteira autorizada e identidade antes de usar o alvo. Não confundir configuração candidata com destino confirmado. Preservar as proteções contra escape por caminhos relativos, symlink e árvore irmã.
+
+Para GitHub Actions, localizar a definição e o motor no Core **não prova** que a entrada executável exista na raiz Git em `.github/workflows/` ou que o evento tenha sido processado. Verificar separadamente a entrada versionada, as dependências, o gatilho e o resultado real; não reativar workflows aposentados por simples descoberta de arquivo.
+
+```text
+DISCOVER_BY_HASH_FIRST=true
+KNOWN_LOCATIONS_FIRST=true
+UNKNOWN_IS_NOT_PASS=true
+PATH_RESOLVED != PATH_EXISTS
+FILE_EXISTS != TARGET_MATCH
+WORKFLOW_DEFINITION_EXISTS != WORKFLOW_EXECUTABLE
+DOCUMENTED != EXECUTED
+```
+
+**Herança e fontes:** [AGENTS.md — portabilidade de scripts](AGENTS.md#regra-canônica-global--portabilidade-de-scripts), [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md), [ARTIFACT-PROPERTIES](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml), [PDF-CONFORMANCE-CC2003](docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md) e [fiscal existente](scripts/trigger-fabric/verify_repo_contract.py). O [delta candidato 905c9d2](https://github.com/ServerVpss/CentralDark/commit/905c9d2bc67abb25f38b98e27e03fb759c961bd1) comprova testes isolados de localização e contraprova da árvore Git; sua adoção na main e a recuperação dos workflows não são comprovadas por esta regra. Aplicar incrementalmente no owner afetado, com teste proporcional e recibo.
+<!-- /CENTRALDARK_PORTABLE_LOCATION_IDENTITY_20261130 -->
