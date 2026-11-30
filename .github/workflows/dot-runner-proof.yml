@@ -2,7 +2,7 @@ name: Dot runner proof (2201)
 on:
   push:
     branches: [dot-runner-proof-2201]
-    paths: [.github/workflows/dot-runner-proof.yml]
+    paths: [.github/workflows/dot-runner-proof.yml, .github/workflows/actions.lock]
 permissions:
   contents: read
 jobs:

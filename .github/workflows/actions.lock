@@ -3,4 +3,17 @@
 # Docs: https://gh.io/actions-lockfile
 version: 'v0.0.3'
 workflows:
-    '.github/workflows/dot-runner-proof.yml': []
+    '.github/workflows/dot-runner-proof.yml':
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+dependencies:
+    'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803':
+        ref: 'v6.1.0'
+        commit: 'sha1-d23441a48e516b6c34aea4fa41551a30e30af803'
+        owner_id: 44036562
+        repo_id: 197814629
+    'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a':
+        ref: 'v1.8.1'
+        commit: 'sha1-25227e61ff9dafe400e22fa487b673eac4e4409a'
+        owner_id: 156274793
+        repo_id: 1107788336
