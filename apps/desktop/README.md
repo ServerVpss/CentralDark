@@ -374,3 +374,21 @@ FIXED_POINT_GLOBAL=PENDENTE.
 Arquivos locais verificados: `src/app.tsx` aae66d8747a3622b50120166436734d0379fa85a; `src/components/game-cursor.tsx` f022e154736e4dd63224f6d36b9613922548814c; `src/components/game-cursor.css` 04aa100cda780c5805cf0bb35629bfaecdbb081b; `tests/game-cursor.browser.mjs` d4d7b0aa416ac3b096832bc5bf150ac0d10c709b.
 
 **Limites:** prova atual em Chrome/preview DEV; compilação e interação Tauri nativas ainda pendentes. FIXED_POINT global PENDENTE.
+
+### Correção visual com Ragnarok Offline vivo (30/11/2026)
+
+**Owner:** `apps/bootstrap-installer` · missão `FORJA_DESKTOP_INTEGRATION_LOCAL` · PR #2199. Base `7a75a8e573f03f6f26fc7beef730329269f28ad1`.
+
+O primeiro Ragnarok Offline foi aberto como referência viva em `D:\Ragnarok\RagnarokOffline-runtime\app\Ragnarok Offline.exe`. A instância principal PID 18968 chegou à tela jogável do roBrowserLegacy; UI Automation confirmou personagem `centealdark`, Novice, nível 3. Captura local `D:\Ragnarok\ragnarok-live-reference.png` SHA256 `793cc664bf1989623f19609fea4140567d04e4d2fd85daeeb7058310ed5f5115`. O jogo permanece aberto; nenhum estado de jogo foi modificado por este delta.
+
+A foto do CHEFE revelou três defeitos no instalador DEV: marca opticamente desalinhada, olho estático e `CENTRALDARK-OS` quebrando em duas linhas.
+
+- **Marca:** `BrandMark` foi refeito com geometria simétrica em torno de (16,16), separando retícula, pálpebra e gaze. A moldura interna herdada foi neutralizada apenas no hero. Contraprova Playwright: centros geométricos do container, marca e SVG coincidem.
+- **Olho:** no hero standalone a retícula gira continuamente em 4,2 s linear e a gaze se desloca em 2,6 s ease-in-out, com glow respirando em 2,2 s. Titlebar e usos embutidos permanecem sem essa animação. `prefers-reduced-motion` e `forced-colors` desligam as animações.
+- **Nome:** `CENTRALDARK-OS` agora usa `white-space: nowrap`, sem quebra por palavra, com `font-size: clamp(28px, 4.2vw, 37px)`. Prova em 880×620, 720×520, 1280×720 e 480×720: uma linha, sem overflow.
+- **Regressão:** catálogo Node 5/5, TypeScript e Vite PASS. Cursor game anterior passou novamente: hotspot, mão, órbita 32 px/1000 ms, clique/rota, input nativo, teclado, reduced-motion e blur; zero erros de página. Screenshot de QA `launcher-logo-eye-fixed.png` criado no laboratório.
+- Primeira prova do alinhamento detectou deslocamento de 1 px do SVG devido à moldura interna herdada; a moldura foi removida somente no hero. Uma prova posterior falhou por seletor ambíguo (dois olhos: titlebar + hero); o teste foi restringido ao hero. Outra contraprova detectou crescimento excessivo do título em 1280 px; o teto foi reduzido de 46 px para 37 px e todos os viewports passaram.
+
+Arquivos verificados na Casa: `src/components/brand-mark.tsx` 18243bff49a7a39aaf8e16324121879c1b1e3233; `src/styles.css` 636099de5656b2a77bccfc55ff7bf732d853087a.
+
+**Limites:** prova visual atual é Chrome/DEV; Tauri nativo continua pendente. O Ragnarok Offline é referência de comportamento/qualidade, não dependência do instalador. FIXED_POINT global PENDENTE.
