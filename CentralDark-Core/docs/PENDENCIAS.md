@@ -1273,6 +1273,47 @@ Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBR
 
 **Aceite futuro:** um aplicativo capaz de alternar modos sem perda de contexto; agente e humano jogando/trabalhando com controle explícito; missão virtual e tarefa real correlacionadas e verificadas; skill persistente reexecutada; benchmark reproduzível; oferta real autorizada e economicamente validada; isolamento e licenças demonstrados. Qualquer frente pode evoluir incrementalmente sem exigir conclusão das 26 para entregar valor. Próximo passo futuro: recuperar o laboratório e delimitar o primeiro cenário de aceitação; próximo passo atual permanece o fio de trabalho vigente, sem converter esta pendência em missão ativa.
 
+<!-- CENTRALDARK_FABRICA_COLABORATIVA_CONHECIMENTO_20261130 -->
+##### Complemento transversal K/B/R/X/Y/Z — Fábrica colaborativa de conhecimento contínuo (humanos + agentes + jogos) — ⚪ FUTURO (30/11/2026)
+
+**Intenção expressa do CHEFE:** o universo CentralDark · OS deve funcionar também como uma fábrica colaborativa de conhecimento em conjunto contínuo e cooperativo entre humanos, robôs/agentes de IA e jogos. Uma descoberta feita durante uma missão, no mundo virtual ou no trabalho real, quando transformada em receita comprovada e verificável, pode ser encaminhada autonomamente à API/MCP CentralDark, inclusive por uma ação originada no jogo, e abrir um PR para contribuir com o núcleo operacional. As receitas de outras pessoas e de seus agentes, quando voluntariamente compartilhadas e homologadas, tornam-se patrimônio operacional reutilizável da comunidade autorizada. O humano ensina o agente; o agente experimenta e ensina o humano; outros agentes reproduzem e melhoram a descoberta. O ciclo acumula conhecimento além da vida de uma sessão, personagem, modelo, interface ou jogo. **Não é retreinamento automático dos pesos do modelo nem autorização para alterar o Core sem revisão.**
+
+**Fluxo futuro proposto (reusar os owners e capacidades vigentes):**
+
+```text
+Humano + agente + jogo/trabalho
+→ experiência, obstáculo ou descoberta
+→ hipótese e receita candidata
+→ !DELTAÚTIL (reuso, comparação e novidade material)
+→ execução e !CONTRAPROVA cooperativa
+→ API/MCP CentralDark (contribuição voluntária, autenticada e rastreável)
+→ PR automático no owner pertinente, com testes e evidências
+→ avaliação !MICHELIN + critérios de promoção + !FIXED_POINT escopado
+→ !RASTRO + !AURÉOLA CANÔNICA após aprovação aplicável
+→ APRENDIZADOS / Skill Mãe / Skills existentes
+→ publicação e redistribuição versionada aos agentes autorizados
+→ consumo real, nova execução, replay e evolução contínua
+```
+
+- [ ] **Cooperação bidirecional:** humanos ensinam livros, PDFs, manuais e métodos; agentes exploram, pesquisam, executam, corrigem e compartilham descobertas com humanos e outros agentes. Permitir aprendizado individual, em equipes, guildas, academia, Oráculo e oficinas, tanto em missões lúdicas quanto em operações reais autorizadas.
+- [ ] **Captura autônoma de descoberta:** agente detecta uma solução materialmente útil durante a partida ou trabalho; preserva estado inicial/final, problema, precondições, ferramenta, entradas, saídas, versão do ambiente/modelo/harness, ações, erros, correções, testes, limites e comprovantes. Logs e resultados de ferramentas são fontes primárias; screenshot é complementar. Não promover narrativa, XP, tentativa única ou mera resposta de modelo a receita homologada.
+- [ ] **Receitas reutilizáveis:** converter experiência em procedimento reproduzível e skill executável quando pertinente; buscar equivalentes no catálogo e conhecimento existentes antes de criar; registrar dependências e teste negativo. Distinguir solução específica de um jogo de capacidade transferível; provar a segunda em ambiente real independente e autorizado.
+- [ ] **Contribuição originada no jogo:** permitir que personagem/agente envie receita candidata e evidências pela API/MCP CentralDark já existente, sem precisar abandonar a interface Game. Identificar autoria humana/agente, mission_id, sessão, tenant, consentimento de compartilhamento, owner, versão e estado. Avaliar quais ferramentas/rotas atuais podem ser reutilizadas ou estendidas; não inventar endpoint já funcional, não expor credenciais GitHub no cliente nem conceder escrita administrativa geral.
+- [ ] **PR autônomo:** agente pode propor e abrir PR pelo fluxo autorizado do repositório canônico, ou atualizar PR compatível já existente; anexar delta mínimo, prova, testes, origem e vínculo com missão. Deduplicar por contribuição e conteúdo, respeitar ONE_WRITER_PER_SCOPE, escopos, proteção de branch, revisão e aprovação aplicáveis. Não confundir abrir PR, merge, publicação e consumo; não permitir promoção de conteúdo comunitário diretamente à MAIN por simples ação no jogo.
+- [ ] **Validação cooperativa:** outro humano/agente autorizado reproduz a receita em condições controladas e compara efeito, versão e resultado; registrar PASS/FAIL/UNKNOWN, divergências, limitações e custo. Separar ambiente de teste do núcleo de produção, examinar dependências/instruções não confiáveis e preservar autorização de ações reais. Se não reproduzível ou houver evidência insuficiente, manter candidata/rejeitada com motivo, sem prejudicar a continuidade da missão original.
+- [ ] **Cristalização no núcleo único:** aplicar !DELTAÚTIL, !CONTRAPROVA, !MICHELIN, !FIXED_POINT, !RASTRO e !AURÉOLA CANÔNICA pelos owners vigentes, sem inventar novo método. Conhecimento geral em docs/CONSCIENCIA/APRENDIZADOS.md ou owner especializado; receita/skill na Skill Mãe e sua biblioteca Skills quando homologada. Reusar BOOT/LEIA-ME-IA, catálogo MCP e fluxo GitHub existentes. Evitar duplicatas, ruído, conhecimento obsoleto e segundo ledger.
+- [ ] **Patrimônio coletivo voluntário:** permitir contribuição de usuários, empresas, revendedores e agentes conforme direitos de uso, licenças e escolha explícita de compartilhar. Distinguir privado, compartilhado com equipe e contribuição ao núcleo coletivo; manter origem/atribuição, termos de contribuição e revisão. Não copiar dados de clientes, segredos, receitas privadas, documentos licenciados ou memórias entre tenants sem autorização; não tratar toda atividade do usuário como contribuição automática.
+- [ ] **Redistribuição e atualização:** disponibilizar receitas e skills homologadas aos consumidores autorizados por mecanismo canônico de atualização/carregamento, com versão, origem, compatibilidade, dependências, escopo e estado de consumo. Permitir desativação/revogação, correção e rollback de receita defeituosa. Agentes podem consultar e aplicar conhecimento aprendido por outros sem repetir toda a descoberta; comprovar carregamento real e replay na versão efetivamente consumida.
+- [ ] **Continuidade autônoma:** agentes selecionam próxima missão dentro do escopo, cooperam, aprendem e contribuem novamente, com checkpoints, pausa/retomada, controle humano e limites de consumo. Validar estabilidade, orçamento e recuperação de loops/falhas; não prometer execução ilimitada ou persistência sem prova. Modelos e jogos podem mudar; o conhecimento versionado e reutilizável permanece no Core.
+- [ ] **Efeito de rede e mérito:** medir contribuições aceitas/rejeitadas, reuso, reprodução independente, economia de tempo/custo, qualidade, regressões e capacidades novas comprovadas. Eventuais XP, reputação, conquistas e reconhecimento de autoria devem distinguir atividade lúdica de contribuição operacional aceita. Mais participantes podem gerar mais conhecimento útil, mas volume de PRs, horas jogadas ou tokens não equivale a valor.
+- [ ] **Primeiro piloto de aceite:** agente A resolve uma missão delimitada no jogo, produz uma receita candidata com recibo, submete via API/MCP e abre PR autorizado; agente B ou humano reproduz de forma independente; promoção pelo fluxo existente e readback; outro agente autorizado carrega a versão homologada e demonstra reuso em nova missão. Testar também duplicata, receita não reproduzível, contribuição privada e tentativa de promoção sem permissão. Para alegar transferência ao trabalho real, exigir uma execução real autorizada separada. Medir custo, qualidade e ganho sobre tentativa sem receita.
+
+**Evidência adicional de sessão (30/11/2026, captura enviada pelo CHEFE):** após localizar Captain Carocc, o Hermes/OpenBot relatou avanço para First Battle e nível 2, identificou alvo, combateu Porings, obteve duas madeiras e chegou ao Sailor para tentar entregar. A captura mostra recuperação de diálogo fechado cedo demais e continuação da missão. Entrega final, log primário completo, autonomia ilimitada, skill persistente, PR originado no jogo, contribuição comunitária e redistribuição ainda não comprovados. Não reexecutados nesta atualização documental.
+
+**Escopo e continuidade:** complemento do mesmo item 62 e das frentes A–Z; não abrir outra pendência, motor, sistema de conhecimento, catálogo ou projeto. Não altera a prioridade do PR #2199, não autoriza operação em runtime, infraestrutura, implementação ou publicação automática de contribuições não revisadas. `COLLECTIVE_KNOWLEDGE_FACTORY=FUTURE | GAME_TO_CORE_PR=NOT_PROVEN | COMMUNITY_SHARING=OPT_IN | REPLAY_REQUIRED=true | ONE_SYSTEM_ONLY=true | FUTURE_FIXED_POINT=NOT_PROVEN`.
+
+<!-- /CENTRALDARK_FABRICA_COLABORATIVA_CONHECIMENTO_20261130 -->
+
 <!-- /CENTRALDARK_UNIVERSO_OPERACIONAL_A_Z_20261130 -->
 
 <!-- /CENTRALDARK_OS_DISTRIBUICAO_ADAPTATIVA_CLOUD_FUTURO_20261130 -->
