@@ -2,9 +2,10 @@ import { useStore } from '@nanostores/react'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Copy, Minus, Square, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { BrandMark } from './components/brand-mark'
+import { GameCursor } from './components/game-cursor'
 import Failure from './routes/failure'
 import Forja, { type Result } from './routes/forja'
 import Progress from './routes/progress'
@@ -36,6 +37,7 @@ const resizeEdges: { direction: ResizeDirection; className: string }[] = [
  * barra própria, ícone do olho e controles Windows. A instalação não muda.
  */
 export default function App() {
+  const cursorSurface = useRef<HTMLElement>(null)
   const route = useStore($route)
   const bootstrap = useStore($bootstrap)
   const [maximized, setMaximized] = useState(false)
@@ -104,11 +106,12 @@ export default function App() {
             type="button"><X size={18} /></button>
         </div>
       </header>
-      <main className="centraldark-native-body">
+      <main className="centraldark-native-body" ref={cursorSurface}>
         {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
+        <GameCursor surface={cursorSurface} viewKey={route + ':' + showForja + ':' + showCatalog} />
       </main>
       {native && !maximized && resizeEdges.map(edge => (
         <div className={`centraldark-resize-handle ${edge.className}`} key={edge.direction}
