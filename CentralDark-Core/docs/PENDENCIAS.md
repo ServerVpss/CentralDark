@@ -1140,4 +1140,139 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 
 Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). Todas as expansões são futuras, não compras autorizadas. Não bloquear o PR #2199 por tarefas futuras.
 
+
+<!-- CENTRALDARK_UNIVERSO_OPERACIONAL_A_Z_20261130 -->
+#### Expansão integral A–Z — CentralDark · OS como universo operacional habitável (30/11/2026) — ⚪ FUTURO
+
+**Intenção do CHEFE:** reunir jogo, trabalho, IA, agentes, Web, OpenBot, sites, Cockpit, programação, suporte e desbloqueio autorizado de telefones em **um único aplicativo Tauri**, com o mesmo organismo operacional. Não se trata de colocar um chatbot dentro de um MMORPG, nem de criar cinco produtos: é um ambiente de trabalho, aprendizado, comércio, convivência e entretenimento que pode ser habitado por humanos e agentes. Alternar livremente entre interface convencional e experiência de jogo, com continuidade da identidade, missão e estado autorizado. A experiência deve ser útil também para quem nunca joga. Este complemento amplia a pendência 62, preserva todo o texto anterior e não autoriza implementação, compras, migração, deploy ou interrupção do PR #2199. O foco empresarial de gerar receita permanece vigente.
+
+**Legenda:** todos os itens A–Z são requisitos/hipóteses de evolução futura; provas pontuais abaixo não homologam a arquitetura integral. Sugestões exploratórias e exemplos comerciais não são preços, SLAs ou decisões de contratação aprovados.
+
+##### A — Aplicativo único, arquitetura e identidade
+- [ ] CentralDark · OS como produto único em Tauri/Rust + React, incorporando as capacidades e interfaces pertinentes de Cockpit, OpenBot, Ragnarok, Hermes, navegador/Web, serviços, administração, arquivos, terminal e ferramentas. Um ponto de entrada e uma experiência coerente, não necessariamente um único processo/binário.
+- [ ] Reusar o instalador unificado, Core, motor Hermes do fork, catálogo MCP, identidade, memória, governança, HUD, atualização e owners vigentes. Avaliar portabilidade de interfaces Electron para Tauri/WebView sem reescrever motores funcionais ou copiar código sem licença. Instâncias e sessões separadas não significam produtos diferentes. Não criar outro cérebro, coordenador obrigatório, catálogo ou backend concorrente.
+
+##### B — Benchmark de agentes e modelos
+- [ ] Mesmo cenário inicial, personagem, versão do jogo, mapa, missão, inventário, ferramentas, permissões e orçamento por tentativa; executar repetidamente e comparar GPT, Claude, Gemini, DeepSeek, Qwen e outros disponíveis, identificando modelo, harness e configuração reais.
+- [ ] Medir êxito e progresso verificável, tempo, custo, tokens quando disponíveis, quantidade de chamadas, falhas, recuperação, ações redundantes, qualidade de planejamento, cooperação, intervenções humanas e aderência às restrições. Separar teste cego (sem manual), assistido (AGENT.md), com pesquisa local, com consulta a Oráculo e com skills adquiridas. Controlar acesso a scripts da quest, teletransporte e pistas para comparações justas; não confundir acesso à solução com inteligência geral nem classificar um modelo pelo único ensaio.
+- [ ] Definir tarefas com início e critério de término verificável (o MMORPG não tem um fim absoluto); preservar logs de processo, tool calls/resultados, estado antes/depois, screenshots como prova complementar e replay. Comparar tanto o modelo isolado quanto o conjunto modelo + agente + ferramentas.
+
+##### C — Cockpit e experiência gráfica
+- [ ] Cockpit existente como projeção de saúde, administração, trabalho, agentes, mapa do sistema, Forja e comprovantes. Representação 2D/3D de setores e avatares ligada a estados realmente observados; não gerar verde por animação.
+- [ ] Navegação fluida entre telas, janela comum, tela cheia estilo console, desktop e modos; adaptar nativamente monitores, resolução, DPI, tamanho, cores, ângulos, teclado, mouse, maximizar/minimizar/redimensionar e estabilidade em Windows/Linux. Reusar componentes/ícones SVG, animações e padrões existentes; evitar duplicação de camadas e iframes desnecessários. Medir WebView/Chromium/WebGL/WebGPU e GPU antes de escolher.
+
+##### D — Dot e orquestração contínua
+- [ ] Dot como função de vigilância/orquestração geral: acompanhar missões, impedimentos, PRs, resultados e continuidade; coordenar ou executar diretamente quando capacidade e permissão existirem. OpenBot coordena rotinas e equipes; Hermes é motor/executor; SOL/JARVIS coordena quando pertinente. Nenhuma função fixa impede troca de papel conforme capacidade real.
+- [ ] Reusar integrações oficiais, Secure MCP Tunnel quando apropriado, A2A e canais atuais; verificar disponibilidade do plugin especificamente no Dot e execução ponta a ponta. Não presumir que acesso de ChatGPT, assinatura Business ou pareamento de um conector prova que Dot pode usá-lo.
+
+##### E — Escola, academia e conhecimento
+- [ ] Biblioteca de PDFs, livros, guias, documentação, aulas e desafios; permitir que usuário ensine uma profissão ao agente e dê missões graduais. Ingestão com origem, versão, direitos de uso, recuperação de trechos e verificação; leitura integral quando necessária, não confundir resumo com aprendizagem.
+- [ ] Academia e arena para prática deliberada, simulação, avaliação, correção e evolução. Aprender a consultar fontes, interpretar, planejar, executar, contraprovar e reaplicar. Não prometer retreinamento de pesos: memória, skills e experiências externas ao modelo são mecanismos distintos; eventual fine-tuning exige decisão e avaliação próprias.
+
+##### F — Forja, criação e programação
+- [ ] Setor Forja como representação e acesso ao ambiente real de desenvolvimento: IDE/editor, terminal, arquivos, GitHub, CI, sites, aplicativos, ferramentas, construção, testes e deploy autorizado. Integrar Casa/Forja openKylin/VPS de acordo com capacidade, mantendo os owners, Git e evidências reais.
+- [ ] Missões de programação podem nascer no mundo virtual e terminar em código, PR, commit, build ou serviço comprovado. A apresentação não substitui revisão, testes, autorização e verificação. Não transformar cada mudança em um novo projeto.
+
+##### G — Game, mundo persistente e RPG cooperativo
+- [ ] Mundo jogável inspirado na experiência observada do Ragnarok Offline: mapas, cidades, castelo, NPCs, quests, oficinas, guildas, grupos, comércio, exploração, combate e convivência. Humanos e agentes podem jogar, conversar, formar equipes, cumprir tarefas e produzir histórias emergentes.
+- [ ] Reusar o motor/servidor existente como laboratório, com edição de mapas e conteúdo próprio avaliada; construir identidade visual, personagens e conteúdo originais ou devidamente licenciados antes de oferta comercial. Não presumir autorização comercial sobre assets, marcas, cliente iRO ou IP de Ragnarok.
+- [ ] Mundo persistente pode representar setores reais, sem exigir que todos os serviços sejam jogos. Jogar por diversão deve continuar possível sem executar tarefas reais.
+
+##### H — Hermes, motor operacional e autonomia
+- [ ] Hermes nativo do fork como motor existente, ligado a ferramentas, arquivos, shell, MCP, memória e skills. Usar instância Windows, Forja, Contabo ou outro runtime autorizado conforme capacidade; manter identidade, continuidade e separação entre sessões.
+- [ ] Repetir e provar ciclo perceber → agir → observar → recuperar → consultar conhecimento → aplicar → verificar. Autonomia não é ausência de supervisão: pausar, cancelar, retomar e escalonar falhas reais; impedir loops improdutivos e uso não autorizado. Não confundir UI “Trabalhando” com processo produtivo.
+
+##### I — Identidade persistente e personagens
+- [ ] Cada agente existente (Hermes, SOL/JARVIS, gerente, especialistas de infraestrutura, Forja, atendimento, Telegram etc.) pode ter avatar, classe, cargo, setor, inventário lógico de capacidades, missão, estado e histórico coerentes com sua identidade operacional.
+- [ ] Mapear papel → identidade → personagem → conta/sessão → capacidades e permissões efetivas, sem criar outra inteligência por avatar. Identidade persistente entre Game, OpenBot, Web, Trabalho, Cockpit e dispositivos. Personagens de clientes distintos não compartilham credenciais/memória sem autorização.
+
+##### J — Jogabilidade humana, cooperativa e transferência de controle
+- [ ] Modos: humano manual, agente autônomo, humano/agente em personagens próprios, alternado no mesmo personagem, treinamento e benchmark. Humano pode assumir o controle quando quiser e devolver ao agente com checkpoint do estado, sem reiniciar a missão.
+- [ ] Uma autoridade de escrita por personagem/escopo; pausa/ack/lease de controle e readback na troca, evitando cliques ou comandos concorrentes. Não impedir o usuário de jogar convencionalmente; não exigir que ele use chat para cada ação. Provar takeover e retomada sem perda de progresso.
+
+##### K — Kaizen, cristalização e skills executáveis
+- [ ] Conhecimento de PDF/manual ou experiência de jogo → hipótese → execução → efeito verificado → contraprova → receita versionada → skill testada → reutilização. Usar Skill Mãe, biblioteca Skills, aprendizados e owners atuais; não criar outro ledger ou memória soberana.
+- [ ] Registrar contexto, precondições, comandos, entradas/saídas, versões, limitações e exemplos negativos; distinguir receita candidata de skill homologada. Avaliar retenção entre sessões e consumo real. Transferência jogo→vida real exige teste independente em tarefa real autorizada; XP não comprova competência por si só.
+
+##### L — Linux, virtualização e laboratório Nebula
+- [ ] Avaliar arquitetura observada do Ragnarok Offline: casca Electron, cliente WebGL/roBrowser, servidor Linux rAthena/MariaDB em microVM Nebula, host Windows via WHP; distinguir jogo web de transporte de desktop Linux. Usar como referência de empacotamento leve, isolamento e execução local/remota, não como obrigação de trocar WSL2/openKylin.
+- [ ] Avaliar Nebula v0.2.7, viewer nativo, framebuffer e input, GPU/driver, latência, áudio, persistência, boot/restart e isolamento versus WSLg. Reusar perfis adaptativos e distribuição WSL/ISO/remota do item 62. Não assumir compatibilidade entre glibc/musl, que preview React equivale a Tauri integral ou que VM de laboratório prova capacidade comercial.
+
+##### M — Modos de experiência em uma interface
+- [ ] Game/Jogo, Trabalho, IA, Agente, OpenBot, Web/navegador, Site/Construtor, Cockpit/Administração, Desbloqueio/Técnico, Programação/Dev/Forja, Desktop, VPS/Cloud, Estúdio, Comércio, Academia e Oráculo. Modos são vistas/fluxos do mesmo sistema, com navegação e retorno de contexto; nomes finais e organização visual a validar.
+- [ ] Exemplo: alternar de jogo para atendimento técnico, depois para chat com agente, navegador/site ou administração sem trocar de produto; cliente não precisa instalar tudo. Integrar capacidades progressivamente em vez de colocar todos os módulos obrigatoriamente na mesma janela.
+
+##### N — Nuvem, Casa, Forja e distribuição adaptativa
+- [ ] Mesmo Core e catálogo lógico nos perfis Windows Lite/Native, WSL2/openKylin, Linux nativo/ISO, Web, VPS própria e infraestrutura CentralDark. Roteamento por hardware, conexão, autorização e ferramenta real, preservando limites locais/remotos. Usar o item 62 para provisionamento, VMs por cliente, GPU, recursos, RAM, custo e reinvestimento; sem outro owner.
+- [ ] Clientes com PCs leves podem operar pela URL/app; avaliar streaming/renderização local/remota e disponibilização de servidores Linux do jogo na Forja/VPS sem instalar outro motor quando o existente servir. Medir uso simultâneo de jogo, agentes e serviços, recuperação após falha e custos antes de escalar.
+
+##### O — OpenBot, coordenação de tarefas e rotinas
+- [ ] Reaproveitar capacidades já existentes no OpenBot (equipes/especialistas, agentes, workspaces/pastas, filas, rotinas, MCP, terminal, comunicação e estados), com avaliação de integração/portabilidade para a casca Tauri. O agente pode usar Hermes por meio do OpenBot; coordenação e execução são funções, não sistemas soberanos concorrentes.
+- [ ] Rotinas cooperativas: identificar mission_id, responsável, sessão, escopo, ACK, resultado, continuidade, interrupção e contraparte real. Validar persistência, reinício, logs e execução em vez de confiar apenas na lista de agentes. O fork local discutido é ServerVpss/Centraldark-OS-Bot; avaliar licença PolyForm Noncommercial e autorização antes de uso comercial/distribuição de código derivado.
+
+##### P — Profissões, serviços e marketplace
+- [ ] Usuário pode criar agente, ensinar profissão, validar capacidade e disponibilizar serviços próprios; humanos, empresas, técnicos e especialistas podem atender e vender. Setores virtuais representam oficinas, escritórios, lojas, salas de suporte, programação, construção de sites, administração e ensino, com interação convencional equivalente.
+- [ ] Catálogo de serviços, capacidades, disponibilidade, preços, pedidos, orçamento, autorização, status, pagamento e comprovantes integrados aos sistemas já existentes. Um cliente pode visitar um estabelecimento no jogo ou contratar pelo painel; outros profissionais podem fixar preços próprios. Trabalhos e cobranças reais precisam de consentimento e resultado verificável.
+
+##### Q — Quests, objetivos, experiência e mérito
+- [ ] Quests do jogo podem coexistir com missões reais; bosses/desafios representam tarefas, complexidade ou impedimentos, não aprovação automática. XP, nível, desbloqueio de habilidade e recompensas operacionais somente com evidência conforme owners existentes; separar XP lúdico de competência real, receita e status técnico.
+- [ ] Reusar HUD, checkpoints, recibos, controle de missão e FIXED_POINT. Nada de recompensa por declaração de sucesso, repetição inútil ou ação não autorizada. Permitir trilhas de treino, ranking justo e missões com critérios verificáveis, sem inventar métricas de capacidade.
+
+##### R — Ragnarok, MCP e cooperação nativa
+- [ ] Reusar o servidor MCP nativo (HTTP streamable, loopback e Bearer local), suas 28 ferramentas observadas: login, characters, char, create, state, status, chat, say, guild, party, whisper, answer, interact, dialog, choose, next, close, click, hover, key, walk, attack, skill, skills, equip, wait, shot, errors.
+- [ ] Manual original AGENT.md e docs/AGENT_TESTING.md como referências; tornar guia descobrível por rota/recurso autorizado sem duplicar conteúdo ou expor token. O manual documenta até quatro agentes, contas aiagent/aiagent2/aiagent3/aiagent4 e endpoints /mcp, /mcp/2, /mcp/3, /mcp/4; validar simultaneidade, contas distintas e comunicação cooperativa. Não compartilhar sessão/escrita de personagem.
+- [ ] Reusar state, dialog, walk, interact e shot antes de depender de mouse virtual. Comandos de deslocamento permitidos pelo jogo apenas conforme manual/contexto, sem contornar restrições do servidor. Testar login autônomo, objetivos, combate, party, chat, retomada e recuperação; não pressupor todas as ferramentas testadas.
+
+##### S — Suporte, smartphones e desbloqueio autorizado
+- [ ] Oficina técnica física/virtual: cliente conecta telefone via USB no próprio PC, bridge nativa autorizada identifica dispositivo e capacidades, agente recebe diagnóstico/orçamento, cliente autoriza o procedimento, operador/agente executa pelas ferramentas compatíveis e devolve comprovante. Cliente pode jogar ou conversar enquanto aguarda.
+- [ ] Reusar CRM, Agente Remoto, MCP/Bridge e ferramentas técnicas existentes; integrar modelos em linguagem natural para interpretar pedido, consultar procedimento, preparar operação e confirmar resultado. Preservar prova de propriedade/autorização, dados do cliente, consentimento, limites das ferramentas, isolamento e confirmação para ações destrutivas ou de acesso. Não prometer desbloqueios arbitrários.
+- [ ] Referências exploradas: Pegasus Tools/Pega AI (comercial, código fechado segundo discussão; capacidades a confirmar), Mobilerun/Hermes, Ghost Android Agent e TeamViewer Tia. Estudar comportamento e contratos permitidos, não copiar IP nem presumir MCP/SDK, automação integral ou disponibilidade comercial.
+
+##### T — Tauri, integração incremental e instalação
+- [ ] Caminho de uma casca Tauri unificada, preservando os componentes funcionais React, Rust, WebView e motores externos quando necessários. O atual PR #2199 é o owner do instalador e permanece independente da futura integração Game/OpenBot. Não misturar mudanças de laboratório e produto sem prova.
+- [ ] Inventariar dependências Electron/Node/Bun/Rust, IPC, renderização, filesystem, workers, processos, protocolos e licenças; escolher reuso/adaptador/portabilidade por módulo. Uma entrada adaptativa e atualizações coerentes; comparar desempenho e footprint em máquinas diferentes antes de promover.
+
+##### U — Usuários, multi-inquilino e white-label
+- [ ] Clientes, revendedores e empresas com marcas, nomes, cores, domínios/interfaces e catálogos personalizados sobre a mesma infraestrutura técnica. Revendedor administra seus clientes, serviços e valores conforme permissões. White-label não significa fork operacional independente por marca.
+- [ ] Isolar contas, sessões de agentes/jogo, memória, arquivos, pedidos, pagamentos, logs, credenciais, permissões e dados por cliente/empresa. Acesso revogável, quotas, backups/restauração e testes de isolamento entre pelo menos dois clientes autorizados. Sem acesso administrativo compartilhado ou vazamento entre tenants.
+
+##### V — Vendas, VIP, premium e sustentabilidade
+- [ ] Modelo exploratório: acesso gratuito ao jogo e contratação de serviços, VIP para trabalho/agente pessoal (faixa discutida R$50–100/mês), premium com especialistas/modelos avançados, equipes empresariais, white-label e aluguel de ambientes/VMs conforme item 62. Prestadores podem cobrar pelos próprios serviços; testar com clientes existentes.
+- [ ] Simulação discutida, não meta/preço aprovado: 100 VIP × R$50 + 50 PRO × R$100 + 10 white-label × R$250 = R$12.500/mês de receita bruta hipotética, antes de custos, impostos, inadimplência e capacidade. Validar demanda, conversão, retenção, margem, preço, custos por missão/cliente, hardware, IA e operação.
+- [ ] Oráculo com agentes premium e uso da conta Business foi ideia do CHEFE; assinatura ChatGPT não equivale a crédito API, acesso ilimitado, licença de revenda ou autorização de compartilhar contas. Validar termos, seats, quotas, custos e modelo comercial antes de oferecer acesso a terceiros. Usar canais/API/planos autorizados e precificar com dados reais.
+
+##### W — Web, sites e trabalho convencional
+- [ ] Acesso por navegador/URL, modo Web, sites, construtor, aplicativos e painéis existentes, com continuidade de usuário e missão entre Tauri e superfície Web. Oferecer experiência leve e direta para quem só quer trabalhar ou contratar serviço. Reusar identidade, login, catálogo, backend, roteamento e owners existentes; não confundir URL pública de site com endpoint MCP ou sessão remota.
+- [ ] Um agente pode construir/manter sites, aplicativos ou operações externas a partir de missões, com autorização e evidência. O jogo é uma opção de interface, não pré-requisito para produtividade.
+
+##### X — eXperiência, Oráculo e especialistas
+- [ ] Oráculo como lugar/serviço virtual de consulta a agentes/modelos mais fortes ou especializados (Dot, GPT, Claude, Gemini e outros autorizados). Agente que enfrenta dificuldade consulta, recebe hipótese/orientação, aplica, contraprova e registra conhecimento; não promover conselho de modelo a verdade sem execução.
+- [ ] Especialistas premium podem ter personagem, oficina, profissão e escopo próprios. Roteamento por capacidade, orçamento, privacidade e qualidade; medir retorno de consulta, custo, latência e melhoria comparativa. Usar a arquitetura canônica de Oráculo e delegação quando disponível, sem novo cérebro.
+
+##### Y — Yields: evidência, resultado e aprendizado transferível
+- [ ] Fazer a ponte entre missão virtual e resultado real com identificadores, origem, timestamps, logs de processo, versão, ações, retorno independente, custo e comprovante. Preservar experiências separadas por sessão e versão; tela é prova complementar.
+- [ ] Avaliar efeito econômico e operacional: tarefas concluídas corretamente, tempo economizado, satisfação, qualidade, custos e capacidades reutilizáveis. Provar execução real antes de recompensar, vender ou classificar um agente. Planejar supervisão humana e recuperação quando não houver efeito confirmado.
+
+##### Z — Zelo pela continuidade, roadmap e critério de aceite
+- [ ] Etapa futura 1: consolidar laboratório atual e seu manual, obter trilha de tools e cenário reproduzível; provar missão delimitada, login, retomada, controle alternado e cooperação entre dois agentes.
+- [ ] Etapa futura 2: conectar modos mínimos Game + OpenBot/IA + Trabalho no Tauri, por reuso, com mesma identidade e continuidade; provar ida/volta de missão real, sem duplo writer ou regressão do instalador.
+- [ ] Etapa futura 3: academia/benchmark/skills e Oráculo; provar persistência e transferência em tarefa real. Etapa futura 4: atendimento autorizado/marketplace, cliente real piloto e pagamento/resultado verificável; white-label, isolamento, planos, VMs, GPU e expansão somente após validação técnica, econômica e jurídica.
+- [ ] Avaliar referências de pesquisa discutidas (Generative Agents, Voyager, Project Sid, Agent Town, Agent Quest, OpenVorld) como inspiração, não dependências aprovadas nem prova de integração. Revalidar código, licença e aplicabilidade antes de adotar.
+- [ ] Priorizar foco empresarial e receita validada sem esperar a arquitetura total; não paralisar as entregas vigentes. Retomar cada frente por autorização e estado medido. Este registro não muda prioridades ativas nem fecha o PR #2199.
+
+##### Evidências existentes e lacunas — fotografia da sessão de 30/11/2026 (não reexecutada para este registro)
+- **Ragnarok local:** checkout Flux159/ragnarokoffline.app em D:/Ragnarok/ragnarokoffline.app, HEAD 20dafe55416937c9b89401d20ac135d18576a3ed; runtime oficial 1.8.5 em D:/Ragnarok/RagnarokOffline-runtime; jogo entrou em fase Ready, servidor Linux em microVM e cliente local funcionaram. Instalação e laboratório reorganizados em D:/Ragnarok. [Rastro de consolidação](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7270403840).
+- **Nebula:** ensaio v0.2.7 em D:/Ragnarok/Nebula-lab, commit upstream 2e9cf43bfafa96248aeb24ac89e539f64ceb4e82, test-pattern e input evdev comprovados após correção experimental de ioctl; preview React CentralDark em WebKitGTK/Xvfb na VM, sem IPC Tauri real. Guest ~198 MiB na medição, host privado físico ~1010,6 MiB em medição posterior (não mínimos comerciais); GPU desligada; restart integral do ensaio não reproduzido. [Rastro do ensaio](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7270252413).
+- **OpenBot:** configuração persistente SQLite openbot.db, entrada ragnarok com HTTP 127.0.0.1:7490/mcp e Bearer local; backup preservado; três conexões anteriores mantidas, total quatro; teste de leitura da configuração e tools/list retornou HTTP 200 e 28 ferramentas. Não registrar tokens. Não inferir que todos os MCPs do OpenBot funcionam (houve falha separada mcp_server_not_started em CentralDark e perda de turnos ACP).
+- **Guia:** electron/AGENT.md e cópia instalada %APPDATA%/Ragnarok Offline/state/agent/AGENT.md lidos na Casa, 6566 bytes, SHA256 a1d385d1d3f6450c7107bccdcebe73d45532f9476981e1ff25c26d4fd0a46d9b, [fonte na revisão observada](https://github.com/Flux159/ragnarokoffline.app/blob/20dafe55416937c9b89401d20ac135d18576a3ed/electron/AGENT.md). Não aparecia como ferramenta no catálogo; o agente buscou o guia e recebeu também o caminho explícito do CHEFE. Guia explica operação geral, não solução de cada quest.
+- **Experimento Hermes/OpenBot no jogo:** capturas e relatório exibidos pelo CHEFE mostram personagem centealdark, mapa iz_int.gat, posição inicial 58,33, HP 40/40, SP 11/11; chat local com mensagem do Hermes, interação com NPC ferido, diálogo, avanço e fechamento. Login inicial do agente falhou (“still on login”); entrada manual pelo CHEFE. Depois agente tentou warp/click/walk, encontrou bloqueio, buscou guia e arquivos da quest Shipwreck Escape; consultou comando permitido @warp, localizou Captain Carocc em int_land (78,103) e screenshot mostra diálogo com capitão. **Autonomia após login e assistência documental observada; conclusão da quest, aprendizagem persistente, cooperação multiagente, transferência real e benchmark padronizado não provados.** Avisos antigos de textura/hotkeys/navegação e um interact falho não bloquearam toda a sessão. Capturas/reportes da conversa são evidência de sessão, não log integral publicado ou comprovação independente de todas as ações.
+- **Dot/túnel OpenAI:** perfil Ragnarok separado em D:/Ragnarok/tunnel-client/profiles/ragnarok.yaml; cliente oficial v0.0.21 Windows verificado por SHA256; sessão MCP local inicializou. Logs de 05:10–05:11 BRT apresentaram primeiro tunnel_active_organization_required (401/403); organização configurada e nova tentativa retornou mismatched_organization (401). Próxima ação: verificar correspondência chave/organização autorizada sem publicar segredos; só depois validar catálogo/plugin e tool call pelo Dot. Não declarar túnel ponta a ponta aprovado pelo /readyz isolado. Não criar outro túnel, não abrir porta pública por padrão.
+- **Ponto presente:** todo o conjunto integrado em Tauri é visão futura; não foi implementado por este registro. Preservar experiência jogável e sessão atual; nenhum reinício/instalação/compra/deploy solicitado nesta tarefa documental.
+
+`FUTURE_A_Z=26_FRONTS | OWNER=PENDENCIAS_62 | IMPLEMENTATION=NOT_STARTED | LAB_EVIDENCE=PARTIAL | CURRENT_FOCUS=PR_2199 | RUNTIME_MUTATION_BY_THIS_RECORD=false | ONE_SYSTEM_ONLY=true | ONE_WRITER_PER_SCOPE=true | FUTURE_FIXED_POINT=NOT_PROVEN`
+
+**Aceite futuro:** um aplicativo capaz de alternar modos sem perda de contexto; agente e humano jogando/trabalhando com controle explícito; missão virtual e tarefa real correlacionadas e verificadas; skill persistente reexecutada; benchmark reproduzível; oferta real autorizada e economicamente validada; isolamento e licenças demonstrados. Qualquer frente pode evoluir incrementalmente sem exigir conclusão das 26 para entregar valor. Próximo passo futuro: recuperar o laboratório e delimitar o primeiro cenário de aceitação; próximo passo atual permanece o fio de trabalho vigente, sem converter esta pendência em missão ativa.
+
+<!-- /CENTRALDARK_UNIVERSO_OPERACIONAL_A_Z_20261130 -->
+
 <!-- /CENTRALDARK_OS_DISTRIBUICAO_ADAPTATIVA_CLOUD_FUTURO_20261130 -->
