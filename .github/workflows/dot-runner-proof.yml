@@ -2,46 +2,146 @@ name: Dot runner proof (2201)
 on:
   push:
     branches: [dot-runner-proof-2201]
-    paths: [.github/workflows/dot-runner-proof.yml, .github/workflows/actions.lock]
-permissions: {}
+    paths: [.github/workflows/dot-runner-proof.yml]
+permissions:
+  contents: read
 jobs:
-  costura-proof:
-    name: COSTURA policy on GitHub Ubuntu
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  detect-pilot:
+    name: Detect isolated (${{ matrix.lane }}, ${{ matrix.sample }})
+    runs-on: ${{ matrix.lane }}
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [blacksmith-4vcpu-ubuntu-2404, ubuntu-24.04]
+        sample: [1, 2]
     env:
-      SOURCE_SHA: 2d270a30c147f16987620e29043c58fe931f06fe
+      SOURCE_SHA: '079bc131020536772379fb34f0e220d8312be71c'
+      BASE_SHA: 'bf485fb16247703702030b9cb49f0541d9a8c61d'
+      HEAD_SHA: '7075b845210b831a9a636a5dd282252ed67d728c'
+      EVENT_NAME: pull_request
+      RELEASE: 'false'
     steps:
-      - name: Confirm runner and fetch pinned test inputs
+      - name: Checkout exact tested tree (Blacksmith)
+        if: matrix.lane == 'blacksmith-4vcpu-ubuntu-2404'
+        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/detect-changes
+            scripts/ci/classify_changes.py
+            hermes_agent/__init__.py
+            hermes_agent/compat/
+          sparse-checkout-cone-mode: false
+      - name: Checkout exact tested tree (GitHub)
+        if: matrix.lane == 'ubuntu-24.04'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/detect-changes
+            scripts/ci/classify_changes.py
+            hermes_agent/__init__.py
+            hermes_agent/compat/
+          sparse-checkout-cone-mode: false
+      - name: Detect affected areas (frozen PR inputs)
+        id: classify
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          printf 'environment=%s sha=%s\n' "$RUNNER_ENVIRONMENT" "$SOURCE_SHA"
-          test "$RUNNER_ENVIRONMENT" = github-hosted
-          uname -sm
-          nproc
-          p="$RUNNER_TEMP/cd-proof/scripts/dependabot"
-          mkdir -p "$p"
-          for file in resolve-conflicts.sh resolve-conflicts-policy.test.sh classify-conflict.mjs known-conflict-patterns.json semantic-all-resolver.mjs structured-conflict-resolver.mjs; do
-            curl -fsSL --retry 2 --max-time 20 "https://raw.githubusercontent.com/ServerVpss/CentralDark/$SOURCE_SHA/CentralDark-Core/scripts/dependabot/$file" -o "$p/$file"
-          done
-          test "$(git hash-object "$p/resolve-conflicts.sh")" = f7eca4011bb83572746acef5e904f068da5bc90b
-          test "$(git hash-object "$p/resolve-conflicts-policy.test.sh")" = e0710d9ad310db44959638b0edf3c3368b24f930
-          skill="$RUNNER_TEMP/cd-proof/.agents/skills/git-conflict-resolve-house-standard/SKILL.md"
-          mkdir -p "$(dirname "$skill")"
-          curl -fsSL --retry 2 --max-time 20 "https://raw.githubusercontent.com/ServerVpss/CentralDark/$SOURCE_SHA/CentralDark-Core/.agents/skills/git-conflict-resolve-house-standard/SKILL.md" -o "$skill"
-          grep -Fq 'PRIMARY_SOURCE_REQUIRED_BEFORE_RESOLUTION=true' "$skill"
-          chmod u+x "$p/resolve-conflicts.sh"
-      - name: Run COSTURA policy suite against local Git fixture
+          
+          # Only pull_request events are gated. Other events (push, release,
+          # dispatch) leave CHANGED empty, so the classifier fails open and every
+          # lane runs. Post-merge / on-demand validation is never weakened.
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            # Use the compare endpoint with the pinned base/head SHAs from the
+            # event payload instead of the "current PR files" endpoint. The SHAs
+            # are frozen at trigger time, so the file list is deterministic even
+            # if the PR receives a new push between trigger and detect.
+            #
+            # Retried: a rate-limit blip or eventual-consistency 404 on a
+            # freshly-pushed HEAD would otherwise silently fall open (all lanes
+            # run — safe, but wasteful and it masks the API failure).
+            #
+            # `.files[]?` (null-safe): with --paginate, a PR more than 100
+            # commits ahead of its merge-base paginates the compare, and pages
+            # after the first carry `files: null` — bare `.files[]` makes jq
+            # die with "cannot iterate over: null", which fails every retry
+            # and forces the fail-open path (seen on stacked PRs). The full
+            # file list (up to the API's 300-file cap) is on page one.
+            # One line per file: the path, then the old path of a rename.
+            CHANGED=""
+            for i in 1 2 3; do
+              if CHANGED="$(gh api \
+                --paginate \
+                "repos/${REPO}/compare/${BASE_SHA}...${HEAD_SHA}" \
+                --jq '.files[]? | [.filename, .previous_filename // empty] | @tsv')"; then
+                break
+              fi
+              if [ "$i" = 3 ]; then
+                echo "::warning::compare API failed after 3 attempts — failing open (all lanes run)"
+                CHANGED=""
+                break
+              fi
+              echo "::warning::compare API failed (attempt $i); retrying in 10s"
+              sleep 10
+            done
+          fi
+          
+          echo "Changed files:"
+          printf '%s\n' "${CHANGED:-(none)}"
+          printf '%s\n' "${CHANGED:-}" | python3 scripts/ci/classify_changes.py
+      - name: Apply the original pull-request lane gate
+        id: gate-lanes
         shell: bash
+        env:
+          CLASSIFIED: ${{ toJSON(steps.classify.outputs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          values = json.loads(os.environ['CLASSIFIED'])
+          release = os.environ['RELEASE'] == 'true'
+          e2e_allowed = release or os.environ['EVENT_NAME'] == 'workflow_dispatch'
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+              for lane, value in values.items():
+                  if lane.startswith('e2e') and not e2e_allowed:
+                      value = 'false'
+                  elif release and value in ('true', 'false'):
+                      value = 'true'
+                  if '\n' in value or '\r' in value:
+                      continue
+                  output.write(f'{lane}={value}\n')
+          PY
+      - name: Record source and exact outputs
+        shell: bash
+        env:
+          RAW: ${{ toJSON(steps.classify.outputs) }}
+          GATED: ${{ toJSON(steps.gate-lanes.outputs) }}
         run: |
           set -euo pipefail
-          bash "$RUNNER_TEMP/cd-proof/scripts/dependabot/resolve-conflicts-policy.test.sh" | tee "$RUNNER_TEMP/cd-proof-result.txt"
-          grep -Fxq 'RESOLVE_CONFLICTS_POLICY_TEST=PASS' "$RUNNER_TEMP/cd-proof-result.txt"
-          grep -c '=PASS' "$RUNNER_TEMP/cd-proof-result.txt"
-      - name: Run a minimal Docker container
-        shell: bash
-        run: |
-          set -euo pipefail
-          docker version --format '{{.Server.Version}}'
-          docker run --rm hello-world:latest
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git hash-object .github/actions/detect-changes/action.yml)" = 2d2c5c8d21205a5b2b23d97d247bae39dfecbe09
+          test "$(git hash-object scripts/ci/classify_changes.py)" = 1f1fa0813427d999ce0bdef3830ae44247dfed00
+          printf "SOURCE=%s BASE=%s HEAD=%s SOURCE_WORKFLOW_BLOB=f1ca6dc61c320fc0d126d4cf45605dc42aa0c0bd\n" "$SOURCE_SHA" "$BASE_SHA" "$HEAD_SHA"
+          printf "RUNNER_ENVIRONMENT=%s IMAGE=%s IMAGE_VERSION=%s\n" "$RUNNER_ENVIRONMENT" "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          python3 --version
+          gh --version | head -n 1
+          python3 - <<'PY'
+          import hashlib, json, os
+          fields = ["python","python_prod","frontend","site","scan","deps","uv_lock","npm_lock","bootstrap","desktop_updater","rust","remote_backends","catalog","docker_meta","e2e","e2e_upgrade","e2e_desktop_core","e2e_desktop_update"]
+          raw, gated = (json.loads(os.environ[k]) for k in ('RAW', 'GATED'))
+          assert set(raw) == set(fields) | {'docker', 'nix'}, sorted(raw)
+          assert set(gated) == set(raw), sorted(gated)
+          for data in (raw, gated):
+              assert all(v in ('true', 'false') for v in data.values()), data
+              assert {k for k,v in data.items() if v == 'true'} == {'python','python_prod'}, data
+          output = {k: gated[k] for k in fields} | {'event_name': os.environ['EVENT_NAME']}
+          receipt = json.dumps({'raw': raw, 'job_outputs': output}, sort_keys=True, separators=(',', ':'))
+          print('DETECT_RECEIPT=' + receipt)
+          print('DETECT_SHA256=' + hashlib.sha256(receipt.encode()).hexdigest())
+          PY
