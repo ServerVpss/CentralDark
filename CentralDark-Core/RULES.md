@@ -13,6 +13,8 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 # 👑🪬 CentralDark RULES
 
+**Leitura inicial obrigatória — regra integral CC2003:** ao carregar este RULES.md, absorver a [regra integral de reutilização, resolução de identidade e prova](#cc2003-regra-integral) antes de decidir criar, localizar ou aprovar uma capacidade. Aplicar diretamente o método já cristalizado ao alvo pertinente, sem exigir nova interpretação integral do PDF a cada execução. A fonte e os gates permanecem nos owners existentes; este atalho de leitura não cria novo protocolo nem dispensa contraprova.
+
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 **🏛️ Nomenclatura pública obrigatória:** `CentralDark · OS` identifica produto, instalação, atualização e versão; `CentralDark · Agente` identifica o executor conversacional; `CentralDark · Terminal` identifica CLI/TUI; `CentralDark · OS — Painel` identifica Web. Fonte de identidade: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md`. O motor Hermes e a atribuição upstream continuam reconhecidos; comandos, pacotes, protocolos, `HERMES_HOME`, `.hermes/`, API, hashes e IDs não podem ser renomeados por estética. Reaproveitar componentes existentes, não criar segunda infraestrutura. Documentado não equivale a carregado.
 <!-- /CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
@@ -1123,3 +1125,175 @@ DOCUMENTED != EXECUTED
 
 **Herança e fontes:** [AGENTS.md — portabilidade de scripts](AGENTS.md#regra-canônica-global--portabilidade-de-scripts), [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md), [ARTIFACT-PROPERTIES](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml), [PDF-CONFORMANCE-CC2003](docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md) e [fiscal existente](scripts/trigger-fabric/verify_repo_contract.py). O [delta candidato 905c9d2](https://github.com/ServerVpss/CentralDark/commit/905c9d2bc67abb25f38b98e27e03fb759c961bd1) comprova testes isolados de localização e contraprova da árvore Git; sua adoção na main e a recuperação dos workflows não são comprovadas por esta regra. Aplicar incrementalmente no owner afetado, com teste proporcional e recibo.
 <!-- /CENTRALDARK_PORTABLE_LOCATION_IDENTITY_20261130 -->
+
+<!-- CENTRALDARK_CC2003_REGRA_INTEGRAL_20261130 -->
+<a id="cc2003-regra-integral"></a>
+### CC2003 — regra operacional integral, aprendida na entrada (30/11/2026)
+
+**Decisão do CHEFE:** carregar a regra integral já derivada do PDF junto à portabilidade na primeira leitura de RULES.md. Trata-se da incorporação do aprendizado existente, não de outra teoria, skill, lei concorrente ou motor. O [contrato de conformidade CC2003](docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md) continua sendo a fonte especializada, blob `5fc435603c12e328a9f2ad056765a10ece36440a`; abaixo estão suas seções operacionais integrais, preservadas com apenas ajuste de hierarquia de títulos. Caso a fonte evolua, reconciliar este bloco, sem criar interpretações concorrentes.
+
+**Fonte original:** [tlc23.pdf](docs/CONSCIENCIA/04-MCP-E-CONECTORES/tlc23.pdf), Nelma Moreira, Lógica Computacional (CC2003), Lógica Computacional 23; aliases históricos tlc23(2).pdf e tlc23(3).pdf. A identidade conhecida é SHA-256 `b4e2a0655b7e0c85ca329c33971b377299dde6358779270c573f014f3aa606d1`, tamanho 206674 bytes, 8 páginas segundo recibo original. A [prova histórica](docs/RECEIPTS/PDF_CC2003_MAIN_FIXED_POINT.md) e a [contraprova de localização de 30/11](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7276548338) distinguem identidade binária de conformidade algorítmica e execução em runtime.
+
+#### Intenção
+
+Amarrar o material CC2003 ao Harness CentralDark como regra simples, reutilizável e determinística para decisões do tipo `REUSE_BEFORE_CREATE`.
+
+O PDF não é tratado como oráculo de verdade absoluta. Ele fornece uma estrutura formal útil: cláusulas de Horn, satisfazibilidade, modelo mínimo de Herbrand e resolução. A CentralDark traduz isso para engenharia operacional com escopo, evidência, contraprova e estado atual.
+
+#### Correspondência CentralDark
+
+```text
+CLÁUSULA DE HORN  → regra operacional determinística
+FATO              → evidência medida no escopo atual
+OBJETIVO          → claim/intenção a provar
+CONTRADIÇÃO       → fail closed
+MODELO MÍNIMO     → menor conjunto de fatos necessários
+PONTO FIXO        → repetir derivação até não surgir fato novo
+RESOLUÇÃO         → atacar objetivo com regras + fatos até prova/refutação/UNKNOWN
+```
+
+#### Regra obrigatória
+
+```text
+CAPABILITY_REQUEST
+→ MEASURE_CURRENT_STATE
+→ LOAD_DURABLE_FACTS
+→ FIND_EXISTING_OWNER
+→ APPLY_HORN_REUSE_GATE
+→ DECIDE:
+   REUSE
+   EXTEND_EXISTING
+   REUSE_LEARNED_REMEDY
+   CREATE_MINIMAL
+   FAIL_CLOSED
+   UNKNOWN
+→ POST_PROBE
+→ COUNTERPROOF
+→ RECEIPT
+```
+
+#### Matemática operacional do `REUSE_BEFORE_CREATE`
+
+```text
+EXISTS(owner) ∧ SATISFIES(owner, capability)
+→ REUSE(owner)
+
+EXISTS(owner) ∧ PARTIAL(owner, capability) ∧ EXTENSIBLE(owner)
+→ EXTEND_EXISTING(owner)
+
+ERROR(signature) ∧ REMEDY_PROVED(signature)
+→ REUSE_LEARNED_REMEDY(signature)
+
+¬EXISTS(owner) ∧ GAP_PROVED(capability) ∧ ¬EXTENSIBLE(existing)
+→ CREATE_MINIMAL(capability)
+
+CONTRADICTION(scope)
+→ FAIL_CLOSED(scope)
+
+INSUFFICIENT_EVIDENCE(scope)
+→ UNKNOWN(scope)
+```
+
+#### Identidade de artefato — aprendizado cristalizado
+
+O erro de depender de nomes transitórios de upload não pode reaparecer em Hermes local, Hermes VPS, CI/CD, MCP ou qualquer outro executor.
+
+```text
+ARTIFACT_NAME_IS_NOT_IDENTITY=true
+UPLOAD_SUFFIX_IS_TRANSIENT=true
+DISCOVER_BY_HASH_FIRST=true
+KNOWN_LOCATIONS_FIRST=true
+EMPTY_PATH_WITH_KNOWN_IDENTITY=RESOLVE_REFERENCE
+EMPTY_PATH != ARTIFACT_MISSING
+SAME_HASH_AND_SIZE_DIFFERENT_NAME=SAME_ARTIFACT
+SAME_NAME_DIFFERENT_HASH=FAIL_CLOSED
+UNRESOLVED_KNOWN_IDENTITY=UNKNOWN
+```
+
+Fluxo obrigatório:
+
+```text
+EXPLICIT_PATH?
+├─ SIM → medir bytes + tamanho + SHA-256
+└─ NÃO → procurar somente em locais autorizados conhecidos
+          → filtrar por tamanho quando conhecido
+          → confirmar SHA-256
+          → resolver referência
+
+MATCH → PROVED_IN_SCOPE
+MISMATCH → REFUTED_IN_SCOPE / FAIL_CLOSED
+NÃO ENCONTRADO → UNKNOWN
+```
+
+O nome do arquivo continua útil para apresentação e proveniência, mas nunca é prova de identidade. Sufixos como `(2)` e `(3)` são aliases de transporte, não novos artefatos.
+
+#### Herança entre Hermes VPS e Hermes Casa
+
+```text
+HERMES_VPS encontra ferida
+→ prova causa/remédio
+→ cristaliza no owner canônico
+→ teste + receipt
+→ main
+→ HERMES_LOCAL sincroniza
+→ carrega ARTIFACT-PROPERTIES.yml + owners + gates
+→ reutiliza o aprendizado sem repetir a ferida
+```
+
+Isso é transferência por código/contrato/prova, não memória privada de sessão.
+
+#### Trava de verdade
+
+```text
+SUPPORTED != VERDADE_ABSOLUTA
+PROVED_IN_SCOPE != VERDADE_ABSOLUTA
+FIXED_POINT != VERDADE_METAFÍSICA
+UNKNOWN != PASS
+ACTION != PROOF
+DOCUMENTED != EXECUTED
+```
+
+#### Aplicação obrigatória daqui para frente
+
+Toda nova arquitetura, CLI, MCP, CI/CD, workflow, `.exe`, app, site, bridge, router, provider ou pacote full deve passar por este gate antes de criar peça nova.
+
+O fluxo correto é sempre:
+
+```text
+REUSE → EXTEND → CREATE_MINIMAL
+```
+
+Nunca:
+
+```text
+IDEIA NOVA → SISTEMA PARALELO
+```
+
+#### Implementação viva
+
+- `scripts/lupa/pdf-conformance-cc2003.mjs` resolve o PDF por identidade quando `--pdf` não é fornecido.
+- `scripts/lupa/pdf-conformance-cc2003.test.mjs` contraprova nome diferente, hash divergente, path vazio resolvível e path vazio desconhecido.
+- `docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml` torna a regra global e carregável pelo Hermes.
+
+#### Estado desta cristalização
+
+```text
+PDF_IDENTITY_CONFIRMED=true
+PDF_SHA256=b4e2a0655b7e0c85ca329c33971b377299dde6358779270c573f014f3aa606d1
+PDF_SIZE_BYTES=206674
+CANONICAL_CONFORMANCE_DOC=docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md
+BINARY_SOURCE_COMMIT_STATUS=COMMITTED
+SOURCE_ID=cc2003-logica-computacional-23-nelma-moreira
+SOURCE_STATUS=INGESTED
+BINARY_CANONICAL_PATH=docs/CONSCIENCIA/04-MCP-E-CONECTORES/tlc23.pdf
+BINARY_GIT_BLOB_SHA=ab84cb54a77bfd4647b487e526b1714223c12c96
+BINARY_COMMIT=1fd16f186f880858a39b98701859c48e30fbfb9f
+VERIFIED_AT=2026-09-10
+VERIFICATION=local SHA-256 + size + pdfinfo pages; GitHub blob equals local git hash-object
+SCOPE=SOURCE_BINARY_PROVENANCE_PLUS_ARTIFACT_IDENTITY_POLICY
+FULL_PDF_ALGORITHM_CONFORMANCE=NOT_PROVEN
+```
+
+**Aplicação no boot e no delta atual:** `RULES.md → CC2003_RULE → OWNER_EXISTENTE → EXECUTION_FIRST_PROTOCOL → PROVA → CONTRAPROVA → RECEIPT`. Usar as regras de portabilidade imediatamente acima para resolver referências no ambiente corrente. Reusar a [política de artefatos](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml) e os [gates existentes](scripts/lupa/pdf-conformance-cc2003.mjs). Uma regra material já consolidada pode ser aprendida pelo contrato versionado, sem reler um PDF integralmente quando sua identidade, origem e regra pertinente já são conhecidas; reabrir a fonte quando necessário para dúvida material, mudança de identidade, divergência ou escopo novo. Não atribuir ao PDF afirmações não derivadas no owner. Os estados acima são históricos e delimitados: carregar o texto no RULES não comprova consumo por todos os agentes, CI do mesmo HEAD, nem conformidade integral do algoritmo com o PDF.
+<!-- /CENTRALDARK_CC2003_REGRA_INTEGRAL_20261130 -->
+
