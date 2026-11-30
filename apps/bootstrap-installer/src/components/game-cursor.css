@@ -1,58 +1,39 @@
-/* Sprite overlay is deliberately scoped to the installer body, not native
- * window chrome or the Halo/CUA pointer. Art and pointer action are separate. */
-.centraldark-native-body[data-game-cursor="active"],
-.centraldark-native-body[data-game-cursor="active"] * {
+/* Exact local Ragnarok cursor renderer.
+ * The proprietary SPR/ACT/PNG bytes stay in the user's local asset store and
+ * are never bundled by the repository. If unavailable, GameCursor renders
+ * nothing and the native pointer remains visible. */
+.centraldark-native-body[data-game-cursor="ragnarok"],
+.centraldark-native-body[data-game-cursor="ragnarok"] * {
   cursor: none !important;
 }
+
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-native-cursor],
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-native-cursor] *,
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-tauri-drag-region],
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-tauri-drag-region] * {
+  cursor: auto !important;
+}
+
 .centraldark-game-cursor {
   position: fixed;
   left: 0;
   top: 0;
-  width: 32px;
-  height: 32px;
   z-index: 30;
+  overflow: hidden;
   pointer-events: none !important;
   user-select: none;
-  contain: layout style;
+  contain: strict;
   will-change: transform;
 }
-.centraldark-game-cursor[hidden] { display: none !important; }
-.centraldark-game-cursor svg {
-  display: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 3px 3px;
-  filter: drop-shadow(1px 2px 1px rgba(0, 0, 0, .7));
+
+.centraldark-game-cursor[hidden] {
+  display: none !important;
 }
-.centraldark-game-cursor .centraldark-cursor-orbit {
-  display: block;
+
+.centraldark-ragnarok-cursor-frame {
   position: absolute;
-  inset: 0;
-  transform-origin: 16px 16px;
-  filter: drop-shadow(0 0 4px rgba(212, 163, 57, .45));
-}
-.centraldark-cursor-orbit-rotor {
-  transform-box: view-box;
-  transform-origin: 16px 16px;
-  animation: centraldark-cursor-orbit-spin 1000ms linear infinite;
-}
-.centraldark-game-cursor[data-pose="arrow"] .centraldark-cursor-arrow,
-.centraldark-game-cursor[data-pose="hand"] .centraldark-cursor-hand { display: block; }
-.centraldark-game-cursor[data-pressed="yes"] .centraldark-cursor-arrow,
-.centraldark-game-cursor[data-pressed="yes"] .centraldark-cursor-hand { transform: scale(.9); }
-/* Stepped sprite highlights: the click hotspot itself never animates away. */
-.centraldark-cursor-light { animation: centraldark-cursor-shine 1.1s steps(2, end) infinite alternate; }
-.centraldark-game-cursor[data-pose="hand"] .centraldark-cursor-light { animation-duration: .72s; }
-@keyframes centraldark-cursor-shine {
-  from { opacity: .35; }
-  to { opacity: 1; }
-}
-@keyframes centraldark-cursor-orbit-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
-  .centraldark-cursor-light,
-  .centraldark-cursor-orbit-rotor { animation: none; }
+  inset: 0 auto auto 0;
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: auto;
 }

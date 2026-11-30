@@ -392,3 +392,17 @@ A foto do CHEFE revelou três defeitos no instalador DEV: marca opticamente desa
 Arquivos verificados na Casa: `src/components/brand-mark.tsx` 18243bff49a7a39aaf8e16324121879c1b1e3233; `src/styles.css` 636099de5656b2a77bccfc55ff7bf732d853087a.
 
 **Limites:** prova visual atual é Chrome/DEV; Tauri nativo continua pendente. O Ragnarok Offline é referência de comportamento/qualidade, não dependência do instalador. FIXED_POINT global PENDENTE.
+
+### Cursor Ragnarok real — asset local, renderer versionado (30/11/2026)
+
+**Owner:** `apps/bootstrap-installer` · missão `FORJA_DESKTOP_INTEGRATION_LOCAL` · PR #2199.
+
+O cursor não é mais uma aproximação SVG. O Monitor 4 real foi conferido com o Ragnarok Offline aberto. O servidor de assets local entregou os binários usados pelo roBrowser: `data/sprite/cursors.spr` (15.259 bytes, SHA256 `e7ef9996db5f46acf6e9ebea9c35e8cb3ca72ce05df15148e20ea20532d63d3b`) e `cursors.act` (13.420 bytes, SHA256 `6b8ccda1939f47930044d349c5e6e42ebf1b25ee64f42b45edbacfb9f62fd743`). O próprio roBrowser decodificou os arquivos e a folha de sprites foi exportada por canvas: 2.200×50, 44 células de 50×50, 15.882 bytes, SHA256 `e40df97a6c34719e7593573aa0093404e729cf3cc1c773b1999412530b340a82`.
+
+O ACT v2.5 foi lido integralmente (13.420/13.420 bytes). A ação DEFAULT contém 11 slots, delay-base 50 ms e o CursorManager aplica multiplicador 2×; sequência visual observada pelo runtime: `[0,1,2,3,4,5,0,0,0,0,0]` em 100 ms por slot, ciclo 1.100 ms. O renderer do instalador usa exatamente essa folha/grade/tempo. Nenhum SPR, ACT, PNG ou ANI proprietário é versionado ou empacotado: a Casa materializa os bytes em `%APPDATA%\CentralDark\assets\ragnarok-cursor`; se o asset não existir ou falhar na validação, o cursor nativo permanece.
+
+Provas locais: TypeScript e Vite PASS; `cargo check` do instalador PASS; DEV confirmou `50px × 50px`, `background-size: 2200px 50px`, posição real e mudança de frame. O comando Tauri valida PNG, tamanho e dimensões antes de fornecer a folha ao React.
+
+**Monitor 4:** a materialização também gerou `ragnarok-default-monitor4.ani` local a partir dos mesmos seis frames distintos, sequência de 11 passos e 6 jiffies (100 ms) por passo. SHA256 local `43381697cf0b70c57b2b7b3c9601510607489937e4f453fbd54cefba5dbdd5ff`; `LoadCursorFromFileW` PASS. A ativação monitor-aware pertence ao owner Halo e é provada separadamente.
+
+**Limite:** os assets vêm dos arquivos de jogo do próprio usuário; este repositório contém apenas integração e fallback. FIXED_POINT global continua pendente até a prova do Halo/Monitor 4 e Tauri nativo visual.
