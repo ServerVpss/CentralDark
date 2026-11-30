@@ -14,6 +14,24 @@
 #                         off a terminal and in CI)
 set -u
 
+# CentralDark: one native entry, existing Core owns its menu and operations.
+# Keep upstream manifest/stage/install behavior and sourced test harness intact.
+if [[ "${BASH_SOURCE[0]:-$0}" == "$0" && "${1:-}" == "--centraldark" ]]; then
+    shift
+    if [ -z "${BASH_SOURCE[0]:-}" ]; then
+        printf '%s\n' 'CentralDark: --centraldark requires a local repository checkout.' >&2
+        exit 2
+    fi
+    cd_repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)" || exit 2
+    cd_core="$cd_repo/CentralDark-Core/install.sh"
+    if [ ! -f "$cd_core" ]; then
+        printf 'CentralDark: Core not found: %s\n' "$cd_core" >&2
+        exit 2
+    fi
+    export CENTRALDARK_REPO="${CENTRALDARK_REPO:-$cd_repo}"
+    exec bash "$cd_core" "$@"
+fi
+
 # Prevent uv from discovering config files (uv.toml, pyproject.toml) from the
 # wrong user's home directory when running under sudo -u <user>.  See #21269.
 # pm's own venv sync re-isolates (pm/environment.py), so this bootstrap
@@ -74,6 +92,7 @@ while [ $# -gt 0 ]; do
             echo "                  [--manifest] [--stage NAME] [--json]"
             echo "                  [--non-interactive] [--include-desktop] [--verbose]"
             echo "                  [--skip-browser] [--skip-computer-use]"
+            echo "  --centraldark [CORE_ARGS]  Open the existing CentralDark Core from a checkout."
             echo
             echo "  --channel       stable (default): the latest published release, then release"
             echo "                  to release. main: every commit. Also HERMES_INSTALL_CHANNEL;"

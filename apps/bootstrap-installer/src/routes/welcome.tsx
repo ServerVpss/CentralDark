@@ -16,7 +16,7 @@ import { startInstall } from '../store'
  * 99% of users; the rest will use the CLI installer with a -HermesHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  */
-export default function Welcome() {
+export default function Welcome({ onForja }: { onForja: () => void }) {
   return (
     <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
       {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
@@ -41,7 +41,10 @@ export default function Welcome() {
         <p className="m-0 text-center text-base leading-normal tracking-tight text-muted-foreground">
           O agente que cresce com você. Configuraremos tudo em segundo plano — leva apenas alguns minutos.
         </p>
-        <HackeryButton className="centraldark-install-button mt-5" label="Instalar" onClick={() => void startInstall()} />
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <HackeryButton className="centraldark-install-button" label="Instalar" onClick={() => void startInstall()} />
+          <HackeryButton className="centraldark-install-button" label="Inventário / Forja" onClick={onForja} />
+        </div>
       </div>
     </div>
   )

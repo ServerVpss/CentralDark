@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { BrandMark } from './components/brand-mark'
 import Failure from './routes/failure'
+import Forja from './routes/forja'
 import Progress from './routes/progress'
 import Success from './routes/success'
 import Welcome from './routes/welcome'
@@ -12,6 +13,7 @@ import { $bootstrap, $route, initialize } from './store'
 
 const native = '__TAURI_INTERNALS__' in window
 type ResizeDirection = 'East' | 'North' | 'NorthEast' | 'NorthWest' | 'South' | 'SouthEast' | 'SouthWest' | 'West'
+
 const resizeEdges: { direction: ResizeDirection; className: string }[] = [
   { direction: 'North', className: 'north' },
   { direction: 'South', className: 'south' },
@@ -31,6 +33,7 @@ export default function App() {
   const route = useStore($route)
   const bootstrap = useStore($bootstrap)
   const [maximized, setMaximized] = useState(false)
+  const [showForja, setShowForja] = useState(false)
   const [windowError, setWindowError] = useState('')
 
   useEffect(() => {
@@ -38,20 +41,23 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!native) return
+    if (!native) {return}
     const current = getCurrentWindow()
     let active = true
     let unlisten: (() => void) | undefined
+
     const sync = () => {
       void current.isMaximized().then(value => {
-        if (active) setMaximized(value)
+        if (active) {setMaximized(value)}
       }).catch(() => {})
     }
+
     sync()
     void current.onResized(sync).then(dispose => {
-      if (active) unlisten = dispose
-      else dispose()
+      if (active) {unlisten = dispose}
+      else {dispose()}
     }).catch(() => {})
+
     return () => {
       active = false
       unlisten?.()
@@ -59,7 +65,7 @@ export default function App() {
   }, [])
 
   const control = (action: () => Promise<void>) => {
-    if (!native) return
+    if (!native) {return}
     setWindowError('')
     void action().catch(() => setWindowError('Não foi possível controlar a janela.'))
   }
@@ -68,42 +74,42 @@ export default function App() {
     <div className="centraldark-native-shell">
       <header className="centraldark-native-titlebar">
         <div className="centraldark-titlebar-drag" data-tauri-drag-region
-          title="Arraste para mover; dois cliques para maximizar"
-          onDoubleClick={() => control(() => getCurrentWindow().toggleMaximize())}>
+          onDoubleClick={() => control(() => getCurrentWindow().toggleMaximize())}
+          title="Arraste para mover; dois cliques para maximizar">
           <BrandMark className="centraldark-titlebar-icon" data-tauri-drag-region />
           <span className="centraldark-titlebar-wordmark" data-tauri-drag-region>
             <span className="centraldark-titlebar-eyebrow" data-tauri-drag-region>CENTRALDARK</span>
-            <strong data-tauri-drag-region>CentralDark-OS</strong>
+            <strong data-tauri-drag-region>CentralDark · OS — Instalador Unificado</strong>
           </span>
         </div>
         {windowError && <span className="centraldark-titlebar-error" role="alert">{windowError}</span>}
-        <div className="centraldark-titlebar-controls" aria-label="Controles da janela">
-          <button type="button" className="centraldark-chrome-button" title="Minimizar"
-            aria-label="Minimizar janela" disabled={!native}
-            onClick={() => control(() => getCurrentWindow().minimize())}><Minus size={17} /></button>
-          <button type="button" className="centraldark-chrome-button"
-            title={maximized ? 'Restaurar' : 'Maximizar'} aria-label={maximized ? 'Restaurar janela' : 'Maximizar janela'}
-            disabled={!native} onClick={() => control(() => getCurrentWindow().toggleMaximize())}>
+        <div aria-label="Controles da janela" className="centraldark-titlebar-controls">
+          <button aria-label="Minimizar janela" className="centraldark-chrome-button" disabled={!native}
+            onClick={() => control(() => getCurrentWindow().minimize())} title="Minimizar"
+            type="button"><Minus size={17} /></button>
+          <button aria-label={maximized ? 'Restaurar janela' : 'Maximizar janela'} className="centraldark-chrome-button"
+            disabled={!native} onClick={() => control(() => getCurrentWindow().toggleMaximize())}
+            title={maximized ? 'Restaurar' : 'Maximizar'} type="button">
             {maximized ? <Copy size={15} /> : <Square size={14} />}
           </button>
-          <button type="button" className="centraldark-chrome-button centraldark-chrome-close"
-            title="Fechar instalador" aria-label="Fechar instalador" disabled={!native}
-            onClick={() => control(() => getCurrentWindow().close())}><X size={18} /></button>
+          <button aria-label="Fechar instalador" className="centraldark-chrome-button centraldark-chrome-close"
+            disabled={!native} onClick={() => control(() => getCurrentWindow().close())} title="Fechar instalador"
+            type="button"><X size={18} /></button>
         </div>
       </header>
       <main className="centraldark-native-body">
-        {route === 'welcome' && <Welcome />}
+        {route === 'welcome' && (showForja ? <Forja onBack={() => setShowForja(false)} /> : <Welcome onForja={() => setShowForja(true)} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
       </main>
       {native && !maximized && resizeEdges.map(edge => (
-        <div key={edge.direction} className={`centraldark-resize-handle ${edge.className}`}
-          role="presentation" onMouseDown={event => {
-            if (event.button !== 0) return
+        <div className={`centraldark-resize-handle ${edge.className}`} key={edge.direction}
+          onMouseDown={event => {
+            if (event.button !== 0) {return}
             event.preventDefault()
             control(() => getCurrentWindow().startResizeDragging(edge.direction))
-          }} />
+          }} role="presentation" />
       ))}
     </div>
   )

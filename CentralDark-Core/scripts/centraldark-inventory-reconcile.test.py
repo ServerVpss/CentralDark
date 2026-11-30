@@ -239,6 +239,52 @@ else:
         self.assertEqual(value["pulse"], self.seed["pulse"])
         self.assertIn("RECEIPT=" + str(self.receipt), result.stdout)
 
+    def test_forja_sections_reject_unknown_and_unconfirmed_actions(self):
+        before = self.receipt.read_bytes()
+        for args in ((), ("0",), ("16",), ("7",), ("15",), ("1", "--confirm"),
+                     ("7", "--confirm", "extra"), ("15", "--confirm", "extra")):
+            result = self.run_owner("--section", *args)
+            self.assertEqual(result.returncode, 64, result.stdout + result.stderr)
+        self.assertEqual(self.receipt.read_bytes(), before)
+
+    def test_forja_semaforo_routes_and_preserves_owner_exit(self):
+        (self.bin / "bash").symlink_to(BASH)
+        installer = self.owner.parent / "installer"
+        installer.mkdir()
+        marker = self.base / "semaforo-calls"
+        fake = installer / "centraldark-semaforo-linux.sh"
+        fake.write_text("""#!/usr/bin/env bash
+printf '%s\\n' "$1" >> "$TEST_MARKER"
+case "$1" in --check) exit 0;; --apply) exit 23;; *) exit 99;; esac
+""")
+        env = {**self.env, "TEST_MARKER": str(marker)}
+        denied = self.run_owner("--section", "15", env=env)
+        self.assertEqual(denied.returncode, 64)
+        self.assertFalse(marker.exists())
+        check = self.run_owner("--section", "14", env=env)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        apply = self.run_owner("--section", "15", "--confirm", env=env)
+        self.assertEqual(apply.returncode, 23, apply.stdout + apply.stderr)
+        self.assertEqual(marker.read_text(), "--check\n--apply\n")
+
+    def test_forja_conversation_requires_input_and_returns_provider_failure(self):
+        marker = self.base / "bot-calls"
+        self.stub("kylin-bot", """import json, os, pathlib, sys
+pathlib.Path(os.environ["TEST_MARKER"]).write_text(json.dumps(sys.argv[1:]))
+raise SystemExit(17)
+""")
+        env = {**self.env, "TEST_MARKER": str(marker)}
+        command = [BASH, str(self.owner), "--section", "7", "--confirm"]
+        cancelled = subprocess.run(command, env=env, input="n\n", text=True,
+                                   capture_output=True, timeout=20)
+        self.assertEqual(cancelled.returncode, 64)
+        self.assertFalse(marker.exists())
+        question = "literal ; $(echo no)"
+        failed = subprocess.run(command, env=env, input="s\n" + question + "\n",
+                                text=True, capture_output=True, timeout=20)
+        self.assertEqual(failed.returncode, 17, failed.stdout + failed.stderr)
+        self.assertEqual(json.loads(marker.read_text()), ["agent", "-m", question])
+
     def test_invalid_python_override_fails_before_receipt_mutation(self):
         before = self.receipt.read_bytes()
         result = self.run_owner(env={**self.env, "PYTHON_BIN": str(self.base / "missing-python")})

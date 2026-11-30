@@ -86,7 +86,7 @@ export const $progress = computed($bootstrap, (b) => {
   for (const name of b.stageOrder) {
     const s = b.stages[name]?.state
 
-    if (s === 'succeeded' || s === 'skipped' || s === 'failed') {done += 1}
+    if (s === 'succeeded' || s === 'skipped') {done += 1}
   }
 
   return { done, total, fraction: done / total }

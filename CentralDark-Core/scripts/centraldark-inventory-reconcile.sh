@@ -62,7 +62,7 @@ if [[ "${1:-}" == "--semaforo" || "${1:-}" == "--semaforo-apply" ]]; then
   fi
   exec bash "$SEMAFORO" --check
 fi
-if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
+if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" || "${1:-}" == "--section" ]]; then
   set -u
   if [[ -t 1 ]]; then
     _cd_reset=$'\033[0m'; _cd_green=$'\033[32m'; _cd_cyan=$'\033[36m'; _cd_bold=$'\033[1m'
@@ -96,7 +96,7 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
       4)
         _cd_title '⚙️ MOTORES EM EXECUCAO'
         if _cd_have pgrep; then
-          pgrep -af '(^|/)(kytensor|kylin-ai-runtime|kylin-bot)( |$)' || _cd_status 'Nenhum processo correspondente encontrado'
+          pgrep -lf '(^|/)(kytensor|kylin-ai-runtime|kylin-bot)( |$)' || _cd_status 'Nenhum processo correspondente encontrado'
         else _cd_status 'pgrep indisponivel'; fi
         ;;
       5)
@@ -147,17 +147,20 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
         ;;
       7)
         _cd_title '💬 TESTAR CONVERSA (ACAO EXPLICITA)'
-        if ! _cd_have kylin-bot; then _cd_status 'kylin-bot nao instalado'; return; fi
+        if ! _cd_have kylin-bot; then _cd_status 'kylin-bot nao instalado'; return 127; fi
         printf 'Modelo/provedor pode ser remoto. Enviar pergunta? [s/N]: '
         local approval=''
-        IFS= read -r approval || return
-        [[ "${approval,,}" == 's' ]] || { _cd_status 'Teste cancelado'; return; }
+        IFS= read -r approval || return 64
+        [[ "${approval,,}" == 's' ]] || { _cd_status 'Teste cancelado'; return 64; }
         printf 'Pergunta: '
         local question=''
-        IFS= read -r question || return
-        [[ -n "${question//[[:space:]]/}" ]] || { _cd_status 'Pergunta vazia'; return; }
-        if _cd_have timeout; then timeout 45s kylin-bot agent -m "$question" || _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao (nao exibir chaves)'
-        else kylin-bot agent -m "$question" || _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao'; fi
+        IFS= read -r question || return 64
+        [[ -n "${question//[[:space:]]/}" ]] || { _cd_status 'Pergunta vazia'; return 64; }
+        local rc=0
+        if _cd_have timeout; then timeout 45s kylin-bot agent -m "$question" || rc=$?
+        else kylin-bot agent -m "$question" || rc=$?; fi
+        if [[ "$rc" -ne 0 ]]; then _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao (nao exibir chaves)'; fi
+        return "$rc"
         ;;
       8)
         _cd_title '📊 DIAGNOSTICO DE LEITURA'
@@ -358,6 +361,30 @@ except (ValueError,TypeError):
         ;;
     esac
   }
+  # GUI and CLI consume the same section functions; no menu parsing or second inventory.
+  if [[ "${1:-}" == "--section" ]]; then
+    case "${2:-}" in
+      1|2|3|4|5|6|8|9|10|11|12|13|14)
+        [[ $# -eq 2 ]] || { echo 'BLOCKED: unexpected section arguments' >&2; exit 64; }
+        if [[ "$2" == 14 ]]; then
+          exec bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo
+        fi
+        _cd_section "$2"
+        exit $?
+        ;;
+      7|15)
+        [[ $# -eq 3 && "${3:-}" == "--confirm" ]] || {
+          echo 'BLOCKED: explicit confirmation required' >&2; exit 64;
+        }
+        if [[ "$2" == 15 ]]; then
+          exec bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo-apply
+        fi
+        _cd_section 7
+        exit $?
+        ;;
+      *) echo 'BLOCKED: unknown Forja section' >&2; exit 64 ;;
+    esac
+  fi
   while :; do
     printf '\n%s%s╔══════════════════════════════════════╗%s\n' "$_cd_bold" "$_cd_cyan" "$_cd_reset"
     printf '%s║  👑🪬 CENTRALDARK — USINA OPENKYLIN   ║%s\n' "$_cd_cyan" "$_cd_reset"

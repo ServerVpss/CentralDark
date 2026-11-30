@@ -10,6 +10,7 @@
 
 mod bootstrap;
 mod events;
+mod forja;
 mod install_script;
 mod marker;
 mod powershell;
@@ -229,6 +230,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             // Mode (install vs update)
             get_mode,
+            forja::forja_info,
+            forja::run_forja_section,
             // Bootstrap lifecycle
             bootstrap::start_bootstrap,
             bootstrap::cancel_bootstrap,
