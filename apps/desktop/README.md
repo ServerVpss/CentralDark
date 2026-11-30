@@ -406,3 +406,13 @@ Provas locais: TypeScript e Vite PASS; `cargo check` do instalador PASS; DEV con
 **Monitor 4:** a materialização também gerou `ragnarok-default-monitor4.ani` local a partir dos mesmos seis frames distintos, sequência de 11 passos e 6 jiffies (100 ms) por passo. SHA256 local `43381697cf0b70c57b2b7b3c9601510607489937e4f453fbd54cefba5dbdd5ff`; `LoadCursorFromFileW` PASS. A ativação monitor-aware pertence ao owner Halo e é provada separadamente.
 
 **Limite:** os assets vêm dos arquivos de jogo do próprio usuário; este repositório contém apenas integração e fallback. FIXED_POINT global continua pendente até a prova do Halo/Monitor 4 e Tauri nativo visual.
+
+### Cursor CLICK original — mão animada nos menus (30/11/2026)
+
+**Owner:** `apps/bootstrap-installer` · PR #2199 · continuidade FORJA_DESKTOP_INTEGRATION_LOCAL.
+
+O ACT local v2.5 foi lido integralmente (13.420/13.420 bytes). A ação CLICK tem três slots com índices SPR 7,8,8 e delay-base 100 ms. O CursorManager usa multiplicador DEFAULT 2 para esta ação. A folha compilada pelo roBrowser exibiu os quadros 13,14,14 em 200/400 ms (ciclo 600 ms), e quadro 14 ao pressionar. O instalador usa estes mesmos quadros, hotspot (0,0), sem redesenho. Botões/links/menus semânticos: seta → mão → pressionado → seta; campos de edição e controles especiais mantêm cursor nativo. Reduced motion mantém o primeiro quadro da pose; teclado, blur e ausência do asset restauram o cursor nativo.
+
+Provas: catálogo 5/5; TypeScript e Vite build PASS (PID22532). Playwright PID10444 leu o asset local via DEV e comparou byte a byte com a folha de SHA256 `e40df97a6c34719e7593573aa0093404e729cf3cc1c773b1999412530b340a82`. Hover real sobre Central de releases: alterações em 185,585,785,1185 ms, coerentes com 200/400 ms. `ARROW_HAND_PRESSED_EXIT_REDUCED_KEYBOARD=PASS`; `MISSING_ASSET_NATIVE_FALLBACK=PASS`; zero page errors. O teste de fixture sintética para execução sem asset existe, mas a rodada desta Casa usou exclusivamente o asset original.
+
+A cópia de laboratório anteriormente em public/ foi retirada para backup local; a rota Vite DEV agora serve o arquivo somente via loopback e nunca o inclui em dist/. `NO_GAME_ASSET_IN_DIST=PASS`. CSP Tauri permite `blob:` em img-src para o renderer local. Nenhum byte do jogo foi publicado no Git. Tauri nativo visual ainda precisa de prova. DEV reiniciado após ECONNREFUSED; HTTP200. Halo nativo tem prova separada no owner docs/RELEASE.md.

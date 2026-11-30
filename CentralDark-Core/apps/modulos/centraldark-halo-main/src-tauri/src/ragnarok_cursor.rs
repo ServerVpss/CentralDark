@@ -15,11 +15,9 @@ mod windows_impl {
 
     static ACTIVE: AtomicBool = AtomicBool::new(false);
     const SPI_SETCURSORS: u32 = 0x0057;
-    const CURSOR_IDS: [u32; 16] = [
-        32512, 32513, 32514, 32515, 32516,
-        32642, 32643, 32644, 32645, 32646,
-        32648, 32649, 32650, 32651, 32671, 32672,
-    ];
+    // Preserve text selection, resizing, waiting and other native semantics.
+    const OCR_NORMAL: u32 = 32512;
+    const OCR_HAND: u32 = 32649;
 
     #[derive(Clone, Copy, Debug, Deserialize)]
     struct Bounds {
@@ -84,11 +82,21 @@ mod windows_impl {
     }
 
     unsafe fn apply(ani: &Path) -> Result<(), String> {
-        let path = wide(ani);
+        let hand = ani.with_file_name("ragnarok-click.ani");
+        let mut mappings = vec![(OCR_NORMAL, ani)];
+        if hand.is_file() {
+            let bytes = fs::read(&hand).map_err(|e| e.to_string())?;
+            if bytes.len() > 512 * 1024 || bytes.get(0..4) != Some(b"RIFF")
+                || bytes.get(8..12) != Some(b"ACON") {
+                return Err("ANI CLICK local invalido".to_string());
+            }
+            mappings.push((OCR_HAND, hand.as_path()));
+        }
         // Set before the first mutation so a partial failure always restores
         // the user's configured Windows cursor scheme.
         ACTIVE.store(true, Ordering::Release);
-        for id in CURSOR_IDS {
+        for (id, asset) in mappings {
+            let path = wide(asset);
             let cursor = unsafe { LoadCursorFromFileW(path.as_ptr()) };
             if cursor.is_null() {
                 restore_system_cursors();
@@ -100,6 +108,8 @@ mod windows_impl {
                 return Err(format!("SetSystemCursor falhou para id {id}"));
             }
         }
+        log::info!("Cursor Ragnarok: NORMAL=original, HAND={}, tipos especiais=nativos",
+            if hand.is_file() { "CLICK original" } else { "nativo" });
         Ok(())
     }
 

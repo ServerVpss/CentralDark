@@ -456,3 +456,21 @@ Prova da Casa:
 
 **Cobertura física 4/4=PASS; aceite visual do CHEFE=PENDENTE.** A prova cobre cursores nativos nas quatro telas e nas superfícies amostradas. Aplicativos que desenham um cursor próprio podem substituir a imagem nativa; não se afirma cobertura de todos os controles/aplicativos. Reinício do Windows e restauração em encerramento neste novo modo não foram retestados neste delta. O checkout DEV ativo continua divergente da MAIN fora deste cone.
 <!-- /CENTRALDARK_RAGNAROK_CURSOR_ALL_MONITORS_20261130 -->
+
+<!-- CENTRALDARK_RAGNAROK_CLICK_ALL_MONITORS_20261130 -->
+### Cursor CLICK real — seta e mão em quatro telas (30/11/2026)
+
+O modo anterior aplicava o mesmo ANI da seta a todos os IDs do Windows; este delta preserva a seta em OCR_NORMAL (32512), usa o ANI CLICK original em OCR_HAND (32649), e deixa I-beam, espera, resize e outros tipos especiais no esquema nativo. Configuração `all_monitors` preservada; sem daemon adicional. O asset `ragnarok-click.ani` é local, 872 bytes, SHA256 `9c9feae9b7bd7ccdafe85dc2b2172fbbb4f531aadefefdda112be62e88e873a8`; sequência local 0,1,1 (folha 13,14,14), hotspot (0,0), 12 jiffies por slot, 600 ms por ciclo. Ausência do ANI CLICK mantém a mão nativa. Não distribuir os assets do jogo.
+
+Build `cargo check` e `cargo build` PASS, PID17832. Antes de cutover, a restauração do esquema original foi executada para retirar a substituição anterior de todos os tipos. O candidato foi implantado no caminho produtivo preexistente, PID28008 responsivo, SHA256 `b5933f1cca43108273d82f876674a9b296bb5e16095a433a2d521cf35ce40c5d`. Backup do binário e metadata em `%APPDATA%\CentralDark\backups\halo-ragnarok-hand`.
+
+Prova independente Windows PID31360, saída 0:
+- `WINDOWS_CURSOR_IDS=PASS; NATIVE_TEXT_WAIT=PASS` (comparação antes/depois dos tipos especiais).
+- Quadro 0 CLICK `b76e0aa3c50cf27750852e189e77e65fca74526a73a6869135ab50607013776f`; quadro 1 e 2 `136e5b272e12a51a98f146c6c98aa416eeef69ca08eb18e92b94273f1a89f05a`. Os dois quadros da seta mantêm os hashes 2396cc8e… e 7a18c123… da prova anterior.
+- `NATIVE_WM_SETCURSOR_ARROW_HAND_ARROW=PASS` para DISPLAY1, DISPLAY2, DISPLAY3, DISPLAY4, em janela de teste nativa com WM_SETCURSOR, usando identificadores reais do Windows. A amostra fixou temporariamente a posição do ponteiro por 200 ms, restaurando o limite e a posição inicial. Janela de prova fechada.
+- `HALO_PRODUCTION=PASS`. Readback PID28008 e DEV HTTP200 em PID29056.
+
+Contraprovas: WinForms Cursors.Hand usou cursor próprio e não reproduziu o ANI; uma segunda prova sofreu divergência do cursor e rollback; a prova nativa inicial teve colisão de nome C# e outra leitura registrou deslocamento físico do ponteiro. Todos os cutovers que falharam restauraram o Halo anterior. A prova final isolou a posição e observou WM_SETCURSOR. Não extrapolar para aplicativos que desenham ou fornecem cursor próprio; a integração no instalador foi testada à parte. Reboot, Tauri nativo visual e aceite humano continuam pendentes.
+
+**Subescopo:** mão no instalador DEV e IDs nativos nas quatro telas APROVADO. FIXED_POINT global do instalador unificado PENDENTE.
+<!-- /CENTRALDARK_RAGNAROK_CLICK_ALL_MONITORS_20261130 -->
