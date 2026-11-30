@@ -90,7 +90,7 @@ case "${0##*/}" in
     printf 'install ok installed';;
   node) printf '%s\n' "${NODE_VERSION:-26.5.1}";;
   pnpm) printf '12.23.0\n';;
-  rustc) case "$1" in -vV) printf 'host: x86_64-unknown-linux-gnu\n';; *) printf 'rustc 1.100.0\n';; esac;;
+  rustc) case "$1" in -vV) printf 'host: x86_64-unknown-linux-gnu\n'; printf '%131072s\n' 'metadata after host';; *) printf 'rustc 1.100.0\n';; esac;;
   cargo) printf 'cargo 1.100.0\n';;
   pkg-config) case "$1" in --exists) exit 0;; *) printf '2.44.0\n';; esac;;
   apt-get) printf '%s\n' "$*" >> "$FORJA_APT_TEST_LOG"; [[ "$1" = -s ]];;

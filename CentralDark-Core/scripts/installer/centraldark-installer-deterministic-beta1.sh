@@ -264,7 +264,7 @@ forja_measure() {
   if have rustc; then
     FORJA_RUST="$(rustc --version 2>/dev/null | awk 'NR==1 {print $2}')"
     if forja_version_at_least "$FORJA_RUST" "$FORJA_RUST_VERSION" &&
-       rustc -vV 2>/dev/null | grep -q '^host: x86_64-unknown-linux-gnu$'; then FORJA_RUST_OK=1; fi
+       rustc -vV 2>/dev/null | grep -Fx 'host: x86_64-unknown-linux-gnu' >/dev/null; then FORJA_RUST_OK=1; fi
   fi
   if have cargo; then
     FORJA_CARGO="$(cargo --version 2>/dev/null | awk 'NR==1 {print $2}')"
