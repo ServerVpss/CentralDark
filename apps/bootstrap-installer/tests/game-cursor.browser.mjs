@@ -38,6 +38,31 @@ try {
   assert.equal(observed.pressed, 'no')
   assert.equal(await page.locator('.centraldark-cursor-hand .centraldark-cursor-light').evaluate(node => getComputedStyle(node).animationName), 'centraldark-cursor-shine')
   console.log('HAND_ANIMATION=PASS')
+  const orbit = await page.locator('.centraldark-cursor-orbit').evaluate(node => {
+    const style = getComputedStyle(node)
+    const rect = node.getBoundingClientRect()
+    const rotor = node.querySelector('.centraldark-cursor-orbit-rotor')
+    const rotorStyle = getComputedStyle(rotor)
+    return {
+      width: rect.width,
+      height: rect.height,
+      display: style.display,
+      name: rotorStyle.animationName,
+      duration: rotorStyle.animationDuration,
+      timing: rotorStyle.animationTimingFunction,
+      iterations: rotorStyle.animationIterationCount,
+      origin: rotorStyle.transformOrigin
+    }
+  })
+  assert.equal(orbit.width, 32)
+  assert.equal(orbit.height, 32)
+  assert.equal(orbit.name, 'centraldark-cursor-orbit-spin')
+  assert.equal(orbit.duration, '1s')
+  assert.equal(orbit.timing, 'linear')
+  assert.equal(orbit.iterations, 'infinite')
+  assert.equal(orbit.origin, '16px 16px')
+  assert.equal(orbit.display, 'block')
+  console.log('ORBIT_32PX_1000MS_LINEAR_INFINITE=PASS')
   await page.screenshot({path:'launcher-cursor-hand.png',animations:'allow'})
   await page.mouse.down()
   assert.equal((await state()).pressed, 'yes')

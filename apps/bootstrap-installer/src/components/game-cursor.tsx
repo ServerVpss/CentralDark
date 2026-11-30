@@ -84,6 +84,14 @@ export function GameCursor({ surface, viewKey }: {
 
   return (
     <span aria-hidden="true" className="centraldark-game-cursor" hidden ref={sprite}>
+      <svg className="centraldark-cursor-orbit" viewBox="0 0 32 32" fill="none">
+        <g className="centraldark-cursor-orbit-rotor">
+          <circle cx="16" cy="16" r="13.2" stroke="#6f5418" strokeWidth="1" opacity=".55" />
+          <path d="M16 1.7V5.4M16 26.6V30.3M1.7 16H5.4M26.6 16H30.3" stroke="#f0c351" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M5.8 5.8L8.4 8.4M23.6 23.6L26.2 26.2M26.2 5.8L23.6 8.4M8.4 23.6L5.8 26.2" stroke="#c38a23" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M16 2.8A13.2 13.2 0 0 1 25.35 6.65" stroke="#fff1b6" strokeWidth="2.2" strokeLinecap="round" />
+        </g>
+      </svg>
       <svg className="centraldark-cursor-arrow" viewBox="0 0 32 32" fill="none" shapeRendering="crispEdges">
         <path d="M3 3V25L9 19L14 29L19 26L14 17H23Z" fill="#0b0e13" stroke="#0b0e13" strokeWidth="3" strokeLinejoin="miter" />
         <path d="M3 3V25L9 19L14 29L19 26L14 17H23Z" fill="#d4a339" stroke="#f9e4a3" strokeWidth="1.5" />

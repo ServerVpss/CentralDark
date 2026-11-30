@@ -360,3 +360,17 @@ FIXED_POINT_GLOBAL=PENDENTE.
 - Arquivos verificados na Casa: src/app.tsx aae66d8747a3622b50120166436734d0379fa85a; src/components/game-cursor.tsx 85f0d21fc6b4384527e85aa4ede809cc00e02b23; src/components/game-cursor.css aa7d75313c8923497a868d84bb16dfe40b0dadb1; tests/game-cursor.browser.mjs 49867e0f6f20ab13193b46660f6a35e214feae22.
 
 **Limites:** teste em Chrome/preview DEV; Tauri nativo, validação visual do CHEFE e prova de alto contraste real permanecem pendentes. Não alterar cursor do Windows ou do Ragnarok. Próximo: validação visual e continuidade da triagem/inventário e coordenação única. FIXED_POINT global PENDENTE.
+
+### Cursor game — órbita 32 px / 1000 ms (30/11/2026)
+
+**Owner:** `apps/bootstrap-installer` · missão `FORJA_DESKTOP_INTEGRATION_LOCAL` · PR #2199. Base `74b2a0bf7b9ff6151c5c29a814d60f499c3f73b3`. Intenção do CHEFE: manter o cursor no mesmo diâmetro visual e adicionar loop de giro contínuo, fluido e com aparência nativa de game, sem alterar React/TypeScript/Tauri/Rust nem o hotspot.
+
+- Cursor total permanece 32×32 px. O elemento visual que gira é apenas o grupo interno `.centraldark-cursor-orbit-rotor`; a caixa externa do cursor não é rotacionada. Isso evita a expansão geométrica da bounding box causada pela rotação de um quadrado e preserva o hotspot (3,3).
+- Animação: `centraldark-cursor-orbit-spin 1000ms linear infinite`, 0→360°, `transform-origin: 16px 16px`, `transform-box: view-box`. A seta/mão permanecem legíveis; somente o aro com marcadores gira. `prefers-reduced-motion` e `forced-colors` desativam a animação.
+- Contraprova: primeira versão girava o SVG externo e o teste encontrou bounding box ≈33,89 px durante a rotação. O rotor foi movido para um `<g>` interno. Reteste PID34804: TypeScript/Vite PASS; Playwright `ORBIT_32PX_1000MS_LINEAR_INFINITE=PASS`, hotspot, mão, clique/rota, input nativo, saída/teclado/reduced-motion/blur PASS, zero page errors.
+- Medição temporal independente PID22736: em 250 ms o rotor avançou 91,25°, coerente com 360°/s; `ROTATION_PROGRESS=PASS`. DEV HTTP 200. Captura `launcher-cursor-hand.png` no laboratório SHA256 `d31560f05c3929125d33f183adea824ac192abac5de7ad70d5e14f787ff6ad33`.
+- O valor de 1000 ms é a parametrização solicitada pelo CHEFE nesta missão; não está sendo alegado como métrica extraída dos arquivos binários `cursors.spr/cursors.act` do Ragnarok. A arquitetura de referência do Ragnarok Offline foi confirmada anteriormente, mas nenhum asset do jogo foi copiado.
+
+Arquivos locais verificados: `src/app.tsx` aae66d8747a3622b50120166436734d0379fa85a; `src/components/game-cursor.tsx` f022e154736e4dd63224f6d36b9613922548814c; `src/components/game-cursor.css` 04aa100cda780c5805cf0bb35629bfaecdbb081b; `tests/game-cursor.browser.mjs` d4d7b0aa416ac3b096832bc5bf150ac0d10c709b.
+
+**Limites:** prova atual em Chrome/preview DEV; compilação e interação Tauri nativas ainda pendentes. FIXED_POINT global PENDENTE.
