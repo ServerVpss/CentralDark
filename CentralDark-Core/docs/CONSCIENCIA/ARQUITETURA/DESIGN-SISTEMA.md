@@ -2,7 +2,7 @@
 title: "DESIGN SISTEMA"
 date: 2026-07-02
 tags: ["consciencia"]
-updated: 2026-07-02
+updated: 2026-11-29
 ---
 
 # Design System — Sistema 3D Tátil "Esmeralda"
@@ -291,3 +291,117 @@ grafos são projeções reconstruíveis.
 - [[00-LEIA-PRIMEIRO]] — portão de entrada
 - [[MAPA-DO-CEREBRO]] — visão geral
 - [[CONSCIENCIA]] — documento mestre
+
+## Marca CentralDark em SVG
+
+A marca do olho usada na autorização MCP é a referência visual para ícones e marcas vetoriais da CentralDark. Sua geometria está em `MarcaROV` no [código da autorização MCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/ff5fa98c82a3edd4e63e34885a05294946c8fa70/web/src/routes/mcp-autorizar.tsx#L30). Ela usa `currentColor` para acompanhar o tema. Prefira SVG para marcas e ícones escaláveis. Preserve formatos adequados para fotografias e recursos que exijam imagens rasterizadas.
+
+Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte esta referência, reutilize o componente ou recurso disponível no owner da superfície e reconcilie a aparência com o desenho oficial. Adapte a integração à tecnologia da superfície e preserve acessibilidade, contraste e funcionalidade. Em interfaces existentes, aplique a mudança progressivamente quando a área fizer parte do trabalho autorizado. Registre as superfícies ainda pendentes no HUD existente e valide a renderização e os estados afetados.
+
+**Lei permanente — um olho, uma fonte SVG (29/11/2026).** A identidade CentralDark usa uma única definição editável da geometria do olho ROV (a referência `MarcaROV` acima), sem variantes redesenhadas nem cópias independentes. Reutilizar o owner visual existente `apps/desktop/src/components/brand-mark.tsx`, componente `CentralDarkEye` em consolidação na missão [#2172](https://github.com/ServerVpss/CentralDark/pull/2172). Os consumidores devem importar a definição comum; quando a tecnologia ou o empacotamento não permitir importação direta, derivar o recurso no build da mesma fonte, com proveniência verificável, nunca manter outra geometria editável. Preservar as referências históricas.
+
+- Usar o olho oficial na identidade, logomarca, cabeçalhos e entradas de navegação que representam a CentralDark e seu agente. Escudos continuam reservados às funções de segurança, autorização e proteção; não substituem a marca.
+- Preservar `viewBox`, paths, círculo externo, pupila e proporções do SVG. A superfície controla apenas tamanho, moldura, cor semântica por `currentColor` e ativação de movimento. O olho principal mantém a animação original `ObservingEye` do Agente Remoto (piscar, olhar, focar, voltar ao centro), inclusive redução de movimento; marcas compactas podem permanecer estáticas. Animação não representa saúde ou autorização.
+- Reusar antes de criar. Em cada alteração visual, conferir a origem do SVG, ausência de definição concorrente no cone alterado, igualdade da geometria no runtime, legibilidade e estados afetados. Registrar no HUD existente o consumidor, revisão e contraprova.
+- **Marca compacta do topo:** quando a intenção for paridade com o Agente Remoto Rust/Tauri, reutilizar a apresentação real de `centraldark-halo-main/src/App.tsx#agent-titlebar-icon` e `src/App.css`: olho estático 25 × 25 px, viewBox 32, traço 1.2, moldura 38 × 38 px, raio 11 px, dourado `oklch(0.82 0.15 88)`, fundo `oklch(0.12 0.012 260)`, borda `color-mix(in oklab, currentColor 40%, transparent)`. Igualdade de paths não prova paridade visual: conferir estilos computados, dimensões e fundo no consumidor real. Preservar tamanhos contextuais dos outros controles e animação do olho principal. Correção comprovada no Desktop DEV em [PR #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998), não cobertura global.
+- Migração progressiva dos consumidores legados (Desktop, Halo, instalador/atualizador, autorização MCP, Web e demais superfícies autorizadas). Não afirmar cobertura global pela presença da regra nem reconstruir aplicativos fora do escopo. A adoção de uma única fonte entre todos os pacotes ainda exige reconciliação de seus builds.
+
+```yaml
+ONE_CENTRALDARK_EYE_SOURCE: true
+DUPLICATE_EDITABLE_EYE_GEOMETRY: false
+PRESERVE_OFFICIAL_ROV_GEOMETRY: true
+EYE_SIZE_AND_MOTION_BY_CONTEXT: true
+SHIELD_RESERVED_FOR_SECURITY_SEMANTICS: true
+CROSS_SURFACE_CONSUMER_COVERAGE: PENDING
+```
+
+A referência documentada não comprova que outras superfícies a consumam. A cobertura e a verificação automática ficam pendentes até haver inventário e execução reais.
+
+<!-- CENTRALDARK_VECTOR_ICON_FRAME_TOKENS_20261129 -->
+
+### Padrão profissional de ícones, molduras e tokens — 29/11/2026
+
+**Decisão do CHEFE:** priorizar SVG leve nos ícones, manter o acabamento visual das molduras coerente com o olho CentralDark e integrar a aparência aos tokens do Design System. Este padrão complementa a marca vetorial acima e se aplica ao ecossistema existente. Não cria nova paleta, tema, biblioteca de componentes, runtime ou owner paralelo.
+
+#### Ícones vetoriais: qualidade e leveza
+
+- SVG é a primeira opção para ícones de interface, marcas, estados, navegação e símbolos escaláveis. Reutilizar a biblioteca vetorial já instalada na superfície (por exemplo, `lucide-react` no Halo) ou o recurso oficial existente. Importar somente os ícones necessários; não incluir outro pacote ou toda uma coleção para um único símbolo.
+- Preservar `viewBox`, proporções, geometria oficial da marca, alinhamento óptico, espessura de traço e legibilidade no tamanho real. Preferir `stroke="currentColor"` ou `fill="currentColor"` conforme o desenho. A cor semântica pertence ao componente/tema, não ao arquivo SVG.
+- Evitar PNG de ícones simples, SVG convertido em imagem raster, base64 desnecessário, paths duplicados, metadados de editor e efeitos caros sem benefício medido. Reutilizar um componente/recurso vetorial comum quando o desenho se repete. Otimizar sem alterar a silhueta, o contraste ou a acessibilidade. Fotografias, texturas e outras imagens para as quais raster seja mais adequado continuam permitidas.
+- Ícones decorativos não duplicam o texto para tecnologias assistivas; controles somente com ícone têm nome acessível, foco visível e área de interação adequada. Estados importantes não dependem apenas de cor, brilho ou animação.
+
+#### Moldura de ícone: um componente visual compartilhado
+
+Separar o desenho do ícone de sua moldura. Reusar a classe/componente de moldura do owner da superfície em cabeçalhos, marcas e cards equivalentes. Centralizar dimensões, raio, fundo, contorno, cor e alinhamento; deixar apenas ajustes de layout no consumidor. Não duplicar CSS por card nem redesenhar cada ícone para obter o mesmo acabamento.
+
+Referência funcional: [Halo / Agente Remoto, commit 6db8a6a](https://github.com/ServerVpss/CentralDark/commit/6db8a6a7cfb1c8221ec5505b7ae30c126cbaaf8d). Em `apps/modulos/centraldark-halo-main/src/App.css`, a regra compartilhada `.agent-titlebar-icon, .brand-mark, .card-icon` reúne os três consumidores. `src/components/BridgePanel.css` conserva flex e ajustes responsivos da superfície. SVGs, handlers e estados operacionais permanecem intactos.
+
+A referência atual no Halo é uma moldura de 38 × 38 px, raio de 11 px, contorno de 1 px, centralização por grid, fundo `oklch(0.12 0.012 260)`, cor `oklch(0.82 0.15 88)` e contorno dourado com 40% de opacidade. Os SVGs existentes dos cards são de 20 px e o olho de 25 px. São medidas do exemplo local, não novos valores universais para todos os temas, tamanhos ou dispositivos.
+
+#### Integração aos tokens existentes
+
+| Papel semântico | Fonte e regra |
+| --- | --- |
+| Cor do ícone | Token semântico de primeiro plano, destaque ou estado do tema ativo; o SVG herda `currentColor`. |
+| Fundo da moldura | Token de superfície existente, reconciliado com o acabamento da pele ativa. |
+| Borda da moldura | Token de contorno existente, com destaque derivado da paleta quando apropriado. |
+| Raio, tamanho e espaçamento | Tokens de geometria do owner; variantes dimensionais somente quando necessárias para a ergonomia/responsividade. |
+| Profundidade, brilho e foco | Utilitários de sombra/contorno já existentes (por exemplo, `shadow-3d*`, `icon-glow`, `--ring`) onde realmente disponíveis; não impor sombras ou animações novas. |
+| Estado operacional | Tokens de sucesso, aviso, erro e neutro, acompanhados de texto/semântica; a aparência não simula uma conexão ou execução inexistente. |
+
+Consultar os tokens e componentes reais antes de escrever CSS. Reutilizar `--primary`, `--foreground`, `--card`, `--border`, `--radius` e demais equivalentes do owner, respeitando a representação de valores de cada stack. Quando um papel não existir, estender o catálogo de tokens vigente e suas variantes no mesmo owner, sem nova árvore de tokens. Não presumir que esses nomes já existem em todas as superfícies.
+
+As molduras compartilham estrutura, não uma cor fixa. Cada tema/pelé existente define seus valores semânticos. O acabamento preto/dourado aprovado como referência da superfície Halo não obriga Esmeralda, Ops ou outra pele a adotar dourado. Preservar os três temas globais registrados e os quatro IDs de pele do Cockpit como contratos distintos; não alterar a preferência salva nem criar um tema adicional. A regra Halo evoluiu em `8a2a764a9051082dd261539ef968fb1460c65990`: reusa `--gold` e `--vscode-editor-background` com fallbacks preservados, e deriva o contorno de `currentColor`. O consumo no Halo está verificado no navegador de teste; a cobertura de todos os temas e demais superfícies continua pendente.
+
+#### Método e prova proporcional
+
+1. Ler este owner e a skill existente `visual-design-method`; localizar os componentes, tokens e biblioteca de ícones vivos da superfície.
+2. Reutilizar SVG e moldura; separar estrutura, aparência e estado; aplicar o menor delta autorizado. Evitar dependências e assets desnecessários.
+3. Conferir sintaxe, build, imports e recursos gerados. Em alterações de peso/performance, medir tamanho do bundle ou dos assets antes/depois, sem alegar ganho por ser SVG apenas.
+4. Conferir renderização real no tamanho de uso, contraste, alinhamento, temas afetados, teclado/foco, responsividade e redução de movimento quando pertinente. Preservar os handlers e testar os estados atingidos.
+5. Registrar owner, revisão, provas e superfícies pendentes no HUD existente. `CSS_COMPILED != VISUAL_PASS`; `DOCUMENTED != IMPLEMENTED`; `UNKNOWN != PASS`.
+
+**Rastro medido da origem deste padrão:** [PR #2172, recibo 7257167638](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7257167638). Na Casa, typecheck, Vite, regra CSS compilada, build Tauri, relançamento do Halo e leitura dos cards por UI Automation aprovados; Bridge permaneceu saudável. A comparação dos pixels, consumo semântico dos tokens e cobertura das demais superfícies ainda não foram comprovados. Aplicar progressivamente às áreas autorizadas, sem reescrever o ecossistema de uma vez.
+
+```yaml
+VECTOR_ICONS_PREFERRED: true
+REUSE_EXISTING_ICON_LIBRARY: true
+SVG_INHERITS_SEMANTIC_COLOR: true
+SHARED_ICON_FRAME: true
+REUSE_ACTIVE_THEME_TOKENS: true
+ONE_DESIGN_SYSTEM: true
+NO_PARALLEL_PALETTE: true
+ACCESSIBILITY_AND_PERFORMANCE_VERIFY: true
+HALO_SHARED_FRAME_CODE_BUILD_RUNTIME: PASS
+HALO_PIXEL_READBACK: PENDING
+HALO_THEME_TOKEN_INTEGRATION: PASS_LOCAL_EXISTING_PALETTE_ONLY
+GLOBAL_CONSUMER_COVERAGE: PENDING
+```
+
+<!-- CENTRALDARK_ICON_HOVER_MOTION_20261129 -->
+
+#### Microanimações SVG de interação — 29/11/2026
+
+**Decisão do CHEFE:** reaproveitar o princípio visual do olho CentralDark (movimento suave da geometria vetorial, sem rasterização) nos ícones de conexão. A animação é decorativa: não comunica transmissão real, não muda estados de conexão, não chama backend, não cria novos timers nem outro motor visual. Preservar a animação e a geometria do olho existente.
+
+Owner de referência: `apps/modulos/centraldark-halo-main/src/App.css`, commit [8a2a764](https://github.com/ServerVpss/CentralDark/commit/8a2a764a9051082dd261539ef968fb1460c65990). Mesmo componente StatusCard, mesmos SVGs Lucide e moldura compartilhada.
+
+- Cabo: deformação suave do path do fio, com extremos fixos e retorno ao desenho original.
+- Roteador: pulsação sequencial das duas ondas do sinal; corpo do equipamento intacto.
+- Nuvem: deslocamento curto e escala discreta, com retorno ao repouso.
+- Tokens comuns: `--cd-icon-motion-duration: 700ms`, `--cd-icon-motion-easing: ease-in-out`, `--cd-icon-motion-stagger: 120ms`. Referência local derivada da cadência do olho, não obrigação de uma duração idêntica para qualquer interação.
+- Uma sequência por entrada do ponteiro no card, sem loop infinito decorativo; ativação apenas em dispositivos com hover e ponteiro fino, respeitando `prefers-reduced-motion`.
+- Não transformar cards informativos em botões ou alvos de tabulação apenas pela animação. Nos controles reais, preservar foco, acessibilidade e operação por teclado. Não animar o layout ou mover a área clicável.
+- Vincular animações à geometria efetivamente fornecida pela biblioteca existente e retestar na atualização de dependências. Não criar SVGs duplicados, GIFs ou bibliotecas novas para obter estes efeitos.
+
+Provas locais: typecheck + Vite aprovados; Chromium isolado usando o CSS compilado e os três SVGs produzidos pela biblioteca instalada verificou hover 3/3, mudança real de path/opacidade/transform, dimensões 38 × 38 preservadas, retorno ao repouso 3/3 e movimento reduzido 3/3. Build Tauri offline/locked concluído; novo executável SHA-256 `489c22dabd732ffadf1675117aef657e71324c632037a92880dbabbf031ce729` relançado na Casa. Bridge manteve PID 16256 e health ok=true, engine_connected=true. A janela nativa foi identificada; a leitura dos cards por UI Automation nesta rodada não os localizou. Não confundir teste de fixture e janela aberta com inspeção visual de hover no WebView nativo.
+
+```yaml
+SVG_HOVER_FIXTURE: PASS_3_OF_3
+REDUCED_MOTION_FIXTURE: PASS_3_OF_3
+NATIVE_BUILD: PASS
+NATIVE_WINDOW_RELAUNCHED: PASS
+BRIDGE_PRESERVED: PASS
+NATIVE_HOVER_VISUAL_READBACK: PENDING
+GLOBAL_THEME_COVERAGE: PENDING
+```

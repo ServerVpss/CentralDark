@@ -88,7 +88,7 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 <!-- @owner: documentos canônicos existentes | @updated_utc: 2026-11-01T02:33:57.429Z | @status: DOCUMENTED_NOT_RUNTIME_PROVEN -->
 
-**RUNTIME PRINCIPAL:** openKylin na Forja física (antigo disco K:). Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar **diretamente no Linux**, por SSH ou pelo próprio terminal Linux. O Windows deixa de ser executor e dependência da CentralDark; pode ser somente cliente temporário de acesso/transferência. O VMware permanece como meio atual de boot/acesso, não como proprietário de execução. A VPS recebe promoção **somente sob ordem do CHEFE**, nunca por sincronização automática presumida.
+**RUNTIME PRINCIPAL (reconciliado em 29/11/2026):** Forja = VPS Local = VPS da Casa = Casa, no contexto de servidor. O runtime Linux atual é openKylin em WSL2 no host SEGREDO. Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar diretamente no Linux quando pertencem a esse servidor. Windows permanece hospedeiro do WSL e superfície nativa do Desktop/Agente Remoto; VMware é binding histórico, não rota principal. A VPS externa (Contabo) recebe promoção somente sob ordem do CHEFE e após prova local; não presumir sincronização ou implantação automática.
 
 **REGRA DE CONVERSÃO DE REFERÊNCIAS:** toda referência a Windows, Casa, K:\\, C:\\, F:\\, PowerShell ou componentes equivalentes que esteja sendo usada como **binding ativo de execução** deve ser avaliada no mesmo owner e, quando existir rota Linux comprovada, trocada incrementalmente pelo caminho, serviço ou runtime real do openKylin. Não fazer substituição textual em massa. Preservar históricos, logs, provas, backups e usos do Windows como cliente. Não adivinhar que `K:\\` virou `/data/CentralDark`: validar a localização real no Linux. Se a migração não estiver comprovada, manter PENDENTE, não declarar PASS.
 
@@ -102,17 +102,17 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 <!-- #OBSERVACOES#
 @owner: RULES.md
 @doc_ref: docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md
-@last_updated: 2026-11-09
-@escopo: distinguir servidor openKylin provisório em VMware de VPS externa
-@estado: DOCUMENTADO_COM_PROVAS_PONTUAIS
-@next_cursor: testar autostart VMware apos reboot e espelhamento seguro para Hostinger
+@last_updated: 2026-11-29T23:12:40.9771794Z
+@escopo: identidade única do servidor local e binding vigente WSL2; distinguir somente o alvo externo
+@estado: NOMENCLATURA_VIGENTE_WSL2_SSH_PASS; HISTORICO_VMWARE_PRESERVADO
+@next_cursor: reutilizar Forja WSL2 para teste local, validar API Contabo em terminal cooperativo e promover somente delta aprovado
 -->
 
-**VPS da Casa = openKylin/CentralDark-OS rodando na VM VMware da Casa SEGREDO**, hoje o alvo operacional Linux de serviços, MCP e Cockpit. **VPS externa = host remoto independente (Hostinger/VPS anteriormente usado)**, mantido como alvo futuro de promoção/mirror, não excluído nem confundido com a VM local. A identidade do produto CentralDark-OS não é a identidade de nenhuma máquina: dizer que o **produto** não é uma VPS não nega o papel **servidor/VPS da Casa** exercido pela VM.
+**Forja = VPS Local = VPS da Casa = Casa** quando a intenção é o servidor de desenvolvimento/validação local. Não pedir distinção adicional ao CHEFE por nome de tecnologia. **VPS externa = Contabo**, alvo remoto de produção independente; Hostinger permanece contexto histórico da migração. WSL2/VMware são bindings de execução, não identidades concorrentes do produto. Medição de 29/11/2026: openKylin WSL2 ativo no SEGREDO, registro `D:\WSL\openKylin`, checkout observado `/var/mnt/f/CentralDark`; D: montado no Linux em `/var/mnt/d`. V: é via de acesso de rede informada pelo CHEFE, mas não apareceu na sessão consultada; confirmar mapeamento e destino antes de tratar D:/V: como o mesmo caminho de escrita. Rota direta comprovada: `wsl.exe -d openKylin --exec <comando>`. Rota SSH existente reconciliada: `ssh -F "$env:USERPROFILE\.ssh\config_openkylin" openkylin` (chave existente `openkylin_key`, verificação do host preservada); para Contabo, `ssh contabo`. Detalhes e prova na [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md).
 
-**Prova de configuração (09/11/2026):** `VmwareAutostartService` passou de `Manual` a `Auto`; `vmAutoStart.xml` existente aponta somente para `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx` em ordem `1`. `vmrun list` manteve a VM ligada e o MCP guest ativo (`enabled`, `active`, `/health` 200). **Boot pós-reinício = PENDENTE, não prometer continuidade ininterrupta.**
+**Prova histórica de configuração VMware (09/11/2026; não é binding vigente):** `VmwareAutostartService` passou de `Manual` a `Auto`; `vmAutoStart.xml` existente aponta somente para `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx` em ordem `1`. `vmrun list` manteve a VM ligada e o MCP guest ativo (`enabled`, `active`, `/health` 200). **Boot pós-reinício = PENDENTE, não prometer continuidade ininterrupta.**
 
-**Regras:** não declarar 24/7 quando o PC/VM depende de boot/energia; registrar a localização real antes de executar; não promover configuração/estado para VPS externa automaticamente; preservar dirty state, owners e segredos e exigir comparação SHA + testes + readback no destino. `VM_LOCAL_RUNNING != VPS_EXTERNA_DEPLOYED`. Sem nova arquitetura/segundo writer.
+**Regras:** não declarar 24/7 quando o PC/VM depende de boot/energia; registrar a localização real antes de executar; não promover configuração/estado para VPS externa automaticamente; preservar dirty state, owners e segredos e exigir comparação SHA + testes + readback no destino. `FORJA_LOCAL_RUNNING != CONTABO_DEPLOYED`. Sem nova arquitetura/segundo writer.
 
 
 
@@ -597,6 +597,8 @@ EXECUTION_FIRST_PROTOCOL:
 3. **Provar (⭐⭐⭐):** comprovar o efeito no destino correto, com teste, contraprova e recibo proporcionais ao escopo.
 
 As estrelas dependem das evidências reais de cada etapa. Para software e deploy, preservar os critérios técnicos já vigentes de fonte/testes/lint/build/auth, CI/integração e deploy/experiência autenticada/recibos no SHA correspondente. Não atribuir estrelas por plano, documentação, contagem de ações, teste isolado ou HTTP 200. Esta formulação orienta a execução e não modifica os critérios existentes nem exige CI ou deploy irrelevantes para uma tarefa meramente documental ou de arquivo.
+
+**Ceticismo simétrico — contraprova da falha (29/11/2026):** antes de afirmar que encontrou uma falha ou esgotou uma capacidade, o agente tenta refutar seu próprio diagnóstico por uma rota independente já autorizada e pertinente. A primeira tentativa frustrada é indício, não esgotamento. Identificar a fronteira que falhou (cliente, transporte, autorização, configuração, dependência, alvo ou efeito), testar hipótese alternativa que discrimine a causa, reutilizar ferramentas existentes e corrigir o menor delta. Não repetir tentativas sem ganho informacional, não contornar recusas de autorização e não provocar efeitos indevidos para obter prova. Se não houver alternativa legítima, declarar a fronteira e a evidência disponível como pendência, sem inventar esgotamento. Aplicar o mesmo rigor ao sucesso: conferir ponta a ponta no SHA/ambiente corretos; para artefatos que devem ser idênticos, comparar bytes ou hash criptográfico e registrar diferenças; para transformações legítimas, comprovar equivalência pelo contrato aplicável. Status, admissão, execução, efeito e readback são provas distintas. Formulação do CHEFE: "Antes de dizer que achou uma falha, vire o cético e reproduza por outro caminho. Tentei uma vez, não deu, nunca é igual a esgotei." Integra o Michelin e a contraprova existentes, sem novo gate, skill, executor ou autorização.
 
 **Impedimento irredutível:** se a correção e as alternativas autorizadas não resolverem, registrar o ponto exato, causa observada, programa/serviço, arquivo e linha quando verificáveis (ou declarar não disponíveis), prova já obtida, pendência localizada e próximo passo executável. Preservar o último verde; continuar as frentes independentes autorizadas. Não inventar localização, diagnóstico, recibo ou aprovação.
 
