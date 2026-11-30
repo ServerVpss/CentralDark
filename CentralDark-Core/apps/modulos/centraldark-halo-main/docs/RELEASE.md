@@ -429,3 +429,15 @@ O repositório não contém SPR, ACT, PNG ou ANI do jogo. A materialização loc
 - O asset proprietário continua local e fora do Git.
 
 **FIXED_POINT deste subescopo (cursor real + Monitor 4): APROVADO.** O FIXED_POINT global do instalador unificado permanece separado.
+
+### Cutover persistente na Casa — Monitor 4
+
+- Binário aprovado copiado para o caminho normal do Halo: `C:\CentralDark-Harnes-projeto\CentralDark-RemoteDesktop-Comander\centraldark-halo-main\src-tauri\target\debug\centraldark-halo-lite.exe`.
+- SHA256 do binário implantado: `93280f876f9cd99cb4a38ba6cd3eee26581d4eb184013e58c363b18c360535d7`; hash conferido igual ao candidato antes da troca.
+- Processo produtivo após cutover: PID `43992`, vivo e responsivo. O executável anterior permanece em `%APPDATA%\CentralDark\backups\halo-ragnarok-cursor\centraldark-halo-lite.before.exe`.
+- Contraprova determinística: cursor nativo antes `a6966be507853d529ebf7707d5e2887dbee5b39739adb21697e53f2f87a20d45`; DISPLAY4 expôs ANI frame0 `2396cc8e3b4e1fe6aed2cd93a440a673d659997fcb71f71822433007df73b645` e frame1 `7a18c1232cad31d9e202e8c0ad9c4bd7636ac4042a2007449d1039288947e20c`; fora do DISPLAY4 o cursor voltou exatamente ao hash nativo inicial.
+- Log pós-cutover registrou novamente `Cursor Ragnarok real ativo no Monitor 4 em 0,-1080 1920x1080` e `Cursor do Windows restaurado fora do Monitor 4`.
+- Ragnarok Offline foi apenas minimizado durante a prova e restaurado ao final. Nenhum clique de jogo ou mutação de estado foi executado.
+
+**FIXED_POINT_CURSOR_RAGNAROK_MONITOR4=APROVADO.**
+
