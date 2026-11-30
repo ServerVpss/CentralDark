@@ -50,6 +50,17 @@ fix_point_reference_pack:
     human_authority_preserved: true
     hash_is_not_semantic_application: true
     no_parallel_loader: true
+    inference_and_lived_evidence:
+      learning_section: "docs/CONSCIENCIA/APRENDIZADOS/2026-11-28-execution-first-contabo-https-registro-integral.md#inferencia-experiencia-vivida"
+      application: [STATIC_INFERENCE, HUMAN_LIVED_CONTEXT, RECONCILE_EVIDENCE, PROPORTIONATE_VERIFICATION, REALITY_JUDGE, KAIZEN]
+      roles_exchangeable_within_authorized_scope: true
+      static_inference_is_not_runtime_execution: true
+      human_report_is_not_automatic_pass: true
+      reuse_current_valid_proof: true
+      remeasure_material_uncertainty_and_affected_cone: true
+      preserve_mandatory_gates_and_human_authority: true
+      runtime_claim_requires_runtime_evidence: true
+      no_guaranteed_accuracy_percentage: true
   presentation:
     compact_hud: "🪬 CENTRALDARK — !MICHELIN ⭐⭐⭐"
     show_for_active_master_session: true
