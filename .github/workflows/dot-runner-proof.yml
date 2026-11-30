@@ -1,0 +1,43 @@
+name: Dot runner proof (2201)
+on:
+  push:
+    branches: [dot-runner-proof-2201]
+    paths: [.github/workflows/dot-runner-proof.yml]
+permissions: {}
+jobs:
+  costura-proof:
+    name: COSTURA policy on GitHub Ubuntu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SOURCE_SHA: 2d270a30c147f16987620e29043c58fe931f06fe
+    steps:
+      - name: Confirm runner and fetch pinned test inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'environment=%s sha=%s\n' "$RUNNER_ENVIRONMENT" "$SOURCE_SHA"
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          uname -sm
+          nproc
+          p="$RUNNER_TEMP/cd-proof/scripts/dependabot"
+          mkdir -p "$p"
+          for file in resolve-conflicts.sh resolve-conflicts-policy.test.sh classify-conflict.mjs known-conflict-patterns.json semantic-all-resolver.mjs structured-conflict-resolver.mjs; do
+            curl -fsSL --retry 2 --max-time 20 "https://raw.githubusercontent.com/ServerVpss/CentralDark/$SOURCE_SHA/CentralDark-Core/scripts/dependabot/$file" -o "$p/$file"
+          done
+          test "$(git hash-object "$p/resolve-conflicts.sh")" = f7eca4011bb83572746acef5e904f068da5bc90b
+          test "$(git hash-object "$p/resolve-conflicts-policy.test.sh")" = e0710d9ad310db44959638b0edf3c3368b24f930
+          chmod u+x "$p/resolve-conflicts.sh"
+      - name: Run COSTURA policy suite against local Git fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/cd-proof/scripts/dependabot/resolve-conflicts-policy.test.sh" | tee "$RUNNER_TEMP/cd-proof-result.txt"
+          grep -Fxq 'RESOLVE_CONFLICTS_POLICY_TEST=PASS' "$RUNNER_TEMP/cd-proof-result.txt"
+          grep -c '=PASS' "$RUNNER_TEMP/cd-proof-result.txt"
+      - name: Run a minimal Docker container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker version --format '{{.Server.Version}}'
+          docker run --rm hello-world:latest
