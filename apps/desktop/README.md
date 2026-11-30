@@ -416,3 +416,25 @@ O ACT local v2.5 foi lido integralmente (13.420/13.420 bytes). A ação CLICK te
 Provas: catálogo 5/5; TypeScript e Vite build PASS (PID22532). Playwright PID10444 leu o asset local via DEV e comparou byte a byte com a folha de SHA256 `e40df97a6c34719e7593573aa0093404e729cf3cc1c773b1999412530b340a82`. Hover real sobre Central de releases: alterações em 185,585,785,1185 ms, coerentes com 200/400 ms. `ARROW_HAND_PRESSED_EXIT_REDUCED_KEYBOARD=PASS`; `MISSING_ASSET_NATIVE_FALLBACK=PASS`; zero page errors. O teste de fixture sintética para execução sem asset existe, mas a rodada desta Casa usou exclusivamente o asset original.
 
 A cópia de laboratório anteriormente em public/ foi retirada para backup local; a rota Vite DEV agora serve o arquivo somente via loopback e nunca o inclui em dist/. `NO_GAME_ASSET_IN_DIST=PASS`. CSP Tauri permite `blob:` em img-src para o renderer local. Nenhum byte do jogo foi publicado no Git. Tauri nativo visual ainda precisa de prova. DEV reiniciado após ECONNREFUSED; HTTP200. Halo nativo tem prova separada no owner docs/RELEASE.md.
+
+<!-- CENTRALDARK_RO3EMU_PATCHER_REUSE_20261130 -->
+### Atualizador unificado — absorção de capacidades RO3Emu (30/11/2026)
+
+**GOAL_ID:** FORJA_DESKTOP_INTEGRATION_LOCAL · **PR:** #2199 · **Owner:** apps/bootstrap-installer (orquestração), hermes_cli/update_cmd_zip.py (ZIP), pm/downloader.py (transporte existente).
+
+Referência fixada: aethai/ro3emu-server@530c924fd6d223fd21bd285a620a4c6694bf2384, `docs/guide/launcher.md` (65e31222dd72397c9377965fa21c089869d65b76), `src/Ro3Emu.Patcher/Ro3Emu.Patcher.csproj` (1f970f012b4e2153ac7006d388048760418a42af). Licença upstream GPLv3 (2a000655e93f84c8d458d702e13a0f682a45cf45); CentralDark MIT (75410e73319c72cd3e991a501c5455eb78f38375). Reutilização por capacidade/arquitetura; nenhum código ou asset do RO3Emu foi importado.
+
+**REUSE:** `pm/downloader.py` (31669d3da287e1fdfe4929db640748c1c3780a76) já possui download paralelo, Range, sidecar durável, trava por URL, SHA256 quando disponível e publicação atômica. `hermes_cli/update_cmd_zip.py` e `_early_recovery_zip.py` já possuem staging na mesma unidade, journal, exclusão mútua, preservação de entradas e recuperação. O updater Rust chama o CLI existente; não criar segundo motor.
+
+**EXTEND realizado:** `_download_and_swap_zip` substitui urlretrieve de rede por `_fetch_update_zip` → PM Download, com retomada condicional a Range e identidade forte. Mantém o caminho file:// dos fixtures locais, a verificação de commit do ZIP antes de staging e toda a cadeia transacional já existente. Logs de progresso por faixa de 10%. O endpoint ZIP atual não fornece SHA256 pinado neste fluxo; a identidade do commit e o ETag não equivalem a uma assinatura criptográfica do artefato.
+
+**Prova da Casa:** laboratório isolado `F:\tmp\centraldark-installer-unified-20261129\ro3emu-patch-lab`, fontes do HEAD fixado via GitHub, Python 3.11.16 do runtime existente (sem alteração do runtime). PID23312, exit 0: unittest 5/5, 2,954 s. Servidor loopback real, ZIP de 5.243.076 bytes: pausa após 2.097.152 bytes duráveis e retomada dos 3.145.924 restantes, sem requisitar faixa já gravada; conteúdo final idêntico e commit do arquivo conferido. Mudança de ETag recomeça integralmente, servidor sem Range faz download completo, HTTP não autorizado preserva destino anterior, arquivo local continua suportado. PID23824: análise sintática dos quatro arquivos de teste e encadeamento do helper com extração/identidade/journal PASS. `pytest` não instalado no Python da Casa: a suíte anterior de swap/fallback não foi executada integralmente; mocks existentes foram redirecionados para o limite novo e tiveram sintaxe conferida. Nenhum update de produção foi executado; não há benchmark de CDN real.
+
+**Continuidade no mesmo PR e owner, não criar outro daemon:**
+1. Inventário e escolha explícita de versões dos componentes Hermes/OpenBot, reutilizar inventário Core e adaptadores existentes.
+2. Reconciliar downloads binários incrementais por componente: primeiro conferir Git incremental e blockmap/differential do electron-updater, então avaliar FastCDC/Zstandard + manifesto imutável + chunks com hash para artefatos próprios que não tenham mecanismo adequado. O publisher deve materializar chunks/manifestos antes de anunciar o canal. Provar instalação/reparo/retomada, deduplicação e redução de bytes com fixtures; não confundir teste ZIP/Range com patch diferencial entre versões.
+3. Conectar o mecanismo escolhido à coordenação única do updater Rust/IPC e às ações da Central de Releases; preservar dados, contas, conversas, plugins e configuração.
+4. Reutilizar o handoff nativo e comprovar autoatualização do instalador, rollback, relaunch e recuperação em Windows e Linux/Forja. Sem publicar release ou merge antes de contraprova aplicável.
+
+**FIXED_POINT:** transporte ZIP em laboratório aprovado; patch diferencial FastCDC/Zstd, distribuição/publisher, integração OpenBot, autoatualização e prova integral Tauri permanecem PENDENTES. FIXED_POINT global PENDENTE.
+<!-- /CENTRALDARK_RO3EMU_PATCHER_REUSE_20261130 -->
