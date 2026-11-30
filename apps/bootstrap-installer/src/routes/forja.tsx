@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core'
+
 import {
   Activity, ArrowLeft, Bot, Brain, ClipboardList, Cpu, Database, GitBranch,
   HardDrive, MessageSquare, Monitor, Network, RefreshCw, ShieldCheck, Terminal
@@ -24,12 +24,12 @@ const sections = [
   { id: 16, title: 'Dependências gráficas', description: 'Inventário incremental da toolchain', icon: Cpu }
 ]
 
-interface Result {
+export interface Result {
   exit_code: number | null
   output: string
 }
 
-export default function Forja({ onBack }: { onBack: () => void }) {
+export default function Forja({ onBack, api, readOnly = false }: { onBack: () => void; api: { info: () => Promise<string>; run: (section: number, confirmed: boolean, question: string | null) => Promise<Result> }; readOnly?: boolean }) {
   const [root, setRoot] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [active, setActive] = useState<number | null>(null)
@@ -40,14 +40,14 @@ export default function Forja({ onBack }: { onBack: () => void }) {
 
   useEffect(() => {
     let mounted = true
-    void invoke<string>('forja_info').then(value => {
+    void api.info().then(value => {
       if (mounted) {setRoot(value)}
     }).catch(err => {
       if (mounted) {setError(String(err))}
     })
 
     return () => { mounted = false }
-  }, [])
+  }, [api])
 
   const run = async (id: number, confirmed = false, text: string | null = null) => {
     if (!root || busy) {return}
@@ -58,7 +58,7 @@ export default function Forja({ onBack }: { onBack: () => void }) {
     setBusy(true)
 
     try {
-      setResult(await invoke<Result>('run_forja_section', { section: id, confirmed, question: text }))
+      setResult(await api.run(id, confirmed, text))
     } catch (err) {
       setError(String(err))
     } finally {
@@ -86,7 +86,7 @@ export default function Forja({ onBack }: { onBack: () => void }) {
         <div>
           <p className="text-xs tracking-widest text-primary">CENTRALDARK · CORE</p>
           <h1 className="text-2xl font-semibold">Inventário / Forja</h1>
-          <p className="text-xs text-muted-foreground">Mesmo Core · Linux local · comandos reais</p>
+          <p className="text-xs text-muted-foreground">{readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
         </div>
         <button className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50" disabled={busy} onClick={onBack} type="button">
           <ArrowLeft size={16} /> Voltar
@@ -95,7 +95,7 @@ export default function Forja({ onBack }: { onBack: () => void }) {
       <p className="mb-3 break-all text-xs text-muted-foreground">{root ?? (error ? 'Checkout indisponível' : 'Verificando checkout local...')}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map(({ id, title, description, icon: Icon }) => (
-          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || !root} key={id}
+          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || !root || (readOnly && (id === 7 || id === 15))} key={id}
             onClick={() => select(id)}
             type="button">
             <Icon className="shrink-0 text-primary" size={20} />

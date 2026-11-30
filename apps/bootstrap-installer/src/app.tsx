@@ -1,17 +1,22 @@
 import { useStore } from '@nanostores/react'
+import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Copy, Minus, Square, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { BrandMark } from './components/brand-mark'
 import Failure from './routes/failure'
-import Forja from './routes/forja'
+import Forja, { type Result } from './routes/forja'
 import Progress from './routes/progress'
 import Success from './routes/success'
 import Welcome from './routes/welcome'
-import { $bootstrap, $route, initialize } from './store'
+import { $bootstrap, $route, initialize, startInstall } from './store'
 
 const native = '__TAURI_INTERNALS__' in window
+const forjaApi = {
+  info: () => invoke<string>('forja_info'),
+  run: (section: number, confirmed: boolean, question: string | null) => invoke<Result>('run_forja_section', { section, confirmed, question })
+}
 type ResizeDirection = 'East' | 'North' | 'NorthEast' | 'NorthWest' | 'South' | 'SouthEast' | 'SouthWest' | 'West'
 
 const resizeEdges: { direction: ResizeDirection; className: string }[] = [
@@ -98,7 +103,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body">
-        {route === 'welcome' && (showForja ? <Forja onBack={() => setShowForja(false)} /> : <Welcome onForja={() => setShowForja(true)} />)}
+        {route === 'welcome' && (showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}

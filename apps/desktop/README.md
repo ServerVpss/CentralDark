@@ -273,3 +273,22 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\hermes\hermes-agent\venv"
 MIT — see [LICENSE](../../LICENSE).
 
 Built by [Nous Research](https://nousresearch.com).
+
+## Forja integrada ao Desktop CentralDark
+
+Em Windows (WSL) e Linux, a página **Forja** reutiliza as telas do
+`apps/bootstrap-installer` sem iniciar outra janela Tauri. O IPC encaminha
+somente consultas e planejamento ao owner `scripts/install.sh --centraldark`.
+
+- `CENTRALDARK_FORJA_DISTRO`: distribuição WSL existente; padrão `openKylin`.
+- `CENTRALDARK_FORJA_CHECKOUT`: caminho absoluto Linux do checkout existente;
+  padrão `$HOME/.hermes/hermes-agent` no ambiente de execução.
+- `CENTRALDARK_FORJA_EXPECTED_HEAD`: revisão Git opcional exigida para um
+  ensaio fixado. O adaptador verifica origem, HEAD e alterações dos arquivos
+  do instalador antes de executar o Core.
+
+Não baixa uma distribuição, não executa comandos arbitrários recebidos do
+renderer e não aplica alterações automaticamente. **Planejar instalação**
+executa `--forja-deps-plan`; instalação efetiva e ações confirmadas continuam
+no instalador nativo existente. O Bridge de autenticação/telemetria da Casa
+é um owner separado: sem vínculo real, métricas permanecem indisponíveis.

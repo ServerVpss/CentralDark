@@ -1,3 +1,4 @@
+import { registerForjaIpc } from './forja-local-ipc'
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
@@ -1222,6 +1223,12 @@ if (IS_WINDOWS || process.platform === 'linux') {
 
 ipcMain.handle('hermes:get-remote-display-reason', () => REMOTE_DISPLAY_REASON)
 ipcMain.handle('hermes:embed-host:origin', () => embedHostOrigin())
+registerForjaIpc(ipcMain, event => {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents !== event.sender || event.senderFrame !== event.sender.mainFrame) return false
+  const current = new URL(event.senderFrame.url)
+  const expected = new URL(DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString())
+  return current.protocol === expected.protocol && current.host === expected.host && current.pathname === expected.pathname
+})
 
 // Keep the renderer's PROCESS priority normal while its windows are hidden —
 // a deprioritized renderer streams a live answer visibly slower once the

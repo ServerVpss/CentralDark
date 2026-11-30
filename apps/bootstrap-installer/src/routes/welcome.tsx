@@ -2,7 +2,6 @@ import { type CSSProperties } from 'react'
 
 import { BrandMark } from '../components/brand-mark'
 import { HackeryButton } from '../components/hackery-button'
-import { startInstall } from '../store'
 
 /*
  * Welcome screen.
@@ -16,7 +15,7 @@ import { startInstall } from '../store'
  * 99% of users; the rest will use the CLI installer with a -HermesHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  */
-export default function Welcome({ onForja }: { onForja: () => void }) {
+export default function Welcome({ onForja, onInstall, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; installLabel?: string; embedded?: boolean }) {
   return (
     <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
       {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
@@ -39,10 +38,10 @@ export default function Welcome({ onForja }: { onForja: () => void }) {
         </p>
 
         <p className="m-0 text-center text-base leading-normal tracking-tight text-muted-foreground">
-          O agente que cresce com você. Configuraremos tudo em segundo plano — leva apenas alguns minutos.
+          {embedded ? "Ambiente Linux opcional. Consulte o inventário e o plano incremental antes de instalar." : "O agente que cresce com você. Configuraremos tudo em segundo plano — leva apenas alguns minutos."}
         </p>
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <HackeryButton className="centraldark-install-button" label="Instalar" onClick={() => void startInstall()} />
+          <HackeryButton className="centraldark-install-button" label={installLabel} onClick={onInstall} />
           <HackeryButton className="centraldark-install-button" label="Inventário / Forja" onClick={onForja} />
         </div>
       </div>
