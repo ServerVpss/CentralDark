@@ -1314,6 +1314,26 @@ Humano + agente + jogo/trabalho
 
 <!-- /CENTRALDARK_FABRICA_COLABORATIVA_CONHECIMENTO_20261130 -->
 
+<!-- CENTRALDARK_DOCK_GLOBAL_AGENTES_20261130 -->
+##### Complemento transversal A/C/H/I/J/M/O/T/W — Dock global de agentes e chat flutuante nativo — ⚪ FUTURO (30/11/2026)
+
+**Decisão expressa do CHEFE:** preservar para implementação futura a experiência observada com Ragnarok e OpenBot: uma barra lateral compacta de agentes, chat flutuante sobre o jogo e indicador de atividade, que acompanham o usuário em todos os modos do mesmo aplicativo CentralDark · OS. Não implementar agora. A equipe permanece disponível enquanto muda o ambiente principal; a conversa, a identidade e a missão continuam. Reusar o componente e as capacidades existentes em vez de criar outro dock, outro chat, outro orquestrador ou motor.
+
+- [ ] **Inventário e reuso:** localizar no fork OpenBot existente os owners reais do dock lateral, avatares, painel de conversa, indicadores de atividade e IPC; comparar com componentes de Cockpit, Hermes desktop, Halo e interface Tauri existentes. Escolher o owner e menor delta de integração, avaliando licença, dependências e portabilidade antes de incorporar código.
+- [ ] **Dock global nativo:** oferecer barra compacta com agentes/equipes autorizados, avatares e estados reais, acessível a partir dos modos Game, Trabalho, IA/Agente, OpenBot, Web/Sites, Cockpit, Forja, Academia, Oráculo, Marketplace, Suporte e Desbloqueio autorizado. Permitir abrir, recolher e ocultar, sem obrigar o dock a ocupar a área principal; manter padrão visual e navegação coerentes.
+- [ ] **Chat flutuante:** abrir conversa do agente escolhido sobre a superfície principal, com mensagens, envio, ferramentas, status e histórico da sessão existente. Permitir fixar, mover, recolher, redimensionar e fechar a janela sem encerrar a missão; preservar estado e posição conforme preferência. Não criar sessão ou agente duplicado ao alternar entre chat compacto, painel completo e modo principal.
+- [ ] **Continuidade entre modos:** trocar de Game para Trabalho, Web, Cockpit ou outro ambiente e retornar mantendo identidade, conversation_id, mission_id, histórico autorizado, agente selecionado e progresso verificável. A mesma equipe acompanha o usuário; não reiniciar jogo, agente ou runtime por troca de vista.
+- [ ] **Convivência visual e input:** integrar overlay/janela nativa Tauri sem bloquear controles do jogo ou capturar teclado/mouse indevidamente. Avaliar foco, pass-through quando recolhido, z-order, maximização, tela cheia, múltiplos monitores, DPI, acessibilidade e desempenho. Permitir que humano assuma o personagem e devolva controle conforme frente J, com um writer por escopo e pausa/ack verificáveis; abrir chat não concede controle do jogo automaticamente.
+- [ ] **Estado operacional verdadeiro:** indicador compacto superior e badges/avatares no dock devem refletir processos, tool calls, fila, bloqueios, pausa e resultados medidos pelo owner existente. Diferenciar trabalhando, aguardando, concluído, erro e desconhecido; não inferir atividade produtiva pela animação. Reutilizar HUD e logs primários, sem segundo registro de estado.
+- [ ] **Fronteiras de acesso:** apresentar somente agentes, sessões, equipes e ferramentas autorizadas para usuário/tenant; respeitar consentimento e escopo de ação, sem expor conteúdo privado, credenciais ou ferramentas administrativas via overlay. O dock é superfície de interação, não nova autoridade ou concessão de permissões.
+- [ ] **Aceite futuro:** demonstrar a mesma sessão de Hermes no Game, Trabalho e Cockpit, abrir/recolher chat sem perder foco ou progresso, trocar de agente autorizado, delegar missão real e conferir retorno pelos logs, retomar jogo, assumir/devolver personagem, testar múltiplos monitores e medir impacto de desempenho. Testar também agente indisponível, troca de modo durante execução e isolamento entre usuários. Comparar comportamento com OpenBot existente e preservar capacidades funcionais, não promover por semelhança visual.
+
+**Evidência da conversa (30/11/2026):** captura enviada pelo CHEFE mostra a janela AI agent — Ragnarok Offline ocupando a tela, personagem centealdark nível 2, dock vertical de avatares à direita, chat flutuante Hermes sobreposto ao jogo e indicador superior “Trabalhando”. Isso demonstra a convivência visual das superfícies no ambiente observado, não integração nativa Tauri, identidade compartilhada entre todas as vistas ou garantia de atividade pelo indicador. Nenhuma sessão, aplicativo, arquivo local ou processo alterado por este registro. Fonte primária de execução permanece logs/estado do agente; captura é referência visual e evidência complementar.
+
+**Continuidade:** recuperar esta extensão junto às 26 frentes A–Z e à Fábrica Colaborativa de Conhecimento no item 62 quando o CHEFE reabrir a visão futura. O PR #2199 é o rastro equivalente desta fase de pesquisa/instalador, não autorização para misturar o dock no escopo atual. `GLOBAL_AGENT_DOCK=FUTURE | NATIVE_TAURI_INTEGRATION=NOT_PROVEN | VISUAL_COEXISTENCE=OBSERVED | CURRENT_FOCUS_UNCHANGED=true | ONE_SYSTEM_ONLY=true | FUTURE_FIXED_POINT=NOT_PROVEN`.
+
+<!-- /CENTRALDARK_DOCK_GLOBAL_AGENTES_20261130 -->
+
 <!-- /CENTRALDARK_UNIVERSO_OPERACIONAL_A_Z_20261130 -->
 
 <!-- /CENTRALDARK_OS_DISTRIBUICAO_ADAPTATIVA_CLOUD_FUTURO_20261130 -->
