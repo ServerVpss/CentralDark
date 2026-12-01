@@ -617,8 +617,12 @@ The image uses Debian 13.4 and includes:
 - Node.js 26 and npm from the digest-pinned Node source image.
 - PM-pinned uv, full Chromium, FFmpeg, and ripgrep in `/opt/hermes/tools`.
 - System Git, OpenSSH, Docker CLI, and Chromium shared libraries.
-- Prebuilt TUI/dashboard assets and baked Photon sidecar dependencies.
+- Prebuilt TUI/dashboard assets and baked Photon sidecar dependencies. pnpm is
+  optional at runtime; source installations still provision it where frontend
+  assets are built. Termux retains its existing on-demand pnpm provisioning.
 - s6-overlay for supervision and zombie-process cleanup.
+
+<!-- @owner: pm/registry.py + pm/packages.py | @last_updated: 2026-12-01T03:31:23.619Z | @doc_ref: PR #2197 -->
 
 Chromium is staged through PM, not `npx playwright install`. The build records
 its resolved executable in `/etc/hermes/chromium-executable-path`, which Hermes

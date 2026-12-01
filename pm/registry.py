@@ -57,7 +57,11 @@ def source_install_packages(names: list[str]) -> list[str]:
     target = current_target()
     return [name for name in names
             if not get_package(name).internal
-            and (name == "python" or not get_package(name).is_optional(target))
+            # Source builds still need pnpm wherever it is not on demand.
+            # Its runtime optionality must not remove it from source installs.
+            and (name == "python"
+                 or (name == "pnpm" and target not in get_package(name).on_demand)
+                 or not get_package(name).is_optional(target))
             and get_package(name).missing_reason(target) is None]
 
 
