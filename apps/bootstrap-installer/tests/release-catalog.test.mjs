@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews } from '../src/lib/release-catalog.ts'
+import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews, observeReleaseNews } from '../src/lib/release-catalog.ts'
 const item = { draft: false, tag_name: 'v1.2.3', prerelease: false, assets: [{}], published_at: '2026-11-30T12:00:00Z' }
 test('preserves tag, channel and asset count, skips drafts', () => {
   assert.deepEqual(parseReleases([item, { draft: true }, { ...item, tag_name: 'rc', prerelease: true }]), [
@@ -47,4 +47,26 @@ test('news leads with own publications, one per source, and never includes unava
   ]
   assert.deepEqual(selectLauncherNews(rows).map(row => row.item.tag), ['pre', 'stable', 'official'])
   assert.equal(rows[0].releases[0].tag, 'canary')
+})
+
+test('first observation is a baseline; newer stable publication appears once', () => {
+  const source = RELEASE_SOURCES[0]
+  const row = (tag, publishedAt, prerelease = false) => [{ source, status: 'available', releases: [{ tag, publishedAt, prerelease, assets: 1 }] }]
+  const first = observeReleaseNews(row('v1', '2026-11-29'), new Map())
+  assert.equal(first.news.length, 0)
+  const second = observeReleaseNews(row('v2', '2026-11-30'), first.baseline)
+  assert.equal(second.news[0].item.tag, 'v2')
+  assert.equal(observeReleaseNews(row('v2', '2026-11-30'), second.baseline).news.length, 0)
+  assert.equal(observeReleaseNews(row('v0', '2026-11-28'), second.baseline).baseline.get(source.repo).tag, 'v2')
+})
+test('partial outages, prerelease and invalid time never fabricate new publications', () => {
+  const source = RELEASE_SOURCES[4]
+  const row = (tag, publishedAt, prerelease = false) => [{ source, status: 'available', releases: [{ tag, publishedAt, prerelease, assets: 1 }] }]
+  const first = observeReleaseNews(row('v1', '2026-11-29'), new Map())
+  const failed = observeReleaseNews([{ source, status: 'unavailable', releases: [] }], first.baseline)
+  assert.equal(failed.baseline.get(source.repo).tag, 'v1')
+  assert.equal(observeReleaseNews(row('v2-beta', '2026-12-01', true), failed.baseline).news.length, 0)
+  assert.equal(observeReleaseNews(row('v2', 'bad-date'), failed.baseline).news.length, 0)
+  const next = observeReleaseNews(row('v2', '2026-11-30'), failed.baseline)
+  assert.equal(next.news[0].source.kind, 'upstream')
 })
