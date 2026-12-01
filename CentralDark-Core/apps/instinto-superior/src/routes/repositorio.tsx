@@ -7,7 +7,7 @@ import {
   Download,
   Eye,
   FileCode,
-  Github,
+  GitFork,
   History,
   Loader2,
   MonitorPlay,
@@ -220,7 +220,7 @@ function PaginaRepositorio() {
             Somente leitura
           </span>
           <h1 className="text-gold-gradient mt-2 flex items-center gap-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-            <Github aria-hidden className="size-7 text-primary" />
+            <GitFork aria-hidden className="size-7 text-primary" />
             Leitura de Repositório
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
