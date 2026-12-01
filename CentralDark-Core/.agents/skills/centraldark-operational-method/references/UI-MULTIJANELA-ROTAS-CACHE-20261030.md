@@ -108,6 +108,30 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 
 **Limite da prova:** `HERMES_TO_SOL_MESSAGE_PASS`, `SOL_TO_HERMES_RETURN_PASS`, `ONE_ROUNDTRIP_PASS`. Um ciclo de UI com mensagens reais **não comprova** daemon persistente, monitoramento entre sessões, execução contínua sem novos turnos ou sucesso de próximos Goals. `MULTI_ROUND_AUTONOMY=UNKNOWN`; `SSD_BACKUP_DONE=NO`; `SSD_PARTITION_CHANGED=NO`. `PROMPT_SELF_CACHE_P15=APLICÁVEL` (receita sem prova de HIT); `KV_CACHE_P16=UNKNOWN`; `NEXT_CURSOR=VALIDATE_NEXT_ROUNDTRIP_AFTER_HERMES_RECEIPT`.
 
+<!-- CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
+### Variante comprovada SOL ↔ Dot — absorção na mesma receita (2026-12-01)
+
+**Escopo:** handoff de diagnóstico técnico autorizado, em conversas já abertas. Reutiliza o contrato acima, a Skill Mãe e o resolvedor de monitores existente; não cria agente, watcher, scheduler, driver, segunda Skill ou canal paralelo. Identificadores efêmeros e conteúdo privado ficam somente no recibo da sessão, não no Git.
+
+**Receita reaproveitável e evidência por etapa:**
+
+| Etapa | Efeito e contraprova observados | Estado |
+|---|---|---|
+| Resolver destino | `Identify-CentralDarkMonitors.ps1 -ListWindows` retornou o mapa real; UIA confirmou a conversa e o editor no monitor solicitado, por PID/HWND atuais. | PASS |
+| Confirmar origem | UIA encontrou na conversa de origem a mensagem de intenção vigente; editor e destino eram distintos. | PASS |
+| Proteger o editor | Consulta read-only distinguiu placeholder de texto real pelo nome, padrão de valor/texto, estado do botão e unicidade do editor. A falsa classificação como rascunho interrompeu a primeira tentativa H2 sem envio; nova leitura confirmou placeholder e botão desabilitado. Rascunho real ou alvo ambíguo continua bloqueado. | PASS para a correção observada |
+| Preencher mensagem autorizada | `DRAFT_READBACK=PASS` confirmou igualdade do valor antes da ação de envio. | PASS |
+| Entrega única | H1 e H2 tiveram uma invocação de envio cada. Releitura independente encontrou H1 na conversa e, em H2, `H2_TEXT_COUNT=1; EDITOR_EMPTY=True; SEND_ENABLED=False`. Não repetir em caso de efeito incerto. | PASS por rodada |
+| Correlacionar retorno | O recibo H1 com o mesmo mission_id chegou à conversa SOL; SOL reconheceu e preservou o fio na H2. O conteúdo técnico do recibo remoto foi relatado pelo Dot, não medido independentemente pela SOL. | PASS para recebimento |
+| Continuar o delta | H2 referenciou H1 sem reiniciar a missão; leitura posterior provou entrega. | PASS para entrega H2; retorno H2 não comprovado neste checkpoint |
+
+**Consolidação por ganho útil:** sempre que uma etapa receber verde com efeito e contraprova verificáveis, procurar primeiro a receita existente por OWNER + CAPABILITY + SCOPE + fingerprint. Se houver equivalente, absorver somente o delta comprovado na mesma receita, preservar o histórico e ligar o recibo pertinente. Se não houver equivalente, registrar a nova capacidade na biblioteca do mesmo owner, sem duplicar método ou script. Separar observação direta, relato de outro executor e hipótese; não transformar verde local em aprovação global. Reusar a prova enquanto suas premissas permanecerem válidas. Falha material invalida apenas o trecho dependente.
+
+**Reuso do script:** o transporte já existente [Hermes-Oracle-Return.ps1](../scripts/Hermes-Oracle-Return.ps1) implementa preservação de rascunho, confirmação de valor, envio único e readback. A adaptação para o Dot não foi executada nem testada; não declarar que esse script realizou H1/H2. Usar rotas autorizadas e os controles da superfície; não contornar aprovação, isolamento, limites de sessão ou acesso a dados. Envio visual com Halo não foi testado nesta rodada.
+
+**Recibo de evidência:** `MISSION=SOL_DOT_HANDOFF_20261201 | H1_RECEIVED=PASS | H1_SEND_READBACK=PASS | H2_SEND_READBACK=PASS | H2_SEND_COUNT=1 | H2_RETURN=UNKNOWN | HALO_VISUAL=UNKNOWN | UNATTENDED_AUTONOMY=UNKNOWN | SCRIPT_DOT_ADAPTER=UNTESTED | SKILL_CONSUMPTION_DOT=UNKNOWN`. O próximo passo é a conferência do retorno H2 e a avaliação do adaptador existente dentro dos limites autorizados. Um novo turno não prova observação contínua nem despertar autônomo.
+<!-- /CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
+
 ## Fast-path bidirecional e fila nativa Cloudroom (2026-11-01)
 
 **Intencao:** encurtar SOL ↔ Hermes sem alterar runtime, ferramenta, configuracao de discos, processo de boot, owner ou conversa. Metodo canônico: Skill Mãe + Kimetsu + [RSI recipe transfer](rsi-loop-method.md). Categoria `SPIKE/BOUNDED`; Concentração (alvo) + Som (sinal de estado) + Trovão (envio mínimo) + Lua (readback) + Regeneração Monotônica (guardar ganho). Fonte de prova: observações independentes da mesma sessão Windows nas **duas telas**, com captura temporária somente leitura em 01/11/2026. `OBSERVED/TESTED` para fila e retorno; `PROVEN` por mensagem de destino/efeito de cada trecho; **ganho em segundos/tokens ainda UNKNOWN**.
