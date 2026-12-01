@@ -80,7 +80,7 @@ const entrada = z.object({
 });
 
 export const listarArquivosDaLanding = createServerFn({ method: "GET" })
-  .inputValidator((data) => entrada.parse(data))
+  .validator((data) => entrada.parse(data))
   .handler(async ({ data }) => {
     const { owner, repo } = data;
     const info = (await pegar(`repos/${owner}/${repo}`)) as {
@@ -112,7 +112,7 @@ export const listarArquivosDaLanding = createServerFn({ method: "GET" })
   });
 
 export const lerArquivo = createServerFn({ method: "GET" })
-  .inputValidator((data) => entrada.extend({ path: z.string().min(1).max(500) }).parse(data))
+  .validator((data) => entrada.extend({ path: z.string().min(1).max(500) }).parse(data))
   .handler(async ({ data }) => {
     const { owner, repo, path } = data;
     const arquivo = (await pegar(
@@ -128,7 +128,7 @@ export const lerArquivo = createServerFn({ method: "GET" })
 
 // Lê vários arquivos de uma vez (usado pela prévia isolada, pelo ZIP e pela comparação)
 export const lerVariosArquivos = createServerFn({ method: "POST" })
-  .inputValidator((data) =>
+  .validator((data) =>
     entrada.extend({ paths: z.array(z.string().min(1).max(500)).min(1).max(20) }).parse(data),
   )
   .handler(async ({ data }) => {

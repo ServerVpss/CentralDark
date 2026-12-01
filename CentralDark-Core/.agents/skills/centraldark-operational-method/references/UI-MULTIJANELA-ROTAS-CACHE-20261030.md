@@ -177,6 +177,14 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 **Reconciliação do checkpoint:** `H4_SEPARATE_DOT_SYNTHETIC=REPORTED_PASS | H4_CASES=6/6_REPORTED | DOT_CLOCK_TRIGGER=REPORTED_PASS | DISTINCT_WORK_CODEX=UNKNOWN | HERMES_A2A_E2E=UNKNOWN | SOL_AUTOMATIC_TURN=UNKNOWN`. O delta H4 está encerrado no escopo sintético relatado. Manter as demais capacidades pendentes, sem ampliar escopo nem iniciar rodada ou agendamento sem uma nova condição material e autorização aplicável. Preservar as evidências anteriores e distinguir readback documental de verificação independente de runtime.
 <!-- /CENTRALDARK_SOL_DOT_H4_NATIVE_RECEIPT_20261201 -->
 <!-- /CENTRALDARK_SOL_DOT_UIA_FASTPATH_20261201 -->
+### Continuidade ao atingir o limite do chat SOL ↔ Dot (01/12/2026)
+
+1. **Mantenha o fio atual.** Confira o destino e o campo de mensagem. Envie em bloco uma vez e confira o histórico. Uma mensagem no histórico, mesmo com o campo vazio, não comprova que a SOL recebeu contexto ou respondeu.
+2. **Troque de chat só diante de limite explícito ou por ordem do CHEFE.** Quando a interface indicar comprimento máximo, use o botão contextual **Start new chat**. Confira a nova página e o estado do editor. Se a interface levar o texto como rascunho, preserve-o; não cole por cima nem reenvie por efeito incerto. Rascunho de autoria incerta permanece intocado.
+3. **Retome pelo checkpoint.** No novo chat autorizado, leve apenas identificador da missão, último recibo válido, escopo vigente, limites e próximo passo. Confira a mensagem completa antes de um único envio. Confirme separadamente a entrada no histórico e uma resposta da SOL coerente com o checkpoint. A abertura ou o envio, isoladamente, não provam continuidade. Não converta um teste de comunicação em nova ordem operacional.
+
+**Prova de 01/12/2026, Chrome do Dot:** mensagem apareceu no histórico antigo e o campo ficou vazio; depois a interface exibiu o aviso explícito de comprimento máximo. Um clique no botão do aviso abriu uma nova página com campo de mensagem e levou o texto como rascunho. Em seguida, em teste autorizado, o Dot preservou o rascunho e acrescentou somente o checkpoint. Após um único envio, confirmou o texto no novo histórico e o editor vazio. A resposta final recuperou a missão, as frentes separadas e o próximo passo, sem delegação operacional pelo Dot. A prova é de continuidade textual com checkpoint, não de recuperação automática do histórico, identidade do modelo ou execução da missão. Nenhum identificador efêmero, dado privado, script ou permissão foi publicado.
+
 <!-- /CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
 
 ## Fast-path bidirecional e fila nativa Cloudroom (2026-11-01)
@@ -377,6 +385,16 @@ A mesma Skill Mae expõe `scripts/Identify-CentralDarkMonitors.ps1 -ResolveContr
 3. **Executar e reler.** Inspecionar antes; preencher e conferir os campos; salvar uma vez se autorizado. Reler a mesma página/recurso, inclusive depois de recarregar quando seguro. Confirmar o efeito pelo conector ou runtime quando o resultado exigir prova independente. Paralelizar leituras de escopos independentes; serializar ações no mesmo alvo.
 4. **Recuperar sem duplicar.** Em erro, timeout ou confirmação ausente, reler estado e atualizar referências dos controles antes de tentar de novo. Só repetir se a primeira ação não tiver produzido efeito e a autorização continuar válida. Se o resultado for incerto, não repetir. Aprovação negada, CAPTCHA, login ou confirmação humana seguem os controles da sessão; não trocar de ferramenta para contorná-los. Não guardar senhas, cookies ou tokens nos recibos.
 5. **Registrar.** Anotar alvo, rota usada, controle, antes/depois, prova independente, limite e próximo passo. Provar reutilização por outro agente começando pelo BOOT sem fornecer o caminho da seção, registrando a revisão carregada e uma nova observação real. Um teste explícito numa branch não prova carregamento automático de todas as sessões.
+
+### Opções de aprovação no cartão do Remote Desktop Commander (01/12/2026)
+
+1. Na conversa autorizada, identifique o cartão do **Remote Desktop Commander** e leia a ação proposta. Se precisar de mais contexto, abra **See details**.
+2. Para inspecionar as opções sem aprovar, clique apenas na seta ao lado de **Allow once** (controle acessível **Approval options**). Verifique que o menu abriu. Não confunda a seta com o botão que concede acesso.
+3. O menu observado oferece **Allow once** e **Allow Remote Desktop Commander for this conversation**. A segunda opção tem escopo mais amplo, limitado àquela conversa, e não deve ser selecionada sem autorização explícita para esse escopo. Não contorne recusa nem trate o menu como aprovação.
+
+**Prova de UI:** o controle mudou de recolhido para expandido e mostrou as duas opções. Abrir o menu não concedeu acesso. Em etapa separada, por ordem explícita do CHEFE, foi selecionada **Allow Remote Desktop Commander for this conversation**. O cartão saiu da espera e o chat retomou a execução. A SOL relatou remoção do arquivo criado para o teste e confirmou sua ausência. Isso comprova a operação relatada após a aprovação nesta conversa, não persistência entre chats, acesso administrativo irrestrito ou ausência de outros controles.
+
+**GitHub — mesmo procedimento, prova separada.** Se o cartão for do conector GitHub, confira a operação proposta, o repositório e, quando aplicável, a branch ou o PR. Abra as opções de aprovação sem conceder acesso. Se a interface oferecer aprovação para a conversa, só a selecione com autorização aplicável a esse conector e a esse escopo. A aprovação do conector não autoriza outras escritas, merge ou deploy, nem substitui as proteções do repositório. A mesma receita se aplica aos dois conectores; o menu e a concessão foram observados no Remote Desktop Commander. A variante GitHub aguarda um cartão real; não provoque uma operação só para exibi-lo.
 
 **Exemplo provado, EasyPanel:** abrir o projeto `centraldark` e o serviço `mcp`; em **Fonte**, ler de volta o Compose salvo; em **Domínios**, conferir o domínio do serviço de forma explícita. Salvar o Compose não foi implantar. O EasyPanel gerou um domínio automaticamente; a remoção ficou bloqueada, sem tentativa por outra rota e sem iniciar a segunda instância.
 
