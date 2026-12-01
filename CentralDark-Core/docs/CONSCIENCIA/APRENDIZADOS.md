@@ -31,6 +31,7 @@ updated: 2026-08-27
 
 <!-- NEUROLINK_GLOBAL_END -->
 
+
 **Aprendizado complementar (30/11/2026):** [Foco empresarial e reinvestimento gradual](LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). Capacidade técnica deve servir à entrega de valor comercial; medir receita, margem, tempo e custo antes de ampliar infraestrutura. Preservar o produto funcional durante expansão incremental e distinguir capacidade de RAM de ganho de velocidade. Intenção do CHEFE e inventário observado; retorno financeiro e desempenho pós-upgrade ainda não comprovados. Sem renumerar NeuroLink.
 
 
