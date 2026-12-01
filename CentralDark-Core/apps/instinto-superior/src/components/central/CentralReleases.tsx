@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Download, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { fetchReleaseCatalog, observeReleaseNews, selectLauncherNews, type ReleaseBaseline } from "@/lib/release-catalog";
+import { fetchReleaseCatalog, observeReleaseNews, selectLauncherNews, upstreamReviewLinks, type ReleaseBaseline } from "@/lib/release-catalog";
 
 /** Read-only projection of the shared installer catalog. Never installs or approves. */
 export function CentralReleases() {
@@ -66,7 +66,9 @@ export function CentralReleases() {
         </div>
         <p role="status" className="text-xs text-muted-foreground">{state} {newCount > 0 && `${newCount} novas publicações.`}</p>
         <p className="text-xs text-muted-foreground">Versão instalada ainda não medida neste painel. Publicações oficiais são referências, não atualizações autorizadas.</p>
-        {news.map(({ source, item }) => (
+        {news.map(({ source, item }) => {
+          const review = upstreamReviewLinks(source, item);
+          return (
           <div key={source.repo} className="border-t border-border pt-2">
             <div className="flex justify-between gap-2 text-sm font-medium">
               <span>{source.name}</span>
@@ -76,8 +78,16 @@ export function CentralReleases() {
               <span>{source.kind === "fork" ? "Fork próprio · candidato" : "Fornecedor · referência"} · {item.prerelease ? "Pré-release" : "Estável"}</span>
               <a className="underline" href={`https://github.com/${source.repo}/releases/tag/${encodeURIComponent(item.tag)}`} target="_blank" rel="noopener noreferrer">Ver release</a>
             </div>
+            {review && <div className="mt-2 space-y-1 text-xs">
+              <p className="text-muted-foreground">Triagem no fork: {review.destination}</p>
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                <a className="underline" href={review.existingIssuesUrl} target="_blank" rel="noopener noreferrer">Buscar issue</a>
+                <a className="underline" href={review.existingPrsUrl} target="_blank" rel="noopener noreferrer">Buscar PR</a>
+                <a className="underline" href={review.draftIssueUrl} target="_blank" rel="noopener noreferrer">Preparar avaliação</a>
+              </div>
+            </div>}
           </div>
-        ))}
+        );})}
         {unavailable.map(row => <p key={row.source.repo} className="text-xs text-muted-foreground">{row.source.name}: indisponível</p>)}
         {empty.map(row => <p key={row.source.repo} className="text-xs text-muted-foreground">{row.source.name}: sem releases</p>)}
       </PopoverContent>

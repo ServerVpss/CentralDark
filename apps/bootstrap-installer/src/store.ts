@@ -187,6 +187,9 @@ export async function initialize(): Promise<void> {
     return
   }
 
+  // The read-only web preview has no Tauri IPC.
+  if (!('__TAURI_INTERNALS__' in window)) {return}
+
   // Pull static info on mount for the diagnostics footer.
   try {
     const [logPath, hermesHome, mode] = await Promise.all([

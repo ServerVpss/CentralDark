@@ -122,3 +122,43 @@ export function comparePublishedVersion(installed: string | null, published: str
   }
   return 'same'
 }
+
+/** Human hand-off to the existing GitHub funnel. Never sends a mutation.
+ * The Bot fork has issues disabled, so all review drafts use the OS issue ledger.
+ * A subsequent PR belongs in the target fork, not in the upstream repository. */
+export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
+  if (source.kind !== 'upstream') return null
+  const destination = source.repo === 'NousResearch/hermes-agent' ? 'ServerVpss/CentralDark'
+    : source.repo === 'nightly-labs/openbot' ? 'ServerVpss/Centraldark-OS-Bot' : null
+  if (!destination || item.tag.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._+/-]*$/.test(item.tag)
+    || item.tag.includes('..') || item.tag.endsWith('/')) return null
+  const ledger = 'https://github.com/ServerVpss/CentralDark/issues'
+  const sourceRelease = 'https://github.com/' + source.repo + '/releases/tag/' + encodeURIComponent(item.tag)
+  const title = '[Upstream] ' + source.repo + ' @ ' + item.tag
+  const body = [
+    'Triagem de fornecedor — não autoriza instalação ou merge.',
+    '',
+    'Fonte: ' + sourceRelease,
+    'Fork de destino: https://github.com/' + destination,
+    'Canal: ' + (item.prerelease ? 'pré-release' : 'estável'),
+    '',
+    '### Selecionar melhorias (preencher a partir do changelog e diff)',
+    '- [ ] Mudança/commit a avaliar:',
+    '- [ ] Mudanças que devem permanecer fora:',
+    '',
+    '### Integração seletiva',
+    '- Reutilizar owner e PR existente quando aplicável.',
+    '- Identificar dependências e impacto nas personalizações CentralDark.',
+    '- Provar os testes, contraprova e readback antes de promover.',
+    '- Registrar PR do fork e SHA aprovados. Nenhum update automático.',
+  ].join('\n')
+  const issueQuery = new URLSearchParams({ q: 'is:issue in:title "' + title + '"' })
+  const prQuery = new URLSearchParams({ q: 'is:pr "' + item.tag + '"' })
+  return {
+    destination,
+    releaseUrl: sourceRelease,
+    existingIssuesUrl: ledger + '?' + issueQuery,
+    existingPrsUrl: 'https://github.com/' + destination + '/pulls?' + prQuery,
+    draftIssueUrl: ledger + '/new?' + new URLSearchParams({ title, body }),
+  }
+}

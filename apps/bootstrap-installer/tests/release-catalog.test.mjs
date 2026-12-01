@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews, observeReleaseNews, comparePublishedVersion } from '../src/lib/release-catalog.ts'
+import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews, observeReleaseNews, comparePublishedVersion, upstreamReviewLinks } from '../src/lib/release-catalog.ts'
 const item = { draft: false, tag_name: 'v1.2.3', prerelease: false, assets: [{}], published_at: '2026-11-30T12:00:00Z' }
 test('preserves tag, channel and asset count, skips drafts', () => {
   assert.deepEqual(parseReleases([item, { draft: true }, { ...item, tag_name: 'rc', prerelease: true }]), [
@@ -80,4 +80,25 @@ test('version comparison distinguishes stable numbers, never treats a sha or pre
   }
   assert.equal(comparePublishedVersion(null, 'v0.81.3'), 'unknown')
   assert.equal(comparePublishedVersion('0.23.1+26466.gbf485fb.dirty', 'v0.23.2'), 'unknown')
+})
+
+test('upstream review uses existing issue ledger and correct fork without executing update', () => {
+  const item = {tag:'v0.81.3', prerelease:false, publishedAt:'2026-11-30', assets:1}
+  const bot = upstreamReviewLinks(RELEASE_SOURCES[4], item)
+  const issue = new URL(bot.draftIssueUrl)
+  assert.equal(issue.pathname, '/ServerVpss/CentralDark/issues/new')
+  assert.equal(issue.searchParams.get('title'), '[Upstream] nightly-labs/openbot @ v0.81.3')
+  assert.match(issue.searchParams.get('body'), /Fork de destino: https:\/\/github.com\/ServerVpss\/Centraldark-OS-Bot/)
+  assert.match(issue.searchParams.get('body'), /Selecionar melhorias/)
+  assert.equal(new URL(bot.existingPrsUrl).pathname,'/ServerVpss/Centraldark-OS-Bot/pulls')
+  assert.equal(new URL(bot.existingIssuesUrl).pathname,'/ServerVpss/CentralDark/issues')
+  assert.equal(upstreamReviewLinks(RELEASE_SOURCES[3], item).destination,'ServerVpss/CentralDark')
+  assert.equal(upstreamReviewLinks(RELEASE_SOURCES[0], item),null)
+})
+test('untrusted tag and unrelated source cannot create a review target', () => {
+  const item = {tag:'v1',prerelease:false,publishedAt:null,assets:0}
+  for (const tag of ['a"b', '../bad', 'http://evil', 'v1\n@someone', 'a'.repeat(129)]) {
+    assert.equal(upstreamReviewLinks(RELEASE_SOURCES[4], {...item,tag}),null)
+  }
+  assert.equal(upstreamReviewLinks({name:'Fake',repo:'evil/repo',kind:'upstream'},item),null)
 })
