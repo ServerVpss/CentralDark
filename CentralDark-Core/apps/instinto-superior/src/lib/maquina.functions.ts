@@ -349,7 +349,7 @@ export const lerMaquinaViva = createServerFn({ method: "GET" })
 
 export const operarOverlayRtssCasa = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => rtssInput.parse(data))
+  .validator((data) => rtssInput.parse(data))
   .handler(async ({ context, data }): Promise<RtssOverlayCasa> => {
     await exigirAdmin(context);
     return executarRtssOverlay(data);
