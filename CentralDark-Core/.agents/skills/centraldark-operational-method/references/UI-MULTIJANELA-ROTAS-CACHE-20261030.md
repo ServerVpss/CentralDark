@@ -177,6 +177,14 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 **Reconciliação do checkpoint:** `H4_SEPARATE_DOT_SYNTHETIC=REPORTED_PASS | H4_CASES=6/6_REPORTED | DOT_CLOCK_TRIGGER=REPORTED_PASS | DISTINCT_WORK_CODEX=UNKNOWN | HERMES_A2A_E2E=UNKNOWN | SOL_AUTOMATIC_TURN=UNKNOWN`. O delta H4 está encerrado no escopo sintético relatado. Manter as demais capacidades pendentes, sem ampliar escopo nem iniciar rodada ou agendamento sem uma nova condição material e autorização aplicável. Preservar as evidências anteriores e distinguir readback documental de verificação independente de runtime.
 <!-- /CENTRALDARK_SOL_DOT_H4_NATIVE_RECEIPT_20261201 -->
 <!-- /CENTRALDARK_SOL_DOT_UIA_FASTPATH_20261201 -->
+### Continuidade ao atingir o limite do chat SOL ↔ Dot (01/12/2026)
+
+1. **Mantenha o fio atual.** Confira o destino e o campo de mensagem. Envie em bloco uma vez e confira o histórico. Uma mensagem no histórico, mesmo com o campo vazio, não comprova que a SOL recebeu contexto ou respondeu.
+2. **Troque de chat só diante de limite explícito ou por ordem do CHEFE.** Quando a interface indicar comprimento máximo, use o botão contextual **Start new chat**. Confira a nova página e o estado do editor. Se a interface levar o texto como rascunho, preserve-o; não cole por cima nem reenvie por efeito incerto. Rascunho de autoria incerta permanece intocado.
+3. **Retome pelo checkpoint.** No novo chat autorizado, leve apenas identificador da missão, último recibo válido, escopo vigente, limites e próximo passo. Confira a mensagem completa antes de um único envio. Confirme separadamente a entrada no histórico e uma resposta da SOL coerente com o checkpoint. A abertura ou o envio, isoladamente, não provam continuidade. Não converta um teste de comunicação em nova ordem operacional.
+
+**Prova de 01/12/2026, Chrome do Dot:** mensagem apareceu no histórico antigo e o campo ficou vazio; depois a interface exibiu o aviso explícito de comprimento máximo. Um clique no botão do aviso abriu uma nova página com campo de mensagem e levou o texto como rascunho. Abertura e preservação do rascunho comprovadas; envio e resposta no novo chat ainda não comprovados nesta evidência. Nenhum identificador efêmero, dado privado, script ou permissão foi publicado.
+
 <!-- /CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
 
 ## Fast-path bidirecional e fila nativa Cloudroom (2026-11-01)
