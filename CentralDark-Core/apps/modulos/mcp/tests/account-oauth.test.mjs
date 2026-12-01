@@ -174,6 +174,15 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
     const decode=r=>JSON.parse(r.body.result.content[0].text);
     try {
         await waitReady();
+        await t.test("canonical MCP resource advertises both supported OAuth scopes",async()=>{
+            const res=await fetch(base+"/.well-known/oauth-protected-resource");
+            assert.equal(res.status,200);
+            const meta=await res.json();
+            assert.equal(meta.resource,origin+"/api/mcp");
+            assert.deepEqual(meta.scopes_supported,["mcp","admin"]);
+            const denied=await post("/api/mcp",{jsonrpc:"2.0",id:0,method:"tools/list"},{Accept:"application/json, text/event-stream"});
+            assert.equal(denied.status,401);
+        });
         const register=await post("/register",{client_name:"Account fixture",redirect_uris:[base+"/callback"],token_endpoint_auth_method:"none"});
         assert.equal(register.status,201);
         const client=(await register.json()).client_id;
