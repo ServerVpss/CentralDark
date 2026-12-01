@@ -222,7 +222,7 @@ export function HudDeterministico({ estado, atualizar }: { estado?: EstadoCentra
       {/* #OBSERVACOES# @owner: HudDeterministico @doc_ref: docs/HUD/README.md
           @last_updated: 2026-11-12T23:59:04.000Z
           CURRENT vem do servidor do Cockpit; credenciais e gh nunca entram no browser. */}
-      <section className="panel p-6" aria-labelledby="cd-hud-current-live">
+      <section className="panel p-6" aria-labelledby="cd-hud-current-live" data-cd-contract="CENTRALDARK_HUD_FUNNEL_CONTINUITY">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs text-neon-blue">HUD VIGENTE · PR E RECIBOS DO GITHUB</p>
@@ -527,7 +527,7 @@ export function HudDeterministico({ estado, atualizar }: { estado?: EstadoCentra
                 </span>
               </div>
               <p className="mt-2 break-all font-mono text-xs text-foreground">
-                {detalhe ?? "Ainda sem conferência nesta consulta"}
+                {detalhe ?? "SEM READBACK NESTA CONSULTA"}
               </p>
               <p className="mt-2 text-xs text-muted-foreground">{limite}</p>
             </div>
@@ -637,7 +637,7 @@ export function HudDeterministico({ estado, atualizar }: { estado?: EstadoCentra
             aria-label="Checklist seguro da faxina de worktree">
             <h4 className="text-sm font-semibold">🧹 CONFERÊNCIA · receita do responsável existente</h4>
             <ol className="mt-2 list-inside list-decimal space-y-1 text-xs text-muted-foreground">
-              <li>Classificar responsável, escopo, área de trabalho, trava e caminho real. Área de trabalho ativa permanece.</li>
+              <li>Classificar responsável, escopo, área de trabalho, trava e caminho real. KEEP_ACTIVE: preserve a área de trabalho ativa.</li>
               <li>Inventariar staged, unstaged, arquivos untracked e commits só locais.</li>
               <li>Concluir o teste, contraprová-lo e registrar comprovante com SHA e arquivos.</li>
               <li>Confirmar publicação na main e conferir o efeito quando aplicável.</li>
