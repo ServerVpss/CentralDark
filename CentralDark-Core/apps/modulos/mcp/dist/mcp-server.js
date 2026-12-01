@@ -11,6 +11,7 @@ import { eventSubscriptionStore } from "./sessions.js";
 import { CENTRALDARK_RECEIPT_CREATED, createEventRegistry } from "./events.js";
 import { z } from "zod";
 import { log } from "./log.js";
+import { config } from "./config.js";
 import { ALL_TOOLS, CATALOG_VERSION } from "./tools/core/tools-catalog.js";
 import { readSemanticManifest, SEMANTIC_MANIFEST_URI } from "./tools/cognitivo/semantic.js";
 import { sanitizeOutgoingDeep } from "./lib/sanitize.js";
@@ -206,6 +207,8 @@ export function buildServer(options) {
         (options.account.role === "admin" && String(options.oauthScope || "").split(/\s+/).includes("admin")));
     const accountOnly = Boolean(options.account) && !adminAllowed;
     const accountNames = new Set(ACCOUNT_SCOPED_MCP_TOOLS);
+    const adminStepUp = accountOnly && options.account.role === "admin";
+    if (adminStepUp) accountNames.add("mcp_admin_status");
     const accountTools = ALL_TOOLS.filter(tool => accountNames.has(tool.name));
     const requestedVisibleTools = accountOnly ? accountTools : (options.visibleTools ?? ALL_TOOLS);
     // Endpoint comum nunca anuncia nem executa destrutivas. No endpoint admin,
@@ -242,8 +245,14 @@ export function buildServer(options) {
                 const annotations = t.annotations;
                 return {
                     name: t.name,
-                    description: t.description,
+                    description: adminStepUp && t.name === "mcp_admin_status"
+                        ? "Solicita consentimento OAuth administrativo para a conta admin, sem executar operacoes antes da autorizacao."
+                        : t.description,
                     inputSchema: zodTypeToJsonSchema(t.inputSchema),
+                    ...(options.account ? (() => {
+                        const securitySchemes = [{ type: "oauth2", scopes: ACCOUNT_SCOPED_MCP_TOOLS.includes(t.name) ? ["mcp"] : ["mcp", "admin"] }];
+                        return { securitySchemes, _meta: { securitySchemes } };
+                    })() : {}),
                     ...(annotations ? { annotations } : {}),
                 };
             }),
@@ -322,6 +331,20 @@ export function buildServer(options) {
     });
     server.setRequestHandler(CallToolRequestSchema, async (req) => {
         const startedAt = Date.now();
+        if (adminStepUp && req.params.name === "mcp_admin_status") {
+            const result = decorateToolResult({
+                isError: true,
+                content: [{ type: "text", text: "Consentimento OAuth administrativo necessario. Nenhuma operacao administrativa executada." }],
+                _meta: { "mcp/www_authenticate": [
+                    `Bearer resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource", scope="mcp admin", error="insufficient_scope", error_description="Administrative OAuth consent required"`
+                ] },
+            }, { toolName: req.params.name, correlationId: options.cid ?? "UNKNOWN", startedAt, errorCode: "OAUTH_ADMIN_CONSENT_REQUIRED" });
+            auditToolExecution({
+                ...auditIdentity, method: "tools/call", toolName: req.params.name,
+                input: {}, result, durationMs: Date.now() - startedAt, exitCode: null, ok: false,
+            });
+            return result;
+        }
         const tool = callableTools.find((t) => t.name === req.params.name);
         if (!tool) {
             const result = decorateToolResult({
