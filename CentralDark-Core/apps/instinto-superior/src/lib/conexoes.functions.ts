@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { MCP_HEALTH_URL, mcpCatalogUrl } from "./mcp-admin.functions";
 
 const DEFAULT_HUB_BASE = "https://hub.centralldark.com";
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -145,11 +146,10 @@ export const lerSaudeInfraCentralDark = createServerFn({ method: "GET" })
       }
     };
 
-    const mcpBase = "https://mcp.centralldark.com";
     const [hubHealth, mcpHealth, mcpTools] = await Promise.all([
       ler(`${hubBase()}/health`),
-      ler(`${mcpBase}/health`),
-      ler(`${mcpBase}/tools.json`),
+      ler(MCP_HEALTH_URL),
+      ler(mcpCatalogUrl()),
     ]);
 
     const health = mcpHealth.body;
