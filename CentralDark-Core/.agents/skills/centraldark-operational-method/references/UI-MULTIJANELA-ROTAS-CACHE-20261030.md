@@ -392,7 +392,7 @@ A mesma Skill Mae expõe `scripts/Identify-CentralDarkMonitors.ps1 -ResolveContr
 2. Para inspecionar as opções sem aprovar, clique apenas na seta ao lado de **Allow once** (controle acessível **Approval options**). Verifique que o menu abriu. Não confunda a seta com o botão que concede acesso.
 3. O menu observado oferece **Allow once** e **Allow Remote Desktop Commander for this conversation**. A segunda opção tem escopo mais amplo, limitado àquela conversa, e não deve ser selecionada sem autorização explícita para esse escopo. Não contorne recusa nem trate o menu como aprovação.
 
-**Prova de UI:** o controle mudou de recolhido para expandido e mostrou as duas opções. Nenhuma opção foi selecionada. A ação ficou pendente; o teste não comprova concessão, persistência de acesso ou execução do comando.
+**Prova de UI:** o controle mudou de recolhido para expandido e mostrou as duas opções. Abrir o menu não concedeu acesso. Em etapa separada, por ordem explícita do CHEFE, foi selecionada **Allow Remote Desktop Commander for this conversation**. O cartão saiu da espera e o chat retomou a execução. A SOL relatou remoção do arquivo criado para o teste e confirmou sua ausência. Isso comprova a operação relatada após a aprovação nesta conversa, não persistência entre chats, acesso administrativo irrestrito ou ausência de outros controles.
 
 **Exemplo provado, EasyPanel:** abrir o projeto `centraldark` e o serviço `mcp`; em **Fonte**, ler de volta o Compose salvo; em **Domínios**, conferir o domínio do serviço de forma explícita. Salvar o Compose não foi implantar. O EasyPanel gerou um domínio automaticamente; a remoção ficou bloqueada, sem tentativa por outra rota e sem iniciar a segunda instância.
 
