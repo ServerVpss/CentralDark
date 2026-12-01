@@ -513,6 +513,16 @@ receipts:
   regra: "DELEGADO != CONCLUIDO; MENSAGEM_ENVIADA != EXECUTADO; UNKNOWN != PASS"
   next_cursor: "COLETAR_RECEIPT_CHAT_DELEGADO_E_PROSSEGUIR_MCP_OAUTH_VPS"
 ```
+### Retorno SOL ↔ Dot — envio único e contraprova
+
+**Quando usar:** o CHEFE autoriza um retorno entre conversas existentes, no mesmo objetivo. Reusar a receita acima. A SOL coordena; o Dot executa e testa o delta autorizado; a SOL devolve a contraprova; o Dot confere e registra no !RASTRO/!HUD vigente. Preservar um escritor por escopo.
+
+1. Confirmar a identidade da conversa de destino, o compositor vazio e a ausência do identificador do recibo no histórico. Na rota de navegador autorizada, usar a aba e o controle identificados em tempo real; se for necessário agir visualmente, revalidar janela e geometria. Preservar layout e rascunhos. Cursor sobre o campo não prova foco.
+2. Inserir o recibo inteiro em uma ação e reler o texto no compositor. Acionar **Enviar** uma vez. Confirmar a mensagem no histórico correto; não reenviar se o efeito estiver incerto. Conferir a resposta separada do destinatário e a correlação com o mesmo recibo. Se não houver rota autorizada, retornar na conversa de origem e registrar a limitação.
+3. Separar envio, aceite, execução e contraprova. Usar **APROVADO** para efeito observado, **FALHOU** para operação com erro observado e **PENDENTE** para prova ausente. Encerrar no limite do delta autorizado; uma ida e volta não autoriza nem comprova disparo do próximo ciclo, agendamento ou automação permanente.
+
+**Prova e limite (H1, 01/12/2026):** navegador autorizado, inserção em bloco, um envio confirmado no histórico e contraprova H1 separada da SOL. Arquivo sintético com o mesmo SHA-256 em duas execuções comprovou persistência daquele arquivo. HTTP 200 na execução que iniciou o servidor e conexão recusada em outra execução não comprovaram acesso ao serviço entre execuções nem encerramento do processo. Registrar cada resultado no seu escopo; para distinguir isolamento de encerramento seria necessária uma observação do processo no ambiente de origem, autorizada separadamente.
+
 <!-- /CENTRALDARK_MULTICHAT_HANDOFF_VERIFIED_20261109 -->
 
 <!-- CENTRALDARK_TRANSIENT_CONSOLE_DIAGNOSTIC_ON_DEMAND_20261030 -->
