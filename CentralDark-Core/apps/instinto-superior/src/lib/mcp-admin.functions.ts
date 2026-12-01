@@ -116,7 +116,7 @@ export const lerEstadoMcpIntegrado = createServerFn({ method: "GET" })
 // @last_updated: 2026-11-01T19:13:55.777094+00:00 @implementado: credencial local do tunel, somente admin, sem retorno do valor.
 export const salvarCredencialTunelLocal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const key = (input as { key?: unknown } | null)?.key;
     if (typeof key !== "string" || !/^sk-[A-Za-z0-9_-]{20,500}$/.test(key))
       throw new Response("CREDENCIAL_INVALIDA", { status: 400 });
