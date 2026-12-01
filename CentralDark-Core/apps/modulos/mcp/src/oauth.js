@@ -317,12 +317,11 @@ async function resolveClientRegistration(client_id, redirect_uri) {
 }
 export function getProtectedResourceMetadata(req, res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    const isAdmin = String((req && (req.path || req.url)) || "").includes("/admin");
     res.json({
         resource: config.publicUrl + "/api/mcp",
         authorization_servers: [config.publicUrl],
         bearer_methods_supported: ["header"],
-        scopes_supported: isAdmin ? ["mcp", "admin"] : ["mcp"],
+        scopes_supported: ["mcp", "admin"],
         resource_documentation: "https://admin.centralldark.com/sala-controle",
     });
 }
