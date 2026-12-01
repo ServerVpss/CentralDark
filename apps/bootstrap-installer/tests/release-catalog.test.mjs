@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews, observeReleaseNews } from '../src/lib/release-catalog.ts'
+import { RELEASE_SOURCES, parseReleases, fetchReleaseCatalog, selectLauncherNews, observeReleaseNews, comparePublishedVersion } from '../src/lib/release-catalog.ts'
 const item = { draft: false, tag_name: 'v1.2.3', prerelease: false, assets: [{}], published_at: '2026-11-30T12:00:00Z' }
 test('preserves tag, channel and asset count, skips drafts', () => {
   assert.deepEqual(parseReleases([item, { draft: true }, { ...item, tag_name: 'rc', prerelease: true }]), [
@@ -69,4 +69,15 @@ test('partial outages, prerelease and invalid time never fabricate new publicati
   assert.equal(observeReleaseNews(row('v2', 'bad-date'), failed.baseline).news.length, 0)
   const next = observeReleaseNews(row('v2', '2026-11-30'), failed.baseline)
   assert.equal(next.news[0].source.kind, 'upstream')
+})
+
+test('version comparison distinguishes stable numbers, never treats a sha or prerelease as a release', () => {
+  assert.equal(comparePublishedVersion('0.23.1', 'v0.23.10'), 'newer')
+  assert.equal(comparePublishedVersion('0.81.2', 'v0.81.2'), 'same')
+  assert.equal(comparePublishedVersion('0.81.2', 'v0.80.9'), 'older')
+  for (const tag of ['v0.81.3-beta', 'nightly', '3e57351e', 'v01.2.3', 'v2026.11', 'v0.81.2+foo']) {
+    assert.equal(comparePublishedVersion('0.81.2', tag), 'unknown')
+  }
+  assert.equal(comparePublishedVersion(null, 'v0.81.3'), 'unknown')
+  assert.equal(comparePublishedVersion('0.23.1+26466.gbf485fb.dirty', 'v0.23.2'), 'unknown')
 })

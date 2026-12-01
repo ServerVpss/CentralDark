@@ -95,3 +95,30 @@ export function observeReleaseNews(rows: readonly ReleaseResult[], previous: Rel
   }
   return { baseline, news }
 }
+
+/** Local observations from the native installer; not a signed origin or update authorization. */
+export interface InstalledComponent {
+  component: 'hermes' | 'openbot'
+  version: string | null
+  commit: string | null
+  source: string
+  state: 'observed' | 'unknown' | 'not-detected'
+  configuredFeed: string | null
+  stampDirty: boolean | null
+}
+
+/** Numeric stable version relation only. Never equates version strings with commits or approval. */
+export function comparePublishedVersion(installed: string | null, published: string): 'newer' | 'same' | 'older' | 'unknown' {
+  const parse = (value: string | null) => {
+    if (!value || value.length > 128 || !/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) return null
+    return value.replace(/^v/, '').split('.').map(part => BigInt(part))
+  }
+  const local = parse(installed), remote = parse(published)
+  if (!local || !remote) return 'unknown'
+  for (let i = 0; i < 3; i++) {
+    const a = local[i], b = remote[i]
+    if (a === undefined || b === undefined) return 'unknown'
+    if (a !== b) return b > a ? 'newer' : 'older'
+  }
+  return 'same'
+}

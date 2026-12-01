@@ -15,6 +15,7 @@ mod install_script;
 mod marker;
 mod powershell;
 mod paths;
+mod release_inventory;
 mod update;
 
 use std::sync::Arc;
@@ -148,6 +149,12 @@ fn get_ragnarok_cursor_asset() -> Result<RagnarokCursorAsset, String> {
     })
 }
 
+
+/// Fixed local evidence; no path or command comes from the renderer.
+#[tauri::command]
+fn get_release_inventory() -> Vec<release_inventory::InstalledComponent> {
+    release_inventory::probe()
+}
 
 /// Frontend → Rust: which flow should the UI render?
 #[tauri::command]
@@ -293,6 +300,7 @@ pub fn run() {
             // Diagnostics
             paths::get_log_path,
             paths::get_hermes_home,
+            get_release_inventory,
             paths::open_log_dir,
         ])
         .run(tauri::generate_context!())

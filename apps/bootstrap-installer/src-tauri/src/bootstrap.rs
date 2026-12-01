@@ -269,7 +269,7 @@ fn is_full_sha(value: &str) -> bool {
 /// HEAD of the checkout read from its ref files. install.ps1 resolves git
 /// through the PM-staged binary, which is not on PATH, so a bare `git` spawn
 /// here returns nothing on a git-less machine.
-fn read_checkout_head(install_root: &Path) -> Option<String> {
+pub(crate) fn read_checkout_head(install_root: &Path) -> Option<String> {
     let git_dir = install_root.join(".git");
     let head = std::fs::read_to_string(git_dir.join("HEAD")).ok()?;
     let head = head.trim();

@@ -10,11 +10,13 @@ import Failure from './routes/failure'
 import Forja, { type Result } from './routes/forja'
 import Progress from './routes/progress'
 import ReleaseCatalog from './routes/release-catalog'
+import type { InstalledComponent } from './lib/release-catalog'
 import Success from './routes/success'
 import Welcome from './routes/welcome'
 import { $bootstrap, $route, initialize, startInstall } from './store'
 
 const native = '__TAURI_INTERNALS__' in window
+const loadReleaseInventory = native ? () => invoke<InstalledComponent[]>('get_release_inventory') : undefined
 const forjaApi = {
   info: () => invoke<string>('forja_info'),
   run: (section: number, confirmed: boolean, question: string | null) => invoke<Result>('run_forja_section', { section, confirmed, question })
@@ -107,7 +109,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body" ref={cursorSurface}>
-        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
