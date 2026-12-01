@@ -386,6 +386,14 @@ A mesma Skill Mae expõe `scripts/Identify-CentralDarkMonitors.ps1 -ResolveContr
 4. **Recuperar sem duplicar.** Em erro, timeout ou confirmação ausente, reler estado e atualizar referências dos controles antes de tentar de novo. Só repetir se a primeira ação não tiver produzido efeito e a autorização continuar válida. Se o resultado for incerto, não repetir. Aprovação negada, CAPTCHA, login ou confirmação humana seguem os controles da sessão; não trocar de ferramenta para contorná-los. Não guardar senhas, cookies ou tokens nos recibos.
 5. **Registrar.** Anotar alvo, rota usada, controle, antes/depois, prova independente, limite e próximo passo. Provar reutilização por outro agente começando pelo BOOT sem fornecer o caminho da seção, registrando a revisão carregada e uma nova observação real. Um teste explícito numa branch não prova carregamento automático de todas as sessões.
 
+### Opções de aprovação no cartão do Remote Desktop Commander (01/12/2026)
+
+1. Na conversa autorizada, identifique o cartão do **Remote Desktop Commander** e leia a ação proposta. Se precisar de mais contexto, abra **See details**.
+2. Para inspecionar as opções sem aprovar, clique apenas na seta ao lado de **Allow once** (controle acessível **Approval options**). Verifique que o menu abriu. Não confunda a seta com o botão que concede acesso.
+3. O menu observado oferece **Allow once** e **Allow Remote Desktop Commander for this conversation**. A segunda opção tem escopo mais amplo, limitado àquela conversa, e não deve ser selecionada sem autorização explícita para esse escopo. Não contorne recusa nem trate o menu como aprovação.
+
+**Prova de UI:** o controle mudou de recolhido para expandido e mostrou as duas opções. Nenhuma opção foi selecionada. A ação ficou pendente; o teste não comprova concessão, persistência de acesso ou execução do comando.
+
 **Exemplo provado, EasyPanel:** abrir o projeto `centraldark` e o serviço `mcp`; em **Fonte**, ler de volta o Compose salvo; em **Domínios**, conferir o domínio do serviço de forma explícita. Salvar o Compose não foi implantar. O EasyPanel gerou um domínio automaticamente; a remoção ficou bloqueada, sem tentativa por outra rota e sem iniciar a segunda instância.
 
 **Exemplo provado, Cloudflare:** consultar o aplicativo Cloudflare Access pelo conector oficial e verificar, no navegador, o comportamento do endereço do EasyPanel. Um redirecionamento para login confirma o desafio do Cloudflare Access, não a autorização da conta; chegar ao EasyPanel numa sessão autenticada prova o acesso daquela sessão. Não confundir DNS, política do Cloudflare Access e disponibilidade do serviço.
