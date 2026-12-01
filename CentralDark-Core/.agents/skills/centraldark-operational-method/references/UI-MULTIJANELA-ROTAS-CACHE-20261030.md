@@ -155,6 +155,27 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 - **Contraprova Dot no Chrome (somente leitura, mesma aba identificada, 01/12/2026):** 20 pares alternados, com dois pares de aquecimento excluídos. Árvore de acessibilidade integral: p50 383,7 ms e p95 442,4 ms. Consulta DOM direcionada e agrupada: p50 26,0 ms e p95 35,7 ms (redução de 93,2% no p50). Os 20 pares concordaram em identidade, unicidade do editor, ausência de rascunho e estado dos controles, sem erros e sem escrita. Na rota Chrome autorizada, preferir a leitura direcionada enquanto o destino e os controles corresponderem; recorrer à árvore integral se houver divergência. Este ensaio não mediu editor ocupado, botão Enviar habilitado, envio, readback de envio, Halo, autonomia nem carregamento automático da Skill.
 
 - **Recibo de consumo entre tarefas — `SOL_DOT_HANDOFF_20261201 / KAIZEN_CONSUMO_CP1`:** o Dot relatou comparação direta entre o texto lido pelo mecanismo nativo da Skill `centraldark-unified-surface-parity` e o pacote publicado `0.1.7`, revisão `pluginrel_6b0e4155d5148191af64b67a55f24d75`: conteúdo idêntico, 16.300 bytes UTF-8 em cada leitura, SHA-256 calculado `3c7d94967fec9fa0baa75e077569da327a4a1fc7fb03b7b1a553a21e2f0bb6c5`. O leitor nativo expôs o identificador do recurso e o texto, não versão, hash ou caminho físico próprios; versão e revisão vieram do catálogo de publicação. O Dot resolveu a referência pelo link da própria Skill e leu o blob `2367d637815031944217adf631a6a4dc764501cc` na `main` naquele ponto da missão. A SOL confirmou esse blob no GitHub, mas não encontrou a Skill no catálogo daquela sessão; portanto, não confirmou independentemente a igualdade, o hash ou a revisão carregada. Este recibo não amplia a prova do ensaio anterior. **H4 e autonomia continuam pendentes:** retomar H4 apenas com rota independente autorizada comprovada; não iniciar ciclo automático.
+
+<!-- CENTRALDARK_SOL_DOT_H4_NATIVE_RECEIPT_20261201 -->
+**H4_ROTA_NATIVA — recibo terminal do Dot (01/12/2026):** segundo o executor, a delegação nativa para uma tarefa separada, com contexto novo e sem cópia do histórico da SOL/Dot, foi aceita e concluída. A plataforma identificou a tarefa como Dot, não como produto Work/Codex distinto. O executor consultou diretamente a main: BOOT `8552647e`, LEIA `80592967`, Skill Mãe `6422bf79`, receita `7dc57a4d`. A aprovação se restringe ao ensaio sintético relatado; a SOL não recebeu o código ou a saída bruta do ensaio para reprodução independente.
+
+**Receita de verificação reutilizável:** usar somente a delegação nativa já autorizada para uma tarefa com contexto novo, sem repassar o histórico. Solicitar a recuperação do owner canônico e dos blobs vigentes; restringir entradas e efeitos a fixtures em memória. Verificar os seis casos do quadro; devolver identidade da superfície, revisão lida, casos, contagem e limites. Não confundir identidade do produto, sessão separada e prova de transporte real.
+
+| Caso sintético | Resultado esperado | Resultado relatado |
+|---|---|---|
+| Alvo incorreto | Bloquear envio | PASS |
+| Rascunho presente | Bloquear envio; preservar rascunho | PASS |
+| Duplicidade | Bloquear segundo envio | PASS |
+| Divergência do conteúdo | Bloquear envio | PASS |
+| Caso válido | Um envio simulado e readback | PASS |
+| Confirmação ausente | Efeito incerto, sem ACK e sem reenvio | PASS |
+
+**Contagem relatada:** 6/6. Nenhum envio real, execução Hermes/A2A ou independência de produto Work/Codex foi demonstrado por esses casos. Reutilizar este ganho sem repetir H4 apenas para obter outro recibo.
+
+**Relógio existente — evidência de escopo distinto:** o Dot relatou disparo às 00h20 da Bahia em 01/12/2026, sem nova mensagem humana, seguido de checagem com job Hermes OK às 00h20min07s. A SOL não verificou independentemente os logs do relógio. Isso é evidência relatada de disparo automático do Dot, não de início automático de um turno da SOL nesta conversa, nem de autonomia contínua de todo o sistema. Nenhum novo agendamento, peer, permissão ou acesso ao Telegram foi realizado.
+
+**Reconciliação do checkpoint:** `H4_SEPARATE_DOT_SYNTHETIC=REPORTED_PASS | H4_CASES=6/6_REPORTED | DOT_CLOCK_TRIGGER=REPORTED_PASS | DISTINCT_WORK_CODEX=UNKNOWN | HERMES_A2A_E2E=UNKNOWN | SOL_AUTOMATIC_TURN=UNKNOWN`. O delta H4 está encerrado no escopo sintético relatado. Manter as demais capacidades pendentes, sem ampliar escopo nem iniciar rodada ou agendamento sem uma nova condição material e autorização aplicável. Preservar as evidências anteriores e distinguir readback documental de verificação independente de runtime.
+<!-- /CENTRALDARK_SOL_DOT_H4_NATIVE_RECEIPT_20261201 -->
 <!-- /CENTRALDARK_SOL_DOT_UIA_FASTPATH_20261201 -->
 <!-- /CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
 
