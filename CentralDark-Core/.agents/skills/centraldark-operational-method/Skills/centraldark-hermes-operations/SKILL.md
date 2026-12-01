@@ -300,6 +300,40 @@ FIXED_POINT=
 UNKNOWN=
 ```
 
+## Inventário local Hermes para migração (somente leitura)
+
+Use antes de planejar uma migração quando o escopo autorizar apenas inspeção local. Não acesse outros hosts, não copie dados e não altere o runtime.
+
+1. Confirme o `HERMES_HOME` efetivo lendo somente essa variável em `/proc/<pid>/environ` do processo Hermes relevante. Correlacione o processo pelo executável; não despeje ambiente ou linha de comando.
+2. Para os caminhos autorizados, registre `realpath` e montagem. Não presuma que o diretório de dados, o runtime e o checkout sejam o mesmo volume.
+3. Conte arquivos e bytes por classe de dados. Não liste nomes de sessões, conteúdo privado nem valores de configuração ou autenticação; informe configurações e credenciais somente como caminhos.
+4. Conte jobs sem exibir payloads. Use consultas somente leitura para metadados de banco quando autorizadas; não leia conteúdo de conversas, memórias ou sessões para obter métricas.
+5. Separe estado persistente de código. Use somente revisão Git local se o escopo vedar fetch. Runtime sem metadados Git não tem revisão comprovada; checkout vizinho não prova o código carregado.
+6. Emita recibo com alvo, mounts, métricas, revisão comprovada, lacunas e próximo delta. Não execute o delta sem autorização própria.
+
+Pitfall: varredura recursiva irrestrita pode expor nomes privados. Prefira totais e metadados suficientes para o objetivo.
+
+## Reconciliação somente leitura de serviço Swarm, candidato e staging
+
+Use para comparar a especificação de um serviço Swarm, um contêiner candidato e arquivos de staging antes de qualquer promoção.
+
+1. Reutilize somente uma rota SSH já autorizada e sua confiança de host existente. Use modo não interativo, verificação estrita de host, sem TTY ou encaminhamento. Não compartilhe chaves com subagentes; sem rota independente autorizada, o coordenador executa as leituras em sequência.
+2. Separe plano e runtime. Leia campos selecionados da spec do serviço, tarefas recentes e inspeção do candidato: imagem/digest, estado, redes/aliases, mounts, política de atualização/reversão e healthcheck. Não imprima ambiente, argumentos integrais, headers ou labels que exponham rotas administrativas.
+3. Não infira vínculo ao serviço pelo nome do contêiner. Correlacione task ID, labels Swarm e estado desejado/atual. Um contêiner `running` sem tarefa atual comprovada não prova que o serviço está atendendo.
+4. Leia somente `HERMES_HOME` do processo Gateway e compare o volume declarado no serviço com os mounts reais do candidato. Volumes distintos são owners distintos até prova contrária.
+5. Para staging e bancos, use apenas metadados como tipo, tamanho, mtime, dispositivo, inode, caminho real e montagem. Não abra banco ou arquivo de backup, não calcule hash nem rode verificações internas quando o escopo pedir metadados.
+6. Correlacione as redes efetivas do proxy e do upstream. Leia apenas labels de backend necessárias, sem regras, caminhos administrativos ou logs brutos. No máximo uma leitura benigna de health pela rede já compartilhada, usando ferramenta já existente e sem expor loopback. Sem rede ou ferramenta disponível, pare essa subfrente; não instale nem crie recursos.
+7. Resuma logs pertinentes em categorias de causa e contagens. Sem mensagem causal, classifique o erro como `UNKNOWN`; não infira causa apenas pelo código HTTP.
+8. Cruze serviço, candidato, volumes e staging. Preserve um único writer. Não promova, compartilhe banco, altere tráfego ou execute rollback durante o inventário.
+9. Proponha correção e reversão sem executá-las. Exija owner/volume confirmados, imagem por digest, tarefa ativa única, rede/upstream comprovados e health seguro. Reversão só está pronta quando a spec e o volume anteriores forem conhecidos.
+10. Valide localmente qualquer script antes de enviá-lo por SSH, mantendo comando remoto e corpo separados. Isso evita usar acesso autorizado para descobrir erros de sintaxe.
+
+Pitfalls:
+- Spec, tarefa, contêiner e volume são fontes distintas; não use uma para provar outra.
+- Réplica desejada sem tarefa ativa continua `0/1`, mesmo com outro contêiner `running`.
+- Um volume nomeado na spec pode diferir do volume do candidato; confira source e mountpoint.
+- Log com 502 sem causa específica não identifica a falha.
+
 ## Hermes: Diálogo Reflexivo da Intenção (2026-11-04)
 
 Em conversas CentralDark, carregar a [skill de diálogo reflexivo](../centraldark-dialogo-reflexivo-da-intencao/SKILL.md) com a Skill Mãe e preservar INTENT_PARENT/NEXT_CURSOR. Não converter observação em novo Goal. Kimetsu Remix e Michelin 3 Estrelas entram de modo proporcional ao trabalho. O Hermes original segue executor único. MARCADOR_RID_HERMES=TRUE.
