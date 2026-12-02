@@ -8,8 +8,10 @@ updated: 2026-07-02
 # Instalar darkai na VPS
 
 ## 1. Copiar o script
+Execute a partir do checkout Git do monorepo.
 ```bash
-sudo cp /root/CentralDark/docs/CONSCIENCIA/DARKAI/darkai.sh /usr/local/bin/darkai
+CORE_ROOT="$(git rev-parse --show-toplevel)/CentralDark-Core"
+sudo cp "$CORE_ROOT/docs/CONSCIENCIA/DARKAI/darkai.sh" /usr/local/bin/darkai
 sudo chmod +x /usr/local/bin/darkai
 ```
 
