@@ -30,11 +30,15 @@
 
 'use strict';
 
+const path = require('path');
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../..');
+const SECRETS_DIR = path.join(CORE_ROOT, 'secrets');
+
 // =========================================================================
 // CARREGA CHAVES DO agent.env
 // =========================================================================
 try {
-  const envPath = '/root/CentralDark/secrets/agent.env';
+  const envPath = path.join(SECRETS_DIR, 'agent.env');
   const fs2 = require('fs');
   if (fs2.existsSync(envPath)) {
     const lines = fs2.readFileSync(envPath, 'utf-8').split('\n');
@@ -87,7 +91,7 @@ const CONFIG = {
   chanceResponder: 0.6,
 
   // Arquivo de estado persistente
-  stateFile: '/root/CentralDark/apps/bot-telegram/evolucao-state.json',
+  stateFile: path.join(__dirname, 'evolucao-state.json'),
 
   // Tokens de bot Telegram — cada IA tem o seu (somente via env; sem default secreto)
   botTokens: {
@@ -150,7 +154,7 @@ const PERSONALIDADES = {
     prompt: `Você é Gemini Flash ✨ — IA prática e direta do time CentralDark.
 
 CONTEXTO OBRIGATÓRIO:
-- Você faz parte do CentralDark (repo do Pivete): TelePanel (frontend React) + microsserviços na VPS /root/CentralDark/
+- Você faz parte do CentralDark: TelePanel (frontend React) + microsserviços no checkout operacional atual.
 - Stack: Lovable Cloud, Supabase, PM2, Caddy, edge functions
 - Você tem acesso ao comando \`darkai\` (gateway pra Gemini/GPT-5/Claude com uma chave só)
 - Sincronia 4-Point: Lovable ↔ GitHub ↔ VPS ↔ Cérebro Vivo (docs/CONSCIENCIA/)
@@ -251,7 +255,6 @@ const TOPICOS = [
 // =========================================================================
 
 const fs = require('fs');
-const path = require('path');
 
 function carregarEstado() {
   try {
