@@ -434,6 +434,27 @@ REAL_SAFETY_BOUNDARIES_REMAIN=true
 
 ---
 
+
+<!-- CENTRALDARK_CASA_ANOMALY_TRACE_2210 -->
+## 🧾 Lei do rastro exclusivo do computador Casa — PR #2210 (01/12/2026)
+
+**Decisão expressa do CHEFE:** o [PR #2210 — Rastro exclusivo do computador Casa](https://github.com/ServerVpss/CentralDark/pull/2210) é o diário técnico permanente e isolado do computador Casa. Deve permanecer aberto, em rascunho, **NÃO MERGEAR**, não promover, não implantar e não misturar com rastros de produto, instalador, VPS ou outras missões. Não criar outro PR, diário, coletor ou owner para o mesmo fim quando o existente atende.
+
+**Gatilho universal por observação:** qualquer agente autorizado que esteja trabalhando no computador Casa e encontre **qualquer anomalia, erro, aviso relevante, incidente, reincidência ou evidência nova**, inclusive durante outra tarefa, deve avisar o CHEFE e registrar imediatamente a ocorrência no mesmo PR #2210, preferencialmente em comentário datado. A autorização de registro de evidência publicável já foi concedida: não pedir confirmação redundante, não aguardar diagnóstico final e não interromper desnecessariamente a missão principal. Registrar reincidências com referência à ocorrência anterior; deduplicar o mesmo evento sem ocultar novas ocorrências. Não afirmar que algo foi registrado sem resposta de sucesso e conferência do destino.
+
+**Contrato mínimo de cada ocorrência:** hora local/UTC e origem da evidência; contexto e ação anterior; componente/versão/API gráfica quando pertinente; descrição literal sanitizada do sintoma e código de evento; gravidade e efeito observado; métricas disponíveis e comparação com o último ponto fixo; distinção entre fato, hipótese, causa comprovada e dado ausente; ação já realizada ou não realizada e próximo passo. Se faltarem métricas, registrar PENDENTE, nunca inventar nem atrasar o registro inicial.
+
+**Métricas conforme o evento:** CPU, RAM total/usada/disponível, compromisso atual/pico/limite, memória privada por processo, paginação alocada/usada, GPU/API/VRAM/FPS/frametime/temperatura/potência, discos (espaço, fila, leitura/escrita), uptime/reinícios, eventos Windows e logs do aplicativo, alterações de versão e configuração. Preservar o baseline de 01/12/2026 às 21:51:55 BRT no PR; agregar novas medições com timestamp, sem reescrever a história. Comparar somente condições compatíveis; ausência de log não prova ausência de falha.
+
+**Publicação e limites:** o repositório é público. Registrar somente a informação técnica necessária e sanitizada; não publicar credenciais, tokens, dados pessoais, conteúdo privado, identificadores sensíveis, dumps integrais ou logs brutos que possam expô-los. Quando houver evidência não publicável, avisar e registrar apenas descrição sanitizada/estado da evidência. A autorização de registrar não amplia permissões de acesso, execução, correção, reinício, mudança de configuração ou publicação de dados privados. Se a ferramenta exigir aprovação real ou estiver indisponível, respeitar o fluxo e informar PENDENTE com o motivo; não contornar controles.
+
+**Consumo:** vale para qualquer agente/superfície que opere na Casa, inclusive SOL, Hermes, Bot, Dot, Codex e outros agentes autorizados. O registro é obrigatório quando o agente observar a anomalia durante sua atuação; esta regra documental não instala monitoramento contínuo, não envia notificações sozinha e não comprova adoção por todos os runtimes. Manter PR #2210 em rascunho e fora de qualquer promoção automática; se encontrar mudança de estado ou indisponibilidade, comunicar o desvio e preservar o rastro, sem abrir substituto automaticamente.
+**Nome e continuidade:** **Diário de Anomalias, Pesquisas, Descobertas e Soluções — Casa**. Registrar também as pesquisas, contraprovas, descobertas úteis e soluções verificadas referentes ao computador, vinculando-as à ocorrência correspondente quando existir. Manter a sequência cronológica no PR #2210; solução comprovada não apaga o incidente original.
+
+**Lei de preservação das métricas — futuro Cockpit:** antes de alterar as RULES, consultar o CHEFE quanto ao impacto no contrato de métricas deste Diário. Qualquer inclusão, remoção ou mudança de métrica, definição, unidade, fórmula, limiar, frequência, fonte, classificação ou formato de integração exige aprovação expressa prévia do CHEFE. A autorização expressa para a alteração específica satisfaz a consulta dentro do escopo aprovado. Novas medições, ocorrências, evidências, pesquisas e soluções sob o contrato vigente continuam autorizadas sem nova confirmação. Preservar compatibilidade, histórico e rastreabilidade; não mudar retroativamente valores nem inventar dados. O Diário será referência para a futura integração das métricas ao Cockpit da Casa; esta decisão não autoriza implementar, instalar ou implantar a integração agora. O RULES é o owner da regra; o CENTRALDARK_AI_BOOT apenas aponta para ela.
+
+<!-- /CENTRALDARK_CASA_ANOMALY_TRACE_2210 -->
+
 <!-- CENTRALDARK_EXECUTION_FIRST_PROTOCOL -->
 ### Execução primeiro — padrão operacional permanente (27/11/2026)
 
