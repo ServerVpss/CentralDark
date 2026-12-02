@@ -1,11 +1,13 @@
 ---
 title: "Foco empresarial e reinvestimento gradual"
 date: 2026-11-30
-tags: [centraldark, intencao, empresarial, receita, reinvestimento]
+tags: [centraldark, intencao, empresarial, trabalho, receita, reinvestimento]
 status: USER_STATED_INTENT
 ---
 
 # Foco empresarial e reinvestimento gradual
+
+**Nome cotidiano (decisão do CHEFE, 01/12/2026): TRABALHO = intenção empresarial.** Quando o CHEFE perguntar naturalmente pelo nosso trabalho, ideia de trabalho ou pendências do trabalho no contexto CentralDark, recuperar esta lembrança e somente os fragmentos pertinentes das Pendências (item 62), Aprendizados e rastros existentes: produto, clientes, serviços, receita, custos, margem, reinvestimento e metas. Não exigir a palavra EMPRESARIAL, comando especial ou número de PR. Uma menção genérica a trabalho fora deste contexto não aciona o resgate. Alias semântico, sem novo owner, gate, autorização de execução ou promessa de consumo automático.
 
 Decisão expressa do CHEFE em 30/11/2026: o trabalho da CentralDark deve gerar dinheiro para a empresa, não apenas consumir tempo. Consolidar o produto avançado, transformar capacidades em serviços comercializáveis, buscar clientes e receita recorrente e reinvestir conforme retorno efetivo. O agente deve ajudar a identificar oportunidades, reduzir retrabalho e custos e medir resultados; não prometer receita ou ganho de desempenho sem prova.
 
