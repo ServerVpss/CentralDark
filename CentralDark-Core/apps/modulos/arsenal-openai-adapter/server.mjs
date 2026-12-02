@@ -4,7 +4,8 @@
 
 import http from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { postarComoBot, postarPergunta } from './telegram-grupo.mjs';
 import { authenticate, shouldBlock, audit, newRequestId, enforceMode } from './auth-audit.mjs';
 import { formatBrasilia } from '../../../central-horario/node.mjs';
@@ -14,10 +15,11 @@ const AUTH_KEY = process.env.ARSENAL_ADAPTER_KEY || 'arsenal-key-local';
 const PROVIDER_BASE = process.env.PROVIDER_BASE || 'https://openrouter.ai/api/v1';
 const PROVIDER_KEY = process.env.PROVIDER_KEY || '';
 const GRAPH_PANEL_BASE = (process.env.GRAPH_PANEL_URL || 'http://127.0.0.1:3030').replace(/\/+$/, '');
-const REGRAS_PATH = process.env.REGRAS_PATH || '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/regras.json';
-const DEBATES_DIR = '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/DEBATES';
-const EVOLUCAO_DIR = '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/EVOLUCAO';
-const PENDENCIAS_PATH = '/root/CentralDark/docs/PENDENCIAS.md';
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const REGRAS_PATH = process.env.REGRAS_PATH || join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/regras.json');
+const DEBATES_DIR = join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/DEBATES');
+const EVOLUCAO_DIR = join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/EVOLUCAO');
+const PENDENCIAS_PATH = join(CORE_ROOT, 'docs/PENDENCIAS.md');
 const GRAPH_PANEL_URL = process.env.GRAPH_PANEL_URL || 'http://127.0.0.1:3030/api/graph';
 
 const MODELS = [
