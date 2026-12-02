@@ -8,7 +8,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const REGRAS = '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/regras.json';
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../../..');
+const REGRAS = path.join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/regras.json');
 
 function esc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

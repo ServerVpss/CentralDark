@@ -18,7 +18,7 @@ MODO="${1:-parallel}"
 TEMA="${2:-}"
 [ -z "$TEMA" ] && { echo "❌ Uso: $0 <router|parallel|debate> \"<tema>\""; exit 1; }
 
-ROOT="/root/CentralDark/docs/CONSCIENCIA/ARSENAL"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEBATES="$ROOT/DEBATES"
 mkdir -p "$DEBATES"
 
