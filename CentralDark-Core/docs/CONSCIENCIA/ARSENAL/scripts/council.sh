@@ -10,7 +10,7 @@ export DARKAI_ANON_KEY="${DARKAI_ANON_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.
 TEMA="${1:-}"
 [ -z "$TEMA" ] && { echo "❌ Uso: $0 \"<tema>\""; exit 1; }
 
-ROOT="/root/CentralDark/docs/CONSCIENCIA/ARSENAL"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEBATES="$ROOT/DEBATES"
 mkdir -p "$DEBATES"
 
