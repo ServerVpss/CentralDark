@@ -53,6 +53,9 @@ CENTRALDARK_AI_BOOT:
       - "LEIA-ME-IA.md"
     # Caminhos GitHub relativos a raiz do monorepo, nao a raiz local do Core.
     core_root: "CentralDark-Core/"
+    retired_repository_root: "CentralDark/"
+    retired_repository_root_forbidden: true
+    repository_root_guard: "scripts/check-case-collisions.py --centraldark-core-root"
     relative_core_paths_are_relative_to: "CentralDark-Core/"
     github_repository_paths:
       boot: "CentralDark-Core/CENTRALDARK_AI_BOOT.yaml"
