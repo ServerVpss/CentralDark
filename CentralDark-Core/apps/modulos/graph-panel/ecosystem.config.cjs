@@ -1,9 +1,11 @@
+const cwd = process.env.CENTRALDARK_GRAPH_PANEL_DIR || __dirname;
+
 module.exports = {
   apps: [
     {
       name: "graph-panel",
       script: "server.js",
-      cwd: "/root/CentralDark/apps/modulos/graph-panel",
+      cwd,
       interpreter: "node",
       env: {
         NODE_ENV: "production",
