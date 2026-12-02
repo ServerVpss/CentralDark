@@ -17,6 +17,8 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 **🏛️ Nomenclatura pública obrigatória:** `CentralDark · OS` identifica produto, instalação, atualização e versão; `CentralDark · Agente` identifica o executor conversacional; `CentralDark · Terminal` identifica CLI/TUI; `CentralDark · OS — Painel` identifica Web. Fonte de identidade: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md`. O motor Hermes e a atribuição upstream continuam reconhecidos; comandos, pacotes, protocolos, `HERMES_HOME`, `.hermes/`, API, hashes e IDs não podem ser renomeados por estética. Reaproveitar componentes existentes, não criar segunda infraestrutura. Documentado não equivale a carregado.
+
+**Aplicação obrigatória em toda resposta, inclusive status curto:** usar a [nomenclatura operacional exata do LEIA-ME-IA, seção 3.1](LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido) e o MODO CLAREZA já existente. Um mesmo conceito ou componente conhecido mantém o mesmo nome canônico durante a conversa, o HUD e os documentos; não alternar apelidos, categorias ou sinônimos como se fossem produtos distintos. Quando a distinção técnica for material, qualificar o nome com o alvo real (processo, instalação, endpoint ou revisão), sem fundir componentes comprovadamente diferentes. Antes de responder, aplicar a regra ao texto produzido, não apenas afirmar que a leu. O BOOT aponta diretamente para esta lei existente; nenhuma nomenclatura, permissão, protocolo ou identidade técnica nova é criada.
 <!-- /CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 
 <!-- CENTRALDARK_DESIGN_SYSTEM_INHERITANCE_20261202 -->
