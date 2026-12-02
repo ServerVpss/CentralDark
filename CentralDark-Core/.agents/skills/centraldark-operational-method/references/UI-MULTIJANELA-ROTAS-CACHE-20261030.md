@@ -388,9 +388,10 @@ A mesma Skill Mae expõe `scripts/Identify-CentralDarkMonitors.ps1 -ResolveContr
 
 ### Opções de aprovação no cartão do Remote Desktop Commander (01/12/2026)
 
-1. Na conversa autorizada, identifique o cartão do **Remote Desktop Commander** e leia a ação proposta. Se precisar de mais contexto, abra **See details**.
-2. Para inspecionar as opções sem aprovar, clique apenas na seta ao lado de **Allow once** (controle acessível **Approval options**). Verifique que o menu abriu. Não confunda a seta com o botão que concede acesso.
-3. O menu observado oferece **Allow once** e **Allow Remote Desktop Commander for this conversation**. A segunda opção tem escopo mais amplo, limitado àquela conversa, e não deve ser selecionada sem autorização explícita para esse escopo. Não contorne recusa nem trate o menu como aprovação.
+1. Na conversa autorizada, identifique o cartão do **Remote Desktop Commander** e confira a operação, os dados e o destino. Use **See details** se o resumo não for suficiente.
+2. Localize a seta ao lado de **Allow once** (controle **Approval options**). Oriente o CHEFE a abrir o menu; abrir o menu não concede acesso. Não use **Esc** para fechar o menu: no cartão observado, era o atalho de **Deny**.
+3. Para uma operação autorizada que exige várias chamadas na mesma conversa, oriente o CHEFE a selecionar a segunda opção, **Allow Remote Desktop Commander for this conversation**, após conferir o escopo. Para uma chamada isolada, a aprovação pontual continua suficiente. O CHEFE seleciona a opção: o agente nunca aprova a própria solicitação nem substitui a aprovação humana obrigatória.
+4. Após a seleção pelo CHEFE, releia o estado do cartão e confirme o aceite ou o início da chamada autorizada antes de prosseguir. Cartão ausente sem sinal positivo, recusa ou erro não prova concessão. Não contorne recusa, não reaproveite concessão de outro chat e não interprete a aprovação como autorização para novas operações ou novos destinos.
 
 **Prova de UI:** o controle mudou de recolhido para expandido e mostrou as duas opções. Abrir o menu não concedeu acesso. Em etapa separada, por ordem explícita do CHEFE, foi selecionada **Allow Remote Desktop Commander for this conversation**. O cartão saiu da espera e o chat retomou a execução. A SOL relatou remoção do arquivo criado para o teste e confirmou sua ausência. Isso comprova a operação relatada após a aprovação nesta conversa, não persistência entre chats, acesso administrativo irrestrito ou ausência de outros controles.
 
