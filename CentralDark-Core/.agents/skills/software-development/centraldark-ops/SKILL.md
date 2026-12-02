@@ -71,8 +71,7 @@ Para MCP com variáveis ausentes/duplicadas, conferir a precedência/Environment
 
 Quando CHEFE pedir apenas **puxar a main para a VPS**, reutilize
 `scripts/vps/auto-sync-main.sh` (cron atual */5; mesma trava flock).
-Via Casa já provada: `C:\Program Files\Git\usr\bin\ssh.exe` + alias
-`Segredo-VPS`. Comando manual:
+Binding vigente: resolver o checkout de promoção real antes de executar `scripts/vps/auto-sync-main.sh` dentro do Core. Contabo e Forja/Casa são ambientes distintos; o comando de `Segredo-VPS` abaixo é histórico, não default da Contabo. Comando manual histórico:
 ```powershell
 & 'C:\Program Files\Git\usr\bin\ssh.exe' Segredo-VPS 'bash /root/CentralDark/scripts/vps/auto-sync-main.sh && bash /root/CentralDark/scripts/vps/auto-sync-main.sh --manual'
 ```
@@ -373,7 +372,7 @@ Never implement blanket `Accept Both` as green. `ACCEPT_BOTH_EVERYTHING != PASS`
 
 ## Hermes VPS cron — PR reconcile (Dependabot owner, not Rabbit)
 
-Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Cron on VPS:
+Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Historical cron on VPS (not an installation instruction). The script path below is absent from the checked MAIN; recover the current workflow owner and actual runtime binding before any schedule change. Do not recreate this cron or infer a replacement path:
 
 ```text
 */5 * * * * flock -n /tmp/centraldark-hermes-pr-reconcile.lock /root/CentralDark/scripts/vps/hermes-pr-reconcile-cron.sh
