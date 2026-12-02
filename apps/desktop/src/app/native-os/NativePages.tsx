@@ -3,11 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity, ArrowRight, BookOpen, CheckCircle2, ChevronDown, Clock3,
   Columns2, ExternalLink, FileText, Filter, Image, Info, ListChecks,
-  Mic, Paperclip, Search, Send, ShieldCheck, Sparkles,
+  Mic, MicOff, Paperclip, Search, Send, ShieldCheck, Sparkles,
   ArrowUp, AudioLines, Check, Settings2, LockKeyhole, AlertTriangle,
   Copy, X, Grid2X2, Compass, Workflow, ScanSearch, GitCompareArrows
 } from "lucide-react";
 import data from "./native-data.json";
+import { JarvisParticleOrb } from "./JarvisParticleOrb";
 
 const records = data.records;
 const labels = data.statuses;
@@ -400,6 +401,11 @@ function Chat({ openDesktop }) {
   const [menu, setMenu] = useState(null);
   const [hint, setHint] = useState("");
   const [launchState, setLaunchState] = useState("");
+  const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
+  const jarvisControl = useRef(null);
+  const [jarvisMic, setJarvisMic] = useState({ active: false, busy: false, error: "" });
+  const onAudioSettings = () => setAudioSettingsOpen(open => !open);
+  const onVoiceToggle = () => void jarvisControl.current?.toggleMicrophone();
   const composerRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -456,7 +462,7 @@ function Chat({ openDesktop }) {
     }
   };
 
-  return <section className="cdos-chat" aria-label="Conversa CENTRALDARK · OS">
+  return <section className="cdos-chat" data-cdos-conversation="halo" aria-label="Conversa CENTRALDARK · OS">
     <div className="cdos-chat-hero">
       <span className="cdos-eyebrow">CENTRALDARK · CONVERSA</span>
       <h1>Como posso ajudar?</h1>
@@ -471,6 +477,7 @@ function Chat({ openDesktop }) {
         </article>)}
     </div>
 
+    <div className="cdos-chat-bottom-row">
     <div className="cdos-chat-bottom" ref={composerRef}>
       <form className="cdos-chat-compose" onSubmit={submitLocal}>
         <textarea ref={inputRef} aria-label="Sua mensagem"
@@ -539,29 +546,36 @@ function Chat({ openDesktop }) {
               </div>}
             </div>
             <button type="button" className="cdos-chat-icon-btn"
-              aria-label="Microfone" title="Microfone"
-              onClick={() => setHint("Microfone não conectado. Nenhum áudio foi capturado.")}>
+              aria-label="Microfone" title="Configurações de áudio do Jarvis"
+              aria-expanded={onAudioSettings ? audioSettingsOpen : undefined}
+              onClick={onAudioSettings || (() => setHint("Microfone não conectado. Nenhum áudio foi capturado."))}>
               <Mic size={19} aria-hidden="true" />
             </button>
             <button type={value.trim() ? "submit" : "button"}
               className={"cdos-chat-send" + (value.trim() ? " has-text" : "")}
-              aria-label={value.trim() ? "Adicionar mensagem local" : "Voz"}
-              title={value.trim() ? "Adicionar mensagem local" : "Voz"}
-              onClick={!value.trim() ? () => setHint("Voz não conectada. Nenhuma gravação iniciada.") : undefined}>
-              {value.trim() ? <ArrowUp size={19} aria-hidden="true" /> :
-                <AudioLines size={20} aria-hidden="true" />}
+              aria-label={value.trim() ? "Adicionar mensagem local" : jarvisMic?.active ? "Desligar microfone do Jarvis" : "Ligar microfone do Jarvis"}
+              title={value.trim() ? "Adicionar mensagem local" : jarvisMic?.active ? "Desligar Jarvis (captura local)" : "Ligar Jarvis (captura local)"}
+              aria-pressed={!value.trim() && onVoiceToggle ? Boolean(jarvisMic?.active) : undefined}
+              disabled={!value.trim() && Boolean(jarvisMic?.busy)}
+              onClick={!value.trim() ? (onVoiceToggle || (() => setHint("Voz não conectada. Nenhuma gravação iniciada."))) : undefined}>
+              {value.trim() ? <ArrowUp size={19} aria-hidden="true" /> : jarvisMic?.active ?
+                <MicOff size={20} aria-hidden="true" /> : <AudioLines size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
         {hint && <div className="cdos-chat-hint" role="status">{hint}</div>}
       </form>
       <div className="cdos-chat-caption">
-        <span>Mensagens locais; nenhuma permissão, gravação ou envio real.</span>
+        <span role="status">{jarvisMic?.busy ? "Aguardando permissão do microfone do Jarvis." : jarvisMic?.active ? "Jarvis ouvindo neste dispositivo · sem envio ao Hermes." : jarvisMic?.error ? jarvisMic.error : "Mensagens locais; nenhuma permissão, gravação ou envio real."}</span>
         <button type="button" className="cdos-chat-open-agent" onClick={launch}>
           Abrir CENTRALDARK · OS <ExternalLink size={13} aria-hidden="true" />
         </button>
       </div>
       {launchState && <small className="cdos-chat-launch-state" role="status">{launchState}</small>}
+    </div>
+    <aside className="remote-orb-area" aria-label="Orbe e configurações de áudio">
+      <JarvisParticleOrb size={175} interactive showSettings={audioSettingsOpen} controlRef={jarvisControl} onMicStateChange={setJarvisMic} />
+    </aside>
     </div>
   </section>;
 }
