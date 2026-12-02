@@ -9,7 +9,7 @@
           ]
         }
       },
-      "image": "centraldark/mcp:b4bd434d-durable-candidate",
+      "image": "centraldark/mcp:e2f8adc4-oauth-stepup",
       "pull_policy": "never",
       "ports": [
         "127.0.0.1:9100:9100"

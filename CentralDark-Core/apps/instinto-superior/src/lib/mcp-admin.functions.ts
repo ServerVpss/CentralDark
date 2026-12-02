@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-// A UI humana mora no Harness; este adaptador apenas projeta leituras públicas
-// do MESMO servidor MCP. Nenhuma credencial, cookie MCP ou operação admin é
-// transportada para o navegador ou inventada por este adaptador.
-const MCP_ORIGIN = "https://mcp.centralldark.com";
+// Saúde pública canônica e catálogo server-side do MESMO motor MCP.
+// O domínio mcp.centralldark.com permanece dedicado à UI e OAuth.
+export const MCP_HEALTH_URL = "https://api.centralldark.com/mcp/health";
+export function mcpCatalogUrl() {
+  return process.env["CENTRALDARK_MCP_CATALOG_URL"] || "http://centraldark-mcp-api:9100/tools.json";
+}
 const TIMEOUT_MS = 7_000;
 
 type Objeto = Record<string, unknown>;
@@ -37,13 +39,13 @@ function texto(valor: unknown): string | null {
   return typeof valor === "string" && valor.trim() ? valor.slice(0, 500) : null;
 }
 
-async function lerPublico(path: "/health" | "/tools.json"): Promise<{
+async function lerMcp(path: "/health" | "/tools.json"): Promise<{
   http: number | null;
   dados: Objeto | null;
   erro: string | null;
 }> {
   try {
-    const resposta = await fetch(MCP_ORIGIN + path, {
+    const resposta = await fetch(path === "/health" ? MCP_HEALTH_URL : mcpCatalogUrl(), {
       headers: { accept: "application/json" },
       cache: "no-store",
       redirect: "error",
@@ -71,7 +73,7 @@ export const lerEstadoMcpIntegrado = createServerFn({ method: "GET" })
     if (error) throw new Response("ADMIN_ROLE_CHECK_UNAVAILABLE", { status: 503 });
     if (!papel) throw new Response("FORBIDDEN", { status: 403 });
 
-    const [health, catalogo] = await Promise.all([lerPublico("/health"), lerPublico("/tools.json")]);
+    const [health, catalogo] = await Promise.all([lerMcp("/health"), lerMcp("/tools.json")]);
     const healthOk = health.dados?.['ok'] === true && health.http === 200;
     const toolsRaw = catalogo.dados?.['tools'];
     const ferramentas = Array.isArray(toolsRaw)
@@ -100,7 +102,7 @@ export const lerEstadoMcpIntegrado = createServerFn({ method: "GET" })
 
     return {
       estado,
-      fonte: MCP_ORIGIN,
+      fonte: MCP_HEALTH_URL,
       medidoEm: new Date().toISOString(),
       healthHttp: health.http,
       catalogoHttp: catalogo.http,
@@ -116,7 +118,7 @@ export const lerEstadoMcpIntegrado = createServerFn({ method: "GET" })
 // @last_updated: 2026-11-01T19:13:55.777094+00:00 @implementado: credencial local do tunel, somente admin, sem retorno do valor.
 export const salvarCredencialTunelLocal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => {
+  .validator((input: unknown) => {
     const key = (input as { key?: unknown } | null)?.key;
     if (typeof key !== "string" || !/^sk-[A-Za-z0-9_-]{20,500}$/.test(key))
       throw new Response("CREDENCIAL_INVALIDA", { status: 400 });
