@@ -7,14 +7,16 @@ import { readFileSync } from 'node:fs';
 import { appendFile, mkdir, readFile, readdir, stat } from 'node:fs/promises';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.PORT || 3101);
-const RAIZ = path.resolve('/root/CentralDark/docs');
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || fileURLToPath(new URL('../../../', import.meta.url));
+const RAIZ = path.join(CORE_ROOT, 'docs');
 const INGEST_DIR = path.join(RAIZ, 'BRAIN', '09-INGESTAO');
 const MAX_BYTES = 200 * 1024;
 const MAX_INGEST_BYTES = 256 * 1024;
 const MAX_EVENT_TEXT = 64 * 1024;
-const DEFAULT_INGEST_TOKEN_FILE = '/root/CentralDark/secrets/memoria-ingest.token';
+const DEFAULT_INGEST_TOKEN_FILE = path.join(CORE_ROOT, 'secrets', 'memoria-ingest.token');
 
 function jsonResp(res, code, body) {
   const s = JSON.stringify(body);
