@@ -9,7 +9,8 @@
 const { spawn } = require('child_process');
 const path = require('path');
 
-const SCRIPT = '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/scripts/arsenal-council.sh';
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../../..');
+const SCRIPT = path.join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/scripts/arsenal-council.sh');
 const GRUPO_EVOLUCAO = '-5365750004'; // Central Dark - Grupo Da Evolução
 
 // Truncador seguro pro Telegram (limite 4096)
