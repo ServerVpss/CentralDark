@@ -376,6 +376,7 @@ export function TitlebarControls({ leftTools = [], tools = [], onOpenSettings }:
 
       {visiblePaneTools.length > 0 && (
         <div
+          data-titlebar-cluster="pane"
           aria-label={t.shell.appControls}
           className={cn(
             titlebarToolClusterClass,

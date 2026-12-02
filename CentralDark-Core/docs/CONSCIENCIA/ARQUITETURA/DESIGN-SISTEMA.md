@@ -10,6 +10,28 @@ updated: 2026-11-29
 > **Regra fixa do projeto:** todo o ecossistema CentralDark usa o mesmo design.
 > Não criar paleta nova, fonte nova ou sombra nova sem combinar antes.
 
+
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+## 🪬 Lei de modernidade herdada — todos os projetos (24/11/2026)
+
+**Decisão do CHEFE:** toda interface nova ou alterada — desktop, janelas auxiliares, instalador, atualizador, autenticação/pareamento, painel, site e futuros projetos — deve **herdar a identidade e os componentes do Design System CentralDark já existente**, sem criar design system paralelo, reescrever funcionalidade ou inventar paleta/fonte/sombra. Este documento é o **owner transversal do contrato visual**; cada aplicação mantém seu owner de implementação e seus tokens/estilos concretos.
+
+**Herança não significa forçar um único tema.** Consultar o tema/pele ativo e os identificadores já registrados. A Esmeralda é a identidade institucional documentada aqui; respeitar os temas globais `emerald`/`operational`/`forge` e as quatro peles independentes do Cockpit (`default`/`ouro`/`ops`/`esmeralda`). Não misturar os dois seletores, inventar quinta pele ou converter automaticamente a aparência Forja/dourada em verde. Preservar o design aprovado do CENTRALDARK · OS (PR #2119) em sua própria superfície.
+
+**Contrato de adoção para toda aplicação:**
+1. **Antes de desenhar:** localizar este owner, `visual-design-method`, o design local (`apps/desktop/DESIGN.md`, quando for o desktop) e a fonte de tokens/componentes no código.
+2. **Reusar primeiro:** componentes de janela, botões, tipografia, cores semânticas, elevação, foco, movimento, responsividade e acessibilidade do tema ativo; adaptar tecnologia diferente por mapeamento de tokens, **sem copiar runtime/handlers**.
+3. **Paridade integral:** incluir instalador, updater externo, splash, login, erros, permissões, modais, notificações e janelas auxiliares, não apenas a página principal. Estados claros/escuros e `prefers-reduced-motion` quando aplicáveis.
+4. **Preservar comportamento:** scripts de atualização, autenticação, IPC, sessão, nomes técnicos Hermes e interfaces de compatibilidade não mudam por decisão estética. História/atribuição upstream permanece.
+5. **Exceção controlada:** componente visual exclusivo só quando os owners existentes não atendem; justificar o motivo, registrar no mesmo owner e aprovar a escolha humana quando necessário.
+6. **Provar antes de aprovar:** checar tokens e builds, comparar telas no runtime real, testar fluxo funcional e regressões nos temas existentes. `DOCUMENTED != EXECUTED`; `MERGED != DEPLOYED`; `STATIC_CHECK_PASS != VISUAL_PASS`.
+
+**Rastro da descoberta:** em 24/11/2026 a janela externa de atualização do CENTRALDARK · OS ainda usava `scripts/desktop-update/ui.html` (superfície independente), enquanto o desktop já tinha `apps/desktop/src/app/native-os/NativeShell.tsx` e `apps/desktop/src/app/updates-overlay.tsx`. Conclusão: modernização no app principal **não garante** modernização das outras janelas nem que o binário instalado contenha o mesmo commit. Corrigir o menor delta em cada owner, com teste; não criar atualizador novo.
+
+**Implementação e continuidade:** `CentralDark-Core/.agents/skills/visual-design-method/SKILL.md` governa o método; `CentralDark-Core/LEIA-ME-IA.md` é ponte de entrada; `CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md` guarda a lição; `CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md` aponta para a decisão. **Esta cláusula documenta a obrigação; não afirma paridade de runtime comprovada.**
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
 ---
 
 ## Mensagens de erro em duas camadas
@@ -282,6 +304,8 @@ Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte est
 - Preservar `viewBox`, paths, círculo externo, pupila e proporções do SVG. A superfície controla apenas tamanho, moldura, cor semântica por `currentColor` e ativação de movimento. O olho principal mantém a animação original `ObservingEye` do Agente Remoto (piscar, olhar, focar, voltar ao centro), inclusive redução de movimento; marcas compactas podem permanecer estáticas. Animação não representa saúde ou autorização.
 - Reusar antes de criar. Em cada alteração visual, conferir a origem do SVG, ausência de definição concorrente no cone alterado, igualdade da geometria no runtime, legibilidade e estados afetados. Registrar no HUD existente o consumidor, revisão e contraprova.
 - **Marca compacta do topo:** quando a intenção for paridade com o Agente Remoto Rust/Tauri, reutilizar a apresentação real de `centraldark-halo-main/src/App.tsx#agent-titlebar-icon` e `src/App.css`: olho estático 25 × 25 px, viewBox 32, traço 1.2, moldura 38 × 38 px, raio 11 px, dourado `oklch(0.82 0.15 88)`, fundo `oklch(0.12 0.012 260)`, borda `color-mix(in oklab, currentColor 40%, transparent)`. Igualdade de paths não prova paridade visual: conferir estilos computados, dimensões e fundo no consumidor real. Preservar tamanhos contextuais dos outros controles e animação do olho principal. Correção comprovada no Desktop DEV em [PR #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998), não cobertura global.
+- **Favicon oficial das superfícies Web — decisão do CHEFE (02/12/2026):** utilizar o mesmo olho ROV da CentralDark como ícone da aba, favorito e metadado visual equivalente de cada aplicação Web própria. Derivar `favicon.svg` da única geometria oficial, sem redesenho nem segunda fonte editável. Preservar `viewBox`, paths, círculos, proporções e espessura do traço; aplicar a cor semântica dourada conforme os tokens do Design System, com contraste e leitura em tamanho reduzido. Usar SVG estático para o favicon (sem temporizadores ou estados operacionais); a animação permanece no componente principal, conforme o contexto. Em HTML, declarar `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` ou o caminho equivalente resolvido pelo base path. Reusar antes de criar: quando o empacotamento exigir artefato local, gerar o SVG a partir da fonte comum e verificar a igualdade geométrica. Validar HTTP 200, `Content-Type: image/svg+xml`, referência no HTML e renderização da aba; registrar consumidor, revisão e resultado no HUD existente. Não alterar autenticação, API ou motor MCP para aplicar a identidade.
+- **Contraprova inicial, Commander Web DEV (02/12/2026):** em `CentralDark-DesktopCommanderMCP-main/web`, `public/favicon.svg` foi derivado de `src/components/centraldark-eye.tsx` (origem `BridgePanel.jsx`, blob `6a53949a1c973dc3b41a407ab7bfe74f9c30c129`); `index.html` referencia o SVG. Forja Linux `127.0.0.1:5175`: HTML e SVG HTTP 200, `Content-Type: image/svg+xml`, viewBox e path oficial confirmados. A geração automática no build, a publicação, a confirmação visual da aba e a cobertura dos demais consumidores continuam pendentes.
 - Migração progressiva dos consumidores legados (Desktop, Halo, instalador/atualizador, autorização MCP, Web e demais superfícies autorizadas). Não afirmar cobertura global pela presença da regra nem reconstruir aplicativos fora do escopo. A adoção de uma única fonte entre todos os pacotes ainda exige reconciliação de seus builds.
 
 ```yaml
@@ -290,6 +314,9 @@ DUPLICATE_EDITABLE_EYE_GEOMETRY: false
 PRESERVE_OFFICIAL_ROV_GEOMETRY: true
 EYE_SIZE_AND_MOTION_BY_CONTEXT: true
 SHIELD_RESERVED_FOR_SECURITY_SEMANTICS: true
+FAVICON_OFFICIAL_ROV_SOURCE: true
+FAVICON_STATIC: true
+FAVICON_DERIVED_GEOMETRY_VERIFICATION_REQUIRED: true
 CROSS_SURFACE_CONSUMER_COVERAGE: PENDING
 ```
 
