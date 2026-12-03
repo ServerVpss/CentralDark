@@ -16,6 +16,7 @@ import {
   draftReadyDecision,
   eligibleSummary,
   guardSweep,
+  main,
   noticeTargets,
   promotionSealReceipt,
   promotionSealState,
@@ -46,6 +47,79 @@ function pr(overrides = {}) {
     ...overrides,
   };
 }
+
+
+test("normalizacao dirigida usa somente o PR e HEAD solicitados, sem alterar draft ou promover", async (ctx) => {
+  const repo = "ServerVpss/CentralDark";
+  const head = "a".repeat(40);
+  const number = 99991;
+  const target = pr({
+    number, draft: true, base: { ref: "main", repo: { full_name: repo } },
+    head: { sha: head, repo: { full_name: repo } },
+  });
+  const old = Object.fromEntries(["GITHUB_REPOSITORY", "BOT_TRUSTED_AUTHORS", "NORMALIZER_TOKEN"].map((k) => [k, process.env[k]]));
+  Object.assign(process.env, { GITHUB_REPOSITORY: repo, BOT_TRUSTED_AUTHORS: "segredounlock", NORMALIZER_TOKEN: "fixture-only" });
+  ctx.after(() => {
+    for (const [k, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[k]; else process.env[k] = value;
+    }
+  });
+  const get = `https://api.github.com/repos/${repo}/pulls/${number}`;
+  const post = `https://api.github.com/repos/${repo}/issues/${number}/labels`;
+  let current = structuredClone(target);
+  let writes = 0;
+  let calls = [];
+  let noReadback = false;
+  ctx.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push([options.method, url]);
+    if (url === get && options.method === "GET") return new Response(JSON.stringify(current));
+    if (url === post && options.method === "POST") {
+      assert.deepEqual(JSON.parse(options.body), { labels: [CANONICAL_AUTHORITY_LABEL] });
+      writes++;
+      if (!noReadback) current.labels = [{ name: CANONICAL_AUTHORITY_LABEL }];
+      return new Response(JSON.stringify(current.labels));
+    }
+    assert.fail(`unexpected fixture request ${options.method} ${url}`);
+  });
+  const args = ["normalize", "--pr", String(number), "--head", head];
+  await main(args);
+  assert.equal(writes, 1);
+  assert.deepEqual(calls, [["GET", get], ["GET", get], ["POST", post], ["GET", get]]);
+  assert.equal(current.draft, true);
+  calls = [];
+  await main(args);
+  assert.equal(writes, 1);
+  assert.ok(calls.every(([method, url]) => method === "GET" && url === get));
+  for (const [patch, error] of [
+    [{ head: { ...target.head, sha: "b".repeat(40) } }, /NORMALIZER_TARGET_CHANGED/],
+    [{ number: number + 1 }, /NORMALIZER_TARGET_CHANGED/],
+    [{ base: { ref: "main", repo: { full_name: "Other/Fork" } } }, /NORMALIZER_TARGET_CHANGED/],
+    [{ user: { login: "intruso" } }, /NORMALIZER_TARGET_AUTHORITY_NOT_PROVEN/],
+    [{ state: "closed" }, /NORMALIZER_TARGET_AUTHORITY_NOT_PROVEN/],
+    [{ head: { ...target.head, repo: { full_name: "Other/Fork" } } }, /NORMALIZER_TARGET_AUTHORITY_NOT_PROVEN/],
+    [{ body: "sem recibo" }, /NORMALIZER_TARGET_AUTHORITY_NOT_PROVEN/],
+    [{ labels: [{ name: "do-not-merge" }] }, /NORMALIZER_TARGET_HELD/],
+    [{ labels: [{ name: "hold" }] }, /NORMALIZER_TARGET_HELD/],
+    [{ body: INTENT_BODY + "\nKEEP_DRAFT=true" }, /NORMALIZER_TARGET_HELD/],
+  ]) {
+    current = { ...structuredClone(target), ...patch };
+    calls = [];
+    await assert.rejects(main(args), error);
+    assert.deepEqual(calls, [["GET", get]]);
+    assert.equal(writes, 1);
+  }
+  calls = [];
+  await assert.rejects(main(["normalize", "--pr", "0", "--head", head]), /NORMALIZER_TARGET_INVALID/);
+  await assert.rejects(main(["normalize", "--pr", String(number)]), /NORMALIZER_TARGET_INVALID/);
+  await assert.rejects(main(["normalize", "--pr", String(number), "--head", "abc"]), /NORMALIZER_TARGET_INVALID/);
+  assert.deepEqual(calls, []);
+  current = structuredClone(target);
+  noReadback = true;
+  calls = [];
+  await assert.rejects(main(args), /NORMALIZER_TARGET_LABEL_READBACK_FAILED/);
+  assert.equal(writes, 2);
+  assert.deepEqual(calls, [["GET", get], ["GET", get], ["POST", post], ["GET", get]]);
+});
 
 test("recibo de intenção torna PR confiável elegível sem reask", () => {
   assert.equal(eligibleSummary(pr(), "ServerVpss/CentralDark"), true);
