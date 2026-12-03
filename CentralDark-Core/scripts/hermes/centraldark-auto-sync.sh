@@ -2,6 +2,70 @@
 # Keep a clean CentralDark main worktree aligned and prove its boot gates.
 set -euo pipefail
 
+# Installed Docker runtime: reuse the existing no-agent job without the
+# legacy worktree/audio cleanup or the full boot loop.
+skills_only_fail() { printf 'CENTRALDARK_AUTO_SYNC=BLOCKED\nREASON=%s\n' "$*" >&2; exit 2; }
+
+skills_only_sync() {
+  local root remote checker expected current output receipt tip rc
+  [[ "$#" -eq 0 ]] || skills_only_fail "UNSUPPORTED_SKILLS_ONLY_ARGS"
+  [[ -n "${CENTRALDARK_SOURCE_ROOT:-}" && -n "${HERMES_HOME:-}" ]] || skills_only_fail "EXPLICIT_SOURCE_AND_HERMES_HOME_REQUIRED"
+  root="$(realpath "$CENTRALDARK_SOURCE_ROOT")"
+  [[ -d "$root" && ! -L "$CENTRALDARK_SOURCE_ROOT" && -d "$root/.git" ]] || skills_only_fail "SOURCE_CHECKOUT_REQUIRED"
+  [[ -f "$root.centraldark-source-owner" && ! -L "$root.centraldark-source-owner" ]] || skills_only_fail "SOURCE_OWNER_MARKER_REQUIRED"
+  grep -qx 'owner=centraldark-auto-sync' "$root.centraldark-source-owner" || skills_only_fail "SOURCE_OWNER_MISMATCH"
+  grep -qx 'repo=ServerVpss/CentralDark' "$root.centraldark-source-owner" || skills_only_fail "SOURCE_REPO_MISMATCH"
+  [[ "$(git -C "$root" rev-parse --show-toplevel)" == "$root" ]] || skills_only_fail "SOURCE_ROOT_MISMATCH"
+  [[ "$(git -C "$root" config --get remote.origin.url)" == https://github.com/ServerVpss/CentralDark.git ]] || skills_only_fail "SOURCE_REMOTE_MISMATCH"
+  [[ "$(git -C "$root" symbolic-ref --quiet --short HEAD)" == main ]] || skills_only_fail "SOURCE_NOT_MAIN"
+  [[ ! -L "$root.centraldark-auto-sync.lock" ]] || skills_only_fail "UNSAFE_SOURCE_LOCK"
+  exec 8>"$root.centraldark-auto-sync.lock"
+  flock -n 8 || skills_only_fail "SOURCE_WRITER_BUSY"
+  [[ -z "$(git -C "$root" status --porcelain)" ]] || skills_only_fail "SOURCE_DIRTY"
+  git -C "$root" fetch --quiet --no-tags origin main || skills_only_fail "SOURCE_FETCH_FAILED"
+  remote="$(git -C "$root" rev-parse --verify refs/remotes/origin/main)" || skills_only_fail "SOURCE_REF_UNKNOWN"
+  [[ "$remote" =~ ^[0-9a-f]{40}$ ]] || skills_only_fail "SOURCE_REF_INVALID"
+  git -C "$root" merge --ff-only --quiet "$remote" || skills_only_fail "SOURCE_NOT_FAST_FORWARD"
+  [[ "$(git -C "$root" rev-parse HEAD)" == "$remote" && -z "$(git -C "$root" status --porcelain)" ]] || skills_only_fail "SOURCE_READBACK_FAILED"
+  checker="$root/CentralDark-Core/scripts/skill-sync-check.sh"
+  [[ -f "$checker" && ! -L "$checker" ]] || skills_only_fail "CHECKER_NOT_FOUND"
+  expected="$(git -C "$root" rev-parse "$remote:CentralDark-Core/scripts/skill-sync-check.sh")" || skills_only_fail "CHECKER_BLOB_UNKNOWN"
+  [[ "$(git -C "$root" hash-object "$checker")" == "$expected" ]] || skills_only_fail "CHECKER_BLOB_MISMATCH"
+  umask 077
+  receipt="${CENTRALDARK_RECEIPT_DIR:-$HERMES_HOME/state/centraldark-auto-sync}"
+  mkdir -p "$receipt"
+  [[ ! -L "$receipt" ]] || skills_only_fail "UNSAFE_RECEIPT_DIR"
+  output="$(mktemp "$receipt/.check.XXXXXX")"
+  rc=0
+  CENTRALDARK_ROOT="$root" CENTRALDARK_SKILL_SYNC_REF="$remote" bash "$checker" --check >"$output" 2>&1 || rc=$?
+  mv -f "$output" "$receipt/last-check.log"
+  cat "$receipt/last-check.log"
+  [[ "$rc" -eq 0 ]] || skills_only_fail "CHECKER_PREFLIGHT_EXIT_$rc"
+  for current in "MAIN_SHA=$remote" ORACLE_REQUIRED=0 CANONICAL_NAME_CONFLICTS=0 RUNTIME_NAME_CONFLICTS=0 RUNTIME_NAME_UNKNOWN=0; do
+    grep -Fxq "$current" "$receipt/last-check.log" || skills_only_fail "PREFLIGHT_UNRESOLVED_$current"
+  done
+  tip="$(git -C "$root" ls-remote origin refs/heads/main | awk 'NR==1 {print $1}')"
+  [[ "$tip" == "$remote" ]] || skills_only_fail "MAIN_MOVED_BEFORE_SEAL"
+  output="$(mktemp "$receipt/.seal.XXXXXX")"
+  rc=0
+  CENTRALDARK_ROOT="$root" CENTRALDARK_SKILL_SYNC_REF="$remote" bash "$checker" --seal >"$output" 2>&1 || rc=$?
+  mv -f "$output" "$receipt/last-seal.log"
+  cat "$receipt/last-seal.log"
+  [[ "$rc" -eq 0 ]] || skills_only_fail "CHECKER_SEAL_EXIT_$rc"
+  grep -Fxq "MAIN_SHA=$remote" "$receipt/last-seal.log" || skills_only_fail "SEAL_SHA_MISMATCH"
+  grep -Fxq 'MAIN_RUNTIME_LOCK=PASS' "$receipt/last-seal.log" || skills_only_fail "SEAL_NOT_PASS"
+  [[ "$(git -C "$root" rev-parse HEAD)" == "$remote" && -z "$(git -C "$root" status --porcelain)" ]] || skills_only_fail "SOURCE_POSTCHECK_FAILED"
+  tip="$(git -C "$root" ls-remote origin refs/heads/main | awk 'NR==1 {print $1}')"
+  [[ "$tip" == "$remote" ]] || skills_only_fail "MAIN_MOVED_AFTER_SEAL"
+  printf 'CENTRALDARK_AUTO_SYNC=PASS\nSYNC_MODE=SKILLS_ONLY\nMAIN_SHA=%s\nRECEIPT=%s/last-seal.log\nACTIVE_SESSION_LOAD=UNKNOWN\n' "$remote" "$receipt"
+}
+
+if [[ "${1:-}" == --skills-only ]]; then
+  shift
+  skills_only_sync "$@"
+  exit 0
+fi
+
 SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 ROOT="${CENTRALDARK_SOURCE_ROOT:-$(git -C "$SCRIPT_DIR/../.." rev-parse --show-toplevel)}"
 ROOT="$(realpath "$ROOT")"
@@ -201,7 +265,7 @@ set -e
 # Reuse the single CentralDark skill-sync owner after the same main SHA is proven.
 # This never overwrites independently changed runtime skills: the checker owns
 # locks, backups, hash seals, and ORACLE_REQUIRED_RUNTIME_DRIFT classification.
-SKILL_SYNC_CHECKER="$SYNC_ROOT/scripts/skill-sync-check.sh"
+SKILL_SYNC_CHECKER="$SYNC_ROOT/CentralDark-Core/scripts/skill-sync-check.sh"
 SKILL_SYNC_OUTPUT=""
 SKILL_SYNC_RC=0
 if [[ -f "$SKILL_SYNC_CHECKER" ]]; then
