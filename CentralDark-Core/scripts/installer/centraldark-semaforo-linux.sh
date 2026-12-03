@@ -17,6 +17,9 @@ STATE="$HOME/.local/state/centraldark/inventory-reconcile"
 if [[ -v CENTRALDARK_INVENTORY_STATE_DIR ]]; then STATE="$CENTRALDARK_INVENTORY_STATE_DIR"; fi
 command -v python3 >/dev/null || { echo 'FALHOU: python3 ausente'; exit 2; }
 command -v git >/dev/null || { echo 'FALHOU: git ausente'; exit 2; }
+# Sempre use a raiz Git real; o Core pode estar dentro de um monorepo.
+[[ "$ROOT" == /* && "$STATE" == /* ]] || { echo 'FALHOU: caminhos absolutos obrigatorios'; exit 2; }
+ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)" || { echo 'FALHOU: raiz Git nao comprovada'; exit 2; }
 python3 - "$ROOT" "$STATE" "$MODE" <<'PY'
 import ast, datetime, fcntl, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 from collections import Counter
@@ -27,7 +30,7 @@ state=Path(sys.argv[2]).resolve()
 mode=sys.argv[3]
 logs=state/"semaforo"/"logs"
 recovery=state/"semaforo"/"recovery"
-prefix="CentralDark/"
+prefix="CentralDark-Core/"
 def git(*args, timeout=35, data=None):
     r=subprocess.run(["git",*args],cwd=root,input=data,stdout=subprocess.PIPE,
                      stderr=subprocess.PIPE,timeout=timeout)
@@ -78,7 +81,8 @@ def read_manifest(remote_sha,base_sha):
     m=tree(remote_sha)
     if prefix+"scripts/trigger-fabric/centraldark_full_trigger_boot.py" not in m:
         raise RuntimeError("PREFIX_MAIN_CENTRALDARK_NAO_COMPROVADO")
-    return {name[len(prefix):]:v for name,v in m.items() if name.startswith(prefix)}
+    # Preserve caminhos relativos a raiz Git, inclusive o prefixo do Core.
+    return {name:v for name,v in m.items() if name.startswith(prefix)}
 def remote_sha():
     out=git("ls-remote","origin","refs/heads/main",timeout=20).decode().split()
     if not out or len(out[0])!=40:raise RuntimeError("MAIN_REMOTA_NAO_COMPROVADA")
@@ -94,7 +98,7 @@ def scan(main,base,dirty,untracked):
     names=sorted(set(main)|set(base)|dirty|untracked)
     rows=[]; count=Counter(); candidate=[]
     for rel in names:
-        if not rel or rel.startswith("/") or "\x00" in rel or any(x==".." for x in Path(rel).parts):
+        if not rel.startswith(prefix) or "\x00" in rel or any(x==".." for x in Path(rel).parts):
             raise RuntimeError("CAMINHO_INVALIDO_NO_INVENTARIO")
         path=root/rel
         old=base.get(rel); their=main.get(rel)
@@ -147,6 +151,7 @@ def apply_safe(candidates,commit):
     prepared=[];total=0
     for rel,meta,old in candidates:
         md,kind,oid=meta
+        if not rel.startswith(prefix):raise RuntimeError("CANDIDATO_FORA_DO_CORE")
         if kind!="blob" or md not in ("100644","100755"):continue
         p=root/rel
         if protected(p):continue
@@ -261,6 +266,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
     lines=["CENTRALDARK | SEMÁFORO DE CONFORMIDADE",
            "Data e hora: "+now,
            "Fonte: Git, versão principal verificada por identificação SHA",
+           "Escopo: "+prefix,
            "Versão principal (SHA): "+commit,
            "Versão local (SHA): "+head,
            "Operação: "+("Conferir" if mode=="--check" else "Aplicar com cópia de segurança"),
@@ -276,7 +282,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
     lines.append("=== SITUAÇÃO DE CADA ARQUIVO ===")
     lines.extend(r["arquivo"]+" | "+nome_pt(r["estado"]) for r in rows)
     lines.append("=== DADOS TÉCNICOS PARA AUTOMAÇÕES ===")
-    lines.extend(["DATA_HORA="+now,"FONTE=GIT_SHA_MAIN_EXATO",
+    lines.extend(["DATA_HORA="+now,"FONTE=GIT_SHA_MAIN_EXATO","ESCOPO="+prefix,
                   "MAIN_SHA="+commit,"VM_HEAD="+head,"MODO="+mode,
                   "TOTAL="+str(total),"ALINHADOS="+str(count["ALINHADO"]),
                   "PENDENCIAS="+str(pending),"APLICADOS="+str(applied["aplicados"]),
@@ -307,7 +313,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
              "=== MUDANÇAS ENTRE PASSADO E PRESENTE ==="]
     summary.extend("Antes: "+nome_pt(old_status[r["arquivo"]])+" | Agora: "+nome_pt(r["estado"])+" | Arquivo: "+r["arquivo"] for r in transitions)
     summary.append("=== DADOS TÉCNICOS PARA AUTOMAÇÕES ===")
-    summary.extend(["DATA_HORA="+now,"MAIN_SHA="+commit,
+    summary.extend(["DATA_HORA="+now,"MAIN_SHA="+commit,"ESCOPO="+prefix,
                     "APLICADOS="+str(applied["aplicados"]),
                     "PENDENCIAS="+str(pending),"TRANSICOES="+str(len(transitions)),
                     "BACKUP="+applied["backup"]])
@@ -330,12 +336,12 @@ def run():
     commit=remote_sha()
     head=git("rev-parse","HEAD").decode("ascii").strip()
     main=read_manifest(commit,head)
-    base=tree("HEAD")
+    base={name:v for name,v in tree("HEAD").items() if name.startswith(prefix)}
     dirty={os.fsdecode(p) for cmd in (("diff","HEAD","--name-only","-z"),
                                      ("diff","--cached","--name-only","-z"))
-           for p in git(*cmd).split(b"\0") if p}
+           for p in git(*cmd,"--",prefix).split(b"\0") if p}
     untracked={os.fsdecode(p) for p in
-               git("ls-files","--others","--exclude-standard","-z").split(b"\0") if p}
+               git("ls-files","--others","--exclude-standard","-z","--",prefix).split(b"\0") if p}
     rows,count,candidates=scan(main,base,dirty,untracked)
     applied={"aplicados":0,"backup":"","owner_tests":"PENDENTE"}
     if mode=="--apply":
