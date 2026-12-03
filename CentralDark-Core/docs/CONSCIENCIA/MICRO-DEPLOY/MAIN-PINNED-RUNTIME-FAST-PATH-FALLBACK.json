@@ -223,7 +223,13 @@
       "image_id",
       "image_ref",
       "config_fingerprint"
-    ]
+    ],
+    "repo_discovery": "git rev-parse --show-toplevel from script directory, overridable by CENTRALDARK_REPO",
+    "target_root_override_env": "CENTRALDARK_MCP_TARGET_ROOT",
+    "backup_root_override_env": "CENTRALDARK_FASTPATH_BACKUP_ROOT",
+    "tmp_root_override_env": "CENTRALDARK_TMP_ROOT",
+    "pm2_home_override_env": "CENTRALDARK_PM2_HOME",
+    "literal_path_placeholders_allowed": false
   },
   "global_recipe_priority": {
     "enabled": true,

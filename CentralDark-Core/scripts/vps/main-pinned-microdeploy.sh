@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO="${CENTRALDARK_REPO:-<caminho-vps>}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+DISCOVERED_REPO="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+REPO="${CENTRALDARK_REPO:-$DISCOVERED_REPO}"
+[[ -n "$REPO" ]] || { echo "CENTRALDARK_REPO_NOT_DISCOVERED"; exit 2; }
 SCRATCH="${CENTRALDARK_SCRATCH:-$REPO/_worktrees/main-pinned-runtime-fastpath}"
 LOCK="${CENTRALDARK_FASTPATH_LOCK:-/tmp/centraldark-main-pinned-fastpath.lock}"
+BACKUP_ROOT="${CENTRALDARK_FASTPATH_BACKUP_ROOT:-$REPO/logs/backups/main-pinned}"
+TMP_ROOT="${CENTRALDARK_TMP_ROOT:-${TMPDIR:-$REPO/.tmp}}"
 OWNER=""
 SOURCE=""
 DRY_RUN=0
@@ -50,7 +55,7 @@ PREFIXES=()
 case "$OWNER" in
   mcp)
     PREFIXES=("apps/modulos/mcp/")
-    TARGET_ROOT="<caminho-vps>"
+    TARGET_ROOT="${CENTRALDARK_MCP_TARGET_ROOT:-$REPO}"
     RUNTIME_DRIVER="${CENTRALDARK_MCP_RUNTIME_DRIVER:-docker}"
     DOCKER_CONTAINER="${CENTRALDARK_MCP_CONTAINER:-centraldark_mcp-mcp-1}"
     RUNTIME_DIR="/app/CentralDark-Core/apps/modulos/mcp"
@@ -130,6 +135,7 @@ exec 9>"$LOCK"
 flock -w 90 9 || { echo "LOCK_TIMEOUT"; exit 21; }
 cd "$REPO"
 export HOME="${HOME:-/root}"
+PM2_HOME_DIR="${CENTRALDARK_PM2_HOME:-${PM2_HOME:-$HOME/.pm2}}"
 git fetch --prune origin main >/dev/null
 MAIN_SHA="$(git rev-parse origin/main)"
 SOURCE="${SOURCE:-$MAIN_SHA}"
@@ -297,7 +303,7 @@ restart_runtime() {
   case "$RUNTIME_DRIVER" in
     docker) docker restart "$DOCKER_CONTAINER" >/dev/null ;;
     systemd) systemctl restart "$SYSTEMD_SERVICE"; systemctl is-active --quiet "$SYSTEMD_SERVICE" ;;
-    pm2) local app; for app in "${APPS[@]}"; do PM2_HOME=<caminho-vps> pm2 restart "$app" --update-env >/dev/null; done ;;
+    pm2) local app; for app in "${APPS[@]}"; do PM2_HOME="$PM2_HOME_DIR" pm2 restart "$app" --update-env >/dev/null; done ;;
     *) return 1 ;;
   esac
 }
@@ -309,7 +315,7 @@ wait_runtime() {
       systemd) systemctl is-active --quiet "$SYSTEMD_SERVICE" && { [[ -z "$HEALTH" ]] || curl -fsS --max-time 3 "$HEALTH" >/dev/null 2>&1; } && return 0 ;;
       pm2)
         state=1
-        for app in "${APPS[@]}"; do PM2_HOME=<caminho-vps> pm2 jlist | python3 -c 'import json,sys; a=sys.argv[1]; x=json.load(sys.stdin); sys.exit(0 if any(i.get("name")==a and i.get("pm2_env",{}).get("status")=="online" for i in x) else 1)' "$app" || state=0; done
+        for app in "${APPS[@]}"; do PM2_HOME="$PM2_HOME_DIR" pm2 jlist | python3 -c 'import json,sys; a=sys.argv[1]; x=json.load(sys.stdin); sys.exit(0 if any(i.get("name")==a and i.get("pm2_env",{}).get("status")=="online" for i in x) else 1)' "$app" || state=0; done
         [[ "$state" == 1 ]] && { [[ -z "$HEALTH" ]] || curl -fsS --max-time 3 "$HEALTH" >/dev/null 2>&1; } && return 0 ;;
     esac
     sleep 1
@@ -328,10 +334,11 @@ if [[ "$OWNER" == "mcp" ]]; then
 fi
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP="<caminho-vps>$OWNER/$STAMP"
+BACKUP="$BACKUP_ROOT/$OWNER/$STAMP"
 RECEIPT="$REPO/logs/receipts/main-pinned-$OWNER-$STAMP.json"
 mkdir -p "$(dirname "$RECEIPT")"
-TMP_MERGE="$(mktemp -d "${TMPDIR:-<caminho-vps>}/main-pinned-merge.XXXXXX")"
+mkdir -p "$TMP_ROOT"
+TMP_MERGE="$(mktemp -d "$TMP_ROOT/main-pinned-merge.XXXXXX")"
 promoted=0
 runtime_restart_attempted=0
 DOUBLE_COMPENSATION_STATE="NOT_RUN"

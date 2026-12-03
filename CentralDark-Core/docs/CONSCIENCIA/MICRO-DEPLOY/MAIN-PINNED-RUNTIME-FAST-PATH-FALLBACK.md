@@ -361,3 +361,10 @@ Antes da promoção real, o mesmo receipt v3 persiste um intent `PREPARED` por e
 A identidade Docker passa a registrar container ID, image ID/ref e fingerprint da configuração (WorkingDir, Cmd, network, restart e mounts), verificando que o mesmo resource permanece após restart/rollback.
 
 **Importante:** implementação e testes não viram gate verde. `ACTION_PROVED`, `RECEIPT_PERSISTED`, `COMPENSATION_EXECUTED`, `ORIGINAL_STATE_RESTORED` e `DOUBLE_COMPENSATION_SAFE` só podem mudar após replay real autorizado e readback independente.
+
+
+## Descoberta de caminhos executáveis — 2026-12-03
+
+A contraprova do arquivo bruto encontrou literais `<caminho-vps>` no executor. Eles eram sintaticamente válidos, mas incompatíveis com o gate que exige caminhos absolutos. O executor agora descobre a raiz pelo próprio checkout (`git rev-parse --show-toplevel` a partir do diretório do script), com overrides explícitos por ambiente para repo, target MCP, backup, tmp e PM2. Nenhum caminho de produção é fixado no código-fonte.
+
+O teste de regressão exige ausência total do placeholder no script. Essa correção é **fonte**, não prova de deploy; os cinco gates continuam falsos.

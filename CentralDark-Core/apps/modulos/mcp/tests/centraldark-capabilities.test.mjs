@@ -177,3 +177,15 @@ test("executor contém fencing de intent, readback atômico e falha antes do res
   assert.ok(script.includes('DOUBLE_COMPENSATION_STATE="PASS"'));
   assert.ok(script.includes("runtime_identity_verify"));
 });
+
+
+test("executor não depende de placeholder de caminho VPS", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.equal(script.includes("<caminho-vps>"), false);
+  assert.ok(script.includes("DISCOVERED_REPO"));
+  assert.ok(script.includes("CENTRALDARK_MCP_TARGET_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_FASTPATH_BACKUP_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_TMP_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_PM2_HOME"));
+});

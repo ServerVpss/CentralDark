@@ -388,7 +388,7 @@
       "anunciadaEmToolsJson": true,
       "provider": "CentralDark/VPS",
       "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
-      "efeitoAtual": "QUARENTENA — executor Docker existente preparado em fonte com intent PREPARED atômico/readback, identidade forte, failure hook antes do restart, rollback com hash e dupla compensação em modo de prova.",
+      "efeitoAtual": "QUARENTENA — executor Docker existente preparado em fonte com caminhos descobertos do checkout, intent PREPARED atômico/readback, identidade forte, failure hook antes do restart, rollback com hash e dupla compensação em modo de prova.",
       "porQueNaoPassa": "O código agora modela Docker e persiste receipt de falha/rollback, mas os cinco gates de execução/compensação continuam sem replay real pelo próprio entrypoint autorizado.",
       "compensacaoAConstruir": "Comprovar no runtime autorizado a restauração do backup do mesmo fileset causal no mesmo container, receipt FAIL persistente, restauração do estado original e repetição idempotente da compensação.",
       "comoDescobrir": "Usar o container MCP autorizado com fileset pequeno e reversível, medir SHA/PID/health/operation_id/resource_id, provocar falha controlada após promoção e provar rollback; repetir a compensação sem alterar o estado.",
@@ -406,8 +406,8 @@
       },
       "avaliadaEm": "2026-12-03",
       "responsavel": "SOL/ChatGPT — implementação; Chefe/SEGREDO — aprovação final",
-      "ultimoTeste": "2026-12-03: enxame de 20 revisores autorizou somente delta de fonte; gates mantidos false até replay real.",
-      "proximoExperimento": "Após suíte do SHA exato, executar dry-run autorizado. No primeiro replay, usar proofFailAfterPromotion no owner MCP com SHA/fileset fixos; provar receipt PREPARED/FAIL, rollback por hash e dupla compensação sem restart do código promovido. Só então revisar os cinco gates."
+      "ultimoTeste": "2026-12-03: enxame de 20 revisores + readback bruto detectaram e removeram placeholders de caminho; suíte funcional e bash -n ainda devem ser repetidos no SHA final.",
+      "proximoExperimento": "Repetir suíte/build/bash -n do SHA final; então dry-run autorizado. Primeiro replay usa proofFailAfterPromotion com owner MCP e SHA/fileset fixos; provar intent/receipt, rollback por hash e dupla compensação. Gates só mudam após prova real."
     },
     {
       "nome": "centraldark_casa_tool_call",
