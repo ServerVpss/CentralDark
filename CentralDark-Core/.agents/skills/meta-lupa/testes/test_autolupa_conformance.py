@@ -167,6 +167,19 @@ def test_hash_updater_usa_autoridade_canonica():
     assert "CANONICAL_AUTHORITY_RECEIPT" in source, "Updater não exige receipt canônico autenticado"
 
 
+
+def test_hash_updater_consulta_caminhos_remotos_canonicos():
+    spec = importlib.util.spec_from_file_location("meta_lupa_hash_updater", HASH_UPDATER)
+    assert spec is not None and spec.loader is not None
+    updater = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(updater)
+    api = "https://api.github.com/repos/ServerVpss/CentralDark/contents/CentralDark-Core/"
+    assert updater.API_URL == api + ".agents/skills/meta-lupa/SKILL.md?ref=main"
+    assert updater.FORMAT_API_URL == api + ".agents/skills/meta-lupa/KITS/METAGRILL-METALUPA/FORMATO-RESPOSTA-CANONICO.md?ref=main"
+    assert updater.SKILL_REPO_PATH == ".agents/skills/meta-lupa/SKILL.md"
+    assert updater.FORMAT_REPO_PATH == ".agents/skills/meta-lupa/KITS/METAGRILL-METALUPA/FORMATO-RESPOSTA-CANONICO.md"
+
+
 def test_oracle_autodeclarado_nao_prova_independencia():
     """A MetaLupa deve falhar fechado quando a independência do oracle não existe."""
     m = _load_meta_lupa()
