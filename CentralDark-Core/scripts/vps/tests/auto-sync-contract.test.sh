@@ -136,3 +136,116 @@ set -e
 [[ ! -s "$FAKE_LOG" ]] || fail "out-of-checkout service was restarted"
 
 printf 'PASS resolver matrix, isolated remote fast-forward, preservation, mutual exclusion, scoped restart and clean Git\n'
+
+# Literal filenames and broken symlinks are preserved in the original TSV.
+printf 'space-value\n' > "$ROOT/space name"
+printf 'literal-value\n' > "$ROOT/[literal]*"
+ln -s absent-fixture-target "$ROOT/dangling-link"
+bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh"
+[[ "$(cat "$ROOT/space name")" == space-value ]] || fail "space path not restored"
+[[ "$(cat "$ROOT/[literal]*")" == literal-value ]] || fail "literal pathspec not restored"
+[[ -L "$ROOT/dangling-link" && "$(readlink "$ROOT/dangling-link")" == absent-fixture-target ]] || fail "broken symlink not restored"
+
+# TSV-incompatible names must stop the entire current preservation preflight.
+for special in $'tab\tname' $'line\nname' $'cr\rname'; do
+  printf 'unsupported\n' > "$ROOT/$special"
+  before="$(git -C "$ROOT" rev-parse HEAD)"
+  if bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" >/dev/null 2>&1; then
+    fail "unsupported TSV name accepted"
+  fi
+  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$before" ]] || fail "HEAD moved on unsupported path"
+  [[ "$(cat "$ROOT/$special")" == unsupported && "$(cat "$ROOT/runtime-local.txt")" == preserve-me ]] || fail "preflight moved original"
+  grep -q 'PRESERVATION_UNSUPPORTED_PATH' "$ROOT/logs/auto-sync.log" || fail "missing blocked receipt"
+  rm -- "$ROOT/$special"
+done
+
+# Inject a manifest write failure before any movement.
+printf() {
+  if [[ "$1" == '%s\t%s\n' && "${INJECT_MANIFEST_FAIL:-}" == 1 ]]; then return 88; fi
+  builtin printf "$@"
+}
+export -f printf
+set +e
+INJECT_MANIFEST_FAIL=1 bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" >/dev/null 2>&1
+manifest_rc=$?
+set -e
+unset -f printf
+[[ "$manifest_rc" -eq 88 && "$(cat "$ROOT/runtime-local.txt")" == preserve-me && -L "$ROOT/dangling-link" ]] || fail "manifest failure moved a source"
+
+# Inject failure or crash only in the disposable fixture, at the selected mv.
+REAL_MV="$(command -v mv)"
+mkdir -p "$FIXTURE/crash-bin"
+cat > "$FIXTURE/crash-bin/mv" <<'SH'
+#!/usr/bin/env bash
+set -eu
+src="${@: -2:1}"; dst="${@: -1}"
+if [[ "$src" == "$CRASH_FIXTURE_ROOT/crash-only.txt" && "$dst" == "$CRASH_FIXTURE_ROOT-preserve/"* ]]; then
+  case "$INJECT_MOVE_MODE" in
+    before) exit 89 ;;
+    after) "$REAL_MV" "$@"; exit 90 ;;
+    kill) "$REAL_MV" "$@"; kill -KILL "$PPID" ;;
+    *) exit 64 ;;
+  esac
+else
+  exec "$REAL_MV" "$@"
+fi
+SH
+chmod +x "$FIXTURE/crash-bin/mv"
+printf 'crash-value\n' > "$ROOT/crash-only.txt"
+for mode in before after; do
+  set +e
+  PATH="$FIXTURE/crash-bin:$PATH" CRASH_FIXTURE_ROOT="$ROOT" REAL_MV="$REAL_MV" INJECT_MOVE_MODE="$mode" \
+    bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" >/dev/null 2>&1
+  move_rc=$?
+  set -e
+  [[ "$mode" == before && "$move_rc" -eq 89 || "$mode" == after && "$move_rc" -eq 90 ]] || fail "injected move failure not reproduced"
+  [[ "$(cat "$ROOT/crash-only.txt")" == crash-value ]] || fail "move failure did not preserve source"
+done
+set +e
+PATH="$FIXTURE/crash-bin:$PATH" CRASH_FIXTURE_ROOT="$ROOT" REAL_MV="$REAL_MV" INJECT_MOVE_MODE=kill \
+  bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" >/dev/null 2>&1
+crash_rc=$?
+set -e
+[[ "$crash_rc" -eq 137 && ! -e "$ROOT/crash-only.txt" ]] || fail "fixture crash not reproduced"
+shopt -s nullglob
+markers=("$ROOT-preserve"/auto-sync-untracked-*/.in-progress)
+[[ "${#markers[@]}" -eq 1 ]] || fail "interrupted journal marker missing"
+[[ "$(cat "$(dirname "${markers[0]}")/untracked/crash-only.txt")" == crash-value ]] || fail "interrupted backup missing"
+bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh"
+[[ "$(cat "$ROOT/crash-only.txt")" == crash-value ]] || fail "interrupted preservation not recovered"
+[[ "$(cat "$ROOT/[literal]*")" == literal-value && -L "$ROOT/dangling-link" ]] || fail "recovery lost another path"
+markers=("$ROOT-preserve"/auto-sync-untracked-*/.in-progress)
+[[ "${#markers[@]}" -eq 0 ]] || fail "interrupted journal not closed"
+
+# A newly tracked file wins; its historical local backup must not be consumed.
+printf 'local-collision\n' > "$ROOT/collision.txt"
+printf 'remote-collision\n' > "$WRITER/collision.txt"
+git -C "$WRITER" add collision.txt
+git -C "$WRITER" commit -qm collision
+git -C "$WRITER" push -q origin main
+bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh"
+[[ "$(cat "$ROOT/collision.txt")" == remote-collision ]] || fail "tracked collision overwritten"
+saved_collision=("$ROOT-preserve"/auto-sync-untracked-*/untracked/collision.txt)
+[[ "${#saved_collision[@]}" -eq 1 && "$(cat "${saved_collision[0]}")" == local-collision ]] || fail "collision backup lost"
+git -C "$WRITER" rm -q collision.txt
+git -C "$WRITER" commit -qm remove-collision
+git -C "$WRITER" push -q origin main
+bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh"
+[[ ! -e "$ROOT/collision.txt" && "$(cat "${saved_collision[0]}")" == local-collision ]] || fail "historical backup resurrected"
+[[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]] || fail "recovery changed tracked state"
+
+# Reject an entire invalid journal before restoring even its valid entry.
+bad="$ROOT-preserve/auto-sync-untracked-invalid-fixture"
+mkdir -p "$bad/untracked/.git"
+printf 'valid-backup\n' > "$bad/untracked/valid.txt"
+printf 'invalid-backup\n' > "$bad/untracked/.git/config"
+printf '%s\t%s\n' valid.txt "$bad/untracked/valid.txt" .git/config "$bad/untracked/.git/config" > "$bad/MANIFEST.tsv"
+: > "$bad/.in-progress"
+config_before="$(git -C "$ROOT" hash-object .git/config)"
+if bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" >/dev/null 2>&1; then
+  fail "invalid journal accepted"
+fi
+[[ ! -e "$ROOT/valid.txt" && "$(cat "$bad/untracked/valid.txt")" == valid-backup ]] || fail "partial invalid journal restored"
+[[ "$(git -C "$ROOT" hash-object .git/config)" == "$config_before" && -f "$bad/.in-progress" ]] || fail "invalid journal touched Git metadata"
+grep -q 'PRESERVATION_RECOVERY_REQUIRED' "$ROOT/logs/auto-sync.log" || fail "invalid journal did not block"
+printf 'PASS literal paths, fail-closed TSV preflight, write-ahead failures, interrupted journal recovery, collision and invalid journal\n'

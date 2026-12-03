@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Offline fixtures for the canonical skill synchronization owner."""
+import importlib.util
+import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 
 SCRIPT = Path(__file__).with_name("skill-sync-check.sh")
@@ -306,6 +310,68 @@ class SyncTest(unittest.TestCase):
         self.assertIn("PREFLIGHT_UNRESOLVED_ORACLE_REQUIRED=0", p.stdout)
         self.assertNotIn("CENTRALDARK_AUTO_SYNC=PASS", p.stdout)
         self.assertEqual(self.mirror.read_text(), "independent local edit\n")
+
+    @unittest.skipUnless(importlib.util.find_spec("croniter") and shutil.which("node"),
+                         "Hermes clock fixture requires its native croniter and node")
+    def test_same_clock_routes_due_groups_without_replay_or_guard_bypass(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.put("CentralDark-Core/scripts/skill-sync-check.sh", SCRIPT.read_text())
+        workflow = ".github/workflows/fixture.yml"
+        body = "name: fixture\non:\n  workflow_dispatch:\n"
+        self.put(workflow, body)
+        self.put("CentralDark-Core/" + workflow, body)
+        self.put("CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json",
+                 json.dumps({"clock_mode": "MANUAL_PAUSED_BY_CHEFE", "schedule_bindings": [
+                     {"cron": "* * * * *", "workflow": workflow, "capability": "READY"},
+                     {"cron": "*/1 * * * *", "workflow": ".github/workflows/missing.yml", "capability": "MISSING"},
+                 ]}))
+        # Fixture adapter only: prove exact calls into the existing dispatcher
+        # interface, with no network/API mutations.
+        self.put("CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.mjs",
+                 "import { appendFileSync } from 'node:fs';\n"
+                 "appendFileSync(process.env.HERMES_HOME + '/clock-calls', JSON.stringify(process.argv.slice(2)) + '\\n');\n")
+        self.sha = self.commit()
+        remote = self.base / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+        canonical = "https://github.com/ServerVpss/CentralDark.git"
+        self.git("config", "url." + remote.as_uri() + ".insteadOf", canonical)
+        self.git("remote", "add", "origin", canonical)
+        self.git("push", "-q", "-u", "origin", "main")
+        Path(str(self.repo) + ".centraldark-source-owner").write_text(
+            "owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n")
+        env = os.environ.copy()
+        env.pop("GITHUB_TOKEN", None)
+        env.update(CENTRALDARK_SOURCE_ROOT=str(self.repo), HERMES_HOME=str(self.home),
+                   CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
+                   CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
+                   CENTRALDARK_RECEIPT_DIR=str(self.home / "receipt"),
+                   GITHUB_REPOSITORY="ServerVpss/CentralDark")
+        owner = SCRIPT.parent / "hermes/centraldark-auto-sync.sh"
+        def invoke():
+            return subprocess.run(["bash", str(owner), "--skills-only", "--clock"], env=env,
+                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45)
+        p = invoke()
+        self.assertEqual(p.returncode, 2, p.stdout)
+        self.assertIn("GITHUB_CREDENTIAL_UNAVAILABLE", p.stdout)
+        self.assertIn("MISSING:PHYSICAL_MISSING", p.stdout)
+        self.assertFalse((self.home / "clock-calls").exists())
+        self.assertEqual(self.mirror.read_text(), "recipe-v1\n")
+        self.mirror.write_text("independent edit\n")
+        env["GITHUB_TOKEN"] = "fixture-only"
+        p = invoke()
+        self.assertEqual(p.returncode, 2, p.stdout)
+        self.assertIn("PREFLIGHT_UNRESOLVED_ORACLE_REQUIRED=0", p.stdout)
+        self.assertEqual(self.mirror.read_text(), "independent edit\n")
+        calls = self.home / "clock-calls"
+        self.assertEqual(calls.read_text().splitlines(), ['["--dispatch","--cron","* * * * *"]'])
+        # Set a receipt for the current minute to avoid a wall-clock boundary
+        # in this isolated fixture; the production clock has no time override.
+        (self.home / "receipt/last-workflow-minute").write_text(str(int(time.time()) // 60 + 1) + "\n")
+        p = invoke()
+        self.assertEqual(p.returncode, 2, p.stdout)
+        self.assertIn("DUPLICATE_NO_REEXECUTION", p.stdout)
+        self.assertEqual(len(calls.read_text().splitlines()), 1)
+        self.assertEqual(self.mirror.read_text(), "independent edit\n")
 
     def test_removed_reference_not_deleted(self):
         self.seed("CentralDark-Core/.agents/skills")
