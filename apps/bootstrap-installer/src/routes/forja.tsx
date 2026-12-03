@@ -29,7 +29,7 @@ export interface Result {
   output: string
 }
 
-export default function Forja({ onBack, api, readOnly = false, unavailableReason }: { onBack: () => void; api: { info: () => Promise<string>; run: (section: number, confirmed: boolean, question: string | null) => Promise<Result> }; readOnly?: boolean; unavailableReason?: string }) {
+export default function Forja({ onBack, api, readOnly = false, unavailableReason, webDiscovery }: { onBack: () => void; api: { info: () => Promise<string>; run: (section: number, confirmed: boolean, question: string | null) => Promise<Result> }; readOnly?: boolean; unavailableReason?: string; webDiscovery?: () => Promise<string> }) {
   const [root, setRoot] = useState<string | null>(null)
   const [error, setError] = useState('')
   const [active, setActive] = useState<number | null>(null)
@@ -37,6 +37,8 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState<Result | null>(null)
   const [busy, setBusy] = useState(false)
+  const [discovery, setDiscovery] = useState<string | null>(null)
+  const discoveryOnly = Boolean(unavailableReason && webDiscovery)
 
   useEffect(() => {
     if (unavailableReason) {return}
@@ -56,6 +58,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
     setPending(null)
     setError('')
     setResult(null)
+    setDiscovery(null)
     setBusy(true)
 
     try {
@@ -68,6 +71,16 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const select = (id: number) => {
+    if (discoveryOnly && id === 13 && webDiscovery) {
+      if (busy) return
+      setActive(id)
+      setError('')
+      setResult(null)
+      setDiscovery(null)
+      setBusy(true)
+      void webDiscovery().then(setDiscovery).catch(err => setError(String(err))).finally(() => setBusy(false))
+      return
+    }
     if (id === 7 || id === 15) {
       setPending(id)
       setActive(id)
@@ -87,7 +100,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
         <div>
           <p className="text-xs tracking-widest text-primary">CENTRALDARK · CORE</p>
           <h1 className="text-2xl font-semibold">Inventário / Forja</h1>
-          <p className="text-xs text-muted-foreground">{readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
+          <p className="text-xs text-muted-foreground">{discoveryOnly ? 'Descoberta HTTPS · execução local pendente de vínculo' : readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
         </div>
         <button className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50" disabled={busy} onClick={onBack} type="button">
           <ArrowLeft size={16} /> Voltar
@@ -96,13 +109,13 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <p className="mb-3 break-all text-xs text-muted-foreground">{unavailableReason ?? root ?? (error ? 'Checkout indisponível' : 'Verificando checkout local...')}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map(({ id, title, description, icon: Icon }) => (
-          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={Boolean(unavailableReason) || busy || !root || (readOnly && (id === 7 || id === 15))} key={id}
+          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || (discoveryOnly ? id !== 13 : Boolean(unavailableReason) || !root || (readOnly && (id === 7 || id === 15)))} key={id}
             onClick={() => select(id)}
             type="button">
             <Icon className="shrink-0 text-primary" size={20} />
             <span className="min-w-0">
               <span className="block text-sm font-medium">{title}</span>
-              <span className="block text-xs text-muted-foreground">{description}</span>
+              <span className="block text-xs text-muted-foreground">{discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
             </span>
           </button>
         ))}
@@ -123,8 +136,14 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
         </div>
       )}
       <div aria-live="polite" className="mt-4">
-        {busy && <p className="animate-pulse text-sm text-primary">Executando o Core · progresso indeterminado</p>}
+        {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
         {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        {discovery !== null && (
+          <div className="rounded-lg border border-border p-3">
+            <p className="mb-2 text-xs text-muted-foreground">Resultado da descoberta HTTPS · não é execução remota</p>
+            <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{discovery}</pre>
+          </div>
+        )}
         {result && (
           <div className="rounded-lg border border-border p-3">
             <p className="mb-2 text-xs text-muted-foreground">Código de saída: {result.exit_code ?? 'interrompido'} · leia o resultado do owner</p>

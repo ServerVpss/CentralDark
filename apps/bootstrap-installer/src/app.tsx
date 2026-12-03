@@ -17,6 +17,31 @@ import { $bootstrap, $route, initialize, startInstall } from './store'
 
 const native = isTauri()
 const loadReleaseInventory = native ? () => invoke<InstalledComponent[]>('get_release_inventory') : undefined
+// Public discovery is a real, read-only HTTPS request. It cannot pair a device
+// or execute a local command. Keep it separate from the native Core API.
+async function discoverMcp() {
+  const response = await fetch('https://mcp.centralldark.com/api/mcp-info', {
+    credentials: 'omit', redirect: 'error', cache: 'no-store',
+    signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json' }
+  })
+  if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Descoberta MCP indisponível (HTTP ' + response.status + ').')
+  }
+  const info = await response.json()
+  if (info.protocol !== 'centraldark-device-v1' || info.supabaseUrl?.replace(/\/$/, '') !== 'https://lyoigsqluyktoclwdaft.supabase.co') {
+    throw new Error('Identidade do servidor MCP não confirmada.')
+  }
+  return [
+    'Servidor: https://mcp.centralldark.com',
+    'Descoberta HTTPS: HTTP ' + response.status,
+    'Protocolo: ' + info.protocol,
+    'Projeto Supabase CentralDark: confirmado',
+    'Modo exclusivo de pareamento: ' + (info.pairingOnly === true ? 'sim' : 'não confirmado'),
+    'Sessão autenticada do dispositivo: não verificada',
+    'Execução remota e Core local: não verificados'
+  ].join('\n')
+}
+
 const forjaApi = {
   info: () => invoke<string>('forja_info'),
   run: (section: number, confirmed: boolean, question: string | null) => invoke<Result>('run_forja_section', { section, confirmed, question })
@@ -109,7 +134,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body" ref={cursorSurface}>
-        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} unavailableReason={native ? undefined : 'Navegador DEV: ponte nativa indisponível. Abra o CentralDark OS nativo para executar consultas da Forja.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} webDiscovery={native ? undefined : discoverMcp} unavailableReason={native ? undefined : 'Navegador DEV: consultas locais exigem o dispositivo autenticado. MCP / canais permite consultar o servidor HTTPS.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
