@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Offline fixtures for the canonical skill synchronization owner."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).with_name("skill-sync-check.sh")
+
+
+class SyncTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="cd-skill-sync-test-")
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        self.home = self.base / "home"
+        self.home.mkdir()
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "fixture")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.repo), *args], text=True).strip()
+
+    def put(self, path, value):
+        p = self.repo / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(value)
+        return p
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "fixture")
+        return self.git("rev-parse", "HEAD")
+
+    def seed(self, prefix):
+        self.prefix = prefix
+        self.mother = prefix + "/mother"
+        self.ref = self.mother + "/references/recipe.md"
+        self.put(self.mother + "/SKILL.md",
+                 "---\nname: mother\ncentraldark_autosync: true\ncentraldark_autosync_references: true\n---\nmethod\n")
+        self.put(self.ref, "recipe-v1\n")
+        self.put(self.mother + "/references/second.md", "second\n")
+        self.put(self.mother + "/references/implementation.py", "not synchronized\n")
+        self.put(self.mother + "/references/nested/hidden.md", "not synchronized\n")
+        self.put(prefix + "/other/SKILL.md",
+                 "---\nname: other\ncentraldark_autosync: true\n---\ncentraldark_autosync_references: true\n")
+        self.put(prefix + "/other/references/ignore.md", "excluded\n")
+        self.put(prefix + "/disabled/SKILL.md",
+                 "---\nname: disabled\n---\ncentraldark_autosync: true\n")
+        self.put(prefix + "/disabled/references/ignore.md", "excluded\n")
+        (self.repo / self.mother / "references/link.md").symlink_to("recipe.md")
+        self.sha = self.commit()
+        self.runtime = self.home / "skills"
+        self.mirror = self.runtime / "mother" / "references" / "recipe.md"
+
+    def run_sync(self, mode, expected=0, sha=None):
+        env = os.environ.copy()
+        env.update(CENTRALDARK_ROOT=str(self.repo),
+                   CENTRALDARK_SKILL_SYNC_REF=sha or self.sha,
+                   HERMES_HOME=str(self.home),
+                   CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
+                   CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"))
+        p = subprocess.run(["bash", str(SCRIPT), mode], env=env,
+                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=20)
+        self.assertEqual(p.returncode, expected, p.stdout)
+        return p.stdout
+
+    def assert_counts(self, output, **items):
+        for k, v in items.items():
+            self.assertIn(f"{k}={v}\n", output, output)
+
+    def test_current_root_and_scope(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.assert_counts(self.run_sync("--check"), AUTOSYNC_SKILLS=2,
+                           AUTOSYNC_REFERENCES=2, TARGETS=8, MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertFalse(self.mirror.exists())
+        self.assert_counts(self.run_sync("--apply"), INSTALLED=4, MAIN_RUNTIME_LOCK="PASS")
+        self.assertEqual(self.mirror.read_text(), "recipe-v1\n")
+        self.assertTrue((self.mirror.parent / "second.md").is_file())
+        for rel in ("mother/references/implementation.py", "mother/references/nested/hidden.md",
+                    "mother/references/link.md", "other/references/ignore.md", "disabled/SKILL.md"):
+            self.assertFalse((self.runtime / rel).exists(), rel)
+        self.assert_counts(self.run_sync("--seal"), SYNCED=8, UPDATED=0, INSTALLED=0,
+                           MAIN_RUNTIME_LOCK="PASS")
+
+    def test_legacy_root(self):
+        self.seed(".agents/skills")
+        self.assert_counts(self.run_sync("--seal"), AUTOSYNC_REFERENCES=2, TARGETS=8,
+                           MAIN_RUNTIME_LOCK="PASS")
+        self.assertEqual(self.mirror.read_text(), "recipe-v1\n")
+
+    def test_sealed_advance_and_backup(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.run_sync("--apply")
+        self.put(self.ref, "recipe-v2\n")
+        self.sha = self.commit()
+        self.assert_counts(self.run_sync("--seal"), UPDATED=1, MAIN_RUNTIME_LOCK="PASS")
+        self.assertEqual(self.mirror.read_text(), "recipe-v2\n")
+        backups = list((self.home / "backups/skill-sync").glob("*/RUNTIME/" + self.ref))
+        self.assertEqual(len(backups), 1)
+        self.assertEqual(backups[0].read_text(), "recipe-v1\n")
+
+    def test_ancestor_without_seal(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.mirror.parent.mkdir(parents=True)
+        self.mirror.write_text("recipe-v1\n")
+        self.put(self.ref, "recipe-v2\n")
+        self.sha = self.commit()
+        output = self.run_sync("--seal")
+        self.assertIn("basis=main_ancestor", output)
+        self.assertEqual(self.mirror.read_text(), "recipe-v2\n")
+
+    def test_independent_drift_preserved(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.run_sync("--apply")
+        self.mirror.write_text("local independent edit\n")
+        self.put(self.ref, "recipe-v2\n")
+        self.sha = self.commit()
+        self.assert_counts(self.run_sync("--seal", 20), ORACLE_REQUIRED=1,
+                           MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertEqual(self.mirror.read_text(), "local independent edit\n")
+
+    def test_symlink_target_preserved(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.run_sync("--apply")
+        outside = self.base / "outside"
+        outside.write_text("outside\n")
+        self.mirror.unlink()
+        self.mirror.symlink_to(outside)
+        output = self.run_sync("--seal", 20)
+        self.assertIn("ORACLE_REQUIRED_RUNTIME_UNSAFE_PATH", output)
+        self.assertEqual(outside.read_text(), "outside\n")
+        self.assertTrue(self.mirror.is_symlink())
+
+    def test_symlink_ancestor_preserved(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        outside = self.base / "outside"
+        outside.mkdir()
+        (self.runtime / "mother").mkdir(parents=True)
+        (self.runtime / "mother" / "references").symlink_to(outside, target_is_directory=True)
+        output = self.run_sync("--seal", 20)
+        self.assert_counts(output, ORACLE_REQUIRED=2, MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_missing_root_fails(self):
+        self.put("README.md", "no skills\n")
+        self.sha = self.commit()
+        self.runtime = self.home / "skills"
+        self.assertIn("BLOCKED_SOURCE_MISSING", self.run_sync("--seal", 65))
+
+    def test_ambiguous_root_fails(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.put(".agents/skills/other/SKILL.md", "---\nname: other\n---\n")
+        self.sha = self.commit()
+        self.assertIn("BLOCKED_AMBIGUOUS_CORE_ROOT", self.run_sync("--seal", 65))
+
+    def test_no_opt_in_fails(self):
+        self.put("CentralDark-Core/.agents/skills/other/SKILL.md", "---\nname: other\n---\ncentraldark_autosync: true\n")
+        self.sha = self.commit()
+        self.runtime = self.home / "skills"
+        self.assertIn("BLOCKED_NO_OPT_IN", self.run_sync("--seal", 65))
+
+    def test_lock_busy(self):
+        import fcntl
+        self.seed("CentralDark-Core/.agents/skills")
+        state = self.home / "state"
+        state.mkdir()
+        with (state / "centraldark-skill-sync.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.assertIn("BLOCKED_WRITER_LOCK", self.run_sync("--seal", 75))
+        self.assertFalse(self.mirror.exists())
+
+    def test_vps_fast_forward_hook(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        for name in ("agent", "gateway", "tools", "plugins", "apps"):
+            self.put(name + "/.keep", "")
+        self.put(".gitignore", "logs/\n")
+        self.put("CentralDark-Core/scripts/skill-sync-check.sh", SCRIPT.read_text())
+        vps_source = SCRIPT.parent / "vps/auto-sync-main.sh"
+        vps_script = self.put("CentralDark-Core/scripts/vps/auto-sync-main.sh", vps_source.read_text())
+        self.sha = self.commit()
+        self.run_sync("--seal")
+        remote = self.base / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+        self.git("remote", "add", "origin", str(remote))
+        self.git("push", "-q", "-u", "origin", "main")
+        writer = self.base / "writer"
+        subprocess.run(["git", "clone", "-q", str(remote), str(writer)], check=True)
+        def write_git(*args):
+            return subprocess.check_output(["git", "-C", str(writer), *args], text=True).strip()
+        write_git("config", "user.email", "test@example.invalid")
+        write_git("config", "user.name", "fixture")
+        (writer / self.ref).write_text("recipe-v2-vps-hook\n")
+        write_git("add", self.ref)
+        write_git("commit", "-qm", "reference-only main change")
+        write_git("push", "-q", "origin", "main")
+        promoted = write_git("rev-parse", "HEAD")
+        env = os.environ.copy()
+        env.update(CENTRALDARK_REPO_ROOT=str(self.repo), VPS_REPO_PATH="auto",
+                   HERMES_HOME=str(self.home),
+                   CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
+                   CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
+                   CENTRALDARK_MAIN_PULSE_RECONCILER=str(self.base / "nonexistent"))
+        p = subprocess.run(["bash", str(vps_script), "--manual"], env=env,
+                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertIn("SKILL_SYNC_PASS", p.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD"), promoted)
+        self.assertEqual(self.mirror.read_text(), "recipe-v2-vps-hook\n")
+        self.assertEqual(self.git("status", "--porcelain", "--untracked-files=no"), "")
+        # A checker-only change must also invoke the canonical sync hook.
+        checker = writer / "CentralDark-Core/scripts/skill-sync-check.sh"
+        checker.write_text(checker.read_text() + "\n# fixture: checker-only delta\n")
+        write_git("add", str(checker.relative_to(writer)))
+        write_git("commit", "-qm", "checker-only main change")
+        write_git("push", "-q", "origin", "main")
+        p = subprocess.run(["bash", str(vps_script), "--manual"], env=env,
+                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertIn("SKILL_SYNC_PASS", p.stdout)
+        self.assertEqual(self.git("rev-parse", "HEAD"), write_git("rev-parse", "HEAD"))
+        self.assertEqual(self.mirror.read_text(), "recipe-v2-vps-hook\n")
+
+    def test_removed_reference_not_deleted(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.run_sync("--apply")
+        (self.repo / self.ref).unlink()
+        self.sha = self.commit()
+        output = self.run_sync("--seal", 20)
+        self.assert_counts(output, AUTOSYNC_REFERENCES=1, TARGETS=6, ORACLE_REQUIRED=1,
+                           MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertIn("ORACLE_REQUIRED_RUNTIME_RETAINED_REFERENCE", output)
+        self.assertEqual(self.mirror.read_text(), "recipe-v1\n")
+        # Simulate an explicit owner reconciliation, never performed by the sync.
+        self.mirror.unlink()
+        self.assert_counts(self.run_sync("--seal"), ORACLE_REQUIRED=0, MAIN_RUNTIME_LOCK="PASS")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
