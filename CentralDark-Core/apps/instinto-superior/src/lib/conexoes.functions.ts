@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { MCP_HEALTH_URL, mcpCatalogUrl } from "./mcp-admin.functions";
 
 const CONNECTIONS_SOURCE = "Supabase CentralDark · Contas / Conexões";
@@ -46,7 +47,7 @@ export const lerConexoesCentralDark = createServerFn({ method: "GET" })
     // O Hub e um setor do Cockpit, nao um dominio ou broker publico de leitura.
     // O cliente Supabase da sessao e administrado pelo middleware + RLS existente.
     // O esquema gerado ainda nao contem estas tabelas: a consulta e tipada no limite.
-    const banco = context.supabase as unknown as { from: (table: string) => any };
+    const banco = context.supabase as unknown as SupabaseClient;
     try {
       const [provedores, conexoes] = await Promise.all([
         banco.from("oauth_providers")
@@ -122,7 +123,7 @@ export const lerSaudeInfraCentralDark = createServerFn({ method: "GET" })
       }
     };
 
-    const banco = context.supabase as unknown as { from: (table: string) => any };
+    const banco = context.supabase as unknown as SupabaseClient;
     const [contasRead, mcpHealth, mcpTools] = await Promise.all([
       banco.from("oauth_providers").select("id", { count: "exact", head: true }).eq("enabled", true),
       ler(MCP_HEALTH_URL),
