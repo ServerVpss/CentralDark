@@ -249,8 +249,9 @@ while IFS= read -r line; do
   [[ -n "$rel" && -e "$REPO/$rel" ]] || continue
   saved="$PRESERVE_DIR/untracked/$rel"
   mkdir -p "$(dirname "$saved")"
-  mv -- "$REPO/$rel" "$saved"
+  # Write intent before moving; if the journal write fails, leave source untouched.
   printf '%s\t%s\n' "$rel" "$saved" >> "$PRESERVE_MANIFEST"
+  mv -- "$REPO/$rel" "$saved"
 done < <(git status --porcelain --untracked-files=normal)
 if [[ -s "$PRESERVE_MANIFEST" ]]; then
   log "PRESERVE" "untracked runtime scopes moved to $PRESERVE_DIR"
