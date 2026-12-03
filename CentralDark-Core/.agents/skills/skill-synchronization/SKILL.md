@@ -32,7 +32,7 @@ FETCH_ORIGIN_BEFORE_WORK=true
 REMEASURE_MAIN_BEFORE_MUTATION=true
 RUNTIME_SEAL_BINDS_TO_MAIN_SHA=true
 
-Only skills with centraldark_autosync: true are in automatic scope. This avoids bulk-enabling unrelated third-party/security skills.
+Only skills with centraldark_autosync: true are in automatic scope. This avoids bulk-enabling unrelated third-party/security skills. Resolve the pinned canonical tree at CentralDark-Core/.agents/skills (legacy .agents/skills only when it is the sole source). An additional centraldark_autosync_references: true in a skill frontmatter explicitly opts in its direct tracked regular references/*.md files; the existing hash, backup, writer lock and drift checks apply to each. No scripts, nested directories, symlinks, or other skills enter this reference scope. A previously sealed reference removed from the canonical inventory or opt-in scope is preserved if still present in the runtime, reported as ORACLE_REQUIRED_RUNTIME_RETAINED_REFERENCE, and prevents MAIN_RUNTIME_LOCK=PASS until explicitly reconciled. The seal proves current authorized targets and known retained references, not an inventory of every untracked runtime file.
 
 ## Receita SSH visual — consumo e sync
 
@@ -101,7 +101,7 @@ Este script não comenta no PR #1562 nem usa `jq`; o receipt é a saída do pró
 
 ## Modes
 
---check = read-only classification.
+--check = classification without changing skill files or the seal; it may fetch and acquire the existing lock.
 --apply = safe main-to-runtime convergence.
 --seal = apply and fail nonzero if any opt-in skill remains divergent.
 
@@ -136,7 +136,7 @@ SYNCED != EXECUTED.
 
 O mesmo owner `scripts/skill-sync-check.sh` preserva **dois universos distintos**:
 
-- **Sincronizacao autorizada:** somente `SKILL.md` da `main` com `centraldark_autosync: true` via `--check|--apply|--seal`, writer unico, lock, backup e contraprova SHA.
+- **Sincronizacao autorizada:** `SKILL.md` da `main` com `centraldark_autosync: true` e referências Markdown diretas somente para skills com o opt-in adicional `centraldark_autosync_references: true` via `--check|--apply|--seal`, writer unico, lock, backup e contraprova SHA.
 - **Descoberta ampliada:** Hermes possui `skills.external_dirs` nativo. Resolva o checkout e o `core_root` pelo BOOT; registre o caminho absoluto verificado de `CentralDark-Core/.agents/skills` nessa configuracao do perfil Hermes para que ele descubra o catalogo do projeto sem copiar todos os arquivos para `~/.hermes/skills`, preservando as skills locais e precedencia original.
 
 **Causa observada em 18/10/2026:** `hermes serve` tinha cwd `/root/.hermes/hermes-agent`; gateway cwd `/root/.hermes`. Apesar de `/root/CentralDark` figurar em `skills.trusted_project_dirs`, o descobridor de skills de projeto nao examina o repo quando o cwd da sessao fica fora dele.
