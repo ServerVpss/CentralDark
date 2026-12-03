@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { parseForjaObservations } from './src/lib/forja-observation'
 import { RELEASE_SOURCES, parseReleases } from '../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog'
 
 // Hermes Setup — Tauri-targeted Vite config.
@@ -26,7 +27,7 @@ function publicReleaseFeed() {
     apply: 'serve' as const,
     configureServer(server: import('vite').ViteDevServer) {
       if (server.config.base !== '/install/') return
-      // Only project the last explicitly measured optional-component state.
+      // Only project the last explicitly measured inventory state.
       // No HTTP-triggered process, shell, credential or arbitrary file access.
       server.middlewares.use(async (req, res, next) => {
         if (req.url !== '/install/__forja-observation') return next()
@@ -38,14 +39,7 @@ function publicReleaseFeed() {
         }
         try {
           const data = JSON.parse(await readFile(path.join(server.config.root, '.centraldark-forja-observation.json'), 'utf8'))
-          const validReason = ['servico parado', 'CLI nao instalada ou ausente do PATH']
-          if (data?.component !== 'KylinBot' || data?.target !== 'Forja' || data?.status !== 'OFFLINE'
-            || !validReason.includes(data.reason) || typeof data.observedAt !== 'string'
-            || !Number.isFinite(Date.parse(data.observedAt)) || Date.parse(data.observedAt) > Date.now() + 60000) {
-            throw new Error('Invalid observation')
-          }
-          res.end(JSON.stringify({ component: 'KylinBot', target: 'Forja', status: 'OFFLINE',
-            reason: data.reason, observedAt: data.observedAt }))
+          res.end(JSON.stringify(parseForjaObservations(data)))
         } catch { res.statusCode = 503; res.end('{}') }
       })
       const cache = new Map<string, { expires: number; pending: Promise<string> }>()

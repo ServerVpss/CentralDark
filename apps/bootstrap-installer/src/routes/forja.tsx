@@ -4,6 +4,7 @@ import {
   HardDrive, MessageSquare, Monitor, Network, RefreshCw, ShieldCheck, Terminal
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { parseForjaObservations, type Observation } from '../lib/forja-observation'
 
 const sections = [
   { id: 1, title: 'Sistema', description: 'Linux e montagem', icon: Terminal },
@@ -29,16 +30,9 @@ export interface Result {
   output: string
 }
 
-type BotObservation = {
-  component: 'KylinBot'
-  target: 'Forja'
-  status: 'OFFLINE'
-  reason: 'servico parado' | 'CLI nao instalada ou ausente do PATH'
-  observedAt: string
-}
-
-function observationReason(observation: BotObservation) {
-  return observation.reason === 'servico parado' ? 'Serviço parado' : 'CLI ausente ou fora do PATH'
+function observationSummary(observation: Observation) {
+  if (observation.id === 6 && observation.summary === 'Servico parado') return 'Serviço parado'
+  return observation.summary
 }
 
 export default function Forja({ onBack, api, readOnly = false, unavailableReason, webDiscovery }: { onBack: () => void; api: { info: () => Promise<string>; run: (section: number, confirmed: boolean, question: string | null) => Promise<Result> }; readOnly?: boolean; unavailableReason?: string; webDiscovery?: () => Promise<string> }) {
@@ -51,7 +45,9 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   const [busy, setBusy] = useState(false)
   const [discovery, setDiscovery] = useState<string | null>(null)
   const discoveryOnly = Boolean(unavailableReason && webDiscovery)
-  const [botObservation, setBotObservation] = useState<BotObservation | null>(null)
+  const [observations, setObservations] = useState<Observation[]>([])
+  const [observationOwner, setObservationOwner] = useState('')
+  const activeObservation = observations.find(row => row.id === active)
 
   useEffect(() => {
     if (!discoveryOnly || !import.meta.env.DEV || import.meta.env.BASE_URL !== '/install/') return
@@ -62,10 +58,11 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
     }).then(async response => {
       if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
       const data = await response.json()
-      if (data?.component === 'KylinBot' && data.target === 'Forja' && data.status === 'OFFLINE'
-        && ['servico parado', 'CLI nao instalada ou ausente do PATH'].includes(data.reason)
-        && typeof data.observedAt === 'string' && Number.isFinite(Date.parse(data.observedAt))
-        && !controller.signal.aborted) setBotObservation(data as BotObservation)
+      const snapshot = parseForjaObservations(data)
+      if (!controller.signal.aborted) {
+        setObservations(snapshot.sections)
+        setObservationOwner(snapshot.ownerBlob)
+      }
     }).catch(() => { /* No observation is not proof of offline. */ })
     return () => controller.abort()
   }, [discoveryOnly])
@@ -101,7 +98,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const select = (id: number) => {
-    if (discoveryOnly && id === 6 && botObservation) {
+    if (discoveryOnly && observations.some(row => row.id === id)) {
       setActive(id)
       setError('')
       setResult(null)
@@ -137,25 +134,31 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
         <div>
           <p className="text-xs tracking-widest text-primary">CENTRALDARK · CORE</p>
           <h1 className="text-2xl font-semibold">Inventário / Forja</h1>
-          <p className="text-xs text-muted-foreground">{discoveryOnly ? 'Descoberta HTTPS · execução local pendente de vínculo' : readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
+          <p className="text-xs text-muted-foreground">{discoveryOnly ? 'Últimos inventários do Core · descoberta HTTPS' : readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
         </div>
         <button className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50" disabled={busy} onClick={onBack} type="button">
           <ArrowLeft size={16} /> Voltar
         </button>
       </div>
       <p className="mb-3 break-all text-xs text-muted-foreground">{unavailableReason ?? root ?? (error ? 'Checkout indisponível' : 'Verificando checkout local...')}</p>
+      {discoveryOnly && observations.length > 0 && (
+        <p className="mb-3 text-xs text-muted-foreground">{observations.length} cartões com registros do Linux. As consultas locais exibem a última medição; execução remota ainda não vinculada.</p>
+      )}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map(({ id, title, description, icon: Icon }) => (
-          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || (discoveryOnly ? (id !== 13 && !(id === 6 && botObservation)) : Boolean(unavailableReason) || !root || (readOnly && (id === 7 || id === 15)))} key={id}
+        {sections.map(({ id, title, description, icon: Icon }) => {
+          const observation = discoveryOnly ? observations.find(row => row.id === id) : undefined
+          return (
+          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || (discoveryOnly ? (id !== 13 && !observations.some(row => row.id === id)) : Boolean(unavailableReason) || !root || (readOnly && (id === 7 || id === 15)))} key={id}
             onClick={() => select(id)}
             type="button">
             <Icon className="shrink-0 text-primary" size={20} />
             <span className="min-w-0">
               <span className="block text-sm font-medium">{title}</span>
-              <span className="block text-xs text-muted-foreground">{discoveryOnly && id === 6 && botObservation ? 'OFFLINE · ' + observationReason(botObservation) : discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
+              <span className="block text-xs text-muted-foreground">{observation ? observation.status + ' · ' + observationSummary(observation) : discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
             </span>
           </button>
-        ))}
+          )
+        })}
       </div>
       {pending !== null && (
         <div className="mt-4 rounded-lg border border-primary p-3">
@@ -175,12 +178,13 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <div aria-live="polite" className="mt-4">
         {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
         {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
-        {discoveryOnly && active === 6 && botObservation && (
+        {discoveryOnly && activeObservation && (
           <div className="rounded-lg border border-border p-3">
-            <p className="text-sm font-medium">KylinBot · OFFLINE</p>
-            <p className="mt-1 text-sm text-muted-foreground">Motivo: {observationReason(botObservation)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Forja · Última medição do Core: {new Date(botObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
-            <p className="mt-1 text-xs text-muted-foreground">Componente opcional. Observação registrada, não consulta ao vivo pelo navegador. Não bloqueia os demais inventários.</p>
+            <p className="text-sm font-medium">{sections.find(row => row.id === activeObservation.id)?.title} · {activeObservation.status}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{activeObservation.id === 6 ? 'Motivo: ' : ''}{observationSummary(activeObservation)}</p>
+            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{activeObservation.details}</pre>
+            <p className="mt-1 text-xs text-muted-foreground">Forja · Última medição/registro: {new Date(activeObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
+            <p className="mt-1 text-xs text-muted-foreground">Core: {observationOwner.slice(0, 12)} · {activeObservation.exitCode === null ? 'Resumo ou recibo; sem nova execução' : 'Código de saída: ' + activeObservation.exitCode}. Registro, não execução ao vivo pelo navegador.</p>
           </div>
         )}
         {discovery !== null && (
