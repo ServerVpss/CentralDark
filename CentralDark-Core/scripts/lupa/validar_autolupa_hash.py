@@ -29,13 +29,13 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILL = ROOT / ".agents/skills/meta-lupa/SKILL.md"
 GUARD = ROOT / ".agents/skills/meta-lupa/AUTOLUPA_CANONICAL_SHA"
 AUTHORITY_APPROVAL = ROOT / "scripts/lupa/authority-approval.mjs"
-API_URL = "https://api.github.com/repos/ServerVpss/CentralDark/contents/.agents/skills/meta-lupa/SKILL.md?ref=main"
+API_URL = "https://api.github.com/repos/ServerVpss/CentralDark/contents/CentralDark-Core/.agents/skills/meta-lupa/SKILL.md?ref=main"
 SKILL_REPO_PATH = ".agents/skills/meta-lupa/SKILL.md"
 
 FORMAT_REPO_PATH = ".agents/skills/meta-lupa/KITS/METAGRILL-METALUPA/FORMATO-RESPOSTA-CANONICO.md"
 FORMAT_PATH = ROOT / FORMAT_REPO_PATH
 FORMAT_GUARD = ROOT / ".agents/skills/meta-lupa/KITS/METAGRILL-METALUPA/FORMATO_CANONICAL_SHA"
-FORMAT_API_URL = f"https://api.github.com/repos/ServerVpss/CentralDark/contents/{FORMAT_REPO_PATH}?ref=main"
+FORMAT_API_URL = f"https://api.github.com/repos/ServerVpss/CentralDark/contents/CentralDark-Core/{FORMAT_REPO_PATH}?ref=main"
 FORMAT_PIN = "b3e31bdc271b53272ad42181b8246aa85f880868"
 
 CANONICAL_AUTHORITY_RECEIPT = "AUTHORITY_APPROVED=true AUTHORITY=SEGREDO/CHEFE SOURCE=github-label:permito-segredo"
