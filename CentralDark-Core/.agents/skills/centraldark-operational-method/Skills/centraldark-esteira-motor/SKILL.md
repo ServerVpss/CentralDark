@@ -369,3 +369,13 @@ PRÓXIMO_CURSOR=
 - Aceitar arquivo vindo da VPS sem contar linhas e rodar o teste dos dois lados.
 - Chamar causa de resolvida porque o sintoma sumiu na hora; remedir depois.
 - Culpar git/rede por `Operation not permitted` sem checar `lsattr`.
+
+## Falha de inicializacao antes do primeiro job
+
+startup_failure com jobs=0 e sem logs de job prova apenas que nenhum job
+iniciou. Comparar eventos, configuracao, anotacoes disponiveis, fila e log
+do runner antes de atribuir a causa a runs-on, YAML, cota, spending limit,
+pagamento ou politica. Runner online/listening nao prova Actions executando.
+Nao reinstalar runner nem reescrever workflow por esse sintoma isolado.
+Se houver gatilho recursivo, provar o ciclo e testar a interrupcao; remover
+a recursao nao prova que o bloqueio de inicializacao foi resolvido.
