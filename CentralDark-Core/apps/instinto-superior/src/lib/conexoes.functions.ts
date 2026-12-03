@@ -2,8 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { MCP_HEALTH_URL, mcpCatalogUrl } from "./mcp-admin.functions";
 
-const DEFAULT_HUB_BASE = "https://hub.centralldark.com";
-const REQUEST_TIMEOUT_MS = 8_000;
+const CONNECTIONS_SOURCE = "Supabase CentralDark · Contas / Conexões";
 
 type Provider = {
   id: string;
@@ -32,10 +31,6 @@ export type EstadoConexoesCentralDark = {
   erro: string | null;
 };
 
-function hubBase() {
-  return (process.env["CENTRALDARK_HUB_BASE_URL"] ?? DEFAULT_HUB_BASE).replace(/\/$/, "");
-}
-
 export const lerConexoesCentralDark = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<EstadoConexoesCentralDark> => {
@@ -48,62 +43,43 @@ export const lerConexoesCentralDark = createServerFn({ method: "GET" })
 
     if (erroPapel || !papel) throw new Response("Proibido", { status: 403 });
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
+    // O Hub e um setor do Cockpit, nao um dominio ou broker publico de leitura.
+    // O cliente Supabase da sessao e administrado pelo middleware + RLS existente.
+    // O esquema gerado ainda nao contem estas tabelas: a consulta e tipada no limite.
+    const banco = context.supabase as unknown as { from: (table: string) => any };
     try {
-      const resposta = await fetch(
-        `${hubBase()}/api/welcome-kit?user_id=${encodeURIComponent(context.userId)}`,
-        {
-          headers: { accept: "application/json" },
-          cache: "no-store",
-          signal: controller.signal,
-        },
-      );
-
-      if (!resposta.ok) {
+      const [provedores, conexoes] = await Promise.all([
+        banco.from("oauth_providers")
+          .select("id,display_name,auth_type,tier")
+          .eq("enabled", true).order("display_name"),
+        banco.from("oauth_connections")
+          .select("id,provider_id,account_label,status,last_test_status,last_test_at,expires_at")
+          .eq("user_id", context.userId).order("consent_at", { ascending: false }),
+      ]);
+      if (provedores.error || conexoes.error) {
         return {
-          estado: "FAIL",
-          fonte: hubBase(),
-          medidoEm: new Date().toISOString(),
-          userId: context.userId,
-          providers: [],
-          connections: [],
-          erro: `HTTP ${resposta.status}`,
+          estado: "FAIL", fonte: CONNECTIONS_SOURCE,
+          medidoEm: new Date().toISOString(), userId: context.userId,
+          providers: [], connections: [], erro: "CONTAS_SUPABASE_READ_FAILED",
         };
       }
-
-      const payload = (await resposta.json()) as {
-        ok?: boolean;
-        providers?: Provider[];
-        connections?: Connection[];
-      };
-
       return {
-        estado: payload.ok === true ? "PASS" : "UNKNOWN",
-        fonte: hubBase(),
-        medidoEm: new Date().toISOString(),
-        userId: context.userId,
-        providers: Array.isArray(payload.providers) ? payload.providers : [],
-        connections: Array.isArray(payload.connections) ? payload.connections : [],
-        erro: payload.ok === true ? null : "Broker respondeu sem ok=true",
+        estado: "PASS", fonte: CONNECTIONS_SOURCE,
+        medidoEm: new Date().toISOString(), userId: context.userId,
+        providers: (provedores.data ?? []) as Provider[],
+        connections: (conexoes.data ?? []) as Connection[],
+        erro: null,
       };
-    } catch (erro) {
+    } catch {
       return {
-        estado: "UNKNOWN",
-        fonte: hubBase(),
-        medidoEm: new Date().toISOString(),
-        userId: context.userId,
-        providers: [],
-        connections: [],
-        erro: erro instanceof Error ? erro.message : String(erro),
+        estado: "UNKNOWN", fonte: CONNECTIONS_SOURCE,
+        medidoEm: new Date().toISOString(), userId: context.userId,
+        providers: [], connections: [], erro: "CONTAS_SUPABASE_UNREACHABLE",
       };
-    } finally {
-      clearTimeout(timeout);
     }
   });
 
-/** Sonda ADMIN read-only: provas do Hub e MCP, jamais credenciais.
+/** Sonda ADMIN read-only: catálogo interno de contas e MCP, jamais credenciais.
  * HTTP 200 isolado nao equivale a integracao funcional nem a receita P0 ativa.
  */
 export const lerSaudeInfraCentralDark = createServerFn({ method: "GET" })
@@ -146,11 +122,13 @@ export const lerSaudeInfraCentralDark = createServerFn({ method: "GET" })
       }
     };
 
-    const [hubHealth, mcpHealth, mcpTools] = await Promise.all([
-      ler(`${hubBase()}/health`),
+    const banco = context.supabase as unknown as { from: (table: string) => any };
+    const [contasRead, mcpHealth, mcpTools] = await Promise.all([
+      banco.from("oauth_providers").select("id", { count: "exact", head: true }).eq("enabled", true),
       ler(MCP_HEALTH_URL),
       ler(mcpCatalogUrl()),
     ]);
+    const contasEstado = contasRead.error ? "UNKNOWN" as const : "ONLINE" as const;
 
     const health = mcpHealth.body;
     const catalog = mcpTools.body;
@@ -182,9 +160,9 @@ export const lerSaudeInfraCentralDark = createServerFn({ method: "GET" })
       : recipePass ? "PASS" as const : "DRIFT" as const;
 
     return {
-      hub: hubHealth.estado,
+      hub: contasEstado, // campo legado: mede o catálogo interno de contas, não um domínio Hub
       mcp: mcpHealth.estado,
-      hubHttp: hubHealth.statusHttp,
+      hubHttp: null, // não há chamada HTTP ao subdomínio legado
       mcpHttp: mcpHealth.statusHttp,
       mcpCatalogo: catalogo,
       mcpCatalogVersion: typeof healthVersion === "string" ? healthVersion : null,

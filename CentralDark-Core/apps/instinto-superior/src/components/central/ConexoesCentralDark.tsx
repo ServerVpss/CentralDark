@@ -56,7 +56,7 @@ export function ConexoesCentralDark() {
   const multi = [...agrupadas.values()].filter((lista) => lista.length > 1).length;
 
   function statusBroker(providerId: string) {
-    if (dados?.estado !== "PASS") return "BROKER NÃO MEDIDO";
+    if (dados?.estado !== "PASS") return "CATÁLOGO DE CONTAS NÃO MEDIDO";
     const contas = agrupadas.get(providerId) ?? [];
     const testeRecente = contas.some((conta) => {
       const teste = (conta.last_test_status ?? "").toLowerCase();
@@ -73,9 +73,12 @@ export function ConexoesCentralDark() {
   async function conectar(providerId: string) {
     // Transporte OAuth só é acionável quando a consulta viva ao owner retornou PASS.
     if (!dados?.userId || typeof window === "undefined") return;
-    if (providerId !== "cloudflare" && dados.estado !== "PASS") return;
-    const base =
-      providerId === "cloudflare" ? window.location.origin : dados.fonte.replace(/\/$/, "");
+    // Sem o broker legado, nao redirecionar para hosts externos do Hub.
+    if (providerId !== "cloudflare") {
+      setOauthError("OAUTH_LEGADO_INDISPONIVEL_NO_COCKPIT");
+      return;
+    }
+    const base = window.location.origin;
     const params = new URLSearchParams({
       user_id: dados.userId,
       redirect_to: window.location.href,
@@ -107,7 +110,6 @@ export function ConexoesCentralDark() {
       }
       return;
     }
-    window.location.href = `${base}/oauth/${providerId}/start?${params.toString()}`;
   }
 
   return (
@@ -115,7 +117,7 @@ export function ConexoesCentralDark() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] tracking-[0.2em] text-neon-blue uppercase">
-            Owner canônico · oauth-broker
+            Owner canônico · Supabase CentralDark / Contas
           </p>
           <h3 id="contas-conexoes-title" className="mt-3 text-2xl font-semibold">
             Contas / Conexões
@@ -172,7 +174,7 @@ export function ConexoesCentralDark() {
           const ativasProvider = contas.filter((c) => c.status === "active").length;
           const oauthDisponivel = OAUTH_START_SUPPORTED.has(item.id);
           const inicioPermitido = Boolean(
-            dados?.userId && (item.id === "cloudflare" || dados?.estado === "PASS"),
+            dados?.userId && item.id === "cloudflare",
           );
           return (
             <article key={item.id} className="panel p-5">
@@ -216,12 +218,12 @@ export function ConexoesCentralDark() {
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <a className="rounded-lg border border-border bg-muted/20 p-4 hover:border-neon-blue" href="https://github.com/ServerVpss/CentralDark" target="_blank" rel="noopener noreferrer">
             <strong className="block text-sm">GitHub</strong>
-            <span className="mt-2 block text-xs text-muted-foreground">Broker: {statusBroker("github")}</span>
+            <span className="mt-2 block text-xs text-muted-foreground">Contas: {statusBroker("github")}</span>
             <span className="mt-2 block text-[11px] text-neon-blue">Abrir repositório ↗</span>
           </a>
           <div className="rounded-lg border border-border bg-muted/20 p-4">
             <strong className="block text-sm">VPS CentralDark</strong>
-            <span className="mt-2 block text-xs text-muted-foreground">MCP: {rotuloTecnicoHumano(saude.data?.mcp)} · Hub: {rotuloTecnicoHumano(saude.data?.hub)}</span>
+            <span className="mt-2 block text-xs text-muted-foreground">MCP: {rotuloTecnicoHumano(saude.data?.mcp)} · Contas: {rotuloTecnicoHumano(saude.data?.hub)}</span>
             <span className="mt-2 block text-xs text-muted-foreground">
               Catálogo: {rotuloTecnicoHumano(saude.data?.mcpCatalogo)} · {saude.data?.mcpToolCount ?? "quantidade não informada"} ferramentas
             </span>
@@ -234,7 +236,7 @@ export function ConexoesCentralDark() {
           </div>
           <a className="rounded-lg border border-border bg-muted/20 p-4 hover:border-neon-blue" href="https://drive.google.com/drive/folders/1eVFHzLZxsDmfjy1yL5-rbD4gO85B-7Uw" target="_blank" rel="noopener noreferrer">
             <strong className="block text-sm">Google Drive</strong>
-            <span className="mt-2 block text-xs text-muted-foreground">Broker: {statusBroker("gdrive")}</span>
+            <span className="mt-2 block text-xs text-muted-foreground">Contas: {statusBroker("gdrive")}</span>
             <span className="mt-2 block text-[11px] text-neon-blue">Abrir pasta ↗</span>
           </a>
           <div className="rounded-lg border border-border bg-muted/20 p-4">
@@ -271,7 +273,7 @@ export function ConexoesCentralDark() {
           <Button
             className="mt-4"
             variant="outline"
-            disabled={!dados?.userId || dados?.estado !== "PASS"}
+            disabled // GitHub OAuth legado: falta rota de callback no Cockpit
             onClick={() => void conectar("github")}
           >
             <Link2 /> Autorizar via OAuth
@@ -298,7 +300,7 @@ export function ConexoesCentralDark() {
         <article className="panel p-5">
           <KeyRound className="size-5 text-gold" />
           <span className="mt-3 block font-mono text-[10px] text-muted-foreground uppercase">
-            Broker
+            Contas
           </span>
           <strong className="mt-1 block text-xl" title={`Estado técnico: ${dados?.estado ?? "UNKNOWN"}`}>{rotuloTecnicoHumano(dados?.estado)}</strong>
         </article>
@@ -327,7 +329,7 @@ export function ConexoesCentralDark() {
 
       {oauthError ? (
         <div role="alert" className="mt-5 rounded-lg border border-gold/30 p-3 text-sm text-gold">
-          Cloudflare OAuth: {oauthError}
+          Autorização de conta: {oauthError}
         </div>
       ) : null}
 
@@ -395,7 +397,7 @@ export function ConexoesCentralDark() {
                   className="mt-4"
                   variant="outline"
                   disabled={
-                    !dados?.userId || (providerId !== "cloudflare" && dados?.estado !== "PASS")
+                    !dados?.userId || providerId !== "cloudflare"
                   }
                   onClick={() => void conectar(providerId)}
                 >
