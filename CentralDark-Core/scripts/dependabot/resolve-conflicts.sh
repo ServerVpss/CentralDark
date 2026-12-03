@@ -477,8 +477,17 @@ while IFS= read -r -d '' SOURCE_PATH; do
 done < <(git diff --name-only --diff-filter=ACMRT -z "$SOURCE_BASE_SHA" HEAD -- '*.js' '*.mjs' '*.cjs' '*.jsx' '*.ts' '*.tsx' '*.json' '*.yml' '*.yaml' '*.sh' '*.ps1' '*.py')
 echo "PR_HEAD_COMMITTED_MARKER_PREFLIGHT=PASS"
 
+# Even a --no-commit merge needs a committer. Use the existing resolver
+# identity for both operations, independent of runner config or inherited IDs.
+costura_git_as_resolver() {
+  local name='CentralDark COSTURA Resolver'
+  local email='actions@users.noreply.github.com'
+  GIT_AUTHOR_NAME="$name" GIT_AUTHOR_EMAIL="$email" \
+    GIT_COMMITTER_NAME="$name" GIT_COMMITTER_EMAIL="$email" git "$@"
+}
+
 set +e
-MERGE_OUTPUT="$(git merge --no-commit --no-ff origin/main 2>&1)"
+MERGE_OUTPUT="$(costura_git_as_resolver merge --no-commit --no-ff origin/main 2>&1)"
 MERGE_STATUS=$?
 set -e
 printf '%s\n' "$MERGE_OUTPUT"
@@ -719,9 +728,7 @@ if [ "$REMOTE_PR_SHA" != "$PR_HEAD_SHA" ] || [ "$REMOTE_MAIN_SHA" != "$MAIN_SHA"
   exit 21
 fi
 
-git -c user.name='CentralDark COSTURA Resolver' \
-    -c user.email='actions@users.noreply.github.com' \
-    commit --no-edit
+costura_git_as_resolver commit --no-edit
 
 NEW_HEAD="$(git rev-parse HEAD)"
 git "${GIT_AUTH[@]}" push origin "HEAD:refs/heads/${PR_HEAD_REF}"

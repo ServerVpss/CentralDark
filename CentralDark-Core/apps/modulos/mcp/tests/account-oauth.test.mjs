@@ -174,6 +174,15 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
     const decode=r=>JSON.parse(r.body.result.content[0].text);
     try {
         await waitReady();
+        await t.test("canonical MCP resource advertises both supported OAuth scopes",async()=>{
+            const res=await fetch(base+"/.well-known/oauth-protected-resource");
+            assert.equal(res.status,200);
+            const meta=await res.json();
+            assert.equal(meta.resource,origin+"/api/mcp");
+            assert.deepEqual(meta.scopes_supported,["mcp","admin"]);
+            const denied=await post("/api/mcp",{jsonrpc:"2.0",id:0,method:"tools/list"},{Accept:"application/json, text/event-stream"});
+            assert.equal(denied.status,401);
+        });
         const register=await post("/register",{client_name:"Account fixture",redirect_uris:[base+"/callback"],token_endpoint_auth_method:"none"});
         assert.equal(register.status,201);
         const client=(await register.json()).client_id;
@@ -209,7 +218,23 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             const own=["mcp_account_info","mcp_my_devices"];
             assert.deepEqual(await names(user),own);
             assert.deepEqual(await names(moderator),own);
-            assert.deepEqual(await names(adminPersonal),own);
+            assert.deepEqual(await names(adminPersonal),["mcp_account_info","mcp_admin_status","mcp_my_devices"]);
+            const discovery=(await rpc(adminPersonal,"tools/list")).body.result.tools;
+            const statusTool=discovery.find(tool=>tool.name==="mcp_admin_status");
+            const scheme=[{type:"oauth2",scopes:["mcp","admin"]}];
+            assert.deepEqual(statusTool._meta.securitySchemes,scheme);
+            const basicTool=discovery.find(tool=>tool.name==="mcp_account_info");
+            assert.deepEqual(basicTool._meta.securitySchemes,[{type:"oauth2",scopes:["mcp"]}]);
+            const personal=decode(await call(adminPersonal,"mcp_account_info"));
+            assert.equal(personal.admin_authorized,false);
+            const stepUp=(await call(adminPersonal,"mcp_admin_status")).body.result;
+            assert.equal(stepUp.isError,true);
+            assert.match(stepUp._meta["mcp/www_authenticate"][0],/scope="mcp admin"/);
+            assert.match(stepUp._meta["mcp/www_authenticate"][0],/error="insufficient_scope"/);
+            assert.equal((await call(user,"mcp_admin_status")).body.result.isError,true);
+            assert.equal((await call(moderator,"mcp_admin_status")).body.result.isError,true);
+            assert.equal((await call(adminPersonal,"mcp_admin_call",{tool:"mcp_status"})).body.result.isError,true);
+            assert.equal((await call(admin,"mcp_admin_status")).body.result.isError,false);
             const adminNames=await names(admin);
             assert.ok(adminNames.includes("mcp_status")&&adminNames.includes("mcp_admin_call"));
             assert.ok(adminNames.length>own.length);

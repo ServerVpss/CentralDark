@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const obsidianWriter = require('./obsidian-writer.cjs');
 
-const CONSCIENCIA_DIR = path.resolve('/root/CentralDark/docs/CONSCIENCIA');
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../../../..');
+const CONSCIENCIA_DIR = path.join(CORE_ROOT, 'docs/CONSCIENCIA');
 
 function listarArquivos() {
   if (!fs.existsSync(CONSCIENCIA_DIR)) return [];

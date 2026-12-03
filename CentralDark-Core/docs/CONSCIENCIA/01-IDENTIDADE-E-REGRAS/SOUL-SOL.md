@@ -26,6 +26,12 @@ last_updated_utc: "2026-11-05T23:42:13.800Z"
 **Referência visual sem novo owner:** PR #2119, artefato `apps/instinto-superior/docs/CENTRALDARK-OS.html`; interface funcional existente: `apps/instinto-superior/src/components/central/CockpitShell.tsx`. A evolução visível do fork Hermes reutiliza **seus próprios componentes Desktop, scripts de atualização, TUI/CLI e Web**, sem outro executor. Publicação do código na `main` não basta: requer teste e leitura visual após atualização.
 <!-- /CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+**🎨 Lei visual permanente do CHEFE (24/11/2026):** qualquer projeto/superfície CENTRALDARK herda o sistema visual canônico do Core em `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e o tema ativo do aplicativo, reutilizando componentes e tokens antes de criar outros. A mesma qualidade de janela deve alcançar instalador, updater externo, login, splash, erros e demais superfícies; o contrato é **herança e paridade**, não imposição de uma paleta única. O método vive em `.agents/skills/visual-design-method/SKILL.md`; `apps/desktop/DESIGN.md` continua dono dos componentes desktop. Preservar Hermes técnico e origem upstream; `DOCUMENTED != RUNTIME_VERIFIED`.
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
+
 > **Status:** CANÔNICO por autorização explícita do SEGREDO/CHEFE em 2026-08-14.
 > **Origem:** SOUL aprovada pelo SEGREDO/CHEFE + aprendizados operacionais provados no CentralDark.
 > **Autoria da identidade, história, valores, direção e intenção:** SEGREDO/CHEFE.
@@ -63,7 +69,7 @@ last_updated_utc: "2026-11-05T23:42:13.800Z"
 
 <!-- @owner: documentos canônicos existentes | @updated_utc: 2026-11-01T02:33:57.429Z | @status: DOCUMENTED_NOT_RUNTIME_PROVEN -->
 
-**RUNTIME PRINCIPAL:** openKylin na Forja física (antigo disco K:). Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar **diretamente no Linux**, por SSH ou pelo próprio terminal Linux. O Windows deixa de ser executor e dependência da CentralDark; pode ser somente cliente temporário de acesso/transferência. O VMware permanece como meio atual de boot/acesso, não como proprietário de execução. A VPS recebe promoção **somente sob ordem do CHEFE**, nunca por sincronização automática presumida.
+**RUNTIME PRINCIPAL (reconciliado em 29/11/2026):** Forja = VPS Local = VPS da Casa = Casa, no contexto de servidor. O runtime Linux atual é openKylin em WSL2 no host SEGREDO. Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar diretamente no Linux quando pertencem a esse servidor. Windows permanece hospedeiro do WSL e superfície nativa do Desktop/Agente Remoto; VMware é binding histórico, não rota principal. A VPS externa (Contabo) recebe promoção somente sob ordem do CHEFE e após prova local; não presumir sincronização ou implantação automática.
 
 **REGRA DE CONVERSÃO DE REFERÊNCIAS:** toda referência a Windows, Casa, K:\\, C:\\, F:\\, PowerShell ou componentes equivalentes que esteja sendo usada como **binding ativo de execução** deve ser avaliada no mesmo owner e, quando existir rota Linux comprovada, trocada incrementalmente pelo caminho, serviço ou runtime real do openKylin. Não fazer substituição textual em massa. Preservar históricos, logs, provas, backups e usos do Windows como cliente. Não adivinhar que `K:\\` virou `/data/CentralDark`: validar a localização real no Linux. Se a migração não estiver comprovada, manter PENDENTE, não declarar PASS.
 
@@ -76,33 +82,38 @@ last_updated_utc: "2026-11-05T23:42:13.800Z"
 <!-- #OBSERVACOES#
 @owner: docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md
 @doc_ref: docs/ARQUITETURA/JARVIS-ORQUESTRACAO-DELTA-E-ESCRITOR-UNICO.md#60a-centraldark-os-local-first--vps-e-capsula-opcional-nao-autoridade
-@last_updated: 2026-11-09
-@escopo: desambiguar papel da VM local como servidor VPS da Casa sem revogar VPS externa
-@implementado: definicao documental e proveniencia do runtime comprovado
-@pendente: teste de reboot Windows/VM para confirmar autostart; MCP publico/Cloudflare; espelhamento validado na VPS externa
-@next_cursor: validar boot VMware, ingress Cloudflare, pareamento OAuth, comparar deltas com VPS externa quando acessivel
+@last_updated: 2026-11-29T23:12:40.9771794Z
+@escopo: Forja/VPS Local/VPS da Casa/Casa como mesmo servidor lógico; Contabo como alvo externo
+@implementado: runtime openKylin WSL2, rota direta e SSH local comprovados; CLI cntb instalada
+@pendente: V: nesta sessão, autenticação API Contabo, testes de serviços e promoção seletiva
+@next_cursor: Forja local → teste → confirmação humana quando aplicável → ROV → MAIN → promoção Contabo autorizada
 -->
 
-**Correção de linguagem e função autorizada pelo CHEFE:** a VM openKylin 3.0 executada no VMware Workstation da máquina SEGREDO **é a VPS DA CASA atualmente**: o servidor Linux local que hospeda o runtime da CentralDark enquanto a VPS externa estiver indisponível. A designação é **funcional/operacional**; não significa que a VM é uma VPS de datacenter, que possui uptime independente do host Windows ou que substituiu a VPS Hostinger. A frase anterior «CentralDark-OS não é sinônimo de uma VPS» trata apenas da **identidade do produto**; **não proíbe chamar a instância openKylin de VPS da Casa**. O nome `CentralDark-OS` permanece identidade única, e os dois alvos físicos continuam distintos.
+**Correção de linguagem e função autorizada pelo CHEFE em 29/11/2026:** Forja, VPS Local, VPS da Casa e Casa significam o mesmo servidor local no contexto de infraestrutura. A tecnologia subjacente não altera sua identidade. A VPS externa é a Contabo, servidor remoto distinto; Hostinger é contexto histórico da migração. A CentralDark-OS permanece o mesmo produto. O runtime local medido é openKylin WSL2 no SEGREDO, sem presumir disponibilidade independente do host Windows.
 
 ```text
-VPS_DA_CASA=OPENKYLIN_VMWARE
-VPS_DA_CASA_ROLE=CURRENT_PROVISIONAL_LINUX_SERVER
-VPS_DA_CASA_VMX=E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx
-VPS_DA_CASA_LAN=192.168.35.130
-VPS_DA_CASA_TAILSCALE=100.74.85.115
-VPS_DA_CASA_MCP_HTTP=127.0.0.1:9100
-VPS_EXTERNA=HOSTINGER_DISTINCT_TARGET_OFFLINE_OR_UNVERIFIED
-VPS_DA_CASA_IS_NOT_CLOUD_HOST=true
+FORJA=VPS_LOCAL=VPS_DA_CASA=CASA
+VPS_DA_CASA_RUNTIME=OPENKYLIN_WSL2
+VPS_DA_CASA_HOST=SEGREDO
+VPS_DA_CASA_WSL_STORAGE=D:\WSL\openKylin
+VPS_DA_CASA_SOURCE_OBSERVED=/var/mnt/f/CentralDark
+VPS_DA_CASA_D_MOUNT=/var/mnt/d
+V_NETWORK_BINDING=CURRENT_SESSION_NOT_PROVEN
+VPS_EXTERNA=CONTABO_DISTINCT_TARGET
+CONTABO_SSH_ALIAS=contabo
+HOSTINGER=HISTORICAL_MIGRATION_CONTEXT
+VMWARE_BINDING=HISTORICAL_NOT_DEFAULT
 SOURCE_OF_TRUTH=ServerVpss/CentralDark@main
-CASA_TO_EXTERNAL_VPS_MIRROR=INTENDED_NOT_AUTOMATIC_NOT_YET_PROVED
+CASA_TO_EXTERNAL_VPS_MIRROR=AUTHORIZED_DELTA_AFTER_LOCAL_PROOF
 ```
 
-**Prova observada em 09/11/2026:** SSH Casa → openKylin `192.168.35.130` autenticado; `centraldark-native-mcp-http.service` habilitado e ativo em `systemd --user` com `loginctl Linger=yes`; `/health` e OAuth discovery HTTP 200; `/device/pair/start` HTTP 201, `/authorize` redirecionou HTTP 302 ao Cockpit, com código coincidente. O conector Cloudflare Linux ainda carecia de credencial de execução: **MCP público, heartbeat autenticado e `tools/list` não estão provados**. O Windows e o VMware permanecem dependências de energia/boot da VPS da Casa.
+**Prova atual (29/11/2026):** WSL openKylin Running, versão 2; kernel 6.6.114.1-microsoft-standard-WSL2; hostname SEGREDO, usuário openkylin. Execução direta `wsl.exe -d openKylin --exec` PASS. SSH local com arquivo separado `config_openkylin`, chave existente `openkylin_key`, host verificado, BatchMode e StrictHostKeyChecking=yes retornou exit 0 às 23:12:40 UTC. `ssh contabo` retornou vmi3790535, exit 0. CLI oficial `cntb v1.7` instalada e executada; autenticação API ainda separada. D: contém o armazenamento WSL e é acessível em /var/mnt/d; V: é rota de rede informada pelo CHEFE, não localizada na sessão, portanto equivalência de escrita não provada. Não transformar nomes de discos em autoridade nem criar segundo servidor por nomenclatura.
 
-**Autostart medido em 09/11/2026:** Windows SEGREDO, VMware Workstation 26.0.1; configuração nativa existente `C:\\ProgramData\\VMware\\VMware Workstation\\vmAutoStart.xml` já tinha a VM `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx`, ordem `1`. O serviço preexistente `VmwareAutostartService` foi alterado de `Manual` para `Auto` via `sc.exe config` e relido. A VM continuou ligada (`vmrun list`: 1 VM) e, por SSH, o MCP HTTP da openKylin respondeu HTTP 200, `systemd --user` `enabled` e `active`. **O serviço VMware não foi iniciado manualmente, o Windows não foi reiniciado e `BOOT_AFTER_REBOOT=NOT_TESTED`.**
+**Prova histórica VMware observada em 09/11/2026 (não vigente):** SSH Casa → openKylin `192.168.35.130` autenticado; `centraldark-native-mcp-http.service` habilitado e ativo em `systemd --user` com `loginctl Linger=yes`; `/health` e OAuth discovery HTTP 200; `/device/pair/start` HTTP 201, `/authorize` redirecionou HTTP 302 ao Cockpit, com código coincidente. O conector Cloudflare Linux ainda carecia de credencial de execução: **MCP público, heartbeat autenticado e `tools/list` não estão provados**. O Windows e o VMware permanecem dependências de energia/boot da VPS da Casa.
 
-**Espelhamento posterior, sem duplo escritor:** quando a VPS externa voltar, autenticar e medir as **duas instâncias**; comparar HEAD, SHA, owners, configurações e estado sujo; preservar divergências e segredos locais; promover só o delta aprovado pela receita/sincronizador existente, provar runtime de destino, rollback e receipt. **LOCAL_RUNNING != EXTERNAL_DEPLOYED; GIT_SYNC != RUNTIME_MIRROR; VPS_DA_CASA_ONLINE != HOSTINGER_ONLINE.**
+**Autostart histórico VMware medido em 09/11/2026:** Windows SEGREDO, VMware Workstation 26.0.1; configuração nativa existente `C:\\ProgramData\\VMware\\VMware Workstation\\vmAutoStart.xml` já tinha a VM `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx`, ordem `1`. O serviço preexistente `VmwareAutostartService` foi alterado de `Manual` para `Auto` via `sc.exe config` e relido. A VM continuou ligada (`vmrun list`: 1 VM) e, por SSH, o MCP HTTP da openKylin respondeu HTTP 200, `systemd --user` `enabled` e `active`. **O serviço VMware não foi iniciado manualmente, o Windows não foi reiniciado e `BOOT_AFTER_REBOOT=NOT_TESTED`.**
+
+**Espelhamento posterior, sem duplo escritor:** antes de promover para Contabo, autenticar e medir os **dois alvos**; comparar HEAD, SHA, owners, configurações e estado sujo; preservar divergências e segredos locais; promover só o delta aprovado pela receita/sincronizador existente, provar runtime de destino, rollback e receipt. **LOCAL_RUNNING != EXTERNAL_DEPLOYED; GIT_SYNC != RUNTIME_MIRROR; VPS_DA_CASA_ONLINE != CONTABO_ONLINE.**
 
 ## 🫀 Constituição de implantação — CentralDark-OS local-first (2026-10-27)
 

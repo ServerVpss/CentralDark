@@ -116,12 +116,15 @@ UNKNOWN != PASS
 
 Para MCP com variáveis ausentes/duplicadas, conferir a precedência/EnvironmentFile **do serviço existente**, selecionar somente o necessário no cofre/runtime autorizado, reiniciar apenas o consumidor afetado quando causal e validar porta/health/readback. **Não** transportar valores do chat/anexo para GitHub, nenhum log, env temporário versionado, HUD, PR, receipt ou memória. Em caso de ferramenta indisponível, reportar essa ferramenta; não atribuir veto inexistente ao dono das chaves. Uma skill não pode redefinir a intenção ou a política canônica da CentralDark.
 
+**Modo cooperativo (decisão do CHEFE em 29/11/2026):** quando autenticação ou conexão exigir intervenção humana real, reutilizar a sessão/credencial já autorizada primeiro; se faltar, abrir o terminal nativo identificado no monitor de trabalho com a pergunta natural do gate visual existente. Preparar apenas a entrada necessária, sem solicitar segredos no chat, sem ler/capturar o campo privado, sem inserir credenciais em argumentos, logs ou Git. Após o usuário preencher, validar com operação somente leitura e registrar apenas resultado sanitizado. Não confundir terminal aberto com autenticação concluída. Não abrir outro terminal concorrente enquanto houver handoff humano ativo. **Prova humana M2 (29/11/2026):** [recibo de contraprova](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7264356388). Halo e abertura da aba no terminal superior existente foram aceitos pelo CHEFE; a pergunta natural foi consumida nesta interação. Reutilizar a [receita visual existente](../centraldark-hermes-visual-computer-use/SKILL.md#29112026---rov-halo--mouse-virtual-pergunta-natural-contraprova-e-cadeado), que registra a recuperação de HALO_CURSOR_REQUIRES_WORKING (cursor somente em working), readback de título/helper e cleanup idle. Autenticação API continua prova separada; não repetir abertura já aprovada.
+
+**Contabo CLI na Forja — prova 29/11/2026:** release oficial [cntb v1.7](https://github.com/contabo/cntb/releases/tag/v1.7), Linux amd64; arquivo de release conferido com SHA256 do manifesto e metadados oficiais. Binário em /home/openkylin/.local/bin/cntb, SHA256 `7c46e2476dea9fe195d0c4a8521be8ca3d8946688397a184d147a15aa6c84279`; version exit 0 e PATH de login comprovado. Para shell não interativo usar caminho absoluto. CLI administra recursos Contabo; SSH executa no servidor. Credenciais OAuth2 ficam no config nativo privado do usuário (0600); terminal cooperativo aberto na Casa, confirmação de autenticação ainda PENDING. Não usar `cntb config view` para coletar segredos nem iniciar ações de criação/destruição de VPS por teste; consultar apenas `cntb get instances` para provar a autenticação.
+
 ## MVP VPS — um comando, mesmo auto-sync, sem esteira de deploy
 
 Quando CHEFE pedir apenas **puxar a main para a VPS**, reutilize
 `scripts/vps/auto-sync-main.sh` (cron atual */5; mesma trava flock).
-Via Casa já provada: `C:\Program Files\Git\usr\bin\ssh.exe` + alias
-`Segredo-VPS`. Comando manual:
+**Binding vigente (29/11/2026):** Forja = VPS Local = Casa, openKylin WSL2; servidor externo Contabo via `ssh contabo` (vmi3790535, exit 0). Resolver o checkout de promoção existente antes de executar o sincronizador; a receita abaixo de `Segredo-VPS` e `/root/CentralDark` é histórica, não default Contabo. Não reutilizar caminhos de outra VPS sem readback. Comando manual histórico:
 ```powershell
 & 'C:\Program Files\Git\usr\bin\ssh.exe' Segredo-VPS 'bash /root/CentralDark/scripts/vps/auto-sync-main.sh && bash /root/CentralDark/scripts/vps/auto-sync-main.sh --manual'
 ```
@@ -238,7 +241,7 @@ REPORT_OLD != STATE_NOW
 
 ## LOCAL_FIRST_PROMOTION_RULE — VPS é promoção, não dependência (2026-10-29)
 
-O trabalho corrente da CentralDark é executado e provado na **Casa/local**. A VPS é o destino de promoção do mesmo script/configuração, não uma pré-condição para desenvolver, testar ou fechar a prova local. Não transformar `VPS_OFF`, `VPS_UNREACHABLE`, `SSH_DOWN` ou `VPS_UNKNOWN` em falha do script local.
+O trabalho corrente da CentralDark é executado e provado na **Forja = VPS Local = VPS da Casa = Casa** (runtime atual openKylin WSL2). A VPS externa Contabo é o destino de promoção do mesmo script/configuração, não uma pré-condição para desenvolver, testar ou fechar a prova local. Não transformar `VPS_OFF`, `VPS_UNREACHABLE`, `SSH_DOWN` ou `VPS_UNKNOWN` em falha do script local.
 
 O ponto que fazia o fluxo parecer dependente da VPS é a agregação operacional do escopo `Casa / Main / VPS`: o botão/relatório apresenta os três alvos juntos e alguns gates condicionam o fechamento do fluxo agregado ao readback remoto. Essa dependência é de **apresentação/fechamento remoto**, não de execução local. O owner correto é separar as provas:
 
@@ -311,7 +314,7 @@ LOCAL_CONFIG_SEALED → VPS_IS_CONSEQUENCE → REPLAY_WHEN_ROUTE_RETURNS
    - `git -C F:/CentralDark status -sb` and `rev-parse HEAD`
    - Record dirty/behind. Do not fetch-reset unless ordered.
    - Session binding: see `references/hermes-desktop-binding.md`.
-3. **VPS** via SSH host `segredo-vpss` (config in `~/.ssh/config`, user root).
+3. **VPS externa**: resolver alvo real; Contabo usa `ssh contabo` conforme prova vigente de 29/11/2026. Os bindings `segredo-vpss`, `/root/CentralDark`, PM2 e Caddy abaixo são históricos de outro ambiente; não os impor à Contabo sem owner/readback.
    - Measure in one ssh: `/root/CentralDark` HEAD, `/var/lib/centraldark/canonical-main` HEAD, `origin/main`, branch, dirty porcelain, PM2 with `PM2_HOME=/root/.pm2`, Caddy live import, `:9400`, public health.
    - Canonical-main is the source of truth for already-promoted files. `/root/CentralDark` checkout may lag; do not reset the whole tree to "fix" two files.
    - Classify every dirty path before any sync (`GENERATED` / `RUNTIME_STATE` / `CASA_KNOWLEDGE` / `CANONICAL_CODE` / `SECRET` / `UNKNOWN`). Never stash, reset, or force-clean unclassified dirty.
@@ -333,7 +336,7 @@ Required move:
 
 1. Load this skill and `references/hermes-desktop-communication-style.md`.
 2. Measure the local Hermes install (`hermes --version`, `hermes doctor` or targeted status, running Hermes/Python processes, recent logs under `%LOCALAPPDATA%\\hermes\\logs`).
-3. If local Desktop/backend is down but SSH `segredo-vpss` works, use the VPS as alternate body for CentralDark operations: prove `ssh segredo-vpss`, `hermes --version`, `hermes cron list`, ports/firewall, and CentralDark workdir state before declaring blocked.
+3. If local Desktop/backend is down, use the authorized current VPS as alternate body only when the route works (Contabo: `ssh contabo`; `segredo-vpss` is historical). Prove SSH to that target, `hermes --version`, `hermes cron list`, ports/firewall, and CentralDark workdir state before declaring blocked.
 4. Do not claim CentralDark is down because one surface failed. Surface failure means `SURFACE=DOWN|DEGRADED`; organism status depends on alternate channel proof.
 5. For update-related boot hangs, check whether the install is finishing dependency sync before killing processes. Prefer `hermes pm install`/`hermes update --yes --keep-stash --no-gateway-restart` only when safe and measured; do not use `--force-venv` unless CHEFE explicitly authorizes.
 6. Receipt must separate: `LOCAL_DESKTOP`, `LOCAL_BACKEND`, `LOCAL_CLI`, `VPS_SSH`, `VPS_HERMES`, `CENTRALDARK_OPS_ROUTE`, `BLOCKER_EXACT`.
@@ -458,7 +461,7 @@ Never implement blanket `Accept Both` as green. `ACCEPT_BOTH_EVERYTHING != PASS`
 
 ## Hermes VPS cron — PR reconcile (Dependabot owner, not Rabbit)
 
-Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Cron on VPS:
+Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Historical cron on VPS (not an installation instruction). The script path below is absent from the checked MAIN; recover the current workflow owner and actual runtime binding before any schedule change. Do not recreate this cron or infer a replacement path:
 
 ```text
 */5 * * * * flock -n /tmp/centraldark-hermes-pr-reconcile.lock /root/CentralDark/scripts/vps/hermes-pr-reconcile-cron.sh

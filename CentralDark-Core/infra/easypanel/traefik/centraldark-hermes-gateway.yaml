@@ -1,0 +1,76 @@
+{
+  "http": {
+    "routers": {
+      "cd-hermes-gateway-health": {
+        "entryPoints": [
+          "cdapi"
+        ],
+        "rule": "Host(`gateway.centralldark.com`) && Path(`/health`) && (Method(`GET`) || Method(`HEAD`))",
+        "middlewares": [
+          "cd-hermes-gateway-health-path"
+        ],
+        "service": "cd-hermes-gateway"
+      },
+      "cd-hermes-gateway-models": {
+        "entryPoints": [
+          "cdapi"
+        ],
+        "rule": "Host(`gateway.centralldark.com`) && Path(`/v1/models`) && (Method(`GET`) || Method(`HEAD`))",
+        "service": "cd-hermes-gateway"
+      },
+      "cd-hermes-gateway-inference": {
+        "entryPoints": [
+          "cdapi"
+        ],
+        "rule": "Host(`gateway.centralldark.com`) && (Path(`/v1/chat/completions`) || Path(`/v1/responses`)) && Method(`POST`)",
+        "service": "cd-hermes-gateway"
+      },
+      "cd-hermes-native-desktop": {
+        "entryPoints": [
+          "cdapi"
+        ],
+        "rule": "Host(`gateway.centralldark.com`) && !PathPrefix(`/v1/`)",
+        "priority": 1,
+        "middlewares": [
+          "cd-hermes-desktop-proto"
+        ],
+        "service": "cd-hermes-native-desktop"
+      }
+    },
+    "middlewares": {
+      "cd-hermes-gateway-health-path": {
+        "replacePath": {
+          "path": "/health"
+        }
+      },
+      "cd-hermes-desktop-proto": {
+        "headers": {
+          "customRequestHeaders": {
+            "X-Forwarded-Proto": "https",
+            "X-Forwarded-Prefix": ""
+          }
+        }
+      }
+    },
+    "services": {
+      "cd-hermes-gateway": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://centraldark_centraldark-agent:8642"
+            }
+          ]
+        }
+      },
+      "cd-hermes-native-desktop": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://tasks.centraldark_centraldark-agent:9119"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

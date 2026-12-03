@@ -496,7 +496,10 @@ test("ciclo antirregressao ZENDRIVE / Marketplace preserva owner, acesso e prova
   assert.ok(design.includes('id="galeria-extensoes"'));
   assert.ok(design.includes("Marketplace de capacidades"));
   assert.ok(design.includes('data-cd-flow="instinto.DesignCenter.extensao-zendrive-cli"'));
-  assert.ok(design.includes("fonte " + manifest.version));
+  assert.ok(design.includes('import { version as zendriveSourceVersion } from "../../../../../skills/vs-code-restore/package.json";'));
+  assert.ok(design.includes("fonte {zendriveSourceVersion}"));
+  assert.match(manifest.version, /^\d+\.\d+\.\d+(?:[-+].*)?$/);
+  assert.doesNotMatch(design, /(?:fonte|manifesto Git:) \d+\.\d+\.\d+(?![^\r\n]*no PR)/i);
   assert.ok(manifest.contributes.commands.some(c => c.command === "centraldark.zendriveCli"));
   assert.ok(extension.includes("registerCommand('centraldark.zendriveCli'"));
 

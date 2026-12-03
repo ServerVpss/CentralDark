@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Activity, Eye, Github, House, Monitor, Server, GitBranch, Cpu, Database, HeartPulse } from "lucide-react";
+import { Activity, Eye, GitFork, House, Monitor, Server, GitBranch, Cpu, Database, HeartPulse } from "lucide-react";
 import { lerEstadoCentralDark, type Estado, type PortaCentralDark } from "@/lib/cockpit.functions";
 import { SyncActionButton } from "@/components/central/SyncActionButton";
 import { rotuloEstadoHumano } from "@/components/central/EstadoCentralDark";
@@ -153,7 +153,7 @@ export function StatusPanel() {
   const screenpipeSaude: Estado = fresco && d?.screenpipeHttp === 200 ? "PASS" : screen;
   const sinais = [
     { nome: "Casa / Site local", estado: d?.casaSite ?? unknown, detalhe: d?.casaSiteFonte ?? "Casa · site local · fonte não medida", icon: House },
-    { nome: "Código oficial", estado: d?.github ?? unknown, detalhe: d?.github === "PASS" && d.mainSha ? `${d.fonte} · main ${d.mainSha.slice(0, 8)}` : d?.fonte ?? "GitHub ainda não verificado", icon: Github },
+    { nome: "Código oficial", estado: d?.github ?? unknown, detalhe: d?.github === "PASS" && d.mainSha ? `${d.fonte} · main ${d.mainSha.slice(0, 8)}` : d?.fonte ?? "GitHub ainda não verificado", icon: GitFork },
     { nome: "API CentralDark", estado: d?.apiHealth ?? unknown, detalhe: d?.apiHealthFonte ?? "Host atual · API /health · fonte não medida", icon: Activity },
     { nome: "Grafo Vivo", estado: d?.grafoVivo ?? unknown, detalhe: d?.liveFabricFonte ?? "Host atual · Live Fabric · fonte não medida", icon: GitBranch },
     { nome: "Roteador", estado: d?.omniRouter ?? unknown, detalhe: "Host atual · Omni Router consultado agora.", icon: Cpu },

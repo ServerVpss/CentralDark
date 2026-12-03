@@ -10,6 +10,19 @@ updated: 2026-08-27
 <!-- NEUROLINK_GLOBAL_BEGIN -->
 ## 🧠 NeuroLink global — duas frentes
 
+
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
+
+- **Contexto observado:** CENTRALDARK · OS já possui `NativeShell` no desktop e diálogo interno de atualização, mas a janela de progresso externa `scripts/desktop-update/ui.html` ainda é uma superfície independente. O visual do instalador `apps/bootstrap-installer` também possui seu próprio consumidor de estilo. O merge da interface não comprova qual binário está instalado na Casa.
+- **Decisão do CHEFE:** qualquer projeto novo ou atualizado herda a modernidade do Design System, com paridade nas janelas auxiliares; preservar o tema/pele ativo, e não inventar paletas, duplicar aplicativo ou converter automaticamente o tema Forja/Ouro para Esmeralda.
+- **Owner único:** `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md`; método de consumo `.agents/skills/visual-design-method/SKILL.md`; owners de implementação no aplicativo (`apps/desktop/DESIGN.md` quando se tratar do desktop).
+- **Lição operacional:** a inspeção deve cobrir shell, updater externo, instalador, login, splash, notificações e erros; comparar tokens, componentes, aspecto renderizado, acessibilidade e comportamento real. `DOCUMENTED != EXECUTED`, `MERGED != DEPLOYED`.
+- **Prova desta entrada:** registro documental na branch de continuidade do PR #2172; testes visuais e funcionamento das janelas continuam **PENDENTES** até execução e contraprova. Este aprendizado não é adicionado à cadeia numerada NeuroLink nem altera seu manifesto sem o reconciliador próprio.
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
+
 - **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
 - **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
 - **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
@@ -17,6 +30,11 @@ updated: 2026-08-27
 - **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
 
 <!-- NEUROLINK_GLOBAL_END -->
+
+
+**Aprendizado complementar (30/11/2026):** [Foco empresarial e reinvestimento gradual](LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). Capacidade técnica deve servir à entrega de valor comercial; medir receita, margem, tempo e custo antes de ampliar infraestrutura. Preservar o produto funcional durante expansão incremental e distinguir capacidade de RAM de ganho de velocidade. Intenção do CHEFE e inventário observado; retorno financeiro e desempenho pós-upgrade ainda não comprovados. Sem renumerar NeuroLink.
+
+
 
 
 **Aprendizado aplicado ao Método Operacional CentralDark (28/11/2026):** [Contabo Hermes: paridade e proveniência real do build EasyPanel](APRENDIZADOS/2026-11-28-contabo-hermes-proveniencia-build.md). Comparar contêiner com contêiner, provar fonte antes de gerar stamp; 44.805 arquivos da fonte reconciliados e 2.774 do runtime verificados. Stamp preparado no contexto existente, imagem ativa ainda não reconstruída. Registro complementar, sem renumerar NeuroLink.

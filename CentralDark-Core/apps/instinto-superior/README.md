@@ -4,7 +4,7 @@ Corpo visual final da CentralDark. Este repositório reúne a landing trilíngue
 
 ## Autoridade e publicação
 
-- Código visual canônico: `ServerVpss/CentralDark/apps/instinto-superior`.
+- Código visual canônico: [`ServerVpss/CentralDark@main:CentralDark-Core/apps/instinto-superior`](https://github.com/ServerVpss/CentralDark/tree/main/CentralDark-Core/apps/instinto-superior).
 - Contratos, runtime, governança e código visual convergem no mesmo repositório: `ServerVpss/CentralDark`.
 - `ServerVpss/centraldark-instinto-superior` + Lovable: projeção/editor compatível; não são segunda autoridade nem responsável paralelo.
 - URL conhecida: <https://centraldark-instinto-superior.lovable.app>.
