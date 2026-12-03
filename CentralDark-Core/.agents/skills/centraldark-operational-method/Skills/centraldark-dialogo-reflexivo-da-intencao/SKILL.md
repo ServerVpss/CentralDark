@@ -58,3 +58,11 @@ A missão original era fazer QR do MultiZap no Lovable usando Gateway AkyronHost
 
 Receipt material mínimo: INTENT_PARENT | DELTA | SPEECH_ACT | OWNER | CURRENT | ACTION | EVIDENCE | CONTRAPROVA | NEXT_CURSOR.
 Documentar a skill não prova consumo no Hermes: SKILL_DOCUMENTED=PASS; HERMES_RUNTIME_BEHAVIOR=UNKNOWN até teste real.
+
+## Aplicacao do estilo vigente
+
+Herdar o MODO CLAREZA de RULES.md e LEIA-ME-IA.md: resultado primeiro, frases
+curtas, uma ideia por frase e estados de prova coerentes com o HUD vigente.
+Usar emoji apenas com significado; nunca inserir adornos dentro de comandos,
+paths, hashes ou IDs. Nao criar outra tabela de estados ou outra referencia
+de comunicacao. Distinguir metodo declarado de metodo executado.

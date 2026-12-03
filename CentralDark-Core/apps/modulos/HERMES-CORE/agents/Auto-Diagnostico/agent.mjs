@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
-const PENDENCIAS_PATH = '/root/CentralDark/docs/PENDENCIAS.md';
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || fileURLToPath(new URL('../../../../../', import.meta.url));
+const PENDENCIAS_PATH = join(CORE_ROOT, 'docs/PENDENCIAS.md');
 const LOGS_DIR = join(DIR, '../../logs');
 const LOG_PATH = join(LOGS_DIR, 'vigia.log');
 const ULTIMA_PERGUNTA_PATH = join(LOGS_DIR, 'ultima_pergunta.json');

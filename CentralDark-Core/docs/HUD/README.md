@@ -9,6 +9,15 @@ Fallback da mesma fonte: conector GitHub oficial → CentralDark MCP → gh Casa
 
 **Uma intenção, um organismo, uma CentralDark.** SEGREDO/CHEFE (Pivete) decide. SOL coordena. Hermes executa. A realidade verifica. Kaizen registra o aprendizado. Reality Judge confere a execução dentro da autorização concedida.
 
+## 🪬 Lei de continuidade dos PRs — tocou, tem que selar (28/11/2026)
+
+**TOCOU TEM QUE SELAR. TOCOU TEM QUE ATUALIZAR A BRANCH.** Por decisão do CHEFE, todo PR operacional da Casa herda o funil vigente, a mesma hierarquia CHEFE → SOUL → RULES → AGENTS → owner/Skill Mãe e o método existente. Este é o refinamento da lei de selagem de RULES e do `TIK_TAK_FORMULA` em AGENTS, não um segundo protocolo.
+
+- Ao tocar materialmente um PR aberto da mesma origem com base `main`, ler MAIN_CURRENT e HEAD real; aplicar a rotina canônica [Update branch](../../scripts/github/update-branch-deterministic.mjs) (`PUT /pulls/{PR}/update-branch`, expected_head_sha) quando `behind_by > 0`. Se já está em dia, registrar NOOP comprovado por comparação; não gerar merge vazio. Se houver conflito/HEAD concorrente ou limite de permissão, usar a Costura existente e remedir; não forçar push, não ignorar proteção, não apagar trabalho. PR fora desse escopo: registrar motivo e seguir seu contrato.
+- Selar cada delta material com owner, commit/HEAD, teste, contraprova e readback, estado e próximo passo no corpo do PR da missão e item do funil vigente; conservar prova anterior válida. Update branch não equivale a merge, deploy ou aprovação. Selar não significa fabricar verde: registrar bloqueios reais sem declarar conclusão.
+- Merge integra somente o delta comprovado: **MERGED != MISSION_FIXED_POINT**. Depois do merge, se houver pendência material na mesma missão, localizar/reutilizar o único sucessor compatível ou abrir um único sucessor autorizado sobre a main atual, herdando MISSION_ID/GOAL_ID, predecessor e merge SHA, regras por referência, owners, critérios, tarefas pendentes, recibos, evidências, último verde e próximo passo. Validar corpo/refs e atualizar o funil existente. Se a missão atingiu FIXED_POINT, encerrar o estado com recibo; não criar PR vazio. Não confundir sucessor da missão com sucessor do funil: observar a regra de rollover abaixo.
+- Não criar nova arquitetura, scheduler, promotor, catálogo, writer ou funil. Aplicar ONE_WRITER_PER_SCOPE, REUSE_BEFORE_CREATE, execução direta autorizada, zero perda e contraprova de regressão no cone afetado. Reutilizar os scripts, templates, checkpoints e gates canônicos. Regra escrita não comprova consumo em todos os runtimes.
+
 ## Onde consultar
 
 | Fonte | Uso |

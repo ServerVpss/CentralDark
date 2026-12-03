@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { version as zendriveSourceVersion } from "../../../../../skills/vs-code-restore/package.json";
 import { Check, ExternalLink, Eye, Monitor, Puzzle, RotateCcw, Smartphone, TerminalSquare, TriangleAlert } from "lucide-react";
 
 import { SeloEstado } from "@/components/central/EstadoCentralDark";
@@ -549,13 +550,13 @@ export function DesignCenter({
                       </p>
                       <h4 className="mt-1 text-lg font-semibold">🪬 ZENDRIVE CLI</h4>
                       <p className="mt-1 font-mono text-xs text-muted-foreground">
-                        centraldark.centraldark-vscode-restore · fonte 0.2.5 (manifesto local)
+                        centraldark.centraldark-vscode-restore · fonte {zendriveSourceVersion} (manifesto do checkout)
                         Histórico: fonte 0.1.4 no PR #1842; 0.1.3 anterior
                       </p>
                     </div>
                   </div>
                   <span className="rounded-md border border-border px-2 py-1 font-mono text-[10px] text-muted-foreground">
-                    Fonte do manifesto Git: 0.2.1 · Casa: instalação exige leitura no VS Code
+                    Casa: instalação exige leitura no VS Code.
                     Sem readback da versão instalada nesta consulta
                   </span>
                 </div>

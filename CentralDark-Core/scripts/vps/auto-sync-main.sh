@@ -143,10 +143,10 @@ restart_if_needed() {
 # reconcile main -> ~/.hermes/skills through its hash/backup/one-writer gates.
 # Never use a PR HEAD, modify approvals config, or bypass dirty-checkout fail-close.
 sync_hermes_skills_on_main_delta() {
-  local from="$1" to="$2" checker="$REPO/scripts/skill-sync-check.sh"
+  local from="$1" to="$2" checker="$REPO/CentralDark-Core/scripts/skill-sync-check.sh"
   local diff_rc=0 result=""
   [[ "$from" != "$to" ]] || return 0
-  if git diff --quiet "$from" "$to" -- .agents/skills/; then
+  if git diff --quiet "$from" "$to" -- CentralDark-Core/.agents/skills/ CentralDark-Core/scripts/skill-sync-check.sh; then
     return 0
   else
     diff_rc=$?

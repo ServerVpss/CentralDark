@@ -1,6 +1,6 @@
 # Elite Mapper — Agente de Mapeamento e Limpeza Cirúrgica
 
-Agente Python que varre `/root/CentralDark`, classifica cada diretório e arquivo em 6 categorias, gera 7 relatórios Markdown profissionais e notifica o Telegram com o que realmente importa.
+Agente Python que varre a raiz do Core resolvida por `config.py` (`CentralDark-Core/` no monorepo), classifica cada diretório e arquivo em 6 categorias, gera 7 relatórios Markdown profissionais e notifica o Telegram com o que realmente importa.
 
 ---
 
@@ -32,8 +32,11 @@ elite-mapper/
 
 ## Como Executar
 
+A partir do checkout Git, resolva `CENTRALDARK_REPO_ROOT` para a pasta `CentralDark-Core` (não a raiz do monorepo).
+
 ```bash
-cd /root/CentralDark/docs/agente/elite-mapper
+export CENTRALDARK_REPO_ROOT="$(git rev-parse --show-toplevel)/CentralDark-Core"
+cd "$CENTRALDARK_REPO_ROOT/docs/agente/elite-mapper"
 
 # Scan completo + relatórios + Telegram
 python3 elite_mapper.py
@@ -54,7 +57,9 @@ python3 elite_mapper.py --telegram-guide
 
 ```bash
 # Roda todo domingo às 03:00 e notifica Telegram
-0 3 * * 0 cd /root/CentralDark/docs/agente/elite-mapper && python3 elite_mapper.py >> /var/log/centralldark/elite-mapper.log 2>&1
+# Ajuste o caminho absoluto ao checkout real antes de instalar a entrada.
+CENTRALDARK_REPO_ROOT=/caminho/do/checkout/CentralDark-Core
+0 3 * * 0 cd "$CENTRALDARK_REPO_ROOT/docs/agente/elite-mapper" && python3 elite_mapper.py >> /var/log/centralldark/elite-mapper.log 2>&1
 ```
 
 ---

@@ -2,6 +2,7 @@
 name: centraldark-operational-method
 description: Capacidade operacional de todo o sistema CentralDark; uma Skill Mãe, uma biblioteca Skills/, um único organismo. SOL coordena e HERMES executa; PIVETE permanece vocativo/proveniência histórica.
 centraldark_autosync: true
+centraldark_autosync_references: true
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---
@@ -60,6 +61,8 @@ Toda Skill operacional da CentralDark, incluindo Hermes, Cockpit e demais funcio
 
 **Prova e limite:** o loop operacional de múltiplos DELTAs na mesma missão foi observado em [HUD #1977, RENDER-13–22](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7206523507); o exemplo não torna Dot ou Desktop Commander requisitos. Reposição automática de vagas, execução sem novos turnos, handoff automático de PRs e consumo por todos os runtimes ainda exigem prova própria. Aplicar este método nos turnos disponíveis; não afirmar execução em background nem criar scheduler por inferência. Preservar consentimento, revogação, orçamento, gates e limites do runtime. Sem novo dado ou delta material, não inventar trabalho. `DOCUMENTED != CONSUMED`; `MERGED != DEPLOYED != FIXED_POINT`.
 <!-- /CENTRALDARK_CONTINUIDADE_MULTIAGENTE_UNIVERSAL_20261127 -->
+
+**Delegação inteligente por intenção (03/12/2026):** ao decidir, criar, coordenar, corrigir ou testar subagentes, aplicar a [delegação econômica com prova](references/delegacao-economica-com-prova.md#delegação-inteligente-nativa--escolha-por-tarefa-não-por-identidade-fixa-03122026). Escolher método, escopo e rota no despacho; reaproveitar o motor nativo e modelos disponíveis, com nomes contextuais apenas quando úteis e comprováveis. Recursão dentro dos limites reais, sem duplicar trabalho ou ampliar permissões; testar o próprio método e registrar provas no owner existente.
 
 ## Biblioteca operacional centralizada (23 Skills)
 
@@ -519,6 +522,16 @@ receipts:
   regra: "DELEGADO != CONCLUIDO; MENSAGEM_ENVIADA != EXECUTADO; UNKNOWN != PASS"
   next_cursor: "COLETAR_RECEIPT_CHAT_DELEGADO_E_PROSSEGUIR_MCP_OAUTH_VPS"
 ```
+### Retorno SOL ↔ Dot — envio único e contraprova
+
+**Quando usar:** o CHEFE autoriza um retorno entre conversas existentes, no mesmo objetivo. Reusar a receita acima. A SOL coordena; o Dot executa e testa o delta autorizado; a SOL devolve a contraprova; o Dot confere e registra no !RASTRO/!HUD vigente. Preservar um escritor por escopo.
+
+1. Confirmar a identidade da conversa de destino, o compositor vazio e a ausência do identificador do recibo no histórico. Na rota de navegador autorizada, usar a aba e o controle identificados em tempo real; se for necessário agir visualmente, revalidar janela e geometria. Preservar layout e rascunhos. Cursor sobre o campo não prova foco.
+2. Inserir o recibo inteiro em uma ação e reler o texto no compositor. Acionar **Enviar** uma vez. Confirmar a mensagem no histórico correto; não reenviar se o efeito estiver incerto. Conferir a resposta separada do destinatário e a correlação com o mesmo recibo. Se não houver rota autorizada, retornar na conversa de origem e registrar a limitação.
+3. Separar envio, aceite, execução e contraprova. Usar **APROVADO** para efeito observado, **FALHOU** para operação com erro observado e **PENDENTE** para prova ausente. Encerrar no limite do delta autorizado; uma ida e volta não autoriza nem comprova disparo do próximo ciclo, agendamento ou automação permanente.
+
+**Prova e limite (H1, 01/12/2026):** navegador autorizado, inserção em bloco, um envio confirmado no histórico e contraprova H1 separada da SOL. Arquivo sintético com o mesmo SHA-256 em duas execuções comprovou persistência daquele arquivo. HTTP 200 na execução que iniciou o servidor e conexão recusada em outra execução não comprovaram acesso ao serviço entre execuções nem encerramento do processo. Registrar cada resultado no seu escopo; para distinguir isolamento de encerramento seria necessária uma observação do processo no ambiente de origem, autorizada separadamente.
+
 <!-- /CENTRALDARK_MULTICHAT_HANDOFF_VERIFIED_20261109 -->
 
 <!-- CENTRALDARK_TRANSIENT_CONSOLE_DIAGNOSTIC_ON_DEMAND_20261030 -->
@@ -653,6 +666,8 @@ Se o commit já foi publicado mas o rastro falhou, **não repetir a mutação**.
 5. `READBACK / COUNTERPROOF`: nova captura/UIA depois da ação + estado independente quando material (por exemplo, `wsl --list --verbose` somente se autorizado; janela de configuração fechada ≠ WSL desligado; botão clicado ≠ parâmetro aplicado); recibo com `APP_TITLE, PID_IF_CURRENT, CONTROL, ACTION, BEFORE, AFTER, OWNER, EVIDENCE_TIME, COMPLIANCE, NEXT_CURSOR`. Não gerar "PASS" sem efeito observado.
 6. `CATALOG_REUSE`: preservar `RECIPE_ID=CASA_UI_CONTEXTUAL` como **identificador documental**, não um ID de job nem serviço agendado. Para WSL, Hermes, Claude, VS Code, Edge, Configurações Windows, usar a **mesma receita** parametrizada por `APP/SURFACE/CONTROL`, sem N scripts por aplicativo.
 
+**Handoff Humano Proativo — delta CHEFE 28/11/2026:** aplicar HANDOFF_HUMANO_PROATIVO subordinado ao EXECUTION_FIRST_PROTOCOL. Quando o mesmo GOAL exigir ação humana indelegável (consentimento, credencial inserida pelo próprio usuário ou autorização real), preparar automaticamente o painel autorizado de menor atrito: procurar a aba/janela existente, reutilizar se adequada, abrir apenas se necessário, confirmar superfície/conta/alvo/controle atual, orientar exclusivamente a ação indispensável e fazer readback para continuar. Abrir painel necessário à missão não é aprovação do efeito e não autoriza cadastrar ou ler segredos, confirmar consentimento pelo usuário, abrir outras contas ou fechar rascunhos. Para lacuna nas notas próprias autorizadas, reutilizar [Windows Notepad LocalState — Harvester](../session-intelligence-harvester/SKILL.md#windows-notepad-localstate--mineração-em-lote), leitura compartilhada e minimizada; sem abrir Notepad quando a intenção for o estado temporário. Reutilizar Capability Contract Router e catálogo existente, não criar outro executor. Caso Supabase/Contabo: painel correto aberto na missão OAuth; cadastro humano posteriormente confirmado por metadados e HTTP 401 anônimo, não por leitura da chave. [Recibo](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7241354842). PROMPT_SELF_CACHE_P15=APLICAVEL (HIT não aferido); KV_CACHE_P16=UNKNOWN. Prova visual final e consumo por todos os runtimes continuam pendentes.
+
 **Caso de referência realmente observado (30/10/2026):** janela `Configurações do Subsistema do Windows para Linux`, PID Windows **16072** na medição, UIA mostrou `Desenvolvedor` → `Habilitar console de depuração`; diálogo `É necessário desligar o WSL` com texto `Habilitar console de depuração: Desligado` e botões `Desligar o WSL agora`, `Mais tarde`, `Fechar`. `UI_IDENTIFIED=PASS`, `PENDING_RESTART_IDENTIFIED=PASS`, `BUTTON_INVOKED=NO`, `CHANGE_APPLIED=UNKNOWN`. O WSL pode mostrar debug consoles quando `debugConsole=true`; desativar a opção precisa aplicar alterações, mas **não** prova solução para o SSH nem para os consoles Python do Hermes. PID é efêmero e **não é** identificador para reutilizar depois. Outro caso: `Hermes One` Electron, UI `Configurações → Conexão`, `Detect remote install` clicado e erro `banner exchange: Connection to UNKNOWN port -1: Connection refused` exibido; `CLICK=PASS`, `SSH_CONNECTED=FAIL`. A lógica de reconhecer janelas pelo assunto **não** foi homologada como automação universal.
 
 **Caso reutilizável observado — atualizar página já aberta do Cockpit sem abrir outra instância (12/11/2026):**
@@ -725,7 +740,7 @@ Quando o executor está em sandbox, container, runner, worktree ou host que **n�
 
 **Leis:** `MATERIALIZED_PATH != CANONICAL_OWNER`; `ENVIRONMENT_ROOT != OWNER`; `PATH_RESOLVED != PATH_EXISTS`; `FILE_EXISTS != TARGET_MATCH`; `MINIMAL_DEPENDENCY_CONE != OPERATIONAL_INTEGRATION_PROOF`. Caminho físico materializado é binding efêmero daquele executor e nunca substitui o owner relativo. Se a fonte autorizada não puder ser materializada, manter `BLOCKED_MATERIALIZATION`/ `UNKNOWN`, sem inventar arquivo, pacote ou checkout.
 
-**Exemplo de sandbox:** owner `.agents/skills/meta-lupa/scripts/meta_lupa.py` pode resolver para `/mnt/data/CentralDark/.agents/...`; se o arquivo não existir, classificar `MATERIALIZATION_GAP`. Para testar apenas `evaluate()`, materializar o cone mínimo necessário; para validar a Meta-Lupa como organismo com `LEIA-ME-IA.md`, guards, Trigger Fabric e paths relativos, materializar `REQUIRED_CHECKOUT_SCOPE`.
+**Exemplo de sandbox:** owner `.agents/skills/meta-lupa/scripts/meta_lupa.py` pode resolver para `/mnt/data/CentralDark/CentralDark-Core/.agents/...` quando `/mnt/data/CentralDark` for a raiz materializada do monorepo; se o arquivo não existir, classificar `MATERIALIZATION_GAP`. Para testar apenas `evaluate()`, materializar o cone mínimo necessário; para validar a Meta-Lupa como organismo com `LEIA-ME-IA.md`, guards, Trigger Fabric e paths relativos, materializar `REQUIRED_CHECKOUT_SCOPE`.
 
 
 Para alvo visual, o Target Lock inclui também: `MONITOR_ID_HUMANO`, `MONITOR_RECT`, `WINDOW_RECT`, `CONTROL_BOUNDS`, `OVERLAY_STATE`, `CUA_SESSION`. O mesmo alvo só está pronto para ação quando identidade + janela/processo + controle + monitor convergem. O overlay deve marcar **o monitor resolvido** antes/durante a ação visual, e o cursor virtual Cua deve operar na mesma tela; `OVERLAY_VISIBLE_ON_OTHER_MONITOR` ou `CURSOR_TARGET_MISMATCH` bloqueiam a ação.
@@ -750,6 +765,7 @@ Para alvo visual, o Target Lock inclui também: `MONITOR_ID_HUMANO`, `MONITOR_RE
 **Owner/entrada já existentes:** `%USERPROFILE%\.ssh\config_openkylin` (arquivo SSH separado) + `%USERPROFILE%\.ssh\openkylin-ssh.cmd` (atalho que usa aquele arquivo) + chave já autorizada `id_ed25519_openkylin`; nunca exibir a chave privada nem copiar credenciais. Arquivo principal `%USERPROFILE%\.ssh\config` é **protegido, somente leitura, com aviso NÃO TOCAR**; o Claude preservou-o. `ssh openkylin` sem `-F` **não foi comprovado**, apesar da abreviação no texto final do Claude. No Windows, porta 22 continua ocupada por `sshd.exe` do Windows; no openKylin há `sshd` interno na porta 22; 2222 não foi criada. WSL `Stopped` após o uso é compatível com acionamento sob demanda pelo ProxyCommand e não invalida o PASS histórico.
 
 **Contraprova atual:** tentativa anterior do Hermes One `Connect via SSH` usando IP WSL `172.29.96.181`, usuário e chave retornou `banner exchange: Connection to UNKNOWN port -1: Connection refused`; o formulário do Hermes One **não foi provado** capaz de consumir `config_openkylin` ou executar o `.cmd` automaticamente. `CLAUDE_SSH_PROXY_PASS != HERMES_ONE_CONNECTED`. Na Casa, `which hermes` no openKylin não encontrou binário no PATH na medição anterior; não afirmar que existe gateway Hermes remoto. **NEXT_CURSOR:** quando o CHEFE pedir "conecta o Hermes One ao openKylin", primeiro recuperar a receita de SSH existente, verificar capacidade nativa de selecionar arquivo SSH/host e presença de Hermes remoto; evitar nova porta, nova instância Hermes ou alteração do config protegido sem autorização explícita e prova de necessidade.
+**Reconciliação vigente 29/11/2026 — Forja = VPS Local = VPS da Casa = Casa:** o alvo local atual é openKylin WSL2 no SEGREDO, não o binding VMware histórico. Rota direta provada: `wsl.exe -d openKylin --exec <comando>`; a distribuição está registrada em `D:\WSL\openKylin`, D: em /var/mnt/d, checkout medido /var/mnt/f/CentralDark. V: informado como acesso de rede pelo CHEFE, não visível nesta sessão; medir antes de escrever. Reutilizar o owner `%USERPROFILE%\.ssh\config_openkylin` e alias `openkylin`. A chave histórica id_ed25519_openkylin estava ausente; a pública de openkylin_key coincidiu com authorized_keys do servidor local. O fingerprint ED25519 do host foi obtido diretamente da distribuição WSL registrada e coincidiu com o anunciado pelo SSH; somente a entrada openkylin de known_hosts e IdentityFile do bloco openkylin foram reconciliados, com backups locais e readback. Teste estrito: `ssh -T -F $cfg -o StrictHostKeyChecking=yes -o BatchMode=yes openkylin 'hostname; id -un; uname -r; /home/openkylin/.local/bin/cntb version'` retornou SEGREDO, openkylin, WSL2, cntb v1.7, exit 0 (23:12:40 UTC). Não desabilitar verificação de host nem editar config SSH principal. Para o servidor externo usar `ssh contabo` (vmi3790535, exit 0); não usar aliases VMware/Hostinger históricos como default. CLI/API e SSH são capacidades distintas. Consultar centraldark-ops para autenticação cooperativa e promoção.
 <!-- /CENTRALDARK_OPENKYLIN_CLAUDE_SSH_PROXY_TRACE_20261030 -->
 
 <!-- /CENTRALDARK_CUA_CODEX_HERMES_20261029 -->
@@ -1093,6 +1109,8 @@ UNKNOWN != PASS
 
 <!-- CENTRALDARK_VMWARE_SSH_ROUTE_CONTRAPROVA_20261111 -->
 ### 2026-11-11 — Rota SSH VMware comprovada; distinta do WSL2
+
+**HISTÓRICO / não é a rota vigente da Forja desde a reconciliação de 29/11/2026.** Preservar a prova original. Só usar estes aliases quando o alvo VMware histórico for solicitado e novamente identificado; não inferir falha da Forja WSL2 por timeout de VMware.
 
 - Intencao: reutilizar o owner SSH existente e evitar confundir rotas da VM VMware e do WSL2.
 - Ambiente: alias openkylin = WSL2 via ProxyCommand; alias openkylin-vm ou CentralDark-OS-VM = VMware guest CentralDark-OS, porta 22. SSH Windows e SSH guest sao servicos diferentes.

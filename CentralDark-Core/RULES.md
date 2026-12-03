@@ -13,9 +13,19 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 # 👑🪬 CentralDark RULES
 
+**Leitura inicial obrigatória — regra integral CC2003:** ao carregar este RULES.md, absorver a [regra integral de reutilização, resolução de identidade e prova](#cc2003-regra-integral) antes de decidir criar, localizar ou aprovar uma capacidade. Aplicar diretamente o método já cristalizado ao alvo pertinente, sem exigir nova interpretação integral do PDF a cada execução. A fonte e os gates permanecem nos owners existentes; este atalho de leitura não cria novo protocolo nem dispensa contraprova.
+
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 **🏛️ Nomenclatura pública obrigatória:** `CentralDark · OS` identifica produto, instalação, atualização e versão; `CentralDark · Agente` identifica o executor conversacional; `CentralDark · Terminal` identifica CLI/TUI; `CentralDark · OS — Painel` identifica Web. Fonte de identidade: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md`. O motor Hermes e a atribuição upstream continuam reconhecidos; comandos, pacotes, protocolos, `HERMES_HOME`, `.hermes/`, API, hashes e IDs não podem ser renomeados por estética. Reaproveitar componentes existentes, não criar segunda infraestrutura. Documentado não equivale a carregado.
+
+**Aplicação obrigatória em toda resposta, inclusive status curto:** usar a [nomenclatura operacional exata do LEIA-ME-IA, seção 3.1](LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido) e o MODO CLAREZA já existente. Um mesmo conceito ou componente conhecido mantém o mesmo nome canônico durante a conversa, o HUD e os documentos; não alternar apelidos, categorias ou sinônimos como se fossem produtos distintos. Quando a distinção técnica for material, qualificar o nome com o alvo real (processo, instalação, endpoint ou revisão), sem fundir componentes comprovadamente diferentes. Antes de responder, aplicar a regra ao texto produzido, não apenas afirmar que a leu. O BOOT aponta diretamente para esta lei existente; nenhuma nomenclatura, permissão, protocolo ou identidade técnica nova é criada.
 <!-- /CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
+
+**Raiz única do Core — correção de regressão (02/12/2026):** no repositório Git `ServerVpss/CentralDark`, o único prefixo do Core é `CentralDark-Core/`. É proibido recriar, importar, gerar ou promover a antiga pasta de primeiro nível `CentralDark/`, inclusive com variação de maiúsculas/minúsculas, branch antiga, upstream, automação ou caminho de exemplo. Antes de editar ou integrar, resolver o caminho pelo BOOT vigente e conferir a árvore candidata completa; não confundir o nome do repositório nem o diretório físico do checkout (por exemplo, `F:\CentralDark`) com uma pasta rastreada dentro dele. Reutilizar o verificador existente `scripts/check-case-collisions.py --centraldark-core-root`, também executado pelo job Repository guards. Ele deve falhar quando a raiz aposentada estiver presente ou os documentos de entrada do Core estiverem ausentes. Conteúdo histórico vai ao arquivo histórico existente; estado de runtime e logs gerados não são código-fonte nem devem ser copiados para destinos ativos. Preservar blobs e recibos no histórico, não apagar conteúdo exclusivo sem reconciliação. Regressão comprovada: PR #2174, commit `32802f402ad07f0e7945e228c155b47ebba32a01`, reintroduziu sete arquivos após a renomeação `27c6862def918a3522964bcc707098dc17348dbf`.
+
+<!-- CENTRALDARK_DESIGN_SYSTEM_INHERITANCE_20261202 -->
+**🎨 Identidade visual obrigatória — um único Design System (02/12/2026):** todo agente, designer, executor e consumidor CentralDark, inclusive nos forks e em projetos futuros, deve consultar o [Design System canônico](docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md), o [método visual existente](.agents/skills/visual-design-method/SKILL.md) e os tokens/componentes reais do owner antes de criar ou alterar qualquer interface, site, painel, aplicativo, instalador, login, ícone, marca, favicon, animação ou artefato visual de produto. O BOOT aponta para essas mesmas fontes; não criar outro catálogo, tema, paleta, desenho de marca ou framework paralelo. Herdar a pele/tema oficial pertinente, geometria do olho ROV, cor, moldura, tipografia, espaçamento e comportamento conforme o owner visual. Referências externas servem à estrutura e ergonomia, não substituem a identidade da empresa. Reutilizar antes de criar; alterações na identidade ou novos tokens somente por decisão expressa do CHEFE no owner vigente. Preservar acessibilidade, estados semânticos, autenticação e funcionalidade. Conferir a fonte, os estilos efetivos e a renderização no consumidor alterado; registrar a prova no rastro/HUD da missão existente. Uma regra registrada não comprova consumo por todos os runtimes. Não confundir este contrato de produto com a Gramática SOL de comunicação humana.
+<!-- /CENTRALDARK_DESIGN_SYSTEM_INHERITANCE_20261202 -->
 
 <!-- CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
 **🗺️ Mapa visual semântico — 19/11/2026:** Toda superfície e agente que ler estas RULES herda a Gramática SOL e as referências semânticas do padrão de emojis (sem paleta fechada para conversa humana); títulos humanos populares, dados de máquina intactos, sem 👍 sem prova. Fonte de como formular: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`; apresentação: `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`; símbolos: `docs/CONSCIENCIA/PADRAO-EMOJIS.md`. `UNKNOWN` não vira aprovação. Aplicar só as seções necessárias e preservar formatos técnicos.
@@ -88,7 +98,7 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 <!-- @owner: documentos canônicos existentes | @updated_utc: 2026-11-01T02:33:57.429Z | @status: DOCUMENTED_NOT_RUNTIME_PROVEN -->
 
-**RUNTIME PRINCIPAL:** openKylin na Forja física (antigo disco K:). Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar **diretamente no Linux**, por SSH ou pelo próprio terminal Linux. O Windows deixa de ser executor e dependência da CentralDark; pode ser somente cliente temporário de acesso/transferência. O VMware permanece como meio atual de boot/acesso, não como proprietário de execução. A VPS recebe promoção **somente sob ordem do CHEFE**, nunca por sincronização automática presumida.
+**RUNTIME PRINCIPAL (reconciliado em 29/11/2026):** Forja = VPS Local = VPS da Casa = Casa, no contexto de servidor. O runtime Linux atual é openKylin em WSL2 no host SEGREDO. Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar diretamente no Linux quando pertencem a esse servidor. Windows permanece hospedeiro do WSL e superfície nativa do Desktop/Agente Remoto; VMware é binding histórico, não rota principal. A VPS externa (Contabo) recebe promoção somente sob ordem do CHEFE e após prova local; não presumir sincronização ou implantação automática.
 
 **REGRA DE CONVERSÃO DE REFERÊNCIAS:** toda referência a Windows, Casa, K:\\, C:\\, F:\\, PowerShell ou componentes equivalentes que esteja sendo usada como **binding ativo de execução** deve ser avaliada no mesmo owner e, quando existir rota Linux comprovada, trocada incrementalmente pelo caminho, serviço ou runtime real do openKylin. Não fazer substituição textual em massa. Preservar históricos, logs, provas, backups e usos do Windows como cliente. Não adivinhar que `K:\\` virou `/data/CentralDark`: validar a localização real no Linux. Se a migração não estiver comprovada, manter PENDENTE, não declarar PASS.
 
@@ -102,17 +112,17 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 <!-- #OBSERVACOES#
 @owner: RULES.md
 @doc_ref: docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md
-@last_updated: 2026-11-09
-@escopo: distinguir servidor openKylin provisório em VMware de VPS externa
-@estado: DOCUMENTADO_COM_PROVAS_PONTUAIS
-@next_cursor: testar autostart VMware apos reboot e espelhamento seguro para Hostinger
+@last_updated: 2026-11-29T23:12:40.9771794Z
+@escopo: identidade única do servidor local e binding vigente WSL2; distinguir somente o alvo externo
+@estado: NOMENCLATURA_VIGENTE_WSL2_SSH_PASS; HISTORICO_VMWARE_PRESERVADO
+@next_cursor: reutilizar Forja WSL2 para teste local, validar API Contabo em terminal cooperativo e promover somente delta aprovado
 -->
 
-**VPS da Casa = openKylin/CentralDark-OS rodando na VM VMware da Casa SEGREDO**, hoje o alvo operacional Linux de serviços, MCP e Cockpit. **VPS externa = host remoto independente (Hostinger/VPS anteriormente usado)**, mantido como alvo futuro de promoção/mirror, não excluído nem confundido com a VM local. A identidade do produto CentralDark-OS não é a identidade de nenhuma máquina: dizer que o **produto** não é uma VPS não nega o papel **servidor/VPS da Casa** exercido pela VM.
+**Forja = VPS Local = VPS da Casa = Casa** quando a intenção é o servidor de desenvolvimento/validação local. Não pedir distinção adicional ao CHEFE por nome de tecnologia. **VPS externa = Contabo**, alvo remoto de produção independente; Hostinger permanece contexto histórico da migração. WSL2/VMware são bindings de execução, não identidades concorrentes do produto. Medição de 29/11/2026: openKylin WSL2 ativo no SEGREDO, registro `D:\WSL\openKylin`, checkout observado `/var/mnt/f/CentralDark`; D: montado no Linux em `/var/mnt/d`. V: é via de acesso de rede informada pelo CHEFE, mas não apareceu na sessão consultada; confirmar mapeamento e destino antes de tratar D:/V: como o mesmo caminho de escrita. Rota direta comprovada: `wsl.exe -d openKylin --exec <comando>`. Rota SSH existente reconciliada: `ssh -F "$env:USERPROFILE\.ssh\config_openkylin" openkylin` (chave existente `openkylin_key`, verificação do host preservada); para Contabo, `ssh contabo`. Detalhes e prova na [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md).
 
-**Prova de configuração (09/11/2026):** `VmwareAutostartService` passou de `Manual` a `Auto`; `vmAutoStart.xml` existente aponta somente para `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx` em ordem `1`. `vmrun list` manteve a VM ligada e o MCP guest ativo (`enabled`, `active`, `/health` 200). **Boot pós-reinício = PENDENTE, não prometer continuidade ininterrupta.**
+**Prova histórica de configuração VMware (09/11/2026; não é binding vigente):** `VmwareAutostartService` passou de `Manual` a `Auto`; `vmAutoStart.xml` existente aponta somente para `E:\\VMs\\CENTRALDARK-OS\\CENTRALDARK-OSh.vmx` em ordem `1`. `vmrun list` manteve a VM ligada e o MCP guest ativo (`enabled`, `active`, `/health` 200). **Boot pós-reinício = PENDENTE, não prometer continuidade ininterrupta.**
 
-**Regras:** não declarar 24/7 quando o PC/VM depende de boot/energia; registrar a localização real antes de executar; não promover configuração/estado para VPS externa automaticamente; preservar dirty state, owners e segredos e exigir comparação SHA + testes + readback no destino. `VM_LOCAL_RUNNING != VPS_EXTERNA_DEPLOYED`. Sem nova arquitetura/segundo writer.
+**Regras:** não declarar 24/7 quando o PC/VM depende de boot/energia; registrar a localização real antes de executar; não promover configuração/estado para VPS externa automaticamente; preservar dirty state, owners e segredos e exigir comparação SHA + testes + readback no destino. `FORJA_LOCAL_RUNNING != CONTABO_DEPLOYED`. Sem nova arquitetura/segundo writer.
 
 
 
@@ -432,6 +442,27 @@ REAL_SAFETY_BOUNDARIES_REMAIN=true
 
 ---
 
+
+<!-- CENTRALDARK_CASA_ANOMALY_TRACE_2210 -->
+## 🧾 Lei do rastro exclusivo do computador Casa — PR #2210 (01/12/2026)
+
+**Decisão expressa do CHEFE:** o [PR #2210 — Rastro exclusivo do computador Casa](https://github.com/ServerVpss/CentralDark/pull/2210) é o diário técnico permanente e isolado do computador Casa. Deve permanecer aberto, em rascunho, **NÃO MERGEAR**, não promover, não implantar e não misturar com rastros de produto, instalador, VPS ou outras missões. Não criar outro PR, diário, coletor ou owner para o mesmo fim quando o existente atende.
+
+**Gatilho universal por observação:** qualquer agente autorizado que esteja trabalhando no computador Casa e encontre **qualquer anomalia, erro, aviso relevante, incidente, reincidência ou evidência nova**, inclusive durante outra tarefa, deve avisar o CHEFE e registrar imediatamente a ocorrência no mesmo PR #2210, preferencialmente em comentário datado. A autorização de registro de evidência publicável já foi concedida: não pedir confirmação redundante, não aguardar diagnóstico final e não interromper desnecessariamente a missão principal. Registrar reincidências com referência à ocorrência anterior; deduplicar o mesmo evento sem ocultar novas ocorrências. Não afirmar que algo foi registrado sem resposta de sucesso e conferência do destino.
+
+**Contrato mínimo de cada ocorrência:** hora local/UTC e origem da evidência; contexto e ação anterior; componente/versão/API gráfica quando pertinente; descrição literal sanitizada do sintoma e código de evento; gravidade e efeito observado; métricas disponíveis e comparação com o último ponto fixo; distinção entre fato, hipótese, causa comprovada e dado ausente; ação já realizada ou não realizada e próximo passo. Se faltarem métricas, registrar PENDENTE, nunca inventar nem atrasar o registro inicial.
+
+**Métricas conforme o evento:** CPU, RAM total/usada/disponível, compromisso atual/pico/limite, memória privada por processo, paginação alocada/usada, GPU/API/VRAM/FPS/frametime/temperatura/potência, discos (espaço, fila, leitura/escrita), uptime/reinícios, eventos Windows e logs do aplicativo, alterações de versão e configuração. Preservar o baseline de 01/12/2026 às 21:51:55 BRT no PR; agregar novas medições com timestamp, sem reescrever a história. Comparar somente condições compatíveis; ausência de log não prova ausência de falha.
+
+**Publicação e limites:** o repositório é público. Registrar somente a informação técnica necessária e sanitizada; não publicar credenciais, tokens, dados pessoais, conteúdo privado, identificadores sensíveis, dumps integrais ou logs brutos que possam expô-los. Quando houver evidência não publicável, avisar e registrar apenas descrição sanitizada/estado da evidência. A autorização de registrar não amplia permissões de acesso, execução, correção, reinício, mudança de configuração ou publicação de dados privados. Se a ferramenta exigir aprovação real ou estiver indisponível, respeitar o fluxo e informar PENDENTE com o motivo; não contornar controles.
+
+**Consumo:** vale para qualquer agente/superfície que opere na Casa, inclusive SOL, Hermes, Bot, Dot, Codex e outros agentes autorizados. O registro é obrigatório quando o agente observar a anomalia durante sua atuação; esta regra documental não instala monitoramento contínuo, não envia notificações sozinha e não comprova adoção por todos os runtimes. Manter PR #2210 em rascunho e fora de qualquer promoção automática; se encontrar mudança de estado ou indisponibilidade, comunicar o desvio e preservar o rastro, sem abrir substituto automaticamente.
+**Nome e continuidade:** **Diário de Anomalias, Pesquisas, Descobertas e Soluções — Casa**. Registrar também as pesquisas, contraprovas, descobertas úteis e soluções verificadas referentes ao computador, vinculando-as à ocorrência correspondente quando existir. Manter a sequência cronológica no PR #2210; solução comprovada não apaga o incidente original.
+
+**Lei de preservação das métricas — futuro Cockpit:** antes de alterar as RULES, consultar o CHEFE quanto ao impacto no contrato de métricas deste Diário. Qualquer inclusão, remoção ou mudança de métrica, definição, unidade, fórmula, limiar, frequência, fonte, classificação ou formato de integração exige aprovação expressa prévia do CHEFE. A autorização expressa para a alteração específica satisfaz a consulta dentro do escopo aprovado. Novas medições, ocorrências, evidências, pesquisas e soluções sob o contrato vigente continuam autorizadas sem nova confirmação. Preservar compatibilidade, histórico e rastreabilidade; não mudar retroativamente valores nem inventar dados. O Diário será referência para a futura integração das métricas ao Cockpit da Casa; esta decisão não autoriza implementar, instalar ou implantar a integração agora. O RULES é o owner da regra; o CENTRALDARK_AI_BOOT apenas aponta para ela.
+
+<!-- /CENTRALDARK_CASA_ANOMALY_TRACE_2210 -->
+
 <!-- CENTRALDARK_EXECUTION_FIRST_PROTOCOL -->
 ### Execução primeiro — padrão operacional permanente (27/11/2026)
 
@@ -530,6 +561,14 @@ EXECUTION_FIRST_PROTOCOL:
     stop_at_first_obstacle: false
     repeat_failed_strategy: false
     sequence: ["Identificar impedimento concreto.","Recuperar receita existente.","Procurar alternativa equivalente.","Executar alternativa autorizada.","Comprovar resultado."]
+  handoff_humano_proativo:
+    activation: "Impedimento humano indispensável dentro da intenção vigente, alvo confirmado e autorização aplicável."
+    sequence: ["Recuperar checkpoint, intenção e receita pertinente.","Resolver autonomamente os passos delegáveis.","Reutilizar a superfície correta já aberta; abrir o painel exato autorizado somente se necessário.","Conferir aplicativo, conta, destino e controle atuais sem expor segredo.","Solicitar somente a ação humana indelegável.","Conferir o efeito e continuar até o ponto fixo aplicável."]
+    unnecessary_confirmation: false
+    preserve_human_consent: true
+    context_read_scope: "Somente fontes autorizadas e pertinentes; Harvester e roteador existentes; sem varredura contínua."
+    cache_evidence: "P15 aplicável como receita reutilizada; P16 UNKNOWN sem telemetria; cache nunca substitui prova."
+    acceptance: ["Não pedir localização manual de painel conhecido e acessível.","Não criar nova janela quando a superfície existente satisfaz.","Não extrair, preencher ou publicar credencial para contornar autorização.","Não confundir abertura, clique, confirmação humana e efeito."]
   learning:
     reference: "LOVABLE_SECURITY_MEMORY"
     preserve: ["Decisões anteriores.","Receitas funcionais.","Checkpoints comprovados.","Correções realizadas.","Preferências operacionais.","Justificativas de alertas descartados."]
@@ -1091,3 +1130,207 @@ scripts legados fora do delta.
 Aceite mínimo: teste/validator não destrutivo executado a partir de diretório
 externo, readback da raiz/owner resolvido, contraprova de override fora da
 fronteira e receipt com SHA. `DOCUMENTED != EXECUTED` e `UNKNOWN != PASS`.
+
+
+<!-- CENTRALDARK_PORTABLE_LOCATION_IDENTITY_20261130 -->
+### Localização automática, caminhos relativos e identidade verificável (30/11/2026)
+
+**Decisão do CHEFE:** explicitar os mecanismos existentes de portabilidade e identidade no mesmo contrato global, aplicáveis a agentes, instaladores, scripts, verificadores, workflows, CI/CD e artefatos. Reutilizar os resolvedores e gates canônicos; não criar outro localizador ou governança paralela.
+
+| Mecanismo existente | Boa prática obrigatória |
+|---|---|
+| `CENTRALDARK_REPO_ROOT` | Raiz configurável e validada. |
+| `_resolve_repo_root()` | Descoberta automática por marcadores canônicos. |
+| `import.meta.url` / `__file__` | Localização relativa ao próprio script (em PowerShell, `$PSScriptRoot`; em Bash, o resolvedor existente). |
+| `DISCOVER_BY_HASH_FIRST` | Identificação de documentos pelo conteúdo, conferindo SHA-256 e tamanho quando conhecidos. |
+| `KNOWN_LOCATIONS_FIRST` | Procurar primeiro nos locais conhecidos e autorizados. |
+| `UNKNOWN_IS_NOT_PASS` | Não aprovar arquivo ou execução não encontrados ou não comprovados. |
+
+O caminho lógico persistido é relativo ao owner canônico. O caminho absoluto é resolvido e validado no ambiente corrente, nunca imposto por letra de unidade, usuário, host ou diretório histórico. Distinguir raiz Git, raiz Core e local de execução; validar marcadores, existência, fronteira autorizada e identidade antes de usar o alvo. Não confundir configuração candidata com destino confirmado. Preservar as proteções contra escape por caminhos relativos, symlink e árvore irmã.
+
+Para GitHub Actions, localizar a definição e o motor no Core **não prova** que a entrada executável exista na raiz Git em `.github/workflows/` ou que o evento tenha sido processado. Verificar separadamente a entrada versionada, as dependências, o gatilho e o resultado real; não reativar workflows aposentados por simples descoberta de arquivo.
+
+```text
+DISCOVER_BY_HASH_FIRST=true
+KNOWN_LOCATIONS_FIRST=true
+UNKNOWN_IS_NOT_PASS=true
+PATH_RESOLVED != PATH_EXISTS
+FILE_EXISTS != TARGET_MATCH
+WORKFLOW_DEFINITION_EXISTS != WORKFLOW_EXECUTABLE
+DOCUMENTED != EXECUTED
+```
+
+**Herança e fontes:** [AGENTS.md — portabilidade de scripts](AGENTS.md#regra-canônica-global--portabilidade-de-scripts), [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md), [ARTIFACT-PROPERTIES](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml), [PDF-CONFORMANCE-CC2003](docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md) e [fiscal existente](scripts/trigger-fabric/verify_repo_contract.py). O [delta candidato 905c9d2](https://github.com/ServerVpss/CentralDark/commit/905c9d2bc67abb25f38b98e27e03fb759c961bd1) comprova testes isolados de localização e contraprova da árvore Git; sua adoção na main e a recuperação dos workflows não são comprovadas por esta regra. Aplicar incrementalmente no owner afetado, com teste proporcional e recibo.
+<!-- /CENTRALDARK_PORTABLE_LOCATION_IDENTITY_20261130 -->
+
+<!-- CENTRALDARK_CC2003_REGRA_INTEGRAL_20261130 -->
+<a id="cc2003-regra-integral"></a>
+### CC2003 — regra operacional integral, aprendida na entrada (30/11/2026)
+
+**Decisão do CHEFE:** carregar a regra integral já derivada do PDF junto à portabilidade na primeira leitura de RULES.md. Trata-se da incorporação do aprendizado existente, não de outra teoria, skill, lei concorrente ou motor. O [contrato de conformidade CC2003](docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md) continua sendo a fonte especializada, blob `5fc435603c12e328a9f2ad056765a10ece36440a`; abaixo estão suas seções operacionais integrais, preservadas com apenas ajuste de hierarquia de títulos. Caso a fonte evolua, reconciliar este bloco, sem criar interpretações concorrentes.
+
+**Fonte original:** [tlc23.pdf](docs/CONSCIENCIA/04-MCP-E-CONECTORES/tlc23.pdf), Nelma Moreira, Lógica Computacional (CC2003), Lógica Computacional 23; aliases históricos tlc23(2).pdf e tlc23(3).pdf. A identidade conhecida é SHA-256 `b4e2a0655b7e0c85ca329c33971b377299dde6358779270c573f014f3aa606d1`, tamanho 206674 bytes, 8 páginas segundo recibo original. A [prova histórica](docs/RECEIPTS/PDF_CC2003_MAIN_FIXED_POINT.md) e a [contraprova de localização de 30/11](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7276548338) distinguem identidade binária de conformidade algorítmica e execução em runtime.
+
+#### Intenção
+
+Amarrar o material CC2003 ao Harness CentralDark como regra simples, reutilizável e determinística para decisões do tipo `REUSE_BEFORE_CREATE`.
+
+O PDF não é tratado como oráculo de verdade absoluta. Ele fornece uma estrutura formal útil: cláusulas de Horn, satisfazibilidade, modelo mínimo de Herbrand e resolução. A CentralDark traduz isso para engenharia operacional com escopo, evidência, contraprova e estado atual.
+
+#### Correspondência CentralDark
+
+```text
+CLÁUSULA DE HORN  → regra operacional determinística
+FATO              → evidência medida no escopo atual
+OBJETIVO          → claim/intenção a provar
+CONTRADIÇÃO       → fail closed
+MODELO MÍNIMO     → menor conjunto de fatos necessários
+PONTO FIXO        → repetir derivação até não surgir fato novo
+RESOLUÇÃO         → atacar objetivo com regras + fatos até prova/refutação/UNKNOWN
+```
+
+#### Regra obrigatória
+
+```text
+CAPABILITY_REQUEST
+→ MEASURE_CURRENT_STATE
+→ LOAD_DURABLE_FACTS
+→ FIND_EXISTING_OWNER
+→ APPLY_HORN_REUSE_GATE
+→ DECIDE:
+   REUSE
+   EXTEND_EXISTING
+   REUSE_LEARNED_REMEDY
+   CREATE_MINIMAL
+   FAIL_CLOSED
+   UNKNOWN
+→ POST_PROBE
+→ COUNTERPROOF
+→ RECEIPT
+```
+
+#### Matemática operacional do `REUSE_BEFORE_CREATE`
+
+```text
+EXISTS(owner) ∧ SATISFIES(owner, capability)
+→ REUSE(owner)
+
+EXISTS(owner) ∧ PARTIAL(owner, capability) ∧ EXTENSIBLE(owner)
+→ EXTEND_EXISTING(owner)
+
+ERROR(signature) ∧ REMEDY_PROVED(signature)
+→ REUSE_LEARNED_REMEDY(signature)
+
+¬EXISTS(owner) ∧ GAP_PROVED(capability) ∧ ¬EXTENSIBLE(existing)
+→ CREATE_MINIMAL(capability)
+
+CONTRADICTION(scope)
+→ FAIL_CLOSED(scope)
+
+INSUFFICIENT_EVIDENCE(scope)
+→ UNKNOWN(scope)
+```
+
+#### Identidade de artefato — aprendizado cristalizado
+
+O erro de depender de nomes transitórios de upload não pode reaparecer em Hermes local, Hermes VPS, CI/CD, MCP ou qualquer outro executor.
+
+```text
+ARTIFACT_NAME_IS_NOT_IDENTITY=true
+UPLOAD_SUFFIX_IS_TRANSIENT=true
+DISCOVER_BY_HASH_FIRST=true
+KNOWN_LOCATIONS_FIRST=true
+EMPTY_PATH_WITH_KNOWN_IDENTITY=RESOLVE_REFERENCE
+EMPTY_PATH != ARTIFACT_MISSING
+SAME_HASH_AND_SIZE_DIFFERENT_NAME=SAME_ARTIFACT
+SAME_NAME_DIFFERENT_HASH=FAIL_CLOSED
+UNRESOLVED_KNOWN_IDENTITY=UNKNOWN
+```
+
+Fluxo obrigatório:
+
+```text
+EXPLICIT_PATH?
+├─ SIM → medir bytes + tamanho + SHA-256
+└─ NÃO → procurar somente em locais autorizados conhecidos
+          → filtrar por tamanho quando conhecido
+          → confirmar SHA-256
+          → resolver referência
+
+MATCH → PROVED_IN_SCOPE
+MISMATCH → REFUTED_IN_SCOPE / FAIL_CLOSED
+NÃO ENCONTRADO → UNKNOWN
+```
+
+O nome do arquivo continua útil para apresentação e proveniência, mas nunca é prova de identidade. Sufixos como `(2)` e `(3)` são aliases de transporte, não novos artefatos.
+
+#### Herança entre Hermes VPS e Hermes Casa
+
+```text
+HERMES_VPS encontra ferida
+→ prova causa/remédio
+→ cristaliza no owner canônico
+→ teste + receipt
+→ main
+→ HERMES_LOCAL sincroniza
+→ carrega ARTIFACT-PROPERTIES.yml + owners + gates
+→ reutiliza o aprendizado sem repetir a ferida
+```
+
+Isso é transferência por código/contrato/prova, não memória privada de sessão.
+
+#### Trava de verdade
+
+```text
+SUPPORTED != VERDADE_ABSOLUTA
+PROVED_IN_SCOPE != VERDADE_ABSOLUTA
+FIXED_POINT != VERDADE_METAFÍSICA
+UNKNOWN != PASS
+ACTION != PROOF
+DOCUMENTED != EXECUTED
+```
+
+#### Aplicação obrigatória daqui para frente
+
+Toda nova arquitetura, CLI, MCP, CI/CD, workflow, `.exe`, app, site, bridge, router, provider ou pacote full deve passar por este gate antes de criar peça nova.
+
+O fluxo correto é sempre:
+
+```text
+REUSE → EXTEND → CREATE_MINIMAL
+```
+
+Nunca:
+
+```text
+IDEIA NOVA → SISTEMA PARALELO
+```
+
+#### Implementação viva
+
+- `scripts/lupa/pdf-conformance-cc2003.mjs` resolve o PDF por identidade quando `--pdf` não é fornecido.
+- `scripts/lupa/pdf-conformance-cc2003.test.mjs` contraprova nome diferente, hash divergente, path vazio resolvível e path vazio desconhecido.
+- `docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml` torna a regra global e carregável pelo Hermes.
+
+#### Estado desta cristalização
+
+```text
+PDF_IDENTITY_CONFIRMED=true
+PDF_SHA256=b4e2a0655b7e0c85ca329c33971b377299dde6358779270c573f014f3aa606d1
+PDF_SIZE_BYTES=206674
+CANONICAL_CONFORMANCE_DOC=docs/CONSCIENCIA/04-MCP-E-CONECTORES/PDF-CONFORMANCE-CC2003.md
+BINARY_SOURCE_COMMIT_STATUS=COMMITTED
+SOURCE_ID=cc2003-logica-computacional-23-nelma-moreira
+SOURCE_STATUS=INGESTED
+BINARY_CANONICAL_PATH=docs/CONSCIENCIA/04-MCP-E-CONECTORES/tlc23.pdf
+BINARY_GIT_BLOB_SHA=ab84cb54a77bfd4647b487e526b1714223c12c96
+BINARY_COMMIT=1fd16f186f880858a39b98701859c48e30fbfb9f
+VERIFIED_AT=2026-09-10
+VERIFICATION=local SHA-256 + size + pdfinfo pages; GitHub blob equals local git hash-object
+SCOPE=SOURCE_BINARY_PROVENANCE_PLUS_ARTIFACT_IDENTITY_POLICY
+FULL_PDF_ALGORITHM_CONFORMANCE=NOT_PROVEN
+```
+
+**Aplicação no boot e no delta atual:** `RULES.md → CC2003_RULE → OWNER_EXISTENTE → EXECUTION_FIRST_PROTOCOL → PROVA → CONTRAPROVA → RECEIPT`. Usar as regras de portabilidade imediatamente acima para resolver referências no ambiente corrente. Reusar a [política de artefatos](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml) e os [gates existentes](scripts/lupa/pdf-conformance-cc2003.mjs). Uma regra material já consolidada pode ser aprendida pelo contrato versionado, sem reler um PDF integralmente quando sua identidade, origem e regra pertinente já são conhecidas; reabrir a fonte quando necessário para dúvida material, mudança de identidade, divergência ou escopo novo. Não atribuir ao PDF afirmações não derivadas no owner. Os estados acima são históricos e delimitados: carregar o texto no RULES não comprova consumo por todos os agentes, CI do mesmo HEAD, nem conformidade integral do algoritmo com o PDF.
+<!-- /CENTRALDARK_CC2003_REGRA_INTEGRAL_20261130 -->
+

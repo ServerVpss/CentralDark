@@ -36,7 +36,7 @@ function listar(itens: string[]) {
 }
 
 export const compararLandings = createServerFn({ method: "POST" })
-  .inputValidator((data) => entrada.parse(data))
+  .validator((data) => entrada.parse(data))
   .handler(async ({ data }) => {
     const repo = extrair(data.repositorio.map((arquivo) => arquivo.conteudo).join("\n"));
     const atual = extrair(data.atual);

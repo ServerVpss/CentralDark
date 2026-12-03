@@ -15,7 +15,9 @@ triggers:
   - "auto-crítica durante execução"
   - "tarefa complexa multi-step"
   - "cot-react-loop"
-centraldark_autosync: true
+centraldark_autosync: false
+# Auto-sync owner: CentralDark-Core/.agents/skills/cot-react-loop/SKILL.md
+# Retained source procedure/adapter; no automatic second runtime installation.
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---

@@ -104,3 +104,13 @@ SOURCE_COMMIT=NOT_CREATED
 - Compilacao de release nativa, teste real de selecao de janela, readback do Cua, assentimento visual e sincronizacao Git ficam separadamente pendentes ate medicao real. Binario de tray aprovado nao foi sobrescrito.
 - NEXT_CURSOR: validar build de release, observar ALL/MONITOR/WINDOW e rollback; depois sincronizar delta no owner versionado com gates e SHA.
 <!-- /CENTRALDARK_HALO_FOCUS_CUA_20261119 -->
+
+## Cursor do Agente Remoto — 60 px, restrito ao agent-control
+
+- Owner: centraldark-halo-main; componente RagnarokCursor montado somente em AgentWindowChrome, sem cursor global ou sprite sobreposto a interface.
+- Seta e mao animadas: 60 x 60, hotspot (0,0), sequencias de 100 ms e 200 ms preservadas. Os oito quadros PNG usados pela implementacao aprovada na Casa ficam versionados em src/assets/ragnarok-cursor, por autorizacao expressa do CHEFE. Origem declarada nos metadados locais: Ragnarok Offline local GRF runtime; licenca externa nao verificada.
+- Prova local: Agente Remoto PID 3384; GetCursorInfo confirmou seta e mao customizadas de 60 x 60, hotspot 0,0, com quadros distintos enquanto o ponteiro permanecia parado. Fora da janela, STOCK_32512, 32 x 32. Bridge 9101 manteve PID 18188 e health ok. CHEFE aprovou o resultado visual.
+- Contraprova deste candidato sobre main 196f4bf9: npm run build (TypeScript + Vite) PASS com os mesmos arquivos do componente e os oito sprites usados na Casa. A montagem em App.tsx foi aplicada a main sem sobrescrever as demais alteracoes da copia local.
+- Escopo: somente cursor. O painel de logs ao vivo da copia local diverge da main e nao foi promovido aqui. Nao houve novo instalador, release, deploy ou teste individual nos quatro monitores.
+- NEXT_CURSOR: sincronizar a Casa preservando deltas alheios e reconciliar painel de logs no owner existente.
+RECORDED_UTC=2026-12-02T23:37:15.5700077Z

@@ -16,7 +16,7 @@ const SCRIPTS_DIR = join(ROOT, "scripts");
 const UI_GRAPH = join(DATA_DIR, "graph.json");
 const FULL_GRAPH = join(DATA_DIR, "graph-full.json");
 const VIVO_GRAPH = process.env.GRAPH_DATA_PATH
-  || "/root/CentralDark/apps/modulos/status/graph-data.json";
+  || join(ROOT, "..", "status", "graph-data.json");
 
 const contentTypes = {
   ".html": "text/html; charset=utf-8",

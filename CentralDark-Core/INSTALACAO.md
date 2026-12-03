@@ -1,5 +1,9 @@
 # Como instalar este projeto
 
+> **Estado vigente (02/12/2026): HISTÓRICO — não executar a receita abaixo como instalação atual.** O monorepo continua `ServerVpss/CentralDark`; o Core é `CentralDark-Core/`, conforme o BOOT. Os antigos destinos Git `CentralDark/apps/web` e `CentralDark/apps/portal` não são owners vigentes; nem `CentralDark-Core/apps/web` nem `CentralDark-Core/apps/portal` existem na revisão verificada. O [Instinto Superior](https://github.com/ServerVpss/CentralDark/tree/main/CentralDark-Core/apps/instinto-superior) é o owner visual atual. Para qualquer publicação, recuperar o owner e o fluxo efetivo do ambiente. Não reapontar `rsync --delete` para esse owner nem criar outra árvore, cron ou serviço a partir deste histórico. Os caminhos e comandos abaixo são preservados apenas como registro da receita antiga.
+
+## Registro anterior da instalação Lovable
+
 Esse repositório é o **frontend completo do ecossistema CentralDark**. Tudo que você vê aqui — a homepage pública, o portal de login, as landings dos módulos e o painel administrativo do TelePainel — sai daqui.
 
 A pasta `src/` foi organizada **espelhando a árvore final da VPS**, pra você (ou qualquer outra IA) conseguir migrar pasta-a-pasta sem ter que adivinhar o que é o quê.

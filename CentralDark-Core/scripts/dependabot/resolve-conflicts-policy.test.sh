@@ -102,7 +102,9 @@ test "$(git ls-remote "$REMOTE" refs/heads/dependabot/test-bump | awk '{print $1
 rmdir "$WORKTREES/.costura-repo-writer.lock"
 echo "COSTURA_SINGLE_WRITER_LOCK=PASS"
 
-if PR_HEAD_REF='dependabot/test-bump' \
+# Reproduce runner identity missing from the environment, even with local config.
+if GIT_AUTHOR_NAME= GIT_AUTHOR_EMAIL= GIT_COMMITTER_NAME= GIT_COMMITTER_EMAIL= \
+PR_HEAD_REF='dependabot/test-bump' \
 REPO_DIR="$SOURCE" \
 CENTRALDARK_DEPENDABOT_WORKTREES="$WORKTREES" \
 KNOWN_CONFLICTS_FILE='scripts/dependabot/known-conflict-patterns.json' \
@@ -124,6 +126,13 @@ echo "COSTURA_LOCK_RELEASED=PASS"
 
 git fetch origin dependabot/test-bump >/dev/null 2>&1
 git checkout -q FETCH_HEAD
+
+test "$(git log -1 --format='%an <%ae>|%cn <%ce>')" = \
+  'CentralDark COSTURA Resolver <actions@users.noreply.github.com>|CentralDark COSTURA Resolver <actions@users.noreply.github.com>'
+test "$(git log -1 --format='%P')" = "$PR_SHA_BEFORE $MAIN_SHA_BEFORE"
+test "$(git config --local user.name)" = 'CentralDark Test'
+test "$(git config --local user.email)" = 'centraldark-test@example.invalid'
+echo 'COSTURA_FIXED_MERGE_IDENTITY=PASS'
 
 grep -F '"version":"1.0.1"' package.json >/dev/null
 grep -F -x 'main-change' CENTRALDARK_AI_BOOT.yaml >/dev/null

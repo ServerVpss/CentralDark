@@ -49,7 +49,7 @@ import {
   GitPullRequest,
   Download,
   ExternalLink,
-  Github,
+  GitFork,
   Mail,
   PackageCheck,
   Radar,
@@ -961,7 +961,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
               }
               codigo={dado?.sha?.slice(0, 12) ?? "Aguardando medição"}
               detalhe="Medição via CentralDark; OAuth externo não bloqueia."
-              icone={<Github className="size-5" />}
+              icone={<GitFork className="size-5" />}
             />
             <BlocoEstado
               titulo="Build local"
@@ -1274,7 +1274,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
                   <Button type="button" asChild>
                     <a href="https://github.com/ServerVpss/CentralDarkBot"
                       target="_blank" rel="noopener noreferrer">
-                      <Github className="size-4" /> Código-fonte CentralDarkBot
+                      <GitFork className="size-4" /> Código-fonte CentralDarkBot
                     </a>
                   </Button>
                   <Button type="button" variant="outline" asChild>
