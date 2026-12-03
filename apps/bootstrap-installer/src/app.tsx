@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { invoke } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Copy, Minus, Square, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -15,7 +15,7 @@ import Success from './routes/success'
 import Welcome from './routes/welcome'
 import { $bootstrap, $route, initialize, startInstall } from './store'
 
-const native = '__TAURI_INTERNALS__' in window
+const native = isTauri()
 const loadReleaseInventory = native ? () => invoke<InstalledComponent[]>('get_release_inventory') : undefined
 const forjaApi = {
   info: () => invoke<string>('forja_info'),
@@ -109,7 +109,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body" ref={cursorSurface}>
-        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} unavailableReason={native ? undefined : 'Navegador DEV: ponte nativa indisponível. Abra o CentralDark OS nativo para executar consultas da Forja.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
