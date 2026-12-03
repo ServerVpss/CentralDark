@@ -680,3 +680,12 @@ Em implementacao, testar entrada/saida, caso negativo e limite aplicavel;
 imprimir sucesso nao prova comportamento. Replay sem fingerprint selado
 permanece UNKNOWN. Preservar a evidência historica de uma selecao de
 respiracao sem transformar seu resultado em regra universal.
+
+Para PR fechado sem merge ou marcado como absorvido, localizar o PR integrador
+e conferir o delta relevante na main medida; comentario ou igualdade das
+pontas das branches nao prova integracao por squash, rebase ou merge.
+Confirmar ancestralidade quando aplicavel e conteudo quando necessario;
+absorcao parcial ou nao demonstrada nao autoriza PASS. Para writer, aplicar
+o escopo explicito e as regras de caminho do owner existente: comparar
+componentes reais de diretorio e igualdade para arquivo exato, rejeitando
+aliases ambiguos, prefixos textuais e sobreposicoes nao autorizadas.
