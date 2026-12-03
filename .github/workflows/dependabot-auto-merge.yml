@@ -32,6 +32,7 @@ jobs:
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    environment: trusted-automation
     permissions:
       contents: write
       pull-requests: write
@@ -43,9 +44,17 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           submodules: false
+      - name: Obter token GitHub App COSTURA
+        id: app-token
+        uses: ./.github/actions/get-app-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ServerVpss
+          repositories: CentralDark
       - name: Executar owner COSTURA existente
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           TARGET_PR: ${{ github.event.pull_request.number || inputs.target_pr || '' }}
           PROTECTED_PRS: '1562,1757,1977'
