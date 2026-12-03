@@ -30,8 +30,8 @@ jobs:
       - run: npm run typecheck
       - name: Build with public Supabase configuration
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_URL: https://lyoigsqluyktoclwdaft.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CENTRALDARK_COMMANDER_SUPABASE_PUBLISHABLE_KEY }}
         run: |
           node -e 'const e=process.env; if(e.VITE_SUPABASE_URL!=="https://lyoigsqluyktoclwdaft.supabase.co" || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(e.VITE_SUPABASE_PUBLISHABLE_KEY||"")) throw Error("Invalid public configuration")'
           npm run build
