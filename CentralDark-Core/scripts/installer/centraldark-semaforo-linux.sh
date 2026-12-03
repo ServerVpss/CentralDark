@@ -32,8 +32,12 @@ logs=state/"semaforo"/"logs"
 recovery=state/"semaforo"/"recovery"
 prefix="CentralDark-Core/"
 def git(*args, timeout=35, data=None):
-    r=subprocess.run(["git",*args],cwd=root,input=data,stdout=subprocess.PIPE,
-                     stderr=subprocess.PIPE,timeout=timeout)
+    try:
+        r=subprocess.run(["git",*args],cwd=root,input=data,stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE,timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        stage="LS_FILES_OTHERS" if args[0]=="ls-files" and "--others" in args else args[0].upper()
+        raise RuntimeError("GIT_TIMEOUT_"+stage+" limite="+str(timeout)+"s") from exc
     if r.returncode:
         raise RuntimeError("GIT_"+args[0].upper()+"_FALHOU rc="+str(r.returncode))
     return r.stdout
@@ -104,6 +108,16 @@ def scan(main,base,dirty,untracked):
         old=base.get(rel); their=main.get(rel)
         oldoid=old[2] if old else ""
         theirs=their[2] if their else ""
+        # Git already listed these local-only paths. They have no comparison
+        # target and can never be apply candidates. Preserve the complete list
+        # without opening/hashing every unrelated local file across WSL 9p.
+        if old is None and their is None and rel in untracked:
+            status="NOVO_SO_LOCAL_PRESERVADO"
+            count[status]+=1
+            rows.append({"arquivo":rel,"estado":status,"sha_base":"",
+                         "sha_local":"","sha_main":"","local_sujo":rel in dirty,
+                         "hash_local_estado":"NAO_CALCULADO_SEM_BASE"})
+            continue
         local_exists=os.path.lexists(path)
         # Confiar nos objetos do HEAD apenas quando Git confirmou arquivo limpo.
         localoid=""
@@ -247,6 +261,7 @@ NOMES_PT={
     "MODO_REMOTO_REVISAR":"Permissões da versão principal precisam de revisão",
     "MAIN_REMOVEU_VM_MANTEVE":"Removido na versão principal, mantido na máquina",
     "EXCLUSAO_LOCAL_PENDENTE":"Arquivo ausente na máquina e presente na versão principal",
+    "NOVO_SO_LOCAL_PRESERVADO":"Arquivo exclusivo local preservado (sem base para hash comparativo)",
     "NOVO_SO_MAIN":"Arquivo novo disponível na versão principal",
     "NOVO_INDEPENDENTE_REVISAR":"Arquivo novo nos dois lados precisa de revisão",
     "LOCAL_SUJO_REVISAR":"Alteração local precisa ser preservada e analisada",
@@ -342,8 +357,10 @@ def run():
     dirty={os.fsdecode(p) for cmd in (("diff","--cached","HEAD","--no-renames","--name-only","-z"),
                                      ("diff-files","--no-renames","--name-only","-z"))
            for p in git(*cmd,"--",prefix).split(b"\0") if p}
+    # Full enumeration remains mandatory. The measured WSL 9p traversal
+    # alone takes about 32s; allow bounded headroom, never omit untracked paths.
     untracked={os.fsdecode(p) for p in
-               git("ls-files","--others","--exclude-standard","-z","--",prefix).split(b"\0") if p}
+               git("ls-files","--others","--exclude-standard","-z","--",prefix,timeout=90).split(b"\0") if p}
     rows,count,candidates=scan(main,base,dirty,untracked)
     applied={"aplicados":0,"backup":"","owner_tests":"PENDENTE"}
     if mode=="--apply":

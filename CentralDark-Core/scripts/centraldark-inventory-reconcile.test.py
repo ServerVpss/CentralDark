@@ -313,5 +313,90 @@ exit 3
         self.assertEqual(self.receipt.read_bytes(), before)
 
 
+
+@unittest.skipUnless(os.name == "posix" and BASH and GIT and FLOCK,
+                     "Semaforo requires POSIX bash/git/flock.")
+class SemaforoTests(unittest.TestCase):
+    def test_local_only_paths_are_preserved_without_comparison_hash(self):
+        semaforo = OWNER.parent / "installer" / "centraldark-semaforo-linux.sh"
+        with tempfile.TemporaryDirectory(prefix="centraldark-semaforo-test-") as tmp:
+            root = Path(tmp)
+            origin = root / "origin"
+            origin.mkdir()
+
+            def git(repo, *args):
+                return subprocess.check_output(
+                    [GIT, "-C", str(repo), *args], text=True,
+                    stderr=subprocess.STDOUT, timeout=30).strip()
+
+            def write(repo, name, contents):
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(contents, encoding="utf-8")
+
+            def commit(repo, message):
+                git(repo, "add", "--all")
+                git(repo, "-c", "user.name=Semaforo Test", "-c",
+                    "user.email=semaforo@example.test", "commit", "-m", message)
+
+            marker = "CentralDark-Core/scripts/trigger-fabric/centraldark_full_trigger_boot.py"
+            git(origin, "init", "--initial-branch=main")
+            write(origin, marker, "# fixture\n")
+            for name in ("dirty", "remote", "removed", "staged"):
+                write(origin, f"CentralDark-Core/{name}.txt", "baseline\n")
+            commit(origin, "baseline")
+            local = root / "local"
+            subprocess.check_call([GIT, "clone", "--quiet", str(origin), str(local)],
+                                  timeout=30)
+            write(origin, "CentralDark-Core/remote.txt", "remote update\n")
+            write(origin, "CentralDark-Core/collision.txt", "remote collision\n")
+            write(origin, "CentralDark-Core/new.txt", "remote new\n")
+            git(origin, "rm", "CentralDark-Core/removed.txt")
+            commit(origin, "new main")
+            write(local, "CentralDark-Core/dirty.txt", "unstaged\n")
+            write(local, "CentralDark-Core/staged.txt", "staged\n")
+            git(local, "add", "CentralDark-Core/staged.txt")
+            write(local, "CentralDark-Core/collision.txt", "local collision\n")
+            write(local, "outside.txt", "outside scope\n")
+            for i in range(500):
+                write(local, f"CentralDark-Core/local-only/file-{i:04d}.txt", "preserve\n")
+            before = git(local, "status", "--porcelain=v1", "--untracked-files=all")
+            state = root / "state"
+            env = {**os.environ, "CENTRALDARK_REPO": str(local / "CentralDark-Core"),
+                   "CENTRALDARK_INVENTORY_STATE_DIR": str(state),
+                   "GIT_OPTIONAL_LOCKS": "0"}
+            result = subprocess.run([BASH, str(semaforo), "--check"], env=env,
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            log = (state / "semaforo/logs/CentralDark-Resultado-Atual.txt").read_text()
+            rows = {row["arquivo"]: row for row in (
+                json.loads(line[len("ITEM_STATE="):]) for line in log.splitlines()
+                if line.startswith("ITEM_STATE="))}
+            local_only = [row for row in rows.values()
+                          if row["estado"] == "NOVO_SO_LOCAL_PRESERVADO"]
+            self.assertEqual(len(local_only), 500)
+            for row in local_only:
+                self.assertEqual(row["sha_local"], "")
+                self.assertEqual(row["sha_main"], "")
+                self.assertEqual(row["sha_base"], "")
+                self.assertEqual(row["hash_local_estado"], "NAO_CALCULADO_SEM_BASE")
+            collision = rows["CentralDark-Core/collision.txt"]
+            self.assertEqual(collision["estado"], "NOVO_INDEPENDENTE_REVISAR")
+            self.assertEqual(collision["sha_local"],
+                             git(local, "hash-object", "--path=CentralDark-Core/collision.txt",
+                                 "--", "CentralDark-Core/collision.txt"))
+            expected = {"removed": "MAIN_REMOVEU_VM_MANTEVE", "dirty": "DELTA_SO_VM",
+                        "staged": "DELTA_SO_VM", "remote": "MUDANCA_SO_MAIN",
+                        "new": "NOVO_SO_MAIN"}
+            for name, status in expected.items():
+                self.assertEqual(rows[f"CentralDark-Core/{name}.txt"]["estado"], status)
+            self.assertEqual(rows[marker]["estado"], "ALINHADO")
+            self.assertNotIn("outside.txt", rows)
+            self.assertEqual(len(rows), 507)
+            self.assertIn("APLICADOS=0", log)
+            self.assertEqual(git(local, "status", "--porcelain=v1",
+                                 "--untracked-files=all"), before)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
