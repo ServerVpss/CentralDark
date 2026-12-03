@@ -7,21 +7,22 @@
 // - Análise com IA: para cada NOVO alerta com hits, pede parecer ao DarkAI e junta no card.
 //
 // Registrar no PM2 (rodar UMA vez na VPS, após sync GitHub → VPS):
-//   pm2 start /root/CentralDark/apps/modulos/HERMES-CORE/agents/Log-Verificador/daemon.mjs \
+//   pm2 start <CORE_ROOT>/apps/modulos/HERMES-CORE/agents/Log-Verificador/daemon.mjs \
 //     --name CentralDark-HermesVerificador --time
 //   pm2 save
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { escanear, autoRestart, analisarComIA, resumoHorario } from './agent.mjs';
 
 const DIR = dirname(fileURLToPath(import.meta.url));
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || resolve(DIR, '../../../../..');
 const ESTADO_PATH = join(DIR, '.estado.json');
 
 // Carrega .env do CentralDark (PM2 não herda ~/.bashrc)
 try {
-  const envPath = '/root/CentralDark/.env';
+  const envPath = join(CORE_ROOT, '.env');
   if (existsSync(envPath)) {
     for (const l of readFileSync(envPath, 'utf8').split('\n')) {
       const line = l.split('#')[0].trim();
@@ -35,7 +36,7 @@ try {
 // ── Notificação (Card Hermes) ────────────────────────────────────────
 // Prefere o utils/notify.mjs do Hermes Core (que já usa connector Telegram + fallback).
 // Se não existir, cai pro log em stdout — nunca derruba o daemon.
-let notifyPath = '/root/CentralDark/apps/modulos/HERMES-CORE/utils/notify.mjs';
+let notifyPath = join(CORE_ROOT, 'apps', 'modulos', 'HERMES-CORE', 'utils', 'notify.mjs');
 let notifyFn = null;
 try {
   if (existsSync(notifyPath)) {

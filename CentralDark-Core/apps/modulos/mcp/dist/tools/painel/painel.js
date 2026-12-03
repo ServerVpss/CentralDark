@@ -3,9 +3,11 @@
 import { z } from "zod";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
+import path from "node:path";
+import { config } from "../../config.js";
 import { notifyTelegramPainel } from "./telegram-notify.js";
-const PAINEL_PATH = "/root/CentralDark/apps/modulos/status/painel-data.json";
-const REPO_ROOT = "/root/CentralDark";
+const PAINEL_PATH = path.join(config.vps.corePath, "apps", "modulos", "status", "painel-data.json");
+const REPO_ROOT = config.vps.repoPath;
 function ok(data) {
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }

@@ -53,6 +53,9 @@ CENTRALDARK_AI_BOOT:
       - "LEIA-ME-IA.md"
     # Caminhos GitHub relativos a raiz do monorepo, nao a raiz local do Core.
     core_root: "CentralDark-Core/"
+    retired_repository_root: "CentralDark/"
+    retired_repository_root_forbidden: true
+    repository_root_guard: "scripts/check-case-collisions.py --centraldark-core-root"
     relative_core_paths_are_relative_to: "CentralDark-Core/"
     github_repository_paths:
       boot: "CentralDark-Core/CENTRALDARK_AI_BOOT.yaml"
@@ -62,7 +65,13 @@ CENTRALDARK_AI_BOOT:
       agents: "CentralDark-Core/AGENTS.md"
       soul: "CentralDark-Core/docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md"
       root_agents: "AGENTS.md"
+      design_system: "CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md"
+      visual_design_method: "CentralDark-Core/.agents/skills/visual-design-method/SKILL.md"
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
+    exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
+    exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
+    naming_rules_owner: "CentralDark-Core/RULES.md"
+    on_human_response: "APLICAR_NOMENCLATURA_EXATA_DO_LEIA_E_MODO_CLAREZA_DAS_RULES; MESMO_NOME_PARA_MESMO_CONCEITO; NOME_REAL_ANTES_DA_CATEGORIA; DISTINGUIR_COMPONENTES_REAIS_QUANDO_NECESSARIO; PRESERVAR_IDS_TECNICOS"
     on_404_relative_core_path: "RESOLVER_COM_CORE_ROOT_E_REPETIR_UMA_VEZ; NAO_PEDIR_PATH_JA_MAPEADO"
     canonical_context_triggers: ["PROJETO_PRINCIPAL_DO_USUARIO","NOSSO_METODO_PADRAO","ORDEM_OPERACIONAL_CENTRALDARK","CONTINUIDADE_DA_MISSAO_CENTRALDARK"]
     explicit_keyword_required: false
@@ -94,6 +103,7 @@ CENTRALDARK_AI_BOOT:
       - "READ_BOOT_FIRST"
       - "READ_LEIA_ME_IA_SECOND"
       - "READ_SOUL_RULES_AGENTS_AND_SKILL_MAE_AS_PERTINENT"
+      - "WHEN_VISUAL_DESIGN_INTENT_READ_RULES_AND_DESIGN_SYSTEM_AND_VISUAL_DESIGN_METHOD_BEFORE_EDIT"
       - "RECOVER_KIT_PROFESSOR_AND_CONTEXT_RELEVANT_TO_INTENT"
       - "RECOVER_PERTINENT_LEMBRANCAS_APRENDIZADOS_AND_LAST_VERIFIED_CHECKPOINT"
       - "MEASURE_GITHUB_MAIN_AND_CURRENT_WITH_EXISTING_HUD_ENTRY_GATE"
@@ -101,6 +111,7 @@ CENTRALDARK_AI_BOOT:
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
+      - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
       - "PRESENT_REAL_RECEIPT_AND_NEXT_STEP"
     existing_boot_reader: "scripts/trigger-fabric/centraldark_full_trigger_boot.py"
     existing_boot_reader_command: "github-entry"
