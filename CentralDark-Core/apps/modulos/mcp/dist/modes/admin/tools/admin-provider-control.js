@@ -2,7 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { z } from "zod";
+import { config } from "../../../config.js";
 import { CLOUDFLARE_OPENAPI_META, CLOUDFLARE_OPENAPI_OPERATIONS } from "./cloudflare-openapi-catalog.js";
 import { CREDENTIAL_ENV_MAP, allCredentialMetadata, resolveCredential } from "../../../lib/credential-metadata.js";
 const READ = {
@@ -28,6 +30,8 @@ const PATH_VALUE_RE = /^[A-Za-z0-9._:-]{1,160}$/;
 const CURRENCY_RE = /^[A-Z]{3}$/;
 const SENSITIVE_KEY_RE = /(authorization|cookie|password|passwd|senha|secret|token|api[_-]?key|private[_-]?key|service[_-]?role|refresh[_-]?token|access[_-]?token|credential|credencial|card[_-]?number|payment[_-]?nonce)/i;
 const SENSITIVE_VALUE_RE = /(?:Bearer\s+\S{12,}|bkua_[A-Za-z0-9]+|tskey-[a-z]+-\S+|gh[pousr]_[A-Za-z0-9_]{20,}|sb_(?:secret|publishable)_[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/i;
+const SECRETS_DIR = path.join(config.vps.repoPath, "secrets");
+const MCP_ENV_FILE = path.join(config.vps.corePath, "apps", "modulos", "mcp", ".env");
 const capability = (provider, name, spec) => Object.freeze({
     provider,
     capability: name,
@@ -510,8 +514,8 @@ function chooseTailscaleKey({ vault = {}, mcp = {}, env = {} } = {}) {
 }
 function loadTailscaleKey() {
     return chooseTailscaleKey({
-        vault: parseEnvFile("/root/CentralDark/secrets/tailscale.env"),
-        mcp: parseEnvFile("/root/CentralDark/apps/modulos/mcp/.env"),
+        vault: parseEnvFile(path.join(SECRETS_DIR, "tailscale.env")),
+        mcp: parseEnvFile(MCP_ENV_FILE),
         env: process.env,
     });
 }
@@ -521,11 +525,11 @@ function tailscaleKeyKind(token) {
     return /^tskey-api-/i.test(token) ? "API_ACCESS_TOKEN" : "UNKNOWN_FORMAT";
 }
 function loadBuildkiteToken() {
-    return loadSecretFromFiles(["BUILDKITE_API_TOKEN", "BUILDKITE_TOKEN"], ["/root/CentralDark/secrets/buildkite.env", "/root/CentralDark/apps/modulos/mcp/.env"]);
+    return loadSecretFromFiles(["BUILDKITE_API_TOKEN", "BUILDKITE_TOKEN"], [path.join(SECRETS_DIR, "buildkite.env"), MCP_ENV_FILE]);
 }
 async function providerHeaders(provider, requestId = randomUUID()) {
     if (provider === "cloudflare") {
-        const token = loadSecretFromFiles(["CLOUDFLARE_API_TOKEN", "CF_API_TOKEN"], ["/root/CentralDark/secrets/cloudflare.env", "/root/CentralDark/apps/modulos/mcp/.env"]);
+        const token = loadSecretFromFiles(["CLOUDFLARE_API_TOKEN", "CF_API_TOKEN"], [path.join(SECRETS_DIR, "cloudflare.env"), MCP_ENV_FILE]);
         if (!token)
             throw new Error("CLOUDFLARE_CREDENTIALS_MISSING");
         return { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" };

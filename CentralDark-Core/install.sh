@@ -747,7 +747,7 @@ install_fallback_shortcuts() {
   # Cria atalhos globais pros scripts de fallback Lovable↔GitHub.
   local bin="/usr/local/bin"
   local base
-  base="$(cd "$(dirname "$0")" && pwd)/CentralDark/scripts/deploy"
+  base="${SCRIPT_DIR}/scripts/deploy"
   [ -d "$base" ] || { warn "scripts de deploy não encontrados em $base"; return 0; }
   chmod +x "$base"/lovable-*.sh 2>/dev/null || true
   for cmd in check sync-fallback report; do
@@ -1015,8 +1015,8 @@ wizard() {
 }
 
 
-CF_WIZARD="${SCRIPT_DIR}/CentralDark/scripts/installer/cloudflare-wizard.sh"
-INSTALL_CONNECT="${SCRIPT_DIR}/CentralDark/scripts/installer/install-connect.sh"
+CF_WIZARD="${SCRIPT_DIR}/scripts/installer/cloudflare-wizard.sh"
+INSTALL_CONNECT="${SCRIPT_DIR}/scripts/installer/install-connect.sh"
 
 run_cf_wizard() {
   if [ -x "$CF_WIZARD" ] || [ -f "$CF_WIZARD" ]; then
@@ -1036,7 +1036,7 @@ run_install_connect() {
 }
 
 
-WW_WIZARD="${SCRIPT_DIR}/CentralDark/scripts/installer/wildcard-dns-wizard.sh"
+WW_WIZARD="${SCRIPT_DIR}/scripts/installer/wildcard-dns-wizard.sh"
 
 run_wildcard_wizard() {
   [ -f "$WW_WIZARD" ] || { err "Wildcard wizard ausente: $WW_WIZARD"; return 2; }
@@ -1047,7 +1047,11 @@ run_wildcard_wizard() {
 run_online_check_only() {
   local zone="${1:-}"
   [ -z "$zone" ] && zone="$(cf_env_get CF_ZONE_NAME 2>/dev/null || echo centralldark.com)"
-  local lib="${SCRIPT_DIR}/CentralDark/scripts/installer/lib"
+  local lib="${SCRIPT_DIR}/scripts/installer/lib"
+  [ -f "${lib}/ui.sh" ] && [ -f "${lib}/caddy-auto.sh" ] && [ -f "${lib}/online-check.sh" ] || {
+    warn "Biblioteca do checker online indisponível em ${lib}; nenhum check foi executado."
+    return 2
+  }
   # shellcheck disable=SC1091
   . "${lib}/ui.sh"; . "${lib}/caddy-auto.sh"; . "${lib}/online-check.sh"
   oc_check_all "$zone"

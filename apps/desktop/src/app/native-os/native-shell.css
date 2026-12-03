@@ -1,4 +1,11 @@
 /* Native React shell: a single DOM tree, a single resize owner, no iframe. */
+/* Native shell and the persistent xterm overlay must read the SAME surface token.
+   xterm resolves its canvas color from document.body, outside .cdos-shell. */
+:root:has(.cdos-shell) {
+  --cdos-bg: #101113;
+  --ui-terminal-surface-background: var(--cdos-bg);
+}
+
 .cdos-shell {
   --cdos-bg: #101113;
   --cdos-nav: #131416;
@@ -54,6 +61,7 @@
 /* Same compact identity frame as Halo App.css .agent-titlebar-icon. */
 .cdos-brand-box { display:grid; flex:0 0 38px; place-items:center; width:38px; height:38px; }
 
+.cdos-brand-box,
 .cdos-shell .bridge-brand-mark {
   width: 38px;
   height: 38px;
@@ -1418,3 +1426,66 @@ body:has(.cdos-agent-bridge) .cdos-titlebar-svg { display:block; flex:none; }
 
 /* Keep the requested Desktop header SVG dimension. */
 .cdos-brand-box .centraldark-rov-eye { width:29px; height:29px; }
+/* Halo chat / Jarvis parity: reuse the measured particle frame and audio controls. */
+.cdos-chat .remote-orb-area { display: flex; justify-content: flex-end; min-height: 175px; position: relative; }
+.cdos-chat .remote-jarvis { position: relative; display: flex; flex-direction: column; align-items: center; }
+.cdos-chat .remote-jarvis-label { position: absolute; bottom: 10%; left: 0; right: 0; text-align: center; font-size: 10px; color: #8cc8ff; }
+.cdos-chat .remote-audio-settings { position: absolute; right: 0; bottom: 100%; z-index: 10; width: min(360px, 85vw); max-height: 60vh; overflow: auto; padding: 16px; border: 1px solid #66522e; border-radius: 12px; background: #11151d; color: #e4e7ed; box-shadow: 0 12px 30px #0009; font-size: 13px; }
+.cdos-chat .remote-audio-settings[hidden] { display: none; }
+.cdos-chat .remote-audio-settings label, .cdos-chat .remote-audio-settings summary { display: block; margin: 8px 0; }
+.cdos-chat .remote-audio-settings select, .cdos-chat .remote-audio-settings button { color: inherit; background: #202630; border: 1px solid #49505c; border-radius: 6px; padding: 7px; margin: 4px; max-width: 100%; }
+.cdos-chat .remote-audio-settings a { color: #88c9ff; }
+.cdos-chat .remote-orb-area { flex: 0 0 auto; align-items: center; width: 175px; max-width: 100%; min-height: 0; z-index: 6; }
+.cdos-chat .remote-jarvis { max-width: 100%; }
+.cdos-chat .remote-jarvis-canvas { max-height: min(175px, 23vh); max-width: min(175px, 23vh) !important; }
+.cdos-chat .remote-audio-settings { max-height: min(60vh, 420px); }
+.cdos-chat .cdos-chat-send[aria-pressed="true"] { background: var(--cdos-gold); color: #17120b; }
+.cdos-chat .cdos-chat-send:disabled { opacity: .6; cursor: wait; }
+@media (max-height: 660px) { .cdos-chat .remote-jarvis-canvas { max-width: 110px !important; max-height: 110px; } }
+
+/* Halo conversation presentation, Desktop landscape consumer (same controls). */
+.cdos-chat[data-cdos-conversation="halo"] {
+  --vscode-editor-background: oklch(0.12 0.012 260);
+  --vscode-editor-foreground: oklch(0.95 0.008 90);
+  --surface: oklch(0.165 0.016 265);
+  --line: oklch(0.32 0.02 265 / 55%);
+  --gold: oklch(0.82 0.15 88);
+  --muted: oklch(0.72 0.015 265);
+  --cdos-ink: var(--vscode-editor-foreground);
+  --cdos-muted: var(--muted);
+  --cdos-gold: var(--gold);
+  box-sizing: border-box;
+  max-width: 1155px;
+  padding: 13px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; flex: 0 0 auto; width: 100%; min-width: 0; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom { min-width: 0; margin-top: 0; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose { box-sizing: border-box; padding: 12px; border-color: color-mix(in oklab,var(--gold) 35%,var(--line)); background: var(--vscode-editor-background); box-shadow: none; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose { padding: 10px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose textarea { box-sizing: border-box; height: clamp(48px, 8dvh, 100px); min-height: 48px; max-height: min(180px,20dvh); margin-bottom: 6px; font-size: 14px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-toolbar { flex-wrap: wrap; gap: 4px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-actions { flex-wrap: wrap; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-approval-trigger, .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-intelligence-trigger { min-height: 34px; font-size: 12px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble { background: var(--surface); border-color: var(--line); color: var(--cdos-ink); }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble p { color: var(--cdos-ink); }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-caption { color: var(--cdos-muted); font-size: 11px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-send[aria-pressed="true"] { background: var(--gold); }
+@media (min-width:1500px) and (min-height:800px) and (min-aspect-ratio:4/3) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose textarea { font-size: 15px; }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-caption { font-size: 12px; }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-approval-trigger, .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-intelligence-trigger { font-size: 13px; }
+}
+@media (max-width: 1000px), (max-height: 660px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom-row { gap: 8px; }
+  .cdos-chat[data-cdos-conversation="halo"] .remote-orb-area { width: 110px; }
+  .cdos-chat[data-cdos-conversation="halo"] .remote-jarvis-canvas { max-width: 110px !important; max-height: 110px; }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose { padding: 8px; }
+}
+@media (max-width: 660px) {
+  .cdos-chat[data-cdos-conversation="halo"] .remote-orb-area { width: 82px; }
+  .cdos-chat[data-cdos-conversation="halo"] .remote-jarvis-canvas { max-width: 82px !important; max-height: 82px; }
+  .cdos-chat[data-cdos-conversation="halo"] .remote-jarvis-label { font-size: 8px; }
+}

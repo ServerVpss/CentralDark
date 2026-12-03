@@ -294,6 +294,7 @@ export function NativeShell({ children }) {
       <div className="cdos-sidebar-header">
         <div className="cdos-brand">
           <BrandMark className="cdos-brand-box" />
+          <span className="cdos-brand-box"><CentralDarkEye className="cdos-brand-mark" /></span>
           <span className="cdos-brand-text"><strong>CentralDark</strong>
             <small>CENTRALDARK · OS</small></span>
         </div>
