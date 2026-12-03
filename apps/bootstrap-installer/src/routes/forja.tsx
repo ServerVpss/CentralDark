@@ -29,6 +29,18 @@ export interface Result {
   output: string
 }
 
+type BotObservation = {
+  component: 'KylinBot'
+  target: 'Forja'
+  status: 'OFFLINE'
+  reason: 'servico parado' | 'CLI nao instalada ou ausente do PATH'
+  observedAt: string
+}
+
+function observationReason(observation: BotObservation) {
+  return observation.reason === 'servico parado' ? 'Serviço parado' : 'CLI ausente ou fora do PATH'
+}
+
 export default function Forja({ onBack, api, readOnly = false, unavailableReason, webDiscovery }: { onBack: () => void; api: { info: () => Promise<string>; run: (section: number, confirmed: boolean, question: string | null) => Promise<Result> }; readOnly?: boolean; unavailableReason?: string; webDiscovery?: () => Promise<string> }) {
   const [root, setRoot] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -39,6 +51,24 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   const [busy, setBusy] = useState(false)
   const [discovery, setDiscovery] = useState<string | null>(null)
   const discoveryOnly = Boolean(unavailableReason && webDiscovery)
+  const [botObservation, setBotObservation] = useState<BotObservation | null>(null)
+
+  useEffect(() => {
+    if (!discoveryOnly || !import.meta.env.DEV || import.meta.env.BASE_URL !== '/install/') return
+    const controller = new AbortController()
+    void fetch(import.meta.env.BASE_URL + '__forja-observation', {
+      credentials: 'same-origin', redirect: 'error', cache: 'no-store',
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
+    }).then(async response => {
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
+      const data = await response.json()
+      if (data?.component === 'KylinBot' && data.target === 'Forja' && data.status === 'OFFLINE'
+        && ['servico parado', 'CLI nao instalada ou ausente do PATH'].includes(data.reason)
+        && typeof data.observedAt === 'string' && Number.isFinite(Date.parse(data.observedAt))
+        && !controller.signal.aborted) setBotObservation(data as BotObservation)
+    }).catch(() => { /* No observation is not proof of offline. */ })
+    return () => controller.abort()
+  }, [discoveryOnly])
 
   useEffect(() => {
     if (unavailableReason) {return}
@@ -71,6 +101,13 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const select = (id: number) => {
+    if (discoveryOnly && id === 6 && botObservation) {
+      setActive(id)
+      setError('')
+      setResult(null)
+      setDiscovery(null)
+      return
+    }
     if (discoveryOnly && id === 13 && webDiscovery) {
       if (busy) return
       setActive(id)
@@ -109,13 +146,13 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <p className="mb-3 break-all text-xs text-muted-foreground">{unavailableReason ?? root ?? (error ? 'Checkout indisponível' : 'Verificando checkout local...')}</p>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map(({ id, title, description, icon: Icon }) => (
-          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || (discoveryOnly ? id !== 13 : Boolean(unavailableReason) || !root || (readOnly && (id === 7 || id === 15)))} key={id}
+          <button aria-pressed={active === id} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + (active === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-primary')} disabled={busy || (discoveryOnly ? (id !== 13 && !(id === 6 && botObservation)) : Boolean(unavailableReason) || !root || (readOnly && (id === 7 || id === 15)))} key={id}
             onClick={() => select(id)}
             type="button">
             <Icon className="shrink-0 text-primary" size={20} />
             <span className="min-w-0">
               <span className="block text-sm font-medium">{title}</span>
-              <span className="block text-xs text-muted-foreground">{discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
+              <span className="block text-xs text-muted-foreground">{discoveryOnly && id === 6 && botObservation ? 'OFFLINE · ' + observationReason(botObservation) : discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
             </span>
           </button>
         ))}
@@ -138,6 +175,14 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <div aria-live="polite" className="mt-4">
         {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
         {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        {discoveryOnly && active === 6 && botObservation && (
+          <div className="rounded-lg border border-border p-3">
+            <p className="text-sm font-medium">KylinBot · OFFLINE</p>
+            <p className="mt-1 text-sm text-muted-foreground">Motivo: {observationReason(botObservation)}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Forja · Última medição do Core: {new Date(botObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
+            <p className="mt-1 text-xs text-muted-foreground">Componente opcional. Observação registrada, não consulta ao vivo pelo navegador. Não bloqueia os demais inventários.</p>
+          </div>
+        )}
         {discovery !== null && (
           <div className="rounded-lg border border-border p-3">
             <p className="mb-2 text-xs text-muted-foreground">Resultado da descoberta HTTPS · não é execução remota</p>

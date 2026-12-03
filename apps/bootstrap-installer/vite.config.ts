@@ -26,6 +26,28 @@ function publicReleaseFeed() {
     apply: 'serve' as const,
     configureServer(server: import('vite').ViteDevServer) {
       if (server.config.base !== '/install/') return
+      // Only project the last explicitly measured optional-component state.
+      // No HTTP-triggered process, shell, credential or arbitrary file access.
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url !== '/install/__forja-observation') return next()
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        if (req.method !== 'GET') { res.statusCode = 405; res.end('{}'); return }
+        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) {
+          res.statusCode = 404; res.end('{}'); return
+        }
+        try {
+          const data = JSON.parse(await readFile(path.join(server.config.root, '.centraldark-forja-observation.json'), 'utf8'))
+          const validReason = ['servico parado', 'CLI nao instalada ou ausente do PATH']
+          if (data?.component !== 'KylinBot' || data?.target !== 'Forja' || data?.status !== 'OFFLINE'
+            || !validReason.includes(data.reason) || typeof data.observedAt !== 'string'
+            || !Number.isFinite(Date.parse(data.observedAt)) || Date.parse(data.observedAt) > Date.now() + 60000) {
+            throw new Error('Invalid observation')
+          }
+          res.end(JSON.stringify({ component: 'KylinBot', target: 'Forja', status: 'OFFLINE',
+            reason: data.reason, observedAt: data.observedAt }))
+        } catch { res.statusCode = 503; res.end('{}') }
+      })
       const cache = new Map<string, { expires: number; pending: Promise<string> }>()
       const gh = (args: string[]) => new Promise<string>((resolve, reject) => {
         execFile('gh', args, { windowsHide: true, timeout: 6500, maxBuffer: 512 * 1024 },
