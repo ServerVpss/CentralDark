@@ -1002,6 +1002,16 @@ Ao continuar uma execução já diagnosticada ou recuperar o método aprovado na
 Os bindings e a prova histórica ficam no [owner da API](../../../docs/DOMINIOS/API-CENTRALDARK.md), commit `a5f152abb9c70807382ae07fb4d4dfa73224fbec`. FIXED_POINT do transporte HTTPS e da barreira sem credencial não comprova OAuth, `tools/list`, pareamento, replay integral em outro ambiente nem consumo automático do método. Preservar o histórico e aplicar o menor delta autorizado; não duplicar receita, executor ou gate.
 <!-- /CENTRALDARK_EXECUTION_FIRST_HTTPS_RECIPE_20261128 -->
 
+<!-- CENTRALDARK_COSTURA_OPERACAO_DIRETA_20261203 -->
+### COSTURA no navegador — ação direta e comprovação
+
+No mesmo relógio, visitar todos os PRs abertos, inclusive novos. Para cada alvo: **Update branch** quando aplicável → **Resolve conflicts** → **Accept both changes** para blocos compatíveis, corrigindo a composição quando necessário → **Mark as resolved** → **Commit merge** na branch do PR → verificar novo HEAD e estado → próximo PR. Nunca confundir com **Merge pull request** ou interpretar marcadores removidos como validação do conteúdo.
+
+Identificar alvo, pré-condições e escritor uma vez por revisão. Com controle disponível e requisitos atendidos, executar sem esperar CI comum. Coordenar apenas disputa real de escrita, preservando a COSTURA e suas travas. Se bloqueado, preservar a resolução, registrar o cursor, avançar e retomar no mesmo relógio quando o estado mudar; não repetir a mesma verificação sem mudança material. Em **This page is out of date**, preservar arquivos validados, usar **Start over** com descarte autorizado somente da prévia própria, conferir o que mudou, reaplicar e verificar o resultado. Sem novo relógio, resolvedor ou permissão.
+
+Prova e limite: [HUD de triagem e validação](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7370992035). A leitura 45/45 e os dois arquivos validados no editor do #2190 não provam commit ou execução automática integral.
+<!-- /CENTRALDARK_COSTURA_OPERACAO_DIRETA_20261203 -->
+
 ### 🍒+1 Verificação por código, sem acionar Hermes por rotina (CHEFE, 02/11/2026)
 
 **Decisão vigente:** na construção, manutenção, auditoria e documentação da CentralDark, SOL deve **navegar o código real** e verificar imports, owners, rotas, chamadas, contratos, dependências e fluxos, recorrendo aos scripts e validadores já existentes e a testes dirigidos ao cone afetado (por exemplo, sintaxe, lint, testes unitários/contratos, quando executáveis sem efeitos indevidos). **Não iniciar, reiniciar, movimentar ou testar ao vivo Hermes, suas janelas, mouse, overlay ou consumo de Skill automaticamente** como cerimônia de conclusão. Teste visual/interativo com Hermes fica para quando o CHEFE solicitar expressamente ou aprovar uma necessidade concreta; até lá, não gerar demanda por essa contraprova.
