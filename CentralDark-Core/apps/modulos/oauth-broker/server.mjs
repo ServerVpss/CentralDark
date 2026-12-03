@@ -7,13 +7,16 @@ import { createClient } from "@supabase/supabase-js";
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import net from "node:net";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const HUB_DIR = path.join(CORE_ROOT, "apps", "modulos", "hub");
 
-for (const f of ["/root/CentralDark/apps/modulos/hub/.env","/root/CentralDark/apps/modulos/oauth-broker/.env"]) {
+for (const f of [path.join(HUB_DIR, ".env"), path.join(path.dirname(fileURLToPath(import.meta.url)), ".env")]) {
   if (fs.existsSync(f)) { const d = (await import("dotenv")).default; d.config({ path: f, override: false }); }
 }
 
@@ -30,7 +33,7 @@ if (!HUB_SUPABASE_URL || !HUB_SUPABASE_SERVICE_ROLE_KEY || !VAULT_MASTER_KEY) {
 }
 const sb = createClient(HUB_SUPABASE_URL, HUB_SUPABASE_SERVICE_ROLE_KEY, { auth:{ persistSession:false }});
 
-const LOG_DIR = "/root/CentralDark/apps/modulos/hub/logs";
+const LOG_DIR = path.join(HUB_DIR, "logs");
 fs.mkdirSync(LOG_DIR, { recursive: true });
 const LOG_FILE = path.join(LOG_DIR, "hub-actions.log");
 function logAction(e){ const l=JSON.stringify({ts:new Date().toISOString(),...e})+"\n"; try{fs.appendFileSync(LOG_FILE,l);}catch{} console.log("[HUB-ACTION]",l.trim()); }

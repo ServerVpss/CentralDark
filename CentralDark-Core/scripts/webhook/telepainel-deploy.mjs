@@ -4,14 +4,16 @@ import http from 'http';
 import crypto from 'crypto';
 import { spawn } from 'child_process';
 import fs from 'fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { safeUpdateFromOrigin } from './lib/safe-git-deploy.mjs';
 
 const PORT = process.env.TELEPAINEL_DEPLOY_PORT || 9310;
-const REPO_PATH = '/root/CentralDark/apps/modulos/telepainel';
+const CENTRALDARK_ROOT = process.env.CENTRALDARK_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const REPO_PATH = path.join(CENTRALDARK_ROOT, 'apps', 'modulos', 'telepainel');
 const LOG_PATH = '/var/log/telepainel-deploy/deploy.log';
 const SECRET = process.env.TELEPAINEL_DEPLOY_SECRET;
-const CENTRALDARK_ROOT = process.env.CENTRALDARK_ROOT || '/root/CentralDark';
-const DISPATCHER = `${CENTRALDARK_ROOT}/scripts/vps/deploy-guards-dispatcher.sh`;
+const DISPATCHER = path.join(CENTRALDARK_ROOT, 'scripts', 'vps', 'deploy-guards-dispatcher.sh');
 
 if (!SECRET) {
   console.error('TELEPAINEL_DEPLOY_SECRET ausente — abortando.');

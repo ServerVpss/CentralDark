@@ -31,7 +31,7 @@ cat arquivo.log | darkai "resume isso"
 **Arquitetura:**
 `darkai` → curl → edge function `ai-proxy` no Lovable Cloud → Lovable AI Gateway → modelo escolhido → volta texto.
 
-Documentação completa em `/root/CentralDark/docs/CONSCIENCIA/DARKAI/`.
+Documentação completa em `CentralDark-Core/docs/CONSCIENCIA/DARKAI/` (relativo à raiz Git; resolver pelo BOOT vigente).
 
 ---
 
