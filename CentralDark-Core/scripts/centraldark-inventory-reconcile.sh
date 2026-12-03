@@ -114,10 +114,26 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" || "${1:-}" == "--secti
         ;;
       6)
         _cd_title '🦀 KYLINBOT — STATUS'
-        if _cd_have kylin-bot; then
-          if _cd_have timeout; then timeout 8s kylin-bot status 2>&1 || _cd_status 'Status nao concluido'
-          else kylin-bot status 2>&1 || _cd_status 'Status nao concluido'; fi
-        else _cd_status 'kylin-bot nao encontrado'; fi
+        # Optional component: an offline bot never blocks the other inventory sections.
+        if ! _cd_have kylin-bot; then
+          _cd_status 'KYLINBOT=OFFLINE | MOTIVO=CLI nao instalada ou ausente do PATH'
+          return 0
+        fi
+        local _cd_bot_status='' _cd_bot_rc=0
+        if _cd_have timeout; then
+          _cd_bot_status="$(timeout 8s kylin-bot status 2>&1)" || _cd_bot_rc=$?
+        else
+          _cd_bot_status="$(kylin-bot status 2>&1)" || _cd_bot_rc=$?
+        fi
+        if [[ "$_cd_bot_rc" -ne 0 ]]; then
+          _cd_status "KYLINBOT=INDISPONIVEL | MOTIVO=consulta status exit $_cd_bot_rc; servico nao confirmado"
+          return 0
+        fi
+        if printf '%s\n' "$_cd_bot_status" | grep -Eiq 'Service:[[:space:]]+stopped([[:space:]]|$)'; then
+          _cd_status 'KYLINBOT=OFFLINE | MOTIVO=servico parado'
+          return 0
+        fi
+        printf '%s\n' "$_cd_bot_status"
         # CENTRALDARK_KYLINBOT_ONBOARD_SINGLE_WORKSPACE_20261101 — captura do assistente onboard, sem reler dados sensiveis.
         _cd_status '📂 ONBOARD_WORKSPACE_CAPTURA=/home/CentralDark-OS/.kylinbot/workspace'
         _cd_status '🪬 MULTI_WORKSPACE_PERGUNTA_CAPTURA=enabled [No] (padrao; confirmacao ainda nao observada)'
