@@ -1,6 +1,9 @@
 ---
 name: centraldark-autonomous-conflict-costura
-description: Método reutilizável da CentralDark para resolução autônoma de conflitos Git/PR por intenção, com decisão CURRENT|INCOMING|BOTH|STRUCTURED|YELLOW, sem invocação manual de agente por conflito.
+description: Método reutilizável da CentralDark para resolução autônoma de conflitos Git/PR por intenção, com decisão CURRENT|INCOMING|BOTH|STRUCTURED|YELLOW, sem invocação manual de agente por conflito. Use quando um PR apresentar conflito, a main avançar sob PRs abertos ou houver varredura de conflitos em lote.
+version: "1.0"
+author: SEGREDO/CHEFE, Hermes Agent
+license: MIT
 status: METHOD_ADAPTER
 canonical_owner: .agents/skills/git-conflict-resolve-house-standard/SKILL.md
 engine: scripts/dependabot/resolve-conflicts.sh
@@ -17,6 +20,10 @@ owner_rule: THIS_SKILL_DOES_NOT_REPLACE_CANONICAL_CONFLICT_OWNER
 centraldark_autosync: true
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
+metadata:
+  hermes:
+    tags: [CentralDark, conflict, costura, PR, autonomous-resolution]
+    related_skills: [git-conflict-resolve-house-standard]
 ---
 
 # 🪡 CENTRALDARK — COSTURA AUTÔNOMA DE CONFLITOS
