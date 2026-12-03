@@ -273,7 +273,7 @@ export function ConexoesCentralDark() {
           <Button
             className="mt-4"
             variant="outline"
-            disabled // GitHub OAuth legado: falta rota de callback no Cockpit
+            disabled={true}
             onClick={() => void conectar("github")}
           >
             <Link2 /> Autorizar via OAuth
