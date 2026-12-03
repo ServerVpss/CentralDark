@@ -2,6 +2,7 @@
 name: centraldark-operational-method
 description: Capacidade operacional de todo o sistema CentralDark; uma Skill Mãe, uma biblioteca Skills/, um único organismo. SOL coordena e HERMES executa; PIVETE permanece vocativo/proveniência histórica.
 centraldark_autosync: true
+centraldark_autosync_references: true
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---
@@ -54,6 +55,8 @@ Toda Skill operacional da CentralDark, incluindo Hermes, Cockpit e demais funcio
 
 **Prova e limite:** o loop operacional de múltiplos DELTAs na mesma missão foi observado em [HUD #1977, RENDER-13–22](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7206523507); o exemplo não torna Dot ou Desktop Commander requisitos. Reposição automática de vagas, execução sem novos turnos, handoff automático de PRs e consumo por todos os runtimes ainda exigem prova própria. Aplicar este método nos turnos disponíveis; não afirmar execução em background nem criar scheduler por inferência. Preservar consentimento, revogação, orçamento, gates e limites do runtime. Sem novo dado ou delta material, não inventar trabalho. `DOCUMENTED != CONSUMED`; `MERGED != DEPLOYED != FIXED_POINT`.
 <!-- /CENTRALDARK_CONTINUIDADE_MULTIAGENTE_UNIVERSAL_20261127 -->
+
+**Delegação inteligente por intenção (03/12/2026):** ao decidir, criar, coordenar, corrigir ou testar subagentes, aplicar a [delegação econômica com prova](references/delegacao-economica-com-prova.md#delegação-inteligente-nativa--escolha-por-tarefa-não-por-identidade-fixa-03122026). Escolher método, escopo e rota no despacho; reaproveitar o motor nativo e modelos disponíveis, com nomes contextuais apenas quando úteis e comprováveis. Recursão dentro dos limites reais, sem duplicar trabalho ou ampliar permissões; testar o próprio método e registrar provas no owner existente.
 
 ## Biblioteca operacional centralizada (23 Skills)
 

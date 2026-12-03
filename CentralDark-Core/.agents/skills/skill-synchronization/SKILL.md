@@ -32,7 +32,7 @@ FETCH_ORIGIN_BEFORE_WORK=true
 REMEASURE_MAIN_BEFORE_MUTATION=true
 RUNTIME_SEAL_BINDS_TO_MAIN_SHA=true
 
-Only skills with centraldark_autosync: true are in automatic scope. This avoids bulk-enabling unrelated third-party/security skills.
+Only skills with centraldark_autosync: true are in automatic scope. This avoids bulk-enabling unrelated third-party/security skills. Resolve the pinned canonical tree at CentralDark-Core/.agents/skills (legacy .agents/skills only when it is the sole source). An additional centraldark_autosync_references: true in a skill frontmatter explicitly opts in its direct tracked regular references/*.md files; the existing hash, backup, writer lock and drift checks apply to each. No scripts, nested directories, symlinks, or other skills enter this reference scope. A previously sealed reference removed from the canonical inventory or opt-in scope is preserved if still present in the runtime, reported as ORACLE_REQUIRED_RUNTIME_RETAINED_REFERENCE, and prevents MAIN_RUNTIME_LOCK=PASS until explicitly reconciled. The seal proves current authorized targets and known retained references, not an inventory of every untracked runtime file.
 
 ## Receita SSH visual — consumo e sync
 
@@ -85,6 +85,37 @@ PRESERVE_RUNTIME_DELTA
 
 No human /memory approve or manual file copy is required when the applicable existing gates already prove alignment. UNKNOWN remains UNKNOWN.
 
+### Positive proof for scoped drift reconciliation
+
+Reuse the existing Oracle and writer lock. Prefer the native checker for an
+already proven ancestor or sealed hash; a sparse or renamed checkout may
+not expose the full ancestry. In that case prove the exact runtime blob
+against a canonical historical path, verify its commit is an ancestor of
+the freshly measured main (including rename history), and pin the current
+target blob. A matching name, timestamp, backup or similarity score is not
+ancestry proof.
+
+For a source-only additive change, verify strict ordered inclusion of all
+old byte lines in the approved current canonical file, including line
+endings, and preserve BOM/platform metadata. Inspect the inserted hunks
+and frontmatter; inclusion proves preservation of old text, not semantic
+equivalence or platform execution. A scoped writer may reconcile only the
+proven target with the existing lock, backup, atomic replacement and exact
+hash readback when the native checker cannot establish the proof. Run the
+existing checker again; do not change its automatic acceptance rules.
+Keep all other drift intact until its surviving material is reconciled.
+
+Validate the owning Skill Mae catalog and active consumers after an owner
+change. Inventory aliases and classify active references separately from
+history and backups. Preserve unique material; do not broadcast changes
+to every alias or delete an owner simply to eliminate a name collision.
+For script repairs, verify the canonical script exists and retain its
+relative layout and hash; opt-in Markdown sync does not reconcile an
+unrelated tracked script or dirty operator checkout. Uncommitted source
+is not a promoted sync target, and a partial check is never a global seal.
+
+Proof: [Omega5 runtime reconciliation, 03/12/2026](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7371461414).
+
 ## Windows Casa (Git Bash)
 
 Provado em 2026-10-21 na Forja `K:\`:
@@ -101,11 +132,42 @@ Este script não comenta no PR #1562 nem usa `jq`; o receipt é a saída do pró
 
 ## Modes
 
---check = read-only classification.
+--check = classification without changing skill files or the seal; it may fetch and acquire the existing lock.
 --apply = safe main-to-runtime convergence.
 --seal = apply and fail nonzero if any opt-in skill remains divergent.
 
 Never reset a repository, delete local runtime skills or overwrite independently changed runtime files.
+
+## Docker Hermes - existing auto-sync job, skills-only mode
+
+When the installed artifact has no Git metadata, reuse the existing job and
+the canonical scripts/hermes/centraldark-auto-sync.sh --skills-only mode.
+Bind a dedicated, verified sparse main checkout through CENTRALDARK_SOURCE_ROOT
+and its sibling .centraldark-source-owner marker (owner/repo readback);
+never bind an operator worktree. The mode fast-forwards only, checks the
+pinned checker blob, runs --check, refuses unresolved drift or identity
+ambiguity, remeasures remote main, and requires --seal plus
+MAIN_RUNTIME_LOCK=PASS before returning success. It performs no worktree
+pruning, reset/clean, audio retention, service restart or new scheduling.
+The existing no-agent job remains paused until its real binding and preflight
+are proven. An exit-zero --check with PARTIAL is not an apply or cron PASS.
+
+Canonical opt-in skill names and runtime identities must be unique before
+any skill writes. The checker reports CANONICAL_NAME_CONFLICTS,
+RUNTIME_NAME_CONFLICTS and RUNTIME_NAME_UNKNOWN; duplicate or unknown
+identities block apply/seal without deleting either copy. Reconcile the
+existing owners rather than selecting by path order or version string.
+--check may classify additional file drift while reporting PARTIAL.
+
+For a duplicate canonical name, use the explicitly indexed operational owner
+or the owner designated by the existing method contract. A retained source
+procedure or implementation adapter can opt out of automatic installation
+without deleting, renaming or discarding its content. This resolves the sync
+inventory only; independent catalog discovery and unique material still need
+their own evidence. The identity and opt-in parsers accept an initial UTF-8
+BOM just as Hermes does; preserve source bytes and platform metadata.
+
+
 
 For the VPS checkout owner `scripts/vps/auto-sync-main.sh`, tracked worktree edits remain fail-closed, but known untracked runtime scopes must be quarantined automatically under `/root/CentralDark-preserve/auto-sync-untracked-<UTC>/`, fast-forward applied, and restored with a manifest after every outcome. A recurring cron entry alone is not proof: verify `VPS_HEAD == origin/main`, the exact backup path/hash, and the sync log/status readback. Never classify `BLOCKED dirty checkout` as autonomous sync success when only untracked runtime artifacts caused it.
 
@@ -136,7 +198,7 @@ SYNCED != EXECUTED.
 
 O mesmo owner `scripts/skill-sync-check.sh` preserva **dois universos distintos**:
 
-- **Sincronizacao autorizada:** somente `SKILL.md` da `main` com `centraldark_autosync: true` via `--check|--apply|--seal`, writer unico, lock, backup e contraprova SHA.
+- **Sincronizacao autorizada:** `SKILL.md` da `main` com `centraldark_autosync: true` e referências Markdown diretas somente para skills com o opt-in adicional `centraldark_autosync_references: true` via `--check|--apply|--seal`, writer unico, lock, backup e contraprova SHA.
 - **Descoberta ampliada:** Hermes possui `skills.external_dirs` nativo. Resolva o checkout e o `core_root` pelo BOOT; registre o caminho absoluto verificado de `CentralDark-Core/.agents/skills` nessa configuracao do perfil Hermes para que ele descubra o catalogo do projeto sem copiar todos os arquivos para `~/.hermes/skills`, preservando as skills locais e precedencia original.
 
 **Causa observada em 18/10/2026:** `hermes serve` tinha cwd `/root/.hermes/hermes-agent`; gateway cwd `/root/.hermes`. Apesar de `/root/CentralDark` figurar em `skills.trusted_project_dirs`, o descobridor de skills de projeto nao examina o repo quando o cwd da sessao fica fora dele.

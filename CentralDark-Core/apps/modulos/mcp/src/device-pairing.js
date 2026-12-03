@@ -157,16 +157,23 @@ export function createDevicePairingStore(options = {}) {
         Date.parse(device.token_expires_at) <= now()) return { ok: false };
     return { ok: true, device_id: deviceId, pairing_only: true };
   }
-  function heartbeat({ token, capabilities = {} }) {
+  function heartbeat({ token, capabilities = {}, expectedOwnerUserId }) {
     const tokenHash = sha256(token || "");
     const registry = readRegistry();
     const device = registry.devices.find((entry) => safeEqual(entry.token_hash || "", tokenHash));
     if (!device || device.surface === DESKTOP_SURFACE) return { ok: false, error: "invalid_device_token" };
     if (device.token_expires_at && Date.parse(device.token_expires_at) <= now()) return { ok: false, error: "device_token_expired" };
+    // The expected account is a comparison only, never an authentication credential.
+    if (expectedOwnerUserId !== undefined) {
+      if (typeof expectedOwnerUserId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(expectedOwnerUserId))
+        return { ok: false, error: "invalid_expected_owner" };
+      if (!device.owner_user_id) return { ok: false, error: "device_owner_unbound" };
+      if (!safeEqual(device.owner_user_id, expectedOwnerUserId)) return { ok: false, error: "device_owner_mismatch" };
+    }
     device.last_heartbeat = new Date(now()).toISOString();
     device.capabilities = capabilities && typeof capabilities === "object" ? capabilities : {};
     writeRegistry(registry);
-    return { ok: true, device_id: device.device_id, pong: new Date(now()).toISOString() };
+    return { ok: true, device_id: device.device_id, pong: new Date(now()).toISOString(), ...(expectedOwnerUserId !== undefined ? { owner_binding: "matched" } : {}) };
   }
   function refresh({ refreshToken }) {
     const refreshHash = sha256(refreshToken || "");
@@ -275,8 +282,9 @@ export function createDevicePairingRouter(options = {}) {
     res.status(result.ok ? 200 : 401).json(result);
   });
   router.post("/heartbeat", (req, res) => {
-    const result = store.heartbeat({ token: bearerFrom(req), capabilities: req.body?.capabilities });
-    res.status(result.ok ? 200 : 401).json(result);
+    const result = store.heartbeat({ token: bearerFrom(req), capabilities: req.body?.capabilities, expectedOwnerUserId: req.body?.expected_owner_user_id });
+    const status = result.ok ? 200 : result.error === "device_owner_unbound" ? 409 : result.error === "device_owner_mismatch" ? 403 : result.error === "invalid_expected_owner" ? 400 : 401;
+    res.status(status).json(result);
   });
   router.post("/devices/self/revoke", (req, res) => {
     const result = store.revokeSelf({ token: bearerFrom(req), deviceId: req.body?.device_id });
