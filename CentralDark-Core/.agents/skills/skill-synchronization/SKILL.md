@@ -85,6 +85,37 @@ PRESERVE_RUNTIME_DELTA
 
 No human /memory approve or manual file copy is required when the applicable existing gates already prove alignment. UNKNOWN remains UNKNOWN.
 
+### Positive proof for scoped drift reconciliation
+
+Reuse the existing Oracle and writer lock. Prefer the native checker for an
+already proven ancestor or sealed hash; a sparse or renamed checkout may
+not expose the full ancestry. In that case prove the exact runtime blob
+against a canonical historical path, verify its commit is an ancestor of
+the freshly measured main (including rename history), and pin the current
+target blob. A matching name, timestamp, backup or similarity score is not
+ancestry proof.
+
+For a source-only additive change, verify strict ordered inclusion of all
+old byte lines in the approved current canonical file, including line
+endings, and preserve BOM/platform metadata. Inspect the inserted hunks
+and frontmatter; inclusion proves preservation of old text, not semantic
+equivalence or platform execution. A scoped writer may reconcile only the
+proven target with the existing lock, backup, atomic replacement and exact
+hash readback when the native checker cannot establish the proof. Run the
+existing checker again; do not change its automatic acceptance rules.
+Keep all other drift intact until its surviving material is reconciled.
+
+Validate the owning Skill Mae catalog and active consumers after an owner
+change. Inventory aliases and classify active references separately from
+history and backups. Preserve unique material; do not broadcast changes
+to every alias or delete an owner simply to eliminate a name collision.
+For script repairs, verify the canonical script exists and retain its
+relative layout and hash; opt-in Markdown sync does not reconcile an
+unrelated tracked script or dirty operator checkout. Uncommitted source
+is not a promoted sync target, and a partial check is never a global seal.
+
+Proof: [Omega5 runtime reconciliation, 03/12/2026](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7371461414).
+
 ## Windows Casa (Git Bash)
 
 Provado em 2026-10-21 na Forja `K:\`:
