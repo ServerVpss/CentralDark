@@ -42,13 +42,17 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test "$CLOUDFLARE_ACCOUNT_ID" = "07710ec11bbd46fad5c16513e45ccbd9"
-          npx --yes wrangler@4.164.0 pages deploy dist --project-name centraldark-mcp --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=false
+          deploy_output="$(npx --yes wrangler@4.164.0 pages deploy dist --project-name centraldark-mcp --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=false 2>&1)"
+          printf '%s\n' "$deploy_output"
+          deploy_url="$(printf '%s\n' "$deploy_output" | sed -n 's/.*Take a peek over at \(https:\/\/[^[:space:]]*\).*/\1/p' | tail -n 1)"
+          test -n "$deploy_url"
+          echo "CENTRALDARK_DEPLOY_URL=$deploy_url" >> "$GITHUB_ENV"
       - name: Verify public site and assets
         run: |
           for i in 1 2 3 4 5 6; do
-            if curl -fsS https://mcp.centralldark.com/conta -o /tmp/centraldark-account.html &&
+            if curl -fsS "$CENTRALDARK_DEPLOY_URL/conta" -o /tmp/centraldark-account.html &&
               node -e 'const fs=require("node:fs");const a=fs.readFileSync("dist/index.html","utf8").match(/\/assets\/[^" ]+\.js/);if(!a||!fs.readFileSync("/tmp/centraldark-account.html","utf8").includes(a[0]))process.exit(1)' &&
-              curl -fsS https://mcp.centralldark.com/icons/clients/openai.svg -o /tmp/centraldark-openai.svg &&
+              curl -fsS "$CENTRALDARK_DEPLOY_URL/icons/clients/openai.svg" -o /tmp/centraldark-openai.svg &&
               cmp dist/icons/clients/openai.svg /tmp/centraldark-openai.svg; then exit 0; fi
             sleep 5
           done
