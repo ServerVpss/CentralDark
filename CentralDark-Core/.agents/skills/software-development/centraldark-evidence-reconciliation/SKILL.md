@@ -9,7 +9,9 @@ metadata:
   hermes:
     tags: [CentralDark, evidence, runtime, HUD, logs, oracle, reconciliation, fixed-point]
     category: software-development
-centraldark_autosync: true
+centraldark_autosync: false
+# Auto-sync owner: CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-evidence-reconciliation/SKILL.md
+# Retained source procedure/adapter; no automatic second runtime installation.
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---
