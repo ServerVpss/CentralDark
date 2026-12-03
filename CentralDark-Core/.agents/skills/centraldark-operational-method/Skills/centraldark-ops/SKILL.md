@@ -913,3 +913,47 @@ scripts/hermes/verified-checkpoint.py quando aplicavel e seu schema vivo,
 sem fixar caminho de host nem criar outro ledger. Atualizar branch de PR
 nao equivale a merge na main. Seguir a autorizacao e gates vigentes de
 RULES/AGENTS, sem ressuscitar confirmacao redundante ou contornar gate.
+
+### Recuperação com checkpoint e preservação de arquivos não rastreados (Ômega, 03/12/2026)
+
+- Reusar `scripts/hermes/verified-checkpoint.py` e o journal existente: falha
+  não avança o checkpoint; retomar pelo último PASS e pela etapa pendente.
+  Verificar cadeia de hashes e contraprova independente. Não transformar
+  atribuição declarada em identidade autenticada. Preservar o histórico.
+- Na Costura, integrar main na branch do PR pelo resolvedor canônico e
+  revalidar o HEAD afetado; não confundir integração com merge do PR ou
+  deploy. Preservar trabalho concorrente, autorização e gates vigentes.
+  Contagens e paths de recibos antigos não são gates universais.
+- Para o auto-sync, usar o owner `scripts/vps/auto-sync-main.sh` e a trava
+  existente. Distinguir backup presente, manifesto registrado e restauração
+  efetiva. Conferir bytes, caminho de origem/destino e colisões antes de
+  declarar recuperação; preservar backup se o caminho se tornou rastreado
+  ou foi ocupado por outro writer. Nunca sobrescrever esse novo conteúdo.
+- Se o manifesto estiver ausente/incompleto, preservar os arquivos e o
+  diretório de backup, identificar a relação original com evidência e
+  recuperar somente sob autorização e writer do escopo. Não inferir
+  restauração completa pelo exit code. Não iniciar o auto-sync sobre dados
+  não rastreados sujeitos a essa falha até corrigir e contraprovar o owner.
+
+Provas desta rodada, no runtime Contabo, com ambiente/arquivos sintéticos:
+
+1. Suíte canônica `scripts/hermes/test_verified_checkpoint.py` (blob
+   `ac090150b68507895d68d0e988a762c56a8efbc5`), executor blob
+   `eb639cff05917321434c54568c1f6d0ff122932f`: 6/6 PASS, inclusive
+   retomada sem repetir etapa verde, rejeição de prova falha, adulteração
+   e compatibilidade do histórico. Laboratório removido.
+2. Bloco de preservação do auto-sync, blob
+   `9e211730bf9c18b3b9ef22401f3c48f277a76c08`: quatro resultados
+   esperados confirmados em repositórios Git descartáveis sem rede.
+   Restauração comum PASS; caminho que se tornou rastreado e colisão
+   preservaram o backup e o conteúdo novo. Falha injetada na gravação
+   do manifesto após mover retornou rc88, backup íntegro, origem ausente
+   e manifesto vazio: **lacuna real de recuperação**, não incidente
+   de produção nem rollback integral aprovado.
+3. Próximo delta do owner auto-sync: registrar intenção de movimentação
+   antes do movimento e contraprovar os caminhos de falha e retomada.
+   Não confundir esse candidato de correção com código implantado,
+   garantia contra interrupção abrupta ou recuperação de dados reais.
+
+Nenhuma prova acima autoriza reativar cron, alterar guard da META-LUPA,
+restaurar volume de produção ou marcar FIXED_POINT global.
