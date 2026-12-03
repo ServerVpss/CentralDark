@@ -128,6 +128,15 @@ identities block apply/seal without deleting either copy. Reconcile the
 existing owners rather than selecting by path order or version string.
 --check may classify additional file drift while reporting PARTIAL.
 
+For a duplicate canonical name, use the explicitly indexed operational owner
+or the owner designated by the existing method contract. A retained source
+procedure or implementation adapter can opt out of automatic installation
+without deleting, renaming or discarding its content. This resolves the sync
+inventory only; independent catalog discovery and unique material still need
+their own evidence. The identity and opt-in parsers accept an initial UTF-8
+BOM just as Hermes does; preserve source bytes and platform metadata.
+
+
 
 For the VPS checkout owner `scripts/vps/auto-sync-main.sh`, tracked worktree edits remain fail-closed, but known untracked runtime scopes must be quarantined automatically under `/root/CentralDark-preserve/auto-sync-untracked-<UTC>/`, fast-forward applied, and restored with a manifest after every outcome. A recurring cron entry alone is not proof: verify `VPS_HEAD == origin/main`, the exact backup path/hash, and the sync log/status readback. Never classify `BLOCKED dirty checkout` as autonomous sync success when only untracked runtime artifacts caused it.
 
