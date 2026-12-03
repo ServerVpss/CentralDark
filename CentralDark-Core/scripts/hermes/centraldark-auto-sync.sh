@@ -201,7 +201,7 @@ set -e
 # Reuse the single CentralDark skill-sync owner after the same main SHA is proven.
 # This never overwrites independently changed runtime skills: the checker owns
 # locks, backups, hash seals, and ORACLE_REQUIRED_RUNTIME_DRIFT classification.
-SKILL_SYNC_CHECKER="$SYNC_ROOT/scripts/skill-sync-check.sh"
+SKILL_SYNC_CHECKER="$SYNC_ROOT/CentralDark-Core/scripts/skill-sync-check.sh"
 SKILL_SYNC_OUTPUT=""
 SKILL_SYNC_RC=0
 if [[ -f "$SKILL_SYNC_CHECKER" ]]; then
