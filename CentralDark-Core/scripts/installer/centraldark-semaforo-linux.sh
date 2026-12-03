@@ -337,8 +337,10 @@ def run():
     head=git("rev-parse","HEAD").decode("ascii").strip()
     main=read_manifest(commit,head)
     base={name:v for name,v in tree("HEAD").items() if name.startswith(prefix)}
-    dirty={os.fsdecode(p) for cmd in (("diff","HEAD","--name-only","-z"),
-                                     ("diff","--cached","--name-only","-z"))
+    # Index vs HEAD and worktree vs index are independent; do not invoke
+    # rename detection or read every worktree blob to discover changed names.
+    dirty={os.fsdecode(p) for cmd in (("diff","--cached","HEAD","--no-renames","--name-only","-z"),
+                                     ("diff-files","--no-renames","--name-only","-z"))
            for p in git(*cmd,"--",prefix).split(b"\0") if p}
     untracked={os.fsdecode(p) for p in
                git("ls-files","--others","--exclude-standard","-z","--",prefix).split(b"\0") if p}
