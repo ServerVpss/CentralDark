@@ -49,3 +49,20 @@ Backend: [Core e99a9b4](https://github.com/ServerVpss/CentralDark/commit/e99a9b4
 - A resposta opaca nunca comprova autenticação. O recibo anterior continua sendo a única prova. Em caso de bloqueio, alternativa manual só após consentimento ainda pending e tentativa encerrada; nunca repetir código automaticamente.
 - Após confirmação, tenta abrir `codex://settings` uma vez, 3 segundos depois. O consentimento mostra a preferência de retorno (desmarcável para CLI). Chrome pode exigir ação direta; botão alternativo permanece. Tenta fechar a aba somente após ficar oculta ou por ação manual, sem alegar prova de aceite do protocolo.
 - HTTPS externo e pareamento mantêm navegação original. Não distingue edição estável/Beta por CIMD; a associação de protocolo é do sistema operacional. Acesso loopback depende da permissão do navegador, não é forçado. Prova em navegador real obrigatória antes de declarar FIXED_POINT.
+
+
+## Minha conta — preview local (2026-12-02)
+
+Rota /conta, com Dispositivos, Uso, Planos e cobrança, Configurações e Central de ajuda.
+Reutiliza o cliente Supabase e verifica a sessão com getUser; preserva o retorno OAuth quando existe solicitação de pareamento.
+Sem alterações em serviços, RLS, dados, autenticação do servidor ou planos comerciais.
+As consultas de dispositivos, consumo e cobrança permanecem pendentes; nenhum valor fictício apresentado.
+Marcas SVG: public/icons/clients/SOURCES.md. Carregamento local, sem novas dependências.
+Arquivos: src/routes/account.tsx, src/routes/landing.tsx, src/main.tsx, src/lib/return-to.ts e src/styles.css.
+Preview local na Forja 5175, aguardando aprovação antes da reconciliação com main.
+
+Publicacao aprovada pelo usuario em 2026-12-03T00:03:49.288Z.
+Base testada: 64e0556f6f6e064933de203357547b39a422815d. Base de publicacao: 64e0556f6f6e064933de203357547b39a422815d.
+Prova: TypeScript PASS; 16/16 testes de login e retorno OAuth PASS; Vite PASS em staging isolado; cinco SVGs presentes no build e HTTP 200 na Forja 5175. Sessao autenticada e painel conferidos no navegador local antes da publicacao.
+CODE_REF: src/routes/account.tsx, src/routes/landing.tsx, src/main.tsx, src/lib/return-to.ts, src/styles.css, public/icons/clients.
+NEXT_CURSOR: integrar dados reais da conta ao catalogo existente (dispositivos, uso e cobranca), mantendo escopos e autorizacao server-side. Deploy publico e sincronizacao completa da Casa nao executados neste delta.
