@@ -238,3 +238,54 @@ test("owner Supabase vincula dispositivo e permite revogacao propria sem chave a
     f.cleanup();
   }
 });
+
+test("heartbeat com prova de propriedade preserva legado e recusa vinculo ausente ou divergente", async () => {
+  const f = fixture();
+  let server;
+  const owner = "fb671c7f-4a18-4d89-b103-3a53979a5d9b";
+  const other = "00000000-0000-4000-8000-000000000002";
+  try {
+    const unbound = f.store.start({deviceName:"legacy",executor:"remote-bridge"});
+    assert.equal(f.store.approve({pairId:unbound.pairId,code:unbound.code}).ok,true);
+    const legacy = f.store.status({pairId:unbound.pairId,pairSecret:unbound.pairSecret});
+    const pair = f.store.start({deviceName:"bound",executor:"remote-bridge"});
+    const consent = f.store.pendingConsent(pair.pairId);
+    assert.equal(f.store.approveWeb({pairId:pair.pairId,code:pair.code,nonce:consent.nonce,ownerUserId:owner}).ok,true);
+    const auth = f.store.status({pairId:pair.pairId,pairSecret:pair.pairSecret});
+    const {default:express} = await import("express");
+    const {createDevicePairingRouter} = await import("../src/device-pairing.js");
+    const app=express(); app.use(express.json());
+    app.use("/device",createDevicePairingRouter({store:f.store}));
+    server=app.listen(0,"127.0.0.1");
+    await new Promise(resolve=>server.once("listening",resolve));
+    const url="http://127.0.0.1:"+server.address().port+"/device/heartbeat";
+    const beat=async(token,expected)=>{
+      const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...(token==null?{}:{Authorization:"Bearer "+token})},
+        body:JSON.stringify({capabilities:{test:true},...(expected===undefined?{}:{expected_owner_user_id:expected})})});
+      return {status:r.status,body:await r.json()};
+    };
+    const old=await beat(legacy.token);
+    assert.equal(old.status,200); assert.equal("owner_binding" in old.body,false);
+    const before=JSON.stringify(f.store.listDevices());
+    assert.deepEqual(await beat(legacy.token,owner),{status:409,body:{ok:false,error:"device_owner_unbound"}});
+    assert.deepEqual(await beat(auth.token,other),{status:403,body:{ok:false,error:"device_owner_mismatch"}});
+    for (const malformed of ["bad","",null]) {
+      assert.deepEqual(await beat(auth.token,malformed),{status:400,body:{ok:false,error:"invalid_expected_owner"}});
+    }
+    assert.deepEqual(await beat("invalid",owner),{status:401,body:{ok:false,error:"invalid_device_token"}});
+    assert.deepEqual(await beat(null,owner),{status:401,body:{ok:false,error:"invalid_device_token"}});
+    assert.deepEqual(await beat("invalid",null),{status:401,body:{ok:false,error:"invalid_device_token"}});
+    assert.equal(JSON.stringify(f.store.listDevices()),before);
+    const ok=await beat(auth.token,owner);
+    assert.equal(ok.status,200); assert.equal(ok.body.owner_binding,"matched"); assert.equal(ok.body.device_id,auth.device_id);
+    assert.equal("owner_user_id" in ok.body,false);
+    assert.equal(f.store.revokeSelf({token:auth.token,deviceId:auth.device_id}).ok,true);
+    assert.equal((await beat(auth.token,owner)).status,401);
+    // An expired legacy device cannot obtain owner information or renew presence.
+    f.advance(Date.parse(legacy.token_expires_at)-Date.parse("2026-09-13T23:00:00.000Z")+1);
+    assert.deepEqual(await beat(legacy.token,owner),{status:401,body:{ok:false,error:"device_token_expired"}});
+  } finally {
+    if(server) await new Promise(resolve=>server.close(resolve));
+    f.cleanup();
+  }
+});
