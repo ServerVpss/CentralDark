@@ -107,6 +107,28 @@ Este script não comenta no PR #1562 nem usa `jq`; o receipt é a saída do pró
 
 Never reset a repository, delete local runtime skills or overwrite independently changed runtime files.
 
+## Docker Hermes - existing auto-sync job, skills-only mode
+
+When the installed artifact has no Git metadata, reuse the existing job and
+the canonical scripts/hermes/centraldark-auto-sync.sh --skills-only mode.
+Bind a dedicated, verified sparse main checkout through CENTRALDARK_SOURCE_ROOT
+and its sibling .centraldark-source-owner marker (owner/repo readback);
+never bind an operator worktree. The mode fast-forwards only, checks the
+pinned checker blob, runs --check, refuses unresolved drift or identity
+ambiguity, remeasures remote main, and requires --seal plus
+MAIN_RUNTIME_LOCK=PASS before returning success. It performs no worktree
+pruning, reset/clean, audio retention, service restart or new scheduling.
+The existing no-agent job remains paused until its real binding and preflight
+are proven. An exit-zero --check with PARTIAL is not an apply or cron PASS.
+
+Canonical opt-in skill names and runtime identities must be unique before
+any skill writes. The checker reports CANONICAL_NAME_CONFLICTS,
+RUNTIME_NAME_CONFLICTS and RUNTIME_NAME_UNKNOWN; duplicate or unknown
+identities block apply/seal without deleting either copy. Reconcile the
+existing owners rather than selecting by path order or version string.
+--check may classify additional file drift while reporting PARTIAL.
+
+
 For the VPS checkout owner `scripts/vps/auto-sync-main.sh`, tracked worktree edits remain fail-closed, but known untracked runtime scopes must be quarantined automatically under `/root/CentralDark-preserve/auto-sync-untracked-<UTC>/`, fast-forward applied, and restored with a manifest after every outcome. A recurring cron entry alone is not proof: verify `VPS_HEAD == origin/main`, the exact backup path/hash, and the sync log/status readback. Never classify `BLOCKED dirty checkout` as autonomous sync success when only untracked runtime artifacts caused it.
 
 ## Hermes — autonomia delegada quando a main convergir
