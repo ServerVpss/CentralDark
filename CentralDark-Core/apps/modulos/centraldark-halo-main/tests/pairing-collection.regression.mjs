@@ -82,6 +82,8 @@ async fn main(){
  assert_eq!(load_device_auth().unwrap().unwrap()["device_id"],"d1");
  assert_eq!(remote_pairing_status_impl(WebviewWindow("b")).await.unwrap_err(),"DEVICE_BELONGS_TO_ANOTHER_ACCOUNT");
  assert_eq!(start_remote_pairing(WebviewWindow("a")).await.unwrap()["state"],"PAIRED_VERIFIED");
+ assert_eq!(start_remote_pairing(WebviewWindow("a")).await.unwrap()["state"],"PAIRED_VERIFIED");
+ assert_eq!(PAIR_STARTS.load(SeqCst),1,"already paired calls must not start another challenge");
  assert_eq!(N.load(SeqCst),1);
  let auth=json!({"device_id":"d1"});
  let hb=json!({"ok":true,"device_id":"d1","owner_binding":"matched"});
