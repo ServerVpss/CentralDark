@@ -337,3 +337,29 @@ Pitfalls:
 ## Hermes: Diálogo Reflexivo da Intenção (2026-11-04)
 
 Em conversas CentralDark, carregar a [skill de diálogo reflexivo](../centraldark-dialogo-reflexivo-da-intencao/SKILL.md) com a Skill Mãe e preservar INTENT_PARENT/NEXT_CURSOR. Não converter observação em novo Goal. Kimetsu Remix e Michelin 3 Estrelas entram de modo proporcional ao trabalho. O Hermes original segue executor único. MARCADOR_RID_HERMES=TRUE.
+
+## Backup e restauracao com retencao explicita
+
+Resolver HERMES_HOME e versao do consumidor real; conferir o help da CLI.
+Para backup completo autorizado que deve preservar todas as copias,
+usar o comando nativo hermes backup --keep 0, com destino privado e espaco
+medido. --quick e snapshot de estado critico, nao substitui backup completo.
+A CLI medida usa retencao padrao de tres arquivos de nome padrao; o
+chamador de backup completo ignora a poda quando keep=0 e nao gira copias
+validas por arquivo incompleto. Nao chamar o helper interno de poda como
+se tivesse a mesma semantica. Verificar integridade, tamanho, manifesto e
+exclusoes sem expor conteudo. Nunca publicar o ZIP em HTTP ou Git.
+
+Restauracao: verificar a interface hermes import da versao instalada;
+--keep-host substitui o agente, preserva ajustes do host e cria ponto de
+retorno; --messaging-off desliga os bots importados nesse modo. Testar em
+perfil/volume isolado antes de tocar no volume ativo; preservar o undo.
+Nao presumir comando hermes export, caminho Hostinger, tamanho fixo ou
+equivalencia entre backup e restauracao. Sem prova de restore, manter
+RESTORE=UNKNOWN.
+
+Prova 03/12/2026: mesma imagem Docker, hash do modulo backup.py igual,
+sem rede/volume de producao: run_backup keep=0 preservou 5 arquivos de
+nome padrao; keep=3 preservou 3; arquivo customizado intacto. A fixture
+do helper isolado falhou e foi corrigida no nivel da API publica.
+[Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7372560243).
