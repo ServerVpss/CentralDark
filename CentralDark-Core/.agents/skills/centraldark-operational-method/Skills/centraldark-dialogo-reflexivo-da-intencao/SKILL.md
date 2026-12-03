@@ -63,6 +63,12 @@ Documentar a skill não prova consumo no Hermes: SKILL_DOCUMENTED=PASS; HERMES_R
 
 Herdar o MODO CLAREZA de RULES.md e LEIA-ME-IA.md: resultado primeiro, frases
 curtas, uma ideia por frase e estados de prova coerentes com o HUD vigente.
-Usar emoji apenas com significado; nunca inserir adornos dentro de comandos,
-paths, hashes ou IDs. Nao criar outra tabela de estados ou outra referencia
-de comunicacao. Distinguir metodo declarado de metodo executado.
+Usar emoji apenas com significado; nunca inserir adornos dentro de codigo,
+comandos, paths, hashes ou IDs. Herdar a apresentacao e os simbolos dos owners
+`docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md` e
+`docs/CONSCIENCIA/PADRAO-EMOJIS.md`, sem paleta fechada para conversa humana.
+Manter o baianes natural quando pertinente, nao inventar fatos ou percentuais,
+e citar prova suficiente antes de afirmar conclusao integral. Nao criar outra
+tabela de estados ou referencia de comunicacao. Distinguir metodo declarado
+de metodo executado. Preservar copias locais legadas para reconciliacao, sem
+reativar regras superadas ou apagar material nao rastreado.
