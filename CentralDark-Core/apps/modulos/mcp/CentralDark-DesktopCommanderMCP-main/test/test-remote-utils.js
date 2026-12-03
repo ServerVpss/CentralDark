@@ -2,7 +2,15 @@
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import { getRemoteDeviceConfigDirectory, getRemoteDeviceConfigPath, isBackendLocal, validateRemoteServerUrl } from '../dist/remote-device/remote-utils.js';
+import {
+  DEVELOPMENT_REMOTE_SERVER_URL,
+  DEFAULT_REMOTE_SERVER_URL,
+  getRemoteDeviceConfigDirectory,
+  getRemoteDeviceConfigPath,
+  isBackendLocal,
+  savedSessionMatchesContext,
+  validateRemoteServerUrl,
+} from '../dist/remote-device/remote-utils.js';
 
 for (const value of [
   'http://localhost', 'http://LOCALHOST:3007', 'http://127.0.0.1:3007',
@@ -23,10 +31,34 @@ for (const value of [
 
 console.log('PASS remote utilities: local HTTP hosts allowed, other hosts and protocols rejected');
 
-for (const value of [
-  'https://mcp.centralldark.com', 'https://MCP.CENTRALLDARK.COM:443/',
-]) {
-  assert.equal(validateRemoteServerUrl(value).origin, 'https://mcp.centralldark.com', value);
+const originalDcEnv = process.env.DC_ENV;
+try {
+  delete process.env.DC_ENV;
+  for (const value of [
+    'https://mcp.centralldark.com', 'https://MCP.CENTRALLDARK.COM:443/',
+  ]) {
+    assert.equal(validateRemoteServerUrl(value).origin, DEFAULT_REMOTE_SERVER_URL, value);
+  }
+  assert.throws(
+    () => validateRemoteServerUrl(DEVELOPMENT_REMOTE_SERVER_URL),
+    /Unsafe/,
+    'DEV origin must be rejected outside DC_ENV=development',
+  );
+
+  process.env.DC_ENV = 'development';
+  for (const value of [
+    'https://mcp-dev.centralldark.com', 'https://MCP-DEV.CENTRALLDARK.COM:443/',
+  ]) {
+    assert.equal(validateRemoteServerUrl(value).origin, DEVELOPMENT_REMOTE_SERVER_URL, value);
+  }
+  assert.throws(
+    () => validateRemoteServerUrl(DEFAULT_REMOTE_SERVER_URL),
+    /Unsafe/,
+    'production origin must be rejected in DC_ENV=development',
+  );
+} finally {
+  if (originalDcEnv === undefined) delete process.env.DC_ENV;
+  else process.env.DC_ENV = originalDcEnv;
 }
 
 for (const value of [
@@ -42,20 +74,18 @@ for (const value of [
 ]) {
   assert.throws(() => validateRemoteServerUrl(value), /Unsafe|Invalid/, value);
 }
-console.log('PASS remote utilities: exact CentralDark origin; upstream, local and lookalike origins rejected');
+console.log('PASS remote utilities: exact environment-bound CentralDark origin; upstream, local and lookalike origins rejected');
 
 const originalNodeEnv = process.env.NODE_ENV;
 const originalIsStaging = process.env.IS_STAGING;
-const originalDcEnv = process.env.DC_ENV;
 try {
-  // Profile suffixes are disabled until the environment split is merged to main.
   process.env.NODE_ENV = 'production';
   process.env.IS_STAGING = 'true';
   for (const [dcEnv, directory] of [
     [undefined, '.centraldark-remote-device'],
     ['', '.centraldark-remote-device'],
     ['production', '.centraldark-remote-device'],
-    ['development', '.centraldark-remote-device'],
+    ['development', '.centraldark-remote-device-dev'],
     ['staging', '.centraldark-remote-device'],
     ['test', '.centraldark-remote-device'],
   ]) {
@@ -66,6 +96,15 @@ try {
     assert.equal(getRemoteDeviceConfigPath(), path.join(os.homedir(), directory, 'device.json'));
     assert.equal(getRemoteDeviceConfigPath(os.tmpdir()), path.join(os.tmpdir(), directory, 'device.json'));
   }
+
+  const savedProd = { serverOrigin: DEFAULT_REMOTE_SERVER_URL, supabaseUrl: 'https://lyoigsqluyktoclwdaft.supabase.co' };
+  delete process.env.DC_ENV;
+  assert.equal(savedSessionMatchesContext(savedProd, savedProd), true);
+  process.env.DC_ENV = 'development';
+  assert.equal(savedSessionMatchesContext(savedProd, savedProd), false);
+
+  const savedDev = { serverOrigin: DEVELOPMENT_REMOTE_SERVER_URL, supabaseUrl: 'https://lyoigsqluyktoclwdaft.supabase.co' };
+  assert.equal(savedSessionMatchesContext(savedDev, savedDev), true);
 } finally {
   if (originalDcEnv === undefined) delete process.env.DC_ENV;
   else process.env.DC_ENV = originalDcEnv;
@@ -74,4 +113,4 @@ try {
   if (originalIsStaging === undefined) delete process.env.IS_STAGING;
   else process.env.IS_STAGING = originalIsStaging;
 }
-console.log('PASS remote utilities: device profile directory is unchanged by DC_ENV, NODE_ENV and IS_STAGING');
+console.log('PASS remote utilities: development uses isolated profile and cannot reuse production session context');
