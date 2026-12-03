@@ -1360,3 +1360,13 @@ Preserve unique and unresolved material. Check the active catalog and
 consumers separately from historical references before changing aliases;
 do not delete a duplicate or create a skip rule merely to eliminate a
 name collision. Hash alignment and checker PASS do not prove execution.
+
+For an individual target, distinguish a current hash match from a persisted
+reconciliation record. In the current checker, `--check` reports equality
+but does not persist the state table; `--seal` can return 20 because of other
+targets. Inspect the exact PROJECT and RUNTIME records, canonical revision,
+SHA-256 hashes, and readback time for the authorized target. A missing or stale
+record remains unverified; neither per-target alignment nor a partial report
+proves the global seal or active-session behavior. Preserve untracked material
+outside the authorized inventory. After any independently justified and
+authorized alias removal, retest consumers and rerun the sync checker.
