@@ -218,6 +218,33 @@ mod mcp_pair_consent_tests {
 const PAIR_CLIENT: &str = "centraldark.remote-bridge";
 const DEVICE_REPAIR_REQUIRED: &str = "DEVICE_REPAIR_REQUIRED";
 
+// A device credential proves possession, not account ownership. Only a
+// server-side binding match can promote a local session to paired.
+fn device_owner_binding_error(route: &str, status: u16, body: &Value) -> Option<&'static str> {
+    if route != "/heartbeat" || body.get("ok").and_then(Value::as_bool) != Some(false) {
+        return None;
+    }
+    match (status, body.get("error").and_then(Value::as_str)) {
+        (409, Some("device_owner_unbound")) => Some(DEVICE_REPAIR_REQUIRED),
+        (403, Some("device_owner_mismatch")) => Some("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"),
+        _ => None,
+    }
+}
+
+fn validate_native_heartbeat(auth: &Value, result: &Value) -> Result<(), &'static str> {
+    let id = auth.get("device_id").and_then(Value::as_str)
+        .filter(|id| !id.is_empty()).ok_or("DEVICE_HEARTBEAT_UNVERIFIED")?;
+    if result.get("ok").and_then(Value::as_bool) != Some(true)
+        || result.get("device_id").and_then(Value::as_str) != Some(id)
+    {
+        return Err("DEVICE_HEARTBEAT_UNVERIFIED");
+    }
+    if result.get("owner_binding").and_then(Value::as_str) != Some("matched") {
+        return Err("DEVICE_OWNER_PROOF_UNAVAILABLE");
+    }
+    Ok(())
+}
+
 fn is_invalid_device_refresh(route: &str, status: u16, body: &Value) -> bool {
     route == "/token/refresh" && status == 401
         && body.get("ok").and_then(Value::as_bool) == Some(false)
@@ -420,7 +447,13 @@ async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result
             _ => "HTTP_REJECTED",
         };
         crate::logging::diag_transition(stage, "error", code);
-        if route == "/token/refresh" && status.as_u16() == 401 {
+        if route == "/heartbeat" && matches!(status.as_u16(), 403 | 409) {
+            if let Ok(body) = res.json::<Value>().await {
+                if let Some(error) = device_owner_binding_error(route, status.as_u16(), &body) {
+                    return Err(error.into());
+                }
+            }
+        } else if route == "/token/refresh" && status.as_u16() == 401 {
             if let Ok(body) = res.json::<Value>().await {
                 if is_invalid_device_refresh(route, status.as_u16(), &body) {
                     return Err(DEVICE_REPAIR_REQUIRED.into());
@@ -452,7 +485,9 @@ fn native_owner(window: &tauri::WebviewWindow) -> Result<Value, String> {
 /// INVARIANTE: conferir device_id antes de gravar refresh; motor ainda pendente.
 async fn verify_native_device(mut auth: Value) -> Result<Value, String> {
     let token = auth.get("token").and_then(Value::as_str).ok_or("DEVICE_TOKEN_MISSING")?;
-    let body = json!({"capabilities": {
+    let expected_owner = auth.get("owner_user_id").and_then(Value::as_str)
+        .filter(|id| !id.is_empty()).ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
+    let body = json!({"expected_owner_user_id": expected_owner, "capabilities": {
         "runtime": "tauri-rust",
         "halo_glow": true,
         "remote_execution": "not_verified"
@@ -476,10 +511,7 @@ async fn verify_native_device(mut auth: Value) -> Result<Value, String> {
         }
         Err(error) => return Err(error),
     };
-    if result.get("ok").and_then(Value::as_bool) != Some(true)
-        || result.get("device_id").and_then(Value::as_str)
-            != auth.get("device_id").and_then(Value::as_str)
-    { return Err("DEVICE_HEARTBEAT_UNVERIFIED".into()); }
+    validate_native_heartbeat(&auth, &result)?;
     Ok(json!({"state":"PAIRED_VERIFIED","deviceId":auth["device_id"],"engine":"PENDING_EXECUTION_PROOF"}))
 }
 
@@ -539,6 +571,9 @@ async fn remote_pairing_status_impl(window: tauri::WebviewWindow) -> Result<Valu
                     *PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")? = None;
                     return match verify_native_device(auth).await {
                         Ok(value) => Ok(value),
+                        Err(err) if err == DEVICE_REPAIR_REQUIRED =>
+                            Ok(json!({"state":DEVICE_REPAIR_REQUIRED,"engine":"PENDING"})),
+                        Err(err) if err == "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT" => Err(err),
                         Err(_) => Ok(json!({"state":"TOKEN_SAVED_HEARTBEAT_PENDING",
                             "engine":"PENDING"})),
                     };
@@ -579,13 +614,7 @@ async fn verify_owned_device(auth: Value, owner_id: Option<&str>) -> Result<Valu
 pub(crate) async fn start_remote_pairing(window: tauri::WebviewWindow) -> Result<Value, String> {
     crate::logging::diag("pairing_start", "start", "REQUESTED");
     require_control_window(&window)?;
-    let pairing_guard = PAIRING_FLOW_LOCK.lock().await;
-    let _ = native_owner(&window)?;
-    if load_device_auth()?.is_some() {
-        // O status adquire a mesma trava e rele o estado atual.
-        drop(pairing_guard);
-        return remote_pairing_status(window).await;
-    }
+    let _pairing_guard = PAIRING_FLOW_LOCK.lock().await;
     let owner = native_owner(&window)?;
     let owner_id = owner.pointer("/user/id").and_then(Value::as_str);
     // Serializar cliques: nunca abrir dois desafios para o mesmo dispositivo.
@@ -654,7 +683,8 @@ fn safe_action_failure(code: &str) -> &str {
         | "PAIRING_CHALLENGE_ID_MISMATCH" | "PAIRING_OWNER_APPROVAL_UNAVAILABLE"
         | "PAIRING_APPROVAL_REDIRECT_MISSING" | "PAIRING_APPROVAL_REDIRECT_INVALID"
         | "PAIRING_OWNER_APPROVAL_UNVERIFIED" | "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"
-        | "DEVICE_HEARTBEAT_UNVERIFIED" | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
+        | "DEVICE_HEARTBEAT_UNVERIFIED" | "DEVICE_OWNER_PROOF_UNAVAILABLE"
+        | "DEVICE_REPAIR_REQUIRED" | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
         | "AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO" | "MOTOR_REMOTO_AINDA_NAO_VINCULADO"
         | "INVALID_REFRESH_SESSION" | "MISSING_SESSION" | "VAULT_NOT_READY"
         | "SIGNUP_NAME_INVALID" | "SIGNUP_PASSWORD_TOO_SHORT"
