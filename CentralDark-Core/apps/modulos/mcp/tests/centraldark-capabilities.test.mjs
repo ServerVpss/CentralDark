@@ -60,9 +60,14 @@ test("prioridade zero global consulta receita antes de qualquer execucao e escol
     assert.equal(out.ok,false);
     assert.equal(out.status,"CENTRALDARK_HOSTED_DEPLOY_ROUTE_LOCKED");
   }
-  const missing = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",{});
-  assert.equal(missing.ok,false);
-  assert.equal(missing.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
+  const missingPreview = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
+    {owner:"mcp",dryRun:true});
+  assert.equal(missingPreview.ok,true);
+  assert.equal(missingPreview.status,"NATIVE_MCP_RECIPE_LEGACY_COMPAT_NO_HOSTED");
+  const missingApply = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
+    {owner:"mcp",dryRun:false});
+  assert.equal(missingApply.ok,false);
+  assert.equal(missingApply.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
 });
 test("microdeploy nativo não converte plano ou commit em implantação", async () => {
   const target = centraldarkCapabilityTools.find(t=>t.name==="centraldark_deploy_micro_fallback");
