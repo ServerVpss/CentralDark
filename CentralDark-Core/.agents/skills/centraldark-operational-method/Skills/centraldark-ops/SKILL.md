@@ -903,3 +903,13 @@ See `references/full-inventory-scans.md` for the C/E full-map scanner contract: 
 All Casa/GitHub/VPS/Hermes actions pass through `software-development/centraldark-evidence-reconciliation/references/fixed-point-funnel.md`: CURRENT → owner/writer/scope → minimum reversible action → test → counterproof → live readback → sanitized receipt → `NEXT_CURSOR`. `FIXED_POINT=true` requires the exact target effect and no material UNKNOWN.
 
 For fast PR/issue/commit/check reads, reuse `software-development/centraldark-evidence-reconciliation/references/github-fast-inventory.md` and `gh api`; correlate every check and workflow to the exact SHA before promotion.
+
+## Recibo de entrega e checkpoint existente
+
+Registrar owner exato, SHA, gates realmente medidos, efeito/readback,
+bloqueio e proximo cursor; quando houver troca de URL, provar a anterior
+e a atual sem reescrever estado para responder uma leitura. Usar
+scripts/hermes/verified-checkpoint.py quando aplicavel e seu schema vivo,
+sem fixar caminho de host nem criar outro ledger. Atualizar branch de PR
+nao equivale a merge na main. Seguir a autorizacao e gates vigentes de
+RULES/AGENTS, sem ressuscitar confirmacao redundante ou contornar gate.
