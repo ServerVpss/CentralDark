@@ -288,10 +288,12 @@ export function ConexoesCentralDark() {
             aplicação.
           </p>
           <p className="mt-3 text-xs text-gold">
-            AGUARDANDO APP ID · instalação não iniciada · permissões não concedidas
+            Instalação e permissões ainda não verificadas pelo CentralDark.
           </p>
-          <Button className="mt-4" variant="outline" disabled>
-            <KeyRound /> Instalar GitHub App · pendente
+          <Button className="mt-4" variant="outline" asChild>
+            <a href="https://github.com/organizations/ServerVpss/settings/installations" target="_blank" rel="noopener noreferrer">
+              <KeyRound /> Gerenciar GitHub App existente
+            </a>
           </Button>
         </article>
       </div>
