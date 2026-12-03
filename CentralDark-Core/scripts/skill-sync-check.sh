@@ -232,7 +232,7 @@ done < "$TMP_DIR/tree"
 
 # Only literal opt-in keys in the frontmatter authorize this scope.
 frontmatter_flag() {
-  awk -v key="$2" 'NR==1 { if ($0!="---") exit; header=1; next }
+  LC_ALL=C awk -v key="$2" 'NR==1 { sub(/^\357\273\277/,""); sub(/\r$/,""); if ($0!="---") exit; header=1; next }
     header && /^---[[:space:]]*$/ { closed=1; exit }
     header && $0 ~ ("^" key ":[[:space:]]*true[[:space:]]*$") { found=1 }
     END { exit(found && closed ? 0 : 1) }' "$1"
@@ -241,7 +241,7 @@ frontmatter_flag() {
 # Detect competing identities before writing any skill. Never choose by directory
 # order, version string or whichever copy happens to exist in the runtime.
 frontmatter_name() {
-  awk 'NR==1 { sub(/\r$/,""); if ($0!="---") exit; header=1; next }
+  LC_ALL=C awk 'NR==1 { sub(/^\357\273\277/,""); sub(/\r$/,""); if ($0!="---") exit; header=1; next }
     header && /^---[[:space:]]*$/ { closed=1; exit }
     header && /^name:[[:space:]]*/ {
       n=$0; sub(/^name:[[:space:]]*/,"",n); sub(/[[:space:]]+$/,"",n)
