@@ -226,6 +226,63 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), write_git("rev-parse", "HEAD"))
         self.assertEqual(self.mirror.read_text(), "recipe-v2-vps-hook\n")
 
+    def test_duplicate_canonical_blocks_every_write(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.put(self.prefix + "/alias/SKILL.md",
+                 "---\nname: mother\ncentraldark_autosync: true\n---\nother owner\n")
+        self.sha = self.commit()
+        self.assert_counts(self.run_sync("--check"), CANONICAL_NAME_CONFLICTS=1,
+                           MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertIn("BLOCKED_SKILL_IDENTITY", self.run_sync("--apply", 20))
+        self.assertFalse(self.mirror.exists())
+        self.assertFalse((self.runtime / "alias/SKILL.md").exists())
+
+    def test_duplicate_runtime_alias_preserved(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        alias = self.runtime / "old-owner/SKILL.md"
+        alias.parent.mkdir(parents=True)
+        alias.write_text("---\nname: mother\n---\nlocal\n")
+        self.assert_counts(self.run_sync("--check"), RUNTIME_NAME_CONFLICTS=1,
+                           MAIN_RUNTIME_LOCK="PARTIAL")
+        self.assertIn("BLOCKED_SKILL_IDENTITY", self.run_sync("--seal", 20))
+        self.assertFalse(self.mirror.exists())
+        self.assertEqual(alias.read_text(), "---\nname: mother\n---\nlocal\n")
+
+    def test_skills_only_real_git_and_blocked_drift(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        self.put("CentralDark-Core/scripts/skill-sync-check.sh", SCRIPT.read_text())
+        self.sha = self.commit()
+        remote = self.base / "remote.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+        canonical = "https://github.com/ServerVpss/CentralDark.git"
+        self.git("config", "url." + remote.as_uri() + ".insteadOf", canonical)
+        self.git("remote", "add", "origin", canonical)
+        self.git("push", "-q", "-u", "origin", "main")
+        marker = Path(str(self.repo) + ".centraldark-source-owner")
+        marker.write_text("owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n")
+        env = os.environ.copy()
+        env.update(CENTRALDARK_SOURCE_ROOT=str(self.repo),
+                   HERMES_HOME=str(self.home),
+                   CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
+                   CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
+                   CENTRALDARK_RECEIPT_DIR=str(self.home / "receipt"))
+        owner = SCRIPT.parent / "hermes/centraldark-auto-sync.sh"
+        def invoke():
+            return subprocess.run(["bash", str(owner), "--skills-only"], env=env,
+                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        p = invoke()
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertIn("CENTRALDARK_AUTO_SYNC=PASS", p.stdout)
+        self.assertIn("SYNC_MODE=SKILLS_ONLY", p.stdout)
+        self.assertEqual(self.mirror.read_text(), "recipe-v1\n")
+        self.assertTrue((self.home / "receipt/last-seal.log").is_file())
+        self.mirror.write_text("independent local edit\n")
+        p = invoke()
+        self.assertEqual(p.returncode, 2, p.stdout)
+        self.assertIn("PREFLIGHT_UNRESOLVED_ORACLE_REQUIRED=0", p.stdout)
+        self.assertNotIn("CENTRALDARK_AUTO_SYNC=PASS", p.stdout)
+        self.assertEqual(self.mirror.read_text(), "independent local edit\n")
+
     def test_removed_reference_not_deleted(self):
         self.seed("CentralDark-Core/.agents/skills")
         self.run_sync("--apply")
