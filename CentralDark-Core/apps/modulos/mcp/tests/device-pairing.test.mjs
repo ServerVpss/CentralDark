@@ -260,7 +260,7 @@ test("heartbeat com prova de propriedade preserva legado e recusa vinculo ausent
     await new Promise(resolve=>server.once("listening",resolve));
     const url="http://127.0.0.1:"+server.address().port+"/device/heartbeat";
     const beat=async(token,expected)=>{
-      const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+      const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",...(token==null?{}:{Authorization:"Bearer "+token})},
         body:JSON.stringify({capabilities:{test:true},...(expected===undefined?{}:{expected_owner_user_id:expected})})});
       return {status:r.status,body:await r.json()};
     };
@@ -269,14 +269,21 @@ test("heartbeat com prova de propriedade preserva legado e recusa vinculo ausent
     const before=JSON.stringify(f.store.listDevices());
     assert.deepEqual(await beat(legacy.token,owner),{status:409,body:{ok:false,error:"device_owner_unbound"}});
     assert.deepEqual(await beat(auth.token,other),{status:403,body:{ok:false,error:"device_owner_mismatch"}});
-    assert.deepEqual(await beat(auth.token,"bad"),{status:400,body:{ok:false,error:"invalid_expected_owner"}});
+    for (const malformed of ["bad","",null]) {
+      assert.deepEqual(await beat(auth.token,malformed),{status:400,body:{ok:false,error:"invalid_expected_owner"}});
+    }
     assert.deepEqual(await beat("invalid",owner),{status:401,body:{ok:false,error:"invalid_device_token"}});
+    assert.deepEqual(await beat(null,owner),{status:401,body:{ok:false,error:"invalid_device_token"}});
+    assert.deepEqual(await beat("invalid",null),{status:401,body:{ok:false,error:"invalid_device_token"}});
     assert.equal(JSON.stringify(f.store.listDevices()),before);
     const ok=await beat(auth.token,owner);
     assert.equal(ok.status,200); assert.equal(ok.body.owner_binding,"matched"); assert.equal(ok.body.device_id,auth.device_id);
     assert.equal("owner_user_id" in ok.body,false);
     assert.equal(f.store.revokeSelf({token:auth.token,deviceId:auth.device_id}).ok,true);
     assert.equal((await beat(auth.token,owner)).status,401);
+    // An expired legacy device cannot obtain owner information or renew presence.
+    f.advance(Date.parse(legacy.token_expires_at)-Date.parse("2026-09-13T23:00:00.000Z")+1);
+    assert.deepEqual(await beat(legacy.token,owner),{status:401,body:{ok:false,error:"device_token_expired"}});
   } finally {
     if(server) await new Promise(resolve=>server.close(resolve));
     f.cleanup();
