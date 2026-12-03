@@ -66,7 +66,7 @@
         "loadBalancer": {
           "servers": [
             {
-              "url": "http://centraldark-hermes-dashboard:9119"
+              "url": "http://centraldark-hermes-active:9119"
             }
           ]
         }
