@@ -6,8 +6,134 @@ set -euo pipefail
 # legacy worktree/audio cleanup or the full boot loop.
 skills_only_fail() { printf 'CENTRALDARK_AUTO_SYNC=BLOCKED\nREASON=%s\n' "$*" >&2; exit 2; }
 
+# One native Hermes tick; the existing dispatcher still owns all routing.
+# Called under the source-owner lock. Never schedule another process here.
+workflow_clock_tick() {
+  python3 - "$@" <<'PY_CLOCK'
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+from croniter import croniter
+
+root, ref, receipt, epoch = sys.argv[1:]
+root, receipt = Path(root), Path(receipt)
+minute = int(epoch) // 60
+when = datetime.datetime.fromtimestamp(minute * 60, datetime.timezone.utc)
+registry_rel = "CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json"
+dispatcher_rel = "CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.mjs"
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+def blocked(reason):
+    print("WORKFLOW_CLOCK=BLOCKED REASON=" + reason, flush=True)
+    raise SystemExit(2)
+
+registry = json.loads(git("show", ref + ":" + registry_rel))
+if registry.get("clock_mode") != "MANUAL_PAUSED_BY_CHEFE":
+    blocked("GITHUB_CLOCK_NOT_PAUSED")
+due = {}
+for binding in registry["schedule_bindings"]:
+    if croniter.match(binding["cron"], when):
+        due.setdefault(binding["cron"], []).append(binding)
+print("WORKFLOW_CLOCK_MINUTE=" + when.isoformat(), flush=True)
+print("WORKFLOW_CLOCK_GROUPS=" + str(len(due)), flush=True)
+if not due:
+    print("WORKFLOW_CLOCK=IDLE", flush=True)
+    raise SystemExit(0)
+
+ready = []
+partial = False
+for expression, bindings in due.items():
+    missing = []
+    for binding in bindings:
+        path = binding["workflow"]
+        if not re.fullmatch(r"\.github/workflows/[A-Za-z0-9_.-]+\.ya?ml", path):
+            blocked("INVALID_WORKFLOW_PATH")
+        entry = git("ls-tree", ref, "--", path)
+        if not entry.startswith(("100644 blob ", "100755 blob ")):
+            missing.append(binding["capability"] + ":PHYSICAL_MISSING")
+            continue
+        physical = git("rev-parse", ref + ":" + path)
+        logical = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", ref + ":CentralDark-Core/" + path],
+            text=True, capture_output=True,
+        )
+        if logical.returncode or physical != logical.stdout.strip():
+            missing.append(binding["capability"] + ":DEFINITION_NOT_EQUIVALENT")
+    if missing:
+        partial = True
+        print("WORKFLOW_CLOCK_GROUP_BLOCKED=" + expression + " " + ",".join(missing), flush=True)
+    else:
+        ready.append(expression)
+if not ready:
+    blocked("NO_VERIFIED_DUE_GROUP")
+if os.environ.get("GITHUB_REPOSITORY", "ServerVpss/CentralDark") != "ServerVpss/CentralDark":
+    blocked("REPOSITORY_MISMATCH")
+if not os.environ.get("GITHUB_TOKEN"):
+    blocked("GITHUB_CREDENTIAL_UNAVAILABLE")
+
+for rel in (registry_rel, dispatcher_rel):
+    path = root / rel
+    if not path.is_file() or path.resolve() != path:
+        blocked("DISPATCHER_INPUT_NOT_MATERIALIZED")
+    if git("hash-object", str(path)) != git("rev-parse", ref + ":" + rel):
+        blocked("DISPATCHER_INPUT_HASH_MISMATCH")
+if git("rev-parse", "HEAD") != ref or git("status", "--porcelain"):
+    blocked("SOURCE_CHANGED")
+if git("ls-remote", "origin", "refs/heads/main").split()[:1] != [ref]:
+    blocked("MAIN_MOVED")
+
+# The native job claim prevents overlap. Reuse its receipt directory to
+# suppress sequential webhook/schedule replays of an already claimed minute.
+claim = receipt / "last-workflow-minute"
+if claim.is_symlink() or (claim.exists() and not claim.is_file()):
+    blocked("UNSAFE_CLOCK_RECEIPT")
+if claim.exists():
+    previous = claim.read_text().strip()
+    if not previous.isdecimal():
+        blocked("INVALID_CLOCK_RECEIPT")
+    if int(previous) >= minute:
+        print("WORKFLOW_CLOCK=DUPLICATE_NO_REEXECUTION", flush=True)
+        raise SystemExit(2 if partial else 0)
+fd, temporary = tempfile.mkstemp(prefix=".clock-minute.", dir=receipt)
+try:
+    with os.fdopen(fd, "w") as out:
+        out.write(str(minute) + "\n")
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(temporary, claim)
+finally:
+    if os.path.exists(temporary):
+        os.unlink(temporary)
+
+env = dict(os.environ, GITHUB_REPOSITORY="ServerVpss/CentralDark")
+for expression in ready:
+    try:
+        result = subprocess.run(
+            ["node", str(root / dispatcher_rel), "--dispatch", "--cron", expression],
+            env=env, cwd=root / "CentralDark-Core", timeout=45,
+        )
+        if result.returncode:
+            partial = True
+            print("WORKFLOW_CLOCK_GROUP_FAILED=" + expression, flush=True)
+    except (OSError, subprocess.TimeoutExpired):
+        partial = True
+        print("WORKFLOW_CLOCK_GROUP_UNKNOWN=" + expression, flush=True)
+print("WORKFLOW_CLOCK=" + ("PARTIAL_OR_BLOCKED" if partial else "ROUTED_NOT_EXECUTION_PROVEN"), flush=True)
+raise SystemExit(2 if partial else 0)
+PY_CLOCK
+}
+
 skills_only_sync() {
-  local root remote checker expected current output receipt tip rc
+  local root remote checker expected current output receipt tip rc clock=false clock_rc=0
+  if [[ "$#" -eq 1 && "$1" == --clock ]]; then clock=true; shift; fi
   [[ "$#" -eq 0 ]] || skills_only_fail "UNSUPPORTED_SKILLS_ONLY_ARGS"
   [[ -n "${CENTRALDARK_SOURCE_ROOT:-}" && -n "${HERMES_HOME:-}" ]] || skills_only_fail "EXPLICIT_SOURCE_AND_HERMES_HOME_REQUIRED"
   root="$(realpath "$CENTRALDARK_SOURCE_ROOT")"
@@ -41,6 +167,13 @@ skills_only_sync() {
   mv -f "$output" "$receipt/last-check.log"
   cat "$receipt/last-check.log"
   [[ "$rc" -eq 0 ]] || skills_only_fail "CHECKER_PREFLIGHT_EXIT_$rc"
+  grep -Fxq "MAIN_SHA=$remote" "$receipt/last-check.log" || skills_only_fail "CHECK_SHA_MISMATCH"
+  if $clock; then
+    output="$(mktemp "$receipt/.clock.XXXXXX")"
+    workflow_clock_tick "$root" "$remote" "$receipt" "$(date -u +%s)" >"$output" 2>&1 || clock_rc=$?
+    mv -f "$output" "$receipt/last-clock.log"
+    cat "$receipt/last-clock.log"
+  fi
   for current in "MAIN_SHA=$remote" ORACLE_REQUIRED=0 CANONICAL_NAME_CONFLICTS=0 RUNTIME_NAME_CONFLICTS=0 RUNTIME_NAME_UNKNOWN=0; do
     grep -Fxq "$current" "$receipt/last-check.log" || skills_only_fail "PREFLIGHT_UNRESOLVED_$current"
   done
@@ -57,6 +190,7 @@ skills_only_sync() {
   [[ "$(git -C "$root" rev-parse HEAD)" == "$remote" && -z "$(git -C "$root" status --porcelain)" ]] || skills_only_fail "SOURCE_POSTCHECK_FAILED"
   tip="$(git -C "$root" ls-remote origin refs/heads/main | awk 'NR==1 {print $1}')"
   [[ "$tip" == "$remote" ]] || skills_only_fail "MAIN_MOVED_AFTER_SEAL"
+  [[ "$clock_rc" -eq 0 ]] || skills_only_fail "WORKFLOW_CLOCK_EXIT_$clock_rc"
   printf 'CENTRALDARK_AUTO_SYNC=PASS\nSYNC_MODE=SKILLS_ONLY\nMAIN_SHA=%s\nRECEIPT=%s/last-seal.log\nACTIVE_SESSION_LOAD=UNKNOWN\n' "$remote" "$receipt"
 }
 
