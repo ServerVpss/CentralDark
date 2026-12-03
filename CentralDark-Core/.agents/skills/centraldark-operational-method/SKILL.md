@@ -2,6 +2,7 @@
 name: centraldark-operational-method
 description: Capacidade operacional de todo o sistema CentralDark; uma Skill Mãe, uma biblioteca Skills/, um único organismo. SOL coordena e HERMES executa; PIVETE permanece vocativo/proveniência histórica.
 centraldark_autosync: true
+centraldark_autosync_references: true
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---

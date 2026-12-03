@@ -45,16 +45,29 @@ else
 fi
 
 cd "$ROOT"
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
 if [[ "$REF" == "origin/main" ]]; then
   git fetch -q origin main
 fi
-MAIN_SHA="$(git rev-parse "$REF")"
+MAIN_SHA="$(git rev-parse --verify "$REF^{commit}")"
+# Resolve the source from the pinned tree, not from a stale checkout.
+SKILL_PREFIX=""
+for prefix in CentralDark-Core/.agents/skills .agents/skills; do
+  if [[ "$(git cat-file -t "$MAIN_SHA:$prefix" 2>/dev/null || true)" == tree ]]; then
+    [[ -z "$SKILL_PREFIX" ]] || { echo "SKILL_SYNC=BLOCKED_AMBIGUOUS_CORE_ROOT"; exit 65; }
+    SKILL_PREFIX="$prefix"
+  fi
+done
+[[ -n "$SKILL_PREFIX" ]] || { echo "SKILL_SYNC=BLOCKED_SOURCE_MISSING"; exit 65; }
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP_DIR="$BACKUP_ROOT/$STAMP"
+BACKUP_DIR="$BACKUP_ROOT/$STAMP-$$"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"; [[ -n "$LOCK_DIR" ]] && rmdir "$LOCK_DIR" 2>/dev/null; true' EXIT
 
 declare -A PREV_HASH
+# Track the references actually authorized in this run, separately from historical seals.
+declare -A CURRENT_REFERENCE_KEYS=()
 if [[ -f "$STATE_FILE" ]]; then
   while IFS=$'\t' read -r key sha ch th ts; do
     [[ -n "$key" ]] || continue
@@ -97,6 +110,7 @@ safe_install() {
 }
 
 AUTOSYNC=0
+REFERENCES=0
 SYNCED=0
 UPDATED=0
 INSTALLED=0
@@ -110,12 +124,31 @@ record_state() {
   printf '%s\t%s\t%s\t%s\t%s\n' "$key" "$MAIN_SHA" "$canon_hash" "$target_hash" "$STAMP" >> "$STATE_TMP"
 }
 
+# Refuse links and non-directory ancestors inside either approved target root.
+target_is_safe() {
+  local base="$1" target="$2" parent
+  [[ "$target" == "$base/"* && ! -L "$base" && -d "$base" ]] || return 1
+  [[ ! -L "$target" && ( ! -e "$target" || -f "$target" ) ]] || return 1
+  parent="$(dirname "$target")"
+  while [[ "$parent" != "$base" ]]; do
+    [[ "$parent" == "$base/"* && ! -L "$parent" && ( ! -e "$parent" || -d "$parent" ) ]] || return 1
+    parent="$(dirname "$parent")"
+  done
+}
+
 process_target() {
   local kind="$1" path="$2" canon="$3" target="$4" canon_hash="$5"
   local key target_hash prev
   key="$kind:$path"
   target_hash=""
   prev="${PREV_HASH[$key]:-}"
+  local base="$ROOT"
+  [[ "$kind" != RUNTIME ]] || base="$RUNTIME_ROOT"
+  if ! target_is_safe "$base" "$target"; then
+    ORACLE_REQUIRED=$((ORACLE_REQUIRED + 1))
+    echo "ORACLE_REQUIRED_${kind}_UNSAFE_PATH|$path"
+    return
+  fi
 
   if [[ ! -f "$target" ]]; then
     echo "MISSING_$kind|$path|canonical=$canon_hash"
@@ -178,33 +211,99 @@ process_target() {
   echo "ORACLE_REQUIRED_${kind}_DRIFT|$path|canonical=$canon_hash|target=$target_hash|sealed_previous=${prev:-none}"
 }
 
-mapfile -t SKILL_PATHS < <(
-  git ls-tree -r --name-only "$MAIN_SHA" .agents/skills     | grep '/SKILL\.md$'     | sort
-)
+# Enumerate exact tracked regular blobs. Fail closed on an incomplete inventory.
+git ls-tree -r -z --full-tree "$MAIN_SHA" -- "$SKILL_PREFIX" > "$TMP_DIR/tree"
+SKILL_PATHS=()
+REGULAR_PATHS=()
+while IFS= read -r -d '' item; do
+  meta="${item%%$'\t'*}"
+  path="${item#*$'\t'}"
+  case "${meta%% *}" in
+    100644|100755) ;;
+    *) continue ;; # no git symlinks, submodules or special files
+  esac
+  REGULAR_PATHS+=("$path")
+  [[ "$path" != */SKILL.md ]] || SKILL_PATHS+=("$path")
+done < "$TMP_DIR/tree"
+[[ "${#SKILL_PATHS[@]}" -gt 0 ]] || { echo "SKILL_SYNC=BLOCKED_EMPTY_INVENTORY"; exit 65; }
+
+# Only literal opt-in keys in the frontmatter authorize this scope.
+frontmatter_flag() {
+  awk -v key="$2" 'NR==1 { if ($0!="---") exit; header=1; next }
+    header && /^---[[:space:]]*$/ { closed=1; exit }
+    header && $0 ~ ("^" key ":[[:space:]]*true[[:space:]]*$") { found=1 }
+    END { exit(found && closed ? 0 : 1) }' "$1"
+}
+
+sync_blob() {
+  local path="$1" canon="$2" rel canon_hash
+  # Reject unsupported names only in the authorized synchronization scope.
+  if [[ "$path" == *$'\t'* || "$path" == *$'\n'* || "$path" == *$'\r'* || "$path" == *\\* || "$path" == *:* ]]; then
+    echo "SKILL_SYNC=BLOCKED_UNSUPPORTED_SOURCE_PATH"
+    exit 65
+  fi
+  rel="${path#"$SKILL_PREFIX"/}"
+  canon_hash="$(hash_file "$canon")"
+  process_target "PROJECT" "$path" "$canon" "$ROOT/$path" "$canon_hash"
+  process_target "RUNTIME" "$path" "$canon" "$RUNTIME_ROOT/$rel" "$canon_hash"
+}
 
 for path in "${SKILL_PATHS[@]}"; do
-  # One canonical owner: the legacy software-development copy is a duplicate,
-  # not an independent source. Skip it so the sync installs only the official
-  # centraldark-operational-method path.
-  if [[ "$path" == ".agents/skills/software-development/centraldark-oracle-surface/SKILL.md" ]]; then
+  # Preserve the existing exclusion of the legacy duplicate.
+  if [[ "$path" == "$SKILL_PREFIX/software-development/centraldark-oracle-surface/SKILL.md" ]]; then
     continue
   fi
   canon="$TMP_DIR/canonical"
-  if ! git show "$MAIN_SHA:$path" > "$canon" 2>/dev/null; then
-    continue
-  fi
-  if ! grep -Eq '^centraldark_autosync:[[:space:]]*true[[:space:]]*$' "$canon"; then
+  git show "$MAIN_SHA:$path" > "$canon"
+  if ! frontmatter_flag "$canon" centraldark_autosync; then
     continue
   fi
 
   AUTOSYNC=$((AUTOSYNC + 1))
-  rel="${path#.agents/skills/}"
-  canon_hash="$(hash_file "$canon")"
+  # Read this opt-in only from the header of the canonical SKILL.md.
+  references_opt_in=0
+  if frontmatter_flag "$canon" centraldark_autosync_references; then
+    references_opt_in=1
+  fi
+  sync_blob "$path" "$canon"
 
-  # The current project skill tree can shadow ~/.hermes/skills, so it is a real
-  # runtime consumer and must be locked to the same canonical main content.
-  process_target "PROJECT" "$path" "$canon" "$ROOT/$path" "$canon_hash"
-  process_target "RUNTIME" "$path" "$canon" "$RUNTIME_ROOT/$rel" "$canon_hash"
+  if [[ "$references_opt_in" -eq 1 ]]; then
+    prefix="${path%/SKILL.md}/references/"
+    for ref_path in "${REGULAR_PATHS[@]}"; do
+      [[ "$ref_path" == "$prefix"*.md ]] || continue
+      relative="${ref_path#"$prefix"}"
+      # This explicit directory allowlist covers direct Markdown files only.
+      # Never recurse into implementations, nested skills or other owners.
+      [[ "$relative" != */* && "$relative" != SKILL.md ]] || continue
+      git show "$MAIN_SHA:$ref_path" > "$TMP_DIR/reference"
+      REFERENCES=$((REFERENCES + 1))
+      CURRENT_REFERENCE_KEYS["RUNTIME:$ref_path"]=1
+      sync_blob "$ref_path" "$TMP_DIR/reference"
+    done
+  fi
+done
+[[ "$AUTOSYNC" -gt 0 ]] || { echo "SKILL_SYNC=BLOCKED_NO_OPT_IN"; exit 65; }
+
+# A previously sealed reference can be removed from main or leave opt-in scope.
+# Never delete its live copy implicitly, and never claim convergence while it remains.
+for key in "${!PREV_HASH[@]}"; do
+  [[ "$key" == "RUNTIME:$SKILL_PREFIX/"*/references/*.md ]] || continue
+  [[ -z "${CURRENT_REFERENCE_KEYS[$key]:-}" ]] || continue
+  path="${key#RUNTIME:}"
+  rel="${path#"$SKILL_PREFIX"/}"
+  ref_name="${rel##*/references/}"
+  [[ "$ref_name" != */* && "$ref_name" != SKILL.md ]] || continue
+  # Reject unexpected historical paths before observing their target.
+  if [[ "$rel" == ../* || "$rel" == */../* || "$rel" == /* || "$rel" == *\\* || "$rel" == *:* ]]; then
+    ORACLE_REQUIRED=$((ORACLE_REQUIRED + 1))
+    echo "ORACLE_REQUIRED_RUNTIME_UNSAFE_PREVIOUS_REFERENCE"
+    continue
+  fi
+  target="$RUNTIME_ROOT/$rel"
+  if [[ -e "$target" || -L "$target" ]]; then
+    ORACLE_REQUIRED=$((ORACLE_REQUIRED + 1))
+    echo "ORACLE_REQUIRED_RUNTIME_RETAINED_REFERENCE|$path"
+  fi
 done
 
 if [[ "$MODE" == "apply" || "$MODE" == "seal" ]]; then
@@ -223,7 +322,7 @@ fi
 # Hermes native catalog registration is independent of opt-in sync.
 # Registered does not imply loaded, usable, executed or healthy.
 report_native_catalog_binding() {
-  local catalog_root="$ROOT/.agents/skills" config="$HERMES_HOME/config.yaml"
+  local catalog_root="$ROOT/$SKILL_PREFIX" config="$HERMES_HOME/config.yaml"
   if [[ ! -d "$catalog_root" || -L "$catalog_root" ]]; then
     echo "HERMES_NATIVE_CATALOG_BINDING=SOURCE_UNAVAILABLE"
     return
@@ -258,7 +357,8 @@ echo "HERMES_NATIVE_CATALOG_EXECUTED=UNKNOWN"
 
 echo "MAIN_SHA=$MAIN_SHA"
 echo "AUTOSYNC_SKILLS=$AUTOSYNC"
-echo "TARGETS=$((AUTOSYNC * 2))"
+echo "AUTOSYNC_REFERENCES=$REFERENCES"
+echo "TARGETS=$(((AUTOSYNC + REFERENCES) * 2))"
 echo "SYNCED=$SYNCED"
 echo "INSTALLED=$INSTALLED"
 echo "UPDATED=$UPDATED"
@@ -271,6 +371,6 @@ else
   echo "MAIN_RUNTIME_LOCK=PARTIAL"
 fi
 
-if [[ "$MODE" == "seal" && "$ORACLE_REQUIRED" -ne 0 ]]; then
+if [[ "$MODE" == "seal" && ( "$ORACLE_REQUIRED" -ne 0 || "$UNKNOWN" -ne 0 ) ]]; then
   exit 20
 fi
