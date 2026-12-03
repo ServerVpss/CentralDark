@@ -226,6 +226,30 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), write_git("rev-parse", "HEAD"))
         self.assertEqual(self.mirror.read_text(), "recipe-v2-vps-hook\n")
 
+    def test_utf8_bom_identity_and_opt_in(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        mother = self.repo / self.mother / "SKILL.md"
+        mother.write_bytes(b"\xef\xbb\xbf" + mother.read_bytes())
+        self.sha = self.commit()
+        self.assert_counts(self.run_sync("--seal"), AUTOSYNC_SKILLS=2,
+                           AUTOSYNC_REFERENCES=2, MAIN_RUNTIME_LOCK="PASS",
+                           CANONICAL_NAME_CONFLICTS=0, RUNTIME_NAME_UNKNOWN=0)
+        live = self.runtime / "mother/SKILL.md"
+        self.assertEqual(live.read_bytes(), mother.read_bytes())
+        self.assert_counts(self.run_sync("--seal"), MAIN_RUNTIME_LOCK="PASS",
+                           RUNTIME_NAME_UNKNOWN=0, SYNCED=8)
+
+    def test_retained_source_opt_out_keeps_one_runtime_identity(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        alias = self.put(self.prefix + "/historical/mother/SKILL.md",
+                         "---\nname: mother\ncentraldark_autosync: false\n---\nretained source\n")
+        self.sha = self.commit()
+        self.assert_counts(self.run_sync("--seal"), CANONICAL_NAME_CONFLICTS=0,
+                           RUNTIME_NAME_CONFLICTS=0, MAIN_RUNTIME_LOCK="PASS")
+        self.assertFalse((self.runtime / "historical/mother/SKILL.md").exists())
+        self.assertIn("retained source", alias.read_text())
+        self.assertTrue((self.runtime / "mother/SKILL.md").is_file())
+
     def test_duplicate_canonical_blocks_every_write(self):
         self.seed("CentralDark-Core/.agents/skills")
         self.put(self.prefix + "/alias/SKILL.md",
