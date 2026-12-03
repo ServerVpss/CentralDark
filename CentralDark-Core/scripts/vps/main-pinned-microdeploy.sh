@@ -7,6 +7,7 @@ LOCK="${CENTRALDARK_FASTPATH_LOCK:-/tmp/centraldark-main-pinned-fastpath.lock}"
 OWNER=""
 SOURCE=""
 DRY_RUN=0
+PROOF_FAIL_AFTER_PROMOTION=0
 MCP_NEEDS_BUILD=0
 # Atualizacao coerente src+dist do mesmo MCP; sem segundo executor.
 MCP_BUILD_UNITS=(
@@ -28,6 +29,7 @@ while [[ $# -gt 0 ]]; do
     --source) SOURCE="${2:-}"; shift 2 ;;
     --file) FILES+=("${2:-}"); shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --proof-fail-after-promotion) PROOF_FAIL_AFTER_PROMOTION=1; shift ;;
     *) echo "ARG_UNKNOWN=$1"; exit 2 ;;
   esac
 done
@@ -198,6 +200,27 @@ runtime_pid() {
     *) printf '\n' ;;
   esac
 }
+runtime_identity_capture() {
+  RUNTIME_CONTAINER_ID=""
+  RUNTIME_IMAGE_ID=""
+  RUNTIME_IMAGE_REF=""
+  RUNTIME_CONFIG_FINGERPRINT=""
+  if [[ "$RUNTIME_DRIVER" == "docker" ]]; then
+    RUNTIME_CONTAINER_ID="$(docker inspect -f '{{.Id}}' "$DOCKER_CONTAINER")"
+    RUNTIME_IMAGE_ID="$(docker inspect -f '{{.Image}}' "$DOCKER_CONTAINER")"
+    RUNTIME_IMAGE_REF="$(docker inspect -f '{{.Config.Image}}' "$DOCKER_CONTAINER")"
+    RUNTIME_CONFIG_FINGERPRINT="$(docker inspect "$DOCKER_CONTAINER" | python3 -c 'import hashlib,json,sys; x=json.load(sys.stdin)[0]; v={"id":x.get("Id"),"image":x.get("Image"),"image_ref":x.get("Config",{}).get("Image"),"workdir":x.get("Config",{}).get("WorkingDir"),"cmd":x.get("Config",{}).get("Cmd"),"network":x.get("HostConfig",{}).get("NetworkMode"),"restart":x.get("HostConfig",{}).get("RestartPolicy",{}).get("Name"),"mounts":sorted([(m.get("Source"),m.get("Destination"),m.get("RW")) for m in x.get("Mounts",[])])}; print(hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":")).encode()).hexdigest())')"
+    [[ -n "$RUNTIME_CONTAINER_ID" && -n "$RUNTIME_IMAGE_ID" && -n "$RUNTIME_CONFIG_FINGERPRINT" ]] || return 1
+  fi
+}
+runtime_identity_verify() {
+  [[ "$RUNTIME_DRIVER" != "docker" ]] && return 0
+  local current_id current_image current_fp
+  current_id="$(docker inspect -f '{{.Id}}' "$DOCKER_CONTAINER")" || return 1
+  current_image="$(docker inspect -f '{{.Image}}' "$DOCKER_CONTAINER")" || return 1
+  current_fp="$(docker inspect "$DOCKER_CONTAINER" | python3 -c 'import hashlib,json,sys; x=json.load(sys.stdin)[0]; v={"id":x.get("Id"),"image":x.get("Image"),"image_ref":x.get("Config",{}).get("Image"),"workdir":x.get("Config",{}).get("WorkingDir"),"cmd":x.get("Config",{}).get("Cmd"),"network":x.get("HostConfig",{}).get("NetworkMode"),"restart":x.get("HostConfig",{}).get("RestartPolicy",{}).get("Name"),"mounts":sorted([(m.get("Source"),m.get("Destination"),m.get("RW")) for m in x.get("Mounts",[])])}; print(hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":")).encode()).hexdigest())')" || return 1
+  [[ "$current_id" == "$RUNTIME_CONTAINER_ID" && "$current_image" == "$RUNTIME_IMAGE_ID" && "$current_fp" == "$RUNTIME_CONFIG_FINGERPRINT" ]]
+}
 runtime_file_path() {
   local rel="$1"
   if [[ "$OWNER" == "mcp" && "$RUNTIME_DRIVER" == "docker" ]]; then
@@ -240,6 +263,17 @@ target_restore() {
   [[ -e "$BACKUP/$rel" ]] || return 1
   if [[ "$OWNER" == "mcp" && "$RUNTIME_DRIVER" == "docker" ]]; then docker cp -a "$BACKUP/$rel" "$DOCKER_CONTAINER:$target"; else cp -a "$BACKUP/$rel" "$target"; fi
 }
+backup_sha256() {
+  local rel="$1"
+  [[ -e "$BACKUP/$rel" ]] || return 1
+  sha256sum "$BACKUP/$rel" | cut -d' ' -f1
+}
+verify_restored_file() {
+  local rel="$1" restored backup
+  restored="$(target_sha256 "$rel")" || return 1
+  backup="$(backup_sha256 "$rel")" || return 1
+  [[ "$restored" == "$backup" ]]
+}
 require_mcp_runtime_owner() {
   git -C "$TARGET_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1 || { echo "MCP_RUNTIME_CHECKOUT_NOT_GIT"; exit 31; }
   if [[ "$RUNTIME_DRIVER" == "docker" ]]; then
@@ -257,6 +291,7 @@ require_mcp_runtime_owner() {
     echo "MCP_RUNTIME_DRIVER_UNSUPPORTED=$RUNTIME_DRIVER"; exit 34
   fi
   curl -fsS --max-time 3 "$HEALTH" >/dev/null || { echo "MCP_NATIVE_PRE_HEALTH_FAILED"; exit 35; }
+  runtime_identity_capture || { echo "MCP_RUNTIME_IDENTITY_CAPTURE_FAILED"; exit 35; }
 }
 restart_runtime() {
   case "$RUNTIME_DRIVER" in
@@ -298,48 +333,120 @@ RECEIPT="$REPO/logs/receipts/main-pinned-$OWNER-$STAMP.json"
 mkdir -p "$(dirname "$RECEIPT")"
 TMP_MERGE="$(mktemp -d "${TMPDIR:-<caminho-vps>}/main-pinned-merge.XXXXXX")"
 promoted=0
+runtime_restart_attempted=0
+DOUBLE_COMPENSATION_STATE="NOT_RUN"
 CURRENT_PHASE="plan"
 RESOURCE_ID="$(runtime_resource_id)"
 OPERATION_ID="microdeploy-${OWNER}-${STAMP}-${SOURCE:0:12}"
 FILESET_JSON="$(printf '%s\n' "${FILES[@]}" | python3 -c 'import json,sys; print(json.dumps([x.rstrip("\n") for x in sys.stdin if x.rstrip("\n")]))')"
+BASELINE_TSV="$TMP_MERGE/baseline.tsv"
+: > "$BASELINE_TSV"
+BASELINE_JSON='[]'
 
 write_receipt() {
   local result="$1" exit_code="$2" rollback_state="$3" phase="$4"
-  RESULT="$result" EXIT_CODE="$exit_code" ROLLBACK_STATE="$rollback_state" FAILURE_PHASE="$phase"   SOURCE="$SOURCE" MAIN_SHA="$MAIN_SHA" OWNER="$OWNER" BACKUP="$BACKUP" RECEIPT="$RECEIPT"   TARGET_ROOT="$TARGET_ROOT" PRE_PID="$PRE_PID" POST_PID="$POST_PID" PRE_TOOLS="$PRE_TOOLS"   POST_TOOLS="$POST_TOOLS" MCP_NEEDS_BUILD="$MCP_NEEDS_BUILD" OPERATION_ID="$OPERATION_ID"   RESOURCE_ID="$RESOURCE_ID" RUNTIME_DRIVER="$RUNTIME_DRIVER" FILESET_JSON="$FILESET_JSON" python3 - <<'PY'
-import json, os
+  RESULT="$result" EXIT_CODE="$exit_code" ROLLBACK_STATE="$rollback_state" FAILURE_PHASE="$phase" \
+  SOURCE="$SOURCE" MAIN_SHA="$MAIN_SHA" OWNER="$OWNER" BACKUP="$BACKUP" RECEIPT="$RECEIPT" \
+  TARGET_ROOT="$TARGET_ROOT" PRE_PID="$PRE_PID" POST_PID="$POST_PID" PRE_TOOLS="$PRE_TOOLS" \
+  POST_TOOLS="$POST_TOOLS" MCP_NEEDS_BUILD="$MCP_NEEDS_BUILD" OPERATION_ID="$OPERATION_ID" \
+  RESOURCE_ID="$RESOURCE_ID" RUNTIME_DRIVER="$RUNTIME_DRIVER" FILESET_JSON="$FILESET_JSON" \
+  BASELINE_JSON="$BASELINE_JSON" RUNTIME_CONTAINER_ID="${RUNTIME_CONTAINER_ID:-}" \
+  RUNTIME_IMAGE_ID="${RUNTIME_IMAGE_ID:-}" RUNTIME_IMAGE_REF="${RUNTIME_IMAGE_REF:-}" \
+  RUNTIME_CONFIG_FINGERPRINT="${RUNTIME_CONFIG_FINGERPRINT:-}" \
+  PROOF_FAIL_AFTER_PROMOTION="$PROOF_FAIL_AFTER_PROMOTION" DOUBLE_COMPENSATION_STATE="$DOUBLE_COMPENSATION_STATE" \
+  python3 - <<'PY'
+import datetime, json, os, re
+path=os.environ["RECEIPT"]
+fileset=json.loads(os.environ["FILESET_JSON"])
+sensitive=re.compile(r'(^|/)(\.env|secrets?|credentials?|tokens?|sessions?)(/|$)',re.I)
+if any(sensitive.search(p) for p in fileset):
+    raise SystemExit("RECEIPT_SENSITIVE_FILESET_BLOCKED")
 payload = {
   "schema": "centraldark.main-pinned-runtime-fast-path.receipt.v3",
+  "recorded_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
   "operation_id": os.environ["OPERATION_ID"], "resource_id": os.environ["RESOURCE_ID"],
   "source_sha": os.environ["SOURCE"], "main_sha": os.environ["MAIN_SHA"],
   "owner": os.environ["OWNER"], "runtime_driver": os.environ["RUNTIME_DRIVER"],
-  "target_root": os.environ["TARGET_ROOT"], "fileset": json.loads(os.environ["FILESET_JSON"]),
+  "runtime_identity": {
+    "container_id": os.environ.get("RUNTIME_CONTAINER_ID") or None,
+    "image_id": os.environ.get("RUNTIME_IMAGE_ID") or None,
+    "image_ref": os.environ.get("RUNTIME_IMAGE_REF") or None,
+    "config_fingerprint": os.environ.get("RUNTIME_CONFIG_FINGERPRINT") or None,
+  },
+  "target_root": os.environ["TARGET_ROOT"], "fileset": fileset,
+  "baseline": json.loads(os.environ["BASELINE_JSON"]),
   "backup": os.environ["BACKUP"], "pid_before": os.environ["PRE_PID"] or None,
   "pid_after": os.environ["POST_PID"] or None, "tool_count_before": os.environ["PRE_TOOLS"] or None,
   "tool_count_after": os.environ["POST_TOOLS"] or None, "build_vps": os.environ.get("MCP_NEEDS_BUILD") == "1",
+  "proof_fail_after_promotion": os.environ.get("PROOF_FAIL_AFTER_PROMOTION") == "1",
   "result": os.environ["RESULT"], "exit_code": int(os.environ["EXIT_CODE"]),
-  "rollback_state": os.environ["ROLLBACK_STATE"], "failure_phase": os.environ["FAILURE_PHASE"],
-  "secrets_exposed": False,
+  "rollback_state": os.environ["ROLLBACK_STATE"], "double_compensation": os.environ["DOUBLE_COMPENSATION_STATE"],
+  "failure_phase": os.environ["FAILURE_PHASE"], "secrets_exposed": False,
 }
-with open(os.environ["RECEIPT"], "w", encoding="utf-8") as f:
-    json.dump(payload, f, sort_keys=True); f.write("\n")
+directory=os.path.dirname(path) or "."
+tmp=path+".tmp."+os.environ["OPERATION_ID"]
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump(payload, f, sort_keys=True); f.write("\n"); f.flush(); os.fsync(f.fileno())
+os.replace(tmp,path)
+try:
+    dfd=os.open(directory, os.O_RDONLY | getattr(os,"O_DIRECTORY",0))
+    try: os.fsync(dfd)
+    finally: os.close(dfd)
+except OSError:
+    pass
+with open(path, "r", encoding="utf-8") as f:
+    check=json.load(f)
+required=("schema","operation_id","resource_id","source_sha","owner","fileset","result","exit_code","failure_phase")
+if any(k not in check for k in required):
+    raise SystemExit("RECEIPT_READBACK_MISSING_FIELD")
+for key in ("schema","operation_id","resource_id","source_sha","owner","result","exit_code","failure_phase"):
+    if check.get(key) != payload.get(key):
+        raise SystemExit("RECEIPT_READBACK_MISMATCH:"+key)
+print("RECEIPT_READBACK=PASS")
+PY
+}
+
+assert_no_ambiguous_intent() {
+  RECEIPT_DIR="$(dirname "$RECEIPT")" OWNER="$OWNER" RESOURCE_ID="$RESOURCE_ID" python3 - <<'PY'
+import glob,json,os,sys
+prefix=os.path.join(os.environ["RECEIPT_DIR"],"main-pinned-"+os.environ["OWNER"]+"-*.json")
+for path in glob.glob(prefix):
+    try:
+        with open(path,encoding="utf-8") as f: x=json.load(f)
+    except Exception:
+        print("AMBIGUOUS_RECEIPT_CORRUPT="+path); sys.exit(1)
+    if x.get("schema")=="centraldark.main-pinned-runtime-fast-path.receipt.v3" and x.get("resource_id")==os.environ["RESOURCE_ID"] and x.get("result")=="PREPARED":
+        print("AMBIGUOUS_PREPARED_RECEIPT="+path); sys.exit(1)
 PY
 }
 
 rollback() {
-  local rc=$? rollback_ok=1 rollback_state="NOT_REQUIRED"
+  local rc=$? rollback_ok=1 rollback_state="NOT_REQUIRED" failed_phase="$CURRENT_PHASE"
   trap - EXIT ERR
   set +e
   if [[ "$rc" -ne 0 && "$promoted" == "1" ]]; then
     echo "ROLLBACK_BEGIN"
     CURRENT_PHASE="rollback"
-    for rel in "${FILES[@]}"; do target_restore "$rel" || rollback_ok=0; done
-    restart_runtime || rollback_ok=0
+    for rel in "${FILES[@]}"; do
+      target_restore "$rel" || rollback_ok=0
+      verify_restored_file "$rel" || rollback_ok=0
+    done
+    if [[ "$PROOF_FAIL_AFTER_PROMOTION" == "1" && "$rollback_ok" == "1" ]]; then
+      DOUBLE_COMPENSATION_STATE="PASS"
+      for rel in "${FILES[@]}"; do
+        target_restore "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
+        verify_restored_file "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
+      done
+      [[ "$DOUBLE_COMPENSATION_STATE" == "PASS" ]] || rollback_ok=0
+    fi
+    if [[ "$runtime_restart_attempted" == "1" ]]; then restart_runtime || rollback_ok=0; fi
     wait_runtime || rollback_ok=0
+    runtime_identity_verify || rollback_ok=0
     if [[ "$rollback_ok" == "1" ]]; then rollback_state="PASS"; echo "ROLLBACK_STATE=PASS"; else rollback_state="FAIL"; echo "ROLLBACK_STATE=FAIL"; fi
     echo "ROLLBACK_END"
   fi
   if [[ "$rc" -ne 0 ]]; then
-    write_receipt "FAIL" "$rc" "$rollback_state" "$CURRENT_PHASE" || echo "FAILURE_RECEIPT_WRITE_FAILED"
+    write_receipt "FAIL" "$rc" "$rollback_state" "$failed_phase" || echo "FAILURE_RECEIPT_WRITE_FAILED"
     [[ -f "$RECEIPT" ]] && echo "FAILURE_RECEIPT=$RECEIPT"
   fi
   rm -rf "$TMP_MERGE"
@@ -365,10 +472,23 @@ for rel in "${FILES[@]}"; do
     [[ "$merge_rc" == 0 ]] || { echo "BLOCKED_DIRTY_TARGET_OVERLAP=$rel"; exit 39; }
     cmp -s "$MERGED_FILE" "$SOURCE_FILE" || { echo "BLOCKED_DIRTY_TARGET_OVERLAP=$rel"; exit 40; }
   fi
+  TARGET_SHA="$(target_sha256 "$rel")"
+  SOURCE_SHA="$(sha256sum "$SOURCE_FILE" | cut -d' ' -f1)"
   echo "PLAN_FILE=$rel"
-  echo "PLAN_TARGET_SHA256=$(target_sha256 "$rel")"
-  echo "PLAN_SOURCE_SHA256=$(sha256sum "$SOURCE_FILE" | cut -d' ' -f1)"
+  echo "PLAN_TARGET_SHA256=$TARGET_SHA"
+  echo "PLAN_SOURCE_SHA256=$SOURCE_SHA"
+  printf '%s\t%s\t%s\n' "$rel" "$TARGET_SHA" "$SOURCE_SHA" >> "$BASELINE_TSV"
 done
+BASELINE_JSON="$(python3 - "$BASELINE_TSV" <<'PY'
+import json,sys
+rows=[]
+with open(sys.argv[1],encoding="utf-8") as f:
+    for line in f:
+        rel,target,source=line.rstrip("\n").split("\t")
+        rows.append({"file":rel,"target_sha256":target,"source_sha256":source})
+print(json.dumps(rows,sort_keys=True,separators=(",",":")))
+PY
+)"
 
 echo "PLAN_OWNER=$OWNER"
 echo "PLAN_TARGET_ROOT=$TARGET_ROOT"
@@ -381,18 +501,32 @@ if [[ "$DRY_RUN" == 1 ]]; then
   exit 0
 fi
 
+assert_no_ambiguous_intent || { echo "AMBIGUOUS_PRIOR_INTENT_BLOCKED"; exit 46; }
+CURRENT_PHASE="prepared"
+write_receipt "PREPARED" "0" "NOT_REQUIRED" "prepared"
+
 # Fase 1: snapshot COMPLETO. Nenhum arquivo do runtime foi mutado ainda.
 CURRENT_PHASE="snapshot"
 mkdir -p "$BACKUP"
-for rel in "${FILES[@]}"; do target_backup "$rel" || { echo "BACKUP_FAILED=$rel"; exit 37; }; done
+for rel in "${FILES[@]}"; do
+  target_backup "$rel" || { echo "BACKUP_FAILED=$rel"; exit 37; }
+  [[ "$(backup_sha256 "$rel")" == "$(target_sha256 "$rel")" ]] || { echo "BACKUP_HASH_MISMATCH=$rel"; exit 37; }
+done
 # Fase 2: ativar rollback ANTES da primeira cópia; falha parcial restaura todos.
 CURRENT_PHASE="promotion"
 promoted=1
 for rel in "${FILES[@]}"; do target_promote "$rel" "$SCRATCH/$rel" || { echo "PROMOTION_HASH_MISMATCH=$rel"; exit 41; }; done
+if [[ "$PROOF_FAIL_AFTER_PROMOTION" == "1" ]]; then
+  CURRENT_PHASE="proof_after_promotion"
+  echo "PROOF_FAILURE_AFTER_PROMOTION=ARMED"
+  exit 46
+fi
 CURRENT_PHASE="restart"
+runtime_restart_attempted=1
 restart_runtime
 CURRENT_PHASE="health"
 wait_runtime || { echo "RUNTIME_NOT_HEALTHY_AFTER_RESTART"; exit 42; }
+runtime_identity_verify || { echo "RUNTIME_IDENTITY_DRIFT_AFTER_RESTART"; exit 47; }
 
 POST_PID=""
 POST_TOOLS=""

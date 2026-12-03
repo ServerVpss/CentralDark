@@ -388,11 +388,11 @@
       "anunciadaEmToolsJson": true,
       "provider": "CentralDark/VPS",
       "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
-      "efeitoAtual": "QUARENTENA — executor existente adaptado em fonte ao runtime Docker medido, com owner allowlist, fileset causal, backup/rollback, health e receipt v3 de PASS/FAIL.",
+      "efeitoAtual": "QUARENTENA — executor Docker existente preparado em fonte com intent PREPARED atômico/readback, identidade forte, failure hook antes do restart, rollback com hash e dupla compensação em modo de prova.",
       "porQueNaoPassa": "O código agora modela Docker e persiste receipt de falha/rollback, mas os cinco gates de execução/compensação continuam sem replay real pelo próprio entrypoint autorizado.",
       "compensacaoAConstruir": "Comprovar no runtime autorizado a restauração do backup do mesmo fileset causal no mesmo container, receipt FAIL persistente, restauração do estado original e repetição idempotente da compensação.",
       "comoDescobrir": "Usar o container MCP autorizado com fileset pequeno e reversível, medir SHA/PID/health/operation_id/resource_id, provocar falha controlada após promoção e provar rollback; repetir a compensação sem alterar o estado.",
-      "faltaNoHandler": "Mecanismo candidato implementado em fonte; falta replay runtime discriminante e dupla compensação segura pelo dispatcher autorizado.",
+      "faltaNoHandler": "Mecanismo candidato preparado em fonte; falta replay real pelo próprio entrypoint autorizado e readback independente das cinco provas runtime.",
       "gateFinal": {
         "AUTHORIZATION_PROVED": true,
         "STATE_BEFORE_CAPTURED": true,
@@ -406,8 +406,8 @@
       },
       "avaliadaEm": "2026-12-03",
       "responsavel": "SOL/ChatGPT — implementação; Chefe/SEGREDO — aprovação final",
-      "ultimoTeste": "2026-12-03: runtime Docker medido e regressão de owner-binding reproduzida; implementação candidata preparada no PR, sem replay mutante e sem mudança dos gates.",
-      "proximoExperimento": "Executar suíte do SHA exato; depois dry-run pelo dispatcher autorizado e replay reversível no owner MCP Docker, com receipt FAIL/PASS e rollback repetido. Só então revisar os cinco gates falsos."
+      "ultimoTeste": "2026-12-03: enxame de 20 revisores autorizou somente delta de fonte; gates mantidos false até replay real.",
+      "proximoExperimento": "Após suíte do SHA exato, executar dry-run autorizado. No primeiro replay, usar proofFailAfterPromotion no owner MCP com SHA/fileset fixos; provar receipt PREPARED/FAIL, rollback por hash e dupla compensação sem restart do código promovido. Só então revisar os cinco gates."
     },
     {
       "nome": "centraldark_casa_tool_call",

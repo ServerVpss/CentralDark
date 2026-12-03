@@ -147,3 +147,33 @@ test("microdeploy MCP descreve runtime Docker e receipt v3 com falha persistente
   assert.ok(script.includes('FAILURE_RECEIPT='));
   assert.ok(script.includes('docker restart "$DOCKER_CONTAINER"'));
 });
+
+
+test("prova controlada MCP permanece dry-run por padrão e é encaminhada só explicitamente", async () => {
+  const target = centraldarkCapabilityTools.find(t=>t.name==="centraldark_deploy_micro_fallback");
+  const parsed = target.inputSchema.safeParse({
+    owner:"mcp", sourceSha:"a".repeat(40), files:["apps/modulos/mcp/dist/index.js"],
+    dryRun:true, proofFailAfterPromotion:true
+  });
+  assert.equal(parsed.success,true);
+  const x = await target.handler(parsed.data);
+  const out=JSON.parse(x.content[0].text);
+  assert.equal(out.status,"DRY_RUN");
+  assert.equal(out.plan.proofFailAfterPromotion,true);
+});
+
+test("executor contém fencing de intent, readback atômico e falha antes do restart", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes("--proof-fail-after-promotion"));
+  assert.ok(script.includes('CURRENT_PHASE="proof_after_promotion"'));
+  assert.ok(script.includes("PROOF_FAILURE_AFTER_PROMOTION=ARMED"));
+  assert.ok(script.indexOf("PROOF_FAILURE_AFTER_PROMOTION=ARMED") < script.indexOf('CURRENT_PHASE="restart"'));
+  assert.ok(script.includes('write_receipt "PREPARED"'));
+  assert.ok(script.includes("AMBIGUOUS_PREPARED_RECEIPT="));
+  assert.ok(script.includes("RECEIPT_READBACK=PASS"));
+  assert.ok(script.includes("os.replace(tmp,path)"));
+  assert.ok(script.includes("verify_restored_file"));
+  assert.ok(script.includes('DOUBLE_COMPENSATION_STATE="PASS"'));
+  assert.ok(script.includes("runtime_identity_verify"));
+});

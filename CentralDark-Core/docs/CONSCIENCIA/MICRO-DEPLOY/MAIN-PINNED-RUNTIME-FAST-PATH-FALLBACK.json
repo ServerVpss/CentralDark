@@ -152,7 +152,11 @@
     "local_receipt_without_repository_receipt": "PARTIAL_NOT_GLOBAL_SEAL",
     "no_new_pr_mother": true,
     "failure_receipt_required": true,
-    "receipt_schema": "centraldark.main-pinned-runtime-fast-path.receipt.v3"
+    "receipt_schema": "centraldark.main-pinned-runtime-fast-path.receipt.v3",
+    "atomic_replace": true,
+    "readback_required": true,
+    "ambiguous_prepared_blocks_replay": true,
+    "failure_phase_preserved": true
   },
   "build_on_vps": {
     "mode": "REUSE_EXISTING_SCRIPT",
@@ -183,7 +187,9 @@
       "receipt_source_build_health_and_runtime_readback",
       "docker_runtime_owner_verified",
       "failure_receipt_before_cleanup",
-      "operation_and_resource_id_in_receipt"
+      "operation_and_resource_id_in_receipt",
+      "controlled_failure_after_promotion_before_restart",
+      "ambiguous_prepared_receipt_blocks_replay"
     ],
     "ssh_runner": "RETIRED_GITHUB_HOSTED_NO_PAID_RUNNER",
     "ssh_hosted_billing_run_id": 39912949599,
@@ -211,7 +217,13 @@
     "runtime_deploy_state": "PENDING_PROOF",
     "runtime_driver": "docker",
     "runtime_resource": "centraldark_mcp-mcp-1",
-    "runtime_override_env": "CENTRALDARK_MCP_CONTAINER"
+    "runtime_override_env": "CENTRALDARK_MCP_CONTAINER",
+    "runtime_identity": [
+      "container_id",
+      "image_id",
+      "image_ref",
+      "config_fingerprint"
+    ]
   },
   "global_recipe_priority": {
     "enabled": true,
@@ -348,5 +360,23 @@
       "independent_agent_counterproof": "CHECK_HEALTH_BODY_CATALOG_AND_COCKPIT_ADMIN_RENDER_IN_SAME_SESSION",
       "runtime_state": "PENDING_INSTALL_AND_AUTH_UI_READBACK"
     }
+  },
+  "controlled_failure_proof": {
+    "enabled_in_source": true,
+    "owner": "mcp",
+    "tool_input": "proofFailAfterPromotion",
+    "script_arg": "--proof-fail-after-promotion",
+    "point": "after promotion and before restart",
+    "expected_exit_code": 46,
+    "promoted_code_restart": false,
+    "intent_receipt": "PREPARED with atomic readback",
+    "rollback_checks": [
+      "backup hash",
+      "post-restore hash",
+      "runtime identity",
+      "health",
+      "second compensation in proof mode"
+    ],
+    "gates_remain_false_until_runtime_replay": true
   }
 }

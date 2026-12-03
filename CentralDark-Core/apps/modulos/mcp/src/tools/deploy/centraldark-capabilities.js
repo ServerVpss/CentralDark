@@ -384,6 +384,7 @@ export const centraldarkCapabilityTools = [
       sourceSha: z.string().regex(/^[0-9a-f]{40}$/i).optional(),
       files: z.array(z.string().min(1)).min(1).max(30),
       dryRun: z.boolean().optional().default(true),
+      proofFailAfterPromotion: z.boolean().optional().default(false).describe("Prova controlada MCP: falha depois da promoção e antes do restart para exercitar rollback."),
       confirm: z.string().optional().describe(`Execução real exige: ${MICRO_CONFIRM}`),
     }),
     handler: async (input) => {
@@ -407,10 +408,12 @@ export const centraldarkCapabilityTools = [
         recipeFirst: recipeFirst.status,
         route: "MCP_CENTRALDARK_VPS_DIRECT",
         hostedRunnerRequired: false,
+        proofFailAfterPromotion: input.proofFailAfterPromotion === true,
       };
       if ((input.dryRun ?? true) || input.confirm !== MICRO_CONFIRM) {
         return ok({ ok: true, status: "DRY_RUN", plan, requiredConfirm: MICRO_CONFIRM });
       }
+      if (input.proofFailAfterPromotion === true && input.owner !== "mcp") return ok({ ok: false, status: "PROOF_MODE_MCP_ONLY", plan });
       if (!input.sourceSha) return ok({ ok: false, status: "SOURCE_SHA_REQUIRED_FOR_NATIVE_DEPLOY", plan });
       if (!(await exists(MICRO_SCRIPT_REL))) return ok({ ok: false, status: "MICRODEPLOY_SCRIPT_MISSING", plan });
       const args = [
@@ -418,6 +421,7 @@ export const centraldarkCapabilityTools = [
         shq(abs(MICRO_SCRIPT_REL)),
         "--owner", shq(input.owner),
         ...(input.sourceSha ? ["--source", shq(input.sourceSha)] : []),
+        ...(input.proofFailAfterPromotion === true ? ["--proof-fail-after-promotion"] : []),
         ...files.flatMap((file) => ["--file", shq(file)]),
       ];
       const res = await runShell(args.join(" "), { cwd: repoRoot(), timeoutMs: 300_000 });

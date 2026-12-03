@@ -350,3 +350,14 @@ Owner: `docs/CONSCIENCIA/LEDGER-SURFACE-ANCHOR.md` (`PR_MOTHER_ROLE=RETIRED`). #
 **Receipt/rollback:** o receipt evolui para `centraldark.main-pinned-runtime-fast-path.receipt.v3` com `operation_id`, `resource_id`, runtime driver, fileset, exit code, fase de falha e estado do rollback. Falha posterior ao armamento do trap deve persistir receipt **antes** da limpeza; rollback restaura o snapshot do mesmo container e reinicia o mesmo resource. Os gates do manifesto permanecem falsos até replay real autorizado e contraprova de compensação dupla.
 
 **Limite:** código/testes e documentação não equivalem a deploy. A quarentena permanece até prova pelo dispatcher autorizado; não usar SSH, outro executor ou alteração do manifesto para contornar o gate.
+
+
+## Prova controlada sem restart do código promovido — 2026-12-03
+
+O executor existente ganhou um modo **exclusivo de prova**, não um segundo motor. Quando `proofFailAfterPromotion=true`, o fileset causal é promovido e conferido, mas a execução falha deliberadamente **antes** do restart. O trap restaura o snapshot; como o runtime novo não chegou a reiniciar, a compensação evita um restart desnecessário e valida health/identidade sobre o processo anterior.
+
+Antes da promoção real, o mesmo receipt v3 persiste um intent `PREPARED` por escrita atômica + fsync + readback. Um `PREPARED` antigo/corrompido para o mesmo owner/resource bloqueia replay automático. O receipt final preserva a fase original da falha. Em modo de prova, o restore é repetido e cada passagem compara SHA do destino com SHA do backup.
+
+A identidade Docker passa a registrar container ID, image ID/ref e fingerprint da configuração (WorkingDir, Cmd, network, restart e mounts), verificando que o mesmo resource permanece após restart/rollback.
+
+**Importante:** implementação e testes não viram gate verde. `ACTION_PROVED`, `RECEIPT_PERSISTED`, `COMPENSATION_EXECUTED`, `ORIGINAL_STATE_RESTORED` e `DOUBLE_COMPENSATION_SAFE` só podem mudar após replay real autorizado e readback independente.
