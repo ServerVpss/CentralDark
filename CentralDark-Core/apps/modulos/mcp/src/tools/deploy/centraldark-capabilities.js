@@ -17,6 +17,7 @@ const OWNER_PROFILES = Object.freeze({
     prefixes: ["apps/modulos/mcp/"],
     apps: ["CentralDark-MCP"],
     health: "http://127.0.0.1:9100/health",
+    runtime: { driver: "docker", resource: "centraldark_mcp-mcp-1", overrideEnv: "CENTRALDARK_MCP_CONTAINER" },
   },
   hub_bot: {
     prefixes: ["apps/bot-telegram/"],
@@ -401,6 +402,7 @@ export const centraldarkCapabilityTools = [
         files,
         apps: profile.apps,
         health: profile.health,
+        runtime: profile.runtime ?? null,
         scratch: scratchRoot(),
         recipeFirst: recipeFirst.status,
         route: "MCP_CENTRALDARK_VPS_DIRECT",

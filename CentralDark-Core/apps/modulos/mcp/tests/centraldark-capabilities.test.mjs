@@ -128,3 +128,17 @@ test("fallback de receita inválida não libera execução por compatibilidade a
   assert.ok(source.includes('ok: safeRead'));
   assert.ok(source.includes("RUNTIME_OWNER_FIRST"));
 });
+
+
+test("microdeploy MCP descreve runtime Docker e receipt v3 com falha persistente", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes('CENTRALDARK_MCP_RUNTIME_DRIVER:-docker'));
+  assert.ok(script.includes('CENTRALDARK_MCP_CONTAINER:-centraldark_mcp-mcp-1'));
+  assert.ok(script.includes('apps/modulos/mcp/src/device-pairing.js|apps/modulos/mcp/dist/device-pairing.js'));
+  assert.ok(script.includes('centraldark.main-pinned-runtime-fast-path.receipt.v3'));
+  assert.ok(script.includes('"operation_id"'));
+  assert.ok(script.includes('"resource_id"'));
+  assert.ok(script.includes('FAILURE_RECEIPT='));
+  assert.ok(script.includes('docker restart "$DOCKER_CONTAINER"'));
+});

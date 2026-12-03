@@ -339,3 +339,14 @@ Receipt ocorre **antes** do cleanup final. Handoff só ocorre com scratch limpo.
 ## Conciliação CURRENT — PR-mãe aposentada (11/10/2026)
 
 Owner: `docs/CONSCIENCIA/LEDGER-SURFACE-ANCHOR.md` (`PR_MOTHER_ROLE=RETIRED`). #1562/#1757 permanecem somente como proveniência. O script `scripts/vps/main-pinned-microdeploy.sh` já escreve receipt **local** em `logs/receipts/`, mas **não o comita automaticamente**. Para selo global, publicar receipt versionado no repositório com readback de SHA; se pendente, classificar PARTIAL. Nenhum passo mutante, lock, permissão ou comando de reset é alterado por este delta documental.
+
+
+## Runtime Docker + receipt de falha — 2026-12-03T10:49:36.322Z
+
+**Medição real da Contabo:** o owner MCP público roda no container `centraldark_mcp-mcp-1`, imagem `centraldark/mcp:e2f8adc4-oauth-stepup`, `WorkingDir=/app/CentralDark-Core/apps/modulos/mcp`, comando `node dist/index.js` e política `unless-stopped`. O DEV separado roda `node --watch src/index.js`. Portanto, o caminho systemd do owner MCP não representa o runtime medido.
+
+**Delta no executor existente:** `scripts/vps/main-pinned-microdeploy.sh` passa a usar Docker como driver padrão do owner MCP, com override explícito por ambiente; a promoção continua causal e MAIN-PINNED, mas copia o fileset validado para o filesystem do container, reinicia somente o mesmo container e prova health. O par `src/device-pairing.js + dist/device-pairing.js` entra na allowlist/build existente. Nenhum segundo executor é criado.
+
+**Receipt/rollback:** o receipt evolui para `centraldark.main-pinned-runtime-fast-path.receipt.v3` com `operation_id`, `resource_id`, runtime driver, fileset, exit code, fase de falha e estado do rollback. Falha posterior ao armamento do trap deve persistir receipt **antes** da limpeza; rollback restaura o snapshot do mesmo container e reinicia o mesmo resource. Os gates do manifesto permanecem falsos até replay real autorizado e contraprova de compensação dupla.
+
+**Limite:** código/testes e documentação não equivalem a deploy. A quarentena permanece até prova pelo dispatcher autorizado; não usar SSH, outro executor ou alteração do manifesto para contornar o gate.
