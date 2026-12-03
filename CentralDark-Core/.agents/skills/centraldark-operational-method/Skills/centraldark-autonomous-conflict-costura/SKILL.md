@@ -299,3 +299,14 @@ próxima ocorrência**.
 ### Incrementos incorporados da instalacao mae
 
 reutilizável** por Codex, Codex, Hermes, ChatGPT, CI ou qualquer engine
+
+## Varredura de PRs em lote
+
+Medir os PRs abertos e fixar HEAD/base por alvo. Reutilizar o dry-run do
+resolvedor existente antes de gravar; aplicar resolucoes em serie por writer;
+revalidar HEAD/base imediatamente antes de gravar e antes do push. Se
+qualquer ref divergir, remedir e refazer o dry-run desse alvo. YELLOW/BLOCKED preserva o candidato e nao
+autoriza push de uma resolucao incompleta; avancar para os alvos independentes.
+A atualizacao da branch do PR nao equivale a merge na main. Usar o owner
+canônico git-conflict-resolve-house-standard e seus testes, sem criar outro
+resolvedor ou relogio.

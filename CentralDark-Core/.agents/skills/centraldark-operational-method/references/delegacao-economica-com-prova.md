@@ -58,3 +58,30 @@ Aplicar o ciclo existente a SOL, Hermes, Codex e demais coordenadores autorizado
 
 **Dependência de runtime:** [Advanced Delegation (fonte oficial)](https://github.com/NousResearch/hermes-official-plugins/blob/610da681bc9d1ce86b7ce600ace33d3e614d09c9/advanced-delegation/README.md) e [Model Routing Skill](https://github.com/NousResearch/hermes-official-plugins/blob/610da681bc9d1ce86b7ce600ace33d3e614d09c9/advanced-delegation/skills/model-routing/SKILL.md). Configurar rotas uma vez por perfil, não por tarefa. O modo default do Hermes não expõe option; limites de recursão e concorrência dependem do runtime. Um nome histórico no brief não implica que o motor alterou seu identificador técnico.
 
+
+## Enxame por familias independentes
+
+Quando a missao comportar varias familias disjuntas, SOL pode coordenar
+subcoordenadores e folhas nativas dentro dos limites efetivos de cada motor
+e do orcamento global. Medir o cap one-shot, concorrencia e profundidade
+separadamente; nao usar sessoes independentes para contornar limite global
+ou autorizacao. Cada folha recebe contexto explicito, escopo, criterio de
+aceite e writer; reservar a integracao a um writer por arquivo. Se o pai
+expirar depois de filhos concluidos, recuperar os resultados persistidos
+pelo mecanismo nativo antes de reenviar; timeout do pai nao prova falha dos
+filhos. Registrar IDs, estados e limites de leitura. Parecer nao e teste.
+Tres sessoes independentes nao provam uma arvore recursiva nativa.
+
+### Kanban Swarm nativo para trabalho durável
+
+Quando a tarefa precisa sobreviver ao timeout da sessão coordenadora, reutilizar
+`hermes kanban swarm` e o dispatcher existente se disponíveis. Resolver board,
+perfis, limites efetivos e fila antes de criar o grafo; fixar uma chave de
+idempotência por missão. Dar a cada worker apenas seu pacote de evidência e
+escopo. Medir processos e runs simultâneos, não apenas cards `ready`. O verificador
+aguarda todos os workers; a síntese aguarda o veredito do verificador. Consultar
+estado e gate antes de despachar, preservando tarefas já iniciadas. Usar o
+mesmo perfil quando o limite efetivo permitir; não criar perfis ou relógios
+para contornar limites. Distinguir verificação textual de teste real.
+
+Contraprova na Contabo: [recibo do Kanban Swarm e recuperação dos seis descendentes](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7373486745). Dois workers com 30 s de sobreposição, verificador e sintetizador concluídos; nenhum deploy ou edição pelos workers. Não generalizar essa prova para outras configurações.

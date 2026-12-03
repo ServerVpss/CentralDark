@@ -512,3 +512,15 @@ Capacidade externa conectada é braço temporário do mesmo sistema, não novo o
 
 A sequência `🪛🪄🪬🔩⛏️🏺✍🏼🪚🌞⏰👩🏻‍🍳𓇼𓏲*ੈ✩‧₊˚🥣🫵🏽🧏🏻‍♂️👨🏻‍💻🦾🦿🧿` pode recuperar esta receita quando o CHEFE a usar como ponteiro composto. O sistema não inventa significado atômico para cada glifo e não converte o ponteiro em autoridade de write sem intenção explícita ou mapping canônico.
 
+
+## Encaminhamento de aprendizado de atendimento
+
+Para atendimento WhatsApp, reutilizar o owner existente
+centraldark-operational-method/Skills/atendimento-whatsapp/SKILL.md e
+os destinos profissionais ali definidos. Uma observacao de conversa e
+candidata; manter rascunho separado de registro aprovado, aplicar as
+permissoes vigentes antes de gravar aprendizado ou executar acao externa,
+e nunca transportar dados privados de cliente para Git. Quando o metodo
+vigente exigir Kanban, reutilizar o card e a receita nativa existentes,
+com readback, sem criar fila ou impor um segundo fluxo universal.
+Nao recriar a skill de atendimento nem duplicar as receitas legadas.
