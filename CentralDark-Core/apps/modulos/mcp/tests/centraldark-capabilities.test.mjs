@@ -189,3 +189,25 @@ test("executor não depende de placeholder de caminho VPS", async () => {
   assert.ok(script.includes("CENTRALDARK_TMP_ROOT"));
   assert.ok(script.includes("CENTRALDARK_PM2_HOME"));
 });
+
+
+test("microdeploy MCP valida par causal e projeta apenas alvos reais do Docker", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes('SOURCE_GIT_PREFIX="CentralDark-Core/"'));
+  assert.ok(script.includes('git -C "$SCRATCH" cat-file -e "$SOURCE:${SOURCE_GIT_PREFIX}$rel"'));
+  assert.ok(script.includes('for rel in "${RUNTIME_FILES[@]}"; do target_promote "$rel" "$SOURCE_CORE/$rel"'));
+  assert.ok(script.includes('"runtime_fileset"'));
+  assert.ok(script.includes('"source_only_fileset"'));
+  assert.ok(script.includes("RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_BEFORE_PROMOTION"));
+});
+
+test("contraprova Linux de layout Docker e rollback em fixture sem daemon", {skip: process.platform !== "linux"}, async () => {
+  const {spawnSync} = await import("node:child_process");
+  const {fileURLToPath} = await import("node:url");
+  const fixture = fileURLToPath(new URL("../../../../scripts/vps/tests/main-pinned-microdeploy-contract.test.sh", import.meta.url));
+  const run = spawnSync("bash", [fixture], {encoding:"utf8", timeout:30000});
+  assert.ifError(run.error);
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+  assert.equal(run.stdout.split(/\r?\n/).filter(line => line.endsWith("=PASS")).length, 10);
+});

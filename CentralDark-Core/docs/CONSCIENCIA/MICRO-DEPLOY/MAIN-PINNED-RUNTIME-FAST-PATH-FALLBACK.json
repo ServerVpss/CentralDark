@@ -85,7 +85,10 @@
     "RUNTIME_DRIVER",
     "EXIT_CODE",
     "ROLLBACK_STATE",
-    "FAILURE_PHASE"
+    "FAILURE_PHASE",
+    "RUNTIME_LAYOUT",
+    "RUNTIME_FILESET",
+    "SOURCE_ONLY_FILESET"
   ],
   "consumers": {
     "human": "MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.md",
@@ -173,7 +176,18 @@
     "deploy_runtime_state": "PENDING_PROOF",
     "full_mcp_p0_allowlist_ready_in_main": true,
     "pair_count": 9,
-    "recipe_json_causal_promotion": true
+    "recipe_json_causal_promotion": true,
+    "runtime_projection": {
+      "scope": "MCP Docker device-pairing src/dist causal pair only",
+      "source_root": "CentralDark-Core within the pinned Git worktree",
+      "source_dist_pair_required": true,
+      "compiled_layout": "DIST_ONLY only when the entire src directory is absent and dist/index.js exists as a regular non-symlink",
+      "full_layout": "FULL requires all requested files to exist",
+      "runtime_fileset": "only existing proven targets; source-only pairing src remains validated and built, never created in dist-only image",
+      "unknown_layout": "FAIL_CLOSED",
+      "receipt": "fileset remains causal; runtime_fileset and source_only_fileset explicitly distinguish effects; baseline covers runtime targets",
+      "fixture_test": "scripts/vps/tests/main-pinned-microdeploy-contract.test.sh"
+    }
   },
   "replay_improvements": {
     "same_fingerprint": "reuse existing recipe and executor",
@@ -381,7 +395,8 @@
       "post-restore hash",
       "runtime identity",
       "health",
-      "second compensation in proof mode"
+      "second compensation in proof mode",
+      "unchanged measured source layout"
     ],
     "gates_remain_false_until_runtime_replay": true
   }

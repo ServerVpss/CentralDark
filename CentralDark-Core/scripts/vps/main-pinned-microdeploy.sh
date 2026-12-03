@@ -27,6 +27,9 @@ MCP_BUILD_UNITS=(
   "tools/github/github-write"
 )
 FILES=()
+RUNTIME_FILES=()
+SOURCE_ONLY_FILES=()
+RUNTIME_LAYOUT="UNMEASURED"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -120,7 +123,7 @@ has_file() {
   done
   return 1
 }
-# Para atualizacao MCP, source e artefato devem ser promovidos juntos.
+# Para atualizacao MCP, source e artefato devem ser validados juntos; o layout do runtime define a promocao.
 if [[ "$MCP_NEEDS_BUILD" == 1 ]]; then
   for pair in "${MCP_BUILD_UNITS[@]}"; do
     if has_file "apps/modulos/mcp/src/$pair.js" || has_file "apps/modulos/mcp/dist/$pair.js"; then
@@ -130,6 +133,15 @@ if [[ "$MCP_NEEDS_BUILD" == 1 ]]; then
     fi
   done
 fi
+
+# Os paths da API continuam relativos ao Core. O Git real usa CentralDark-Core/.
+# Restringir esta correcao ao owner MCP Docker medido, sem alterar outros owners.
+SOURCE_GIT_PREFIX=""
+if [[ "$OWNER" == "mcp" && "$RUNTIME_DRIVER" == "docker" ]]; then
+  SOURCE_GIT_PREFIX="CentralDark-Core/"
+fi
+SOURCE_CORE="$SCRATCH/${SOURCE_GIT_PREFIX%/}"
+SOURCE_CORE="${SOURCE_CORE%/}"
 
 exec 9>"$LOCK"
 flock -w 90 9 || { echo "LOCK_TIMEOUT"; exit 21; }
@@ -169,22 +181,22 @@ git -C "$SCRATCH" clean -fdx >/dev/null
 
 # BUILD NA VPS: somente worktree versionada. Nunca npm install ou build no runtime dirty.
 if [[ "$MCP_NEEDS_BUILD" == 1 ]]; then
-  MCP_MODULES="$REPO/apps/modulos/mcp/node_modules"
+  MCP_MODULES="$REPO/${SOURCE_GIT_PREFIX}apps/modulos/mcp/node_modules"
   MCP_TSC="$MCP_MODULES/.bin/tsc"
   [[ -d "$MCP_MODULES" && -x "$MCP_TSC" ]] || { echo "MCP_BUILD_DEPS_MISSING"; exit 28; }
-  [[ ! -e "$SCRATCH/apps/modulos/mcp/node_modules" ]] || { echo "SCRATCH_BUILD_DEPS_COLLISION"; exit 28; }
-  ln -s "$MCP_MODULES" "$SCRATCH/apps/modulos/mcp/node_modules"
+  [[ ! -e "$SOURCE_CORE/apps/modulos/mcp/node_modules" ]] || { echo "SCRATCH_BUILD_DEPS_COLLISION"; exit 28; }
+  ln -s "$MCP_MODULES" "$SOURCE_CORE/apps/modulos/mcp/node_modules"
   # Compila todas as dependencias no scratch; --noResolve deixava imports sem prova.
   for unit in "${MCP_BUILD_UNITS[@]}"; do
-    node --check "$SCRATCH/apps/modulos/mcp/src/$unit.js"
+    node --check "$SOURCE_CORE/apps/modulos/mcp/src/$unit.js"
   done
-  "$MCP_TSC" --project "$SCRATCH/apps/modulos/mcp/tsconfig.json"
+  "$MCP_TSC" --project "$SOURCE_CORE/apps/modulos/mcp/tsconfig.json"
   for unit in "${MCP_BUILD_UNITS[@]}"; do
-    node --check "$SCRATCH/apps/modulos/mcp/dist/$unit.js"
+    node --check "$SOURCE_CORE/apps/modulos/mcp/dist/$unit.js"
   done
   node --test \
-    "$SCRATCH/apps/modulos/mcp/tests/admin-ssh-microdeploy.test.mjs" \
-    "$SCRATCH/apps/modulos/mcp/tests/centraldark-capabilities.test.mjs"
+    "$SOURCE_CORE/apps/modulos/mcp/tests/admin-ssh-microdeploy.test.mjs" \
+    "$SOURCE_CORE/apps/modulos/mcp/tests/centraldark-capabilities.test.mjs"
   echo "MCP_BUILD_VPS_TEST=PASS"
 fi
 
@@ -227,6 +239,52 @@ runtime_identity_verify() {
   current_fp="$(docker inspect "$DOCKER_CONTAINER" | python3 -c 'import hashlib,json,sys; x=json.load(sys.stdin)[0]; v={"id":x.get("Id"),"image":x.get("Image"),"image_ref":x.get("Config",{}).get("Image"),"workdir":x.get("Config",{}).get("WorkingDir"),"cmd":x.get("Config",{}).get("Cmd"),"network":x.get("HostConfig",{}).get("NetworkMode"),"restart":x.get("HostConfig",{}).get("RestartPolicy",{}).get("Name"),"mounts":sorted([(m.get("Source"),m.get("Destination"),m.get("RW")) for m in x.get("Mounts",[])])}; print(hashlib.sha256(json.dumps(v,sort_keys=True,separators=(",",":")).encode()).hexdigest())')" || return 1
   [[ "$current_id" == "$RUNTIME_CONTAINER_ID" && "$current_image" == "$RUNTIME_IMAGE_ID" && "$current_fp" == "$RUNTIME_CONFIG_FINGERPRINT" ]]
 }
+# Uma ausencia inesperada de arquivo NAO prova layout dist-only.
+# A excecao MVP exige o diretorio src inteiro ausente e o entrypoint compilado.
+runtime_layout_read() {
+  if [[ "$OWNER" != "mcp" || "$RUNTIME_DRIVER" != "docker" ]]; then
+    printf '%s\n' "FULL"
+    return 0
+  fi
+  docker exec "$DOCKER_CONTAINER" sh -c '
+    root="$1"
+    [ -d "$root" ] && [ -r "$root" ] && [ -x "$root" ] &&
+      [ -f "$root/dist/index.js" ] && [ ! -L "$root/dist/index.js" ] || exit 71
+    [ ! -L "$root/src" ] || exit 71
+    if [ -d "$root/src" ]; then
+      printf "%s\n" FULL
+    elif [ ! -e "$root/src" ]; then
+      printf "%s\n" DIST_ONLY
+    else
+      exit 71
+    fi
+  ' sh "$RUNTIME_DIR"
+}
+runtime_layout_verify() {
+  local observed
+  observed="$(runtime_layout_read)" || return 1
+  [[ "$observed" == "$RUNTIME_LAYOUT" ]]
+}
+select_runtime_files() {
+  local rel
+  RUNTIME_FILES=()
+  SOURCE_ONLY_FILES=()
+  RUNTIME_LAYOUT="$(runtime_layout_read)" || { echo "MCP_RUNTIME_LAYOUT_UNPROVED"; return 1; }
+  case "$RUNTIME_LAYOUT" in FULL|DIST_ONLY) ;; *) return 1 ;; esac
+  for rel in "${FILES[@]}"; do
+    if [[ "$RUNTIME_LAYOUT" == "DIST_ONLY" && "$OWNER" == "mcp" &&
+          "$RUNTIME_DRIVER" == "docker" && "$MCP_NEEDS_BUILD" == "1" &&
+          "$rel" == "apps/modulos/mcp/src/device-pairing.js" ]] &&
+       has_file "apps/modulos/mcp/dist/device-pairing.js"; then
+      SOURCE_ONLY_FILES+=("$rel")
+      continue
+    fi
+    target_exists "$rel" || { echo "TARGET_FILE_MISSING=$rel"; return 1; }
+    RUNTIME_FILES+=("$rel")
+  done
+  [[ "${#RUNTIME_FILES[@]}" -gt 0 ]]
+}
+
 runtime_file_path() {
   local rel="$1"
   if [[ "$OWNER" == "mcp" && "$RUNTIME_DRIVER" == "docker" ]]; then
@@ -346,6 +404,8 @@ CURRENT_PHASE="plan"
 RESOURCE_ID="$(runtime_resource_id)"
 OPERATION_ID="microdeploy-${OWNER}-${STAMP}-${SOURCE:0:12}"
 FILESET_JSON="$(printf '%s\n' "${FILES[@]}" | python3 -c 'import json,sys; print(json.dumps([x.rstrip("\n") for x in sys.stdin if x.rstrip("\n")]))')"
+RUNTIME_FILES_JSON='[]'
+SOURCE_ONLY_FILES_JSON='[]'
 BASELINE_TSV="$TMP_MERGE/baseline.tsv"
 : > "$BASELINE_TSV"
 BASELINE_JSON='[]'
@@ -357,7 +417,8 @@ write_receipt() {
   TARGET_ROOT="$TARGET_ROOT" PRE_PID="$PRE_PID" POST_PID="$POST_PID" PRE_TOOLS="$PRE_TOOLS" \
   POST_TOOLS="$POST_TOOLS" MCP_NEEDS_BUILD="$MCP_NEEDS_BUILD" OPERATION_ID="$OPERATION_ID" \
   RESOURCE_ID="$RESOURCE_ID" RUNTIME_DRIVER="$RUNTIME_DRIVER" FILESET_JSON="$FILESET_JSON" \
-  BASELINE_JSON="$BASELINE_JSON" RUNTIME_CONTAINER_ID="${RUNTIME_CONTAINER_ID:-}" \
+  BASELINE_JSON="$BASELINE_JSON" RUNTIME_FILES_JSON="$RUNTIME_FILES_JSON" SOURCE_ONLY_FILES_JSON="$SOURCE_ONLY_FILES_JSON" RUNTIME_LAYOUT="$RUNTIME_LAYOUT" \
+  RUNTIME_CONTAINER_ID="${RUNTIME_CONTAINER_ID:-}" \
   RUNTIME_IMAGE_ID="${RUNTIME_IMAGE_ID:-}" RUNTIME_IMAGE_REF="${RUNTIME_IMAGE_REF:-}" \
   RUNTIME_CONFIG_FINGERPRINT="${RUNTIME_CONFIG_FINGERPRINT:-}" \
   PROOF_FAIL_AFTER_PROMOTION="$PROOF_FAIL_AFTER_PROMOTION" DOUBLE_COMPENSATION_STATE="$DOUBLE_COMPENSATION_STATE" \
@@ -381,6 +442,9 @@ payload = {
     "config_fingerprint": os.environ.get("RUNTIME_CONFIG_FINGERPRINT") or None,
   },
   "target_root": os.environ["TARGET_ROOT"], "fileset": fileset,
+  "runtime_layout": os.environ["RUNTIME_LAYOUT"],
+  "runtime_fileset": json.loads(os.environ["RUNTIME_FILES_JSON"]),
+  "source_only_fileset": json.loads(os.environ["SOURCE_ONLY_FILES_JSON"]),
   "baseline": json.loads(os.environ["BASELINE_JSON"]),
   "backup": os.environ["BACKUP"], "pid_before": os.environ["PRE_PID"] or None,
   "pid_after": os.environ["POST_PID"] or None, "tool_count_before": os.environ["PRE_TOOLS"] or None,
@@ -403,10 +467,10 @@ except OSError:
     pass
 with open(path, "r", encoding="utf-8") as f:
     check=json.load(f)
-required=("schema","operation_id","resource_id","source_sha","owner","fileset","result","exit_code","failure_phase")
+required=("schema","operation_id","resource_id","source_sha","owner","fileset","runtime_layout","runtime_fileset","source_only_fileset","result","exit_code","failure_phase")
 if any(k not in check for k in required):
     raise SystemExit("RECEIPT_READBACK_MISSING_FIELD")
-for key in ("schema","operation_id","resource_id","source_sha","owner","result","exit_code","failure_phase"):
+for key in required:
     if check.get(key) != payload.get(key):
         raise SystemExit("RECEIPT_READBACK_MISMATCH:"+key)
 print("RECEIPT_READBACK=PASS")
@@ -434,21 +498,27 @@ rollback() {
   if [[ "$rc" -ne 0 && "$promoted" == "1" ]]; then
     echo "ROLLBACK_BEGIN"
     CURRENT_PHASE="rollback"
-    for rel in "${FILES[@]}"; do
-      target_restore "$rel" || rollback_ok=0
-      verify_restored_file "$rel" || rollback_ok=0
-    done
-    if [[ "$PROOF_FAIL_AFTER_PROMOTION" == "1" && "$rollback_ok" == "1" ]]; then
-      DOUBLE_COMPENSATION_STATE="PASS"
-      for rel in "${FILES[@]}"; do
-        target_restore "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
-        verify_restored_file "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
+    if runtime_identity_verify; then
+      for rel in "${RUNTIME_FILES[@]}"; do
+        target_restore "$rel" || rollback_ok=0
+        verify_restored_file "$rel" || rollback_ok=0
       done
-      [[ "$DOUBLE_COMPENSATION_STATE" == "PASS" ]] || rollback_ok=0
+      if [[ "$PROOF_FAIL_AFTER_PROMOTION" == "1" && "$rollback_ok" == "1" ]]; then
+        DOUBLE_COMPENSATION_STATE="PASS"
+        for rel in "${RUNTIME_FILES[@]}"; do
+          target_restore "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
+          verify_restored_file "$rel" || DOUBLE_COMPENSATION_STATE="FAIL"
+        done
+        [[ "$DOUBLE_COMPENSATION_STATE" == "PASS" ]] || rollback_ok=0
+      fi
+      if [[ "$runtime_restart_attempted" == "1" ]]; then restart_runtime || rollback_ok=0; fi
+      wait_runtime || rollback_ok=0
+      runtime_identity_verify || rollback_ok=0
+      runtime_layout_verify || rollback_ok=0
+    else
+      echo "ROLLBACK_RUNTIME_IDENTITY_DRIFT"
+      rollback_ok=0
     fi
-    if [[ "$runtime_restart_attempted" == "1" ]]; then restart_runtime || rollback_ok=0; fi
-    wait_runtime || rollback_ok=0
-    runtime_identity_verify || rollback_ok=0
     if [[ "$rollback_ok" == "1" ]]; then rollback_state="PASS"; echo "ROLLBACK_STATE=PASS"; else rollback_state="FAIL"; echo "ROLLBACK_STATE=FAIL"; fi
     echo "ROLLBACK_END"
   fi
@@ -463,9 +533,20 @@ rollback() {
 }
 trap rollback EXIT ERR
 
+# Validate the complete causal pair against the pinned Git tree, even when a
+# source file is intentionally not part of the compiled container.
 for rel in "${FILES[@]}"; do
-  git -C "$SCRATCH" cat-file -e "$SOURCE:$rel" 2>/dev/null || { echo "SOURCE_FILE_MISSING=$rel"; exit 36; }
-  SOURCE_FILE="$SCRATCH/$rel"
+  git -C "$SCRATCH" cat-file -e "$SOURCE:${SOURCE_GIT_PREFIX}$rel" 2>/dev/null || { echo "SOURCE_FILE_MISSING=$rel"; exit 36; }
+  [[ -f "$SOURCE_CORE/$rel" ]] || { echo "SOURCE_WORKTREE_FILE_MISSING=$rel"; exit 36; }
+done
+runtime_identity_verify || { echo "RUNTIME_IDENTITY_DRIFT_BEFORE_PLAN"; exit 47; }
+select_runtime_files || exit 37
+RUNTIME_FILES_JSON="$(printf '%s\n' "${RUNTIME_FILES[@]}" | python3 -c 'import json,sys; print(json.dumps([x.rstrip("\n") for x in sys.stdin if x.rstrip("\n")]))')"
+SOURCE_ONLY_FILES_JSON="$(printf '%s\n' "${SOURCE_ONLY_FILES[@]}" | python3 -c 'import json,sys; print(json.dumps([x.rstrip("\n") for x in sys.stdin if x.rstrip("\n")]))')"
+echo "PLAN_RUNTIME_LAYOUT=$RUNTIME_LAYOUT"
+for rel in "${SOURCE_ONLY_FILES[@]}"; do echo "PLAN_SOURCE_ONLY=$rel"; done
+for rel in "${RUNTIME_FILES[@]}"; do
+  SOURCE_FILE="$SOURCE_CORE/$rel"
   target_exists "$rel" || { echo "TARGET_FILE_MISSING=$rel"; exit 37; }
   if [[ "$OWNER" == "mcp" && "$RUNTIME_DRIVER" != "docker" ]]; then
     TARGET_FILE="$TARGET_ROOT/$rel"
@@ -509,20 +590,23 @@ if [[ "$DRY_RUN" == 1 ]]; then
 fi
 
 assert_no_ambiguous_intent || { echo "AMBIGUOUS_PRIOR_INTENT_BLOCKED"; exit 46; }
+runtime_identity_verify && runtime_layout_verify || { echo "RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_BEFORE_SNAPSHOT"; exit 47; }
 CURRENT_PHASE="prepared"
 write_receipt "PREPARED" "0" "NOT_REQUIRED" "prepared"
 
 # Fase 1: snapshot COMPLETO. Nenhum arquivo do runtime foi mutado ainda.
 CURRENT_PHASE="snapshot"
 mkdir -p "$BACKUP"
-for rel in "${FILES[@]}"; do
+for rel in "${RUNTIME_FILES[@]}"; do
   target_backup "$rel" || { echo "BACKUP_FAILED=$rel"; exit 37; }
   [[ "$(backup_sha256 "$rel")" == "$(target_sha256 "$rel")" ]] || { echo "BACKUP_HASH_MISMATCH=$rel"; exit 37; }
 done
 # Fase 2: ativar rollback ANTES da primeira cópia; falha parcial restaura todos.
 CURRENT_PHASE="promotion"
+runtime_identity_verify && runtime_layout_verify || { echo "RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_BEFORE_PROMOTION"; exit 47; }
 promoted=1
-for rel in "${FILES[@]}"; do target_promote "$rel" "$SCRATCH/$rel" || { echo "PROMOTION_HASH_MISMATCH=$rel"; exit 41; }; done
+for rel in "${RUNTIME_FILES[@]}"; do target_promote "$rel" "$SOURCE_CORE/$rel" || { echo "PROMOTION_HASH_MISMATCH=$rel"; exit 41; }; done
+runtime_layout_verify || { echo "RUNTIME_LAYOUT_DRIFT_AFTER_PROMOTION"; exit 47; }
 if [[ "$PROOF_FAIL_AFTER_PROMOTION" == "1" ]]; then
   CURRENT_PHASE="proof_after_promotion"
   echo "PROOF_FAILURE_AFTER_PROMOTION=ARMED"
@@ -533,7 +617,7 @@ runtime_restart_attempted=1
 restart_runtime
 CURRENT_PHASE="health"
 wait_runtime || { echo "RUNTIME_NOT_HEALTHY_AFTER_RESTART"; exit 42; }
-runtime_identity_verify || { echo "RUNTIME_IDENTITY_DRIFT_AFTER_RESTART"; exit 47; }
+runtime_identity_verify && runtime_layout_verify || { echo "RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_AFTER_RESTART"; exit 47; }
 
 POST_PID=""
 POST_TOOLS=""
@@ -558,6 +642,8 @@ echo "MAIN_PINNED_MICRODEPLOY=PASS"
 echo "SOURCE_SHA=$SOURCE"
 echo "OWNER=$OWNER"
 echo "FILESET_COUNT=${#FILES[@]}"
+echo "RUNTIME_FILESET_COUNT=${#RUNTIME_FILES[@]}"
+echo "SOURCE_ONLY_FILESET_COUNT=${#SOURCE_ONLY_FILES[@]}"
 promoted=0
 rm -rf "$TMP_MERGE"
 git -C "$SCRATCH" reset --hard origin/main >/dev/null

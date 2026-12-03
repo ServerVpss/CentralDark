@@ -368,3 +368,12 @@ A identidade Docker passa a registrar container ID, image ID/ref e fingerprint d
 A contraprova do arquivo bruto encontrou literais `<caminho-vps>` no executor. Eles eram sintaticamente válidos, mas incompatíveis com o gate que exige caminhos absolutos. O executor agora descobre a raiz pelo próprio checkout (`git rev-parse --show-toplevel` a partir do diretório do script), com overrides explícitos por ambiente para repo, target MCP, backup, tmp e PM2. Nenhum caminho de produção é fixado no código-fonte.
 
 O teste de regressão exige ausência total do placeholder no script. Essa correção é **fonte**, não prova de deploy; os cinco gates continuam falsos.
+
+
+## Layout real do MCP Docker e fileset causal — 2026-12-03
+
+- Contabo: produção executa `node dist/index.js` e não possui diretório `src`; DEV usa `node --watch src/index.js` com fonte montada somente para leitura. Não tratar DEV como destino do executor de produção.
+- Manter o par causal `src/device-pairing.js + dist/device-pairing.js` validado no Git MAIN-PINNED e no build. Para o owner MCP Docker, resolver os caminhos reais sob `CentralDark-Core/` no checkout e na worktree.
+- Exceção MVP estrita: somente o `src/device-pairing.js` do par pode ser classificado como source-only, quando a ausência de todo o diretório src e o entrypoint dist regular forem medidos. Qualquer outro arquivo ausente, diretório parcial, symlink ou consulta inconclusiva bloqueia. Em layout FULL, exigir ambos os alvos.
+- Receipt v3 preserva `fileset` causal e registra `runtime_layout`, `runtime_fileset` e `source_only_fileset`; baseline, backup, promoção e rollback abrangem somente os alvos reais. Conferir identidade e layout antes da mutação e após compensação.
+- Contraprova em fixture isolada (Docker simulado, funções do executor): `scripts/vps/tests/main-pinned-microdeploy-contract.test.sh`. Não equivale a build do produto, deploy, recibo ou rollback real. TypeScript/dependências do checkout Contabo ainda precisam de ambiente apto; nenhum gate do manifesto é liberado por esta revisão.
