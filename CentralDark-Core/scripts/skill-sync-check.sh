@@ -111,6 +111,9 @@ safe_install() {
 
 AUTOSYNC=0
 REFERENCES=0
+CANONICAL_NAME_CONFLICTS=0
+RUNTIME_NAME_CONFLICTS=0
+RUNTIME_NAME_UNKNOWN=0
 SYNCED=0
 UPDATED=0
 INSTALLED=0
@@ -235,6 +238,79 @@ frontmatter_flag() {
     END { exit(found && closed ? 0 : 1) }' "$1"
 }
 
+# Detect competing identities before writing any skill. Never choose by directory
+# order, version string or whichever copy happens to exist in the runtime.
+frontmatter_name() {
+  awk 'NR==1 { sub(/\r$/,""); if ($0!="---") exit; header=1; next }
+    header && /^---[[:space:]]*$/ { closed=1; exit }
+    header && /^name:[[:space:]]*/ {
+      n=$0; sub(/^name:[[:space:]]*/,"",n); sub(/[[:space:]]+$/,"",n)
+      if ((substr(n,1,1)=="\"" && substr(n,length(n),1)=="\"") ||
+          (substr(n,1,1)=="\047" && substr(n,length(n),1)=="\047")) n=substr(n,2,length(n)-2)
+      count++
+    }
+    END { if (closed && count==1 && n ~ /^[A-Za-z0-9][A-Za-z0-9._-]*$/) print tolower(n); else exit 1 }' "$1"
+}
+
+declare -A CANONICAL_NAMES=() OPT_IN_NAMES=() RUNTIME_NAME_FIRST=() RUNTIME_NAME_COUNT=()
+OPT_IN_PATHS=()
+for path in "${SKILL_PATHS[@]}"; do
+  [[ "$path" != "$SKILL_PREFIX/software-development/centraldark-oracle-surface/SKILL.md" ]] || continue
+  git show "$MAIN_SHA:$path" > "$TMP_DIR/identity"
+  frontmatter_flag "$TMP_DIR/identity" centraldark_autosync || continue
+  OPT_IN_PATHS+=("$path")
+  if ! name="$(frontmatter_name "$TMP_DIR/identity")"; then
+    CANONICAL_NAME_CONFLICTS=$((CANONICAL_NAME_CONFLICTS + 1))
+    echo "ORACLE_REQUIRED_CANONICAL_NAME_UNKNOWN|$path"
+    continue
+  fi
+  OPT_IN_NAMES["$path"]="$name"
+  if [[ -n "${CANONICAL_NAMES[$name]:-}" ]]; then
+    CANONICAL_NAME_CONFLICTS=$((CANONICAL_NAME_CONFLICTS + 1))
+    echo "ORACLE_REQUIRED_CANONICAL_DUPLICATE_NAME|$name|${CANONICAL_NAMES[$name]}|$path"
+  else
+    CANONICAL_NAMES["$name"]="$path"
+  fi
+done
+[[ "${#OPT_IN_PATHS[@]}" -gt 0 ]] || { echo "SKILL_SYNC=BLOCKED_NO_OPT_IN"; exit 65; }
+
+[[ ! -L "$RUNTIME_ROOT" ]] || { echo "SKILL_SYNC=BLOCKED_UNSAFE_RUNTIME_ROOT"; exit 65; }
+find "$RUNTIME_ROOT" -type f -name SKILL.md -print0 > "$TMP_DIR/runtime-skills"
+while IFS= read -r -d '' item; do
+  if ! name="$(frontmatter_name "$item")"; then
+    RUNTIME_NAME_UNKNOWN=$((RUNTIME_NAME_UNKNOWN + 1))
+    echo "ORACLE_REQUIRED_RUNTIME_NAME_UNKNOWN|${item#"$RUNTIME_ROOT"/}"
+    continue
+  fi
+  RUNTIME_NAME_COUNT["$name"]=$((${RUNTIME_NAME_COUNT[$name]:-0} + 1))
+  if [[ -z "${RUNTIME_NAME_FIRST[$name]:-}" ]]; then
+    RUNTIME_NAME_FIRST["$name"]="${item#"$RUNTIME_ROOT"/}"
+  fi
+done < "$TMP_DIR/runtime-skills"
+for path in "${OPT_IN_PATHS[@]}"; do
+  name="${OPT_IN_NAMES[$path]:-}"
+  [[ -n "$name" ]] || continue
+  rel="${path#"$SKILL_PREFIX"/}"
+  count="${RUNTIME_NAME_COUNT[$name]:-0}"
+  if [[ "$count" -gt 1 || ( "$count" -eq 1 && "${RUNTIME_NAME_FIRST[$name]}" != "$rel" ) ]]; then
+    RUNTIME_NAME_CONFLICTS=$((RUNTIME_NAME_CONFLICTS + 1))
+    echo "ORACLE_REQUIRED_RUNTIME_DUPLICATE_NAME|$name|expected=$rel|existing=${RUNTIME_NAME_FIRST[$name]}|count=$count"
+  fi
+done
+
+report_name_gate() {
+  echo "CANONICAL_NAME_CONFLICTS=$CANONICAL_NAME_CONFLICTS"
+  echo "RUNTIME_NAME_CONFLICTS=$RUNTIME_NAME_CONFLICTS"
+  echo "RUNTIME_NAME_UNKNOWN=$RUNTIME_NAME_UNKNOWN"
+}
+if [[ "$MODE" != check && ( "$CANONICAL_NAME_CONFLICTS" -ne 0 || "$RUNTIME_NAME_CONFLICTS" -ne 0 || "$RUNTIME_NAME_UNKNOWN" -ne 0 ) ]]; then
+  report_name_gate
+  echo "MAIN_SHA=$MAIN_SHA"
+  echo "SKILL_SYNC=BLOCKED_SKILL_IDENTITY"
+  echo "MAIN_RUNTIME_LOCK=PARTIAL"
+  exit 20
+fi
+
 sync_blob() {
   local path="$1" canon="$2" rel canon_hash
   # Reject unsupported names only in the authorized synchronization scope.
@@ -248,16 +324,9 @@ sync_blob() {
   process_target "RUNTIME" "$path" "$canon" "$RUNTIME_ROOT/$rel" "$canon_hash"
 }
 
-for path in "${SKILL_PATHS[@]}"; do
-  # Preserve the existing exclusion of the legacy duplicate.
-  if [[ "$path" == "$SKILL_PREFIX/software-development/centraldark-oracle-surface/SKILL.md" ]]; then
-    continue
-  fi
+for path in "${OPT_IN_PATHS[@]}"; do
   canon="$TMP_DIR/canonical"
   git show "$MAIN_SHA:$path" > "$canon"
-  if ! frontmatter_flag "$canon" centraldark_autosync; then
-    continue
-  fi
 
   AUTOSYNC=$((AUTOSYNC + 1))
   # Read this opt-in only from the header of the canonical SKILL.md.
@@ -364,8 +433,9 @@ echo "INSTALLED=$INSTALLED"
 echo "UPDATED=$UPDATED"
 echo "ORACLE_REQUIRED=$ORACLE_REQUIRED"
 echo "UNKNOWN=$UNKNOWN"
+report_name_gate
 
-if [[ "$ORACLE_REQUIRED" -eq 0 && "$UNKNOWN" -eq 0 ]]; then
+if [[ "$ORACLE_REQUIRED" -eq 0 && "$UNKNOWN" -eq 0 && "$CANONICAL_NAME_CONFLICTS" -eq 0 && "$RUNTIME_NAME_CONFLICTS" -eq 0 && "$RUNTIME_NAME_UNKNOWN" -eq 0 ]]; then
   echo "MAIN_RUNTIME_LOCK=PASS"
 else
   echo "MAIN_RUNTIME_LOCK=PARTIAL"
