@@ -524,3 +524,19 @@ e nunca transportar dados privados de cliente para Git. Quando o metodo
 vigente exigir Kanban, reutilizar o card e a receita nativa existentes,
 com readback, sem criar fila ou impor um segundo fluxo universal.
 Nao recriar a skill de atendimento nem duplicar as receitas legadas.
+
+<!-- CENTRALDARK_HARVESTER_OBSERVED_APPROVAL_20261203 -->
+Para aprendizado de atendimento derivado de observação, recuperar somente
+o delta autorizado pelo ritmo vigente do Screenpipe. Preservar as escolhas
+Aprovar / Corrigir / Descartar / Manter rascunho no fluxo existente:
+não promover ou publicar como conhecimento profissional aprovado antes
+do aceite aplicável. Rascunho é candidato separado, não registro aprovado;
+não aplicar no atendimento até haver autorização apropriada. Uma ordem
+explícita de registro já autorizada não exige aprovação redundante.
+Registrar somente o delta comprovado no owner profissional, conferir o
+efeito e melhorar a receita após contraprova. Não criar outro relógio,
+fila, catálogo ou banco, nem registrar dados privados de clientes no Git.
+[Contraprova textual e limites](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7376003323):
+o gate foi reconciliado no contrato, mas sua execução em atendimento real
+continua não comprovada.
+<!-- /CENTRALDARK_HARVESTER_OBSERVED_APPROVAL_20261203 -->
