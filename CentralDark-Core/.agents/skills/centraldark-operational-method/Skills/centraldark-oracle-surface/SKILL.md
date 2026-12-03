@@ -1350,3 +1350,13 @@ Sequência comprovada:
 
 ### Contraprova do ciclo de 3 rodadas — GOAL_IDENTITY_PROVEN=FALSE
 Prova em `docs/CONSCIENCIA/RECEIPTS/2026-11-20-hermes-oracle-loop-3-rounds.md` (SHA-256 `54add8e29ef827dd5d6f510b01b48741c249db8f44b17caab9428210fc655a76`). Três voltas correlacionadas provam apenas o transporte Hermes↔CHAT_GLOBAL. Não provam identidade do Goal histórico nem o `LOOP_ID`: sessão `20260920_235705_013b82` = `SESSION_NOT_FOUND` no runtime atual; Goal vivo `goal:local-eb5e…` está `done` com texto diferente; `LOOP_ID=UNKNOWN`. Regra: após `3/3 PASS`, manter `GOAL_IDENTITY_PROVEN=FALSE` até leitura independente do owner; nunca fabricar LOOP_ID nem reabrir Goal concluído.
+
+## Scoped runtime reconciliation
+
+Use the existing skill-synchronization owner for exact ancestry, positive
+proof and scoped drift reconciliation. Classify old-only material as
+surviving rule, already-covered rule, obsolete pointer or unresolved.
+Preserve unique and unresolved material. Check the active catalog and
+consumers separately from historical references before changing aliases;
+do not delete a duplicate or create a skip rule merely to eliminate a
+name collision. Hash alignment and checker PASS do not prove execution.

@@ -192,3 +192,12 @@ UNKNOWN não é PASS · ação não é prova · reuso antes de criar · um write
 
 ## Selo
 👑 CHEFE (intenção) · 🪬 INSTINTO SUPERIOR (execução e continuidade) · 🧿 CONTRAPROVA (realidade julga). Não é um coração que nunca erra; é um coração que aprende a cada batida.
+
+## Checkpoint verificavel existente
+
+Para selar uma etapa local, reutilizar scripts/hermes/verified-checkpoint.py
+quando aplicavel, com missao, etapa, expectativa, proximo cursor e comando
+de verificacao conforme o schema vivo. VERIFIED_100 exige o resultado do
+verificador; nao substitui o aprendizado canonico, readback da main ou
+prova do consumidor. Nao criar outro ledger nem inferir sucesso pelo nome
+do checkpoint.
