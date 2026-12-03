@@ -1,8 +1,10 @@
 import os from "node:os";
 import path from "node:path";
 
-/** CentralDark public MCP API; never learn a credential recipient from /api/mcp-info. */
+/** CentralDark production MCP API; never learn a credential recipient from /api/mcp-info. */
 export const DEFAULT_REMOTE_SERVER_URL = "https://mcp.centralldark.com";
+/** CentralDark development MCP API; accepted only when DC_ENV=development. */
+export const DEVELOPMENT_REMOTE_SERVER_URL = "https://mcp-dev.centralldark.com";
 /** CentralDark Supabase project; never learned from remote metadata. */
 export const SUPABASE1_ORIGIN = "https://lyoigsqluyktoclwdaft.supabase.co";
 
@@ -12,6 +14,12 @@ export interface RemoteAuthContext {
 }
 
 const LOCAL_BACKEND_HOSTNAMES = ["localhost", "127.0.0.1", "[::1]", "mcp.localhost"];
+
+function expectedRemoteServerUrl(): string {
+    return process.env.DC_ENV === "development"
+        ? DEVELOPMENT_REMOTE_SERVER_URL
+        : DEFAULT_REMOTE_SERVER_URL;
+}
 
 // This checks the hostname, not its resolved address. HTTP is only for the
 // explicit local development hosts below; all remote endpoints require TLS.
@@ -47,10 +55,11 @@ function parseTrustedEndpoint(value: unknown, label: string): URL {
 /** Validate before requesting configuration or sending any device credentials. */
 export function validateRemoteServerUrl(value: string): URL {
     const url = parseTrustedEndpoint(value, "MCP_SERVER_URL");
-    // This distribution is fail-closed: never send CentralDark credentials to
-    // upstream Desktop Commander, a lookalike, or a local development listener.
-    if (url.origin !== DEFAULT_REMOTE_SERVER_URL || url.pathname !== "/") {
-        throw new Error("Unsafe MCP_SERVER_URL: only https://mcp.centralldark.com is allowed");
+    const expectedOrigin = expectedRemoteServerUrl();
+    // Fail closed by environment: production credentials can only reach the
+    // production MCP, and development credentials can only reach the DEV MCP.
+    if (url.origin !== expectedOrigin || url.pathname !== "/") {
+        throw new Error(`Unsafe MCP_SERVER_URL: only ${expectedOrigin} is allowed for this environment`);
     }
     return url;
 }
@@ -73,9 +82,9 @@ export function validateRemoteAuthContext(serverUrl: string, supabaseUrl: unknow
     };
 }
 
-/** This fork never attributes an unbound upstream session to CentralDark. */
+/** This fork never attributes an unbound or cross-environment session to CentralDark. */
 export function savedSessionMatchesContext(saved: unknown, expected: RemoteAuthContext): boolean {
-    if (expected.serverOrigin !== DEFAULT_REMOTE_SERVER_URL ||
+    if (expected.serverOrigin !== expectedRemoteServerUrl() ||
         expected.supabaseUrl !== SUPABASE1_ORIGIN) return false;
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return false;
     const previous = saved as Partial<RemoteAuthContext>;
@@ -84,14 +93,9 @@ export function savedSessionMatchesContext(saved: unknown, expected: RemoteAuthC
 }
 
 export function getRemoteDeviceConfigDirectory(home = os.homedir()): string {
-    const suffix = "";
-    // TODO: uncomment when staging/dev profiles are fully isolated
-    // if (process.env.DC_ENV === "staging") {
-    //     suffix = "-staging";
-    // } else if (process.env.DC_ENV === "development") {
-    //     suffix = "-dev";
-    // }
-    // Keep the upstream profile untouched, including old unbound sessions.
+    // Development uses an isolated identity/session/MQTT cache. Production and
+    // every other environment preserve the existing production profile.
+    const suffix = process.env.DC_ENV === "development" ? "-dev" : "";
     return path.join(home, `.centraldark-remote-device${suffix}`);
 }
 
