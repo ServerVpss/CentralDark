@@ -85,3 +85,17 @@ FIXED_POINT
 ## Canonical fixed-point funnel
 
 Pass material reuse decisions through `software-development/centraldark-evidence-reconciliation/references/fixed-point-funnel.md`: CURRENT → owner/writer/scope → minimum delta → test → counterproof → exact readback → receipt. `UNKNOWN != PASS`; `FIXED_POINT=true` only when the reused binding and affected consumer are remeasured with no material gap.
+
+## Reuso com fonte, fingerprint e recuperacao
+
+Executar primeiro a recuperacao deterministica ja provada. Se restar
+incerteza material, pesquisar o erro literal, documentacao oficial e codigo
+da versao instalada; relatos/issue sao hipoteses ate contraprova local.
+Fixar a main remota e a raiz real do checkout; preservar worktree suja e
+usar o mirror limpo existente quando o owner exigir. O replay de
+centraldark_full_trigger_boot.py exige o fingerprint de dependencia
+selado; FINGERPRINT_REQUIRED nao autoriza reutilizacao. Nao fixar paths
+de um host como universais. Persistir aprendizado no owner existente e
+distinguir RECORDED, LOADED, APPLIED e EFFECT_PROVEN. Para scripts de skill,
+verificar o layout relativo instalado e testar o caminho efetivo; o
+sincronismo de Markdown nao prova o funcionamento do script.
