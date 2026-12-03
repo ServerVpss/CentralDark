@@ -85,3 +85,62 @@ mesmo perfil quando o limite efetivo permitir; não criar perfis ou relógios
 para contornar limites. Distinguir verificação textual de teste real.
 
 Contraprova na Contabo: [recibo do Kanban Swarm e recuperação dos seis descendentes](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7373486745). Dois workers com 30 s de sobreposição, verificador e sintetizador concluídos; nenhum deploy ou edição pelos workers. Não generalizar essa prova para outras configurações.
+
+<!-- CENTRALDARK_OMEGA_RECEITA_REPLAY_20261203 -->
+### Receita Ômega — despacho, verificação e retomada
+
+Aplicar a preferência do CHEFE por enxames nas frentes úteis, não como quota.
+Para uma missão grande, dividir famílias disjuntas e deixar o motor nativo
+selecionar a rota por tarefa. Para tarefa trivial ou dependente, executar
+diretamente a etapa útil. Reusar primeiro prova, sessão e resultado existentes.
+
+**Entrada e fingerprint:** GOAL_ID, CURRENT_MAIN, owner/escopo por folha,
+evidência completa pertinente, critério discriminante, limite de escrita,
+board/perfil/rota autorizados, versão/hash do mecanismo e limites efetivos de
+concorrência, profundidade, one-shot e orçamento. Medir estes limites novamente;
+os valores históricos 2/5/2 não são configuração universal. Conferir se o
+checkpoint já contém o mesmo resultado. Fixar chave de idempotência por operação.
+
+**Execução nativa (Hermes, quando disponível):**
+1. Consultar `hermes kanban swarm --help` e `hermes kanban dispatch --help`.
+   Localizar o board e seus runs existentes; não abrir outro scheduler. Reutilizar
+   o mecanismo `hermes_cli.kanban_swarm.create_swarm` e o conector nativo de
+   board `hermes_cli.kanban_db_connect` quando o contrato instalado expuser
+   essas funções. Validar o schema vivo antes da chamada.
+2. Entregar a cada worker somente o pacote de evidência da própria frente,
+   com owner, tarefa, limites, teste e saída esperada. Verificador independente
+   depende de todos os workers; sintetizador depende do verificador. Reservar
+   escrita e integração a um responsável por escopo. Não repetir o contexto
+   integral da missão em cada folha; redigir conteúdo sensível sem inventar
+   o que foi omitido.
+3. Reconsultar fila e gates. Usar `hermes kanban dispatch --dry-run --max N --json`
+   com N escolhido pelo limite efetivo, para conferir os alvos elegíveis.
+   Somente após conferir o mesmo board, chave, capacidade e autorização,
+   executar `hermes kanban dispatch --max N --json` se o dispatcher vigente
+   ainda não os iniciou. Não reenviar tarefa ativa ou concluída.
+4. Ler IDs, estado dos runs, horários e retornos persistidos pelo mecanismo
+   nativo. Sobreposição real = mínimo dos fins menos máximo dos inícios
+   (positiva somente quando houve execução simultânea); cards ready não
+   provam paralelismo. Timeout do coordenador exige recuperar resultados
+   persistidos antes de decidir novo despacho. Não criar outro processo
+   para contornar recusa, limite ou aprovação.
+5. Conferir a barreira do verificador e a síntese. Parecer textual, teste
+   unitário, fixture, comportamento real, hash sincronizado, registro
+   PROJECT/RUNTIME, merge e deploy são provas separadas. Aplicar teste
+   discriminante e contraprova no owner real antes de promover resultado.
+   Registrar aprendizado, lembrança, receita e recibo no mesmo ciclo;
+   preservar lacunas e NEXT_CURSOR. Não declarar FIXED_POINT global por
+   concluir o enxame.
+
+**Provas de reutilização e fronteiras:** t_635d17f6 e t_ad304a8a, ambos
+quatro workers + verificador + sintetizador, concluídos 6/6, sobreposição
+36 s e 75 s respectivamente. A fixture isolada provou dependências 4/4;
+revisão textual não provou execução das skills. A árvore recursiva anterior
+demonstrou capacidade 2→4, não conclusão integral no primeiro timeout.
+Essas evidências sustentam a receita de coordenação e recuperação nas
+condições medidas, não um benchmark universal de custo ou velocidade.
+Ao alterar mecanismo, fingerprint ou ambiente, revalidar o cone afetado.
+
+[Aprendizado e comprovantes](../../../../docs/CONSCIENCIA/APRENDIZADOS/2026-12-03-omega-swarm-hermes-prova-e-continuidade.md)
+· [Lembrança da intenção](../../../../docs/CONSCIENCIA/LEMBRANCAS/05-aprendizados-kaizen/2026-12-03-OMEGA-SWARM-CONTINUIDADE.md).
+<!-- /CENTRALDARK_OMEGA_RECEITA_REPLAY_20261203 -->
