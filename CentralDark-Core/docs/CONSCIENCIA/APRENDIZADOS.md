@@ -10,6 +10,14 @@ updated: 2026-08-27
 <!-- NEUROLINK_GLOBAL_BEGIN -->
 ## 🧠 NeuroLink global — duas frentes
 
+- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
+- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
+- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
+- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
+- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
+
+<!-- NEUROLINK_GLOBAL_END -->
+
 
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
@@ -20,16 +28,6 @@ updated: 2026-08-27
 - **Lição operacional:** a inspeção deve cobrir shell, updater externo, instalador, login, splash, notificações e erros; comparar tokens, componentes, aspecto renderizado, acessibilidade e comportamento real. `DOCUMENTED != EXECUTED`, `MERGED != DEPLOYED`.
 - **Prova desta entrada:** registro documental na branch de continuidade do PR #2172; testes visuais e funcionamento das janelas continuam **PENDENTES** até execução e contraprova. Este aprendizado não é adicionado à cadeia numerada NeuroLink nem altera seu manifesto sem o reconciliador próprio.
 <!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
-
-
-
-- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
-- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
-- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
-- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
-- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
-
-<!-- NEUROLINK_GLOBAL_END -->
 
 
 <!-- CENTRALDARK_OMEGA_FAMILIAS_RECUPERACAO_20261203 -->
