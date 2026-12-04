@@ -1,6 +1,10 @@
 <!-- CENTRALDARK_MISSION_HUD_FIXED_PROTOCOL -->
 ## HUD operacional — detalhes sob pedido, conversa natural por padrão
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — continuidade por execução:** aplicar [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Na saída material, rever cristais pertinentes, medir ganho/regressão com baseline comparável, reconciliar leituras paralelas com um escritor e guardar aprendizado útil comprovado; registrar pendência localizada e próximo cursor. Sem ganho, NOOP_JUSTIFIED. Não repetir provas válidas nem transformar hipóteses em PASS.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 <!-- CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
 **🗺️ Mapa visual semântico — 19/11/2026:** O método da Gramática SOL rege os textos humanos de todos os agentes: 🧾 COMPROVANTE, 🧪 TESTES, 🔎 CONFERÊNCIA, ⛔ O QUE ESTÁ IMPEDINDO, 👉 O QUE FAZER AGORA, etc., conforme pertinência. Não expor NEXT_CURSOR como título. Fonte de como formular: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`; apresentação: `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`; símbolos: `docs/CONSCIENCIA/PADRAO-EMOJIS.md`. `UNKNOWN` não vira aprovação. Aplicar só as seções necessárias e preservar formatos técnicos.
 <!-- /CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->

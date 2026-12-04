@@ -24,6 +24,10 @@ updated: 2026-09-28
 **Entrada por intenção, não por senha:** referências naturais ao projeto principal, ao nosso método ou à missão CentralDark ativam a consulta pertinente, mesmo sem `!CENTRALDARK`. Quando houver acesso GitHub, ler BOOT e LEIA na ordem e recuperar RULES e Skill Mãe conforme a intenção. O padrão vigente é `EXECUCAO_DIRETA`; auditoria adicional é sob demanda do usuário, preservados limites obrigatórios. Memória é índice, não prova de leitura nem substituto da main. Sem acesso, responder pelo contexto disponível marcado como não revalidado. Esta obrigação do consumidor não instala um gatilho automático em novos chats.
 
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — melhoria a cada execução material:** seguir [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Recuperar só cristais pertinentes, comparar com a realidade atual, guardar ganho comprovado sem esperar FIXED_POINT global e preservar último verde. Não duplicar método no BOOT nem reler memória em massa.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 
 <!-- CENTRALDARK_SKILL_MAE_SINGLE_OWNER_20261102 -->
 ## 🪬 Capacidade operacional única — Skill Mãe

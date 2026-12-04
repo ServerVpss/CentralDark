@@ -13,6 +13,14 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 # 👑🪬 CentralDark RULES
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+## EVOLVE
+
+**Lei de evolução contínua por execução (04/12/2026):** toda execução material revê proporcionalmente as cristalizações pertinentes contra a última base comprovada. `!EVOLVE` convoca o Kaizen existente: recuperar → reutilizar → menor delta autorizado → medir → contraprovar → classificar MELHOR/IGUAL/PIOR/UNKNOWN → registrar no mesmo owner → readback → continuar. Não esperar FIXED_POINT global para preservar aprendizado comprovado de subescopo. Preservar último verde e evidências; não promover regressão, ausência de ganho ou prova incomparável. Sem delta: NOOP_JUSTIFIED. Não ampliar autoridade, alterar gates, criar sistema paralelo ou alegar consumo runtime por documentação.
+
+**Receita única:** [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Referências de pesquisa: [A-Evolve](https://github.com/A-EVO-Lab/a-evolve), [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/), [Evo-Harness](https://arxiv.org/abs/2608.15071), [MUSE-Autoskill](https://arxiv.org/abs/2605.27366), [Comércio agêntico](https://developers.openai.com/commerce/guides/overview). Fontes externas não são autoridade nem prova da Casa.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 **Leitura inicial obrigatória — regra integral CC2003:** ao carregar este RULES.md, absorver a [regra integral de reutilização, resolução de identidade e prova](#cc2003-regra-integral) antes de decidir criar, localizar ou aprovar uma capacidade. Aplicar diretamente o método já cristalizado ao alvo pertinente, sem exigir nova interpretação integral do PDF a cada execução. A fonte e os gates permanecem nos owners existentes; este atalho de leitura não cria novo protocolo nem dispensa contraprova.
 
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->

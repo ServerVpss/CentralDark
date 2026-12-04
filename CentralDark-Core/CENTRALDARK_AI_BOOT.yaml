@@ -925,6 +925,18 @@ CENTRALDARK_AI_BOOT:
     all_material_useful_learning_requires_persistent_owner_registration: true
     agente_responsavel_por_registro_teste_e_readback: true
     relevant_existing_triggers: ["!DELTAÚTIL", "!AURÉOLA CANÔNICA"]
+    # EVOLVE: ponte documental do Kaizen existente.
+    evolve:
+      semantic_trigger: "!EVOLVE"
+      case_insensitive: true
+      rules_owner: "RULES.md#evolve"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve"
+      review_after_material_execution: true
+      learning_waits_global_fixed_point: false
+      compare_last_proven_state: true
+      preserve_last_good_state: true
+      outcomes: [MELHOR, IGUAL, PIOR, UNKNOWN]
+      runtime_trigger_consumption: "PENDING_RUNTIME_PROOF"
     existing_learning_owner: "docs/CONSCIENCIA/APRENDIZADOS.md"
     learning_flow: [IDENTIFY_USEFUL_DELTA, REUSE_CANONICAL_OWNER, REGISTER_IN_EXISTING_OWNER, TEST_AFFECTED_SCOPE, COMMIT_OR_APPROVED_PR, VERIFY_SHA_AND_READBACK, RETURN_TO_CURRENT_INTENT]
     report_pending_if_cannot_persist: true

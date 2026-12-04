@@ -7,6 +7,12 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+### Lembrança útil — !EVOLVE (04/12/2026)
+
+O CHEFE definiu que a próxima execução deve herdar o melhor já comprovado, sem esperar que toda a missão termine. Revisar a cristalização pertinente, comparar com realidade e baseline, registrar ganho/erro útil ou NOOP e continuar no mesmo fio. A lei é [RULES.md — EVOLVE](../../../RULES.md#evolve); o método e as cinco fontes de pesquisa estão na [receita EVOLVE da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Esta lembrança é uma ponte, não uma segunda regra nem prova de consumo pelo runtime.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ### 🪬 Lembrança útil — modernidade herdada (24/11/2026)
