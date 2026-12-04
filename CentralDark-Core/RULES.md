@@ -19,7 +19,16 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 **Lei de evolução contínua por execução (04/12/2026):** toda execução material revê proporcionalmente as cristalizações pertinentes contra a última base comprovada. `!EVOLVE` convoca o Kaizen existente: recuperar → reutilizar → menor delta autorizado → medir → contraprovar → classificar MELHOR/IGUAL/PIOR/UNKNOWN → registrar no mesmo owner → readback → continuar. Não esperar FIXED_POINT global para preservar aprendizado comprovado de subescopo. Preservar último verde e evidências; não promover regressão, ausência de ganho ou prova incomparável. Sem delta: NOOP_JUSTIFIED. Não ampliar autoridade, alterar gates, criar sistema paralelo ou alegar consumo runtime por documentação.
 
 **Receita única:** [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Referências de pesquisa: [A-Evolve](https://github.com/A-EVO-Lab/a-evolve), [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/), [Evo-Harness](https://arxiv.org/abs/2608.15071), [MUSE-Autoskill](https://arxiv.org/abs/2605.27366), [Comércio agêntico](https://developers.openai.com/commerce/guides/overview). Fontes externas não são autoridade nem prova da Casa.
+
+**Consumo universal:** esta lei vale em qualquer agente que opere a CentralDark, por checkout local, GitHub ou MCP próprio, CLI, Desktop, Web ou VPS. Recuperar BOOT → LEIA → RULES e Skill Mãe pertinentes na revisão canônica, com prova real; sincronizar e testar cada consumidor pelos owners existentes. Não substituir a fonte por memória nem alegar consumo automático.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+### Retomada em lotes seguros
+
+**Aprendizado obrigatório do !EVOLVE (04/12/2026):** ao atingir o limite de chamadas por despacho do conector, dividir as operações autorizadas em lotes menores, respeitando o limite publicado. Antes de repetir escrita, conferir o HEAD/ref e os recibos dos objetos já criados; reaproveitar hashes válidos, enviar só o lote faltante, montar um commit coerente e atualizar a branch com base esperada, sem force. Confirmar o HEAD e os blobs depois. Se houver limite de taxa/cota (429, Retry-After), aguardar conforme o serviço ou devolver PENDENTE; não trocar identidade/conector para contornar limites, aprovações ou autorização. Se o efeito for incerto ou a base divergir, reconciliar antes de retomar. Preservar um escritor por escopo, o mesmo PR e o próximo cursor. [Receita operacional](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros).
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+
 
 **Leitura inicial obrigatória — regra integral CC2003:** ao carregar este RULES.md, absorver a [regra integral de reutilização, resolução de identidade e prova](#cc2003-regra-integral) antes de decidir criar, localizar ou aprovar uma capacidade. Aplicar diretamente o método já cristalizado ao alvo pertinente, sem exigir nova interpretação integral do PDF a cada execução. A fonte e os gates permanecem nos owners existentes; este atalho de leitura não cria novo protocolo nem dispensa contraprova.
 

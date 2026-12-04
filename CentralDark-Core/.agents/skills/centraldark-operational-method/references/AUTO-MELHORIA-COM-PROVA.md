@@ -121,6 +121,19 @@ Não escolher execução por ser posterior. Ganho pontual não compensa regress�
 
 Avaliar aplicação local antes de declarar ganho; não importar frameworks ou dependências sem necessidade medida. O comércio agêntico ilustra evolução de processos, não valida cientificamente a evolução do agente.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+### Retomada em lotes seguros
+
+Lei: [RULES.md — retomada em lotes seguros](../../../../RULES.md#retomada-em-lotes-seguros). Aplicável a GitHub e MCP próprio e a outros conectores autorizados, sem ampliar a autorização. Antes de enviar um conjunto grande, estimar as chamadas de leitura, escrita e confirmação; dimensionar lotes conforme a capacidade documentada do despacho, mantendo margem para readback. Se receber limite de chamadas por despacho, não repetir o conjunto inteiro.
+
+1. Fixar repo/ref/HEAD e owner/escritor; inventariar paths, blobs esperados, operações concluídas e cursor faltante. Conferir o ref real antes de presumir falha ou sucesso. Não repetir uma mutação de efeito incerto.
+2. Se a branch permaneceu intacta, reaproveitar blobs já confirmados e preparar somente o restante em lotes menores. Cada lote devolve o mapa path → SHA e o resultado. Na API Git Data, usar blobs/tree/commit existentes; publicar um único commit coerente com o HEAD original como pai, com atualização sem force e base esperada quando suportada. Não deixar lote parcial visível na branch se a ferramenta permitir composição atômica.
+3. Se HEAD/receipts divergirem, parar a escrita afetada e reconciliar com o escritor e a nova base; não sobrescrever trabalho alheio. Se a API impuser 429, cota, Retry-After, limite de sessão ou autorização, respeitar a condição e registrar PENDENTE se não houver capacidade autorizada. Fracionar despachos não é contornar limite global, política, aprovação ou identidade.
+4. Relê HEAD, commit, arquivos e diff real; conferir que os lotes convergiram no mesmo PR e que não há duplicação. Registrar limite observado, tamanho aplicado, recibos, base/after, estado e NEXT_CURSOR no rastro existente. Se não houver ganho adicional, NOOP_JUSTIFIED.
+
+**Prova histórica:** [PR #2235, recibo](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7427084834). O erro literal `Code Mode exceeded the maximum number of tool calls` interrompeu a preparação antes da atualização da branch. Dois lotes de seis arquivos permitiram compor o commit único `be9f0f75fc21b4d761a141737da1241476300bfa`; 12/12 blobs e +94/-0 conferidos. Seis é o tamanho usado naquele ensaio, não constante universal. Não atribuir melhora de latência sem medida. Esta prova refere-se àquele conector e operação; cada transporte novo requer readback próprio.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+
 
 **Decisão 29/11/2026:** revisão proporcional no encerramento de cada execução, inclusive manutenção documental. Reaproveitar circuito existente, sem criar etapa burocrática, agendamento, gate ou segundo escritor. Registrar UPDATED, NOOP_JUSTIFIED ou BLOCKED e razão material.
 

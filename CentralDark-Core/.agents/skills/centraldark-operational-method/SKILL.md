@@ -17,6 +17,10 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 **!EVOLVE — reusar o Kaizen por execução:** a lei em [RULES.md — EVOLVE](../../../RULES.md#evolve) torna obrigatória a revisão proporcional dos cristais pertinentes em cada saída material. Abrir [receita EVOLVE da Skill Mãe](references/AUTO-MELHORIA-COM-PROVA.md#evolve) para comparação baseline/candidato, contraprova, quatro vereditos, fontes externas e registro incremental. Não esperar FIXED_POINT global, criar skill paralela ou promover ganho não comprovado.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+**Entrada universal e recuperação:** a mesma Skill Mãe é consumida por agente no repositório, GitHub, MCP CentralDark, CLI, Desktop, Web ou VPS. Recuperar BOOT → LEIA → RULES e receita !EVOLVE no ref canônico, não confiar em memória como leitura. Se um despacho atingir limite de chamadas, aplicar [retomada em lotes seguros](references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros) antes de qualquer replay de escrita; não contornar cotas, aprovações ou identidade.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+
 
 
 # CENTRALDARK — Capacidade Operacional de Todo o Sistema

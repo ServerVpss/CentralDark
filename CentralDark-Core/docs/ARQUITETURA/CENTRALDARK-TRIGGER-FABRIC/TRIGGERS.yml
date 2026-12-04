@@ -4,10 +4,8 @@
 # @last_updated: 2026-11-02T02:16:51Z
 # @escopo: registrar Auréola como entrada visual explícita, sem autoridade de mutação ou prova de execução.
 schema: centraldark.trigger-map.v1
-# !EVOLVE: alias semântico documental do Kaizen existente; consultar RULES.md#evolve
-# e .agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve.
-# Não é fase adicional do ciclo nem prova de reconhecimento pelo resolvedor nativo.
-# Runtime: PENDING_RUNTIME_PROOF; sem nova entrada executável nesta alteração documental.
+# !EVOLVE: reutiliza o marcador CRISTALIZAR do resolvedor existente; consultar RULES.md#evolve.
+# A ativação semântica não amplia autoridade nem prova execução pelo consumidor.
 human_triggers:
   - id: AUREOLA_CANONICA
     token: "!AURÉOLA CANÔNICA"
@@ -216,6 +214,16 @@ semantic_trigger_resolution:
     global_enforcer: scripts/agent-call.mjs
     mutation_gate: ENTRY_AND_EXIT_REQUIRED
     hud_schema: FIXED_LAYOUT_LIVE_DATA
+    evolve:
+      token: "!EVOLVE"
+      existing_phase_marker: CRISTALIZAR
+      case_insensitive: true
+      rules_owner: "RULES.md#evolve"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve"
+      receipt_path: "master_funnel.evolve"
+      mutation_authority: false
+      execution_proof: false
+      creates_new_pipeline: false
   failure_discriminant:
     owner: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml#failure_discriminant"
     source_learning: "docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml#conversational_counterproof"

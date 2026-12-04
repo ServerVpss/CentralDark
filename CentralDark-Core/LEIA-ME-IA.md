@@ -26,6 +26,8 @@ updated: 2026-09-28
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 **!EVOLVE — melhoria a cada execução material:** seguir [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Recuperar só cristais pertinentes, comparar com a realidade atual, guardar ganho comprovado sem esperar FIXED_POINT global e preservar último verde. Não duplicar método no BOOT nem reler memória em massa.
+
+**Entrada universal e reproduzível:** por GitHub, MCP CentralDark, checkout local, Hermes CLI, Desktop, Web ou VPS, recuperar BOOT → LEIA no mesmo ref canônico; depois RULES, Skill Mãe e receita !EVOLVE pelos caminhos do BOOT, com SHA e leitura efetivos. Usar aprendizado, lembrança e último checkpoint pertinentes, não memória em massa. Reconhecimento do resolvedor não prova que a superfície o executou. Em erro de limite por despacho, seguir [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros), reconciliar objetos/ref antes de repetir e respeitar cota e Retry-After.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 
 

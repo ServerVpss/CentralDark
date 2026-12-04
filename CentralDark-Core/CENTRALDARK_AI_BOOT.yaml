@@ -47,6 +47,11 @@ CENTRALDARK_AI_BOOT:
     status: CANONICAL_REQUIRED_NOT_RUNTIME_PROVEN
     scope: "ServerVpss/CentralDark@main"
     triggers: [GITHUB_CONNECTOR_CONNECTED_TO_CENTRALDARK, CHEFE_SAYS_GITHUB_CONNECTED, NEW_CENTRALDARK_REPO_SESSION]
+    applies_to: [GITHUB_CONNECTOR, CENTRALDARK_MCP, LOCAL_REPOSITORY_AGENT, HERMES_CLI, DESKTOP, WEB, VPS]
+    same_canonical_entry_for_all_surfaces: true
+    new_session_or_relevant_intent_requires_fresh_read: true
+    evolve_contract: "CENTRALDARK_AI_BOOT.delta_util_contract.evolve"
+    connector_recovery_contract: "RULES.md#retomada-em-lotes-seguros"
     trigger_is_agent_obligation_not_native_github_event: true
     read_order_mandatory:
       - "CENTRALDARK_AI_BOOT.yaml"
@@ -67,6 +72,9 @@ CENTRALDARK_AI_BOOT:
       root_agents: "AGENTS.md"
       design_system: "CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md"
       visual_design_method: "CentralDark-Core/.agents/skills/visual-design-method/SKILL.md"
+      evolve_recipe: "CentralDark-Core/.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md"
+      aprendizados: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"
+      lembrancas_entry: "CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md"
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
@@ -110,6 +118,7 @@ CENTRALDARK_AI_BOOT:
       - "REUSE_OWNER_AND_EXECUTE_ONLY_AUTHORIZED_DELTA"
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
+      - "REVIEW_PERTINENT_CRYSTALS_AND_PERSIST_PROVEN_DELTA_WITHOUT_WAITING_GLOBAL_FIXED_POINT"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
       - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
       - "PRESENT_REAL_RECEIPT_AND_NEXT_STEP"
@@ -936,7 +945,20 @@ CENTRALDARK_AI_BOOT:
       compare_last_proven_state: true
       preserve_last_good_state: true
       outcomes: [MELHOR, IGUAL, PIOR, UNKNOWN]
-      runtime_trigger_consumption: "PENDING_RUNTIME_PROOF"
+      resolver: "scripts/trigger-fabric/centraldark_master_cycle.py"
+      resolver_phase_marker: "CRISTALIZAR"
+      runtime_trigger_consumption: "REQUIRES_CONSUMER_READBACK_AND_RUNTIME_PROOF"
+      applies_on_any_surface: true
+      new_authority: false
+    connector_batch_recovery:
+      owner: "RULES.md#retomada-em-lotes-seguros"
+      recipe: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros"
+      applies_to: [GITHUB_CONNECTOR, CENTRALDARK_MCP, OTHER_AUTHORIZED_CONNECTORS]
+      per_dispatch_limit: [READ_CURRENT_REF, RECONCILE_EXISTING_RECEIPTS, SPLIT_PENDING_WORK_IN_SMALLER_ALLOWED_BATCHES, REUSE_VALID_BLOBS, COMMIT_COHERENT_DELTA, UPDATE_REF_WITH_EXPECTED_BASE_NO_FORCE, READBACK]
+      uncertain_write_or_changed_base: "RECONCILE_BEFORE_RETRY"
+      rate_or_quota_limit: "RESPECT_RETRY_AFTER_AND_QUOTA_OR_REPORT_PENDING"
+      bypass_limits_or_authorization: false
+      one_writer_per_scope: true
     existing_learning_owner: "docs/CONSCIENCIA/APRENDIZADOS.md"
     learning_flow: [IDENTIFY_USEFUL_DELTA, REUSE_CANONICAL_OWNER, REGISTER_IN_EXISTING_OWNER, TEST_AFFECTED_SCOPE, COMMIT_OR_APPROVED_PR, VERIFY_SHA_AND_READBACK, RETURN_TO_CURRENT_INTENT]
     report_pending_if_cannot_persist: true
