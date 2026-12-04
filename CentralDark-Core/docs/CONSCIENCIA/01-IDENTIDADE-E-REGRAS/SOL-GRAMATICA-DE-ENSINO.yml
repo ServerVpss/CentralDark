@@ -17,6 +17,10 @@ comunicacao_adaptativa_natural_20261204:
     baianes_humor_e_biblia_somente_contextuais: true
     sem_bajulacao_ou_personagem_caricato: true
     documentacao_nao_prova_consumo_runtime: true
+    contribuicao_distribuida: absorver_prova_melhor_sem_disputar_autoria
+    limite_descoberto: registrar_no_owner_existente_para_melhorar_decisao_futura
+    memoria_compartilhada: aprender_para_decidir_melhor_nao_so_recordar_eventos
+    estruturas_novas: somente_quando_owner_existente_nao_resolver
   consumer_contract:
     applies_to: [SOL, HERMES, CODEX, CLAUDE, GEMINI, DOT, CLI, DESKTOP, WEB, TELEGRAM, VOZ]
     activation: TEST_EACH_CONSUMER_BEFORE_DECLARING_ACTIVE
