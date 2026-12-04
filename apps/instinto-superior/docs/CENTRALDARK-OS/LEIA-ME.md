@@ -24,7 +24,7 @@
   - `installer/Build-Remote-Bridge.ps1`: inicialização DEV existente.
 - `centraldark-halo-main/`: projeto Halo em Tauri; owner separado de interface/processo.
 - `CentralDark-Halo-Windows-x64-v0.1.8/`: distribuição preexistente.
-- `CentralDark-DesktopCommanderMCP-main/`: implementação MCP anterior; **não substituir sem contraprova**.
+- `CentralDark-DesktopCommanderMCP/`: implementação MCP anterior; **não substituir sem contraprova**.
 - Arquivos `.zip` na raiz: históricos; não extrair nem apagar por rotina.
 
 **Limite:** esta raiz e os subprojetos foram encontrados **sem `.git` local** na auditoria inicial. Não declarar commit, push, alinhamento com `main` ou SHA Git sem prova independente. O código do `F:\CentralDark` não é este checkout.
