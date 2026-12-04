@@ -33,6 +33,16 @@ updated: 2026-08-27
 - **Cristalização:** em futuros limites por despacho, dividir operações autorizadas em lotes menores, reaproveitar resultados confirmados, conferir o efeito e ref antes de repetir escrita e enviar apenas o restante. Respeitar Retry-After, cotas globais, aprovações e um escritor por escopo; tamanho é adaptativo. Não trocar identidade para burlar limites.
 - **Reuso obrigatório:** [RULES.md](../../RULES.md#retomada-em-lotes-seguros), [receita da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros), BOOT delta_util_contract.connector_batch_recovery e LEIA. Registro complementar, sem renumerar NeuroLink. Prova de um despacho GitHub; aplicação por outros conectores exige contraprova própria.
 <!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+## Especificação antes da delegação — teste como juiz (04/12/2026)
+
+- **Fonte:** ensinamento trazido pelo CHEFE: agentes podem errar com confiança e abrir PRs atraentes que resolvem outro problema; ambiguidade escalada pelo gerente multiplica retrabalho. Esta é uma lição de experiência apresentada pelo humano, não um incidente ou estatística CentralDark comprovados.
+- **Decisão:** quatro controles: tarefa pequena (porte aproximado de meio dia humano), aceite escrito antes de delegação, teste automatizado pertinente como juiz antes de merge, fronteiras humanas para segredos, migrações em produção e exclusões operacionais. O trabalho humano desloca-se para decomposição, critérios, decisão e revisão.
+- **Reuso:** aperfeiçoar aprendizado #176 / HEREDITARY_CRITERION_DNA, com [RULES.md](../../RULES.md#especificação-antes-da-delegação), [receita herdada](../../.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente) e BOOT. Não criar outro gerente, gate, formulário ou fluxo de aceitação. Não exigir microaprovação de tarefa clara. Se persistir ambiguidade que muda o resultado, reconciliar antes da mutação dependente.
+- **Contraprova futura:** comparar especificação/aceite com efeito, testar no mesmo HEAD, conferir retrabalho e ausência de regressões. Revisão humana de exclusões inclui rastro, alvo e preservação; a nova condição prevalece sobre faxina operacional automática sem aprovação. Agente não executa migração em produção nem manipula valores de segredo; uso opaco autorizado pelo runtime permanece.
+- **Estado:** ensinamento registrado como decisão candidata no PR #2235; consumo e enforcement por runtime ainda requerem testes próprios. Entrada complementar, sem renumerar NeuroLink.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
 
 
 

@@ -20,6 +20,10 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 <!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
 **Entrada universal e recuperação:** a mesma Skill Mãe é consumida por agente no repositório, GitHub, MCP CentralDark, CLI, Desktop, Web ou VPS. Recuperar BOOT → LEIA → RULES e receita !EVOLVE no ref canônico, não confiar em memória como leitura. Se um despacho atingir limite de chamadas, aplicar [retomada em lotes seguros](references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros) antes de qualquer replay de escrita; não contornar cotas, aprovações ou identidade.
 <!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Especificação antes da delegação — refinamento do #176:** aplicar [RULES.md](../../../RULES.md#especificação-antes-da-delegação) e [HEREDITARY_CRITERION_DNA](references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente), no owner TLC23 existente. GOAL em unidades pequenas, aceite observável escrito antes da delegação/edição, critérios pai preservados, teste automatizado pertinente no mesmo HEAD antes de merge. Não inventar requisito material; recuperar contexto e bloquear apenas a mutação ambígua. Segredos sem acesso/mutação direta; migração em produção é ação humana; exclusão operacional exige revisão/aprovação humana do alvo. Reutilizar handoff e rastro existentes; revisar o resultado com !EVOLVE.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
 
 
 

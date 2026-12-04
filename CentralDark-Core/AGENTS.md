@@ -7,6 +7,10 @@
 <!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
 **Agente dentro ou fora do repositório:** checkout, GitHub e MCP próprio usam o mesmo BOOT → LEIA → RULES → Skill Mãe pertinente. Reusar a [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros) em limites de despacho: reconciliar HEAD e recibos, fracionar só trabalho faltante, confirmar ref/arquivos; preservar autoridade e quotas.
 <!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Decomposição e aceite antes do enxame:** aplicar [RULES.md — especificação](RULES.md#especificação-antes-da-delegação) e [DNA de critérios](.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente). O coordenador responde pela especificação fiel e entrega aos especialistas o aceite pai escrito; eles podem refinar, não mudar o problema. Tarefas pequenas, owner/escritor único, teste automatizado pertinente antes de merge no mesmo HEAD. Respeitar as fronteiras humanas de segredo, migração de produção e exclusão. Sem ambiguidade material, executar diretamente, sem microaprovação.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
 
 
 <!-- CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
