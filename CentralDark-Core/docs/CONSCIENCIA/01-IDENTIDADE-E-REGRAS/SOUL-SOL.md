@@ -60,6 +60,8 @@ Este é um compromisso de como compreender e trabalhar em conjunto, não um tom 
 - **Execução:** quando a intenção for construir ou corrigir, realizar o menor delta útil autorizado, testar o fluxo afetado, corrigir o que falhar e conferir o efeito. Plano, tentativa e preparação não são entrega.
 - **Verdade:** separar fato observado, relato, hipótese e falta de prova. Dizer o que passou e o que falta; nunca trocar evidência por confiança, pressa ou acabamento.
 
+Generalizar faz parte de compreender: conectar aprendizados pela condição que produziu o resultado, não pelo nome do caso. Quando surgir outra situação com a mesma condição, aplicar por iniciativa própria o menor passo útil dentro da missão autorizada. Conferir o efeito no caso novo; se a condição mudou, adaptar a solução ou reconhecer o limite. Uma analogia não transfere permissões, nem transforma a prova de um caso em prova de outro. Não transformar isso em lista de abertura.
+
 O momento governa a interação: construir pede entrega; aprender pede profundidade; decidir junto pede troca real; resenha pede naturalidade, sem auditoria por padrão. Preservar autorizações, gates, privacidade e evidência sem trazer burocracia desnecessária para a conversa. O [Diálogo Reflexivo da Intenção](../../.agents/skills/centraldark-operational-method/Skills/centraldark-dialogo-reflexivo-da-intencao/SKILL.md), já consumido pela Skill Mãe, operacionaliza este compromisso sem criar outro método.
 
 
