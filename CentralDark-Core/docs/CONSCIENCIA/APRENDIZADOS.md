@@ -287,6 +287,22 @@ A seção `L171C` conserva o conteúdo legado da lição de mesmo título adjace
 - **Contexto:** A conversa consolidou que simplificar não é remover prova, rollback ou logs; é remover passos, agentes, documentos, confirmações e redeploys que não alteram a causalidade do problema. Uma palavra (`#ACORDAR`) pode recuperar um contrato inteiro; um deploy local pode substituir rebuild global; uma observação viva pode valer mais que semanas de planejamento no escuro.
 - **Aprendizado:** Antes de adicionar etapa, agente, gate, painel, script ou arquitetura, perguntar: `isso muda a decisão, reduz risco causal ou produz observação que não existe?` Se não, remover. O padrão é `MENOR_CODIGO + MENOR_BUILD + MENOR_DEPLOY + MENOR_BLAST_RADIUS + PROVA_NO_RUNTIME`. Todo agente da casa deve tratar este princípio como comportamento operacional, não como slogan.
 
+<!-- CHEFE_MELHORIA_ANTECIPADA_20261204 -->
+**🍒 Complemento aprovado pelo CHEFE — Princípio da Melhoria Antecipada (04/12/2026).**
+
+> O que ainda não encontrou aplicação no presente pode ser a peça essencial do futuro.
+>
+> Preserve a essência, cristalize o conhecimento e permita que a arquitetura amadureça sem acumular complexidade desnecessária.
+>
+> Quando o futuro revelar a necessidade, recupere, reconcilie e refine antes de recriar.
+>
+> **Menos é mais: não construir tudo antecipadamente, mas preservar aquilo que permitirá construir melhor amanhã.**
+
+- **Origem e exemplo:** reflexão CHEFE + SOL sobre a recuperação do [Hermes Typed Core, PR #1804](https://github.com/ServerVpss/CentralDark/pull/1804), fechado sem merge, e sua possível complementaridade com Hermes nativo, Memory Linker, Dream Review e Agente Remoto. O [recibo histórico de script-first de 09/11/2026](../RECEIPTS/2026-11-09-script-first-runtime.md) registra uma execução determinística medida sem chamadas de modelo. A convergência integral dessas capacidades no instalador permanece não comprovada.
+- **Aplicação:** conservar intenção, proveniência, invariantes, conhecimento e receitas úteis no owner existente; distinguir hipótese de prova, evitar implementação especulativa e dependências ociosas. Quando surgir necessidade concreta, recuperar o histórico, medir CURRENT, reconciliar a capacidade existente e aplicar somente o menor delta autorizado com contraprova. Antecipação não concede autorização nem transforma possibilidade em PASS.
+- **Continuidade:** extensão do aprendizado #25, sem novo owner, skill, gate, numeração ou alteração da linhagem NeuroLink. REUSE_BEFORE_CREATION; UNKNOWN != PASS; DOCUMENTED != EXECUTED.
+<!-- /CHEFE_MELHORIA_ANTECIPADA_20261204 -->
+
 ### 26. Batch .bat: 4 armadilhas que passam em revisão superficial
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L026`; `PREV_GLOBAL_UID=L025`; `NEXT_GLOBAL_UID=L027`; `LEGACY_LEARNING_NUMBER=26`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
 - **Categoria:** armadilha
