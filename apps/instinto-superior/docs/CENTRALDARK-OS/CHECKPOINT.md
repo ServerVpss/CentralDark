@@ -87,7 +87,7 @@ As horas dos arquivos vêm da última modificação do sistema de arquivos; a ho
 ## 🟡 Pendências HERDADAS — abertas antes de 23/11/2026
 | ID | Origem | Pendência preservada | Situação / prova exigida | Próximo passo |
 |---|---|---|---|---|
-| P-20261122-01 | 22/11 · continuidade de Halo/Bridge | **Unificar o papel do Halo/Tauri com o Bridge/MCP**, sem duplicar motor | **PENDENTE** — pastas `centraldark-halo-main`, `source_remote_bridge`, `CentralDark-DesktopCommanderMCP-main` existem, mas integração nativa única não foi comprovada | Mapear owner real e testar `tools/list` por caminho autorizado |
+| P-20261122-01 | 22/11 · continuidade de Halo/Bridge | **Unificar o papel do Halo/Tauri com o Bridge/MCP**, sem duplicar motor | **PENDENTE** — pastas `centraldark-halo-main`, `source_remote_bridge`, `CentralDark-DesktopCommanderMCP` existem, mas integração nativa única não foi comprovada | Mapear owner real e testar `tools/list` por caminho autorizado |
 | P-20261122-02 | 22/11 · Casa | **Conectar de fato o motor do Casa Commander**, não apenas disponibilizar o painel | **PENDENTE** — `/health` respondeu 200, porém `engine_connected=false` em 23/11 | Verificar sessão autorizada → motor → leitura simples → readback, sem expor token |
 | P-20261122-03 | 22/11 · autenticação | **Reconfirmar login/pareamento real quando endpoint web estiver disponível** | **PENDENTE** — modo DEV foi usado para testar interface sem senha; isso não equivale a login de produção | Validar sessão Supabase/pareamento em canal real, preservar cofre e modo seguro |
 
