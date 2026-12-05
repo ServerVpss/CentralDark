@@ -232,6 +232,12 @@ https://www.kernel.org/pub/software/scm/git/docs/gitmergeconflicts.html
 
 ## Primary-source-first — contrato executável da COSTURA
 
+<!-- CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
+**Intenção antes da composição.** A [referência arquivada de Matt Pocock](https://github.com/mattpocock/skills/blob/main/docs/engineering/resolving-merge-conflicts.md) (blob `4b277f95`) orienta a consultar o commit, PR ou issue que explica cada lado. Em cada bloco, preserve os dois deltas quando compatíveis; se forem incompatíveis, mantenha o que atende ao objetivo e registre o que ficou de fora. Reutilize uma composição já provada se os blobs continuarem iguais. Rode apenas os testes existentes que distinguem perda de intenção, duplicação ou quebra no trecho; não aguarde CI comum para gravar uma resolução validada, nem dispense gates obrigatórios. Não instale a referência nem importe suas regras de aborto ou autorização.
+
+**Fechar com efeito, não com marcação.** No fluxo do navegador, **Mark as resolved** habilita a etapa seguinte; **Commit merge** grava na branch. Sem disputa real e com requisitos satisfeitos, execute o controle e faça readback de HEAD e estado. Em erro de revisão, preserve o candidato e revalide só HEAD/blobs mudados. No [#2190](https://github.com/ServerVpss/CentralDark/commit/d3c26e7741df88a550bd681f9e07f1d497af456e), o CHEFE fez o clique, os hashes coincidiram com a bancada e o PR permaneceu aberto e sem conflito. Isso prova a conclusão manual; execução automática integral continua separada. Mantêm-se a trava da COSTURA, o escritor único, a proteção do rascunho e a separação entre atualizar a branch e mesclar na main.
+<!-- /CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
+
 ```text
 PRIMARY_SOURCE_REQUIRED_BEFORE_RESOLUTION=true
 PRIMARY_SOURCE_SCOPE=CONFLICTED_FILE_HISTORY
