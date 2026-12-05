@@ -625,6 +625,46 @@ NEXT_CURSOR=CAPTURE_REDACTED_LOVABLE_DISPATCH_PAYLOAD_AND_REPLAY_READONLY_ON_SAM
 **Lei reutilizável:** `CLIENT_DISPATCH_FAILURE != MCP_SERVER_DOWN != HTTP_UPSTREAM_503`; diagnosticar cada camada por sua evidência, preservar o que funciona e deixar placa no setor afetado. `INFERENCIA != CAUSA`, `SCREENSHOT != RAW_TRACE`, `COMMIT != DEPLOY`.
 
 
+## 9.3 Handoff persistente quando a delegação direta falha (05/12/2026)
+
+**Aprendizado aprovado pelo CHEFE:** uma falha na entrega direta não precisa apagar o fio da missão. Reutilizar o funil/HUD vigente como ponto de encontro persistente entre executores, conforme a matriz de rotas da seção 9.1 e o handoff entre superfícies do BOOT. O comentário transporta uma referência de continuidade; não substitui a fonte canônica, o checkpoint privado, o owner, a autorização nem o agendador.
+
+### Receita reutilizável
+
+1. Identificar o destinatário real, a intenção, o GOAL, o owner e o Writer atual. Tentar a rota direta autorizada existente e registrar o erro exato, sem confundir falha de transporte com negativa de segurança.
+2. Medir o catálogo e procurar outra rota autorizada que preserve o destino. Se a entrega imediata não estiver comprovada, preservar o handoff no funil vigente enquanto se reconcilia o transporte; não criar nova Issue, PR, fila, bot ou scheduler para essa finalidade.
+3. Resolver dinamicamente o funil aberto pelo marcador `CENTRALDARK_HUD_FUNNEL_CONTINUITY`, conforme o owner `docs/HUD/README.md`. Exigir candidato único e confirmado; nunca fixar o número histórico do PR. Reutilizar o registro existente quando o mesmo identificador de handoff já estiver presente.
+4. Publicar somente o contexto operacional necessário e autorizado: identificador da missão, intenção, destino, MAIN/HEAD medidos, owner/Writer, provas e recibos anteriores, bloqueio exato, limites de autorização, pendências e NEXT_CURSOR. Não publicar credenciais, dados privados ou material inadequado à visibilidade do repositório.
+5. Reler o registro pelo identificador/URL exatos e conferir conteúdo e destino. Entregar ao executor existente a referência curta, preferindo rota direta autorizada; não repetir todo o contexto nem reiniciar o GOAL.
+6. Confirmar ACK no runtime/sessão de destino e, quando houver mudança de Writer, a liberação do anterior e a aquisição do novo. Só então considerar a delegação entregue. Revalidar somente o cone material alterado e continuar do cursor registrado. Se a entrega falhar, preservar o recibo e continuar pelas rotas autorizadas disponíveis; não alegar execução por causa do comentário.
+
+```text
+DIRECT_DELEGATION_FAILED != GOAL_FAILED
+HANDOFF_PUBLISHED + LEDGER_READBACK != ACK
+ACK != EXECUTION_PROVEN
+HANDOFF_REFERENCE != AUTHORIZATION
+COMMENT != EXECUTION_QUEUE
+WRITER_TRANSFER = OLD_WRITER_RELEASE + HANDOFF_RECEIPT + NEW_WRITER_ACQUIRE
+```
+
+### Caso observado e contraprova
+
+Em 05/12/2026, a chamada `hermes_delegar_tarefa` retornou `Tool desconhecida: hermes_delegar_tarefa`. O dispatcher `mcp_admin_status` respondeu com 159 tools e catálogo `v1-f8ff6720fec3`; a consulta filtrada por Hermes não retornou ferramenta de delegação, embora apresentasse rotas documentadas. A SOL resolveu o funil CURRENT, encontrou o PR #1977 aberto e publicou o [handoff CD2236-PROMOTION-SCRIPT-FIRST-HANDOFF-20261205](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7435430308). A leitura posterior do comentário confirmou ID, marcador, pendência de ativação e cursor de autenticação preservado.
+
+**Ganho comprovado no escopo:** continuidade registrada e recuperável no funil existente após falha da entrega direta; nenhuma Issue, PR ou infraestrutura nova criada para o handoff. O recebimento pelo Hermes, transferência de Writer, consumo automático, ativação do job e ganho de tempo não foram comprovados por esse recibo.
+
+```text
+HANDOFF_PUBLISHED=PASS
+LEDGER_READBACK=PASS
+A2A_DELIVERY=BLOCKED_NA_ROTA_MEDIDA
+TARGET_ACK=NOT_PROVEN
+RUNTIME_EXECUTION=NOT_PROVEN
+NEW_ENGINE=NO
+NEXT_CURSOR=RECOVER_HANDOFF_IN_EXISTING_HERMES_AND_BIND_NATIVE_CONTABO_SCHEDULER
+```
+
+A repetição futura deve comprovar o consumo pelo destinatário sem reconstruir o contexto. A aprovação deste método de preservação não autoriza promover nenhum PR, executar comandos não autorizados ou transformar o HUD em executor automático.
+
 ## 10. Relações canônicas
 
 - `LEIA-ME-IA.md` — boot e estado vivo.
