@@ -244,6 +244,9 @@ class CLIStreamMixin:
         else:
             ChatConsole().print(f"[{_accent_hex()}]{'─' * 40}[/]")
         text = str(user_input or "")
+        # The expanded skill is model-facing; show the original invocation only.
+        from session_rules.turns import describe_skill_invocation
+        text = describe_skill_invocation(text, separator=" ") or text
         if "\n" in text:
             # soft_wrap in the glyph layout: the terminal wraps a long prompt, so a resize re-flows it.
             ChatConsole().print(self._format_submitted_user_message_preview(text), soft_wrap=modern)
