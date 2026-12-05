@@ -64,6 +64,23 @@ test("auth rejection, JSON errors and timeouts never pass",async()=>{
   }
   mode="ok";
 });
+test("existing private route: exact host and port only",async()=>{
+  const live="http://centraldark-hermes-active:8643";
+  try {
+    process.env.CENTRALDARK_HERMES_API_URL=live;
+    const r=await invoke({acao:"status"});
+    assert.equal(r.ok,true);assert.equal(r.runsAdvertised,true);
+    assert.equal(calls.at(-2).target,live+"/health");
+    assert.equal(calls.at(-1).target,live+"/v1/capabilities");
+    assert.equal(calls.at(-1).options.headers.Authorization,"Bearer "+key);
+    const n=calls.length;
+    for(const bad of ["http://centraldark-hermes-active:8642","http://centraldark_centraldark-agent:8643","http://localhost:8643","http://example.invalid:8643","http://centraldark-hermes-active:8643/other","http://user@centraldark-hermes-active:8643","http://centraldark-hermes-active:8643/?x=1","https://centraldark-hermes-active:8643"]){
+      process.env.CENTRALDARK_HERMES_API_URL=bad;
+      assert.equal((await invoke({acao:"status"})).status,"HERMES_NATIVE_TARGET_NOT_ALLOWED");
+    }
+    assert.equal(calls.length,n);
+  } finally {process.env.CENTRALDARK_HERMES_API_URL=url;}
+});
 test("foreign target rejected",async()=>{
   process.env.CENTRALDARK_HERMES_API_URL="http://example.invalid:8642";
   const n=calls.length;assert.equal((await invoke({acao:"status"})).status,"HERMES_NATIVE_TARGET_NOT_ALLOWED");
