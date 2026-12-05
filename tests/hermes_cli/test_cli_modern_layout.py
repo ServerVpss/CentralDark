@@ -261,3 +261,33 @@ def test_every_block_is_framed_by_bars_and_blank_lines(monkeypatch):
                    "", "📖", "💻",                  # tool rows, tight
                    "", "BAR", "☤", "It", "BAR",    # answer
                    "", "─"], got                   # footer
+
+
+@pytest.mark.parametrize("modern", [True, False])
+def test_skill_invocation_preview_hides_model_scaffold(monkeypatch, modern):
+    from types import SimpleNamespace
+    import cli as climod
+    from cli import HermesCLI
+
+    cli = HermesCLI.__new__(HermesCLI)
+    cli._modern_layout = modern
+    output = []
+    monkeypatch.setattr(climod, "_cprint", lambda text: output.append(str(text)))
+    monkeypatch.setattr(climod, "ChatConsole", lambda: SimpleNamespace(
+        print=lambda text, **kwargs: output.append(str(text))))
+    monkeypatch.setattr(climod, "_accent_hex", lambda: "#ffff00")
+    scaffold = (
+        '[IMPORTANT: The user has invoked the "centraldark-test" skill, indicating they want '
+        'you to follow its instructions. The full skill content is loaded below.]'
+        '\n\nINTERNAL_SKILL_BODY'
+        '\n\nThe user has provided the following instruction alongside the skill invocation: '
+        '!PROSSIGA'
+    )
+    cli._print_user_message_preview(scaffold)
+    shown = "\n".join(output)
+    assert "/centraldark-test !PROSSIGA" in shown
+    assert "INTERNAL_SKILL_BODY" not in shown
+    assert "[IMPORTANT:" not in shown
+    output.clear()
+    cli._print_user_message_preview("Mensagem natural")
+    assert "Mensagem natural" in "\n".join(output)
