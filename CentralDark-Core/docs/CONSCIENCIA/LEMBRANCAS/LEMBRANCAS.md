@@ -1686,3 +1686,8 @@ Conteúdo: Receita canônica: inspecionar a interface já aberta pelo Browser e 
 <!-- /CENTRALDARK_LEMBRANCA_CRIACAO_INCLUSIVA_HANDOFF_RAG_20261130 -->
 
 <!-- /CENTRALDARK_LEMBRANCA_UNIVERSO_RECEITAS_20261130 -->
+
+
+<!-- CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->
+- **Lembrança de intenção — 05/12/2026:** um único relógio de missões com várias famílias, integração gradual do Hermes, EasyPanel e MCP ao Harness, sentinelas recíprocas e sino; preservar todos os rastros úteis, commits e checkpoints anteriores. O humano deseja visualizar chamadas de ferramentas, resultados e provas no chat para depurar o comportamento operacional do agente. Preservar autorização pública comprovada e distinguir credencial interna, testes e produção. Recuperar o mesmo fio ONE_CLOCK_EASYPANEL_MCP, sem merge automático, novo motor ou memória paralela. [Receitas e estados de prova](../../../infra/api/hermes/README.md#continuidade-operacional-e-receitas-comprovadas--05122026), [funil](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7444998179), [PR #2237](https://github.com/ServerVpss/CentralDark/pull/2237). Lembrança histórica da intenção, não autorização nova nem prova de observabilidade implantada.
+<!-- /CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->

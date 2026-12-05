@@ -60,3 +60,84 @@ Casa: sintaxe PASS; src 8/8 e dist 8/8. Transferência de quatro arquivos compro
 Docker isolado, sem rede: bytes do adaptador compilado e manifesto conferidos; dist 8/8; suíte HTTP OAuth durável 12/12; legada 12/12; exit 0. Nova regressão no owner account-oauth.test.mjs comprova usuário admin com escopo comum sem dispatcher, sessão admin fictícia com dispatcher, igualdade dos envelopes, erro HTTP 401 do Hermes representado como erro da tool e delegação mutante em quarentena. Identidades, credenciais e respostas upstream dos testes são fixtures; não equivalem à execução autenticada em produção.
 
 Releitura real dos dois domínios oficiais: discovery OAuth authorization-server anuncia mcp/admin, protected-resource anuncia apenas mcp. A sessão ChatGPT ainda tem role admin, scope mcp, admin_authorized=false. A divergência de metadados está provada; a causa da seleção do escopo pelo cliente não foi demonstrada. Não alterar consentimento nem escopos por inferência. O vínculo de serviço real permanece pendente após recusa explícita anterior do controle da ferramenta; não se repetiu aquela operação. Nenhum serviço reiniciado, nenhum segredo real transferido e nenhuma promoção da imagem nesta rodada. O candidato anterior e os contextos isolados estão preservados para rollback/continuidade. Próximo passo: autorização administrativa real e vínculo de serviço pelo mecanismo legítimo, depois promover somente MCP e repetir o teste autenticado no destino; inferência autônoma continua uma frente distinta.
+
+
+<!-- CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->
+## Continuidade operacional e receitas comprovadas — 05/12/2026
+
+**Missão:** ONE_CLOCK_EASYPANEL_MCP. Funil [#1977](https://github.com/ServerVpss/CentralDark/pull/1977), candidato [#2237](https://github.com/ServerVpss/CentralDark/pull/2237), head testado bee6968c4a1f95908a7ee6644537f179fd11b4a3, base 6587c2bcbd88e02c62eef446738ca69ba46c810a. BOOT b24bdd8846cd; LEIA b459afd3b579. Preservar um relógio executor, múltiplas famílias, um escritor por escopo, Megazord como composição mínima e Execution First. Nenhum merge, deploy, reinício, duplicação de serviço ou transferência de segredo neste registro. A medição abaixo complementa a anterior de 29/11; não apaga o histórico.
+
+### R1 — Fonte persistente do relógio (executado; job ainda pausado)
+
+O scratch anterior /opt/data/cache/scratch/CentralDark desapareceu. Recuperado checkout parcial e esparso dedicado em /opt/data/state/centraldark-auto-sync/source, com marcador de propriedade existente, HEAD 6587c2bc e árvore rastreada limpa na contraprova. Redirecionado atomicamente o wrapper /opt/data/scripts/centraldark-auto-sync.sh, preservando modo e backup. Reutilizar o job centraldark-auto-sync 4920cd4f84b9, não criar outro relógio. Backup: /opt/data/state/centraldark-auto-sync/wrapper-before-persistent-source-20261205T201757Z.sh.
+
+Receita de conferência no contêiner Hermes, com UID do owner (somente leitura):
+
+~~~sh
+set -eu
+source=/opt/data/state/centraldark-auto-sync/source
+wrapper=/opt/data/scripts/centraldark-auto-sync.sh
+test "$(git -C "$source" rev-parse HEAD)" = 6587c2bcbd88e02c62eef446738ca69ba46c810a
+test -z "$(git -C "$source" status --porcelain -uno)"
+printf '%s  %s\n' cf3b760ac20cec05b25907f8e06cdfa87f9ea20c7c698c2174bf75d4916b25d1 "$wrapper" | sha256sum -c -
+~~~
+
+Fingerprint anterior do wrapper: a0fe5f796d5c04423630f3f9076de91893715fd5da16ca5f05eb0605a348289c. Se algum material mudar, revalidar apenas o cone afetado; não restaurar backup ou repetir mutação automaticamente. A prova preserva a fonte, não a reativação do relógio. Na inspeção anterior: 3 jobs ativos/3 pausados; 7 famílias/20 bindings, equivalência física raiz/Core 0/20 (19 ausentes, 1 divergente); preflight de skills timeout exit 124; credencial de dispatcher não comprovada. Reconciliar os owners físicos antes de religar, sem promoção/merge automático. [Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7444998179).
+
+### R2 — Correção mínima do adaptador Hermes (18/18, bancada isolada)
+
+O nome anterior na porta 8642 falhou em DNS a partir do MCP; rota privada já existente centraldark-hermes-active:8643 respondeu health 200 e capabilities anônima 401. Não confundir processo vivo com serviço Swarm 0/1. Preservar volumes, motor e autenticação. A correção permite apenas o par observado, mantém os destinos anteriores e rejeita outros hosts/portas/path/credenciais em URL. Não expor listener publicamente.
+
+Receita efetivamente executada na Contabo, usando a imagem e suas dependências existentes. Antes de executar, confirmar os três hashes Git abaixo e o ID da imagem; se faltar qualquer dependência ou o candidato, revalidar, não instalar nem alterar produção.
+
+~~~sh
+set -eu
+d=/srv/centraldark/hermes-private-route-candidate.4VvbNt
+p=/app/CentralDark-Core/apps/modulos/mcp/candidate
+image=sha256:c6f4b47cfc6c979772c961d60e3da2b2994bf6b7353ce20fbbc80225bddbab0d
+for target in src dist; do
+  docker run --rm --network none --read-only --cap-drop ALL \
+    --security-opt no-new-privileges -e MCP_TEST_TARGET="$target" \
+    --mount "type=bind,src=$d,dst=$p,readonly" \
+    --entrypoint node "$image" --test "$p/tests/hermes-native.test.mjs"
+done
+~~~
+
+| Arquivo no módulo MCP | Git blob conferido com #2237 |
+|---|---|
+| src/tools/core/hermes_delegar_tarefa.js | 05fd049994f264d1ceaff72fa356662c21119213 |
+| dist/tools/core/hermes_delegar_tarefa.js | 6432befa3b2227ff4132584f79f4a5a627cbdc18 |
+| tests/hermes-native.test.mjs | 8e31211777e287a9e3a4e815d5741ef00a6554ef |
+
+Resultado: 9/9 src + 9/9 dist, exit 0, blobs idênticos. Primeira falha de bancada por zod ausente foi corrigida apenas montando o candidato sob o workdir existente, onde a imagem já possui node_modules. Não confundir fixture com autorização real. Guardar deltas em commit atômico: ler HEAD e tree, criar blobs, comparar hashes testados, criar tree/commit sobre o pai exato e atualizar somente a branch com lease expected_sha e sem force; ler novamente PR, arquivos e HEAD. Não repetir testes verdes sem mudança do fingerprint.
+
+### R3 — Cooperação e continuidade nomeada (executado)
+
+Reutilizado Kanban nativo: tarefa t_9e85d5cc, chave CD-EASYPANEL-ONE-CLOCK-20261205-HERMES-VPS, run #74, 217s, terminal; resultado substantivo PARTIAL. Não criar outra tarefa para repetir esse PASS. A consulta existente é hermes kanban show t_9e85d5cc. O resultado não prova binding autenticado.
+
+Reutilizados os adaptadores já instalados /opt/hermes/CentralDark-Core/scripts/hermes/verified-checkpoint.py (blob eb639cff05917321434c54568c1f6d0ff122932f) e centraldark-entry.py (17910484e5f695c8d76c9054d4496803c5e6d381). Checkpoint ONE_CLOCK_EASYPANEL_MCP persistido em /opt/data/.hermes/centraldark/verified-execution/ONE_CLOCK_EASYPANEL_MCP. LAST_PASS=PERSISTENT_SOURCE_READBACK, log 2f639e18ade0, receipt 4987190bc77e6aa0e509476d5e204d6d2f2250c9d867120e700db3c23c9112df. Verify/status/resume em processos separados confirmaram o mesmo hash. [Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445171693). Não provar retomada após restart ou entre contas por essa medição.
+
+### R4 — Replay verificável, sem modificar estado vivo (3/3)
+
+Primeira tentativa interrompida por REPLAY_CONSUMER_DRIFT: loader instalado blob 44f831bb12aeb2620fd673bdd9655a8ba192c242, main b287cfe26ed6109079ba8c74906fe9d73c15ad2e. Materializados apenas loader e helper canônicos em diretório temporário, helper 376ce245d62ae5abfd533704a429e381aca98890, conferidos contra a fonte fixada. O owner de checkpoints pode reparar ponteiro ao ler; por isso a receita copia journal e current.json para bancada privada temporária e verifica os bytes originais antes/depois, sem expor o conteúdo do journal. Sem substituir o loader instalado.
+
+Receita executável no [registro de claims existente](../../../docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json), chave HERMES_NAMED_CHECKPOINT_READBACK, fingerprint c0d76faa64645253fc27a8c848eab15949e3b6926973a0c0a807833762d78483. O estado SEALED_PROVEN refere-se estritamente à recuperação do checkpoint testado com o consumidor canônico isolado; a ativação automática pelo consumidor instalado permanece PENDENTE. Não usar fingerprint antigo se o receipt, owner, loader, helper ou alvo mudar.
+
+| Contraprova real na VPS | Resultado |
+|---|---|
+| Fingerprint e receipt corretos | exit 0 REUSE_CRYSTAL, execution_pass=true, proof_pass=true |
+| Fingerprint incompatível | exit 7 REVALIDATE, executed=false |
+| Receipt incompatível | exit 7 DELTA_NEW, expected_effect_match=false |
+
+Para reutilizar, materializar os dois blobs canônicos no mesmo diretório temporário e conferir seus hashes, medir os seis materiais do fingerprint no alvo, usar a registry do mesmo HEAD e chamar o replay-run existente com --repo apontando para o Core válido, --registry para o arquivo verificado, --claim HERMES_NAMED_CHECKPOINT_READBACK, --owner scripts/hermes/verified-checkpoint.py, --dependency-fingerprint medido, --binding EXPECTED_RECEIPT=<hash verificado> e --timeout 25. Não passar --allow-mutation. Os comandos e as contraprovas exatas estão na entrada do registro; não reimplementar outro executor. O teste usou registry temporária com a mesma entrada e o CLI real. Esta receita é leitura de snapshot; não automatiza reparo ou evolução do checkpoint.
+
+### R5 — Handoff de autenticação (público aprovado; serviço pendente)
+
+Iniciar consentimento pelo cliente MCP legítimo, abrir a tela oficial de autorização e permitir ao humano confirmar os escopos solicitados. O usuário autorizou admin mcp. Readback real: mcp_account_info({}) -> ok=true, role=admin, oauth_scope=admin mcp, admin_authorized=true. Depois, mcp_admin_call({tool:"hermes_delegar_tarefa",input:{acao:"status"},confirmAdmin:""}) retornou HERMES_NATIVE_URL_REQUIRED, effectVerified=false. Preservar a distinção: autorização OAuth da sessão não é credencial de serviço. Não copiar segredo de outro runtime, registrar valores de credenciais, ampliar escopos ou contornar recusa. Binding CENTRALDARK_HERMES_API_URL e credencial de serviço no owner administrativo legítimo; nenhuma alteração de configuração nesta rodada. [Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445254839). Validar GET /v1/capabilities autenticado e efeito de delegação após promoção autorizada pelo owner, não pelo candidato ainda aberto. Promoção main-pinned existente e ausência de autorização de merge continuam limites.
+
+### R6 — Observabilidade aplicada ao comportamento do agente (intenção; implementação pendente)
+
+A intenção humana é tornar visíveis no chat do Harness as chamadas reais, início/fim, resultado, erro, duração, prova, bloqueio e próximo cursor, para depurar código e comportamento operacional. Reaproveitar dispatcher, logs, ledger de notificações, History Rendezvous, sino e eventos do motor já existentes. Não tratar resumo de contexto ou código exibido como prova de execução; não reproduzir raciocínio privado nem payloads com segredos. Classificar e deduplicar eventos observáveis com correlation_id, mission_id, tool, fase, status e referências de prova; autenticação e acesso de cada consumidor devem ser medidos. Não criar novo brain/MCP/relógio/ledger por esta nota.
+
+**Fio integral preservado:** concluir binding interno autenticado, reconciliar as 20 ligações do relógio, integrar MCP nativo do EasyPanel no provider existente, vigilância independente cruzada de heartbeat/infra e entrega de eventos ao sino, depois provar observabilidade no Harness e recuperação entre sessões. Halo/Casa permanecem em seus próprios escopos e rastros. LAST_PASS=REPLAY_SNAPSHOT_3_OF_3; NEXT_CURSOR=AUTHORIZED_HERMES_SERVICE_BINDING; FIXED_POINT=OPEN.
+<!-- /CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->
