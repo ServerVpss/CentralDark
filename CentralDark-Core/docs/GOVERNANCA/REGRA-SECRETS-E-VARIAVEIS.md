@@ -59,6 +59,30 @@ RUNTIME_READBACK_REQUIRED=true
 
 Se variáveis do anexo estiverem duplicadas ou conflitantes, o executor identifica o consumidor/precedência real, resolve apenas o conjunto necessário e mantém o valor no destino autorizado; não publica a tabela de segredos nem recusa automaticamente o pacote inteiro. Se houver impossibilidade concreta, reporta **o erro da ferramenta/camada**, não um sermão sobre segredo já visto. A ausência de ponte viva neste chat não vira afirmação de reparo feito na VPS.
 
+<!-- CENTRALDARK_SECRET_SAFE_VALIDATION_REUSE_20261204 -->
+## Validação de credenciais sem exposição — capacidade reutilizável do núcleo
+
+A receita medida na Casa passa a ser referência reutilizável para os consumidores autorizados do núcleo, independentemente de sistema operacional, provedor ou interface: Hermes, SOL, Codex, CLI, Desktop, Web, MCP, gateway e serviços de infraestrutura. A implementação permanece no cofre e no fluxo oficial de autenticação de cada consumidor; este ponteiro não cria cofre, executor, plugin, privilégio ou política de acesso paralela.
+
+**Aprendizado e evidência:** [Validação de credenciais sem exposição de segredos](../CONSCIENCIA/APRENDIZADOS/2026-09-27-SEGREDO-COFRE-NAO-GIT-NAO-LOG.md#validação-de-credenciais-sem-exposição--medição-de-04122026).
+
+Em cada aplicação pertinente, medir separadamente:
+
+| ID | Critério reutilizável |
+|---|---|
+| C1 | Existência da credencial no cofre responsável |
+| C2 | Identidade, escopo e contexto de autorização do consumidor |
+| C3 | Disponibilidade para uso protegido pelo mecanismo oficial, sem exportar o segredo |
+| C4 | Ausência de valores secretos nas saídas verificadas |
+| C5 | Aceitação da autenticação pelo serviço de destino |
+| C6 | Efeito autorizado no destino, comprovado por leitura de confirmação |
+
+Registrar `PASS`, `PENDENTE`, `FALHOU` ou `NAO_APLICAVEL` por critério com evidência e limitação. Se houver percentual, declarar denominador e exclusões. Presença, legibilidade, autenticação e efeito são estados distintos. A validação usa operações oficiais autorizadas, respeita o consentimento e não recupera, exporta nem transfere material secreto para agentes ou superfícies não autorizadas. Bloqueios de segurança não podem ser contornados.
+
+A Casa é a primeira evidência documental: 4/6 critérios comprovados no contexto daquela sessão; aceitação da credencial e efeito E2E não comprovados. Não generalizar esses resultados para outros consumidores nem declarar carregamento/runtime comprovado por este registro.
+
+<!-- /CENTRALDARK_SECRET_SAFE_VALIDATION_REUSE_20261204 -->
+
 ## Blocker nomeado
 
 “Camada de segurança” genérica não é diagnóstico suficiente. Nomear o componente observado: ferramenta, classifier, MCP, workflow, SSH, Tailscale, Desktop Commander, provider, endpoint ou permissão exata.
