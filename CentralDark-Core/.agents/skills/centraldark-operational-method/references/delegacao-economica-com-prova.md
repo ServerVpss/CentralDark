@@ -144,3 +144,7 @@ Ao alterar mecanismo, fingerprint ou ambiente, revalidar o cone afetado.
 [Aprendizado e comprovantes](../../../../docs/CONSCIENCIA/APRENDIZADOS/2026-12-03-omega-swarm-hermes-prova-e-continuidade.md)
 · [Lembrança da intenção](../../../../docs/CONSCIENCIA/LEMBRANCAS/05-aprendizados-kaizen/2026-12-03-OMEGA-SWARM-CONTINUIDADE.md).
 <!-- /CENTRALDARK_OMEGA_RECEITA_REPLAY_20261203 -->
+
+### Rodada visual cooperativa Ômega
+
+Quando a delegação envolve inputs visuais em janelas, aplicar primeiro o [gate de quantidade humana do owner Ômega](../../../../docs/CONSCIENCIA/PROGRAMAS/BOOT-ENXAME-OMEGA-20260924.md#8-enxame-ômega-visual--quantidade-e-alvos-por-rodada-05122026) e a [receita visual multicursor existente](UI-MULTIJANELA-ROTAS-CACHE-20261030.md). Na retomada, recuperar N, mapa e handoffs sem duplicar; medir capacidade viva, mapear editores, um escritor por escopo e um cursor por agente visual ativo. Reusar a prova de 25/11 (quatro sessões/cursores visíveis, inputs ordenados por writer único); não repetir teste válido, não confundir paralelismo de agentes/cursores com cliques verdadeiramente simultâneos. Não aplicar o gate a enxame não visual nem inflar N para completar quota.
