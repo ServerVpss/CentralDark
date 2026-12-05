@@ -2,6 +2,57 @@
   "schema": "centraldark.proven-claims-lock.v1",
   "owner": "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-DETERMINISTIC-LOCK.yml",
   "claims": {
+    "CASA_REMOTE_READ": {
+      "claim_key": "CASA_REMOTE_READ",
+      "owner": "scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205",
+      "lock_key": "50125cd2da37d77976d54d8766f0dab605b332094fb9d52eb29dcedab293948f",
+      "state": "CANDIDATE_HISTORICAL_REPLAY_NOT_SEALED",
+      "proof_target": "READ_ONLY_CASA_FILE_READ_OVER_EXISTING_CENTRALDARK_MCP_AND_PRIVATE_TAILSCALE_ROUTE",
+      "evidence_ref": "PR_2236_COMMENTS_7432495139_7434280948_7434360488 + CASA_ENGINE_RESULT_fdf5e8e4-70f1-4a5a-8d2a-7b798acefb8c + HEALTH_0b2d50d3-4792-4215-8204-03e383a3f8c7",
+      "observed_at": "2026-12-05",
+      "counterproof": "SOURCE_CONTRACT_PASS; LIVE_NEGATIVE_REPLAY_PENDING",
+      "receipt_ref": "scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205",
+      "proven_path_replay": {
+        "marker": "PROVEN_PATH_REPLAY_LOCK",
+        "dependency_fingerprint": "0d5087592684b9021c33324c7662aaab67bad31e450daec5d585bcd24d727787",
+        "proof_plan_hash": "e15c7a9b726bfe9eca32ce6ae6c2632edd2a7aa02c08ff9c6f6e8e91fb5d3647",
+        "result_schema_hash": "58be465a91639c6c60097770c3d8fd7510b097d736ad2c2770230c4aae2c0578",
+        "effect_schema_hash": "9973dd806078fcb0e5ce1dcef6266f378fa34bbdfe49ebfca77be40da3f2155f",
+        "execution_commands": [
+          "resolve existing protected CENTRALDARK_CASA_BRIDGE_TOKEN reference without reading its value",
+          "call centraldark_casa_status",
+          "call centraldark_casa_read_file for the approved non-sensitive target",
+          "persist only the sanitized correlation and result shape",
+          "re-read the target and compare result, format and effect"
+        ],
+        "proof_commands": [
+          "HTTP status == 200",
+          "execution == CASA_ENGINE_RESULT",
+          "route == CASA_TAILSCALE_NATIVE",
+          "target content == ref: refs/heads/main",
+          "engine_connected == true and remote_vendor == false",
+          "no credential value appears in output or receipt"
+        ],
+        "expected_results": [
+          "READ_ONLY_CASA_REMOTE_READ=HISTORICAL_PASS",
+          "RESULT_SCHEMA=centraldark.casa-remote-read.result.v1",
+          "LEGACY_TAILSCALE_ROUTE=PRESERVED",
+          "NATIVE_ACCOUNT_TRANSPORT=NOT_PROVEN",
+          "HERMES_CONTABO_CONSUMER=NOT_PROVEN"
+        ],
+        "environment_bindings": [
+          "CENTRALDARK_CASA_BRIDGE_TOKEN_REFERENCE",
+          "CENTRALDARK_CASA_TAILSCALE_HOST",
+          "CENTRALDARK_CASA_ENGINE_ENTRY",
+          "PAIRED_DEVICE_IDENTITY",
+          "APPROVED_READ_TARGET"
+        ],
+        "self_test_command": "run the read-only preflight and one authorized non-sensitive file read through the existing MCP Casa tool; compare the sanitized result to the declared schema",
+        "self_test_result": "HISTORICAL_PASS_ONLY_UNTIL_CURRENT_AUTHORIZED_REPLAY",
+        "result_match_policy": "RESULT_SCHEMA_AND_EXPECTED_EFFECT_MUST_MATCH",
+        "raw_output_byte_equality_required": false
+      }
+    },
     "TAILSCALE_WINDOWS_CONNECTIVITY_PATH": {
       "claim_key": "TAILSCALE_WINDOWS_CONNECTIVITY_PATH",
       "owner": "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/HERMES-AUTOCONFIG-RUNTIME.yml",

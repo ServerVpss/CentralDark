@@ -18,6 +18,15 @@ updated: 2026-08-27
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
 
+<!-- CENTRALDARK_CASA_REMOTE_READ_RECIPE_20261205 -->
+## Aprendizado — Casa Commander próprio: capacidade, consentimento e migração (05/12/2026)
+
+- **Prova preservada:** a ferramenta própria `centraldark_casa_read_file` leu `F:\CentralDark\.git\HEAD` com HTTP 200, `CASA_ENGINE_RESULT`, rota `CASA_TAILSCALE_NATIVE` e retorno `ref: refs/heads/main`; o Remote Desktop Commander externo não participou. Referências: PR #2236, comentários 7432495139, 7434280948 e 7434360488; correlações sanitizadas no contrato Casa Commander.
+- **Aprendizado:** `READ_ONLY_TOOLS` conter `read_file` não autoriza a sessão de atendimento. O fluxo de suporte consentido só publica e chama `list_directory`; administração requer identidade, dispositivo, escopo e política existentes; CHAT_ONLY não executa ferramentas administrativas. Não ampliar consentimento para esconder lacuna de paridade.
+- **Proteção:** token da ponte é referência no cofre DPAPI do executor Windows, não conteúdo para documentos, logs ou Git. Health, processo e porta não provam execução autorizada; Tailscale saudável não prova transporte nativo por conta/dispositivo nem consumo pelo Hermes Contabo.
+- **Continuidade:** a receita candidata `PROVEN-EXECUTABLE-RECIPE.yml#CASA_REMOTE_READ` preserva erros históricos (partida fria do motor, health sem tool call, DPAPI sem validade de sessão) e sua recuperação. A rota antiga fica documentada e recuperável até que paridade, recibo, recuperação, rollback e consumo real sejam comprovados.
+<!-- /CENTRALDARK_CASA_REMOTE_READ_RECIPE_20261205 -->
+
 <!-- CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
 ## Aprendizado — diretórios com ponto, configuração e memória dos agentes (05/12/2026)
 

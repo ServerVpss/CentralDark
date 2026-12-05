@@ -242,6 +242,108 @@ invariants:
 next_cursor: CI_SAME_HEAD_THEN_RUNTIME_TIK_TAK_REPLAY_RECIPE
 
 recipe_instances:
+  CASA_REMOTE_READ:
+    claim_key: CASA_REMOTE_READ
+    version: 1
+    status: CANDIDATE_HISTORICAL_REPLAY_NOT_SEALED
+    owner: scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205
+    registry: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json#CASA_REMOTE_READ
+    objective: >-
+      Reproduzir uma leitura somente leitura na Casa pelo MCP próprio CentralDark,
+      dispositivo pareado e executor local, preservando a rota Tailscale e a ponte
+      existentes até que a sucessão nativa tenha paridade comprovada.
+    preconditions:
+      - protected CENTRALDARK_CASA_BRIDGE_TOKEN reference is available to the existing Windows executor and MCP consumer; never print its value
+      - paired device, existing Casa Agent and local engine identity are remeasured
+      - caller is in the existing administrative read path; support consent and CHAT_ONLY are not substitutes
+      - target is explicitly approved and non-sensitive
+    dependencies_effective:
+      - CentralDark MCP: apps/modulos/mcp/src/tools/casa/casa-private.js
+      - Casa Agent: scripts/remote-bridge/canonical/CentralDark-Casa-Agent.mjs
+      - local engine binding: CENTRALDARK_CASA_ENGINE_ENTRY
+      - private transport: Tailscale Serve :9100 to 127.0.0.1:9101
+      - installer/recovery owner: scripts/remote-bridge/canonical/CentralDark-Casa-OneShot.ps1
+      - protected credential store: DPAPI_CURRENT_USER loaded by the existing Windows executor
+    dependency_fingerprint: 0d5087592684b9021c33324c7662aaab67bad31e450daec5d585bcd24d727787
+    proof_plan_hash: e15c7a9b726bfe9eca32ce6ae6c2632edd2a7aa02c08ff9c6f6e8e91fb5d3647
+    result_schema_hash: 58be465a91639c6c60097770c3d8fd7510b097d736ad2c2770230c4aae2c0578
+    effect_schema_hash: 9973dd806078fcb0e5ce1dcef6266f378fa34bbdfe49ebfca77be40da3f2155f
+    execution_policy: READ_ONLY_AUTHORIZED_REPLAY_ONLY
+    environment_bindings:
+      adaptable:
+        - CENTRALDARK_CASA_TAILSCALE_HOST
+        - PAIRED_DEVICE_IDENTITY
+        - APPROVED_READ_TARGET
+        - MCP_CONSUMER_IDENTITY
+      protected_references:
+        - CENTRALDARK_CASA_BRIDGE_TOKEN_REFERENCE
+        - DPAPI_CURRENT_USER_STORE
+      forbidden_semantic_mutations:
+        - PRINT_OR_COMMIT_CREDENTIAL_VALUE
+        - RESTART_SERVICE
+        - CHANGE_PERMISSION
+        - REMOVE_TAILSCALE_OR_BRIDGE_TOKEN
+        - EXPAND_SUPPORT_CONSENT
+        - PROMOTE_NATIVE_ACCOUNT_TRANSPORT_WITHOUT_PARITY
+    execution_sequence:
+      - LOAD_CLAIM_AND_COMPARE_DEPENDENCY_FINGERPRINT
+      - MEASURE_EXISTING_CASA_AGENT_ENGINE_PAIRED_DEVICE_AND_ROUTE
+      - VERIFY_PROTECTED_REFERENCE_PRESENCE_WITHOUT_READING_VALUE
+      - CALL_centraldark_casa_status
+      - CALL_centraldark_casa_read_file_FOR_APPROVED_NON_SENSITIVE_TARGET
+      - RECORD_SANITIZED_CORRELATION_RESULT_FORMAT_AND_EFFECT
+      - RE_READ_TARGET_AND_COMPARE_RESULT_FORMAT_EFFECT
+    expected_result_format_effect:
+      result_schema: centraldark.casa-remote-read.result.v1
+      required_result_fields: [ok, httpStatus, route, execution, correlation_id, tool, result]
+      expected_result: "ref: refs/heads/main"
+      expected_effect: READ_ONLY_CASA_ENGINE_RESULT_WITH_EXISTING_ROUTE_PRESERVED
+      administrative_boundary: ADMIN_ONLY_WITH_EXISTING_IDENTITY_DEVICE_SCOPE_AND_POLICY
+      support_boundary: SUPPORT_CONSENT_LIST_DIRECTORY_ONLY
+      chat_only_boundary: NO_ADMINISTRATIVE_TOOLS_OR_EXECUTION
+    positive_proof:
+      historical:
+        - correlation_id: fdf5e8e4-70f1-4a5a-8d2a-7b798acefb8c
+          tool: centraldark_casa_read_file
+          target: F:\\CentralDark\\.git\\HEAD
+          http: 200
+          duration_ms: 602
+          execution: CASA_ENGINE_RESULT
+          route: CASA_TAILSCALE_NATIVE
+          result: "ref: refs/heads/main"
+        - correlation_id: 0b2d50d3-4792-4215-8204-03e383a3f8c7
+          engine_connected: true
+          remote_vendor: false
+          mqtt: DISABLED
+      receipts:
+        - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7432495139
+        - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434280948
+        - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434360488
+    counterproof:
+      - READ_ONLY_TOOLS_CONTAINS_read_file_does_not_authorize_support_session
+      - support tools/list and readWithConsent are limited to list_directory
+      - health_200_or_engine_connected_does_not_prove_native_account_transport_or_Contabo_Hermes_consumption
+      - missing_or_short_bridge_token_fails_closed
+      - historical_replay_does_not_seal_current_runtime
+    recovery_and_rollback:
+      - retain current Tailscale route, protected token reference and existing Casa Agent
+      - on authorization, binding or transport failure classify the failing layer and stop blind retry
+      - do not restart services, alter permissions or remove dependencies in this recipe
+      - rollback is verified only when the preserved route performs a new authorized readback
+    history_preservation: >-
+      Uma migração arquitetural não pode utilizar a documentação da implementação nova para apagar o histórico operacional da implementação anterior. Ambas precisam coexistir documentalmente até a substituição ser comprovada.
+    self_test:
+      command: "existing MCP Casa preflight plus one authorized non-sensitive centraldark_casa_read_file; validate sanitized schema and preserve the route"
+      state: PENDING_CURRENT_AUTHORIZED_REPLAY
+    sealing_criteria:
+      - current authorized read and equivalent list operation reproduce result format and effect
+      - account and paired-device identity, isolation, consent, expiration and revocation are verified
+      - durable queue acquisition has no duplicate execution and emits a correlated receipt
+      - failure recovery and rollback are verified
+      - Contabo Hermes consumes the route in reality
+      - native account transport parity is proven before any removal of the old route
+    next_cursor: CURRENT_AUTHORIZED_READ_ONLY_REPLAY_THEN_NATIVE_PARITY_CRITERIA_WITHOUT_MIGRATION
+
   VMWARE_FORGE_OBSIDIAN_PRESERVE_GOLD_SYNC:
     claim_key: VMWARE_FORGE_OBSIDIAN_PRESERVE_GOLD_SYNC
     learning_ref: 155

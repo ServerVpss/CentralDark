@@ -29,3 +29,29 @@ Ou duplo clique no ABRIR-MENU-TRAY.cmd existente. A tarefa no Agendador inicia a
 - A mudança está inicialmente em branch/PR: não significa merge, instalação, deploy, login nem readback da Casa.
 - Não ativa permanentemente o PC desligado e não burlar controles da plataforma.
 - Os scripts históricos do Remote Desktop Commander permanecem no Git para auditoria; não são chamados pelo novo One Shot.
+
+## Casa Remote Read — candidata de receita executável (05/12/2026)
+
+Owner da receita: `docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-EXECUTABLE-RECIPE.yml#CASA_REMOTE_READ`. O claim correspondente é `PROVEN-CLAIMS.lock.json#CASA_REMOTE_READ`; ambos reutilizam `PROVEN_PATH_REPLAY_LOCK`. Esta entrada não cria bridge, cofre, loader, runner, ledger ou nova política.
+
+O fluxo comprovado historicamente foi `centraldark_casa_read_file` sobre `F:\CentralDark\.git\HEAD`: HTTP 200, resultado `ref: refs/heads/main`, duração observada 602 ms, `execution=CASA_ENGINE_RESULT`, `route=CASA_TAILSCALE_NATIVE`, correlação `fdf5e8e4-70f1-4a5a-8d2a-7b798acefb8c`. O health associado registrou `engine_connected=true`, `remote_vendor=false`, `MQTT=DISABLED`, correlação `0b2d50d3-4792-4215-8204-03e383a3f8c7`. Não houve Remote Desktop Commander externo nessa leitura. Estes são recibos históricos, não prova de transporte sem Tailscale, consumo pelo Hermes da Contabo, receita selada ou migração nativa.
+
+### Bindings, autenticação e recuperação
+
+- `CENTRALDARK_CASA_BRIDGE_TOKEN` é referência protegida: o executor Windows existente obtém o valor pelo cofre DPAPI do usuário atual; somente presença/validade é verificável. Nunca imprimir, copiar para GitHub, logar ou registrar seu valor.
+- `CentralDark-Casa-OneShot.ps1` é o gerador/instalador existente da bridge; o agente instalado, o motor local (`CENTRALDARK_CASA_ENGINE_ENTRY`), a porta local `127.0.0.1:9101`, a exposição privada Tailscale `:9100` e o MCP Contabo são bindings distintos. Processo ativo, porta aberta e health não substituem autenticação ou execução.
+- Recuperação usa o mesmo owner: classificar cofre/configuração, binding, rede/serviço ou consentimento; preservar rota e credencial existentes; não reiniciar serviço, alterar permissão, trocar token ou remover Tailscale nesta receita. Um rollback só é PASS após nova leitura autorizada pela rota preservada.
+
+### Limites de autorização
+
+- **ADMINISTRAÇÃO:** usa a identidade administrativa, dispositivo pareado, escopo e políticas já existentes. A leitura `centraldark_casa_read_file` pertence a esse fluxo quando a autorização efetiva for revalidada.
+- **ATENDIMENTO:** o consentimento local é deliberadamente limitado: `tools/list` e `readWithConsent` expõem/executam apenas `list_directory`. Não ampliar essa sessão para encobrir uma necessidade administrativa.
+- **CHAT_ONLY:** conversa com Hermes sem ferramenta administrativa ou execução remota.
+
+### Histórico, prova e sucessão
+
+Os recibos originais são [7432495139](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7432495139), [7434280948](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434280948) e [7434360488](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434360488). Erros preservados: health não prova tool call; a corrida de partida do motor exigiu aquecimento; uma presença DPAPI não prova sessão válida; suporte consentido não é administração. A solução comprovada foi manter o motor local e a rota autenticada existentes, sem usar fornecedor externo.
+
+Uma migração arquitetural não pode utilizar a documentação da implementação nova para apagar o histórico operacional da implementação anterior. Ambas precisam coexistir documentalmente até a substituição ser comprovada. Logo Tailscale, token de ponte e recuperação antiga permanecem documentados e disponíveis até a paridade nativa provar leitura, listagem, identidade/autorização, isolamento, consentimento/expiração/revogação, fila sem duplicação, recibo correlacionado, recuperação, rollback e consumo real pelo Hermes da Contabo.
+
+Estado desta receita: `CANDIDATE_HISTORICAL_REPLAY_NOT_SEALED`. `REPLAY_FUNCIONAL=PASS_HISTORICO`; `PARIDADE_NATIVA`, `HERMES_CONSUMIDOR`, `MIGRACAO` e `FIXED_POINT` continuam pendentes. Próximo cursor: executar somente o replay corrente, autorizado e somente leitura pelo owner existente; depois medir os critérios de paridade sem retirar a rota antiga.
