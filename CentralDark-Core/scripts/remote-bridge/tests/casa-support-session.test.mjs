@@ -13,13 +13,17 @@ const source = await readFile(fixtureURL, "utf8");
 test("local grant is required and limits both bridge dispatch paths", async () => {
   let clock = 0;
   let dispatches = 0;
+  let spawnCalls = 0;
   let outcome = "ok";
   let sessions;
   const logs = [];
   const key = "fixture-transport-token-no-production";
   const trace = "0123456789abcdef0123456789abcdef";
   const path = resolve("fictional-test-directory");
-  function spawn() {
+  function spawn(exe, args) {
+    spawnCalls++;
+    assert.equal(exe, process.execPath);
+    assert.deepEqual(Array.from(args), [resolve("fixture-only")]);
     const child = new EventEmitter();
     child.stdout = new EventEmitter();
     child.stderr = new EventEmitter();
@@ -45,7 +49,7 @@ test("local grant is required and limits both bridge dispatch paths", async () =
   }
   const context = vm.createContext({
     process: { env: { CENTRALDARK_CASA_BRIDGE_TOKEN: key, CENTRALDARK_CASA_WRITE_ENABLED: "true",
-      CENTRALDARK_CASA_ENGINE_ENTRY: "fixture-only" }, argv: [], platform: process.platform,
+      CENTRALDARK_CASA_ENGINE_ENTRY: resolve("fixture-only") }, argv: [], platform: process.platform,
       execPath: process.execPath, stdout: {write(value) { logs.push(value); }} },
     setTimeout(fn, time) { return setTimeout(fn, time === 6000 ? 0 : time); },
     clearTimeout, Buffer, URL,
@@ -97,6 +101,13 @@ test("local grant is required and limits both bridge dispatch paths", async () =
     sessions.revokeLocal();
     assert.equal((await request({grant})).body.error,"SUPPORT_SESSION_DENIED");
     assert.equal(dispatches,0);
+    delete context.process.env.CENTRALDARK_CASA_ENGINE_ENTRY;
+    assert.equal((await request({grant:approve()})).body.error,"SUPPORT_UPSTREAM_NOT_PROVEN");
+    assert.equal(spawnCalls,0);
+    context.process.env.CENTRALDARK_CASA_ENGINE_ENTRY = "fixture-relative";
+    assert.equal((await request({grant:approve()})).body.error,"SUPPORT_UPSTREAM_NOT_PROVEN");
+    assert.equal(spawnCalls,0);
+    context.process.env.CENTRALDARK_CASA_ENGINE_ENTRY = resolve("fixture-only");
     outcome = "revoke-during-init";
     assert.equal((await request({grant:approve()})).body.error,"SUPPORT_SESSION_DENIED");
     assert.equal(dispatches,0);
