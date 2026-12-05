@@ -239,12 +239,163 @@ else:
         self.assertEqual(value["pulse"], self.seed["pulse"])
         self.assertIn("RECEIPT=" + str(self.receipt), result.stdout)
 
+    def test_forja_sections_reject_unknown_and_unconfirmed_actions(self):
+        before = self.receipt.read_bytes()
+        for args in ((), ("0",), ("17",), ("7",), ("15",), ("1", "--confirm"),
+                     ("7", "--confirm", "extra"), ("15", "--confirm", "extra")):
+            result = self.run_owner("--section", *args)
+            self.assertEqual(result.returncode, 64, result.stdout + result.stderr)
+        self.assertEqual(self.receipt.read_bytes(), before)
+
+    def test_forja_semaforo_routes_and_preserves_owner_exit(self):
+        (self.bin / "bash").symlink_to(BASH)
+        installer = self.owner.parent / "installer"
+        installer.mkdir()
+        marker = self.base / "semaforo-calls"
+        fake = installer / "centraldark-semaforo-linux.sh"
+        fake.write_text("""#!/usr/bin/env bash
+printf '%s\\n' "$1" >> "$TEST_MARKER"
+case "$1" in --check) exit 0;; --apply) exit 23;; *) exit 99;; esac
+""")
+        env = {**self.env, "TEST_MARKER": str(marker)}
+        denied = self.run_owner("--section", "15", env=env)
+        self.assertEqual(denied.returncode, 64)
+        self.assertFalse(marker.exists())
+        check = self.run_owner("--section", "14", env=env)
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        apply = self.run_owner("--section", "15", "--confirm", env=env)
+        self.assertEqual(apply.returncode, 23, apply.stdout + apply.stderr)
+        self.assertEqual(marker.read_text(), "--check\n--apply\n")
+
+    def test_forja_conversation_requires_input_and_returns_provider_failure(self):
+        marker = self.base / "bot-calls"
+        self.stub("kylin-bot", """import json, os, pathlib, sys
+pathlib.Path(os.environ["TEST_MARKER"]).write_text(json.dumps(sys.argv[1:]))
+raise SystemExit(17)
+""")
+        env = {**self.env, "TEST_MARKER": str(marker)}
+        command = [BASH, str(self.owner), "--section", "7", "--confirm"]
+        cancelled = subprocess.run(command, env=env, input="n\n", text=True,
+                                   capture_output=True, timeout=20)
+        self.assertEqual(cancelled.returncode, 64)
+        self.assertFalse(marker.exists())
+        question = "literal ; $(echo no)"
+        failed = subprocess.run(command, env=env, input="s\n" + question + "\n",
+                                text=True, capture_output=True, timeout=20)
+        self.assertEqual(failed.returncode, 17, failed.stdout + failed.stderr)
+        self.assertEqual(json.loads(marker.read_text()), ["agent", "-m", question])
+
+    def test_forja_toolchain_reuses_owner_and_receipt(self):
+        (self.bin / "bash").symlink_to(BASH)
+        installer = self.owner.parent / "installer"
+        installer.mkdir()
+        probe = installer / "centraldark-installer-deterministic-beta1.sh"
+        probe.write_text("""#!/usr/bin/env bash
+printf 'FORJA_DEPS_STATUS=PENDING\\nFORJA_DEPS_MISSING_APT=libwebkit2gtk-4.1-dev\\n'
+exit 3
+""")
+        result = self.run_owner()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        value = json.loads(self.receipt.read_text())
+        measured = value["sources"]["forja_graphical_dependencies"]
+        self.assertEqual(measured["status"], "PENDING")
+        self.assertEqual(measured["facts"]["FORJA_DEPS_MISSING_APT"], "libwebkit2gtk-4.1-dev")
+        self.assertEqual(value["replay"], self.seed["replay"])
+        self.assertEqual(value["pulse"], self.seed["pulse"])
+        self.assertEqual(sorted(p.name for p in self.state.iterdir()),
+                         [".lock", "centraldark-inventory-reconcile.json"])
+
     def test_invalid_python_override_fails_before_receipt_mutation(self):
         before = self.receipt.read_bytes()
         result = self.run_owner(env={**self.env, "PYTHON_BIN": str(self.base / "missing-python")})
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("BLOCKED: inventory Python unavailable", result.stdout)
         self.assertEqual(self.receipt.read_bytes(), before)
+
+
+
+@unittest.skipUnless(os.name == "posix" and BASH and GIT and FLOCK,
+                     "Semaforo requires POSIX bash/git/flock.")
+class SemaforoTests(unittest.TestCase):
+    def test_local_only_paths_are_preserved_without_comparison_hash(self):
+        semaforo = OWNER.parent / "installer" / "centraldark-semaforo-linux.sh"
+        with tempfile.TemporaryDirectory(prefix="centraldark-semaforo-test-") as tmp:
+            root = Path(tmp)
+            origin = root / "origin"
+            origin.mkdir()
+
+            def git(repo, *args):
+                return subprocess.check_output(
+                    [GIT, "-C", str(repo), *args], text=True,
+                    stderr=subprocess.STDOUT, timeout=30).strip()
+
+            def write(repo, name, contents):
+                path = repo / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(contents, encoding="utf-8")
+
+            def commit(repo, message):
+                git(repo, "add", "--all")
+                git(repo, "-c", "user.name=Semaforo Test", "-c",
+                    "user.email=semaforo@example.test", "commit", "-m", message)
+
+            marker = "CentralDark-Core/scripts/trigger-fabric/centraldark_full_trigger_boot.py"
+            git(origin, "init", "--initial-branch=main")
+            write(origin, marker, "# fixture\n")
+            for name in ("dirty", "remote", "removed", "staged"):
+                write(origin, f"CentralDark-Core/{name}.txt", "baseline\n")
+            commit(origin, "baseline")
+            local = root / "local"
+            subprocess.check_call([GIT, "clone", "--quiet", str(origin), str(local)],
+                                  timeout=30)
+            write(origin, "CentralDark-Core/remote.txt", "remote update\n")
+            write(origin, "CentralDark-Core/collision.txt", "remote collision\n")
+            write(origin, "CentralDark-Core/new.txt", "remote new\n")
+            git(origin, "rm", "CentralDark-Core/removed.txt")
+            commit(origin, "new main")
+            write(local, "CentralDark-Core/dirty.txt", "unstaged\n")
+            write(local, "CentralDark-Core/staged.txt", "staged\n")
+            git(local, "add", "CentralDark-Core/staged.txt")
+            write(local, "CentralDark-Core/collision.txt", "local collision\n")
+            write(local, "outside.txt", "outside scope\n")
+            for i in range(500):
+                write(local, f"CentralDark-Core/local-only/file-{i:04d}.txt", "preserve\n")
+            before = git(local, "status", "--porcelain=v1", "--untracked-files=all")
+            state = root / "state"
+            env = {**os.environ, "CENTRALDARK_REPO": str(local / "CentralDark-Core"),
+                   "CENTRALDARK_INVENTORY_STATE_DIR": str(state),
+                   "GIT_OPTIONAL_LOCKS": "0"}
+            result = subprocess.run([BASH, str(semaforo), "--check"], env=env,
+                                    capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            log = (state / "semaforo/logs/CentralDark-Resultado-Atual.txt").read_text()
+            rows = {row["arquivo"]: row for row in (
+                json.loads(line[len("ITEM_STATE="):]) for line in log.splitlines()
+                if line.startswith("ITEM_STATE="))}
+            local_only = [row for row in rows.values()
+                          if row["estado"] == "NOVO_SO_LOCAL_PRESERVADO"]
+            self.assertEqual(len(local_only), 500)
+            for row in local_only:
+                self.assertEqual(row["sha_local"], "")
+                self.assertEqual(row["sha_main"], "")
+                self.assertEqual(row["sha_base"], "")
+                self.assertEqual(row["hash_local_estado"], "NAO_CALCULADO_SEM_BASE")
+            collision = rows["CentralDark-Core/collision.txt"]
+            self.assertEqual(collision["estado"], "NOVO_INDEPENDENTE_REVISAR")
+            self.assertEqual(collision["sha_local"],
+                             git(local, "hash-object", "--path=CentralDark-Core/collision.txt",
+                                 "--", "CentralDark-Core/collision.txt"))
+            expected = {"removed": "MAIN_REMOVEU_VM_MANTEVE", "dirty": "DELTA_SO_VM",
+                        "staged": "DELTA_SO_VM", "remote": "MUDANCA_SO_MAIN",
+                        "new": "NOVO_SO_MAIN"}
+            for name, status in expected.items():
+                self.assertEqual(rows[f"CentralDark-Core/{name}.txt"]["estado"], status)
+            self.assertEqual(rows[marker]["estado"], "ALINHADO")
+            self.assertNotIn("outside.txt", rows)
+            self.assertEqual(len(rows), 507)
+            self.assertIn("APLICADOS=0", log)
+            self.assertEqual(git(local, "status", "--porcelain=v1",
+                                 "--untracked-files=all"), before)
 
 
 if __name__ == "__main__":

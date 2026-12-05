@@ -65,6 +65,14 @@ test("dry_run prepara somente inputs, sem bypass do executor destrutivo", async 
     assert.equal(plan.tool,"centraldark_deploy_micro_fallback");
     assert.deepEqual(plan.input,{owner:"mcp",sourceSha:sha,files:[src,dist],dryRun:true});
     assert.equal(plan.runtimeDeployProven,false);
+    const pairSrc="apps/modulos/mcp/src/device-pairing.js";
+    const pairDist="apps/modulos/mcp/dist/device-pairing.js";
+    const incompletePair=unpack(await tool.handler({mode:"dry_run",owner:"mcp",sourceSha:sha,file:pairSrc},admin));
+    assert.equal(incompletePair.status,"MCP_SOURCE_DIST_PAIR_REQUIRED");
+    assert.equal(incompletePair.unit,"device-pairing");
+    const pairPlan=unpack(await tool.handler({mode:"dry_run",owner:"mcp",sourceSha:sha,file:pairSrc+","+pairDist},admin));
+    assert.equal(pairPlan.status,"NATIVE_PLAN_PREPARED_NOT_EXECUTED");
+    assert.deepEqual(pairPlan.input.files,[pairSrc,pairDist]);
   } finally { globalThis.fetch=previous; }
 });
 

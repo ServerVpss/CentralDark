@@ -59,6 +59,8 @@
 }
 .cdos-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
 /* Same compact identity frame as Halo App.css .agent-titlebar-icon. */
+.cdos-brand-box { display:grid; flex:0 0 38px; place-items:center; width:38px; height:38px; }
+
 .cdos-brand-box,
 .cdos-shell .bridge-brand-mark {
   width: 38px;
@@ -1421,6 +1423,9 @@ body:has(.cdos-agent-bridge) .cdos-titlebar-svg { display:block; flex:none; }
   .cdos-shell:has(.cdos-agent-bridge) .cdos-section-trigger > .cdos-chevron { animation:none !important; transition:none !important; }
 }
 
+
+/* Keep the requested Desktop header SVG dimension. */
+.cdos-brand-box .centraldark-rov-eye { width:29px; height:29px; }
 /* Halo chat / Jarvis parity: reuse the measured particle frame and audio controls. */
 .cdos-chat .remote-orb-area { display: flex; justify-content: flex-end; min-height: 175px; position: relative; }
 .cdos-chat .remote-jarvis { position: relative; display: flex; flex-direction: column; align-items: center; }

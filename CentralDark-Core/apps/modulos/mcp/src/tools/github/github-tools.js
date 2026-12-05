@@ -294,7 +294,7 @@ export const githubTools = [
                             && file === "docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.json")));
             if (!valid) return ok({ ok: false, status: "INVALID_CAUSAL_FILESET_OR_SOURCE_SHA" });
             if (input.owner === "mcp") {
-                for (const unit of ["tools/github/github-tools", "tools/core/mcp-policy"]) {
+                for (const unit of ["tools/github/github-tools", "tools/core/mcp-policy", "device-pairing"]) {
                     const src = "apps/modulos/mcp/src/" + unit + ".js";
                     const dist = "apps/modulos/mcp/dist/" + unit + ".js";
                     if ((files.includes(src) || files.includes(dist))

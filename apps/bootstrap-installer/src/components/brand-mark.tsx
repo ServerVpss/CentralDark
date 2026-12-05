@@ -1,7 +1,7 @@
 import { cn } from '../lib/utils'
 
-// Approved CentralDark ROV brand vector; this changes only the visual badge.
-// Keep the original installation process and Hermes command interfaces intact.
+// CentralDark ROV brand vector. Geometry is intentionally symmetric around
+// (16,16); motion is applied only by the standalone installer hero styles.
 export function BrandMark({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
@@ -11,11 +11,16 @@ export function BrandMark({ className, ...props }: React.ComponentProps<'span'>)
       {...props}
     >
       <span className="centraldark-rov-mark grid place-items-center">
-        <svg aria-hidden="true" className="centraldark-rov-eye" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth={1.2}>
-          <circle cx="16" cy="16" r="12" />
-          <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
-          <circle cx="16" cy="16" r="3.7" />
-          <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
+        <svg aria-hidden="true" className="centraldark-rov-eye" viewBox="0 0 32 32" fill="none">
+          <g className="centraldark-rov-reticle" stroke="currentColor" strokeWidth={1.2}>
+            <circle cx="16" cy="16" r="11.8" />
+            <path d="M16 1.8V6M16 26V30.2M1.8 16H6M26 16H30.2" strokeLinecap="round" />
+          </g>
+          <path className="centraldark-rov-lid" d="M5.2 16c5.7-7 15.9-7 21.6 0-5.7 7-15.9 7-21.6 0Z" stroke="currentColor" strokeWidth={1.35} />
+          <g className="centraldark-rov-gaze">
+            <circle cx="16" cy="16" r="4.1" stroke="currentColor" strokeWidth={1.35} />
+            <circle cx="16" cy="16" r="1.65" fill="currentColor" />
+          </g>
         </svg>
       </span>
     </span>

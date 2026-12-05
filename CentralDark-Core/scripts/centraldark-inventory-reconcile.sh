@@ -62,7 +62,7 @@ if [[ "${1:-}" == "--semaforo" || "${1:-}" == "--semaforo-apply" ]]; then
   fi
   exec bash "$SEMAFORO" --check
 fi
-if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
+if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" || "${1:-}" == "--section" ]]; then
   set -u
   if [[ -t 1 ]]; then
     _cd_reset=$'\033[0m'; _cd_green=$'\033[32m'; _cd_cyan=$'\033[36m'; _cd_bold=$'\033[1m'
@@ -96,7 +96,7 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
       4)
         _cd_title '⚙️ MOTORES EM EXECUCAO'
         if _cd_have pgrep; then
-          pgrep -af '(^|/)(kytensor|kylin-ai-runtime|kylin-bot)( |$)' || _cd_status 'Nenhum processo correspondente encontrado'
+          pgrep -lf '(^|/)(kytensor|kylin-ai-runtime|kylin-bot)( |$)' || _cd_status 'Nenhum processo correspondente encontrado'
         else _cd_status 'pgrep indisponivel'; fi
         ;;
       5)
@@ -114,10 +114,26 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
         ;;
       6)
         _cd_title '🦀 KYLINBOT — STATUS'
-        if _cd_have kylin-bot; then
-          if _cd_have timeout; then timeout 8s kylin-bot status 2>&1 || _cd_status 'Status nao concluido'
-          else kylin-bot status 2>&1 || _cd_status 'Status nao concluido'; fi
-        else _cd_status 'kylin-bot nao encontrado'; fi
+        # Optional component: an offline bot never blocks the other inventory sections.
+        if ! _cd_have kylin-bot; then
+          _cd_status 'KYLINBOT=OFFLINE | MOTIVO=CLI nao instalada ou ausente do PATH'
+          return 0
+        fi
+        local _cd_bot_status='' _cd_bot_rc=0
+        if _cd_have timeout; then
+          _cd_bot_status="$(timeout 8s kylin-bot status 2>&1)" || _cd_bot_rc=$?
+        else
+          _cd_bot_status="$(kylin-bot status 2>&1)" || _cd_bot_rc=$?
+        fi
+        if [[ "$_cd_bot_rc" -ne 0 ]]; then
+          _cd_status "KYLINBOT=INDISPONIVEL | MOTIVO=consulta status exit $_cd_bot_rc; servico nao confirmado"
+          return 0
+        fi
+        if printf '%s\n' "$_cd_bot_status" | grep -Eiq 'Service:[[:space:]]+stopped([[:space:]]|$)'; then
+          _cd_status 'KYLINBOT=OFFLINE | MOTIVO=servico parado'
+          return 0
+        fi
+        printf '%s\n' "$_cd_bot_status"
         # CENTRALDARK_KYLINBOT_ONBOARD_SINGLE_WORKSPACE_20261101 — captura do assistente onboard, sem reler dados sensiveis.
         _cd_status '📂 ONBOARD_WORKSPACE_CAPTURA=/home/CentralDark-OS/.kylinbot/workspace'
         _cd_status '🪬 MULTI_WORKSPACE_PERGUNTA_CAPTURA=enabled [No] (padrao; confirmacao ainda nao observada)'
@@ -147,17 +163,20 @@ if [[ "${1:-}" == "--menu" || "${1:-}" == "--kylin-menu" ]]; then
         ;;
       7)
         _cd_title '💬 TESTAR CONVERSA (ACAO EXPLICITA)'
-        if ! _cd_have kylin-bot; then _cd_status 'kylin-bot nao instalado'; return; fi
+        if ! _cd_have kylin-bot; then _cd_status 'kylin-bot nao instalado'; return 127; fi
         printf 'Modelo/provedor pode ser remoto. Enviar pergunta? [s/N]: '
         local approval=''
-        IFS= read -r approval || return
-        [[ "${approval,,}" == 's' ]] || { _cd_status 'Teste cancelado'; return; }
+        IFS= read -r approval || return 64
+        [[ "${approval,,}" == 's' ]] || { _cd_status 'Teste cancelado'; return 64; }
         printf 'Pergunta: '
         local question=''
-        IFS= read -r question || return
-        [[ -n "${question//[[:space:]]/}" ]] || { _cd_status 'Pergunta vazia'; return; }
-        if _cd_have timeout; then timeout 45s kylin-bot agent -m "$question" || _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao (nao exibir chaves)'
-        else kylin-bot agent -m "$question" || _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao'; fi
+        IFS= read -r question || return 64
+        [[ -n "${question//[[:space:]]/}" ]] || { _cd_status 'Pergunta vazia'; return 64; }
+        local rc=0
+        if _cd_have timeout; then timeout 45s kylin-bot agent -m "$question" || rc=$?
+        else kylin-bot agent -m "$question" || rc=$?; fi
+        if [[ "$rc" -ne 0 ]]; then _cd_status 'SEM RESPOSTA: conferir provedor e autenticacao (nao exibir chaves)'; fi
+        return "$rc"
         ;;
       8)
         _cd_title '📊 DIAGNOSTICO DE LEITURA'
@@ -350,6 +369,10 @@ except (ValueError,TypeError):
         printf '\nPressione ENTER para voltar ao menu... '
         IFS= read -r _cd_enter || true
         ;;
+      16)
+        _cd_title 'DEPENDÊNCIAS GRÁFICAS DA FORJA'
+        bash "$CD_SCRIPT_DIR/installer/centraldark-installer-deterministic-beta1.sh" --forja-deps-check
+        ;;
       15)
         _cd_title '🛡️ SEMÁFORO CENTRALDARK | APLICAR COM CÓPIA DE SEGURANÇA'
         bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo-apply
@@ -358,6 +381,30 @@ except (ValueError,TypeError):
         ;;
     esac
   }
+  # GUI and CLI consume the same section functions; no menu parsing or second inventory.
+  if [[ "${1:-}" == "--section" ]]; then
+    case "${2:-}" in
+      1|2|3|4|5|6|8|9|10|11|12|13|14|16)
+        [[ $# -eq 2 ]] || { echo 'BLOCKED: unexpected section arguments' >&2; exit 64; }
+        if [[ "$2" == 14 ]]; then
+          exec bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo
+        fi
+        _cd_section "$2"
+        exit $?
+        ;;
+      7|15)
+        [[ $# -eq 3 && "${3:-}" == "--confirm" ]] || {
+          echo 'BLOCKED: explicit confirmation required' >&2; exit 64;
+        }
+        if [[ "$2" == 15 ]]; then
+          exec bash "$CD_SCRIPT_DIR/centraldark-inventory-reconcile.sh" --semaforo-apply
+        fi
+        _cd_section 7
+        exit $?
+        ;;
+      *) echo 'BLOCKED: unknown Forja section' >&2; exit 64 ;;
+    esac
+  fi
   while :; do
     printf '\n%s%s╔══════════════════════════════════════╗%s\n' "$_cd_bold" "$_cd_cyan" "$_cd_reset"
     printf '%s║  👑🪬 CENTRALDARK — USINA OPENKYLIN   ║%s\n' "$_cd_cyan" "$_cd_reset"
@@ -371,6 +418,7 @@ except (ValueError,TypeError):
     printf '║ 📊 11 MONITOR      🧿 12 XIAO K/KART ║\n'
     printf '║ 🪬 13 MCP / MULTIMODAL / CANAIS    ║\n'
     printf '║ 14 SEMÁFORO        15 RECONCILIAR   ║\n'
+    printf '║ 16 DEPENDÊNCIAS GRÁFICAS            ║\n'
 
 
     printf '%s╚══════════════════════════════════════╝%s\n' "$_cd_cyan" "$_cd_reset"
@@ -378,7 +426,7 @@ except (ValueError,TypeError):
     IFS= read -r _cd_choice || exit 0
     case "$_cd_choice" in
       0|00|q|Q) exit 0 ;;
-      1|01|2|02|3|03|4|04|5|05|6|06|7|07|8|08|9|09|10|11|12|13|14|15) _cd_section "$((10#$_cd_choice))" ;;
+      1|01|2|02|3|03|4|04|5|05|6|06|7|07|8|08|9|09|10|11|12|13|14|15|16) _cd_section "$((10#$_cd_choice))" ;;
       *) _cd_status 'Opcao invalida' ;;
     esac
   done
@@ -777,6 +825,18 @@ for rel in ('scripts/centraldark-inventory-reconcile.sh','scripts/vps/centraldar
  except (OSError,PermissionError):sha=None
  v['owners'][rel]={'status':'EXISTS' if sha else 'UNKNOWN','sha256':sha}
 s['gmail']={'status':'SEM_ACESSO','reason':'Gmail is an external authorized connector, not an env to scrape'}
+# Dependency facts belong to the existing deterministic installer; reuse its
+# read-only probe, not a second dependency inventory or receipt.
+forja_owner=next((p for p in (root/'scripts/installer/centraldark-installer-deterministic-beta1.sh',
+ root/'CentralDark-Core/scripts/installer/centraldark-installer-deterministic-beta1.sh') if p.is_file()),None)
+if platform.system()=='Linux' and forja_owner is not None:
+ k,o=call(['bash',str(forja_owner),'--forja-deps-check'],25)
+ facts=dict(line.split('=',1) for line in o.splitlines() if line.startswith('FORJA_DEPS_') and '=' in line)
+ status=facts.get('FORJA_DEPS_STATUS','UNKNOWN')
+ if (k,status) not in ((0,'PROVED'),(3,'PENDING')):status='UNKNOWN'
+ s['forja_graphical_dependencies']={'status':status,'facts':facts}
+else:
+ s['forja_graphical_dependencies']={'status':'UNKNOWN','reason':'NOT_LINUX_OR_OWNER_UNAVAILABLE'}
 
 import collections,re,time
 from zoneinfo import ZoneInfo,ZoneInfoNotFoundError

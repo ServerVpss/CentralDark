@@ -164,7 +164,7 @@ def test_update_via_zip_aborts_before_download_when_dirty(
         _porcelain_run(" M keep-me.txt\n?? agent/scratch/wip.py\n"),
     )
 
-    with patch("urllib.request.urlretrieve") as download:
+    with patch("hermes_cli.update_cmd_zip._fetch_update_zip") as download:
         with pytest.raises(SystemExit) as exc_info:
             update_cmd._update_via_zip(SimpleNamespace(branch=None))
 

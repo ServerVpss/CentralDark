@@ -79,7 +79,16 @@
     "RUNTIME_RECEIPT_PATH",
     "REPOSITORY_RECEIPT_STATUS",
     "LEGACY_PR_MOTHER_REF",
-    "NEXT_CURSOR"
+    "NEXT_CURSOR",
+    "OPERATION_ID",
+    "RESOURCE_ID",
+    "RUNTIME_DRIVER",
+    "EXIT_CODE",
+    "ROLLBACK_STATE",
+    "FAILURE_PHASE",
+    "RUNTIME_LAYOUT",
+    "RUNTIME_FILESET",
+    "SOURCE_ONLY_FILESET"
   ],
   "consumers": {
     "human": "MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.md",
@@ -144,15 +153,21 @@
     "runtime_receipt_is_versioned_proof": false,
     "repository_promotion_requires_readback": true,
     "local_receipt_without_repository_receipt": "PARTIAL_NOT_GLOBAL_SEAL",
-    "no_new_pr_mother": true
+    "no_new_pr_mother": true,
+    "failure_receipt_required": true,
+    "receipt_schema": "centraldark.main-pinned-runtime-fast-path.receipt.v3",
+    "atomic_replace": true,
+    "readback_required": true,
+    "ambiguous_prepared_blocks_replay": true,
+    "failure_phase_preserved": true
   },
   "build_on_vps": {
     "mode": "REUSE_EXISTING_SCRIPT",
     "script": "scripts/vps/main-pinned-microdeploy.sh",
     "applicable_owner": "mcp",
-    "trigger": "when src/tools/github/github-tools.js or src/tools/core/mcp-policy.js is promoted",
-    "compile": "tsc -p tsconfig.json --noResolve against clean worktree using preexisting VPS node_modules",
-    "test": "node --test apps/modulos/mcp/tests/admin-ssh-microdeploy.test.mjs in scratch",
+    "trigger": "when a paired MCP src/dist unit is promoted, including device-pairing.js",
+    "compile": "tsc -p tsconfig.json against clean worktree using preexisting VPS node_modules",
+    "test": "node --test apps/modulos/mcp/tests/admin-ssh-microdeploy.test.mjs apps/modulos/mcp/tests/centraldark-capabilities.test.mjs in scratch",
     "source_dist_pair_required": true,
     "executable_source_SHA_from_main": true,
     "no_dependency_install_on_runtime": true,
@@ -160,8 +175,19 @@
     "runtime_admin_catalog_readback_required": true,
     "deploy_runtime_state": "PENDING_PROOF",
     "full_mcp_p0_allowlist_ready_in_main": true,
-    "pair_count": 8,
-    "recipe_json_causal_promotion": true
+    "pair_count": 9,
+    "recipe_json_causal_promotion": true,
+    "runtime_projection": {
+      "scope": "MCP Docker device-pairing src/dist causal pair only",
+      "source_root": "CentralDark-Core within the pinned Git worktree",
+      "source_dist_pair_required": true,
+      "compiled_layout": "DIST_ONLY only when the entire src directory is absent and dist/index.js exists as a regular non-symlink",
+      "full_layout": "FULL requires all requested files to exist",
+      "runtime_fileset": "only existing proven targets; source-only pairing src remains validated and built, never created in dist-only image",
+      "unknown_layout": "FAIL_CLOSED",
+      "receipt": "fileset remains causal; runtime_fileset and source_only_fileset explicitly distinguish effects; baseline covers runtime targets",
+      "fixture_test": "scripts/vps/tests/main-pinned-microdeploy-contract.test.sh"
+    }
   },
   "replay_improvements": {
     "same_fingerprint": "reuse existing recipe and executor",
@@ -172,7 +198,12 @@
       "rollback_armed_before_first_copy",
       "build_and_test_mcp_in_clean_scratch",
       "main_sha_and_causal_fileset",
-      "receipt_source_build_health_and_runtime_readback"
+      "receipt_source_build_health_and_runtime_readback",
+      "docker_runtime_owner_verified",
+      "failure_receipt_before_cleanup",
+      "operation_and_resource_id_in_receipt",
+      "controlled_failure_after_promotion_before_restart",
+      "ambiguous_prepared_receipt_blocks_replay"
     ],
     "ssh_runner": "RETIRED_GITHUB_HOSTED_NO_PAID_RUNNER",
     "ssh_hosted_billing_run_id": 39912949599,
@@ -197,7 +228,22 @@
     "paid_github_hosted_runner_required": false,
     "ssh_private_casa_vps": "OPTIONAL_TRANSPORT_ONLY",
     "retired_workflow": ".github/workflows/vps-ssh-exec.yml",
-    "runtime_deploy_state": "PENDING_PROOF"
+    "runtime_deploy_state": "PENDING_PROOF",
+    "runtime_driver": "docker",
+    "runtime_resource": "centraldark_mcp-mcp-1",
+    "runtime_override_env": "CENTRALDARK_MCP_CONTAINER",
+    "runtime_identity": [
+      "container_id",
+      "image_id",
+      "image_ref",
+      "config_fingerprint"
+    ],
+    "repo_discovery": "git rev-parse --show-toplevel from script directory, overridable by CENTRALDARK_REPO",
+    "target_root_override_env": "CENTRALDARK_MCP_TARGET_ROOT",
+    "backup_root_override_env": "CENTRALDARK_FASTPATH_BACKUP_ROOT",
+    "tmp_root_override_env": "CENTRALDARK_TMP_ROOT",
+    "pm2_home_override_env": "CENTRALDARK_PM2_HOME",
+    "literal_path_placeholders_allowed": false
   },
   "global_recipe_priority": {
     "enabled": true,
@@ -276,6 +322,8 @@
         "apps/modulos/mcp/dist/tools/github/github-tools.js",
         "apps/modulos/mcp/src/tools/github/github-write.js",
         "apps/modulos/mcp/dist/tools/github/github-write.js",
+        "apps/modulos/mcp/src/device-pairing.js",
+        "apps/modulos/mcp/dist/device-pairing.js",
         "docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.json"
       ],
       "source_dist_causal_pair_required": true,
@@ -285,7 +333,7 @@
         "SOURCE_SHA_VERIFIED_IN_MAIN",
         "SCRATCH_REALPATH_AND_CLEAN",
         "MCP_BUILD_DEPS_PRESENT",
-        "SYSTEMD_MCP_OWNER_ACTIVE",
+        "DOCKER_MCP_OWNER_ACTIVE",
         "EXISTING_RECEIPT_FINGERPRINT_CHECK"
       ],
       "build_on_vps": "tsc --project apps/modulos/mcp/tsconfig.json",
@@ -301,7 +349,9 @@
         "NO_HOSTED_DEPLOY_DISPATCH",
         "RECEIPT_PINNED_SHA_AND_RUNTIME_READBACK",
         "MCP_HTTP_HEALTH_RECIPE_FIRST_SCOPE_PASS",
-        "COCKPIT_READS_LIVE_MCP_HTTP_AND_CATALOG"
+        "COCKPIT_READS_LIVE_MCP_HTTP_AND_CATALOG",
+        "RECEIPT_OPERATION_ID_RESOURCE_ID",
+        "FAILURE_RECEIPT_PERSISTED_BEFORE_CLEANUP"
       ],
       "unknown_is_pass": false,
       "blocked_action": "RECORD_SAME_RECIPE_NEXT_CURSOR_NO_BYPASS",
@@ -330,5 +380,24 @@
       "independent_agent_counterproof": "CHECK_HEALTH_BODY_CATALOG_AND_COCKPIT_ADMIN_RENDER_IN_SAME_SESSION",
       "runtime_state": "PENDING_INSTALL_AND_AUTH_UI_READBACK"
     }
+  },
+  "controlled_failure_proof": {
+    "enabled_in_source": true,
+    "owner": "mcp",
+    "tool_input": "proofFailAfterPromotion",
+    "script_arg": "--proof-fail-after-promotion",
+    "point": "after promotion and before restart",
+    "expected_exit_code": 46,
+    "promoted_code_restart": false,
+    "intent_receipt": "PREPARED with atomic readback",
+    "rollback_checks": [
+      "backup hash",
+      "post-restore hash",
+      "runtime identity",
+      "health",
+      "second compensation in proof mode",
+      "unchanged measured source layout"
+    ],
+    "gates_remain_false_until_runtime_replay": true
   }
 }

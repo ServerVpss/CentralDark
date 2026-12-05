@@ -339,3 +339,41 @@ Receipt ocorre **antes** do cleanup final. Handoff só ocorre com scratch limpo.
 ## Conciliação CURRENT — PR-mãe aposentada (11/10/2026)
 
 Owner: `docs/CONSCIENCIA/LEDGER-SURFACE-ANCHOR.md` (`PR_MOTHER_ROLE=RETIRED`). #1562/#1757 permanecem somente como proveniência. O script `scripts/vps/main-pinned-microdeploy.sh` já escreve receipt **local** em `logs/receipts/`, mas **não o comita automaticamente**. Para selo global, publicar receipt versionado no repositório com readback de SHA; se pendente, classificar PARTIAL. Nenhum passo mutante, lock, permissão ou comando de reset é alterado por este delta documental.
+
+
+## Runtime Docker + receipt de falha — 2026-12-03T10:49:36.322Z
+
+**Medição real da Contabo:** o owner MCP público roda no container `centraldark_mcp-mcp-1`, imagem `centraldark/mcp:e2f8adc4-oauth-stepup`, `WorkingDir=/app/CentralDark-Core/apps/modulos/mcp`, comando `node dist/index.js` e política `unless-stopped`. O DEV separado roda `node --watch src/index.js`. Portanto, o caminho systemd do owner MCP não representa o runtime medido.
+
+**Delta no executor existente:** `scripts/vps/main-pinned-microdeploy.sh` passa a usar Docker como driver padrão do owner MCP, com override explícito por ambiente; a promoção continua causal e MAIN-PINNED, mas copia o fileset validado para o filesystem do container, reinicia somente o mesmo container e prova health. O par `src/device-pairing.js + dist/device-pairing.js` entra na allowlist/build existente. Nenhum segundo executor é criado.
+
+**Receipt/rollback:** o receipt evolui para `centraldark.main-pinned-runtime-fast-path.receipt.v3` com `operation_id`, `resource_id`, runtime driver, fileset, exit code, fase de falha e estado do rollback. Falha posterior ao armamento do trap deve persistir receipt **antes** da limpeza; rollback restaura o snapshot do mesmo container e reinicia o mesmo resource. Os gates do manifesto permanecem falsos até replay real autorizado e contraprova de compensação dupla.
+
+**Limite:** código/testes e documentação não equivalem a deploy. A quarentena permanece até prova pelo dispatcher autorizado; não usar SSH, outro executor ou alteração do manifesto para contornar o gate.
+
+
+## Prova controlada sem restart do código promovido — 2026-12-03
+
+O executor existente ganhou um modo **exclusivo de prova**, não um segundo motor. Quando `proofFailAfterPromotion=true`, o fileset causal é promovido e conferido, mas a execução falha deliberadamente **antes** do restart. O trap restaura o snapshot; como o runtime novo não chegou a reiniciar, a compensação evita um restart desnecessário e valida health/identidade sobre o processo anterior.
+
+Antes da promoção real, o mesmo receipt v3 persiste um intent `PREPARED` por escrita atômica + fsync + readback. Um `PREPARED` antigo/corrompido para o mesmo owner/resource bloqueia replay automático. O receipt final preserva a fase original da falha. Em modo de prova, o restore é repetido e cada passagem compara SHA do destino com SHA do backup.
+
+A identidade Docker passa a registrar container ID, image ID/ref e fingerprint da configuração (WorkingDir, Cmd, network, restart e mounts), verificando que o mesmo resource permanece após restart/rollback.
+
+**Importante:** implementação e testes não viram gate verde. `ACTION_PROVED`, `RECEIPT_PERSISTED`, `COMPENSATION_EXECUTED`, `ORIGINAL_STATE_RESTORED` e `DOUBLE_COMPENSATION_SAFE` só podem mudar após replay real autorizado e readback independente.
+
+
+## Descoberta de caminhos executáveis — 2026-12-03
+
+A contraprova do arquivo bruto encontrou literais `<caminho-vps>` no executor. Eles eram sintaticamente válidos, mas incompatíveis com o gate que exige caminhos absolutos. O executor agora descobre a raiz pelo próprio checkout (`git rev-parse --show-toplevel` a partir do diretório do script), com overrides explícitos por ambiente para repo, target MCP, backup, tmp e PM2. Nenhum caminho de produção é fixado no código-fonte.
+
+O teste de regressão exige ausência total do placeholder no script. Essa correção é **fonte**, não prova de deploy; os cinco gates continuam falsos.
+
+
+## Layout real do MCP Docker e fileset causal — 2026-12-03
+
+- Contabo: produção executa `node dist/index.js` e não possui diretório `src`; DEV usa `node --watch src/index.js` com fonte montada somente para leitura. Não tratar DEV como destino do executor de produção.
+- Manter o par causal `src/device-pairing.js + dist/device-pairing.js` validado no Git MAIN-PINNED e no build. Para o owner MCP Docker, resolver os caminhos reais sob `CentralDark-Core/` no checkout e na worktree.
+- Exceção MVP estrita: somente o `src/device-pairing.js` do par pode ser classificado como source-only, quando a ausência de todo o diretório src e o entrypoint dist regular forem medidos. Qualquer outro arquivo ausente, diretório parcial, symlink ou consulta inconclusiva bloqueia. Em layout FULL, exigir ambos os alvos.
+- Receipt v3 preserva `fileset` causal e registra `runtime_layout`, `runtime_fileset` e `source_only_fileset`; baseline, backup, promoção e rollback abrangem somente os alvos reais. Conferir identidade e layout antes da mutação e após compensação.
+- Contraprova em fixture isolada (Docker simulado, funções do executor): `scripts/vps/tests/main-pinned-microdeploy-contract.test.sh`. Não equivale a build do produto, deploy, recibo ou rollback real. TypeScript/dependências do checkout Contabo ainda precisam de ambiente apto; nenhum gate do manifesto é liberado por esta revisão.

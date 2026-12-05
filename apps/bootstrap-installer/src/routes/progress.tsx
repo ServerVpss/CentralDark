@@ -78,14 +78,14 @@ export default function ProgressScreen({ bootstrap }: ProgressProps) {
           <div className="mb-4">
             <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
               <span className={clsx(bootstrap.status === 'running' && 'shimmer')}>
-                {progress.done} de {progress.total} etapas concluídas
+                {progress.done} de {progress.total} etapas concluídas ou dispensadas
               </span>
               <span className="tabular-nums">{pct}%</span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
               <div
                 className="h-full bg-primary transition-all duration-300 ease-out"
-                style={{ width: `${Math.max(2, progress.fraction * 100)}%` }}
+                style={{ width: `${progress.fraction * 100}%` }}
               />
             </div>
           </div>

@@ -562,6 +562,37 @@ def _zip_stop_class(exc: BaseException, *, downloaded: bool) -> str:
     return "zip_failed" if downloaded else "download_failed"
 
 
+def _fetch_update_zip(zip_url: str, zip_path: str) -> None:
+    """Use the existing PM transport, including its durable Range checkpoints.
+
+    The GitHub ZIP endpoint does not provide a pinned SHA256 in this flow.
+    Resume only when PM can bind the bytes to a strong remote validator;
+    the existing archive commit-identity check still runs before staging.
+    Local file fixtures keep their original non-network path.
+    """
+    from urllib.parse import urlsplit
+
+    if urlsplit(zip_url).scheme == "file":
+        from urllib.request import urlretrieve
+        urlretrieve(zip_url, zip_path)
+        return
+
+    from pm.downloader import Download, Source
+
+    last_bucket = -1
+
+    def progress(done: int, total: int, _ranges) -> None:
+        nonlocal last_bucket
+        if total <= 0:
+            return
+        bucket = min(10, (done * 10) // total)
+        if bucket > last_bucket:
+            last_bucket = bucket
+            print(f"  Download: {done}/{total} bytes ({done * 100 // total}%)", flush=True)
+
+    Download([Source(zip_url, Path(zip_path))], resume=True).run(progress)
+
+
 def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = None) -> Optional[str]:
     """Download the source ZIP for *branch* and two-phase swap it into the checkout; return the commit it
     installed: the archive's own, which must equal ``target_sha`` when one is pinned.
@@ -572,13 +603,12 @@ def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = N
     from hermes_cli.update_cmd import _m
 
     import tempfile
-    from urllib.request import urlretrieve
     print("→ Downloading latest version...")
     tmp_dir = tempfile.mkdtemp(prefix="hermes-update-")
     downloaded = False
     try:
         zip_path = os.path.join(tmp_dir, f"hermes-agent-{branch}.zip")
-        urlretrieve(zip_url, zip_path)
+        _fetch_update_zip(zip_url, zip_path)
         downloaded = True
         print("→ Extracting...")
         _extract_zip_safely(zip_path, tmp_dir)

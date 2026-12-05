@@ -1,3 +1,4 @@
+import { ForjaIntegrated } from './ForjaIntegrated'
 // @ts-nocheck
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -620,7 +621,7 @@ export function NativePage({ page, onNavigate, openDesktop }) {
            <div className="cdos-status-row"><Status status="proven" /><Status status="broken" /><Status status="missing" /></div>
          </Panel></div> :
        page === "rov" ? <Library /> :
-       id ? <Capability id={id} /> : <Overview onNavigate={onNavigate} />}
+       id === "forja" ? <ForjaIntegrated /> : id ? <Capability id={id} /> : <Overview onNavigate={onNavigate} />}
     </div>
   </main>;
 }

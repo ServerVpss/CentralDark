@@ -17,6 +17,9 @@ STATE="$HOME/.local/state/centraldark/inventory-reconcile"
 if [[ -v CENTRALDARK_INVENTORY_STATE_DIR ]]; then STATE="$CENTRALDARK_INVENTORY_STATE_DIR"; fi
 command -v python3 >/dev/null || { echo 'FALHOU: python3 ausente'; exit 2; }
 command -v git >/dev/null || { echo 'FALHOU: git ausente'; exit 2; }
+# Sempre use a raiz Git real; o Core pode estar dentro de um monorepo.
+[[ "$ROOT" == /* && "$STATE" == /* ]] || { echo 'FALHOU: caminhos absolutos obrigatorios'; exit 2; }
+ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)" || { echo 'FALHOU: raiz Git nao comprovada'; exit 2; }
 python3 - "$ROOT" "$STATE" "$MODE" <<'PY'
 import ast, datetime, fcntl, hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile, time
 from collections import Counter
@@ -27,10 +30,14 @@ state=Path(sys.argv[2]).resolve()
 mode=sys.argv[3]
 logs=state/"semaforo"/"logs"
 recovery=state/"semaforo"/"recovery"
-prefix="CentralDark/"
+prefix="CentralDark-Core/"
 def git(*args, timeout=35, data=None):
-    r=subprocess.run(["git",*args],cwd=root,input=data,stdout=subprocess.PIPE,
-                     stderr=subprocess.PIPE,timeout=timeout)
+    try:
+        r=subprocess.run(["git",*args],cwd=root,input=data,stdout=subprocess.PIPE,
+                         stderr=subprocess.PIPE,timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        stage="LS_FILES_OTHERS" if args[0]=="ls-files" and "--others" in args else args[0].upper()
+        raise RuntimeError("GIT_TIMEOUT_"+stage+" limite="+str(timeout)+"s") from exc
     if r.returncode:
         raise RuntimeError("GIT_"+args[0].upper()+"_FALHOU rc="+str(r.returncode))
     return r.stdout
@@ -78,7 +85,8 @@ def read_manifest(remote_sha,base_sha):
     m=tree(remote_sha)
     if prefix+"scripts/trigger-fabric/centraldark_full_trigger_boot.py" not in m:
         raise RuntimeError("PREFIX_MAIN_CENTRALDARK_NAO_COMPROVADO")
-    return {name[len(prefix):]:v for name,v in m.items() if name.startswith(prefix)}
+    # Preserve caminhos relativos a raiz Git, inclusive o prefixo do Core.
+    return {name:v for name,v in m.items() if name.startswith(prefix)}
 def remote_sha():
     out=git("ls-remote","origin","refs/heads/main",timeout=20).decode().split()
     if not out or len(out[0])!=40:raise RuntimeError("MAIN_REMOTA_NAO_COMPROVADA")
@@ -94,12 +102,22 @@ def scan(main,base,dirty,untracked):
     names=sorted(set(main)|set(base)|dirty|untracked)
     rows=[]; count=Counter(); candidate=[]
     for rel in names:
-        if not rel or rel.startswith("/") or "\x00" in rel or any(x==".." for x in Path(rel).parts):
+        if not rel.startswith(prefix) or "\x00" in rel or any(x==".." for x in Path(rel).parts):
             raise RuntimeError("CAMINHO_INVALIDO_NO_INVENTARIO")
         path=root/rel
         old=base.get(rel); their=main.get(rel)
         oldoid=old[2] if old else ""
         theirs=their[2] if their else ""
+        # Git already listed these local-only paths. They have no comparison
+        # target and can never be apply candidates. Preserve the complete list
+        # without opening/hashing every unrelated local file across WSL 9p.
+        if old is None and their is None and rel in untracked:
+            status="NOVO_SO_LOCAL_PRESERVADO"
+            count[status]+=1
+            rows.append({"arquivo":rel,"estado":status,"sha_base":"",
+                         "sha_local":"","sha_main":"","local_sujo":rel in dirty,
+                         "hash_local_estado":"NAO_CALCULADO_SEM_BASE"})
+            continue
         local_exists=os.path.lexists(path)
         # Confiar nos objetos do HEAD apenas quando Git confirmou arquivo limpo.
         localoid=""
@@ -147,6 +165,7 @@ def apply_safe(candidates,commit):
     prepared=[];total=0
     for rel,meta,old in candidates:
         md,kind,oid=meta
+        if not rel.startswith(prefix):raise RuntimeError("CANDIDATO_FORA_DO_CORE")
         if kind!="blob" or md not in ("100644","100755"):continue
         p=root/rel
         if protected(p):continue
@@ -242,6 +261,7 @@ NOMES_PT={
     "MODO_REMOTO_REVISAR":"Permissões da versão principal precisam de revisão",
     "MAIN_REMOVEU_VM_MANTEVE":"Removido na versão principal, mantido na máquina",
     "EXCLUSAO_LOCAL_PENDENTE":"Arquivo ausente na máquina e presente na versão principal",
+    "NOVO_SO_LOCAL_PRESERVADO":"Arquivo exclusivo local preservado (sem base para hash comparativo)",
     "NOVO_SO_MAIN":"Arquivo novo disponível na versão principal",
     "NOVO_INDEPENDENTE_REVISAR":"Arquivo novo nos dois lados precisa de revisão",
     "LOCAL_SUJO_REVISAR":"Alteração local precisa ser preservada e analisada",
@@ -261,6 +281,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
     lines=["CENTRALDARK | SEMÁFORO DE CONFORMIDADE",
            "Data e hora: "+now,
            "Fonte: Git, versão principal verificada por identificação SHA",
+           "Escopo: "+prefix,
            "Versão principal (SHA): "+commit,
            "Versão local (SHA): "+head,
            "Operação: "+("Conferir" if mode=="--check" else "Aplicar com cópia de segurança"),
@@ -276,7 +297,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
     lines.append("=== SITUAÇÃO DE CADA ARQUIVO ===")
     lines.extend(r["arquivo"]+" | "+nome_pt(r["estado"]) for r in rows)
     lines.append("=== DADOS TÉCNICOS PARA AUTOMAÇÕES ===")
-    lines.extend(["DATA_HORA="+now,"FONTE=GIT_SHA_MAIN_EXATO",
+    lines.extend(["DATA_HORA="+now,"FONTE=GIT_SHA_MAIN_EXATO","ESCOPO="+prefix,
                   "MAIN_SHA="+commit,"VM_HEAD="+head,"MODO="+mode,
                   "TOTAL="+str(total),"ALINHADOS="+str(count["ALINHADO"]),
                   "PENDENCIAS="+str(pending),"APLICADOS="+str(applied["aplicados"]),
@@ -307,7 +328,7 @@ def save_logs(rows,count,commit,head,applied,previous_atual):
              "=== MUDANÇAS ENTRE PASSADO E PRESENTE ==="]
     summary.extend("Antes: "+nome_pt(old_status[r["arquivo"]])+" | Agora: "+nome_pt(r["estado"])+" | Arquivo: "+r["arquivo"] for r in transitions)
     summary.append("=== DADOS TÉCNICOS PARA AUTOMAÇÕES ===")
-    summary.extend(["DATA_HORA="+now,"MAIN_SHA="+commit,
+    summary.extend(["DATA_HORA="+now,"MAIN_SHA="+commit,"ESCOPO="+prefix,
                     "APLICADOS="+str(applied["aplicados"]),
                     "PENDENCIAS="+str(pending),"TRANSICOES="+str(len(transitions)),
                     "BACKUP="+applied["backup"]])
@@ -330,12 +351,16 @@ def run():
     commit=remote_sha()
     head=git("rev-parse","HEAD").decode("ascii").strip()
     main=read_manifest(commit,head)
-    base=tree("HEAD")
-    dirty={os.fsdecode(p) for cmd in (("diff","HEAD","--name-only","-z"),
-                                     ("diff","--cached","--name-only","-z"))
-           for p in git(*cmd).split(b"\0") if p}
+    base={name:v for name,v in tree("HEAD").items() if name.startswith(prefix)}
+    # Index vs HEAD and worktree vs index are independent; do not invoke
+    # rename detection or read every worktree blob to discover changed names.
+    dirty={os.fsdecode(p) for cmd in (("diff","--cached","HEAD","--no-renames","--name-only","-z"),
+                                     ("diff-files","--no-renames","--name-only","-z"))
+           for p in git(*cmd,"--",prefix).split(b"\0") if p}
+    # Full enumeration remains mandatory. The measured WSL 9p traversal
+    # alone takes about 32s; allow bounded headroom, never omit untracked paths.
     untracked={os.fsdecode(p) for p in
-               git("ls-files","--others","--exclude-standard","-z").split(b"\0") if p}
+               git("ls-files","--others","--exclude-standard","-z","--",prefix,timeout=90).split(b"\0") if p}
     rows,count,candidates=scan(main,base,dirty,untracked)
     applied={"aplicados":0,"backup":"","owner_tests":"PENDENTE"}
     if mode=="--apply":
