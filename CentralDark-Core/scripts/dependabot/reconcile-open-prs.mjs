@@ -52,15 +52,26 @@ const headers = {
 const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
 async function api(path, { method = 'GET', body } = {}) {
-  const response = await fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, {
-    method,
-    headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await response.text();
-  let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
-  return { status: response.status, ok: response.ok, data };
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const response = await fetch(`https://api.github.com/repos/${owner}/${repo}${path}`, {
+        method,
+        headers: { ...headers, ...(body ? { 'content-type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const text = await response.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+      return { status: response.status, ok: response.ok, data };
+    } catch (error) {
+      // An interrupted write may already have reached GitHub. Never replay it.
+      const code = error?.cause?.code ?? error?.code;
+      if (method !== 'GET' || attempt !== 0 ||
+          !['EPIPE', 'ECONNRESET', 'ETIMEDOUT', 'EAI_AGAIN', 'UND_ERR_SOCKET'].includes(code)) throw error;
+      console.warn(`GITHUB_READ_RETRY code=${code}`);
+      await wait(500);
+    }
+  }
 }
 
 async function getPr(number) {
