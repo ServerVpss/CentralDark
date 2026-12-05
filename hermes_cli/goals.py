@@ -1106,30 +1106,44 @@ class GoalManager:
     def has_contract(self) -> bool:
         return self._state is not None and self._state.has_contract()
 
-    def status_line(self) -> str:
+    def status_line(self, *, localized: bool = False) -> str:
+        # Keep the default wire/status text stable for desktop and gateway consumers.
+        # The CLI dock explicitly opts into the human-facing Portuguese projection.
+        pt = False
+        if localized:
+            from agent.i18n import get_language
+            pt = get_language().split("-", 1)[0] == "pt"
         s = self._state
         if s is None or s.status == "cleared":
-            return "No active goal. Set one with /goal <text>."
-        turns = f"{s.turns_used}/{s.max_turns} turns"
-        sub = f", {len(s.subgoals)} subgoal{'s' if len(s.subgoals) != 1 else ''}" if s.subgoals else ""
-        con = ", contract" if self.has_contract() else ""
-        gat = f", {len(s.gates)} gate{'s' if len(s.gates) != 1 else ''}" if s.gates else ""
+            return "Nenhuma missão ativa. Defina uma com /goal <texto>." if pt else "No active goal. Set one with /goal <text>."
+        turns = f"{s.turns_used}/{s.max_turns} {'ciclos' if pt else 'turns'}"
+        sub = f", {len(s.subgoals)} {'submeta' if pt else 'subgoal'}{'s' if len(s.subgoals) != 1 else ''}" if s.subgoals else ""
+        con = (", contrato" if pt else ", contract") if self.has_contract() else ""
+        gat = f", {len(s.gates)} {'verificação' if pt and len(s.gates) == 1 else 'verificações' if pt else 'gate' if len(s.gates) == 1 else 'gates'}" if s.gates else ""
         meta = f"{turns}{sub}{con}{gat}"
         if s.status == "active":
             if s.waiting_on_session and _session_waiting(s.waiting_on_session):
-                return f"⏳ Goal (parked on {s.waiting_reason or f'session {s.waiting_on_session}'}, {meta}): {s.goal}"
+                wr = s.waiting_reason or f"{'sessão' if pt else 'session'} {s.waiting_on_session}"
+                return f"⏳ Missão aguardando {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
             if s.waiting_on_pid and _pid_alive(s.waiting_on_pid):
-                return f"⏳ Goal (parked on {s.waiting_reason or f'pid {s.waiting_on_pid}'}, {meta}): {s.goal}"
+                wr = s.waiting_reason or f"{'processo' if pt else 'pid'} {s.waiting_on_pid}"
+                return f"⏳ Missão aguardando {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
             if s.waiting_until and time.time() < s.waiting_until:
                 remaining = int(s.waiting_until - time.time())
                 wr = s.waiting_reason or f"{remaining}s"
-                return f"⏳ Goal (parked {remaining}s — {wr}, {meta}): {s.goal}"
-            return f"⊙ Goal (active, {meta}): {s.goal}"
+                return f"⏳ Missão em espera por {remaining}s — {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked {remaining}s — {wr}, {meta}): {s.goal}"
+            return f"⊙ Missão em andamento · {meta} — {s.goal}" if pt else f"⊙ Goal (active, {meta}): {s.goal}"
         if s.status == "paused":
-            extra = f" — {s.paused_reason}" if s.paused_reason else ""
-            return f"⏸ Goal (paused, {meta}{extra}): {s.goal}"
+            reason = s.paused_reason
+            if pt and reason:
+                if reason.startswith("judged unachievable: "):
+                    reason = "Impedimento identificado: " + reason.removeprefix("judged unachievable: ")
+                elif reason == "user-paused":
+                    reason = "Pausada pelo usuário"
+            extra = f" — {reason}" if reason else ""
+            return f"⏸ Missão pausada · {meta}{extra} — {s.goal}" if pt else f"⏸ Goal (paused, {meta}{extra}): {s.goal}"
         if s.status == "done":
-            return f"✓ Goal done ({meta}): {s.goal}"
+            return f"✓ Missão concluída · {meta} — {s.goal}" if pt else f"✓ Goal done ({meta}): {s.goal}"
         return f"Goal ({s.status}, {meta}): {s.goal}"
 
     # --- mutation -----------------------------------------------------
