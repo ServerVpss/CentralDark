@@ -9,6 +9,10 @@ scope: "Aprendizado do scaffold operacional; não altera autoridade humana nem p
 
 # Metacognição operacional
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — cristalização incremental:** [RULES.md — EVOLVE](../../RULES.md#evolve) aponta para [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Aprendizado do scaffold não exige conclusão da missão: rever o último cristal pertinente, medir e contraprovar no mesmo alvo, preservar o último verde e persistir somente o delta útil com proveniência. Para alegação longitudinal, aplicar os verificadores de evolução já existentes na META-LUPA. Não confundir uma sequência de mudanças com uma sequência de ganhos.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 ```text
 METACOGNITION_IS_TOOL_NOT_GATE=true
 META_GRILL=ON_DEMAND

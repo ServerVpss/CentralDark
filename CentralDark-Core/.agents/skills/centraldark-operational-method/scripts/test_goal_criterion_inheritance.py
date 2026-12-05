@@ -6,7 +6,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[4]
 CONTRACT = ROOT / ".agents/skills/centraldark-operational-method/contracts/TLC23-RUNTIME-GATE.yml"
-METHOD = ROOT / ".agents/skills/centraldark-operational-method/SKILL.md"
+METHOD = ROOT / ".agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md"
+ENTRY = ROOT / ".agents/skills/centraldark-operational-method/SKILL.md"
 
 
 class GoalCriterionInheritanceTest(unittest.TestCase):
@@ -14,6 +15,7 @@ class GoalCriterionInheritanceTest(unittest.TestCase):
     def setUpClass(cls):
         cls.contract = CONTRACT.read_text(encoding="utf-8")
         cls.method = METHOD.read_text(encoding="utf-8")
+        cls.entry = ENTRY.read_text(encoding="utf-8")
 
     def test_contract_declares_one_hereditary_dna_across_all_scales(self):
         required = (
@@ -72,6 +74,27 @@ class GoalCriterionInheritanceTest(unittest.TestCase):
         self.assertIn("HEREDITARY_CRITERION_DNA", self.method)
         self.assertIn("GOAL → SUBGOAL → LOTE/BATCH → SUBAGENT/SUBSUBGOAL", self.method)
         self.assertIn("não cria segundo criterion", self.method)
+        self.assertIn("references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna", self.entry)
+
+    def test_written_acceptance_and_human_boundaries_are_inherited(self):
+        required = (
+            "written_before_delegation_or_edit: true",
+            "fields: [GOAL, OWNER_SCOPE, NON_SCOPE, BASELINE, OBSERVABLE_ACCEPTANCE, AUTOMATED_TEST, AUTHORITY_LIMITS]",
+            "unresolved_material_ambiguity_blocks_dependent_mutation: true",
+            "inherited_acceptance_cannot_be_weakened: true",
+            "relevant_automated_test_pass_same_head_before_merge: true",
+            "required_existing_gates_preserved: true",
+            "direct_agent_secret_value_access_or_mutation: false",
+            "authorized_opaque_runtime_secret_use: true",
+            "agent_production_migration: false",
+            "operational_deletion_requires_human_review_and_recorded_approval: true",
+            "runtime_enforcement_status: REQUIRES_CONSUMER_PROOF",
+        )
+        section = self.contract.split("hereditary_criterion_dna:", 1)[1].split("\nrequired_facts:", 1)[0]
+        for marker in required:
+            with self.subTest(marker=marker):
+                self.assertIn(marker, section)
+        self.assertIn("Aceite escrito e decomposição antes da delegação", self.method)
 
 
 if __name__ == "__main__":

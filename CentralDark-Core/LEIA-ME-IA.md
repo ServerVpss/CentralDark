@@ -24,6 +24,16 @@ updated: 2026-09-28
 **Entrada por intenção, não por senha:** referências naturais ao projeto principal, ao nosso método ou à missão CentralDark ativam a consulta pertinente, mesmo sem `!CENTRALDARK`. Quando houver acesso GitHub, ler BOOT e LEIA na ordem e recuperar RULES e Skill Mãe conforme a intenção. O padrão vigente é `EXECUCAO_DIRETA`; auditoria adicional é sob demanda do usuário, preservados limites obrigatórios. Memória é índice, não prova de leitura nem substituto da main. Sem acesso, responder pelo contexto disponível marcado como não revalidado. Esta obrigação do consumidor não instala um gatilho automático em novos chats.
 
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — melhoria a cada execução material:** seguir [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Recuperar só cristais pertinentes, comparar com a realidade atual, guardar ganho comprovado sem esperar FIXED_POINT global e preservar último verde. Não duplicar método no BOOT nem reler memória em massa.
+
+**Entrada universal e reproduzível:** por GitHub, MCP CentralDark, checkout local, Hermes CLI, Desktop, Web ou VPS, recuperar BOOT → LEIA no mesmo ref canônico; depois RULES, Skill Mãe e receita !EVOLVE pelos caminhos do BOOT, com SHA e leitura efetivos. Usar aprendizado, lembrança e último checkpoint pertinentes, não memória em massa. Reconhecimento do resolvedor não prova que a superfície o executou. Em erro de limite por despacho, seguir [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros), reconciliar objetos/ref antes de repetir e respeitar cota e Retry-After.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Especificação antes do enxame:** no ciclo existente, aplicar [RULES.md — especificação antes da delegação](RULES.md#especificação-antes-da-delegação) e herança de critérios TLC23. Registrar aceite pequeno, verificável, antes de delegar/editar; testes automatizados antes de merge, sem alterar o objetivo. Não manipular valores de segredos, executar migração em produção ou excluir operacionalmente sem revisão/aprovação humana do alvo. !EVOLVE revisa a qualidade do aceite e o retrabalho. Nenhuma nova porta de entrada.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
 
 <!-- CENTRALDARK_SKILL_MAE_SINGLE_OWNER_20261102 -->
 ## 🪬 Capacidade operacional única — Skill Mãe

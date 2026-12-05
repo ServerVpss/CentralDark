@@ -1,7 +1,7 @@
 # Hermes Agent - Development Guide
 
 <!-- CENTRALDARK_CANONICAL_SYNC_RULE_20261121 -->
-**Canonical (`ServerVpss/CentralDark@main`):** read live `ServerVpss/CentralDark@main` (SOUL/RULES/AGENTS/owners/skills) before edits; it governs identity, method and architecture. Reuse owners; no parallel rules, architecture, skills, agents or services. BOOT: faxina após o teste. Compare main/runtime; preserve dirty. Code: test + counterproof + `!RASTRO`/`!HUD`; commit changed files only, push main if allowed (else PR/gates), verify SHA/readback; commit != deploy. Never commit runtime config, secrets or `/app/u4s-hermes-native`. ACP: editor stdio; no idle daemon. `CentralDark-hermes-agent`: fork legado consolidado em 2026-11-21.
+**Canônico (`ServerVpss/CentralDark@main`):** por checkout, GitHub ou MCP, ler `CentralDark-Core/CENTRALDARK_AI_BOOT.yaml` → `CentralDark-Core/LEIA-ME-IA.md`; seguir SOUL/RULES/AGENTS/owners/skills. [!EVOLVE](CentralDark-Core/RULES.md#evolve) e [lotes seguros](CentralDark-Core/RULES.md#retomada-em-lotes-seguros): revisar e cristalizar delta provado a cada execução material. Reusar owner, sem paralelos. Comparar main/runtime; preservar dirty. Teste, contraprova, faxina, !RASTRO/!HUD, commit só do delta, main se autorizado senão PR/gates; verificar SHA/readback. Commit != deploy. Nunca commitar config runtime, secrets ou `/app/u4s-hermes-native`. ACP: stdio, sem daemon. `CentralDark-hermes-agent`: fork legado consolidado em 2026-11-21.
 <!-- /CENTRALDARK_CANONICAL_SYNC_RULE_20261121 -->
 
 This root file is a hub: what applies everywhere, then a routing table. Each area's `AGENTS.md`

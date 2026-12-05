@@ -50,6 +50,20 @@ profile_boundary:
 hereditary_criterion_dna:
   criterion_engine_owner: .agents/skills/centraldark-operational-method
   inheritance_mode: HEREDITARY_DNA
+  specification_acceptance:
+    owner: RULES.md#especificação-antes-da-delegação
+    scope_size_reference: APPROX_HALF_DAY_HUMAN_SCOPE_NOT_DEADLINE
+    written_before_delegation_or_edit: true
+    fields: [GOAL, OWNER_SCOPE, NON_SCOPE, BASELINE, OBSERVABLE_ACCEPTANCE, AUTOMATED_TEST, AUTHORITY_LIMITS]
+    unresolved_material_ambiguity_blocks_dependent_mutation: true
+    inherited_acceptance_cannot_be_weakened: true
+    relevant_automated_test_pass_same_head_before_merge: true
+    required_existing_gates_preserved: true
+    direct_agent_secret_value_access_or_mutation: false
+    authorized_opaque_runtime_secret_use: true
+    agent_production_migration: false
+    operational_deletion_requires_human_review_and_recorded_approval: true
+    runtime_enforcement_status: REQUIRES_CONSUMER_PROOF
   levels:
     - GOAL
     - SUBGOAL
