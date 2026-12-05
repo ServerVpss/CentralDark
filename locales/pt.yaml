@@ -690,9 +690,9 @@ gateway:
     native_stream_placeholder: "💬 Aguardando sua escolha..."
     skip_hint: 'Responda "skip" para pular esta pergunta.'
   errors:
-    repetition_truncated: "🔔😂 Êpa Para tudo **— **Repetiçao detacatada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, continuar só produziria mais texto repetido. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
-    repetition_stream_cut: "🔔😂 Êpa Para tudo **— **Repetiçao detacatada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, a missao foi interrompida. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
-    repetition_stopped: "🔔😂 Êpa Para tudo **— **Repetiçao detacatada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, o conteúdo repetitivo foi descartado.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
+    repetition_truncated: "🔔😂 Êpa Para tudo **— **Repetição detectada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, continuar só produziria mais texto repetido. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
+    repetition_stream_cut: "🔔😂 Êpa Para tudo **— **Repetição detectada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, a missão foi interrompida. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
+    repetition_stopped: "🔔😂 Êpa Para tudo **— **Repetição detectada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, o conteúdo repetitivo foi descartado.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
     rate_limited: "⏱️ O serviço do modelo de IA está limitando a taxa de requisições. Aguarde um momento e use /retry."
     auth_failed: "⚠️ Falha ao entrar no serviço do modelo de IA. Use /login para entrar novamente ou peça a quem administra este bot para executar `hermes doctor` no host."
     bad_request: "⚠️ O serviço do modelo de IA rejeitou esta requisição. Tente reformular sua mensagem ou use /model para trocar de modelo."
