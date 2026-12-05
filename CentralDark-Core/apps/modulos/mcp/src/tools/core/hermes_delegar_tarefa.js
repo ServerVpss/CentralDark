@@ -32,8 +32,9 @@ function config() {
   try {
     const u = new URL(raw);
     if (u.protocol !== "http:" || u.username || u.password || u.pathname !== "/"
-      || u.search || u.hash || u.port !== "8642"
-      || !["centraldark_centraldark-agent", "127.0.0.1", "localhost"].includes(u.hostname))
+      || u.search || u.hash
+      || !((u.port === "8642" && ["centraldark_centraldark-agent", "127.0.0.1", "localhost"].includes(u.hostname))
+        || (u.port === "8643" && u.hostname === "centraldark-hermes-active")))
       return { error: "HERMES_NATIVE_TARGET_NOT_ALLOWED" };
     const key = process.env.CENTRALDARK_HERMES_API_KEY || "";
     return { base: u.origin, key: key && !/[\r\n]/.test(key) ? key : "" };

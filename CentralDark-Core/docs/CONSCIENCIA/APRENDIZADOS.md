@@ -3791,3 +3791,11 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
   - Preservação: `centraldark-mcp-reserve-route` inalterado, Gateway/MCP/DNS/Tunnels intactos ✓
 - **Registro de Avaliação:** Branch `hermes/eicpf-formalizacao-20261122`, commit SHA pendente, documento `.agents/skills/centraldark-operational-method/references/ENGENHARIA-POR-INVARIANTES-CONTRAPROVA-E-PONTO-FIXO-HERMES.md`.
 - **Próximo Cursor:** Comparação A/B com versão SOL (quando existir) usando 7 critérios ponderados (100 pts); integrar superior na versão canônica.
+
+
+<!-- CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->
+## Contabo — continuidade, receitas e observabilidade verificável (05/12/2026)
+
+- Aprendizado medido: checkout e wrapper persistentes recuperados; teste isolado do adaptador 18/18; checkpoint nomeado relido com HASH_CHAIN_PASS; OAuth real admin mcp aprovado. Consentimento da sessão não equivale a binding de serviço. Replay instalado divergente: versão canônica em bancada isolada passou 3/3 (fingerprint correto, incompatível e recibo incorreto); usar snapshot para não reparar ponteiro vivo. O resultado não prova deploy nem retomada automática de produção.
+- Reutilizar [receitas R1–R6 no owner Hermes](../../infra/api/hermes/README.md#continuidade-operacional-e-receitas-comprovadas--05122026) e [claim HERMES_NAMED_CHECKPOINT_READBACK](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json). [Checkpoint](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445171693), [OAuth](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445254839), PR #2237. Observabilidade do agente no Harness é intenção adicional do mesmo fio, não execução comprovada. Não renumerar lineage, repetir PASS ou criar governança. NEXT_CURSOR=AUTHORIZED_HERMES_SERVICE_BINDING; FIXED_POINT=OPEN.
+<!-- /CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->

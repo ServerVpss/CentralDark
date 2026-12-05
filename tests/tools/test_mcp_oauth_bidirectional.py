@@ -508,3 +508,42 @@ async def test_guard_ignores_non_fabricated_post_paths(tmp_path, monkeypatch):
         await provider._maybe_reject_fabricated_registration(
             httpx.Request("POST", "https://example.com:443/register")
         )
+
+
+@pytest.mark.parametrize(
+    "requested,url,issuer,endpoint,supported,challenge,expected",
+    [
+        ("admin mcp", "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://mcp.centralldark.com/authorize", ["admin", "mcp"], "mcp", "admin mcp"),
+        (None, "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://mcp.centralldark.com/authorize", ["admin", "mcp"], "mcp", "mcp"),
+        ("mcp", "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://mcp.centralldark.com/authorize", ["admin", "mcp"], "mcp", "mcp"),
+        ("admin mcp", "https://other.example/mcp", "https://other.example",
+         "https://other.example/authorize", ["admin", "mcp"], "mcp", "mcp"),
+        ("admin mcp", "https://mcp.centralldark.com/api/mcp", "https://other.example",
+         "https://mcp.centralldark.com/authorize", ["admin", "mcp"], "mcp", "mcp"),
+        ("admin mcp", "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://other.example/authorize", ["admin", "mcp"], "mcp", "mcp"),
+        ("admin mcp", "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://mcp.centralldark.com/authorize", ["mcp"], "mcp", "mcp"),
+        ("admin mcp", "https://mcp.centralldark.com/api/mcp", "https://mcp.centralldark.com",
+         "https://mcp.centralldark.com/authorize", ["admin", "mcp"], "other", "other"),
+    ],
+)
+def test_centraldark_explicit_scope_request(requested, url, issuer, endpoint, supported, challenge, expected):
+    """The shim changes only requested consent scope, never tokens or account role."""
+    from types import SimpleNamespace
+    from tools.mcp_oauth_provider import HermesProviderMixin
+
+    token_marker = object()
+    context = SimpleNamespace(
+        server_url=url,
+        client_metadata=SimpleNamespace(scope=challenge),
+        oauth_metadata=SimpleNamespace(issuer=issuer, authorization_endpoint=endpoint, scopes_supported=supported),
+        current_tokens=token_marker,
+    )
+    owner = SimpleNamespace(context=context, _hermes_requested_scope=requested)
+    HermesProviderMixin._preserve_centraldark_admin_request(owner)
+    assert context.client_metadata.scope == expected
+    assert context.current_tokens is token_marker
