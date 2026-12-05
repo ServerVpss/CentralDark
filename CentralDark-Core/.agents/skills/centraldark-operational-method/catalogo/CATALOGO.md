@@ -11,6 +11,10 @@ Reutilizar [mapa Gênesis Desktop](comprovacoes/centraldark-desktop-controls-202
 
 Receita operacional unica: [centraldark-builder-destop](../Skills/centraldark-builder-destop/SKILL.md). SOURCE e ZIP intactos em C:\CENTRALDAR DESKTOP; projeto aponta para F:\CentralDark e builder aponta para build/ nativo. Falha MSB4019 em node-gyp foi identificada; cada install, compile e EXE precisa de exit e readback separado. Nao confundir builder nativo com saida nem publicar etapas ainda pendentes.
 
+## Visual Studio — programação, diagnóstico e build
+
+Receita única: [centraldark-visual-studio-build](../Skills/centraldark-visual-studio-build/SKILL.md). Contém seis operações reutilizáveis (localizar_funcao, buscar_referencias, listar_erros_compilacao, inspecionar_falha, executar_testes, compilar_alteracoes), preflight do compilador, preservação dos builders existentes e aprendizado CentralDark-gram/WinUI. Classificação: DOCUMENTADO; pacote validado (6/6 receitas e integridade ZIP); consumo e execução de todas as rotas no Hermes PENDENTES. Não cria ferramentas MCP, motor ou catálogo paralelo.
+
 ## Diálogo Reflexivo da Intenção
 
 [Reflective Intent Dialogue](../Skills/centraldark-dialogo-reflexivo-da-intencao/SKILL.md): escuta reflexiva, reparo conversacional, metacomunicação e continuidade da intenção. Seleção: qualquer conversa CentralDark, correção, nova ideia lateral, ou observação que não deve interromper missão ativa. Sempre conectado à Skill Mãe; operacionalmente junto de Kimetsu Remix + Michelin 3 Estrelas. Skill catalogada não comprova consumo do Hermes.
