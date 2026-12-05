@@ -128,3 +128,40 @@ test("fallback de receita inválida não libera execução por compatibilidade a
   assert.ok(source.includes('ok: safeRead'));
   assert.ok(source.includes("RUNTIME_OWNER_FIRST"));
 });
+
+test("inventário usa o Core validado sem deslocar o scratch da raiz Git", async () => {
+  const { config } = await import("../src/config.js");
+  const path = await import("node:path");
+  const { centraldarkCapabilityTools: distTools } = await import("../dist/tools/deploy/centraldark-capabilities.js");
+  const expected = [
+    "docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.json",
+    "docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.yml",
+    ".agents/skills/main-pinned-runtime-fast-path/SKILL.md",
+    ".githooks/pre-commit-root-contract.sh",
+    ".agents/library-index.json",
+    "scripts/vps/apply-current-learning.sh",
+    "scripts/vps/main-pinned-microdeploy.sh",
+  ];
+  for (const tools of [centraldarkCapabilityTools, distTools]) {
+    const tool = tools.find(t => t.name === "centraldark_deploy_capabilities");
+    assert.equal(tool.annotations.readOnlyHint, true);
+    const result = JSON.parse((await tool.handler({})).content[0].text);
+    assert.equal(result.status, "PASS");
+    assert.deepEqual(result.contracts, Object.fromEntries(expected.map(rel => [rel, true])));
+    assert.equal(result.scratch, path.join(config.vps.repoPath, "_worktrees", "main-pinned-runtime-fastpath"));
+  }
+});
+
+test("compatibilidade legada exige receita identificada e nunca aceita ausência", async () => {
+  const dist = await import("../dist/tools/deploy/centraldark-capabilities.js");
+  for (const classify of [classifyCanonicalRecipeFirst, dist.classifyCanonicalRecipeFirst]) {
+    for (const recipe of [null, {}, { primary_path: "unknown" }]) {
+      for (const input of [{}, { dryRun: false, sourceSha: "a".repeat(40) }]) {
+        const result = classify(recipe, "centraldark_deploy_micro_fallback", input);
+        assert.equal(result.ok, false);
+        assert.equal(result.status, "CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
+      }
+    }
+    assert.equal(classify({primary_path:"github_actions_canonical_deploy"}, "centraldark_deploy_micro_fallback", {dryRun:true}).ok, true);
+  }
+});
