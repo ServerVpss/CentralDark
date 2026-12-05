@@ -46,7 +46,7 @@ function scratchRoot() {
     return path.join(repoRoot(), "_worktrees", "main-pinned-runtime-fastpath");
 }
 function abs(rel) {
-    return path.join(repoRoot(), rel);
+    return path.join(config.vps.corePath, rel);
 }
 function shq(value) {
     return "'" + String(value).replace(/'/g, "'\\''") + "'";
@@ -180,7 +180,7 @@ export function classifyCanonicalRecipeFirst(recipe, toolName, input = {}) {
         // Bootstrap resiliente: o runtime antigo ainda pode carregar a receita
         // github_actions_canonical_deploy. Ler aquela receita NAO autoriza voltar
         // ao hosted: so a tool MCP nativa pode continuar, com SHA fixado na promocao.
-        const nativeCompat = name === "centraldark_deploy_micro_fallback"
+        const nativeCompat = recipe?.primary_path === "github_actions_canonical_deploy" && name === "centraldark_deploy_micro_fallback"
             && (input?.dryRun !== false || /^[0-9a-f]{40}$/i.test(String(input?.sourceSha || "")));
         return {
             ...base,
