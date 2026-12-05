@@ -29,7 +29,8 @@ test("Casa agent is loopback-only, requires bearer, and blocks mutation by defau
       body:JSON.stringify({name:"start_process",arguments:{command:"echo TEST"}})
     });
     assert.equal(blocked.status,403);
-    assert.equal((await blocked.json()).error,"CASA_WRITE_DISABLED");
+    assert.equal((await blocked.json()).error,"SUPPORT_SESSION_DENIED");
+    assert.equal((await (await fetch(base+"/health")).json()).engine_connected,false);
   } finally {
     await new Promise(resolve=>server.close(resolve));
   }
