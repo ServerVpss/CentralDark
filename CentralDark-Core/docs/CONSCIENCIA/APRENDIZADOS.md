@@ -46,6 +46,15 @@ updated: 2026-08-27
 
 
 
+<!-- CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
+## Aprendizado — diretórios com ponto, configuração e memória dos agentes (05/12/2026)
+
+- **Contexto e prova:** na Casa, a inspeção de leitura do diretório `CentralDark-Core/.codex/` encontrou `agents/`, `memories/` (vazio no momento observado) e `hooks.json` com eventos `PreCompact` e `Stop`. A memória nativa do Codex estava em `%USERPROFILE%/.codex/memories/`, em diretório separado, não vinculado por symlink/junction na inspeção. O arquivo local de hooks não foi localizado na main.
+- **Aprendizado:** a barra separa diretórios; o ponto inicial em `.codex`, `.git`, `.claude`, `.hermes` e `.agents` é uma convenção de nomenclatura para diretórios frequentemente usados por ferramentas e configurações. Em sistemas Unix, nomes com ponto inicial costumam ser omitidos da listagem padrão; no Windows, o ponto sozinho não define o atributo Hidden. `CentralDark-Core/.codex` é uma subpasta do Core, não prova instalação de um motor Codex dentro dele.
+- **Regra de interpretação:** distinguir instalação/runtime, configuração de usuário, configuração de projeto, memória individual e conhecimento canônico compartilhado. A existência de uma pasta ou hook não comprova que o runtime o carregou, executou ou sincronizou. Preservar o motor e seus dados privados; encaminhar apenas aprendizados CentralDark úteis e autorizados aos owners existentes, conforme SOUL, RULES, AGENTS e Skill Mãe. Não criar outra memória canônica nem substituir indiscriminadamente a memória nativa por link simbólico.
+- **Limite e próximo passo:** inspeção de estrutura comprovada; carregamento automático, recuperação em outra sessão e compartilhamento entre motores continuam PENDENTES e pertencem à missão de integração em curso. Registro complementar educativo, sem renumerar a cadeia NeuroLink nem alterar seu manifesto, runtime ou HUD.
+<!-- /CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
+
 <!-- NEUROLINK_GLOBAL_BEGIN -->
 ## 🧠 NeuroLink global — duas frentes
 
