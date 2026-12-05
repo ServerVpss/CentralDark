@@ -147,9 +147,9 @@ def test_repetition_notice_respects_current_language(monkeypatch, notice_key):
     portuguese = repetition_copy("before delivery", notice_key, "; discarding the")
 
     assert "Response Stopped — Repetition Detected" in english[1]
-    assert portuguese[1].startswith("🔔😂 Êpa Para tudo **— **Repetiçao detacatada🚨 ")
+    assert portuguese[1].startswith("🔔😂 Êpa Para tudo **— **Repetição detectada🚨 ")
     if notice_key == "gateway.errors.repetition_stream_cut":
-        assert portuguese[1] == "🔔😂 Êpa Para tudo **— **Repetiçao detacatada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, a missao foi interrompida. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
+        assert portuguese[1] == "🔔😂 Êpa Para tudo **— **Repetição detectada🚨 \nO modelo entrou em um ciclo de repetição ao gerar esta resposta, por isso, a missão foi interrompida. A resposta parcial foi descartada.\n\n→ Troque de modelo com `/model`\n\n→ Ou reenvie sua mensagem (o histórico da conversa foi preservado)."
     assert "histórico da conversa foi preservado" in portuguese[1]
     assert "`/model`" in english[1] and "`/model`" in portuguese[1]
     assert english[0] == portuguese[0]
