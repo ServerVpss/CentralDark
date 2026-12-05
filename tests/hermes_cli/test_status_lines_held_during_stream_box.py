@@ -117,3 +117,98 @@ def test_unstreamed_final_reply_after_streamed_segment_still_prints_panel(cli_st
                            result={"completed": True, "final_response": "Final B"})
     cli._chat_print_response_panel(turn, "Final B")
     assert len(printed) == 1
+
+
+@pytest.mark.parametrize("status, rgb, expected", [
+    ("preflight", "234;179;8", "Compactação preventiva: 207.038 tokens. Limite de 192.000 atingido."),
+    ("progress", "167;139;250", "Compactando contexto — resumindo a conversa anterior"),
+    ("heartbeat", "167;139;250", "Compactando contexto — resumo em andamento..."),
+    ("complete", "74;222;128", "Compactação concluída — continuando o turno..."),
+])
+def test_pt_compaction_palette(monkeypatch, status, rgb, expected):
+    import agent.i18n as i18n
+    from agent.conversation_compression import (
+        PREFLIGHT_COMPRESSION_STATUS_TEMPLATE, COMPACTION_STATUS,
+        COMPACTION_HEARTBEAT_STATUS, COMPACTION_DONE_STATUS,
+    )
+    from hermes_cli import colors
+    from hermes_cli.cli_stream_mixin import _present_compaction_status
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(colors, "should_use_color", lambda: True)
+    source = {
+        "preflight": PREFLIGHT_COMPRESSION_STATUS_TEMPLATE.format(tokens=207038, threshold=192000),
+        "progress": COMPACTION_STATUS, "heartbeat": COMPACTION_HEARTBEAT_STATUS,
+        "complete": COMPACTION_DONE_STATUS,
+    }[status]
+    rendered = _present_compaction_status("  " + source)
+    assert rendered.startswith("  \033[38;2;" + rgb + "m")
+    assert rendered.endswith("\033[0m")
+    assert expected in _plain(rendered)
+
+
+def test_pt_compaction_abort_preserves_diagnostics_and_history(monkeypatch):
+    import agent.i18n as i18n
+    from hermes_cli import colors
+    from hermes_cli.cli_stream_mixin import _present_compaction_status
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(colors, "should_use_color", lambda: True)
+    suffix = (". No messages were dropped — conversation continues unchanged. "
+              "Run /compress to retry, or /new to start a fresh session.")
+    original = ("⚠ Compression aborted: Context compression summary was truncated (finish_reason=length): "
+                "generation hit the output token cap and the summary is incomplete (provider=test model=fixture)"
+                + suffix)
+    rendered = _present_compaction_status(original).splitlines()
+    assert len(rendered) == 3
+    assert rendered[0].startswith("\033[38;2;251;191;36m")
+    assert "o resumo atingiu o limite de tokens de saída" in rendered[0]
+    assert "(finish_reason=length)" in rendered[0]
+    assert "(provider=test model=fixture)" in rendered[0]
+    assert rendered[0].endswith("\033[0m")
+    assert rendered[1] == "\033[38;2;74;222;128m✓ Nenhuma mensagem foi perdida. Conversa preservada integralmente.\033[0m"
+    assert "/compress" in rendered[2] and "/new" in rendered[2]
+    unknown = _present_compaction_status("⚠ Compression aborted: auth failure" + suffix)
+    assert "auth failure" in unknown
+    assert "Nenhuma mensagem foi perdida" in unknown
+
+
+def test_pt_compaction_respects_language_color_policy_and_unrelated_notices(monkeypatch):
+    import agent.i18n as i18n
+    from agent.conversation_compression import COMPACTION_STATUS
+    from hermes_cli import colors
+    from hermes_cli.cli_stream_mixin import _present_compaction_status
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "en")
+    assert _present_compaction_status(COMPACTION_STATUS) == COMPACTION_STATUS
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(colors, "should_use_color", lambda: False)
+    translated = _present_compaction_status(COMPACTION_STATUS)
+    assert "\033[" not in translated and "Compactando contexto" in translated
+    for notice in ("  ✓ [set 1 · 1/1] worker (3.0s)", "⚠ Compression aborted: unrelated notice"):
+        assert _present_compaction_status(notice) == notice
+
+
+def test_pt_compaction_uses_existing_held_status_renderer(monkeypatch):
+    import agent.i18n as i18n
+    import cli
+    from types import SimpleNamespace
+    from agent.conversation_compression import COMPACTION_HEARTBEAT_STATUS
+    from hermes_cli import colors
+    from hermes_cli.cli_stream_mixin import CLIStreamMixin
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(colors, "should_use_color", lambda: True)
+    emitted = []
+    monkeypatch.setattr(cli, "_cprint", emitted.append)
+    view = CLIStreamMixin()
+    view.agent = SimpleNamespace(log_prefix="[agent] ")
+    view._stream_box_live = True
+    view._agent_status_print("[agent] " + COMPACTION_HEARTBEAT_STATUS)
+    assert not emitted
+    view._release_held_status_lines()
+    assert len(emitted) == 1
+    assert emitted[0].startswith("[agent] \033[38;2;167;139;250m")
+    assert "resumo em andamento" in emitted[0]
+    assert not view._held_status_lines
+
