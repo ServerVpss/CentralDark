@@ -150,20 +150,32 @@ def tool_row(function_name: str, args: dict | None, duration: float, result=None
     """``📖 Read calc.py  0.2s`` / ``✗ $ pytest -q  0.4s [exit 1]`` — one row per completed call, led by
     the tool's emoji (the classic ``┊`` row's), or a red ``✗`` when that entry failed. A tool in
     ``NEUTRAL_FAILURE_TOOLS`` keeps its emoji and shows the reason dim."""
-    from agent.display import get_tool_row_parts, is_neutral_failure
+    from agent.display import get_tool_row_parts, is_neutral_failure, pt_activity_style
+    from hermes_cli.colors import color
+    activity = pt_activity_style(function_name, args)
     rows = get_tool_row_parts(function_name, args or {}, result, is_error=bool(is_error))
     neutral = is_neutral_failure(function_name, result)
     out = []
     for index, (emoji, verb, detail, suffix) in enumerate(rows):
         verb = (verb or function_name).strip()
         mark = f"{_RED}✗{_RST}" if suffix is not None and not neutral else (emoji or "●")
-        line = f"{mark} {_BOLD}{verb[:1].upper()}{verb[1:]}{_RST}"
+        title = verb[:1].upper() + verb[1:]
+        if activity:
+            title = color(title, _RED if suffix is not None and not neutral else _fg(activity[2], bold=True))
+        else:
+            title = f"{_BOLD}{title}{_RST}"
+        line = f"{mark} {title}"
         if detail:
             line += f" {detail}"
         if index == len(rows) - 1 and duration >= 0.1:
             line += f"  {_DIM}{duration:.1f}s{_RST}"
         if suffix:
             line += f"{_DIM if neutral else _RED}{suffix}{_RST}"
+        if activity and activity[3] == "test" and suffix is None and not is_error:
+            from utils import safe_json_loads
+            data = result if isinstance(result, dict) else safe_json_loads(result) if isinstance(result, str) else None
+            if isinstance(data, dict) and type(data.get("exit_code")) is int and data["exit_code"] == 0:
+                line += "  " + color(t("display.cute.test_exit_ok"), _fg("#4ADE80"))
         out.append(line)
     return "\n".join(out)
 
