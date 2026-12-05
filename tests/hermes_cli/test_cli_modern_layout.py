@@ -291,3 +291,81 @@ def test_skill_invocation_preview_hides_model_scaffold(monkeypatch, modern):
     output.clear()
     cli._print_user_message_preview("Mensagem natural")
     assert "Mensagem natural" in "\n".join(output)
+
+
+@pytest.mark.parametrize("tool,args,label,emoji,rgb", [
+    ("search_files", {"target": "files", "pattern": "owner"}, "Cadê o dono desse trem?", "🔎", "56;189;248"),
+    ("search_files", {"target": "content", "pattern": "owners"}, "Caçando o responsável", "🔎", "56;189;248"),
+    ("search_files", {"pattern": "config"}, "Garimpando", "🔍", "56;189;248"),
+    ("read_file", {"path": "owner.md"}, "Bebendo da fonte", "📖", "56;189;248"),
+    ("write_file", {"path": "notes.md", "content": "fixture"}, "Escrevendo a parada", "✍️", "167;139;250"),
+    ("patch", {"path": "owner.md"}, "Curando a ferida", "🔧", "167;139;250"),
+    ("terminal", {"command": "git diff --check"}, "Passando a lupa", "🔬", "251;191;36"),
+    ("terminal", {"command": "python -m pytest -q"}, "Provando o negócio", "🧪", "251;191;36"),
+    ("terminal", {"command": "git commit -m fixture"}, "Cristalizando", "💎", "234;179;8"),
+    ("terminal", {"command": "echo pytest"}, "Botando pra torar", "⚡", "234;179;8"),
+    ("terminal", {"command": "pytest --collect-only"}, "Botando pra torar", "⚡", "234;179;8"),
+    ("terminal", {"command": "pytest && echo done"}, "Botando pra torar", "⚡", "234;179;8"),
+    ("delegate_task", {"goal": "fixture"}, "Despachando o enxame", "🐝", "167;139;250"),
+    ("todo_list", {"todos": []}, "Traçando a resenha", "📐", "234;179;8"),
+])
+def test_pt_baianes_activity_palette(monkeypatch, tool, args, label, emoji, rgb):
+    import agent.i18n as i18n
+    import agent.display as display
+    from hermes_cli import colors
+    from hermes_cli.cli_modern_layout import tool_row
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
+    monkeypatch.setattr(display, "_friendly_tool_labels", True)
+    monkeypatch.setattr(colors, "should_use_color", lambda: True)
+    style = display.pt_activity_style(tool, args)
+    assert style[:2] == (emoji, label)
+    rendered = tool_row(tool, args, 1.2)
+    assert _plain(rendered).startswith(emoji + " " + label)
+    assert "\x1b[1;38;2;" + rgb + "m" in rendered
+    assert label in display.get_cute_tool_message(tool, args, 1.2)
+    assert "1.2s" in rendered
+
+
+def test_pt_baianes_never_marks_failed_or_unverified_test_green(monkeypatch):
+    import agent.i18n as i18n
+    import agent.display as display
+    from hermes_cli import colors, cli_modern_layout as layout
+
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
+    monkeypatch.setattr(layout, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
+    monkeypatch.setattr(display, "_friendly_tool_labels", True)
+    monkeypatch.setattr(colors, "should_use_color", lambda: True)
+    args = {"command": "pytest -q"}
+    for result, is_error in [(None, False), ('{"exit_code":1,"output":"failed"}', False),
+                             ('{"exit_code":0,"output":"error"}', True),
+                             ('{"output":"38/38 PASS"}', False), ('{"exit_code":false}', False)]:
+        assert "Tá no grau" not in layout.tool_row("terminal", args, 1.2, result, is_error)
+    success = layout.tool_row("terminal", args, 1.2, '{"exit_code":0,"output":"passed"}')
+    assert "\x1b[38;2;74;222;128m✓ Tá no grau — saída 0\x1b[0m" in success
+    assert "38/38" not in success
+
+
+def test_pt_baianes_respects_raw_labels_language_and_color_policy(monkeypatch):
+    import agent.i18n as i18n
+    import agent.display as display
+    from hermes_cli import colors
+    from hermes_cli.cli_modern_layout import tool_row
+
+    args = {"pattern": "owner"}
+    monkeypatch.setattr(display, "_friendly_tool_labels", True)
+    monkeypatch.setattr(i18n, "get_language", lambda: "en")
+    assert display.pt_activity_style("search_files", args) is None
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    monkeypatch.setattr(display, "_friendly_tool_labels", False)
+    assert display.pt_activity_style("search_files", args) is None
+    monkeypatch.setattr(display, "_friendly_tool_labels", True)
+    assert display.pt_activity_style("mcp_custom", args) is None
+    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
+    monkeypatch.setattr(colors, "should_use_color", lambda: False)
+    rendered = tool_row("search_files", args, 0.0)
+    assert "Caçando o responsável" in rendered
+    assert "\x1b[1;38;2;56;189;248m" not in rendered
+
