@@ -1124,26 +1124,26 @@ class GoalManager:
         if s.status == "active":
             if s.waiting_on_session and _session_waiting(s.waiting_on_session):
                 wr = s.waiting_reason or f"{'sessão' if pt else 'session'} {s.waiting_on_session}"
-                return f"⏳ Missão aguardando {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
+                return f"⏳ Na espreita: {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
             if s.waiting_on_pid and _pid_alive(s.waiting_on_pid):
                 wr = s.waiting_reason or f"{'processo' if pt else 'pid'} {s.waiting_on_pid}"
-                return f"⏳ Missão aguardando {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
+                return f"⏳ Na espreita: {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked on {wr}, {meta}): {s.goal}"
             if s.waiting_until and time.time() < s.waiting_until:
                 remaining = int(s.waiting_until - time.time())
                 wr = s.waiting_reason or f"{remaining}s"
-                return f"⏳ Missão em espera por {remaining}s — {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked {remaining}s — {wr}, {meta}): {s.goal}"
+                return f"⏳ Na espreita por {remaining}s — {wr} · {meta} — {s.goal}" if pt else f"⏳ Goal (parked {remaining}s — {wr}, {meta}): {s.goal}"
             return f"⊙ Missão em andamento · {meta} — {s.goal}" if pt else f"⊙ Goal (active, {meta}): {s.goal}"
         if s.status == "paused":
             reason = s.paused_reason
             if pt and reason:
                 if reason.startswith("judged unachievable: "):
-                    reason = "Impedimento identificado: " + reason.removeprefix("judged unachievable: ")
+                    reason = "Deu ruim — impedimento identificado: " + reason.removeprefix("judged unachievable: ")
                 elif reason == "user-paused":
                     reason = "Pausada pelo usuário"
             extra = f" — {reason}" if reason else ""
             return f"⏸ Missão pausada · {meta}{extra} — {s.goal}" if pt else f"⏸ Goal (paused, {meta}{extra}): {s.goal}"
         if s.status == "done":
-            return f"✓ Missão concluída · {meta} — {s.goal}" if pt else f"✓ Goal done ({meta}): {s.goal}"
+            return f"👑 Missão cumprida · {meta} — {s.goal}" if pt else f"✓ Goal done ({meta}): {s.goal}"
         return f"Goal ({s.status}, {meta}): {s.goal}"
 
     # --- mutation -----------------------------------------------------

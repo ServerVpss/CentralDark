@@ -121,8 +121,8 @@ def test_unstreamed_final_reply_after_streamed_segment_still_prints_panel(cli_st
 
 @pytest.mark.parametrize("status, rgb, expected", [
     ("preflight", "234;179;8", "Compactação preventiva: 207.038 tokens. Limite de 192.000 atingido."),
-    ("progress", "167;139;250", "Compactando contexto — resumindo a conversa anterior"),
-    ("heartbeat", "167;139;250", "Compactando contexto — resumo em andamento..."),
+    ("progress", "167;139;250", "Espremendo o contexto — resumindo a conversa anterior"),
+    ("heartbeat", "167;139;250", "Espremendo o contexto — resumo em andamento..."),
     ("complete", "74;222;128", "Compactação concluída — continuando o turno..."),
 ])
 def test_pt_compaction_palette(monkeypatch, status, rgb, expected):
@@ -184,7 +184,7 @@ def test_pt_compaction_respects_language_color_policy_and_unrelated_notices(monk
     monkeypatch.setattr(i18n, "get_language", lambda: "pt")
     monkeypatch.setattr(colors, "should_use_color", lambda: False)
     translated = _present_compaction_status(COMPACTION_STATUS)
-    assert "\033[" not in translated and "Compactando contexto" in translated
+    assert "\033[" not in translated and "Espremendo o contexto" in translated
     for notice in ("  ✓ [set 1 · 1/1] worker (3.0s)", "⚠ Compression aborted: unrelated notice"):
         assert _present_compaction_status(notice) == notice
 
