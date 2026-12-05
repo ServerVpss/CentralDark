@@ -50,6 +50,70 @@ def _terminal_columns(default: int = 80) -> int:
         return default
 
 
+def _present_compaction_status(text: str, *, log_prefix: str = "") -> str:
+    """Localize the interactive Portuguese CLI only; keep producer text and events intact."""
+    prefix = log_prefix if isinstance(log_prefix, str) and text.startswith(log_prefix) else ""
+    payload = text[len(prefix):]
+    body = payload.lstrip(" \t")
+    prefix += payload[:len(payload) - len(body)]
+    if not body.startswith(("📦 Preflight compression:", "🗜️ Compacting context",
+                            "✓ Context compaction complete", "⚠ Compression aborted:")):
+        return text
+
+    from agent.i18n import get_language
+    if get_language() != "pt":
+        return text
+
+    from agent.conversation_compression import (
+        COMPACTION_STATUS, COMPACTION_HEARTBEAT_STATUS, COMPACTION_DONE_STATUS,
+    )
+    from hermes_cli.colors import color
+
+    # CentralDark's approved palette; color() respects NO_COLOR and non-TTY sinks.
+    gold = "\033[38;2;234;179;8m"
+    violet = "\033[38;2;167;139;250m"
+    amber = "\033[38;2;251;191;36m"
+    green = "\033[38;2;74;222;128m"
+
+    def tr(key, **values):
+        return t("cli.stream.compaction_" + key, lang="pt", **values)
+
+    preflight = re.fullmatch(
+        r"📦 Preflight compression: ~([\d,]+) tokens >= ([\d,]+) threshold\. This may take a moment\.", body,
+    )
+    if preflight:
+        return prefix + color(tr("preflight", tokens=preflight[1].replace(",", "."),
+                                 threshold=preflight[2].replace(",", ".")), gold)
+
+    for original, key, shade in (
+        (COMPACTION_STATUS, "progress", violet),
+        (COMPACTION_HEARTBEAT_STATUS, "heartbeat", violet),
+        (COMPACTION_DONE_STATUS, "complete", green),
+    ):
+        if body == original:
+            return prefix + color(tr(key), shade)
+
+    aborted = re.fullmatch(
+        r"⚠ Compression aborted: (.+)\. No messages were dropped — conversation continues unchanged\. "
+        r"Run /compress to retry, or /new to start a fresh session\.", body, flags=re.DOTALL,
+    )
+    if not aborted:
+        return text
+    reason = aborted[1]
+    truncated = re.fullmatch(
+        r"Context compression summary was truncated \(finish_reason=length\): generation hit the output "
+        r"token cap and the summary is incomplete(.*)", reason, flags=re.DOTALL,
+    )
+    if truncated:
+        reason = tr("truncated", detail=truncated[1])
+    # Green confirms preservation, not a successful compression.
+    return "\n".join((
+        prefix + color(tr("aborted", reason=reason), amber),
+        prefix + color(tr("preserved"), green),
+        prefix + tr("retry"),
+    ))
+
+
 class CLIStreamMixin:
     """Streaming output, reasoning preview, tool progress callbacks, and busy-command spinner for the interactive CLI"""
 
@@ -311,6 +375,7 @@ class CLIStreamMixin:
         never lands between two paragraphs of the reply. Outside a box they print immediately."""
         from cli import _cprint
         text = kwargs.get("sep", " ").join(str(a) for a in args)
+        text = _present_compaction_status(text, log_prefix=getattr(getattr(self, "agent", None), "log_prefix", ""))
         if getattr(self, "_stream_box_live", False) or getattr(self, "_reasoning_box_opened", False):
             self._held_status_lines = getattr(self, "_held_status_lines", []) + [text]
             return
