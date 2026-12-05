@@ -6,11 +6,11 @@
       "claim_key": "CASA_REMOTE_READ",
       "owner": "scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205",
       "lock_key": "50125cd2da37d77976d54d8766f0dab605b332094fb9d52eb29dcedab293948f",
-      "state": "CANDIDATE_HISTORICAL_REPLAY_NOT_SEALED",
+      "state": "SEALED_PROVEN_LEGACY_CAPABILITY_CURRENT_REPLAY",
       "proof_target": "READ_ONLY_CASA_FILE_READ_OVER_EXISTING_CENTRALDARK_MCP_AND_PRIVATE_TAILSCALE_ROUTE",
-      "evidence_ref": "PR_2236_COMMENTS_7432495139_7434280948_7434360488 + CASA_ENGINE_RESULT_fdf5e8e4-70f1-4a5a-8d2a-7b798acefb8c + HEALTH_0b2d50d3-4792-4215-8204-03e383a3f8c7",
-      "observed_at": "2026-12-05",
-      "counterproof": "SOURCE_CONTRACT_PASS; LIVE_NEGATIVE_REPLAY_PENDING",
+      "evidence_ref": "PR_2236_COMMENTS_7432495139_7434280948_7434360488 + CASA_ENGINE_RESULT_fdf5e8e4-70f1-4a5a-8d2a-7b798acefb8c + HEALTH_0b2d50d3-4792-4215-8204-03e383a3f8c7 + CURRENT_LOCAL_DPAPI_REPLAY_2026-12-05T08:24:37Z",
+      "observed_at": "2026-12-05T08:24:37Z",
+      "counterproof": "PASS_UNAUTHENTICATED_READ_HTTP_401_NO_EFFECT; SUPPORT_CONSENT_SCOPE_TEST_PASS",
       "receipt_ref": "scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205",
       "proven_path_replay": {
         "marker": "PROVEN_PATH_REPLAY_LOCK",
@@ -48,7 +48,7 @@
           "APPROVED_READ_TARGET"
         ],
         "self_test_command": "run the read-only preflight and one authorized non-sensitive file read through the existing MCP Casa tool; compare the sanitized result to the declared schema",
-        "self_test_result": "HISTORICAL_PASS_ONLY_UNTIL_CURRENT_AUTHORIZED_REPLAY",
+        "self_test_result": "PASS_CURRENT_DPAPI_CURRENT_USER_AUTHORIZED_READ_HTTP_200_CASA_ENGINE_RESULT_REF_MAIN; UNAUTHENTICATED_READ_HTTP_401",
         "result_match_policy": "RESULT_SCHEMA_AND_EXPECTED_EFFECT_MUST_MATCH",
         "raw_output_byte_equality_required": false
       }

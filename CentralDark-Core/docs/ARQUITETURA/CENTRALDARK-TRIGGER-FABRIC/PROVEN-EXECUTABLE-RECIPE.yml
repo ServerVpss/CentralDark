@@ -245,7 +245,7 @@ recipe_instances:
   CASA_REMOTE_READ:
     claim_key: CASA_REMOTE_READ
     version: 1
-    status: CANDIDATE_HISTORICAL_REPLAY_NOT_SEALED
+    status: SEALED_PROVEN_LEGACY_CAPABILITY_CURRENT_REPLAY
     owner: scripts/remote-bridge/CENTRALDARK-CASA-COMMANDER.md#casa-remote-read-candidate-20261205
     registry: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json#CASA_REMOTE_READ
     objective: >-
@@ -319,12 +319,23 @@ recipe_instances:
         - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7432495139
         - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434280948
         - https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7434360488
+      current_replay:
+        observed_at_utc: 2026-12-05T08:24:37Z
+        executor: EXISTING_WINDOWS_DPAPI_CURRENT_USER_BINDING
+        target: F:\\CentralDark\\.git\\HEAD
+        http: 200
+        execution: CASA_ENGINE_RESULT
+        result: "ref: refs/heads/main"
+        route: LOCAL_CASA_AGENT_127.0.0.1_9101
+        engine_connected: true
+        remote_vendor: false
+        protected_secret_value_emitted: false
     counterproof:
       - READ_ONLY_TOOLS_CONTAINS_read_file_does_not_authorize_support_session
       - support tools/list and readWithConsent are limited to list_directory
       - health_200_or_engine_connected_does_not_prove_native_account_transport_or_Contabo_Hermes_consumption
       - missing_or_short_bridge_token_fails_closed
-      - historical_replay_does_not_seal_current_runtime
+      - unauthenticated read_file request returned HTTP 401 and did not execute a read
     recovery_and_rollback:
       - retain current Tailscale route, protected token reference and existing Casa Agent
       - on authorization, binding or transport failure classify the failing layer and stop blind retry
@@ -334,15 +345,24 @@ recipe_instances:
       Uma migração arquitetural não pode utilizar a documentação da implementação nova para apagar o histórico operacional da implementação anterior. Ambas precisam coexistir documentalmente até a substituição ser comprovada.
     self_test:
       command: "existing MCP Casa preflight plus one authorized non-sensitive centraldark_casa_read_file; validate sanitized schema and preserve the route"
-      state: PENDING_CURRENT_AUTHORIZED_REPLAY
-    sealing_criteria:
-      - current authorized read and equivalent list operation reproduce result format and effect
+      state: PASS_CURRENT_AUTHORIZED_READ_HTTP_200_CASA_ENGINE_RESULT_REF_MAIN
+    legacy_capability_seal:
+      touch_trace_seal_gain_binding: CAPABILITY_HISTORICAL_TO_CURRENT_REPLAY
+      status: SEALED_PROVEN
+      fulfilled:
+        - current authorized non-sensitive read reproduces the expected result, format and effect
+        - protected DPAPI_CURRENT_USER reference was used without emitting its value
+        - health readback identifies the existing local engine as connected and non-vendor
+        - unauthenticated equivalent request is rejected with HTTP 401 and no read effect
+        - support-consent test retains list_directory-only scope
+      scope_limit: EXISTING_LEGACY_CASA_READ_CAPABILITY_ONLY
+    native_parity_criteria:
       - account and paired-device identity, isolation, consent, expiration and revocation are verified
       - durable queue acquisition has no duplicate execution and emits a correlated receipt
       - failure recovery and rollback are verified
       - Contabo Hermes consumes the route in reality
       - native account transport parity is proven before any removal of the old route
-    next_cursor: CURRENT_AUTHORIZED_READ_ONLY_REPLAY_THEN_NATIVE_PARITY_CRITERIA_WITHOUT_MIGRATION
+    next_cursor: AWAIT_SAME_HEAD_CI_THEN_MEASURE_NATIVE_PARITY_CRITERIA_WITHOUT_TOUCHING_SEALED_LEGACY_CAPABILITY
 
   VMWARE_FORGE_OBSIDIAN_PRESERVE_GOLD_SYNC:
     claim_key: VMWARE_FORGE_OBSIDIAN_PRESERVE_GOLD_SYNC
