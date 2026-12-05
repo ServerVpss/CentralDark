@@ -141,3 +141,40 @@ A intenção humana é tornar visíveis no chat do Harness as chamadas reais, in
 
 **Fio integral preservado:** concluir binding interno autenticado, reconciliar as 20 ligações do relógio, integrar MCP nativo do EasyPanel no provider existente, vigilância independente cruzada de heartbeat/infra e entrega de eventos ao sino, depois provar observabilidade no Harness e recuperação entre sessões. Halo/Casa permanecem em seus próprios escopos e rastros. LAST_PASS=REPLAY_SNAPSHOT_3_OF_3; NEXT_CURSOR=AUTHORIZED_HERMES_SERVICE_BINDING; FIXED_POINT=OPEN.
 <!-- /CENTRALDARK_ONE_CLOCK_HERMES_RECIPES_20261205 -->
+
+<!-- CENTRALDARK_ONE_CLOCK_LOGICAL_PHYSICAL_READBACK_20261205 -->
+### R7 — Contraprova lógica/física do relógio e observabilidade de resultado
+
+Continuidade de 05/12/2026, sobre main 6587c2bcbd88e02c62eef446738ca69ba46c810a. BOOT b24bdd8846cd; LEIA b459afd3b579. Predecessor [receitas preservadas](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445542551).
+
+- OAuth público: nova leitura real confirmou role=admin, oauth_scope=admin mcp, admin_authorized=true. Consulta somente leitura ao adaptador devolveu HERMES_NATIVE_URL_REQUIRED, effectVerified=false. Não é novo pedido de consentimento. Vínculo de serviço continua pendente.
+- Divergência do replay instalado preservada: loader 44f831bb12aeb2620fd673bdd9655a8ba192c242 vs main b287cfe26ed6109079ba8c74906fe9d73c15ad2e. A prévia autorizada admin_ssh_microdeploy(mode=dry_run, owner=hermes, file=scripts/trigger-fabric/centraldark_full_trigger_boot.py, sourceSha=6587c2bcbd88e02c62eef446738ca69ba46c810a) retornou INVALID_CAUSAL_FILESET_OR_SOURCE_SHA; o perfil Hermes do owner existente não inclui esse caminho. Não forçar apply, não copiar arquivo no runtime por outra rota, não declarar deploy. A promoção requer reconciliação legítima do fileset/owner Docker.
+- Exemplo real de observabilidade: resposta do dispatcher admin_ssh_microdeploy, correlation_id e6affbe6-d133-443e-9d83-f8b85963e087: envelope tool-call.v1 state=SUCCESS e action_is_proof=false, resultado interno ok=false/status=INVALID_CAUSAL_FILESET_OR_SOURCE_SHA. O sucesso do transporte/chamada é distinto do resultado operacional. No Harness, mostrar ambos e classificar a tarefa pelo resultado/efeito, nunca pelo envelope verde isolado.
+
+**Contraprova na Contabo, sem dispatch:** reutilizado checkout persistente; árvore rastreada limpa antes/depois; materializado em diretório temporário somente o componente de 74 workflows lógicos, registro, dispatcher e radar. Cada blob comparado ao tree Git do HEAD fixado; nenhum arquivo de produção alterado. Blobs: registro e712e5ecffeb92482e5a54733b264b362656f5fe, dispatcher 1e967f095ed781a9a10e9835505bf3b2a999cd2d, radar 79731044e55938ee6f9ccd8955fcde68e4cd979d.
+
+| Verificação | Resultado observado |
+|---|---|
+| Contrato lógico do dispatcher | exit 0, 74 workflows, 7 famílias, 20 bindings, 20 capacidades; clock_scheduler_active=false |
+| Equivalência física raiz/Core | 0/20: 19 ausentes na raiz; 1 definição divergente |
+| Plano 23 3 * * * | exit 0, WORKFLOW_DEDUPE_RADAR; GITHUB_WORKFLOW_DISPATCH + VPS_LOCAL_COMMAND |
+| Self-test radar | exit 0, WORKFLOW_DEDUPE_SELF_TEST=PASS |
+| Radar sobre snapshot completo, sem baseline Git | exit 5, 16 violações de cânone visual, 0 jobs duplicados exatos, JSON e Markdown gerados |
+| Fonte rastreada e ausência de ativação | PASS, nenhum dispatch, job ou serviço alterado |
+
+**Receita executada** (diretório temporário privado com os 74 blobs lógicos e os três owners verificados contra o commit acima; executar da raiz desse snapshot, não da raiz de produção):
+
+~~~sh
+set -eu
+node scripts/trigger-fabric/workflow-family-dispatcher.mjs --verify
+node scripts/trigger-fabric/workflow-family-dispatcher.mjs --plan --cron '23 3 * * *'
+python3 scripts/ci/workflow_dedupe_radar.py --self-test
+python3 scripts/ci/workflow_dedupe_radar.py --root . --json-out ./report.json --markdown-out ./report.md --fail-on-visual-canon
+~~~
+
+O último comando retornou 5 nesta bancada sem baseline; não mascarar esse exit nem atribuir as 16 violações automaticamente ao diff do PR. Não executar --dispatch, não criar scheduler extra. A rotina workflow_clock_tick exige equivalência física antes do router, portanto o braço local declarado não demonstra funcionamento automático nem autoriza contornar esse gate. Reconciliar o contrato de elegibilidade por braço no owner existente antes de qualquer ativação.
+
+**COSTURA preservada:** raiz .github/workflows/dependabot-auto-merge.yml blob 4d251c953fa2bf8aa02850f0845b3dbf96a2f39f reutiliza o owner com COSTURA_RECONCILIATION_ONLY=1; histórico CentralDark-Core/.github/workflows/dependabot-auto-merge.yml blob cff3b1abbb8984cc8e83d8f19a76dbb0efc1b5be tem outras permissões e promoção. A divergência é intencional conforme [Skill existente](../../../.agents/skills/git-conflict-resolve-house-standard/SKILL.md). Não substituir a entrada raiz por histórico, não copiar 19 workflows cegamente (eventos, paths, permissões e efeito exigem reconciliação), não ativar auto-merge. O contrato lógico PASS não demonstra a publicação física.
+
+LAST_PASS=LOGICAL_WORKFLOW_CONTRACT_AND_RADAR_SELF_TEST; NEXT_CURSOR=AUTHORIZED_HERMES_SERVICE_BINDING_AND_PHYSICAL_ARM_RECONCILIATION; FIXED_POINT=OPEN. Preservados checkpoint, OAuth e PR #2237 aberto. Nenhum deploy, merge, reinício, credencial ou workflow publicado por este delta.
+<!-- /CENTRALDARK_ONE_CLOCK_LOGICAL_PHYSICAL_READBACK_20261205 -->
