@@ -1,0 +1,118 @@
+---
+name: centraldark-visual-studio-build
+description: Operar Visual Studio, compilar, testar e depurar código.
+---
+
+# CentralDark · Visual Studio Build
+
+Uma receita operacional filha da Skill Mãe, para reutilizar o Visual Studio instalado na Casa. Os seis nomes abaixo são intenções operacionais, não ferramentas MCP novas. Usar `terminal`, `search_files`, `read_file`, `patch` e a rota visual autorizada já disponível; não criar outro motor, extensão, catálogo ou servidor.
+
+## Pré-requisitos e escolha do caminho
+
+1. Recuperar a missão, o owner, o checkpoint e a receita anterior. No repositório oficial, seguir `../../SKILL.md`, `../centraldark-builder-destop/SKILL.md` (Code-OSS/node-gyp) e `../centraldark-hermes-visual-computer-use/SKILL.md` (rota visual). Em uma cópia portátil, resolver esses mesmos owners na main canônica, sem duplicá-los.
+2. Identificar workspace, HEAD, arquivos alterados, linguagem, solução/projeto, configuração, arquitetura, builder existente, instância do Visual Studio e processo responsável. Não iniciar um segundo build sobre os mesmos outputs. Não retomar a sessão errada; preservar GOAL e checkpoints.
+3. Usar Visual Studio para C/C++, C#, .NET, WinUI, MSBuild e componentes nativos. Para TypeScript/React/Electron, Python, Rust/Tauri e Linux/VPS, preservar os builders, testes e depuradores nativos existentes. Usar MSVC como dependência quando exigido, não substituir o restante da cadeia.
+4. Se houver Visual Studio aberto no projeto correto, usar seu Developer PowerShell ou terminal existente. Se não houver, usar o terminal Windows e inicializar a instalação correta. Não instalar workloads, reparar componentes, reiniciar processos, limpar caches ou alterar o PATH global sem necessidade e autorização do escopo.
+
+### Preflight do compilador x64 (somente o ambiente do processo)
+
+No Windows PowerShell/PowerShell, selecionar a instância pretendida entre os resultados do `vswhere`; confirmar a versão exigida pelo projeto. Exemplo quando a instância mais recente é a correta:
+
+```powershell
+$vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+if (!(Test-Path -LiteralPath $vswhere)) { throw 'vswhere ausente' }
+$vs = & $vswhere -latest -products '*' -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+if (!$vs) { throw 'Instancia com MSBuild e C++ x64 nao encontrada' }
+$shell = Join-Path $vs 'Common7\Tools\Launch-VsDevShell.ps1'
+if (!(Test-Path -LiteralPath $shell)) { throw 'Developer PowerShell ausente' }
+& $shell -Arch amd64 -HostArch amd64 -SkipAutomaticLocation
+Get-Command MSBuild.exe, cl.exe, link.exe | Select-Object Name, Source
+$env:VCToolsVersion
+$env:WindowsSDKVersion
+dotnet --list-sdks
+```
+
+Conferir ferramentas no MESMO processo que executará o build. A presença do executável não demonstra linkedição bem-sucedida. Se o projeto usa uma versão específica do MSVC, confirmar `PlatformToolset`, `VCToolsVersion`, triplet vcpkg e compatibilidade das bibliotecas. Não misturar CRTs de versões distintas. Em CMD, utilizar `VsDevCmd.bat` ou `vcvars64.bat` e executar o builder no mesmo processo; não perder variáveis ao retornar a outro shell.
+
+## Seis receitas
+
+### 1. localizar_funcao
+
+- Entrada: símbolo, workspace e, se houver, arquivo/linha do uso.
+- Na solução carregada, posicionar o cursor no símbolo e usar Ir para Definição (F12) ou Peek (Alt+F12); Ctrl+T para procurar símbolo pelo nome. Confirmar o arquivo aberto, caminho, linha e assinatura. Distinguir declaração, implementação, sobrecarga, código gerado e metadados.
+- Sem IDE acessível, usar `search_files` e `read_file` no cone do projeto para encontrar a definição e validar a assinatura. Classificar como busca textual até obter prova semântica.
+- Saída: caminho:linha, assinatura, linguagem e origem da evidência. Se não encontrado, indicar limite da busca.
+
+### 2. buscar_referencias
+
+- Entrada: símbolo resolvido pela receita anterior. No Visual Studio, selecionar Localizar Todas as Referências (Shift+F12), escolher o escopo pertinente e aguardar a conclusão da busca. Usar a rota visual existente para ler os resultados; conferir consumidores reais e separar declaração de referência.
+- Sem acesso visual, usar as ferramentas nativas de busca no escopo e conferir chamadas/importações. Não confundir coincidência textual com identidade do símbolo; não alegar cobertura de reflection, código gerado, IPC ou outros processos sem investigação.
+- Saída: arquivos/linhas de consumidores, impactos e lacunas. Antes de editar, identificar os testes e dependências afetados.
+
+### 3. listar_erros_compilacao
+
+- Entrada: build já executado ou solicitado. Reutilizar o log/exit do builder atual antes de compilar novamente. Na IDE, abrir Lista de Erros e Saída de Build; separar diagnósticos IntelliSense de erros reais de compilação/link.
+- Se for necessário compilar, usar receita 6. Para MSBuild direto, quando ele for o builder previsto pelo owner, usar `-clp:ErrorsOnly;Summary` (argumento entre aspas no PowerShell). Guardar o log local fora da árvore rastreada, com ID de execução. Não publicar binlogs brutos, parâmetros sensíveis ou caminhos de credenciais.
+- Saída: exit code, primeiro erro causal, código (ex.: LNK1104), projeto, arquivo/linha quando presentes, toolset, log/recibo e próximo teste focal. Não confundir sintomas posteriores com a causa.
+
+### 4. inspecionar_falha
+
+- Entrada: falha reproduzível, processo DEV autorizado, configuração e passos de reprodução. Preservar o estado original. Se for erro de build, resolver pela receita 3, não anexar depurador.
+- Para falha em execução, usar o depurador do owner. No Visual Studio, conferir projeto de inicialização, executar F5 ou usar a sessão DEV já aberta; configurar breakpoint/Exception Settings quando necessário. Em Debug > Windows, ler Call Stack, Locals e Output; confirmar arquivo, linha e valores estritamente necessários à causa. Usar Live Visual Tree para XAML quando suportado.
+- Não pausar produção, anexar a processo alheio, executar expressões com efeitos colaterais ou coletar dados de conta/segredos. Sem suporte de depuração disponível, usar logs e reprodução controlada, explicitando a limitação.
+- Saída: exceção, stack relevante, condição causal, delta mínimo, reprodução e resultado depois da correção.
+
+### 5. executar_testes
+
+- Entrada: mudança, runner definido pelo projeto, testes afetados. Usar o teste nativo existente, com filtro quando suportado. Em C#/.NET, usar Test Explorer ou `dotnet test` para o projeto de testes correto; conferir o runner e `--help` da versão local. Exemplo VSTest:
+
+```powershell
+dotnet test $testProject -c $configuration --filter $filter --logger 'trx'
+$exit = $LASTEXITCODE
+```
+
+- Usar `--no-build` somente se o binário de testes corresponde à revisão/configuração atual. C++: Test Explorer, CTest ou runner do projeto. Electron/TypeScript: scripts npm/pnpm e Vitest existentes. Rust: Cargo. Python: runner existente (por exemplo pytest). Não instalar um runner novo por conveniência.
+- Saída: comando real, versão/revisão, aprovados/reprovados/ignorados, exit, duração e log. Zero testes ou erro de descoberta não prova a mudança.
+
+### 6. compilar_alteracoes
+
+- Entrada: owner, workspace, revisão, configuração e arquitetura. Preferir o builder e as tarefas oficiais já existentes. Na IDE, Build do projeto/solução correspondente, sem Clean/Rebuild por padrão. Manter outputs e caches válidos; restaurar dependências só quando necessário.
+- Para um projeto que realmente usa MSBuild direto, no Developer PowerShell do alvo, exemplo parametrizado (resolver variáveis antes de executar):
+
+```powershell
+# $project: caminho absoluto do projeto/solucao; $configuration e $platform: valores do projeto.
+# $logDir: pasta de recibos autorizada, fora dos arquivos rastreados.
+$runId = [guid]::NewGuid().ToString('N')
+$binlog = Join-Path $logDir "$runId.binlog"
+$consoleLog = Join-Path $logDir "$runId.txt"
+& MSBuild.exe $project -t:Build "-p:Configuration=$configuration" "-p:Platform=$platform" '-clp:ErrorsOnly;Summary' "-bl:$binlog;ProjectImports=None" 2>&1 | Tee-Object -FilePath $consoleLog
+$exit = $LASTEXITCODE
+```
+
+- Criar somente a pasta de logs autorizada se ainda não existir. Mesmo `ProjectImports=None` não sanitiza o binlog. Conservar localmente. Se o owner oferece script de build/publish, usar esse script em vez de substituir etapas por MSBuild genérico. Restaurar pacotes conforme a receita oficial quando requerido.
+- Saída: exit, duração, alvo, versão do compilador, caminho/metadata/hash do artefato esperado. Verificar que o artefato corresponde ao build atual; não confundir arquivo antigo com produto novo. Executar smoke test autorizado. Build, publicação, integração e deploy têm provas distintas.
+
+## Aprendizado real — CentralDark-gram / Unigram (05/12/2026)
+
+Fonte: `ServerVpss/CentralDark-gram@edd56be627d732dd358aa86d88d944b8d34034ae`, `Documentation/Build-instructions.md`, `Telegram/Telegram.WinUI.csproj` e `Build.WinUI.ps1`. Bancada observada: `F:\.tmp\cd-unigram-winui-edd56be`; preservar a sessão de integração existente, não clonar de novo.
+
+- Projeto WinUI 3: .NET 10, Windows SDK 26100, C++ nativo, vcpkg. Usar o builder oficial `pwsh -NoProfile -File Build.WinUI.ps1 -Unpackaged` a partir do checkout correto, quando não houver build concorrente. Usar `-SkipNative` somente após provar os pré-requisitos e artefatos nativos da revisão/arquitetura exigida; não assumir que todo arquivo `.winmd` comprova o build.
+- Na medição anterior à instalação, MSVC `14.51.36231` não continha `lib\x64\vcruntimed.lib`; `14.44.35207` continha o arquivo e `vcvars64.bat -vcvars_ver=14.44` foi ativado com exit 0. Isso não comprova compatibilidade do toolset v143 com projetos v145 nem build WinUI. Revalidar CRT/SDK/Clang e versões após a instalação; preservar o toolset exigido ou provar alternativa consistente.
+- O header `Libraries\twidget\platforms\windows\d2d_backend.h` faltava e submódulos twidget/QuickJS estavam incompletos. Investigar separadamente do CRT. Se ainda necessário, inicializar somente `git submodule update --init --recursive -- Libraries/twidget Libraries/widget-sandbox` e conferir os gitlinks/arquivos. Não repetir trabalho já realizado.
+- Seleção pendente do instalador foi reduzida de 18,03 GB para 12,08 GB e instalação iniciada; o Windows SDK 26100 e .NET 10 já estavam presentes na medição. Dependências ARM exigidas pelo pacote WinUI C++ foram preservadas. Instalação concluída, recuperação do CRT, build final e integração no Harness ainda não foram comprovados nesta receita.
+
+## Verificação e aprendizado contínuo
+
+- Reutilizar o receipt/checkpoint existente. Registrar ação, alvo, revisão, ferramenta/versão, duração medida, exit, efeito, contraprova e NEXT_CURSOR. Não gravar segredos nem criar ledger paralelo.
+- Medir redução de tempo, passos, tokens e erros somente com dados reais antes/depois. Registrar a melhoria no owner desta receita; não criar uma Skill por comando.
+- Catálogo não comprova carregamento. Testar invocação pelo Hermes instalado e ler a saída real de cada rota utilizada. Sem prova da IDE ou integração, manter PENDENTE; nomes de receitas não são APIs registradas.
+
+## Fontes oficiais para atualizar as receitas
+
+- [Developer PowerShell](https://learn.microsoft.com/pt-br/visualstudio/ide/reference/command-prompt-powershell?view=visualstudio)
+- [Ir para definição](https://learn.microsoft.com/pt-br/visualstudio/ide/go-to-and-peek-definition?view=visualstudio)
+- [Referências](https://learn.microsoft.com/en-us/visualstudio/ide/finding-references?view=visualstudio)
+- [MSBuild CLI](https://learn.microsoft.com/pt-br/visualstudio/msbuild/msbuild-command-line-reference?view=visualstudio)
+- [Janelas do depurador](https://learn.microsoft.com/en-us/visualstudio/debugger/debugger-windows)
+- [dotnet test VSTest](https://learn.microsoft.com/dotnet/core/tools/dotnet-test-vstest)
+- [Requisitos do fork](https://github.com/ServerVpss/CentralDark-gram/blob/edd56be627d732dd358aa86d88d944b8d34034ae/Documentation/Build-instructions.md)
