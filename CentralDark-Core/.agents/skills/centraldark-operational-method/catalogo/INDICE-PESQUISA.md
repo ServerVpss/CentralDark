@@ -26,6 +26,7 @@
 | Ler aba, enviar Goal ou clicar no navegador com o Commander nativo | [Browser → Casa Commander → Browser](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) + [Skill-Mãe](../SKILL.md) | `navegador`, `aba`, `browser`, `siga o roteiro`, `mande um goal`, `botão focado`, `!CENTRALDARK`, `!EXECUTOR_CENTRALDARK` |
 | Deploy, esteira, GitHub e VPS | Esteira Motor + Intent Router | `workflow`, `VPS`, `CI` |
 | Integrar VS Code e observabilidade | VS Code Log Bridge | `vscode`, `log` |
+| Programar, procurar símbolos/referências, diagnosticar, testar e compilar no Visual Studio | [CentralDark · Visual Studio Build](../Skills/centraldark-visual-studio-build/SKILL.md) | `Visual Studio`, `MSBuild`, `WinUI`, `MSVC`, `vcpkg`, `localizar_funcao`, `buscar_referencias`, `listar_erros_compilacao`, `inspecionar_falha`, `executar_testes`, `compilar_alteracoes` |
 
 ## Capacidades CentralDark disponíveis na Skill-Mãe
 
