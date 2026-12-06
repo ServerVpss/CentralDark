@@ -62,8 +62,8 @@ test("prioridade zero global consulta receita antes de qualquer execucao e escol
   }
   const missingPreview = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
     {owner:"mcp",dryRun:true});
-  assert.equal(missingPreview.ok,true);
-  assert.equal(missingPreview.status,"NATIVE_MCP_RECIPE_LEGACY_COMPAT_NO_HOSTED");
+  assert.equal(missingPreview.ok,false);
+  assert.equal(missingPreview.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
   const missingApply = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
     {owner:"mcp",dryRun:false});
   assert.equal(missingApply.ok,false);
