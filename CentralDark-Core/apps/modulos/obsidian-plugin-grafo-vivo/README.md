@@ -51,7 +51,7 @@ Na semântica local, uma raiz absoluta configurada tem prioridade, seguida de `C
 3. Reiniciar o Obsidian → **Configurações → Community plugins → Ativar "CentralDark Plugin"**.
 4. Clicar no ícone de bifurcação (🍴) na barra lateral esquerda **ou** rodar o comando **"Abrir Grafo Vivo CentralDark"** na paleta.
 5. Para o 3D: clicar no ícone de órbita (🌀) ou comando **"Abrir Grafo 3D · Jarvis"**.
-6. Para a Estação local, rode **Abrir Estação Dot offline** na paleta. Ela lê `index.html` ao lado do manifesto e funciona sem `server.mjs`. A página online é configurada separadamente em **Página de manutenção**. Não copie `data.json` nem o instantâneo privado para o Git.
+6. Para a Estação local, rode **Abrir Estação Dot offline** na paleta. Ela lê `index.html` ao lado do manifesto e funciona sem `server.mjs`. Para usar a mesma Estação em uma aba do workspace, rode **Abrir Estação Dot em uma aba**. O botão **Checklist Diário** lê a nota canônica no vault quando há uma única origem; a leitura é histórica, sem escrever na nota nem representar o HUD ao vivo. A página online é configurada separadamente em **Página de manutenção**. Não copie `data.json` nem o instantâneo privado para o Git.
 
 ---
 
