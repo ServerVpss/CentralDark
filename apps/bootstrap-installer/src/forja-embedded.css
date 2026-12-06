@@ -12,3 +12,31 @@
 .cdos-page .centraldark-embedded-forja .centraldark-install-button {font-family:'JetBrains Mono',monospace;font-weight:700;}
 .cdos-page .centraldark-embedded-forja .centraldark-install-button {font-size:12px;line-height:1.25;min-height:46px;padding:10px 16px;gap:6px;white-space:nowrap;}
 .cdos-page .centraldark-embedded-forja .centraldark-install-button span {white-space:nowrap;font-size:inherit;}
+
+/* Harness: inherit the native shell instead of the Hermes palette seeds.
+   The standalone Tauri launcher keeps its own theme and shared layout. */
+.centraldark-embedded-forja .centraldark-launcher {
+  --theme-background-seed: var(--cdos-bg);
+  --theme-card-seed: var(--cdos-panel);
+  --theme-sidebar-seed: var(--cdos-nav);
+  --theme-foreground: var(--cdos-ink);
+  --theme-primary: var(--cdos-gold);
+  --theme-warm: var(--cdos-gold);
+  --dt-primary-foreground: var(--cdos-inset);
+  --stroke-nous: var(--cdos-border);
+}
+.centraldark-embedded-forja .centraldark-launcher-center.centraldark-install-card {
+  border-color: var(--cdos-border);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--theme-warm) 5%, transparent), transparent 45%), var(--theme-card-seed);
+}
+.centraldark-embedded-forja .centraldark-launcher-actions button:not(.centraldark-launcher-primary) {
+  background: var(--cdos-inset);
+  border-color: var(--stroke-nous);
+  color: var(--launcher-accent);
+}
+.centraldark-embedded-forja .centraldark-launcher-actions button:not(.centraldark-launcher-primary):hover:not(:disabled) {
+  background: var(--cdos-goldbg);
+  border-color: var(--launcher-accent);
+}
+
+.centraldark-embedded-forja .centraldark-launcher-actions button:not(.centraldark-launcher-primary) > span { color: inherit; }
