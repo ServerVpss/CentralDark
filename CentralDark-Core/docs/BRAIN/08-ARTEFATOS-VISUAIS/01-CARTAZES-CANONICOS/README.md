@@ -22,6 +22,18 @@ flowchart TD
     E --> F["Site + app + VPS<br/>consumidores promovidos"]
     F --> G["evidência + recibo"]
     G --> B
+    %% CD26_INFRA_SCOPE: consumidor promovido exige prova no alvo real
+    CD26_FORJA["Forja local: openKylin WSL2"]
+    CD26_VPS["Contabo externa: EasyPanel / Docker"]
+    CD26_GATE["MAIN != deploy<br/>promocao autorizada + readback"]
+    B -. "fonte canonica" .-> CD26_FORJA
+    B -. "somente delta autorizado" .-> CD26_GATE
+    CD26_GATE -. "quando comprovado" .-> CD26_VPS
+    CD26_VPS -. "prova especifica" .-> G
+    CD26_GATE -. "condicao de promocao" .-> F
+    click CD26_VPS "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "Infraestrutura CURRENT"
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    class CD26_GATE cd26pending
 ```
 
 Oxe, o pulo do gato é este: **segundo cérebro não é segundo dono**. Obsidian, vetor, grafo e GraphRAG são espelhos ou índices reconstruíveis. Se divergirem, vence o owner canônico mais novo e provado.
