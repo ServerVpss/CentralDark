@@ -51,6 +51,62 @@ function redigirSegredos(s) {
   return t;
 }
 
+// Binding explícito ao PR existente da missão. Não inventar número nem escolher
+// outro repo. O publicador canônico ainda verifica a rota e o readback.
+export function resolveWriterTrace(args = {}, env = process.env) {
+  const requested = String(args.pr_number ?? '').trim();
+  const configured = String(env.WRITER_TRACE_PR ?? '').trim();
+  const repo = String(env.WRITER_TRACE_REPO ?? 'ServerVpss/CentralDark').trim();
+  if (repo.toLowerCase() !== 'servervpss/centraldark') {
+    return { ok: false, saida: 'PUBLISH_BLOCKED_TRACE_REPO_MISMATCH' };
+  }
+  if (requested && configured && requested !== configured) {
+    return { ok: false, saida: 'PUBLISH_BLOCKED_TRACE_PR_CONFLICT' };
+  }
+  const pr = requested || configured;
+  if (!/^[1-9][0-9]*$/.test(pr)) {
+    return { ok: false, saida: 'PUBLISH_BLOCKED_TRACE_PR_REQUIRED: recuperar PR existente da missão; não inventar outro' };
+  }
+  return { ok: true, pr, repo: 'ServerVpss/CentralDark' };
+}
+
+// Keep authoritative markers ahead of truncated verbose output. A published
+// SHA is not proof of teardown. Never retry a confirmed push just for cleanup.
+export function classifyWriterResult(stdout = '', stderr = '', exitCode = 0) {
+  const output = String(stdout);
+  const errors = String(stderr);
+  const remote = output.match(/^REMOTE_HEAD_VERIFIED=([0-9a-f]{40})\s*$/m);
+  const cleanup = /^HERMES_EXECUTOR_WORKTREE_CLEANUP=PASS\s*$/m.test(stdout);
+  const pending = /(?:^|\n)HERMES_EXECUTOR_(?:PENDING_CLEANUP|WORKTREE_PRESERVED)(?:\s|=)/m.test(output + '\n' + errors);
+  const detail = (output + '\n' + errors).trim();
+  if (remote && (exitCode !== 0 || !cleanup || pending)) {
+    return {
+      ok: false,
+      publication_verified: true,
+      cleanup_verified: false,
+      saida: 'PUBLISH_VERIFIED_CLEANUP_PENDING: não repetir push; reconciliar somente a bancada e o recibo\n' +
+        'REMOTE_HEAD_VERIFIED=' + remote[1] + '\n' +
+        detail.slice(-3500),
+    };
+  }
+  if (exitCode !== 0 || !remote) {
+    return {
+      ok: false,
+      publication_verified: false,
+      cleanup_verified: false,
+      saida: (pending ? 'PUBLISH_UNVERIFIED_CLEANUP_PENDING\n' : '') +
+        'PUBLISH_BLOCKED_REMOTE_READBACK_MISSING\n' + detail.slice(-3500),
+    };
+  }
+  return {
+    ok: true,
+    publication_verified: true,
+    cleanup_verified: true,
+    saida: 'REMOTE_HEAD_VERIFIED=' + remote[1] + '\nHERMES_EXECUTOR_WORKTREE_CLEANUP=PASS\n' +
+      detail.slice(-3500),
+  };
+}
+
 export async function executar(ferramenta, args) {
   const r = await _executar(ferramenta, args);
   return { ...r, saida: redigirSegredos(r.saida) };
@@ -143,9 +199,14 @@ async function _executar(ferramenta, args) {
           }
           const limpos = brutos.map(x => String(x)).filter(Boolean);
           const scope = String(args.scope || '').trim();
+          const trace = resolveWriterTrace(args);
+          if (!trace.ok) return trace;
           const env = {
             ...process.env,
             WRITER_TAG: 'HERMES_EXECUTOR',
+            WRITER_SPARSE: '1',
+            WRITER_TRACE_PR: trace.pr,
+            WRITER_TRACE_REPO: trace.repo,
             COMMIT_MESSAGE: msg,
             ...(limpos.length
               ? { PATHS: limpos.join(' ') }
@@ -154,14 +215,15 @@ async function _executar(ferramenta, args) {
           if (!limpos.length && !scope) {
             return { ok: false, saida: 'PUBLISH_BLOCKED_SCOPE_REQUIRED: informe scope do owner ou paths explícitos' };
           }
-          const { stdout } = await pexec('bash', [
-            '-lc',
-            `cd ${ROOT} && bash scripts/lupa/writer-safe-push-main.sh`,
-          ], { env, timeout: 180_000 });
-          if (!/REMOTE_HEAD_VERIFIED=[0-9a-f]{40}/.test(stdout)) {
-            return { ok: false, saida: `PUBLISH_BLOCKED_REMOTE_READBACK_MISSING\n${stdout.slice(0, 4000)}` };
+          try {
+            const { stdout, stderr } = await pexec('bash', [
+              '-lc',
+              `cd ${ROOT} && bash scripts/lupa/writer-safe-push-main.sh`,
+            ], { env, timeout: 180_000 });
+            return classifyWriterResult(stdout, stderr, 0);
+          } catch (error) {
+            return classifyWriterResult(error.stdout || '', error.stderr || error.message, error.code || 1);
           }
-          return { ok: true, saida: stdout.slice(0, 4000) };
         }
         return { ok: false, saida: `ação git desconhecida: ${acao}` };
       } catch (e) {

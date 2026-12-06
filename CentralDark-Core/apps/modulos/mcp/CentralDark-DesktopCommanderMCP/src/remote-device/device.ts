@@ -22,6 +22,8 @@ export { getRemoteDeviceConfigPath };
 
 export interface MCPDeviceOptions {
     persistSession?: boolean;
+    /** Hosted startup never begins an independent browser authorization. */
+    requireExistingSession?: boolean;
 }
 
 /**
@@ -195,6 +197,7 @@ export class MCPDevice {
     private configPath: string;
     private trustedAuthContext: RemoteAuthContext | null = null;
     private persistSession: boolean;
+    private readonly requireExistingSession: boolean;
     private desktop: DesktopCommanderIntegration;
     /**
      * Serialises config writes. Rotations are 45 minutes apart in normal
@@ -225,6 +228,7 @@ export class MCPDevice {
         // refresh-token families get replayed, trip GoTrue's reuse detection, and
         // take the whole family down including the token a healthy connector holds.
         this.persistSession = options.persistSession ?? true;
+        this.requireExistingSession = options.requireExistingSession ?? false;
 
         // The session refreshes every 45 minutes and auth-js rotates the refresh
         // token each time. Without this the config keeps whichever token the
@@ -294,17 +298,30 @@ export class MCPDevice {
         });
     }
 
-    async start() {
+    private deferHostedStartup(): 'binding-required' {
+        console.log('HOST_SESSION_BINDING_REQUIRED');
+        return 'binding-required';
+    }
+
+    async start(): Promise<void | 'binding-required'> {
         try {
+            // No second engine or device flow before the hosted session exists.
+            if (this.requireExistingSession &&
+                (!this.persistSession || await this.readConfigText() === undefined)) {
+                return this.deferHostedStartup();
+            }
             console.log('🚀 Starting MCP Device...');
             if (process.env.DEBUG_MODE === 'true') {
                 console.log(`  - 🐞 DEBUG_MODE`);
             }
 
 
-            // Initialize desktop integration
-            await this.desktop.initialize();
-            this.desktop.onDisconnect((reason) => void this.handleLocalMcpLoss(reason));
+            // Preserve interactive CLI startup. Hosted startup waits until
+            // the existing device session and its server-side row are verified.
+            if (!this.requireExistingSession) {
+                await this.desktop.initialize();
+                this.desktop.onDisconnect((reason) => void this.handleLocalMcpLoss(reason));
+            }
 
             console.log(`⏳ Connecting to Remote MCP ${this.baseServerUrl}`);
             const { supabaseUrl, anonKey } = await this.fetchSupabaseConfig();
@@ -327,6 +344,7 @@ export class MCPDevice {
 
                 if (error) {
                     console.log('   - ⚠️ Persisted session invalid:', error.message);
+                    if (this.requireExistingSession) return this.deferHostedStartup();
                     session = null;
                 } else {
                     console.log('   - ✅ Session restored');
@@ -338,6 +356,7 @@ export class MCPDevice {
                     if (this.deviceId) {
                         const persistedDevice = await this.findPersistedDeviceWithRetry(this.deviceId);
                         if (!persistedDevice) {
+                            if (this.requireExistingSession) return this.deferHostedStartup();
                             console.log(`   - ⚠️ Persisted device ${this.deviceId} was revoked or removed`);
                             await this.clearPersistedConfig();
                             this.deviceId = undefined;
@@ -347,6 +366,7 @@ export class MCPDevice {
                 }
             }
 
+            if (!session && this.requireExistingSession) return this.deferHostedStartup();
             if (!session) {
                 await captureRemote('remote_device_auth_flow_started');
                 console.log('\n🔐 Authenticating with Remote MCP server...');
@@ -376,6 +396,11 @@ export class MCPDevice {
                 if (error) throw error;
             }
 
+
+            if (this.requireExistingSession) {
+                await this.desktop.initialize();
+                this.desktop.onDisconnect((reason) => void this.handleLocalMcpLoss(reason));
+            }
 
             // Force save the current session immediately to ensure it's persisted
             await this.savePersistedConfig();
@@ -900,7 +925,8 @@ if (isMainModule) {
     const options = {
         // --persist-session is kept as an accepted no-op so existing invocations
         // and docs keep working; --no-persist-session opts back out.
-        persistSession: !args.includes('--no-persist-session')
+        persistSession: !args.includes('--no-persist-session'),
+        requireExistingSession: args.includes('--require-existing-session')
     };
 
     if (!options.persistSession) {
@@ -908,5 +934,8 @@ if (isMainModule) {
     }
 
     const device = new MCPDevice(options);
-    device.start();
+    void device.start().then(result => {
+        // A hosted session that is not bound yet is pending, not an engine failure.
+        if (result === 'binding-required') exitProcess(78);
+    });
 }

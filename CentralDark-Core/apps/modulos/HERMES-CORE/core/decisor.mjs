@@ -213,7 +213,7 @@ Você tem estas ferramentas disponíveis (escolha UMA por etapa):
    args: { "modelo": "openai/gpt-5", "prompt": "..." }
 
 3. "git" — operações git (commit, push, status, diff)
-   args: { "acao": "commit_push", "mensagem": "...", "paths": ["apps/modulos/hub"] }  |  { "acao": "status" }\n   REGRA: paths é OBRIGATÓRIO no commit_push — só os caminhos que a missão tocou.
+   args: { "acao": "commit_push", "mensagem": "...", "paths": ["apps/modulos/hub"], "pr_number": "<PR existente da missão>" }  |  { "acao": "status" }\n   REGRA: paths é OBRIGATÓRIO no commit_push — só os caminhos que a missão tocou. Reutilize o PR comprovado da missão (ou o binding configurado); nunca invente número. PUBLISH_VERIFIED_CLEANUP_PENDING significa que a publicação já ocorreu: não repetir push; reconciliar a bancada própria pelo owner de faxina. Só concluir com HEAD remoto e WORKTREE_CLEANUP=PASS.
 
 4. "escrever_arquivo" — cria ou sobrescreve arquivo dentro do Core resolvido pelo runtime
    args: { "path": "docs/foo.md", "conteudo": "..." }

@@ -1,4 +1,4 @@
-// CentralDark Casa Commander: engine DesktopCommanderMCP MIT, modo LOCAL stdio.
+// CentralDark Casa Commander: motor próprio CentralDark DesktopCommanderMCP (MIT), modo LOCAL stdio.
 // Fio privado: CentralDark MCP -> Tailscale Serve :9100 -> 127.0.0.1:9101.
 // Não usa mcp.desktopcommander.app; exige segredo compartilhado de bridge.
 import { createServer } from "node:http";
@@ -8,7 +8,6 @@ import { pathToFileURL } from "node:url";
 import { isAbsolute, resolve } from "node:path";
 import { hostname } from "node:os";
 
-const ENGINE = "@wonderwhy-er/desktop-commander@0.2.48";
 const TOKEN = process.env.CENTRALDARK_CASA_BRIDGE_TOKEN || "";
 export const READ_ONLY_TOOLS = new Set([
   "list_directory","read_file","read_multiple_files","get_file_info",
@@ -117,15 +116,11 @@ async function engine() {
   if (ready && upstream && !upstream.killed) return;
   if (connecting) return connecting;
   connecting = (async()=>{
-    const win = process.platform === "win32";
-    // Reuse the same pinned local engine entry recovered by the existing
-    // Casa launcher; never prefer network npx over the verified local copy.
+    // The existing launcher resolves and validates the installed CentralDark fork.
+    // Missing binding fails closed; never download or launch a vendor package.
     const pinned = process.env.CENTRALDARK_CASA_ENGINE_ENTRY;
-    upstream = pinned
-      ? spawn(process.execPath,[pinned],{windowsHide:true,stdio:["pipe","pipe","pipe"]})
-      : win
-      ? spawn(process.env.ComSpec || "cmd.exe",["/d","/s","/c","npx.cmd -y "+ENGINE],{windowsHide:true,stdio:["pipe","pipe","pipe"]})
-      : spawn("npx",["-y",ENGINE],{stdio:["pipe","pipe","pipe"]});
+    if (!pinned || !isAbsolute(pinned)) throw Error("CENTRALDARK_CASA_ENGINE_ENTRY_REQUIRED");
+    upstream = spawn(process.execPath,[pinned],{windowsHide:true,stdio:["pipe","pipe","pipe"]});
     partial="";
     emitOperationalEvent("ENGINE_STARTING", "LOCAL_STDIO");
     upstream.stdout.on("data",onData);

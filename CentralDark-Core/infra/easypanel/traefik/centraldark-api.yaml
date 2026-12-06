@@ -2,7 +2,7 @@
   "http": {
     "routers": {
       "cd-api-mcp": {
-        "rule": "Host(`api.centralldark.com`) && Path(`/api/mcp`)",
+        "rule": "Host(`api.centralldark.com`) && (Path(`/api/mcp`) || (Path(`/api/health`) && (Method(`GET`) || Method(`HEAD`))))",
         "entryPoints": [
           "https",
           "cdapi"

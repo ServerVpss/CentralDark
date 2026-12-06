@@ -161,9 +161,14 @@ test('T14 Executor: commit_push falha fechado e só fica verde após ler o HEAD 
 
   assert.ok(start >= 0 && end > start);
   assert.match(trecho, /bash scripts\/lupa\/writer-safe-push-main\.sh/);
-  assert.match(trecho, /REMOTE_HEAD_VERIFIED=\[0-9a-f\]\{[0-9,]+\}/);
-  assert.match(trecho, /\.test\(stdout\)/);
-  assert.match(trecho, /PUBLISH_BLOCKED_REMOTE_READBACK_MISSING/);
+  assert.match(trecho, /resolveWriterTrace\(args\)/);
+  assert.ok(trecho.indexOf('if (!trace.ok) return trace;') < trecho.indexOf('await pexec'));
+  assert.match(trecho, /WRITER_SPARSE: '1'/);
+  assert.match(trecho, /WRITER_TRACE_PR: trace.pr/);
+  assert.match(trecho, /classifyWriterResult\(stdout, stderr, 0\)/);
+  assert.match(trecho, /classifyWriterResult\(error.stdout/);
+  assert.match(executorSource, /PUBLISH_BLOCKED_REMOTE_READBACK_MISSING/);
+  assert.match(executorSource, /PUBLISH_VERIFIED_CLEANUP_PENDING/);
 });
 
 
