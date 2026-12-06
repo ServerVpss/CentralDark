@@ -2401,6 +2401,16 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
     async def _handle_toolsets(self, request: web.Request) -> web.Response:
         """GET /v1/toolsets — each toolset the api_server agent exposes: enabled/configured state
         plus the concrete tool names it expands to."""
+        if request.query.get("inventory") == "1":
+            if not self._api_key:
+                return _error_response("Authenticated inventory requires a configured API key", 401)
+            try:
+                from gateway.session_local_inventory import admin_capability_inventory
+                inventory = await asyncio.to_thread(admin_capability_inventory)
+            except Exception:
+                logger.exception("Hermes admin inventory failed")
+                return _error_response("Failed to enumerate admin inventory", 500, err_type="server_error")
+            return web.json_response({"object": "list", "platform": "api_server", "data": [], "inventory": inventory})
         try:
             from hermes_cli.config import load_config
             from hermes_cli.tools_config import (
