@@ -1,5 +1,9 @@
 # MTProto bidirecional — fluxo runtime sem duplicar cérebro
 
+> **Referência de infraestrutura — 06/12/2026:** [SSH Windows/Contabo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md), [EasyPanel/Docker](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md) e [Hermes nativo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md). A topologia medida não converte uma arquitetura pretendida, hipótese ou evidência de outubro/setembro em deploy atual.
+
+O endpoint `:8790` e a sessão MTProto são evidências/contratos do recorte de 24/09; não foram medidos novamente. O mapa vigente do MCP não substitui nem comprova a rota do Telegram.
+
 > Data: 2026-09-24  
 > Escopo: Telegram Bot API + MTProto user bridge + VPS runtime  
 > Regra: `ONE_SYSTEM_ONLY=true`, `REUSE_BEFORE_CREATE=true`, `REALITY_IS_JUDGE=true`
@@ -52,6 +56,24 @@ flowchart TD
 
   JUDGE -. bloqueia .-> FALSEGREEN[Falso-verde]
   FALSEGREEN -. não promove .-> SOL
+  %% CD26_INFRA_SCOPE: distinguir o health do recorte MTProto do MCP atual
+  CD26_HIST["Health :8790 / MTProto: recorte 24/09<br/>estado atual nao medido"]
+  CD26_EP["Contabo / EasyPanel Docker"]
+  CD26_MCP["MCP prod :9100<br/>health 200 em 06/12"]
+  CD26_H["Hermes :8642<br/>API pendente"]
+  CD26_HIST -.-> HEALTH
+  VPS -. "resolver owner atual" .-> CD26_EP
+  CD26_EP --> CD26_MCP
+  CD26_EP --> CD26_H
+  CD26_MCP -. "DNS / URL pendentes" .-> CD26_H
+  CD26_MCP -. "prova apenas do MCP" .-> JUDGE
+  click CD26_EP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "Infraestrutura atual"
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+  class HEALTH,CD26_HIST cd26hist
+  class CD26_MCP cd26ok
+  class CD26_H cd26pending
 ```
 
 ## Estado medido nesta cristalização
