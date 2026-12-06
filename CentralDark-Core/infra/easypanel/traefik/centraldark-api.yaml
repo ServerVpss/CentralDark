@@ -24,6 +24,19 @@
         ],
         "service": "cd-api-mcp"
       },
+      "cd-api-hermex": {
+        "rule": "Host(`api.centralldark.com`) && (Path(`/api/status`) || Path(`/api/health`) || Path(`/api/auth/providers`) || Path(`/api/auth/me`) || Path(`/api/auth/ws-ticket`) || Path(`/api/webapp/socket-ticket`) || Path(`/api/ws`) || Path(`/auth/password-login`) || Path(`/auth/native/token`) || Path(`/auth/native/refresh`) || Path(`/login`) || Path(`/api/profiles`) || Path(`/api/sessions`) || PathPrefix(`/api/profiles/`) || PathPrefix(`/api/sessions/`))",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 250,
+        "tls": {},
+        "middlewares": [
+          "cd-hermes-desktop-proto@file"
+        ],
+        "service": "cd-hermes-native-desktop@file"
+      },
       "cd-api-unmapped": {
         "rule": "Host(`api.centralldark.com`)",
         "entryPoints": [
