@@ -8,7 +8,7 @@ pr_mother: "RETIRED"
 semantic_role: "hud_current_projection_history_and_learning_map"
 priority: "PROVENANCE"
 checked_day_utc: "2026-10-07"
-updated: 2026-10-10T15:59:49-03:00
+updated: 2026-12-06T21:00:35.101Z
 source_rule: "HUD CURRENT deriva realidade viva; este arquivo preserva história e aprendizados"
 mirror_role: "CASA-VAULT = memoria operacional/espelho; Git+owners continuam autoridade tecnica"
 aliases:
@@ -16,6 +16,16 @@ aliases:
   - "CHECK LIST"
   - "DIARIO"
   - "REGISTRA"
+data_criacao: UNKNOWN
+ultima_atualizacao: 2026-12-06T21:00:35.101Z
+ultima_modificacao: 2026-12-06T21:00:35.101Z
+ultima_verificacao: 2026-12-06T21:00:35.101Z
+fuso_horario: UTC
+hash_conteudo: sha256:8c303dbee8a155f67a1e1820a3dd0cc438a05640093a446b79b8ca6dab569ce5
+rastro: 'PR #2243 / HUD #1977 / jornada 2026-12-06; prova parcial'
+grupo_notas: GRUPO_02
+relacionado_a: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md
+estado_evidencia: UNKNOWN
 ---
 
 # 📋 CHECK-LIST DIARIO — controle operacional do CHEFE
@@ -339,6 +349,8 @@ REGISTER_BEFORE_REPORT=true
 ```
 
 ## Quando atualizar
+
+**Obrigação CHEFE 06/12/2026:** toda missão material passa pelo [contrato da jornada !RASTRO](../../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md#jornada-operacional-obrigatoria), inclusive WIP, CHECK-IN, CHECK-OUT, checklist, aprendizados, receitas e NEXT_CURSOR. Esta nota indexa a jornada com links aos receipts; HUD permanece CURRENT medido. Registrar no mesmo ciclo, reler GitHub e vault quando acessível. O job existente recupera omissões; não criar PR diária nem fingir sync. Sem delta, NO_CHANGE.
 
 Atualização obrigatória quando houver delta material:
 
@@ -793,3 +805,18 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - [ ] **UNKNOWN:** espelho Obsidian do checklist não localizado nesta execução; HUD local foi lido como projeção existente, não como autoridade. HUD mantém 7 missões e `Pendências.md` mantém 8 itens; divergência de projeção permanece sem mutação física.
 
 **Estado consolidado:** `FAIL` para convergência VPS/main; `PASS` apenas para os claims MCP/gateway medidos; `UNKNOWN` para PM2 e espelho do checklist. `FIXED_POINT=false`.
+
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261206-OBSIDIAN-RASTRO-01 -->
+## 2026-12-06 — Continuidade Casa, Forja e Obsidian
+
+**Missões:** FORJA_DESKTOP_INTEGRATION_LOCAL e evolução transversal do !RASTRO. Histórico observado, não CURRENT eterno. Candidato de jornada ainda sem fiscal ponta a ponta.
+
+- CHECK-IN: Harness Windows b57556826ab91da831e80ef5034f17bbc1715a52; Linux DEV cb8981fd216b64e674a7b6ae7bbc5373087a9ba9; vault F:/CentralDark HEAD 7656b9b7178523c4179db7a70ee88f4a8ea1b31a; 169 entradas dirty na medição 20:53 UTC. Main medida cd5b1fdb90221ec336937f457ea41bf8af65b3b2.
+- JORNADA: Rust/Tauri instalador independente, Electron/Chromium Harness, Hermes = CentralDark Agente. Feed 5/5 HTTP200 em 5174 e 5175 na prova anterior; render após reload pendente. Inicialização seletiva preserva UI.
+- CHECKLIST: Forja WIP publicado 29df72b56756224b711b3baec571f9e29d8417f5 (#2243). Cockpit/Constructor, Unigram, PET, idiomas/bots/conectores/statusbar identificados localmente; owners/Goals e provas individuais pendentes. Não alegar backup integral.
+- CHECKPOINT: [PR Forja](https://github.com/ServerVpss/CentralDark/pull/2243#issuecomment-7464681193), [HUD vigente na medição](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7464682051). Último PASS Hermes não movido.
+- Obsidian aberto 1.15.1, release estável 1.15.1. Vault configurado na raiz; plugins encontrados em CentralDark-Core/.obsidian, listados como habilitados ali, ativação no vault aberto não provada. Git 2.41.1 vs release 2.44.0; intervalos 0, push desativado. CentralDark 0.5.0 vs release obsidian-plugin-v0.5.0; bundle instalado 6286bfea4fb17ce84a4e67e9d6b2bd18f7d6e2c1 != fonte local 8c2825cf4349cd871be68742913cdc99987f4b13. CLI não habilitada. Não substituir bundle sem contraprova.
+- Job Hermes f052f0dc37ed, every 5m, enabled, last_status ok, 4245 conclusões observadas. Não prova ingestão do novo método. MCP Obsidian: SOURCE_CONTRACT_PRESENT_RUNTIME_T1_REQUIRED, sync bidirecional não provado.
+- APRENDIZADO: preservar caminho incompleto, não somente vitórias. RECEITA: mesmo owner do !RASTRO, checklist e fiscal com readback remoto/local. Implementação/consumo pendentes.
+- CHECK-OUT / NEXT_CURSOR: reconciliar contrato no PR de governança, validar e promover conforme gates; materializar no vault sem misturar dirty; comprovar binding dos plugins e jornada real, retomar renderer Forja e checkpoints das demais frentes. Não reiniciar agentes nem ativar auto-push cego.

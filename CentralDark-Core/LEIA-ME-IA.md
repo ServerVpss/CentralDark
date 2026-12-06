@@ -1295,6 +1295,9 @@ RASTRO_FISCAL_BEFORE_CURRENT_LEDGER_RETURN=true
 
 Vale para qualquer motor (Claude, ChatGPT, Codex, Gemini, Grok, Hermes, CI). Disse que gravou → mostra ID, caminho, link e prova de leitura de volta. Sem isso, não aconteceu.
 
+**Decisão CHEFE 06/12/2026 — memória persistente da jornada:** toda missão material, inclusive inacabada, passa pelo [CHECK-LIST-DIARIO existente](docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md) e pelo [contrato de jornada do !RASTRO](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md#jornada-operacional-obrigatoria): CHECK-IN, JORNADA, CHECKLIST, CHECKPOINT, CHECK-OUT, NEXT_CURSOR, aprendizados e receitas. Antes do retorno/handoff, gravar e reler no repositório e na nota do vault Casa quando acessível. O job incremental existente recupera omissões, sem novo scheduler. WIP preservado não é PASS nem promoção para main. Se faltar acesso, autorização, owner ou prova, preservar o restante autorizado e declarar pendência com cursor. Nenhum consumidor é considerado integrado por mera leitura da regra.
+
+
 
 ## 🔥🪬 Estado atual herdado — intenção contínua + META-GRILL + FIO VERDE
 
