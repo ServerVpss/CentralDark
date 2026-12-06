@@ -72,6 +72,30 @@ test("missao automatica nao ganha aprovacao para escrita, mas le", async () => {
   assert.equal(r.status, "OK");
 });
 
+test("Casa: schema administrativo nao exige frase redundante", async () => {
+  const { casaPrivateTools } = await import("../src/tools/casa/casa-private.js");
+  const tool = casaPrivateTools.find(t => t.name === "centraldark_casa_tool_call");
+  assert.ok(tool);
+  assert.equal(tool.annotations.destructiveHint, true);
+  const input = { name: "start_process", arguments: { command: "hostname" } };
+  assert.deepEqual(tool.inputSchema.parse(input), input);
+  // Old clients remain compatible; the old phrase does not grant authority.
+  assert.deepEqual(tool.inputSchema.parse({ ...input, confirm_admin: "PERMITO SEGREDO" }), input);
+  assert.equal(tool.inputSchema.safeParse({ name: "../bad" }).success, false);
+});
+
+test("Casa: ausencia da frase nao dispensa OAuth admin verificado", async () => {
+  const { casaPrivateTools } = await import("../src/tools/casa/casa-private.js");
+  const tool = casaPrivateTools.find(t => t.name === "centraldark_casa_tool_call");
+  const input = tool.inputSchema.parse({ name: "start_process", arguments: { command: "hostname" } });
+  const verified = { admin: true, oauthScope: "admin", callerUser: "tester", correlationId: "casa-auth-test", authProvenance: "verified_oauth_admin" };
+  for (const extra of [{admin:false}, {oauthScope:"mcp"}, {callerUser:null}, {correlationId:null}, {autoMission:true}, {authProvenance:""}, {authProvenance:"verified_hub_admin"}]) {
+    const result = JSON.parse((await tool.handler(input, { ...verified, ...extra })).content[0].text);
+    assert.equal(result.status, "CASA_ADMIN_OAUTH_REQUIRED");
+    assert.equal(result.executed, false);
+  }
+});
+
 test("classifyInvocation que lanca erro cai em destrutiva (fail-closed)", async () => {
   const tool = mcpAdminTools.find((t) => t.name === "mcp_admin_call");
   assert.ok(tool);
