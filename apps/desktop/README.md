@@ -294,6 +294,36 @@ no instalador nativo existente. O Bridge de autenticação/telemetria da Casa
 é um owner separado: sem vínculo real, métricas permanecem indisponíveis.
 
 
+
+### Composição do motor da cápsula operacional — instalador unificado
+
+<!-- CENTRALDARK_INSTALLER_ENGINE_ANATOMY_20261206 -->
+**Missão:** `FORJA_DESKTOP_INTEGRATION_LOCAL` · continuidade do [PR #2199](https://github.com/ServerVpss/CentralDark/pull/2199) no [PR #2243](https://github.com/ServerVpss/CentralDark/pull/2243). **Owner:** `apps/bootstrap-installer`. Registro de 06/12/2026.
+
+A cápsula operacional é a instalação existente do openKylin no WSL2 da Casa, com o instalador gráfico Linux apresentado em uma janela Windows via WSLg. A interface do CentralDark é a casca de operação; não é um segundo sistema Linux, um kernel próprio do CentralDark nem um container Docker.
+
+| Camada | Composição | Responsabilidade |
+|---|---|---|
+| Sistema hospedeiro | Windows + WSL2 | Hospedar o ambiente Linux e integrar recursos da Casa. |
+| Base operacional | Kernel Linux do WSL2 + openKylin (referência 3.0) | Processos, memória, arquivos, rede, pacotes e serviços Linux; aferir versão e kernel vivos pelo grupo Sistema. |
+| Motor nativo do instalador | Rust, executável `Hermes-Setup` | Orquestrar comandos, instalação, atualização, inventário, eventos e diagnósticos. |
+| Execução assíncrona | Tokio 1 | Processos filhos, entrada/saída, exclusão mútua e limites de tempo. |
+| Operações reais | Bash + CentralDark Core | Executar receitas, checagens, inventário e reconciliação existentes; não duplicar os comandos na interface. |
+| Ponte gráfica | Tauri 2, IPC, WebKitGTK no Linux; WSLg para apresentação no Windows | Hospedar a interface e encaminhar comandos tipados ao Rust. |
+| Casca visual | React, TypeScript e CSS | Menus, submenus, controles e apresentação dos resultados; não constitui motor operacional. |
+
+O motor Rust está organizado em `src-tauri/src/lib.rs` (entrada e registro dos comandos), `bootstrap.rs` (ciclo de instalação), `update.rs` (atualização), `forja.rs` (ponte para o Core), `release_inventory.rs` (inventário instalado), além de `events.rs`, `paths.rs`, `marker.rs`, `install_script.rs` e `powershell.rs`. O manifesto Rust também declara Serde/serde_json para serialização, reqwest/rustls para HTTP e tracing para logs. Dependência declarada não prova uso por todos os comandos.
+
+Fluxo do inventário: **submenu React/TypeScript → IPC Tauri → Rust `run_forja_section` → Tokio → Bash `scripts/install.sh --centraldark --inventory-section N` → `CentralDark-Core/scripts/centraldark-inventory-reconcile.sh` → utilitários e serviços Linux → resultado e código de saída → interface.** O bridge valida os IDs, exige confirmação nas seções 7 e 15 e preserva o lock do executor. Não aceita shell arbitrário vindo da interface. KylinBot, KyTensor e outros serviços são componentes consultados/operados pelo instalador, não substituem esse motor.
+
+Em DEV, Vite pode atualizar React/TypeScript/CSS em tempo real quando a janela Tauri estiver ligada ao servidor de desenvolvimento. A porta padrão é 5175, conforme `package.json`; não confundir com listener ativo. Alterações no Rust normalmente exigem recompilação/reinício do binário. Alterações em Bash e no Core dependem do arquivo efetivamente consumido pelo executor; não exigem, por si, recompilação do Rust. O binário Debug isolado não comprova hot reload.
+
+**Fontes conferidas:** [Cargo.toml](../bootstrap-installer/src-tauri/Cargo.toml) blob `c1dbc25aacd96808157f1b0c9aa6e8869a46e356`; [lib.rs](../bootstrap-installer/src-tauri/src/lib.rs) blob `d26a7933a7e39942b3fb8f1211b65b3e86790eb2`; [forja.rs](../bootstrap-installer/src-tauri/src/forja.rs) blob `c1d458d6a4f45decdc401ccadeba5d8f43a9f705`; [package.json](../bootstrap-installer/package.json) blob `6ccdd30eecca2e67ffba324981a6d2d50f99f992`. Identidade visual: [DESIGN.md](DESIGN.md#inventário--forja-submenus-do-instalador-unificado), sem segundo Design System.
+
+**Limite:** anatomia confirmada no código versionado; não comprova versão efetivamente carregada por todos os runtimes nem nova compilação. Nenhum serviço, kernel, pacote, configuração ou binário alterado neste registro. Preservar o mesmo GOAL, owners e checkpoints; FIXED_POINT global permanece pendente.
+<!-- /CENTRALDARK_INSTALLER_ENGINE_ANATOMY_20261206 -->
+
+
 ### Ocorrência 2026-11-30 — identidade visual do atualizador
 
 **Missão:** `FORJA_DESKTOP_INTEGRATION_LOCAL` · [PR #2199](https://github.com/ServerVpss/CentralDark/pull/2199) · [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
