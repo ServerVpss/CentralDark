@@ -285,12 +285,12 @@ def admin_capability_inventory():
     try:
         from toolsets import TOOLSETS
         for name, spec in TOOLSETS.items():
-            add("toolset", name, "builtin", "DECLARED")
+            add("toolset", name, "native", "DECLARED")
             for tool in spec.get("tools", ()):
                 add("tool", tool, name, "DECLARED")
         from tools.registry import registry
         for entry in registry.get_all_entries():
-            add("toolset", entry.toolset, "registry", "REGISTERED")
+            add("toolset", entry.toolset, "native", "REGISTERED")
             add("tool", entry.name, entry.toolset, "REGISTERED")
     except Exception:
         failed.append("tools")
@@ -300,31 +300,53 @@ def admin_capability_inventory():
             collect_directory_manifests, discover_entrypoint_manifests, resolve_manifest_winners,
             scan_directory,
         )
-        from hermes_cli.plugins_manifest import manifest_key
         # Include specialized bundled categories as inventory only; their own loaders
         # retain authority. Discovery here reads manifests/entry point metadata.
         manifests = resolve_manifest_winners(
             scan_directory(get_bundled_plugins_dir(), "bundled")
             + collect_directory_manifests() + discover_entrypoint_manifests())
-        loaded = {p["key"]: p for p in get_plugin_manager().list_plugins()}
+        manager = get_plugin_manager()
+        loaded = {p["key"]: p for p in manager.list_plugins()}
+        from hermes_cli.plugins_discovery import _get_disabled_plugins
+        disabled = _get_disabled_plugins()
         for key, manifest in manifests.items():
             observed = loaded.get(key)
-            state = ("FAILED" if observed and observed.get("error") else
+            state = ("DISABLED" if key in disabled or manifest.name in disabled else
+                     "FAILED" if observed and observed.get("error") else
                      "ENABLED" if observed and observed.get("enabled") else
                      "DISABLED" if observed else "DISCOVERED")
             add("plugin", key, manifest.source or "unknown", state)
             for name in manifest.provides_tools:
                 add("plugin_tool", name, key, "DECLARED")
         for key, observed in loaded.items():
-            state = ("FAILED" if observed.get("error") else
-                     "ENABLED" if observed.get("enabled") else "DISABLED")
-            add("plugin", key, observed.get("source") or "unknown", state)
+            if key not in manifests:
+                state = ("DISABLED" if key in disabled or observed.get("name") in disabled else
+                         "FAILED" if observed.get("error") else
+                         "ENABLED" if observed.get("enabled") else "DISABLED")
+                add("plugin", key, observed.get("source") or "unknown", state)
     except Exception:
         failed.append("plugins")
     try:
         from tools.mcp_tool_discovery import get_mcp_status
+        from hermes_cli.config import load_config_readonly
+        from hermes_cli.plugins import get_plugin_manager
+        raw = load_config_readonly().get("mcp_servers") or {}
+        if not isinstance(raw, dict):
+            raise ValueError("Invalid MCP configuration")
+        configured = dict(get_plugin_manager().get_portable_mcp_servers())
+        configured.update(raw)
+        # Pass only metadata used by cached status; never interpolate env, load
+        # credentials or invoke _load_mcp_config (which may discover plugins).
+        metadata = {}
+        for name, cfg in configured.items():
+            if not isinstance(cfg, dict):
+                add("mcp_server", name, "mcp", "UNKNOWN")
+                continue
+            metadata[name] = {k: cfg[k] for k in ("enabled", "disabled") if k in cfg}
+            if cfg.get("url"):
+                metadata[name]["url"] = True
         states = {"connected", "disabled", "connecting", "failed", "lazy", "configured"}
-        for server in get_mcp_status():
+        for server in get_mcp_status(configured=metadata):
             state = server.get("status")
             add("mcp_server", server.get("name"), "mcp", state.upper() if state in states else "UNKNOWN")
     except Exception:
