@@ -175,3 +175,33 @@ const DELEGATION_A2A_TOOL = {
   },
 };
 export { DELEGATION_A2A_TOOL };
+
+
+/** Read the existing authenticated Hermes toolsets endpoint; discovery grants no execution. */
+export async function readHermesInventory(ctx, { filter = "", offset = 0, limit = 100 } = {}) {
+    if (!adminContext(ctx)) return { status: "ESCOPO_ADMIN_NECESSARIO", items: [] };
+    const cfg = config();
+    if (cfg.error) return { status: cfg.error, items: [] };
+    if (!cfg.key) return { status: "HERMES_NATIVE_AUTH_REQUIRED", items: [] };
+    const response = await request(cfg, "/v1/toolsets?inventory=1");
+    if (!response.ok) return { status: response.state, items: [] };
+    const inventory = response.data.inventory;
+    if (inventory?.schema !== "hermes.admin.inventory.v1" || !Array.isArray(inventory.rows))
+        return { status: "HERMES_INVENTORY_VERSION_REQUIRED", items: [] };
+    const kinds = new Set(["tool", "toolset", "plugin", "plugin_tool", "mcp_server"]);
+    const states = new Set(["DECLARED", "REGISTERED", "DISCOVERED", "ENABLED", "DISABLED", "FAILED", "CONNECTED", "CONNECTING", "LAZY", "CONFIGURED", "UNKNOWN"]);
+    const safeId = v => typeof v === "string" && /^[A-Za-z0-9_.:/@+-]{1,160}$/.test(v);
+    const unique = new Map();
+    for (const row of inventory.rows) {
+        if (!row || !kinds.has(row.kind) || !states.has(row.state) || !safeId(row.name) || !safeId(row.owner)) continue;
+        const item = { kind: row.kind, name: row.name, owner: row.owner, state: row.state };
+        unique.set(JSON.stringify([item.kind, item.name, item.owner]), item);
+    }
+    const query = String(filter).toLowerCase();
+    const rows = [...unique.values()].filter(row => !query || query === "hermes" || Object.values(row).some(v => v.toLowerCase().includes(query)))
+        .sort((a,b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name) || a.owner.localeCompare(b.owner));
+    const failedSections = Array.isArray(inventory.failedSections) ? inventory.failedSections.filter(v => ["tools", "plugins", "mcp_servers"].includes(v)) : ["tools", "plugins", "mcp_servers"];
+    return { status: failedSections.length ? "PARTIAL_INVENTORY" : "INVENTORY_READ", totalMatched: rows.length,
+        offset, limit, nextOffset: offset + limit < rows.length ? offset + limit : null, items: rows.slice(offset, offset + limit),
+        failedSections, executionVerified: false, authorization: "INVENTORY_ONLY" };
+}
