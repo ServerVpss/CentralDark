@@ -268,3 +268,67 @@ def publish_settled_info(turn, agent) -> None:
                 if provider:
                     info["provider"] = provider
         turn._publish_execution("session.info", info)
+
+
+def admin_capability_inventory():
+    """Metadata-only projection of the existing registries; never connect or load plugins."""
+    import re
+    rows = {}
+    failed = []
+    identifier = re.compile(r"^[A-Za-z0-9_.:/@+-]{1,160}$")
+
+    def add(kind, name, owner, state):
+        if not all(isinstance(v, str) and identifier.fullmatch(v) for v in (name, owner)):
+            return
+        rows[(kind, name, owner)] = {"kind": kind, "name": name, "owner": owner, "state": state}
+
+    try:
+        from toolsets import TOOLSETS
+        for name, spec in TOOLSETS.items():
+            add("toolset", name, "builtin", "DECLARED")
+            for tool in spec.get("tools", ()):
+                add("tool", tool, name, "DECLARED")
+        from tools.registry import registry
+        for entry in registry.get_all_entries():
+            add("toolset", entry.toolset, "registry", "REGISTERED")
+            add("tool", entry.name, entry.toolset, "REGISTERED")
+    except Exception:
+        failed.append("tools")
+    try:
+        from hermes_cli.plugins import get_bundled_plugins_dir, get_plugin_manager
+        from hermes_cli.plugins_discovery import (
+            collect_directory_manifests, discover_entrypoint_manifests, resolve_manifest_winners,
+            scan_directory,
+        )
+        from hermes_cli.plugins_manifest import manifest_key
+        # Include specialized bundled categories as inventory only; their own loaders
+        # retain authority. Discovery here reads manifests/entry point metadata.
+        manifests = resolve_manifest_winners(
+            scan_directory(get_bundled_plugins_dir(), "bundled")
+            + collect_directory_manifests() + discover_entrypoint_manifests())
+        loaded = {p["key"]: p for p in get_plugin_manager().list_plugins()}
+        for key, manifest in manifests.items():
+            observed = loaded.get(key)
+            state = ("FAILED" if observed and observed.get("error") else
+                     "ENABLED" if observed and observed.get("enabled") else
+                     "DISABLED" if observed else "DISCOVERED")
+            add("plugin", key, manifest.source or "unknown", state)
+            for name in manifest.provides_tools:
+                add("plugin_tool", name, key, "DECLARED")
+        for key, observed in loaded.items():
+            state = ("FAILED" if observed.get("error") else
+                     "ENABLED" if observed.get("enabled") else "DISABLED")
+            add("plugin", key, observed.get("source") or "unknown", state)
+    except Exception:
+        failed.append("plugins")
+    try:
+        from tools.mcp_tool_discovery import get_mcp_status
+        states = {"connected", "disabled", "connecting", "failed", "lazy", "configured"}
+        for server in get_mcp_status():
+            state = server.get("status")
+            add("mcp_server", server.get("name"), "mcp", state.upper() if state in states else "UNKNOWN")
+    except Exception:
+        failed.append("mcp_servers")
+    return {"schema": "hermes.admin.inventory.v1", "rows": sorted(rows.values(),
+            key=lambda r: (r["kind"], r["name"], r["owner"])), "failedSections": failed,
+            "executionVerified": False}
