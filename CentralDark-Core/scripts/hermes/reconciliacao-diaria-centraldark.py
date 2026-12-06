@@ -130,18 +130,51 @@ class ProcessRunner:
             raise Blocked("EXECUTABLE_UNAVAILABLE:" + type(exc).__name__) from None
 
 
+NOTEPAD_CLI_ENV = {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+
+
+def notepad_failure_reason(result):
+    """Classify native CLI errors from either stream without exposing cursor bytes."""
+    if result.get("timeout"):
+        return "TIMEOUT"
+    diagnostic = ANSI.sub("", str(result.get("err", "")) + "\n" + str(result.get("out", ""))).lower()
+    if re.search(r"\b(?:database(?: table)? is locked|database is busy|sqlite_busy|sqlite_locked)\b", diagnostic):
+        return "SQLITE_LOCKED"
+    if "unicodeencodeerror" in diagnostic or "unicodedecodeerror" in diagnostic:
+        return "ENCODING"
+    if "permission denied" in diagnostic or "access is denied" in diagnostic or "readonly database" in diagnostic:
+        return "ACCESS_DENIED"
+    if "unrecognized arguments" in diagnostic or "invalid choice" in diagnostic:
+        return "CLI_MISMATCH"
+    if "notepad full" in diagnostic or "value too large" in diagnostic:
+        return "CURSOR_FULL"
+    if "notepad error:" in diagnostic:
+        return "VALUE_REJECTED"
+    return "CLI_EXIT"
+
+
 class NotepadStore:
     def __init__(self, runner, hermes="hermes"):
         self.run, self.hermes = runner, hermes
 
-    def load(self):
-        result = self.run([self.hermes, "cron", "notepad", JOB_ID, "get", NOTE_KEY])
-        output = ANSI.sub("", result["out"]).strip()
+    def load(self, *, require_present=False):
+        argv = [self.hermes, "cron", "notepad", JOB_ID, "get", NOTE_KEY]
         missing = f"No notepad key '{NOTE_KEY}' for job {JOB_ID}."
-        if result["code"] == 1 and output == missing and not result["timeout"]:
-            return {"schema": SCHEMA}
-        if result["code"] != 0:
-            raise Blocked("NATIVE_NOTEPAD_READ_FAILED")
+        # Retry only confirmed transient GETs; retain the shared tick deadline.
+        for attempt in range(2):
+            result = self.run(argv, env_overrides=NOTEPAD_CLI_ENV)
+            output = ANSI.sub("", result["out"]).strip()
+            if result["code"] == 1 and output == missing and not result["timeout"]:
+                if require_present:
+                    raise Blocked("NATIVE_NOTEPAD_READBACK_MISSING")
+                return {"schema": SCHEMA}
+            if result["code"] == 0 and not result["timeout"]:
+                break
+            reason = notepad_failure_reason(result)
+            if attempt == 0 and reason in {"TIMEOUT", "SQLITE_LOCKED"}:
+                time.sleep(0.5)
+                continue
+            raise Blocked("NATIVE_NOTEPAD_READ_FAILED:" + reason)
         try:
             value = json.loads(output)
         except ValueError:
@@ -150,14 +183,28 @@ class NotepadStore:
         return value
 
     def save(self, value):
+        validate_state(value)
         payload = encoded(value)
         if len(payload.encode("utf-8")) > 15 * 1024:
             raise Blocked("NATIVE_NOTEPAD_CURSOR_FULL")
-        result = self.run([self.hermes, "cron", "notepad", JOB_ID, "set", NOTE_KEY, payload])
-        if result["code"] != 0:
-            raise Blocked("NATIVE_NOTEPAD_WRITE_FAILED")
-        if self.load() != value:
-            raise Blocked("NATIVE_NOTEPAD_READBACK_MISMATCH")
+        # A failed/timeout SET may have committed. Never repeat the write.
+        # Confirm the desired state using a strict GET (missing is not an empty cursor).
+        try:
+            result = self.run([self.hermes, "cron", "notepad", JOB_ID, "set", NOTE_KEY, payload],
+                              env_overrides=NOTEPAD_CLI_ENV)
+        except Blocked as exc:
+            raise Blocked("NATIVE_NOTEPAD_WRITE_UNCONFIRMED:RUNNER:" + str(exc)) from None
+        success = result["code"] == 0 and not result["timeout"]
+        reason = "SET_OK" if success else notepad_failure_reason(result)
+        try:
+            persisted = self.load(require_present=True)
+        except Blocked as exc:
+            raise Blocked("NATIVE_NOTEPAD_WRITE_UNCONFIRMED:" + reason + ":" + str(exc)) from None
+        if persisted == value:
+            return
+        if not success:
+            raise Blocked("NATIVE_NOTEPAD_WRITE_FAILED:" + reason)
+        raise Blocked("NATIVE_NOTEPAD_READBACK_MISMATCH")
 
 
 def eligible(pr):
@@ -747,6 +794,11 @@ def main(argv=None):
             print(message)
         return 0
     except Blocked as exc:
+        # Do not persist a notice through the same failed store: that could
+        # issue a second SET or overwrite a cursor whose write is uncertain.
+        if str(exc).startswith("NATIVE_NOTEPAD_"):
+            print("PENDENTE: " + str(exc))
+            return 1
         if adapter.state is not None:
             try:
                 message = adapter.notice("🟡 PENDENTE", str(exc))
