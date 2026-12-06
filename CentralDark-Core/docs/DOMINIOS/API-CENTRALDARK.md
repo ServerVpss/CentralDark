@@ -618,3 +618,130 @@ Se uma regressão aparecer: (a) comparar exatamente o hostname com `.com`; (b) m
 
 **Delegação Hermes VPS:** `hermes --version` no contêiner mostrou `vunknown (2026.9.24)`, `hermes status` confirmou gateway funcionando; a chamada de diagnóstico como usuário errado encontrou `unsafe_control_path`, e a chamada com UID 10000 expirou sem veredito. Não alterar proprietário de volume ou reiniciar gateway para contornar sem diagnóstico específico.
 <!-- /CENTRALDARK_HERMEX_READ_ENDPOINTS_20261205 -->
+
+<!-- HERMEX_ENDPOINT_INVENTORY_20261205 -->
+## Inventário estático Hermex × Hermes × Traefik (05/12/2026)
+
+Fontes lidas diretamente: `uzairansaruzi/hermex@master` arquivos `HermesMobile/Networking/Hermes/HermesREST.swift` (blob `77e48d071b6a2f101455eff5cf6be17d8231b8e4`), `HermesMobile/Networking/Endpoints.swift` (`4d6c7f2690b67ebb952c414fa8984f0b0266deac`), `HermesMobile/Networking/Hermes/HermesCall.swift` (`def14bd6b0319565ae57d32f263ae04477fd379b`); `ServerVpss/CentralDark@main` `CentralDark-Core/infra/easypanel/traefik/centraldark-api.yaml` (`79d2cc187e76d95287e60ca0a8557504f701ad51`). Extração de **caminhos HTTP literais únicos** desses dois arquivos de requests e **nomes RPC em cláusulas return** do terceiro, comparados ao Traefik. É exaustivo para esses padrões/arquivos, **não** para URLs construídas dinamicamente, chamadas em outros módulos ou o binário instalado do iPhone.
+
+**Contagem:** cliente Hermes 71 caminhos HTTP literais; cliente WebUI legado 119; gateway Hermes 86 métodos RPC extraídos. Legenda: `EXACT` caminho literal com `Path` no roteador Hermex; `PREFIX` prefixo correspondente; `FORA` sem regra correspondente neste roteador. A legenda **não interpreta verbos** (algumas cláusulas são GET/HEAD) e não inclui regras OAuth/MCP em outros roteadores. Endpoints dinâmicos dependem dos parâmetros reais. Não inferir que `FORA` significa indisponível no servidor; significa apenas não listado nessa regra.
+
+### Hermes REST — 71 caminhos
+- **/api/actions**: `/api/actions/hermes-update/status` [FORA]
+- **/api/analytics**: `/api/analytics` [FORA]
+- **/api/audio**: `/api/audio/speak` [FORA], `/api/audio/transcribe` [FORA]
+- **/api/auth**: `/api/auth/me` [EXACT], `/api/auth/ws-ticket` [EXACT]
+- **/api/chat**: `/api/chat/image-upload` [FORA]
+- **/api/config**: `/api/config` [EXACT]
+- **/api/cron**: `/api/cron/delivery-targets` [PREFIX], `/api/cron/jobs` [PREFIX], `/api/cron/jobs/` [PREFIX]
+- **/api/dashboard**: `/api/dashboard/agent-plugins` [FORA], `/api/dashboard/agent-plugins/install` [FORA], `/api/dashboard/plugins/catalog` [EXACT], `/api/dashboard/plugins/hub` [FORA]
+- **/api/display**: `/api/display/ws` [FORA]
+- **/api/env**: `/api/env` [FORA]
+- **/api/files**: `/api/files/read` [EXACT], `/api/files/upload` [FORA]
+- **/api/fs**: `/api/fs/download` [FORA], `/api/fs/git-root` [FORA], `/api/fs/list` [FORA], `/api/fs/read-text` [FORA]
+- **/api/gateway**: `/api/gateway/migrate` [FORA], `/api/gateway/migrate/plan` [FORA], `/api/gateway/restart` [FORA]
+- **/api/git**: `/api/git/branch/switch` [FORA], `/api/git/branches` [FORA], `/api/git/file-diff` [FORA], `/api/git/review/commit` [FORA], `/api/git/review/commit-context` [FORA], `/api/git/review/create-pr` [FORA], `/api/git/review/diff` [FORA], `/api/git/review/list` [FORA], `/api/git/review/push` [FORA], `/api/git/review/rev-parse` [FORA], `/api/git/review/revert` [FORA], `/api/git/review/ship-info` [FORA], `/api/git/review/stage` [FORA], `/api/git/review/unstage` [FORA], `/api/git/status` [FORA]
+- **/api/health**: `/api/health` [EXACT]
+- **/api/hermes**: `/api/hermes/update` [FORA], `/api/hermes/update/check` [FORA], `/api/hermes/update/receipt` [FORA]
+- **/api/memory**: `/api/memory` [EXACT]
+- **/api/messaging**: `/api/messaging/platforms` [EXACT]
+- **/api/plugins**: `/api/plugins/` [FORA], `/api/plugins/hermex-push/capabilities` [EXACT], `/api/plugins/hermex-push/git` [FORA], `/api/plugins/hermex-push/pairing` [FORA], `/api/plugins/hermex-push/provider-quota` [FORA], `/api/plugins/hermex-push/restart` [FORA], `/api/plugins/kanban` [FORA], `/api/plugins/kanban/events` [PREFIX]
+- **/api/profiles**: `/api/profiles` [EXACT], `/api/profiles/` [PREFIX], `/api/profiles/active` [PREFIX]
+- **/api/sessions**: `/api/sessions` [EXACT], `/api/sessions/` [PREFIX], `/api/sessions/import` [PREFIX], `/api/sessions/search` [PREFIX]
+- **/api/skills**: `/api/skills` [EXACT], `/api/skills/content` [FORA], `/api/skills/toggle` [FORA]
+- **/api/status**: `/api/status` [EXACT]
+- **/api/webapp**: `/api/webapp/socket-ticket` [EXACT]
+- **/api/ws**: `/api/ws` [EXACT]
+- **/auth/native**: `/auth/native/refresh` [EXACT], `/auth/native/token` [EXACT]
+- **/auth/password-login**: `/auth/password-login` [EXACT]
+
+### WebUI legado REST — 119 caminhos
+- **/api/approval**: `/api/approval/pending` [FORA], `/api/approval/respond` [FORA], `/api/approval/stream` [FORA]
+- **/api/auth**: `/api/auth/login` [FORA], `/api/auth/logout` [FORA], `/api/auth/status` [FORA]
+- **/api/background**: `/api/background` [FORA], `/api/background/status` [FORA]
+- **/api/btw**: `/api/btw` [FORA]
+- **/api/chat**: `/api/chat/cancel` [FORA], `/api/chat/start` [FORA], `/api/chat/steer` [FORA], `/api/chat/stream` [FORA], `/api/chat/stream/status` [FORA]
+- **/api/clarify**: `/api/clarify/pending` [FORA], `/api/clarify/respond` [FORA], `/api/clarify/stream` [FORA]
+- **/api/commands**: `/api/commands` [FORA]
+- **/api/crons**: `/api/crons` [FORA], `/api/crons/create` [FORA], `/api/crons/delete` [FORA], `/api/crons/delivery-options` [FORA], `/api/crons/history` [FORA], `/api/crons/output` [FORA], `/api/crons/pause` [FORA], `/api/crons/recent` [FORA], `/api/crons/resume` [FORA], `/api/crons/run` [FORA], `/api/crons/status` [FORA], `/api/crons/update` [FORA]
+- **/api/default-model**: `/api/default-model` [FORA]
+- **/api/file**: `/api/file` [FORA], `/api/file/raw` [FORA]
+- **/api/git-info**: `/api/git-info` [FORA]
+- **/api/git**: `/api/git/branches` [FORA], `/api/git/checkout` [FORA], `/api/git/commit` [FORA], `/api/git/commit-message` [FORA], `/api/git/commit-message-selected` [FORA], `/api/git/commit-selected` [FORA], `/api/git/diff` [FORA], `/api/git/discard` [FORA], `/api/git/fetch` [FORA], `/api/git/pull` [FORA], `/api/git/push` [FORA], `/api/git/stage` [FORA], `/api/git/stash-checkout` [FORA], `/api/git/status` [FORA], `/api/git/unstage` [FORA]
+- **/api/goal**: `/api/goal` [FORA]
+- **/api/insights**: `/api/insights` [FORA]
+- **/api/kanban**: `/api/kanban/assignees` [FORA], `/api/kanban/board` [FORA], `/api/kanban/boards` [FORA], `/api/kanban/boards/` [FORA], `/api/kanban/config` [FORA], `/api/kanban/dispatch` [FORA], `/api/kanban/events` [FORA], `/api/kanban/events/stream` [FORA], `/api/kanban/links` [FORA], `/api/kanban/links/delete` [FORA], `/api/kanban/stats` [FORA], `/api/kanban/tasks` [FORA], `/api/kanban/tasks/` [FORA], `/api/kanban/tasks/bulk` [FORA]
+- **/api/list**: `/api/list` [FORA]
+- **/api/media**: `/api/media` [FORA]
+- **/api/memory**: `/api/memory` [EXACT], `/api/memory/write` [PREFIX]
+- **/api/models**: `/api/models` [FORA], `/api/models/live` [FORA]
+- **/api/personalities**: `/api/personalities` [FORA]
+- **/api/personality**: `/api/personality/set` [FORA]
+- **/api/profile**: `/api/profile/create` [FORA], `/api/profile/switch` [FORA]
+- **/api/profiles**: `/api/profiles` [EXACT]
+- **/api/projects**: `/api/projects` [FORA], `/api/projects/create` [FORA], `/api/projects/delete` [FORA], `/api/projects/rename` [FORA]
+- **/api/provider**: `/api/provider/quota` [FORA]
+- **/api/providers**: `/api/providers` [FORA]
+- **/api/reasoning**: `/api/reasoning` [FORA]
+- **/api/session**: `/api/session` [FORA], `/api/session/archive` [FORA], `/api/session/branch` [FORA], `/api/session/clear` [FORA], `/api/session/compress` [FORA], `/api/session/delete` [FORA], `/api/session/duplicate` [FORA], `/api/session/export` [FORA], `/api/session/import_cli` [FORA], `/api/session/move` [FORA], `/api/session/new` [FORA], `/api/session/pin` [FORA], `/api/session/rename` [FORA], `/api/session/retry` [FORA], `/api/session/status` [FORA], `/api/session/truncate` [FORA], `/api/session/undo` [FORA], `/api/session/update` [FORA], `/api/session/yolo` [FORA]
+- **/api/sessions**: `/api/sessions` [EXACT], `/api/sessions/search` [PREFIX]
+- **/api/settings**: `/api/settings` [FORA]
+- **/api/skills**: `/api/skills` [EXACT], `/api/skills/content` [FORA], `/api/skills/toggle` [FORA]
+- **/api/transcribe**: `/api/transcribe` [FORA]
+- **/api/tts**: `/api/tts` [FORA]
+- **/api/updates**: `/api/updates/apply` [FORA], `/api/updates/check` [FORA]
+- **/api/upload**: `/api/upload` [FORA]
+- **/api/workspaces**: `/api/workspaces` [FORA], `/api/workspaces/add` [FORA], `/api/workspaces/remove` [FORA], `/api/workspaces/rename` [FORA], `/api/workspaces/reorder` [FORA], `/api/workspaces/suggest` [FORA]
+
+### Hermes gateway RPC — 86 métodos
+- **approval**: `approval.pending`, `approval.respond`
+- **clarify**: `clarify.lock`, `clarify.respond`
+- **client**: `client.capabilities`
+- **command**: `command.dispatch`
+- **commands**: `commands.catalog`
+- **complete**: `complete.path`, `complete.slash`
+- **config**: `config.set`
+- **connection**: `connection.respond`
+- **connectors**: `connectors.accounts`, `connectors.accounts.remove`, `connectors.catalog`, `connectors.connect`, `connectors.list`, `connectors.operation.wake`
+- **display**: `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`
+- **file**: `file.attach`
+- **groups**: `groups.approve`, `groups.capabilities`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.log`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`
+- **insights**: `insights.get`
+- **llm**: `llm.oneshot`
+- **model**: `model.options`
+- **plugins**: `plugins.manage`
+- **profiles**: `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.list`, `profiles.set_asset`
+- **projects**: `projects.create`, `projects.delete`, `projects.tree`, `projects.update`
+- **prompt**: `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.resolve_unknown`, `prompt.submit`
+- **request**: `request.answer`
+- **rollback**: `rollback.diff`, `rollback.list`, `rollback.restore`
+- **session**: `session.active_list`, `session.branch`, `session.close`, `session.compress`, `session.control`, `session.control.read`, `session.create`, `session.cwd.set`, `session.delete`, `session.detach`, `session.events.since`, `session.interrupt`, `session.list`, `session.most_recent`, `session.mutate`, `session.redirect`, `session.resume`, `session.steer`, `session.title`, `session.undo`, `session.workspace.move`
+- **slash**: `slash.exec`
+- **subagent**: `subagent.interrupt`, `subagent.list`, `subagent.roster`, `subagent.steer`, `subagent.tail`
+
+### Casos de uso e contraprovas
+
+- **Bots:** autenticação e handshake do iPhone passaram segundo relatório Hermex; `/api/status=200`, `/api/profiles=401`, `/api/ws=401` sem credencial. O roster é RPC `profiles.list`; não criar `GET /api/bots`.
+- **Tarefas/Kanban:** CHEFE confirmou funcionamento no iPhone. `/api/cron/jobs=401` e `/api/plugins/kanban/board=401` sem credencial são respostas do backend protegido.
+- **Uso:** CHEFE confirmou funcionamento no iPhone. API `/api/analytics/usage` e `/api/analytics/models` já roteadas.
+- **Memória (causa do 418):** `HermesMemoryClient` em `HermesMobile/Networking/APIClient+Memory.swift` usa RPC `profiles.list`, GET `/api/config?profile=`, GET `/api/profiles/{name}/soul`, GET `/api/files/read?path=` para os arquivos `MEMORY.md` e `USER.md`. A rota `/api/memory` não cobre essa leitura. Antes `/api/files/read=418`; depois da alteração na VPS `/api/files/read=401` sem credencial. Backup confirmado `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-memory-read-20261206T022540Z`. A regra GET/HEAD foi sincronizada na main no commit `ca084e44fb6910ddba6255c14f30e8c6fda774c0`. `/api/files/upload=418` segue intencionalmente bloqueado (escrita).
+- **Projetos:** no Hermes os projetos são folder lanes via RPC `projects.tree` (#1052), diferentes do endpoint legado `/api/projects`; não desbloquear API legada sem provar uso.
+- **Outras leituras:** nove rotas GET/HEAD adicionadas no commit `7093ffb9` por sintomas 418, sem permitir escritas equivalentes. A API MCP mantém roteador próprio prioridade 300 e `/api/mcp=401` sem credencial. `cd-api-unmapped` permanece bloqueando requests não mapeados.
+- **Limites:** app Hermex 2.3 (1), iOS 26.1, servidor retornou `Hermes Agent vunknown (2026.9.24)`; o upstream testado pela equipe Hermex é 0.23.1. Uma mudança para 401 sem credencial não é prova de carregamento com login. O cliente pode construir rotas adicionais em outros arquivos; nenhuma escrita foi autorizada por este inventário.
+
+**HUD:** `STATIC_INVENTORY=APROVADO_NESTES_3_ARQUIVOS`; `MEMORY_READ_EDGE=APROVADO`; `MEMORY_UI_AUTH=PENDENTE`; `ALL_ROUTES_FUNCTIONAL=PENDENTE`. Usar as rotas reais por tela e método antes de qualquer delta adicional.
+<!-- /HERMEX_ENDPOINT_INVENTORY_20261205 -->
+
+<!-- HERMEX_SIX_READ_CAPABILITIES_20261205 -->
+### Complemento — seis GET/HEAD Hermex e contraprova (05/12/2026 Bahia)
+
+**Contexto:** CHEFE confirmou Uso funcionando no iPhone e havia Memória 418. O cliente Hermes em `uzairansaruzi/hermex@master` usa `GET /api/files/read` para My Notes/User Profile, previamente corrigido com `GET /api/files/read`: contraprova agora 401 sem sessão e `/api/files/upload` continua 418 (sem liberação de escrita). A documentação `nesquena/hermes-webui@master` usa Tailscale como transporte opcional, mas o Hermex pode conectar diretamente ao Hermes nativo pelo proxy HTTPS atual sem WebUI adicional e sem Tailscale.
+
+**Mapeamento confirmado no código do cliente e teste público anterior:** `/api/skills/content`, `/api/dashboard/plugins/hub`, `/api/plugins/hermex-push/pairing`, `/api/plugins/hermex-push/provider-quota`, `/api/hermes/update/check`, `/api/actions/hermes-update/status` retornaram todos 418 por falta de `Path` na regra `cd-api-hermex`. `/api/files/read=401`, `/api/status=200`, `/api/mcp=401` e `/api/files/upload=418` foram verificados na mesma rodada.
+
+**Delta efetivo Contabo:** só seis condições adicionais `Path(... ) && (Method(GET) || Method(HEAD))` no roteador existente `cd-api-hermex`, sem alterar outros routers, priorities, middleware, serviço, senha, DNS ou Hermes. Backup íntegro em `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-read-surfaces-20261206T022913Z`; SHA256 anterior `6b1f9e7233598f6c15b09c45bd813ebc7e77b1470ae87ee3991fbd775cbe0bcc`; após `e352a8018a281aa2822e926d617294c8c40264dc879b1c23fc198bc8d4cf0bf9`.
+
+**Contraprova Casa após deploy:** as seis rotas passaram a retornar 401 **sem autenticação**, comprovando encaminhamento ao backend e exigência de login, não necessariamente tela funcional no iPhone. `/api/status=200`; `/api/files/read=401`; `/api/analytics/usage?days=1=401`; `/api/mcp=401`; `/api/files/upload=418` (bloqueado). Fonte na `main` sincronizada commit `b270d454935ab68d216403684bc5ef6017864d54`.
+
+**Estado:** `PUBLIC_ROUTE_DELTA=APROVADO`; `AUTHENTICATED_IPHONE_READS=PENDENTE`; `WRITE_CAPABILITIES_NAO_ABERTAS`; `FIXED_POINT_INTEGRAL=PENDENTE`. Não abrir `PathPrefix(/api/)` global; manter separação entre o WebUI `nesquena/hermes-webui` e o dashboard nativo Hermes. Não repetir login/reset.
+<!-- /HERMEX_SIX_READ_CAPABILITIES_20261205 -->
