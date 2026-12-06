@@ -7,6 +7,27 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
+## Aprendizado — CentralDark Desktop Commander próprio, Casa e Contabo (06/12/2026)
+
+**Decisão do CHEFE:** conhecer a localização, função, dependências e estado de cada peça antes de criar qualquer componente. Reconciliar o owner existente, preservar o que funciona, não criar arquitetura, catálogo, motor, memória ou rotina paralela.
+
+**Mapa de recuperação (snapshot histórico; medir CURRENT antes de operar):**
+- Fonte oficial: `ServerVpss/CentralDark@main`. Módulo `CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/` (sem sufixo -main); motor em `src/`, entrada compilada `dist/index.js`, CLI `centraldark/cli.mjs`, web `web/`, dependências `package.json` e `package-lock.json`. O fornecedor original permanece referência de melhorias seletivas, não autoridade sobre o produto.
+- Casa: checkout `F:\CentralDark`, entrada do fork em `CentralDark-Core\apps\modulos\mcp\CentralDark-DesktopCommanderMCP\dist\index.js`. CentralDark Casa Commander em `%LOCALAPPDATA%\CentralDark\Casa-Commander`, launcher existente `Launch-Casa-Commander.ps1`, agente `CentralDark-Casa-Agent.mjs`, binding `CENTRALDARK_CASA_ENGINE_ENTRY`, loopback 9101. Agente Remoto v0.1.8 é superfície do mesmo produto; pareamento não equivale a autorização de execução.
+- Contabo: acesso pelo SSH nativo Windows `ssh.exe contabo`, checkout `/srv/centraldark/source`; MCP PROD `centraldark_mcp-mcp-1` porta 9100, DEV `centraldark_mcp_dev-mcp-1` porta 9102; instalação anterior `/srv/centraldark/desktop-commander` não é fonte canônica. Gateway central distribui chamadas ao executor autorizado na Casa; não precisa duplicar executor Windows na VPS.
+- Web DEV `https://dev.centralldark.com`; MCP DEV `https://mcp-dev.centralldark.com`; produção `https://mcp.centralldark.com`. DEV e PROD são ambientes do mesmo produto, não projetos independentes. Referências de infraestrutura: `infra/easypanel/README.md`, `docs/CONSCIENCIA/05-SSH-VPS.md`, `docs/DOMINIOS/API-CENTRALDARK.md`.
+
+**Receita e contraprovas já registradas:** Zod 4 incompatível com schemas existentes; restaurar Zod 3 conforme lockfile comprovado, não reescrever todos os schemas. Build isolado Node 22.23.5 e 17/17 testes; commit [424b4164b5c5](https://github.com/ServerVpss/CentralDark/commit/424b4164b5c51f1e90f85f8217ecadce910725cf). Agente antigo reutilizado na porta 9101 ocultava binding novo; troca controlada com mesma autenticação, PowerShell 7 para DPAPI e rollback preparado. Recibo [7451713524](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451713524): PID histórico 25628, fork próprio identificado, 10 ferramentas locais em tools/list, engine_connected=true e chamada real list_processes via MCP Contabo, catálogo central 159 preservado. Não confundir catálogo central com catálogo local nem atribuir todas as capacidades ao teste de leitura. [7451732549](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451732549): tarefa CentralDark-Casa-Commander registrada AtLogOn, sem relógio extra. [Diário Casa](https://github.com/ServerVpss/CentralDark/pull/2210#issuecomment-7451732974): anomalias e correções.
+
+**Ganhos:** controle do código próprio, redução da dependência operacional do fornecedor, desenvolvimento separado da produção, recuperação por recibos, base para atendimento remoto comercial autorizado. Não há prova de economia, latência, escala comercial ou faturamento realizado.
+
+**Limites:** rota comprovada ainda CASA_TAILSCALE_NATIVE; MQTT desativado; autostart após login real não testado; fallback legado e tarefa do fornecedor ainda preservados; paridade de todas as ferramentas, múltiplos clientes e isolamento de sessões precisam de testes. Não tratar PID histórico como constante, HTTP 200 como prova de execução, pareamento como autorização, commit como deploy ou documentação como consumo por todos os agentes. Não registrar segredos.
+
+**NEXT_CURSOR:** recuperar PR #2236 e seus recibos, conferir runtime afetado, consolidar fallback no owner existente, validar pós-login, aposentar contingência somente após prova, reconciliar transporte e catálogo por menor delta. FIXED_POINT integral PENDENTE. PROMPT_SELF_CACHE_P15=UNKNOWN; KV_CACHE_P16=UNKNOWN (sem telemetria). Registro complementar sem renumerar NeuroLink.
+<!-- /CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
+
+
 <!-- CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
 ## Comunicação demonstrada, não anunciada — CHEFE (04/12/2026)
 
