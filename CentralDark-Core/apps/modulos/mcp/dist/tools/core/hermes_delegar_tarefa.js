@@ -209,7 +209,7 @@ export async function readHermesInventory(ctx, { filter = "", offset = 0, limit 
     const inventory = response.data.inventory;
     if (inventory?.schema !== "hermes.admin.inventory.v1" || !Array.isArray(inventory.rows))
         return { status: "HERMES_INVENTORY_VERSION_REQUIRED", items: [] };
-    const kinds = new Set(["tool", "toolset", "plugin", "plugin_tool", "mcp_server"]);
+    const kinds = new Set(["tool", "toolset", "plugin", "plugin_tool", "adapter", "provider", "mcp_server"]);
     const states = new Set(["DECLARED", "REGISTERED", "DISCOVERED", "ENABLED", "DISABLED", "FAILED", "CONNECTED", "CONNECTING", "LAZY", "CONFIGURED", "UNKNOWN"]);
     const safeId = v => typeof v === "string" && /^[A-Za-z0-9_.:/@+-]{1,160}$/.test(v);
     const unique = new Map();
@@ -221,7 +221,7 @@ export async function readHermesInventory(ctx, { filter = "", offset = 0, limit 
     const query = String(filter).toLowerCase();
     const rows = [...unique.values()].filter(row => !query || query === "hermes" || Object.values(row).some(v => v.toLowerCase().includes(query)))
         .sort((a,b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name) || a.owner.localeCompare(b.owner));
-    const failedSections = Array.isArray(inventory.failedSections) ? inventory.failedSections.filter(v => ["tools", "plugins", "mcp_servers"].includes(v)) : ["tools", "plugins", "mcp_servers"];
+    const failedSections = Array.isArray(inventory.failedSections) ? inventory.failedSections.filter(v => ["tools", "plugins", "adapters", "mcp_servers"].includes(v)) : ["tools", "plugins", "adapters", "mcp_servers"];
     return { status: failedSections.length ? "PARTIAL_INVENTORY" : "INVENTORY_READ", totalMatched: rows.length,
         offset, limit, nextOffset: offset + limit < rows.length ? offset + limit : null, items: rows.slice(offset, offset + limit),
         failedSections, executionVerified: false, authorization: "INVENTORY_ONLY" };
