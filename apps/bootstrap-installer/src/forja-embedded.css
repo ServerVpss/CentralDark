@@ -1,0 +1,14 @@
+@import './forja-shared.css';
+
+.cdos-page-body:has(> .centraldark-embedded-forja) { padding:0; min-height:0; overflow:hidden; }
+.centraldark-embedded-forja {height:100%; min-height:0; overflow:auto; color:#e6dcd0; background:#080b10; --stroke-nous:rgba(212,163,57,.25); }
+.centraldark-embedded-forja button:not(:disabled) {cursor:pointer;}
+.centraldark-embedded-forja .centraldark-install-screen {min-height:100%;}
+.centraldark-embedded-forja .centraldark-install-title { font-family:Collapse,Georgia,serif; }
+.centraldark-embedded-forja .centraldark-install-card { max-width:42rem; }
+.centraldark-embedded-forja .centraldark-install-button {justify-content:center;}
+.cdos-page .centraldark-embedded-forja .centraldark-install-title {color:#e6bd75;font-family:'Collapse',serif;font-weight:700;line-height:.9;margin:0 auto 1rem;text-shadow:0 0 28px rgba(212,163,57,.18);}
+.cdos-page .centraldark-embedded-forja .centraldark-install-card > p:not(.centraldark-install-title) {margin:0;line-height:1.5;color:#a9a9ad;}
+.cdos-page .centraldark-embedded-forja .centraldark-install-button {font-family:'JetBrains Mono',monospace;font-weight:700;}
+.cdos-page .centraldark-embedded-forja .centraldark-install-button {font-size:12px;line-height:1.25;min-height:46px;padding:10px 16px;gap:6px;white-space:nowrap;}
+.cdos-page .centraldark-embedded-forja .centraldark-install-button span {white-space:nowrap;font-size:inherit;}
