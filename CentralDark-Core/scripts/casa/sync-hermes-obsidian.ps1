@@ -33,16 +33,42 @@ function Test-CanonicalOrigin([string]$Url) {
     return $Url -match 'github\.com[:/]ServerVpss/CentralDark(\.git)?$'
 }
 
-function Invoke-PythonGuard([string[]]$Args) {
+function Invoke-PythonGuard([string[]]$GuardArgs) {
     $python = Get-Command python -ErrorAction SilentlyContinue
     if (-not $python) {
-        Out-Kv 'META_LUPA_GUARD' 'BLOCKED_PYTHON_NOT_FOUND'
+        Write-Host 'META_LUPA_GUARD=BLOCKED_PYTHON_NOT_FOUND'
         return $false
     }
-    $output = & $python.Source @Args 2>&1
+    $output = & $python.Source @GuardArgs 2>&1
     $code = $LASTEXITCODE
-    foreach ($line in $output) { Write-Output $line }
+    foreach ($line in $output) { Write-Host $line }
     return ($code -eq 0)
+}
+
+function Resolve-GuardRoot([string]$RepositoryRoot) {
+    # Resolve the tracked owner in HEAD. Never choose a stale untracked mirror.
+    $required = @(
+        'scripts/lupa/validar_autolupa_hash.py',
+        '.agents/skills/meta-lupa/guardrails/claim_seal.py',
+        '.agents/skills/meta-lupa/references/claim-seals.jsonl'
+    )
+    $matches = @()
+    foreach ($prefix in @('CentralDark-Core/', '')) {
+        $valid = $true
+        foreach ($relative in $required) {
+            $gitPath = $prefix + $relative
+            & git -C $RepositoryRoot cat-file -e "HEAD:$gitPath" 2>$null
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $RepositoryRoot $gitPath) -PathType Leaf)) {
+                $valid = $false
+                break
+            }
+        }
+        if ($valid) {
+            $matches += $(if ($prefix) { Join-Path $RepositoryRoot 'CentralDark-Core' } else { $RepositoryRoot })
+        }
+    }
+    if ($matches.Count -eq 1) { return $matches[0] }
+    return $null
 }
 
 # Não reativar defaults físicos por memória histórica. O caller fornece roots
@@ -125,9 +151,15 @@ Out-Kv 'REMOTE_HEAD' $originHead
 Out-Kv 'BEHIND' $behind
 Out-Kv 'AHEAD' $ahead
 
-$metaLupaHash = Join-Path $repoFull 'scripts/lupa/validar_autolupa_hash.py'
-$claimGuard = Join-Path $repoFull '.agents/skills/meta-lupa/guardrails/claim_seal.py'
-$claimLedger = Join-Path $repoFull '.agents/skills/meta-lupa/references/claim-seals.jsonl'
+$guardRoot = Resolve-GuardRoot $repoFull
+if (-not $guardRoot) {
+    Out-Kv 'CASA_SYNC_STATUS' 'BLOCKED_META_LUPA_ROOT_UNKNOWN_OR_AMBIGUOUS'
+    exit 15
+}
+Out-Kv 'GUARD_ROOT' $guardRoot
+$metaLupaHash = Join-Path $guardRoot 'scripts/lupa/validar_autolupa_hash.py'
+$claimGuard = Join-Path $guardRoot '.agents/skills/meta-lupa/guardrails/claim_seal.py'
+$claimLedger = Join-Path $guardRoot '.agents/skills/meta-lupa/references/claim-seals.jsonl'
 
 if (-not (Test-Path -LiteralPath $metaLupaHash) -or -not (Test-Path -LiteralPath $claimGuard) -or -not (Test-Path -LiteralPath $claimLedger)) {
     Out-Kv 'CASA_SYNC_STATUS' 'BLOCKED_META_LUPA_LINK_BROKEN'
