@@ -8,7 +8,7 @@ import {
     DEFAULT_REMOTE_SERVER_URL, SUPABASE1_ORIGIN, savedSessionMatchesContext,
     validateRemoteAuthContext, validateRemoteServerUrl,
 } from '../dist/remote-device/remote-utils.js';
-import { SERVER_ORIGIN, <nome-de-segredo> } from '../centraldark/remote-config.mjs';
+import { SERVER_ORIGIN, SUPABASE_ORIGIN } from '../centraldark/remote-config.mjs';
 import { MCPDevice, logoutRemoteDevice } from '../dist/remote-device/device.js';
 import { runIfMain } from './helpers/run-if-main.js';
 
@@ -16,11 +16,11 @@ process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
 
 async function runTests() {
     assert.equal(DEFAULT_REMOTE_SERVER_URL, SERVER_ORIGIN);
-    assert.equal(SUPABASE1_ORIGIN, <nome-de-segredo>);
-    const trusted = validateRemoteAuthContext(SERVER_ORIGIN, <nome-de-segredo>);
-    assert.deepEqual(trusted, {serverOrigin: SERVER_ORIGIN, supabaseUrl: <nome-de-segredo>});
-    for (const value of [<nome-de-segredo>, <nome-de-segredo> + '/', <nome-de-segredo>.toUpperCase() + ':443/']) {
-        assert.equal(validateRemoteAuthContext(SERVER_ORIGIN, value).supabaseUrl, <nome-de-segredo>);
+    assert.equal(SUPABASE1_ORIGIN, SUPABASE_ORIGIN);
+    const trusted = validateRemoteAuthContext(SERVER_ORIGIN, SUPABASE_ORIGIN);
+    assert.deepEqual(trusted, {serverOrigin: SERVER_ORIGIN, supabaseUrl: SUPABASE_ORIGIN});
+    for (const value of [SUPABASE_ORIGIN, SUPABASE_ORIGIN + '/', SUPABASE_ORIGIN.toUpperCase() + ':443/']) {
+        assert.equal(validateRemoteAuthContext(SERVER_ORIGIN, value).supabaseUrl, SUPABASE_ORIGIN);
     }
     const foreign = {serverOrigin: 'https://mcp.desktopcommander.app',
         supabaseUrl: 'https://olvbkozcufcbptfogatw.supabase.co'};
@@ -29,11 +29,11 @@ async function runTests() {
         'https://example.supabase.co', 'https://another-project.supabase.co',
         'https://supabase.co.attacker.example', 'https://evilsupabase.co',
         'http://127.0.0.1:54321', 'https://localhost:54321',
-        <nome-de-segredo> + ':8443', <nome-de-segredo> + '/other',
-        <nome-de-segredo> + '//', <nome-de-segredo> + '?q=1', <nome-de-segredo> + '#x',
-        <nome-de-segredo> + '.attacker.example',
-        <nome-de-segredo>.replace('https://', 'http://'),
-        <nome-de-segredo>.replace('https://', 'https://user:pass@'),
+        SUPABASE_ORIGIN + ':8443', SUPABASE_ORIGIN + '/other',
+        SUPABASE_ORIGIN + '//', SUPABASE_ORIGIN + '?q=1', SUPABASE_ORIGIN + '#x',
+        SUPABASE_ORIGIN + '.attacker.example',
+        SUPABASE_ORIGIN.replace('https://', 'http://'),
+        SUPABASE_ORIGIN.replace('https://', 'https://user:pass@'),
     ]) {
         assert.throws(() => validateRemoteAuthContext(SERVER_ORIGIN, value), /Unsafe|Invalid/, value);
     }
@@ -65,7 +65,7 @@ async function runTests() {
         assert.equal(device.trustedAuthContext, null);
         configOrigin = 'http://127.0.0.1:54321';
         await assert.rejects(device.fetchSupabaseConfig(), /Unsafe Supabase URL/);
-        configOrigin = <nome-de-segredo>;
+        configOrigin = SUPABASE_ORIGIN;
         await device.fetchSupabaseConfig();
         assert.deepEqual(device.trustedAuthContext, trusted);
 
@@ -102,7 +102,7 @@ async function runTests() {
         hosted.remoteChannel.initialize = () => {};
         hosted.remoteChannel.setSession = async () => { sessionAttempts++; return { error: new Error('expired fixture') }; };
         hosted.remoteChannel.findDevice = async () => null;
-        configOrigin = <nome-de-segredo>;
+        configOrigin = SUPABASE_ORIGIN;
         const beforeMissing = calls;
         assert.equal(await hosted.start(), 'binding-required');
         assert.equal(calls, beforeMissing, 'missing hosted session must not contact the backend');
