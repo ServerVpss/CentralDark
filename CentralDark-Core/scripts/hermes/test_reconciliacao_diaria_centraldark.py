@@ -552,6 +552,84 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual([a[4] for a in calls], ["set", "get"])
         self.assertEqual({a[5] for a in calls}, {m.NOTE_KEY})
 
+
+    def test_native_set_failure_with_exact_readback_is_already_persisted(self):
+        desired = {"schema": m.SCHEMA, "text": "acentuação — teste"}
+        for code, timeout in ((1, False), (None, True)):
+            calls = []
+            def runner(argv, **kw):
+                calls.append(argv[4])
+                self.assertEqual(kw["env_overrides"]["PYTHONIOENCODING"], "utf-8")
+                if argv[4] == "set":
+                    return {"code": code, "timeout": timeout, "out": "Notepad error: ambiguous", "err": ""}
+                return {"code": 0, "timeout": False, "out": json.dumps(desired, ensure_ascii=False), "err": ""}
+            m.NotepadStore(runner).save(desired)
+            self.assertEqual(calls, ["set", "get"])
+
+    def test_native_set_failed_preserves_other_cursor_and_reports_reason(self):
+        desired = {"schema": m.SCHEMA, "text": "new"}
+        for diagnostic, reason in (("Notepad error: notepad full", "CURSOR_FULL"),
+                                   ("permission denied", "ACCESS_DENIED"),
+                                   ("database is locked", "SQLITE_LOCKED"),
+                                   ("unknown PRIVATE_CURSOR", "CLI_EXIT")):
+            calls = []
+            def runner(argv, **kw):
+                calls.append(argv[4])
+                if argv[4] == "set":
+                    return {"code": 1, "timeout": False, "out": diagnostic, "err": ""}
+                return {"code": 0, "timeout": False, "out": json.dumps({"schema": m.SCHEMA}), "err": ""}
+            with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_WRITE_FAILED:" + reason + "$"):
+                m.NotepadStore(runner).save(desired)
+            self.assertEqual(calls, ["set", "get"])
+
+    def test_native_set_missing_readback_cannot_pass_even_for_empty_schema(self):
+        calls = []
+        def runner(argv, **kw):
+            calls.append(argv[4])
+            if argv[4] == "set":
+                return {"code": 0, "timeout": False, "out": "Set.", "err": ""}
+            return {"code": 1, "timeout": False, "out": f"No notepad key '{m.NOTE_KEY}' for job {m.JOB_ID}.", "err": ""}
+        with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_WRITE_UNCONFIRMED:SET_OK:NATIVE_NOTEPAD_READBACK_MISSING$"):
+            m.NotepadStore(runner).save({"schema": m.SCHEMA})
+        self.assertEqual(calls, ["set", "get"])
+
+    def test_native_set_timeout_and_unreadable_confirmation_is_unknown(self):
+        calls = []
+        def runner(argv, **kw):
+            calls.append(argv[4])
+            return {"code": None, "timeout": True, "out": "", "err": "PRIVATE_CURSOR"}
+        with patch.object(m.time, "sleep"):
+            with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_WRITE_UNCONFIRMED:TIMEOUT:NATIVE_NOTEPAD_READ_FAILED:TIMEOUT$"):
+                m.NotepadStore(runner).save({"schema": m.SCHEMA})
+        self.assertEqual(calls, ["set", "get", "get"])
+
+    def test_native_set_success_but_different_readback_fails(self):
+        calls = []
+        def runner(argv, **kw):
+            calls.append(argv[4])
+            return {"code": 0, "timeout": False, "out": json.dumps({"schema": m.SCHEMA}), "err": ""}
+        with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_READBACK_MISMATCH$"):
+            m.NotepadStore(runner).save({"schema": m.SCHEMA, "text": "new"})
+        self.assertEqual(calls, ["set", "get"])
+
+    def test_native_invalid_or_oversize_write_does_not_invoke_cli(self):
+        def runner(*args, **kw):
+            self.fail("invalid write must not invoke CLI")
+        for v in ({"schema": "other"}, {"schema": m.SCHEMA, "text": "a" * (16 * 1024)}):
+            with self.assertRaises(m.Blocked):
+                m.NotepadStore(runner).save(v)
+
+    def test_native_store_failure_never_writes_notice_from_main(self):
+        class AdapterStub:
+            state = {"schema": m.SCHEMA}
+            def tick(self):
+                raise m.Blocked("NATIVE_NOTEPAD_WRITE_UNCONFIRMED:TIMEOUT")
+            def notice(self, *args):
+                raise AssertionError("must not reenter failed writer")
+        with patch.object(m, "Adapter", return_value=AdapterStub()), patch.object(m.shutil, "which", return_value="test"), patch.object(m, "configure_output"), patch("sys.stdout", new_callable=io.StringIO) as out:
+            self.assertEqual(m.main([]), 1)
+            self.assertIn("NATIVE_NOTEPAD_WRITE_UNCONFIRMED:TIMEOUT", out.getvalue())
+
     def test_source_blob_is_verified_before_model_context(self):
         raw = b"answer = 42\n"
         sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
