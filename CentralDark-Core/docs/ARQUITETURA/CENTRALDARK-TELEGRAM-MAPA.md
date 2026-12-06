@@ -9,7 +9,9 @@
 > `SOURCE_ONLY` - sem VPS, sem deploy, sem teste de runtime.
 > Nao altera nos nem setas de diagramas canonicos.
 
-## 1. Estado atual - 4 rotas, 3 identidades bot + 1 conta
+**Reconciliação 06/12/2026:** esta projeção e seu `.mmd` representam inspeção de fonte de 04/11, não inventário atual de bots ativos nem comprovação de implantação da consolidação. O estado corrente exige medição do owner Telegram e do runtime real. Não reexecutar comandos/rotas de produção com base somente neste snapshot.
+
+## 1. Estado atual na medição de 04/11 - 4 rotas, 3 identidades bot + 1 conta
 
 | Gatilho | Emissor | Token | Cofre | Destino |
 |---|---|---|---|---|
