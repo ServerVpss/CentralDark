@@ -14,6 +14,13 @@ Uma receita operacional filha da Skill Mãe, para reutilizar o Visual Studio ins
 3. Usar Visual Studio para C/C++, C#, .NET, WinUI, MSBuild e componentes nativos. Para TypeScript/React/Electron, Python, Rust/Tauri e Linux/VPS, preservar os builders, testes e depuradores nativos existentes. Usar MSVC como dependência quando exigido, não substituir o restante da cadeia.
 4. Se houver Visual Studio aberto no projeto correto, usar seu Developer PowerShell ou terminal existente. Se não houver, usar o terminal Windows e inicializar a instalação correta. Não instalar workloads, reparar componentes, reiniciar processos, limpar caches ou alterar o PATH global sem necessidade e autorização do escopo.
 
+
+### Identificar a janela e o terminal sem mudar a área de trabalho
+
+Quando o pedido for só identificar o que está aberto, enumere as janelas pela rota visual autorizada e selecione a instância viva pelo título, pela solução e pelo controle do terminal. Leia a árvore de acessibilidade e capture apenas a janela, quando necessário, sem ativá-la. Não clique, não cole, não envie teclas, não minimize nem redimensione. Se a única rota de inspeção tomar o foco, informe o limite em vez de mudar a janela.
+
+**Contraprova (06/12/2026, Casa):** após restaurar o Visual Studio com a solução `Telegram.WinUI`, uma nova inspeção de somente leitura identificou o Hermes no `Developer PowerShell 7`. A janela continuou maximizada e o foco permaneceu no terminal. Isso comprova descoberta e preservação nesta sessão, não colagem, envio ou compilação. Operações de entrada autorizadas seguem a receita visual existente e exigem verificação própria; não repetir colagem de efeito incerto.
+
 ### Preflight do compilador x64 (somente o ambiente do processo)
 
 No Windows PowerShell/PowerShell, selecionar a instância pretendida entre os resultados do `vswhere`; confirmar a versão exigida pelo projeto. Exemplo quando a instância mais recente é a correta:
