@@ -1,5 +1,9 @@
 # 🪬 CENTRALDARK — INSTINTO SUPERIOR
 
+> **Referência de infraestrutura — 06/12/2026:** [SSH Windows/Contabo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md), [EasyPanel/Docker](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md) e [Hermes nativo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md). A topologia medida não converte uma arquitetura pretendida, hipótese ou evidência de outubro/setembro em deploy atual.
+
+O desenho 4K é conceito de 08/10; `24/7` e PR-mãe #1562 são referência daquele conceito, não disponibilidade atual nem fila de trabalho ativa. O PR #2236 registra a missão de integração atual, sem inferir deploy.
+
 **Design 4K · Sistema único integrado · 08/10/2026**  
 **Tipo:** especificação visual e mapa de convergência da imagem produzida nesta conversa.  
 **Estado:** **CONCEITO VISUAL**, não prova de que todos os serviços estejam online ou integrados.
@@ -61,6 +65,28 @@ flowchart TB
     CASA --> JUDGE
     VPS --> JUDGE
     PR --> JUDGE
+    %% CD26_INFRA_SCOPE: bindings atuais sem trocar o desenho original
+    CD26_FORJA["Forja local: openKylin WSL2"]
+    CD26_SSH["Windows nativo: ssh.exe contabo<br/>exit 0 / sem prompt"]
+    CD26_EP["Contabo vmi3790535<br/>EasyPanel / Docker"]
+    CD26_MCP["MCP prod :9100<br/>health 200 em 06/12"]
+    CD26_H["Hermes Swarm :8642<br/>container UP / API pendente"]
+    CD26_PR["PR #2236<br/>missao de integracao, nao deploy"]
+    CASA -. "servidor local" .-> CD26_FORJA
+    CASA --> CD26_SSH --> CD26_EP
+    VPS -. "binding observado" .-> CD26_EP
+    CD26_EP --> CD26_MCP
+    CD26_EP --> CD26_H
+    CD26_MCP -. "URL ausente / DNS falhou" .-> CD26_H
+    GIT -. "missao atual" .-> CD26_PR
+    click CD26_SSH "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md" "Mapa SSH"
+    click CD26_EP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "Infraestrutura"
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    class PR cd26hist
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_H,CD26_PR cd26pending
 ```
 
 **Nota:** o fluxograma expressa a **topologia desejada** e os owners existentes. Não confundir desenho, código disponível, processo iniciado, sincronização provada e deploy.
