@@ -55,6 +55,17 @@ updated: 2026-08-27
 - **Limite e próximo passo:** inspeção de estrutura comprovada; carregamento automático, recuperação em outra sessão e compartilhamento entre motores continuam PENDENTES e pertencem à missão de integração em curso. Registro complementar educativo, sem renumerar a cadeia NeuroLink nem alterar seu manifesto, runtime ou HUD.
 <!-- /CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
 
+<!-- CENTRALDARK_MICHELIN_EXCELENCIA_CONSISTENTE_20261206 -->
+## Aprendizado — Michelin: excelência consistente e parceria cooperativa (06/12/2026)
+
+- **Decisão do CHEFE:** registrar e preservar o aprendizado de que excelência é hábito operacional, não evento isolado. O princípio complementa a cooperação aprovada em 19/10/2026: acompanhar resultados sem supervisionar cada microedição autorizada.
+- **Aplicação:** construir → integrar → provar, com reuso do último verde, menor delta, alvo correto, verificação proporcional, contraprova e readback; eliminar somente verificações redundantes. Na mesma sessão/compositor confirmado, preencher → Enter uma vez → readback; verificar a condição afetada se houver incerteza e nunca reenviar sob efeito incerto.
+- **Consistência:** reaproveitar as receitas comprovadas com fingerprint compatível; avaliar o efeito e aprender nas operações reais seguintes, sem quarta estrela, novo gate, novo owner ou alteração do contrato de métricas. Preflight não prova construção, envio não prova execução, documentação não prova consumo.
+- **Fonte e evidência:** [Lembrança detalhada — Michelin e excelência consistente](LEMBRANCAS/2026-12-06-MICHELIN-EXCELENCIA-CONSISTENTE.md), publicada no commit `0381ce77130d166e3132d291bf05772e8929f469`. Os ensaios históricos de descoberta UIA/DOM demonstram ganhos locais; a consistência interagentes e latência completa do novo fluxo não foram medidas nesta revisão.
+- **Limite:** decisão humana registrada; harmonização das receitas, correção de links antigos e prova de consumo pelos executores ainda pendentes. Owners existentes: RULES, Skill Mãe, Skill Michelin e Kaizen. Registro complementar sem renumerar NeuroLink nem modificar seu manifesto.
+- **NEXT_CURSOR:** reconciliar referências e receitas existentes e provar o replay na próxima operação autorizada.
+<!-- /CENTRALDARK_MICHELIN_EXCELENCIA_CONSISTENTE_20261206 -->
+
 <!-- NEUROLINK_GLOBAL_BEGIN -->
 ## 🧠 NeuroLink global — duas frentes
 
