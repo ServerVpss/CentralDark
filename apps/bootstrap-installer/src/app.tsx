@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { openUrl } from '@tauri-apps/plugin-opener'
 import { Copy, Minus, Square, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -134,7 +135,7 @@ export default function App() {
         </div>
       </header>
       <main className="centraldark-native-body" ref={cursorSurface}>
-        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} webDiscovery={native ? undefined : discoverMcp} unavailableReason={native ? undefined : 'Navegador DEV: consultas locais exigem o dispositivo autenticado. MCP / canais permite consultar o servidor HTTPS.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} openExternal={native ? openUrl : undefined} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} webDiscovery={native ? undefined : discoverMcp} unavailableReason={native ? undefined : 'Navegador DEV: consultas locais exigem o dispositivo autenticado. MCP / canais permite consultar o servidor HTTPS.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
