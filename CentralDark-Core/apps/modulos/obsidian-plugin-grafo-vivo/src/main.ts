@@ -1,7 +1,7 @@
 // CentralDark Plugin — ponto de entrada único; Grafo Vivo permanece módulo existente.
 // Registra views, comandos, Hub de conhecimento e autoatualizador.
 
-import { Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
 import { GrafoVivoView, VIEW_TYPE_GRAFO_VIVO } from "./view";
 import { Grafo3DView, VIEW_TYPE_GRAFO_3D } from "./view3d";
 import { DEFAULT_SETTINGS, GrafoVivoSettings, GrafoVivoSettingTab } from "./settings";
@@ -48,6 +48,40 @@ export default class GrafoVivoPlugin extends Plugin {
       id: "abrir-grafo-3d",
       name: "Abrir Grafo 3D · Jarvis",
       callback: () => this.ativarView3D(),
+    });
+
+    this.addCommand({
+      id: "abrir-estacao-dot-offline",
+      name: "Abrir Estação Dot offline",
+      callback: async () => {
+        const dir = this.manifest.dir;
+        if (!dir) {
+          new Notice("Pasta do CentralDark Plugin indisponível.");
+          return;
+        }
+        const path = normalizePath(dir + "/index.html");
+        try {
+          const html = await this.app.vault.adapter.read(path);
+          if (html.length > 1024 * 1024 || !/<head\s*>/i.test(html)) {
+            new Notice("O index.html não é um painel offline válido.");
+            return;
+          }
+          const modal = new Modal(this.app);
+          modal.setTitle("Estação Dot · offline");
+          modal.modalEl.style.width = "min(96vw, 1280px)";
+          const frame = modal.contentEl.createEl("iframe", {
+            title: "Estação Dot offline",
+            attr: { sandbox: "allow-scripts allow-downloads", referrerpolicy: "no-referrer" },
+          });
+          frame.style.cssText = "width:100%;height:76vh;border:0";
+          const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+          frame.srcdoc = html.replace(/<head\s*>/i, (head) => head + '<meta http-equiv="Content-Security-Policy" content="' + policy + '">');
+          modal.onClose = () => modal.contentEl.empty();
+          modal.open();
+        } catch {
+          new Notice("Não consegui ler o index.html da Estação na pasta do plugin.");
+        }
+      },
     });
 
     this.addCommand({
