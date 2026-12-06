@@ -1,7 +1,7 @@
 // CentralDark Plugin — ponto de entrada único; Grafo Vivo permanece módulo existente.
 // Registra views, comandos, Hub de conhecimento e autoatualizador.
 
-import { Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { FileSystemAdapter, Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
 import { GrafoVivoView, VIEW_TYPE_GRAFO_VIVO } from "./view";
 import { Grafo3DView, VIEW_TYPE_GRAFO_3D } from "./view3d";
 import { DEFAULT_SETTINGS, GrafoVivoSettings, GrafoVivoSettingTab } from "./settings";
@@ -54,12 +54,11 @@ export default class GrafoVivoPlugin extends Plugin {
       id: "abrir-estacao-dot-offline",
       name: "Abrir Estação Dot offline",
       callback: async () => {
-        const dir = this.manifest.dir;
-        if (!dir) {
+        const path = this.pluginAssetPath("index.html");
+        if (!path) {
           new Notice("Pasta do CentralDark Plugin indisponível.");
           return;
         }
-        const path = normalizePath(dir + "/index.html");
         try {
           const html = await this.app.vault.adapter.read(path);
           if (html.length > 1024 * 1024 || !/<head\s*>/i.test(html)) {
@@ -132,7 +131,9 @@ export default class GrafoVivoPlugin extends Plugin {
     });
 
     if (Platform.isDesktopApp) {
-      this.semanticClient = new SemanticClient(this.settings);
+      const adapter = this.app.vault.adapter;
+      const vaultRoot = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : undefined;
+      this.semanticClient = new SemanticClient(this.settings, vaultRoot);
 
       this.addCommand({
         id: "semantic-expand-selection",
@@ -240,6 +241,11 @@ export default class GrafoVivoPlugin extends Plugin {
       if (leaf) await leaf.setViewState({ type: VIEW_TYPE_GRAFO_3D, active: true });
     }
     if (leaf) workspace.revealLeaf(leaf);
+  }
+
+  pluginAssetPath(relative: string): string | null {
+    const dir = this.manifest.dir;
+    return dir ? normalizePath(dir + "/" + relative) : null;
   }
 
   async loadSettings() {
