@@ -3,6 +3,12 @@
 status: ATIVO_2026-09-08
 owner: CENTRALDARK
 
+## Mapa CURRENT de conexões — 06/12/2026
+
+O control plane oficial e as fronteiras OAuth abaixo permanecem o contrato. Para o **acesso administrativo Casa → Contabo**, usar o [mapa SSH canônico](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): SSH nativo Windows, alias contabo, `vmi3790535`, root, exit 0 sem prompt. Aliases/IPs de outubro e o resultado do SSH Git daquela sessão são históricos, não fallback automático. A Forja openKylin é outro alvo/cliente. Para portas, Compose, serviços e redes atuais, ler [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026); para endpoints públicos, [API oficial](../DOMINIOS/API-CENTRALDARK.md).
+
+A leitura atual confirmou MCP produtivo HTTP 200 e Hermes em execução, mas o binding privado do Hermes estava ausente e DNS interno falhou ([contrato nativo](../../infra/api/hermes/README.md#current--06122026)). A rota própria Casa respondeu list_processes nesta rodada; list_sessions falhou. Isso não comprova paridade do transporte próprio pareado, captura ou execução reversa. O seletor Commander/Tailscale/fallback está no PR #2236 e não foi promovido. Não confundir o fallback de terceiro autorizado para operações da Casa com requisito do produto. Não abrir portas nem ativar outra ponte por causa deste inventário.
+
 ## Rota operacional
 
 - **Control plane primário:** `https://mcp.centralldark.com/mcp`
