@@ -101,13 +101,17 @@ VPS_DA_CASA_D_MOUNT=/var/mnt/d
 V_NETWORK_BINDING=CURRENT_SESSION_NOT_PROVEN
 VPS_EXTERNA=CONTABO_DISTINCT_TARGET
 CONTABO_SSH_ALIAS=contabo
+CONTABO_SSH_CLIENT=WINDOWS_NATIVE_SSH_EXE
+CONTABO_SSH_OWNER=docs/CONSCIENCIA/05-SSH-VPS.md
 HOSTINGER=HISTORICAL_MIGRATION_CONTEXT
 VMWARE_BINDING=HISTORICAL_NOT_DEFAULT
 SOURCE_OF_TRUTH=ServerVpss/CentralDark@main
 CASA_TO_EXTERNAL_VPS_MIRROR=AUTHORIZED_DELTA_AFTER_LOCAL_PROOF
 ```
 
-**Prova atual (29/11/2026):** WSL openKylin Running, versão 2; kernel 6.6.114.1-microsoft-standard-WSL2; hostname SEGREDO, usuário openkylin. Execução direta `wsl.exe -d openKylin --exec` PASS. SSH local com arquivo separado `config_openkylin`, chave existente `openkylin_key`, host verificado, BatchMode e StrictHostKeyChecking=yes retornou exit 0 às 23:12:40 UTC. `ssh contabo` retornou vmi3790535, exit 0. CLI oficial `cntb v1.7` instalada e executada; autenticação API ainda separada. D: contém o armazenamento WSL e é acessível em /var/mnt/d; V: é rota de rede informada pelo CHEFE, não localizada na sessão, portanto equivalência de escrita não provada. Não transformar nomes de discos em autoridade nem criar segundo servidor por nomenclatura.
+**CURRENT SSH (06/12/2026):** `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` no PowerShell nativo Windows retornou `vmi3790535`, `root`, `/root`, exit 0 sem prompt. O SSH iniciado dentro do openKylin retornou Permission denied: não é evidência de falha do alias Windows. A identidade da Forja não muda; rotas e credenciais permanecem distintas. Consultar o [mapa SSH](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [EasyPanel](../../../infra/easypanel/README.md#snapshot-current--06122026), sem fixar IDs ou IPs históricos como identidade.
+
+**Prova histórica (29/11/2026):** WSL openKylin Running, versão 2; kernel 6.6.114.1-microsoft-standard-WSL2; hostname SEGREDO, usuário openkylin. Execução direta `wsl.exe -d openKylin --exec` PASS. SSH local com arquivo separado `config_openkylin`, chave existente `openkylin_key`, host verificado, BatchMode e StrictHostKeyChecking=yes retornou exit 0 às 23:12:40 UTC. `ssh contabo` retornou vmi3790535, exit 0. CLI oficial `cntb v1.7` instalada e executada; autenticação API ainda separada. D: contém o armazenamento WSL e é acessível em /var/mnt/d; V: é rota de rede informada pelo CHEFE, não localizada na sessão, portanto equivalência de escrita não provada. Não transformar nomes de discos em autoridade nem criar segundo servidor por nomenclatura.
 
 **Prova histórica VMware observada em 09/11/2026 (não vigente):** SSH Casa → openKylin `192.168.35.130` autenticado; `centraldark-native-mcp-http.service` habilitado e ativo em `systemd --user` com `loginctl Linger=yes`; `/health` e OAuth discovery HTTP 200; `/device/pair/start` HTTP 201, `/authorize` redirecionou HTTP 302 ao Cockpit, com código coincidente. O conector Cloudflare Linux ainda carecia de credencial de execução: **MCP público, heartbeat autenticado e `tools/list` não estão provados**. O Windows e o VMware permanecem dependências de energia/boot da VPS da Casa.
 
