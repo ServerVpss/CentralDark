@@ -1,5 +1,9 @@
 # CentralDark-OS autônomo para reinstalação, restore e auto-provisionamento da VPS
 
+> **Referência de infraestrutura — 06/12/2026:** [SSH Windows/Contabo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md), [EasyPanel/Docker](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md) e [Hermes nativo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md). A topologia medida não converte uma arquitetura pretendida, hipótese ou evidência de outubro/setembro em deploy atual.
+
+O fluxo de reinstalação abaixo é **especificação de recuperação futura**, não a receita normal da Contabo operacional. Resolver driver e SO reais; PM2/systemd/openKylin do desenho original não são defaults de produção. Nenhuma reinstalação ou restauração foi autorizada por esta atualização visual.
+
 > **Proveniência:** deep research report do CHEFE, cristalizado no repo como owner de arquitetura.
 > **Owner operacional irmão:** [`docs/INSTALADOR/24-rebuild-deterministico.md`](../../INSTALADOR/24-rebuild-deterministico.md) (rebuild determinístico executável) — este doc é o spec/pesquisa, não o substitui.
 > **Owners já materializados deste spec:** `scripts/vps/centraldark-preformat-go-no-go.sh` (Gates A/B/C), `scripts/vps/centraldark-firstboot.sh` (first boot idempotente), `.github/workflows/centraldark-reinstall.yml` (orquestrador), `scripts/vps/contabo-control.py` (wrapper único Contabo — o "P0 provider" do report).
@@ -1066,6 +1070,20 @@ flowchart TD
     V --> W[Health pós-reboot]
     W -->|FAIL| U
     W -->|PASS| Y[Receipt DEPLOYED + HEALTHY]
+    %% CD26_INFRA_SCOPE: preserve the restore proposal; resolve target before action
+    CD26_EXISTING["Contabo existente / EasyPanel Docker<br/>Nao reinstalar para operar"]
+    CD26_MAP["Owner do alvo e driver medidos"]
+    CD26_LEGACY["openKylin + PM2/systemd<br/>somente se comprovados no alvo de restore"]
+    CD26_EXISTING -. "consultar antes de propor restore" .-> CD26_MAP
+    CD26_MAP -. "gate de identidade do alvo" .-> G
+    CD26_LEGACY -. "binding da especificacao original" .-> K
+    CD26_LEGACY -. "driver nao universal" .-> S
+    click CD26_MAP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "Mapa EasyPanel"
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    class K,S,CD26_LEGACY cd26hist
+    class G,CD26_MAP cd26pending
 ```
 
 ### Antes de apagar a VPS
