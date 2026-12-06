@@ -38,6 +38,10 @@ function heuristica(decisao, resultado, historico) {
       && resultado.ok && !/REMOTE_HEAD_VERIFIED=[0-9a-f]{40}/i.test(String(resultado.saida || ''))) {
     problemas.push('git commit_push sem prova de HEAD remoto');
   }
+  if (decisao?.ferramenta === 'git' && String(decisao.args?.acao || '') === 'commit_push'
+      && resultado.ok && !gitCleanupProved(resultado.saida)) {
+    problemas.push('git commit_push sem prova de WORKTREE_CLEANUP=PASS');
+  }
   if (decisao?.ferramenta === 'aprender' && resultado.ok
       && !/LEARNING_PERSISTENCE_VERIFIED=true/.test(String(resultado.saida || ''))) {
     problemas.push('aprendizado sem prova de persistência nos dois destinos');
@@ -134,12 +138,22 @@ function indiceTesteComportamentalDepois(historico, depoisDe) {
   return -1;
 }
 
+function gitCleanupPending(value) {
+  return /(?:^|\n)(?:PUBLISH_(?:VERIFIED|UNVERIFIED)_CLEANUP_PENDING|HERMES_EXECUTOR_(?:PENDING_CLEANUP|WORKTREE_PRESERVED))(?:[\s:=]|$)/m.test(String(value || ''));
+}
+
+function gitCleanupProved(value) {
+  return /^HERMES_EXECUTOR_WORKTREE_CLEANUP=PASS\s*$/m.test(String(value || '')) && !gitCleanupPending(value);
+}
+
 function indiceProvaGit(historico, mutacao) {
+  // A later successful publication cannot silently close an earlier retained workspace.
+  if (gitCleanupPending(mutacao.step.resultado)) return -1;
   for (let i = mutacao.index; i < historico.length; i++) {
     const h = historico[i] || {};
     if (h.ok !== true || h.critic || h.ferramenta !== 'git') continue;
     if (String(h.args?.acao || '') !== 'commit_push') continue;
-    if (/REMOTE_HEAD_VERIFIED=[0-9a-f]{40}/i.test(String(h.resultado || ''))) return i;
+    if (/^REMOTE_HEAD_VERIFIED=[0-9a-f]{40}\s*$/mi.test(String(h.resultado || '')) && gitCleanupProved(h.resultado)) return i;
   }
   return -1;
 }
@@ -217,7 +231,7 @@ function avaliarMutacoes(historico) {
     proofs.push({ mutation_index: m.index, mutation_step_ok: m.step.ok === true, kind: m.kind, ...p });
     if (p.ok) continue;
     if (m.kind === 'LOCAL') problems.push(`mutação sem teste comportamental bem-sucedido posterior (etapa=${m.index})`);
-    else if (m.kind === 'GIT_REMOTE') problems.push(`git remoto sem confirmação REMOTE_HEAD_VERIFIED (etapa=${m.index})`);
+    else if (m.kind === 'GIT_REMOTE') problems.push(`git remoto sem confirmação REMOTE_HEAD_VERIFIED e WORKTREE_CLEANUP=PASS da própria bancada (etapa=${m.index})`);
     else if (m.kind === 'KNOWLEDGE') problems.push(`aprendizado sem confirmação LEARNING_PERSISTENCE_VERIFIED (etapa=${m.index})`);
     else if (m.kind === 'REMOTE_HANDLER') problems.push(`mutação remota sem pós-condição verificável: exigir verify_url + verify_contains e GET posterior correspondente (etapa=${m.index})`);
     else problems.push(`mutação sem prova reconhecida (etapa=${m.index})`);
