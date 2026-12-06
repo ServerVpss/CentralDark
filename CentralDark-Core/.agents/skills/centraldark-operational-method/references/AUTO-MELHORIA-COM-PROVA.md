@@ -91,6 +91,50 @@ Foi promovida uma prova real já concluída: `t_26e02a16` (TXT excluído) em `ca
 
 ## Kaizen por execução — cristalização veloz e organização
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+### EVOLVE
+
+**Decisão do CHEFE (04/12/2026):** `!EVOLVE` (sem distinção de maiúsculas) convoca o Kaizen por execução existente. Aplicar revisão proporcional também na saída de cada execução material, mesmo sem o gatilho e sem FIXED_POINT global. Lei: [RULES.md — EVOLVE](../../../../RULES.md#evolve). Não criar nova skill, fase, scheduler, agente, ledger ou memória.
+
+**Ciclo verificável:** recuperar intenção, owner, cristais pertinentes, aprendizado, lembrança, checkpoint e última base comprovada → executar menor delta autorizado → medir T0/T1 no mesmo alvo, escopo, workload, critérios e denominadores → contraprovar invariantes e efeito → classificar → registrar ganho/erro material no owner existente → conferir SHA, readback, recibo e próximo cursor → reutilizar na execução seguinte. Rever também a receita, testes, gates, ferramentas e memória aplicáveis. Especialistas podem ler/testar em paralelo; um escritor por escopo reconcilia. Economia de tempo/tokens/passos só é ganho se qualidade, cobertura e limites forem preservados.
+
+| Veredito | Ação |
+|---|---|
+| MELHOR | Ganho mensurável sem regressão material: incorporar o menor delta comprovado e preservar baseline/selo anterior no histórico. |
+| IGUAL | NOOP_JUSTIFIED: aproveitar o último estado comprovado; não escrever por ritual. |
+| PIOR | REGRESSÃO: preservar o último verde, isolar/reverter somente delta próprio autorizado, registrar falha e cursor. |
+| UNKNOWN / INCOMPARÁVEL | Não promover claim; preservar evidência parcial, registrar prova faltante e continuar escopos independentes. |
+
+Não escolher execução por ser posterior. Ganho pontual não compensa regressão crítica. Registrar aprendizado negativo sem aprovar candidato; distinguir decisão humana, hipótese e prova. Prova parcial não fecha FIXED_POINT global. Se revisão anterior permanece válida, reutilizá-la; mudança de SHA/alvo invalida somente provas dependentes. Não reabrir trabalho aceito sem causa material ou nova intenção.
+
+**Prova e continuidade:** reutilizar receipt/checkpoint, fingerprint, HUD e rastro existentes (owner, intenção, before/after refs, métrica/direção, critérios congelados, prova e contraprova, veredito, limite, próximo cursor, SHA/readback). Separar DOCUMENTADO, TESTADO, PROVADO e PENDENTE. Para alegação de evolução do scaffold reutilizar [evolution_gate.py](../../meta-lupa/scripts/evolution_gate.py); para série longitudinal, [evolution_series_gate.py](../../meta-lupa/scripts/evolution_series_gate.py) e cadeia after_ref → before_ref (PR #933): menos repetição, melhor primeira hipótese, transferência em casos não vistos, rigor não inferior e regressões críticas zero. Self-test não é recibo de evolução real. Não alterar gates obrigatórios, permissões, autoridade do CHEFE, pesos do modelo ou promoção.
+
+**Fontes externas consultadas em 04/12/2026 — referência de pesquisa, não instalação ou benchmark da Casa:**
+
+| Referência | Delta aplicável |
+|---|---|
+| [A-Evolve](https://github.com/A-EVO-Lab/a-evolve) | Avaliar alterações no scaffold (instruções, skills, memória), preservar histórico e reversão Git. |
+| [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) | Comparar candidatos por avaliadores objetivos e selecionar ganhos demonstrados. |
+| [Evo-Harness](https://arxiv.org/abs/2608.15071) | Destilar experiências de execução, inclusive uma única passagem, em instruções reutilizáveis. |
+| [MUSE-Autoskill](https://arxiv.org/abs/2605.27366) | Reusar catálogo, memória, avaliação e refino no ciclo de vida das skills. |
+| [Comércio agêntico](https://developers.openai.com/commerce/guides/overview) | Adaptar processos/dados existentes para consumo autorizado por agentes; interoperabilidade, não prova de autoevolução. |
+
+Avaliar aplicação local antes de declarar ganho; não importar frameworks ou dependências sem necessidade medida. O comércio agêntico ilustra evolução de processos, não valida cientificamente a evolução do agente.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+### Retomada em lotes seguros
+
+Lei: [RULES.md — retomada em lotes seguros](../../../../RULES.md#retomada-em-lotes-seguros). Aplicável a GitHub e MCP próprio e a outros conectores autorizados, sem ampliar a autorização. Antes de enviar um conjunto grande, estimar as chamadas de leitura, escrita e confirmação; dimensionar lotes conforme a capacidade documentada do despacho, mantendo margem para readback. Se receber limite de chamadas por despacho, não repetir o conjunto inteiro.
+
+1. Fixar repo/ref/HEAD e owner/escritor; inventariar paths, blobs esperados, operações concluídas e cursor faltante. Conferir o ref real antes de presumir falha ou sucesso. Não repetir uma mutação de efeito incerto.
+2. Se a branch permaneceu intacta, reaproveitar blobs já confirmados e preparar somente o restante em lotes menores. Cada lote devolve o mapa path → SHA e o resultado. Na API Git Data, usar blobs/tree/commit existentes; publicar um único commit coerente com o HEAD original como pai, com atualização sem force e base esperada quando suportada. Não deixar lote parcial visível na branch se a ferramenta permitir composição atômica.
+3. Se HEAD/receipts divergirem, parar a escrita afetada e reconciliar com o escritor e a nova base; não sobrescrever trabalho alheio. Se a API impuser 429, cota, Retry-After, limite de sessão ou autorização, respeitar a condição e registrar PENDENTE se não houver capacidade autorizada. Fracionar despachos não é contornar limite global, política, aprovação ou identidade.
+4. Relê HEAD, commit, arquivos e diff real; conferir que os lotes convergiram no mesmo PR e que não há duplicação. Registrar limite observado, tamanho aplicado, recibos, base/after, estado e NEXT_CURSOR no rastro existente. Se não houver ganho adicional, NOOP_JUSTIFIED.
+
+**Prova histórica:** [PR #2235, recibo](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7427084834). O erro literal `Code Mode exceeded the maximum number of tool calls` interrompeu a preparação antes da atualização da branch. Dois lotes de seis arquivos permitiram compor o commit único `be9f0f75fc21b4d761a141737da1241476300bfa`; 12/12 blobs e +94/-0 conferidos. Seis é o tamanho usado naquele ensaio, não constante universal. Não atribuir melhora de latência sem medida. Esta prova refere-se àquele conector e operação; cada transporte novo requer readback próprio.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+
+
 **Decisão 29/11/2026:** revisão proporcional no encerramento de cada execução, inclusive manutenção documental. Reaproveitar circuito existente, sem criar etapa burocrática, agendamento, gate ou segundo escritor. Registrar UPDATED, NOOP_JUSTIFIED ou BLOCKED e razão material.
 
 1. **Recuperar:** índice, pesquisa do catálogo, mapa Gênesis, receipt, revisão/fingerprint e checkpoint. Aproveitar T0 histórico se alvo, versão, autorização e efeito forem compatíveis; medir somente mudanças materiais. Prova histórica não faz estado atual verde.
