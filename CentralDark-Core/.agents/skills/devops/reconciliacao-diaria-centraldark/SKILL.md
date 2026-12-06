@@ -149,3 +149,7 @@ Achado separado, ainda pendente: existe um segundo perfil Windows (`danda`)
 com Hermes mais maduro (849 skills, webui configurada) mas sem gateway
 ativo — decisão de consolidar num perfil só está registrada como pendência
 `chefe` no HUD/Pendências.md, não decidir isso sozinho.
+
+## Proveniência preservada do espelho de checklist (23/09/2026)
+
+O espelho antigo registrou um incidente real: alterações foram feitas apenas no vault Obsidian e no AppData Hermes, enquanto o Git permaneceu sem registro. A lição vigente é `LOCAL_EDIT != COMMIT` e `MIRROR != OWNER`: antes de afirmar persistência, conferir a fonte Git e o receipt do delta. Validar wikilinks contra o destino real e registrar links órfãos como pendência; não criar conteúdo fictício. O arquivo de checklist e os HUDs locais antigos eram úteis como superfície de entrada e memória histórica, mas instruções para abrir PR diário, atualizar dois HUDs manualmente ou vincular todo delta à PR-mãe aposentada não são CURRENT. O owner é a projeção viva do HUD e o recibo canônico existente.

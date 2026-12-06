@@ -412,3 +412,14 @@ não publicar loopback nem backup para resolver alcance. Reusar o
 pareamento e autorização existentes, conferir status e readback da
 operação; help ou configuração não comprovam conexão ou execução.
 <!-- /CENTRALDARK_OMEGA_RESTORE_PROOF_20261203 -->
+
+## Aprendizados absorvidos do espelho legado `skills/devops/centraldark-hermes-operations`
+
+- **Multi-pen:** antes de `pull`, `push` ou atualização, medir worktree, branch, HEAD, possíveis writers e colisões de escopo. O atalho histórico `git stash && git pull --rebase && git stash pop` não é seguro como ação automática em checkout alheio ou dirty; usar o owner e writer autorizados.
+- **Ambiente:** `K:\\_cache\\work` foi local observado de scratch na Casa, não caminho universal. Preferir worktree/área isolada que pertença ao alvo real, preservando a árvore viva.
+- **CI `action_required`:** não confundir job bloqueado por aprovação com runner quebrado. Confirmar o run, HEAD, permissões e aprovação correspondente antes de qualquer ação.
+- **Atribuição de falha:** comparar nomes de checks e a mesma janela de execução com `main` ou PR independente. Baseline preexistente não é regressão causada pelo patch nem dispensa outros gates.
+- **Guard por hash:** quando a mudança legítima atualizar um owner protegido, comparar hash armazenado, blob efetivo e histórico antes de reconciliar o pin pelo verificador já existente; não alterar guard às cegas.
+- **Corpo de PR via CLI:** ao incluir crases e Markdown, usar campo estruturado ou arquivo literal para não corromper argumentos do shell.
+
+São aprendizados condicionais preservados do espelho antigo, não autorizações de deploy, reset ou alteração de autenticação.

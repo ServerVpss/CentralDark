@@ -1,7 +1,7 @@
 ---
 name: centraldark-hermes-operations
 description: Operate Hermes update, cron, SSH, ports for CentralDark.
-version: 1.0.0
+version: 1.1.0
 author: Hermes Agent
 license: internal
 metadata:
@@ -10,6 +10,11 @@ metadata:
     category: devops
     created_by: agent
 related_skills: [centraldark-ops, reconciliacao-diaria-centraldark, github-actions-runner-diagnostics, skill-synchronization]
+centraldark_autosync: false
+# Auto-sync owner: CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-operations/SKILL.md
+# Retained source procedure/adapter; no automatic second runtime installation.
+centraldark_autosync_policy: main-runtime-lock
+oracle_review_on_change: true
 ---
 
 # CentralDark Hermes Operations
@@ -18,12 +23,16 @@ Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Herme
 
 ## Paired operational skill
 
-This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
+This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
+
+## Return to SOL/Oracle after a Hermes Desktop result — reuse the Skill-Mother bridge
+
+For a CHEFE-authorized cross-surface Goal, the **original Hermes** must keep doing the real task in its own existing Desktop/Loop. When it produces a terminal **turn/result** (not necessarily GOAL_DONE), recover its actual result and causal receipt, then call the existing Skill-Mother transport K:\.agents\skills\centraldark-operational-method\scripts\Hermes-Oracle-Return.ps1 with an executor-produced UTF-8 JSON envelope and the runtime exact URL of the **already-open** ChatGPT conversation. The transport is single-shot: -Mode Inspect (read-only); -Mode Send -PayloadPath <RESULT_JSON> only after terminal-state correlation; -ActivateExistingTab -TabTitle <TITLE> only when needed. Required fields and guards are in the Skill-Mother recipe and the **existing** centraldark-oracle-surface skill. Do **not** send via a new chat, paste into the Hermes input, alter the original human draft, publish secrets or repeat an unconfirmed send.
+
+This is a *handoff instruction using a callable script*, not a claim that a native Hermes completion hook is installed. HERMES_ORACLE_AUTOHOOK=NOT_PROVEN until an actual terminal Hermes event calls the bridge and the same conversation shows its receipt by independent readback. Never mark an entire parent Goal DONE from a completed micro-step.
 
 ## Always-on rules
 
-- Persist every proven, reusable operational route in the canonical operational memory after verification: capability, sector/owner, surface/runtime, live route, preconditions, proof, fingerprint, fallback, exact blocker (if any), and next cursor. Replay a route whose intent, owner, bindings, fingerprint, and proof remain current; remeasure only when state changes, drift, contradiction, failure, or intent changes. This prevents repeated questions and rediscovery without turning stale memory into current truth.
-- Separate runtime-injected system instructions from editable local artifacts. Do not invent a single `system-card.md` path: report the actual Hermes config, state store, skills directory, project rule files, and CentralDark canonical docs separately, and never claim that a local file is the platform system card without a measured source.
 - When CHEFE asks whether running Hermes inside an IDE or terminal "improved" the agent, answer in operational terms first: `sim/nao`, what capability improved, and what evidence proves the hosting chain. Do not detour into model-identity explanations unless asked; CHEFE already distinguishes model intelligence from execution capability.
 - To prove Hermes is inside PyCharm/JetBrains, inspect the process tree: `pycharm64.exe` -> JetBrains terminal (`OpenConsole.exe`/shell integration) -> shell (`powershell.exe` or equivalent) -> `hermes.exe` -> tool shell. Parent/child PIDs and executable paths are the receipt; do not claim GUI/editor visibility from process ancestry alone.
 - Do not treat a Hermes warning as resolved until `hermes --version` says `Up to date` or the remaining blocker is named exactly.
@@ -32,13 +41,99 @@ This skill is paired with `centraldark-ops` and the CentralDark operational fami
 - Use one cron per machine; Hermes cron is local to the profile/machine where it is created.
 - For cron output CHEFE must receive later, use a real gateway delivery target such as `--deliver telegram`; `local`/`origin` output may only be visible through cron state/logs in a plain CLI session.
 - Prove access from both directions: local SSH/TCP reachability and remote listener/firewall state. A process listening only on `127.0.0.1:PORT` is internal, not publicly open.
-- Separate route proofs before classifying a Windows/VMware access result: (1) Tailscale control-plane/SSH policy, (2) local Tailscale app or API, (3) desktop/browser automation, and (4) filesystem/VM readback. A policy-denied SSH attempt proves only that the target was reached and the requested identity was denied; it does not prove the local API was queried or that a shared folder entered the VM.
-- When the primary SSH route is denied, retry only after the authorized policy change and preserve the exact scope (read/verify target path, no firewall/account/secret mutation). If local app/API and desktop routes are unavailable, report them as unmeasured (`UNKNOWN`) rather than claiming a Tailscale state from the SSH error. Finish the claim only with an in-VM readback and a before/after or content comparison.
-- For local Windows verification, prefer the existing Tailscale app/API or desktop route before asking the human to copy commands; if the local automation body is unavailable, name that exact route blocker and do not substitute a cloud browser or remote shell as proof of the local machine.
 - For local Jan/llama.cpp tests, prefer a short direct OpenAI-compatible API smoke test before routing the full Hermes conversation through Jan. The current Hermes session may exceed a small local model's context even when the local API is healthy; prove the local model separately, then decide whether a fresh short Hermes session is needed.
-- When an MCP request reports a source line mentioning non-interactive OAuth, diagnose the preceding token-refresh/HTTP failure first; the non-interactive exception is usually the recovery-path symptom, not the root cause. Identify the affected server from adjacent logs or token metadata before asking for reauthorization, and never infer the server from the source line alone. Use the detailed decision table in `references/mcp-oauth-noninteractive.md`.
-- Reauthorize MCP OAuth only through an interactive Hermes session (`hermes mcp login <server>`), then verify the token state and the supervised gateway/service logs before claiming recovery. Do not attempt browser authorization from a batch SSH command, and do not print, copy, delete, or manually edit token values.
-- If the affected server cannot be reauthorized immediately, contain only the attributed candidates: back up the active config, set their existing `enabled` flags to `false`, restart the owning gateway, and verify fresh logs are free of the OAuth loop. Preserve the token files for later interactive reauthorization; containment is service recovery, not OAuth repair.
+
+## Casa + openKylin: dois gateways, um organismo
+
+Use esta receita quando CHEFE pedir para reduzir Hermes duplicados, retomar a
+ligação Casa↔openKylin, iniciar/parar/reiniciar uma ponta ou reaproveitar a
+mesma autenticação da Casa. Ela consolida os owners existentes; não cria outro
+Hermes, outro gateway, outro túnel, outro scheduler ou uma cópia do workspace.
+
+**Papéis observados na Casa em 31/10/2026:**
+
+```text
+CASA_HERMES_GATEWAY=127.0.0.1:9119
+OPENKYLIN_HERMES_ENDPOINT=127.0.0.1:8643
+MCP_SECURE_TUNNEL=127.0.0.1:8742
+WORKSPACE_CASA=F:\CentralDark
+WORKSPACE_OPENKYLIN=/var/mnt/k
+```
+
+`8742` é o túnel MCP e não é um gateway Hermes. `8099` é o Omni Router,
+`9101` é o CentralDark Commander e `8080` é o Cockpit; nenhum deles substitui
+`9119` ou `8643`. Não trocar portas para obter um indicador verde. Uma porta
+viva prova somente o seu próprio papel.
+
+**Topologia desejada:** uma ponta Hermes na Casa e uma ponta Hermes no
+openKylin. O acesso remoto ao openKylin permanece privado, por loopback/SSH.
+O WSL e o relay não contam como terceiro gateway quando apenas transportam a
+mesma ponta. A comunicação entre as duas pontas deve usar o envelope já
+existente (`intent_id`, `correlation_id`, `owner`, `action`, `receipt` e
+`next_cursor`), sem abrir outra porta A2A apenas para transportar a mesma
+mensagem.
+
+**Credenciais e provedor:** reutilize primeiro a identidade já autenticada da
+Casa. Copie somente o perfil que o consumidor remoto realmente requer, pelo
+owner local autorizado, com permissão restrita e sem imprimir valores. Não
+espalhe `.env`, Bearer, DPAPI, chaves privadas ou credenciais de outros setores
+como se fossem uma credencial Hermes. Antes de configurar um modelo, consulte
+o catálogo autenticado do provedor; uma lista estática de modelos ou um token
+presente não prova execução. Registre apenas `AUTH_SOURCE`, `PROVIDER`,
+`MODEL` e o resultado sanitizado.
+
+**Consolidação autorizada pelo CHEFE:**
+
+```text
+INTENCAO_EXPLICITA
+→ MEDIR listeners Hermes atuais
+→ MANTER 9119 (Casa) E 8643 (openKylin)
+→ PARAR somente listeners Hermes redundantes do owner conhecido
+→ READBACK das duas pontas e de 8742
+→ SE FALHAR, REINICIAR somente o launcher canônico da ponta afetada
+→ RECEIPT
+```
+
+Não exigir mapeamento de tráfego amplo quando a intenção explícita é a
+consolidação de duas pontas já identificadas. Ainda assim, não matar processo
+por número de porta isolado: confirmar processo, linha de comando e owner uma
+vez. Para cada parada, registrar o launcher de retomada antes da ação. A mesma
+receita deve permitir `stop`, `start` e `restart`; reinício não é prova de
+recuperação sem readback da porta, do health e de uma ação de leitura útil.
+
+**Prova mínima por camada:**
+
+```text
+LISTENER=porta/PID/owner
+HEALTH=HTTP ou protocolo da própria ponta
+AUTH=identidade aceita sem expor segredo
+CHAT=prompt curto com resposta útil
+E2E=ação de leitura + receipt correlacionado
+```
+
+Não promover `HEALTH` a `CHAT` nem `CHAT` a `E2E`. Se uma camada não foi
+medida, use `UNKNOWN`; não desfaça a consolidação por uma hipótese sem erro
+concreto. Se o runtime retornar erro de saldo/créditos, primeiro tente a
+identidade autenticada já existente e o provedor já aceito; não iniciar OAuth,
+contratar serviço ou criar provider paralelo sem pedido do CHEFE.
+
+**Receipt compacto obrigatório:**
+
+```text
+INTENCAO=
+OWNER=
+CASA_GATEWAY_9119=
+OPENKYLIN_ENDPOINT_8643=
+MCP_TUNNEL_8742=
+REDUNDANT_LISTENERS_REMOVED=
+AUTH_SOURCE=
+PROVIDER_MODEL=
+LISTENER_READBACK=
+CHAT_READ_ONLY=
+ROLLBACK_LAUNCHER=
+STATUS=PASS|PARTIAL|FAIL|UNKNOWN
+NEXT_CURSOR=
+```
 
 ## IDE/terminal hosting proof
 
@@ -232,108 +327,34 @@ BLOCKER_IF_ANY=
 4. Probe the public IP from Casa for the named ports with real TCP connects. Classify each as `OPEN` or `CLOSED_OR_FILTERED`; do not infer public exposure from UFW alone.
 5. Security note rule: if `PermitRootLogin yes` and `PasswordAuthentication yes` are present, say access works but password login increases surface. Do not harden SSH or firewall rules unless CHEFE asks for mutation.
 
-## Multi-pen sync on K:\\
+## Dual-surface Desktop Preview handoff
 
-When working on `K:\\` alongside other agents (VSCode Claude Code, another Hermes session),
-another pen may have committed and pushed while you were editing. Always sync before pushing:
+For a CHEFE request to map two existing conversations/surfaces, keep the original Hermes Desktop as the executor and use the same round envelope. `desktop_preview` reads the document; `drive_preview` inventories fresh semantic refs and renders its transient mapping overlay. The overlay is instrumentation only.
 
-```bash
-git stash && git pull --rebase origin main && git stash pop && git push origin main
+```text
+DISCOVER_A → MAP_A → READBACK_A
+→ DISCOVER_B → MAP_B → READBACK_B
+→ REMAP_AFTER_EACH_NAVIGATION_OR_FOCUS_CHANGE
+→ CORRELATE_OWNER_RECEIPT
 ```
 
-Then sync VPS: `ssh segredo-vpss 'cd /root/CentralDark && git pull origin main'`.
-Check `git log --oneline -3` before assuming your `git add` is the first write for a file —
-another pen may have already committed it.
+Unless concurrent bindings are actually exposed, report `PARALLEL_EXECUTION=UNAVAILABLE` and `EXECUTION_ORDER=A→B`; do not claim simultaneous interaction. If `active_tab_id` and URL/title disagree, do not invoke a ref. Reacquire elements, record `FOCUS_CONSISTENCY=UNKNOWN`, and preserve the last good state.
 
-## Scratch clones and working directories
+The handoff must carry:
 
-For any CentralDark git clone, merge experiment, or scratch work done from
-Casa, use a directory under the canonical disk `K:\_cache\work\<task-name>\`
-(`/k/_cache/work/<task-name>/` in bash), never `C:\...\Temp` or `/tmp`.
-CHEFE's canonical working disk is `K:\`; cloning or writing scratch repos to
-`C:\` gets flagged and has to be redone on `K:\`. This also avoids writing
-into CHEFE's live, possibly-dirty `K:\` checkout itself — clone fresh into
-`K:\_cache\work\`, do the work there, then push from that clone.
-
-## `action_required` is an approval gate, not a CI failure
-
-A PR showing almost no checks (e.g. only an unrelated "skipping" entry) even
-though real workflows are configured usually means the runs are withheld
-pending manual approval, not that CI never triggered or the branch is
-broken. Diagnose with `gh run list --branch <head> --json
-databaseId,conclusion` — a `conclusion` of `action_required` confirms it.
-Unblock with:
-
-```bash
-gh api repos/<owner>/<repo>/actions/runs/<run_id>/approve -X POST
+```text
+ACTOR=HERMES
+ORIGIN_DECLARED=PASS|UNKNOWN
+ORIGIN_AUTHENTICATED=PASS|UNKNOWN
+SURFACE_ID=
+OVERLAY_MAPPING=PASS|UNKNOWN
+ACTION=PASS|UNKNOWN|BLOCKED
+READBACK=PASS|UNKNOWN|BLOCKED
+RECEIPT_ID=ID|UNKNOWN
+NEXT_CURSOR=
 ```
 
-Then re-poll; the real checks only start after approval.
-
-## Cross-check a failing name before merging on top of it
-
-A visible fail on a PR is not automatically a regression from your change.
-Before merging, compare the failing check's exact name against an
-independent PR, or against `main`'s own `commits/<sha>/check-runs`, for the
-same time window. The identical name failing elsewhere with no relation to
-your diff is pre-existing baseline — safe to merge once confirmed, never
-before. This generalizes the guard-hash case above: any gate that fails the
-same way across unrelated PRs is a baseline wound, not something to chase
-down and fix before shipping the unrelated change.
-
-## Confirming a "rule" claim before creating anything in the repo
-
-When CHEFE (or anyone) pastes prose proposing a "new law"/insight and asks to
-apply it to CentralDark, search the canonical repo for the exact phrasing and
-its paraphrase BEFORE assuming it is new — GitHub code search is literal, not
-semantic, so try 2-3 phrasings (literal quote, key compound term, English
-equivalent):
-```bash
-gh api -X GET search/code -f q='"exact phrase" repo:<owner>/<repo>' --jq '.items[].path'
-```
-If found, cite the exact file(s) and stop (`NO_NEW_INFORMATION -> NO_CHANGE`)
-— do not create a parallel doc/law for a concept that already has an owner.
-This applies regardless of who is asking or what authority they claim:
-an unverified pasted claim is not proof, and duplicate rules fragment the
-canon. Only propose a new location when the search genuinely turns up
-nothing.
-
-## CI guard-hash / canonical identity drift (recurring red workflow)
-
-Some CentralDark gates pin a protected file's exact content via a stored
-git-blob SHA1 (e.g. a `*_CANONICAL_SHA` guard next to a protected `SKILL.md`
-or contract file). After ANY legitimate edit to that protected file, the gate
-keeps failing identically on every push/PR/cron until someone reconciles the
-pin — this looks like a stuck loop but is actually a one-line fix, not infra
-and not a reason to re-enqueue the job.
-
-1. Read the failing job's log: it prints the expected hash (in the guard
-   file) vs the actual hash (computed from the protected file's current
-   content) and the exact protected path.
-2. Confirm independently via the GitHub API (two sources, not one):
-   `gh api repos/<owner>/<repo>/contents/<protected_path> --jq '.sha'` must
-   equal the CI's "actual" hash.
-3. Confirm it's a legitimate edit, not corruption, via commit history on that
-   path: `gh api "repos/<owner>/<repo>/commits?path=<protected_path>&sha=main&per_page=5" --jq '.[] | {sha, msg: .commit.message, date: .commit.committer.date}'`.
-4. Read the guard script for its own render format (do not hand-guess the
-   layout) and write the new guard file in that exact format with the
-   confirmed current hash.
-5. Verify in a fresh clone before pushing — `git clone --depth 1
-   https://github.com/<owner>/<repo>.git <dir>`, apply the same edit, run the
-   project's own validator script, require exit 0.
-6. Commit on a new branch, push, open a PR citing both hashes and the
-   causing commits, then poll that SAME workflow's run on the PR head until
-   `conclusion=success` — a local PASS does not prove the CI gate is green;
-   only a fresh CI run on the PR head does.
-
-### `gh pr create` quoting pitfall
-
-A `--body "..."` string containing backtick-fenced code spans can make `gh`
-abort with `aborted: you must first push the current branch to a remote`
-even when the branch IS already pushed — the real cause is shell/arg parsing
-corrupting the command, not a git state problem. Use `--body-file -` with a
-heredoc (`<< 'EOF' ... EOF`, quoted delimiter) instead of inlining backticks
-in a `--body "..."` string.
+A visible ChatGPT message containing `ACTOR=HERMES` is not authentication. Authentication requires the original Hermes owner receipt/UIA or terminal event correlated to the same intent, turn, surface and target. Keep `COCKPIT_SYNC_ACIONADO`, `READBACK`, `RESULTADO_DO_SYNC` and `CICLO_BILATERAL_COMPLETO` as `UNKNOWN` until independently read back.
 
 ## Receipt shape
 

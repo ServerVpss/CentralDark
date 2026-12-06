@@ -957,3 +957,12 @@ Provas desta rodada, no runtime Contabo, com ambiente/arquivos sintéticos:
 
 Nenhuma prova acima autoriza reativar cron, alterar guard da META-LUPA,
 restaurar volume de produção ou marcar FIXED_POINT global.
+
+## Conhecimento absorvido do espelho `skills/software-development/centraldark-ops`
+
+- **Identidades separadas:** `SCREENPIPE_ONLINE != HERMES_ONLINE`, `ACCOUNT_A_PROOF != ACCOUNT_B_PROOF` e `RUNTIME_RUNNING != AUTHORIZATION_PROVEN`. Medir conta, sessão, origem, timestamp, validade e permissão antes de declarar um painel/bridge sincronizado. Uma conta verde não prova a outra.
+- **Capacidade antes da ferramenta:** `CURRENT > HISTORY`, `ROUTE != SCOPE` e falha local de transporte não torna o organismo offline. Vincular owner, símbolo, consumidor e ambiente atual à intenção antes do menor patch.
+- **Fast path preservado:** medir raiz física/branch/status numa leitura, agrupar descobertas independentes, editar apenas o owner e executar teste causal + readback + receipt com SHA e NEXT_CURSOR. `K:/` é binding histórico e não uma raiz universal.
+- **Condição de autonomia:** mudança de Skill no Git ou ícone de interface não demonstra sessão realmente carregada ou comando executado; exigir prova no runtime pertinente.
+
+Este conhecimento foi absorvido do espelho antigo; a origem permanece acessível no histórico Git. Não reviver sua arquitetura, scheduler ou root de máquina antiga.
