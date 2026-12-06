@@ -36,7 +36,8 @@
 #   WRITER_SPARSE     default 1 = materializar contrato + escopo no worktree
 #   WRITER_FULL_CHECKOUT_REASON  justificativa obrigatoria quando WRITER_SPARSE=0
 #   WRITER_TRACE_PR    PR existente da missao para recibo e readback antes da faxina
-#   WRITER_TRACE_REPO  repo do recibo (default: GITHUB_REPOSITORY); sem recibo, preservar
+#   WRITER_TRACE_REPO  repo oficial do recibo (default: GITHUB_REPOSITORY)
+#   Sem rota de recibo validada, nao criar bancada nem publicar; falha posterior preserva o delta.
 #   WRITER_TEMP_ROOT   raiz autorizada; Casa usa F:/_worktrees por default
 #   WRITER_SPARSE_PATHS paths extras para dependencias dos gates, separados por espaco
 # =============================================================================
@@ -187,8 +188,6 @@ fi
 [ -d "$TASK_ROOT" ] || { echo "${WRITER_TAG}_TEMP_ROOT_MISSING=1" >&2; exit 2; }
 TASK_ROOT="$(cd "$TASK_ROOT" && pwd -P)"
 TASK_NAME="writer-$WRITER_TAG-$$-$RANDOM-$RANDOM"
-node "$EPHEMERAL_HELPER" create --root "$TASK_ROOT" --name "$TASK_NAME" \
-  --owner "$WRITER_TAG" --purpose git-worktree-publication
 TASK_TEMP="$TASK_ROOT/$TASK_NAME"
 WORKTREE=""
 CLEANUP_ALLOWED=0
@@ -196,7 +195,7 @@ RETAINED_ATTEMPTS=0
 cleanup_trace() {
   local phase="$1" body="$2" pr number comment readback
   if ! [[ "$WRITER_TRACE_PR" =~ ^[1-9][0-9]*$ ]] ||
-     ! [[ "$WRITER_TRACE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
+     [ "${WRITER_TRACE_REPO,,}" != "servervpss/centraldark" ] ||
      ! command -v gh >/dev/null 2>&1; then
     echo "${WRITER_TAG}_PENDING_CLEANUP reason=PR_TRACE_ROUTE_MISSING phase=$phase" >&2
     return 1
@@ -210,6 +209,24 @@ cleanup_trace() {
   [ "$readback" = "$body" ] || return 1
   echo "${WRITER_TAG}_TRACE_READBACK=$comment phase=$phase"
 }
+# Verify the actual durable trace route and scope before creating any workspace.
+# Do not guess a PR number or create a new PR automatically.
+if ! cleanup_trace START "WRITER=$WRITER_TAG PHASE=WORKSPACE_PLANNED BASE=$PAYLOAD_BASE_SHA TEMP=$TASK_TEMP SCOPE=${PATH_ARR[*]}"; then
+  echo "${WRITER_TAG}_TRACE_ROUTE_REQUIRED=1 no_workspace_created=true" >&2
+  exit 22
+fi
+measure_scoped_base() {
+  git fetch --no-tags origin refs/heads/main || return 1
+  BASE_SHA="$(git rev-parse FETCH_HEAD)" || return 1
+  # Immutable payload base: unrelated remote advances are OK, scoped changes are not.
+  if ! git diff --quiet "$PAYLOAD_BASE_SHA" "$BASE_SHA" -- "${PATH_ARR[@]}"; then
+    echo "${WRITER_TAG}_BLOCKED_SCOPED_DRIFT payload_base=$PAYLOAD_BASE_SHA remote=$BASE_SHA" >&2
+    return 21
+  fi
+}
+measure_scoped_base || exit $?
+node "$EPHEMERAL_HELPER" create --root "$TASK_ROOT" --name "$TASK_NAME" \
+  --owner "$WRITER_TAG" --purpose git-worktree-publication
 cleanup_worktree() {
   [ -n "$WORKTREE" ] || return 1
   [ "$CLEANUP_ALLOWED" -eq 1 ] || return 1
@@ -276,14 +293,8 @@ fi
 
 for TRY in $(seq 1 "$MAX_TRIES"); do
   echo "🔄 ${WRITER_TAG} tentativa $TRY/$MAX_TRIES"
-  git fetch --no-tags origin refs/heads/main
-  BASE_SHA="$(git rev-parse FETCH_HEAD)"
-  # Scope CAS: a fresh checkout alone cannot make an old whole-file payload safe.
-  # Keep the preparation base fixed across retries; unrelated main advances are OK.
-  if ! git diff --quiet "$PAYLOAD_BASE_SHA" "$BASE_SHA" -- "${PATH_ARR[@]}"; then
-    echo "${WRITER_TAG}_BLOCKED_SCOPED_DRIFT payload_base=$PAYLOAD_BASE_SHA remote=$BASE_SHA" >&2
-    exit 21
-  fi
+  # The first base was measured before allocating the workspace.
+  if [ "$TRY" -gt 1 ]; then measure_scoped_base || exit $?; fi
   if git cat-file -e "$BASE_SHA:CentralDark-Core/CENTRALDARK_AI_BOOT.yaml" 2>/dev/null; then
     CONTRACT_PREFIX="CentralDark-Core/"
   else

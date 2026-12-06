@@ -72,8 +72,10 @@ else if (args.includes('.id')) {
   appendFileSync(process.env.TEST_TRACE_FILE + '.history', body.slice(5) + '\\n');
   console.log('123');
 } else if (args.includes('.body')) {
-  if (process.env.FAIL_TRACE === '1') console.log('WRONG');
-  else process.stdout.write(readFileSync(process.env.TEST_TRACE_FILE, 'utf8'));
+  const body = readFileSync(process.env.TEST_TRACE_FILE, 'utf8');
+  if ((process.env.FAIL_TRACE === '1' && body.includes('TRACE_BEFORE_DELETE')) ||
+      (process.env.FAIL_TRACE_START === '1' && body.includes('WORKSPACE_PLANNED'))) console.log('WRONG');
+  else process.stdout.write(body);
 } else process.exit(9);
 `);
   Object.assign(env, {TEST_GH_HELPER: shellPath(join(root, 'mock-gh.mjs')), TEST_TRACE_FILE: traceFile});
@@ -170,8 +172,7 @@ test('changed remote blob in the payload scope blocks without overwrite', t => {
   assert.equal(f.remoteFile('.github/actions.lock'), 'original lock');
   assert.equal(f.remoteFile(f.prefix + 'docs/note.md'), 'new contribution from peer');
   assert.equal(existsSync(f.gateLog), false);
-  assert.match(r.stderr, /PENDING_CLEANUP/);
-  f.preserved(1, true);
+  f.preserved();
 });
 
 test('push race retries against immutable payload base and preserves competing content', t => {
@@ -239,16 +240,25 @@ test('complete checkout needs explicit reason before creating a workspace', t =>
   f.preserved();
 });
 
-test('missing or mismatched receipt never deletes a published worktree', t => {
-  for (const extra of [{WRITER_TRACE_PR: ''}, {FAIL_TRACE: '1'}]) {
+test('missing, wrong repository or mismatched initial receipt blocks before allocating a workspace', t => {
+  for (const extra of [{WRITER_TRACE_PR: ''}, {WRITER_TRACE_REPO: 'other/repo'}, {FAIL_TRACE_START: '1'}]) {
     const f = fixture(t);
     const r = f.run(extra);
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.match(r.stdout, /REMOTE_HEAD_VERIFIED/);
-    assert.match(r.stderr, /PENDING_CLEANUP/);
-    assert.doesNotMatch(r.stdout, /WORKTREE_CLEANUP=PASS/);
-    f.preserved(2, true);
+    assert.equal(r.status, 22, r.stdout + r.stderr);
+    assert.match(r.stderr, /TRACE_ROUTE_REQUIRED=1/);
+    assert.equal(f.git(['--git-dir', f.remote, 'rev-parse', 'main'], f.root), f.base);
+    f.preserved();
   }
+});
+
+test('mismatched post-publication receipt never deletes the published worktree', t => {
+  const f = fixture(t);
+  const r = f.run({FAIL_TRACE: '1'});
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /REMOTE_HEAD_VERIFIED/);
+  assert.match(r.stderr, /PENDING_CLEANUP/);
+  assert.doesNotMatch(r.stdout, /WORKTREE_CLEANUP=PASS/);
+  f.preserved(2, true);
 });
 
 test('untracked worktree files block teardown', t => {
