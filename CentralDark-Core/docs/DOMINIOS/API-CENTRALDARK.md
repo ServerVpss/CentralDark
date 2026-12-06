@@ -8,6 +8,12 @@ https://api.centralldark.com
 
 **Regra de grafia (errata 2026-10-21):** a identidade do produto e `CentralDark`; o dominio publico e `centralldark.com`, com **dois Ls**. Enderecos de acesso devem usar `*.centralldark.com` (por exemplo `api.centralldark.com` e `admin.centralldark.com`). A grafia do nome do produto nao e um hostname valido para os endpoints oficiais. Preservar grafias anteriores apenas como exemplos explicitamente marcados de erro ou evidencias historicas.
 
+## Referências CURRENT de infraestrutura — 06/12/2026
+
+Este documento mantém autoridade sobre os domínios oficiais e o histórico das mudanças de roteamento. Para executar na Contabo, consumir [mapa SSH CURRENT](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [inventário Docker/EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026). Acesso administrativo do Windows: `ssh.exe contabo`; host observado `vmi3790535`, root, exit 0 sem prompt. O IP de origem `144.91.114.42` está documentado na medição abaixo, não deve substituir o alias nem ser tratado como DNS imutável. Domínios públicos, SSH administrativo, rede interna Docker e portas de aplicação são camadas distintas.
+
+Na leitura de 06/12, o MCP produtivo respondeu HTTP 200 em 127.0.0.1:9100/health; o Hermes estava em execução, porém o nome do serviço interno não resolveu a partir do MCP. Ver [contrato Hermes](../../infra/api/hermes/README.md#current--06122026). A saúde local não revalida todos os domínios, TLS, OAuth, rotas Traefik ou firewall da medição de 28/11. Nenhum DNS público, listener, proxy ou regra foi alterado nesta revisão.
+
 ## Estado inicial comprovado — setor MCP (28/11/2026 03:34 UTC)
 
 `api.centralldark.com` tem o setor MCP publicado por HTTPS normal, sem dependência de túnel nessa rota. A configuração canônica de domínio permanece nesta documentação; o roteamento vivo está no Traefik existente da Contabo (`vmi3790535`), e não em um segundo proxy.
