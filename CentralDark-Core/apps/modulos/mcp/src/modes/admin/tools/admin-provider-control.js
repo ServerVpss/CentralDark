@@ -8,6 +8,7 @@ import { config } from "../../../config.js";
 import { CLOUDFLARE_OPENAPI_META, CLOUDFLARE_OPENAPI_OPERATIONS } from "./cloudflare-openapi-catalog.js";
 
 import { CREDENTIAL_ENV_MAP, allCredentialMetadata, resolveCredential } from "../../../lib/credential-metadata.js";
+import { discoverEasyPanel } from "./easypanel-native.js";
 const READ = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -1020,18 +1021,22 @@ export const adminProviderControlTools = [
   ...tailscaleTools,
   {
     name: "provider_capabilities",
-    description: "Matriz canônica de capacidades oficiais Contabo/Cloudflare/Tailscale usadas pelo cockpit Admin. Não executa ação externa.",
+    description: "Matriz de providers e descoberta read-only do MCP nativo EasyPanel (provider=easypanel, view=native, search opcional). Não executa procedimentos nem mutações.",
     annotations: { ...READ, title: "Providers — matriz de capacidades" },
     inputSchema: z.object({
-      provider: z.enum(["cloudflare", "contabo", "tailscale", "buildkite"]).optional(),
-      view: z.enum(["curated", "openapi"]).optional(),
+      provider: z.enum(["cloudflare", "contabo", "tailscale", "buildkite", "easypanel"]).optional(),
+      view: z.enum(["curated", "openapi", "native"]).optional(),
       method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional(),
       tag: z.string().max(160).optional(),
       search: z.string().max(160).optional(),
       offset: z.number().int().min(0).optional(),
       limit: z.number().int().min(1).max(200).optional(),
     }),
-    handler: async (input) => {
+    handler: async (input, ctx) => {
+      if (input.provider === "easypanel" && input.view !== "openapi") {
+        return jsonBlock(await discoverEasyPanel(ctx, input, name => loadSecretFromFiles([name], [path.join(SECRETS_DIR, "easypanel.env"), MCP_ENV_FILE])));
+      }
+      if (input.view === "native") return jsonBlock({ ok: false, status: "NATIVE_PROVIDER_REQUIRED" });
       if (input.view === "openapi") {
         if (input.provider && input.provider !== "cloudflare") {
           return jsonBlock({ ok: false, status: "OPENAPI_INVENTORY_CLOUDFLARE_ONLY" });
