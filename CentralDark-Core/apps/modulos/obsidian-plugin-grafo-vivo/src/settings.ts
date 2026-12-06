@@ -175,10 +175,10 @@ export class GrafoVivoSettingTab extends PluginSettingTab {
 
       new Setting(containerEl)
         .setName("Raiz do CentralDark")
-        .setDesc("Diretório local do repositório que contém infra/mcp/semantic_bridge.py. Vazio = usa CENTRALDARK_REPO_ROOT; não baixa modelo nem usa rede.")
+        .setDesc("Diretório absoluto do repositório ou do Core. Vazio: usa CENTRALDARK_ROOT, o alias CENTRALDARK_REPO_ROOT ou procura BOOT/LEIA acima do vault.")
         .addText((txt) =>
           txt
-            .setPlaceholder("K:/ ou /caminho/CentralDark")
+            .setPlaceholder("Vazio: detectar pelo vault")
             .setValue(this.plugin.settings.semanticRepoRoot)
             .onChange(async (v) => {
               this.plugin.settings.semanticRepoRoot = v.trim();
