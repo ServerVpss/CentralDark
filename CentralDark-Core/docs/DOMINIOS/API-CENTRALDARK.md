@@ -531,3 +531,46 @@ Continuidade: PR [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), H
 
 `CLIENT_AUTH=APROVADO`; `TOOLS_LIST_REAL=APROVADO`; `TOOLS_CALL_REAL=APROVADO`; `REFRESH_REAL=APROVADO`; `RESTART_SESSION_REAL=APROVADO`; `FRONTEND_BUILD_DEPLOY=APROVADO`; `VISUAL_NEW_FLOW=PENDENTE`; `CHATGPT_RUNTIME=PENDENTE`; `REVOCATION_REAL_ISOLATED=PENDENTE`; `FIXED_POINT_OAUTH_DURABILITY=APROVADO`; `MISSION_FIXED_POINT=NO`. Preservar sessão atual; prova visual na próxima autorização real, não obrigar novo login apenas para abrir popup. Continuidade #2172 / #1977 / fork #1; migração integral das capacidades permanece em frente própria.
 <!-- /CENTRALDARK_OAUTH_DURABLE_E2E_20261128 -->
+
+<!-- CENTRALDARK_HERMEX_IPHONE_DETERMINISTIC_RECIPE_20261205 -->
+## Receita comprovada — Hermex no iPhone via API Contabo (05/12/2026, Bahia)
+
+**Escopo e resultado:** o CHEFE confirmou login no Hermex no iPhone e recebimento de resposta atribuída ao Hermes às 23h04 (imagem da conversa: "Estamos alinhados, CHEFE."). A prova anterior da Casa mediu HTTP 200 JSON em `https://api.centralldark.com/api/status`; a confirmação do cliente comprova um round-trip humano nesta instalação, não disponibilidade 24/7, acesso de todos os perfis ou testes de todos os bots. `FIXED_POINT_HERMEX_IPHONE_SINGLE_ROUNDTRIP=APROVADO_POR_TESTE_HUMANO`; `CONTINUOUS_RELIABILITY=NAO_TESTADA`.
+
+### Identidade da rota que funcionou
+
+- **VPS:** Contabo `144.91.114.42`, Hermes já existente (porta interna relatada `9119`); não criar segundo motor.
+- **Entrada pública correta, sem barra adicional nem .br:** `https://api.centralldark.com`; host DNS tem **dois L em centralldark**, TLD `.com`. No Hermex, informar essa raiz no campo Endereço do servidor.
+- **Reverse proxy vivo:** Traefik EasyPanel, configuração `/etc/easypanel/traefik/config/centraldark-api.yaml`; roteamento seletivo dos endpoints Hermes, preservando prioridade das rotas MCP e bloqueio dos caminhos não aprovados. O histórico da missão relata backup, aplicação sem reiniciar Hermes e readback da main, commit `69cf9823` (hash curto relatado; não inferir SHA completo nem que esta documentação seja o próprio deploy).
+- **Autenticação:** usuário `admin`, senha **própria do dashboard Hermes** (não presumir ser a da VPS/EasyPanel). Hash scrypt armazenado no runtime, nunca registrar senha/token. A API preserva a autenticação própria: a disponibilidade de `/api/status` não autoriza login anônimo.
+- **Cloudflare:** o host antigo `gateway.centralldark.com` respondeu com redirecionamento HTTP 302/Access no teste; não voltar a usá-lo no Hermex. Não criar token, política ou cabeçalhos Cloudflare novos; o token de serviço já existente da VPS não deve ser copiado para o iPhone.
+
+### Sequência determinística — executar apenas cláusula ainda não aprovada
+
+1. **Recuperar a instalação, sem provisionar novamente.** Confirmar VPS Contabo, Hermes em execução, Traefik existente, `centraldark-api.yaml` e backup aplicado; não tocar no gateway nem em outro runtime da Casa. Usar Casa/PowerShell e SSH já autorizados apenas como ponte, não como servidor do Hermes.
+2. **Conferir domínio sem confundir resultados.** Testar `GET https://api.centralldark.com/api/status` e exigir HTTP 200 com JSON válido. Sondar a preservação da barreira de autenticação MCP sem credencial e não confundir esse teste negativo com falha da API. Na rodada, a API registrou HTTP 200 e o MCP permaneceu protegido. O domínio `https://api.centralldark.com.br` **não funciona** (sondagem de 05/12 retornou erro de rede); jamais sugerir `.com.br`.
+3. **Verificar a rota viva e seus efeitos, não redeployar por hábito.** O relato de observabilidade registrou entre 22h42–22h44 Bahia 156 requisições HTTP 200 no Traefik e `/api/profiles` com 200. Os 401 de `/auth/password-login` chegaram ao Hermes, portanto naquele estágio eram rejeição de credenciais, não 404/DNS/Traefik.
+4. **Primeiro login.** No Hermex do iPhone: servidor `https://api.centralldark.com`, usuário `admin`, senha do dashboard. Sem Tailscale, cabeçalhos manuais ou token Cloudflare.
+5. **Somente se 401 por senha inválida se repetir:** diferenciar login do dashboard de senha VPS/EasyPanel. No incidente houve 11 tentativas 401; a senha anterior não era recuperável por estar em hash scrypt. Não executar redefinição se login já funciona.
+6. **Redefinição segura que funcionou nesta rodada, se estritamente necessária:** abrir terminal **visível/interativo** na Casa, respeitar aprovação Desktop Commander quando solicitada; SSH para `root@144.91.114.42` e invocar o helper já preparado na Contabo `python3 /root/.centraldark/hermex-password-reset.py`, **somente após confirmar que o arquivo ainda é o helper correto e inspecionar seu efeito**. CHEFE digita e confirma nova senha na janela do terminal com eco oculto; nunca enviar senha em chat, argumento de comando, log, GitHub ou captura. O fluxo anterior com janela PowerShell sem comando SSH ativo foi falso progresso; a janela `cmd.exe /k` que efetivamente gerou `ssh.exe` ativo permitiu executar o helper. Não gerar segunda janela se o processo anterior estiver ativo; examinar processo/retorno primeiro.
+7. **Backup e efeito comprovados na mesma instalação:** na Contabo, dois arquivos existiam no volume do contêiner Hermes: `/opt/data/config.yaml.before-hermex-password-20261206T020126Z` e `/opt/data/dashboard-hash.before-hermex-password-20261206T020126Z` (timestamp UTC). Readback seguro reportou `backup_exists=true`, `hash_changed=true`, `current_hash_present=true`, `password_hash_is_scrypt=true`, `config_modified_after_backup=true`; também havia confirmação anterior de igualdade entre hash da configuração e variável de ambiente. Isso comprova alteração de hash, **não isoladamente login**. Não divulgar hashes, segredo de sessão nem backup.
+8. **Contraprova no cliente real.** CHEFE confirmou que entrou no Hermex após corrigir o host. Depois relatou mensagem enviada e resposta visível ("Estamos alinhados, CHEFE.") às 23h04, atribuída ao Hermes. O registro da imagem não contém um recibo técnico de correlação por ID de mensagem; conservar exatamente esse limite de evidência. Evitar pedir novo teste do login bem-sucedido sem delta material.
+9. **Encerramento e reuso:** preservar a rota e a senha atuais. Resultado `LOGIN=APROVADO_POR_USUARIO`, `ROUNDTRIP=APROVADO_POR_USUARIO_E_IMAGEM`, `ROUTE_HTTP=200_VERIFICADO`, `MCP_ANONYMOUS_GUARD=PRESERVADO_NA_RODADA`, `STABILITY_24H=UNKNOWN`. Próximo diagnóstico somente se houver regressão real, sempre começando pela camada que falhou.
+
+### Anti-receita — não repetir tentativas que geraram atrito
+
+- **NÃO** usar `api.centralldark.com.br`: variante pronunciada incorretamente na conversa, teste de rede negativo.
+- **NÃO** usar `gateway.centralldark.com` como endereço do Hermex: redirecionamento Cloudflare Access HTTP 302 na rodada.
+- **NÃO** propor token novo, política Cloudflare nova, Tailscale ou cópia de credenciais de serviço para o telefone.
+- **NÃO** diagnosticar todo 401 como falha de rede; `/auth/password-login` 401 com requisição recebida indica rejeição no dashboard.
+- **NÃO** prometer que janela aberta equivale a prompt de senha ativo. Exigir subprocesso `ssh.exe` e confirmação de execução, além de recibo do servidor.
+- **NÃO** recuperar hash/senha, pedir senha no chat, repetir reset depois de login confirmado ou reiniciar bots/perfis por rotina.
+- **NÃO** confundir o processo local Windows (`127.0.0.1`) com loopback da VPS ou um container isolado.
+- **NÃO** declarar disponibilidade total, sincronização de todos os clientes ou conformidade de 100% com base em um único round-trip.
+
+### Diagnóstico mínimo e reversão
+
+Se uma regressão aparecer: (a) comparar exatamente o hostname com `.com`; (b) medir `/api/status` por HTTPS e corpo JSON; (c) identificar no Traefik HTTP 200/302/401/404/5xx e roteador efetivo; (d) distinguir login 401 do dashboard de Cloudflare e verificar qual configuração/hash o processo realmente carregou, **sem ler o segredo**; (e) somente após diagnóstico, aplicar menor correção com backup e contraprova iPhone. Para eventual rollback da senha/rota, inventariar backups e versões atuais, evitar restaurar uma senha antiga sem autorização explícita e sem plano de sessões; preservar sempre o MCP e as configurações alheias. Não executar reversão apenas por haver uma receita.
+
+**Proveniência:** transcrição da missão de 05/12/2026 (Casa, VPS Contabo, Hermex iPhone); relato do commit `69cf9823`; inspeção read-only da Casa/Contabo em 05/12 23h02 Bahia; confirmação verbal do CHEFE e captura do diálogo às 23h04. `DOCUMENTED != EXECUTED` para consumidores futuros. Este registro não cria outro endpoint, token, política, script, processo nem agendamento.
+<!-- /CENTRALDARK_HERMEX_IPHONE_DETERMINISTIC_RECIPE_20261205 -->
