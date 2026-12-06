@@ -10,6 +10,32 @@ A rota administrativa SSH nativa Windows → `contabo` voltou a ser comprovada s
 - `CENTRALDARK_HERMES_API_URL` ausente nos dois Compose ativos e no ambiente MCP. URL contratada `http://centraldark_centraldark-agent:8642` continua candidata a binding; resolução dentro do MCP retornou EAI_AGAIN/ENOTFOUND e health UNREACHABLE. A associação de ambos à rede easypanel não prova DNS/HTTP.
 - Configuração preparada no PR #2236, commit `d082a86c34cb`; não implantada. Inventário dinâmico de ferramentas/plugins/adaptadores preparado no mesmo PR; CI e consulta autenticada real pendentes. A prova autenticada de 29/11 abaixo é histórica, não estado corrente. Credencial de serviço e ação mutante continuam sujeitas ao owner e gates existentes. Não ampliar allowlist, publicar listeners, iniciar motor extra ou contornar recusa da ferramenta para corrigir DNS/credencial.
 
+### Vínculo privado e estado observado (Mermaid)
+
+```mermaid
+flowchart LR
+    CLIENT["Cliente MCP autorizado"]
+    MCP["MCP Contabo :9100<br/>health local 200"]
+    ADMIN["mcp_admin_call<br/>hermes_delegar_tarefa / status"]
+    URL["CENTRALDARK_HERMES_API_URL<br/>MISSING"]
+    DNS["DNS interno<br/>EAI_AGAIN / ENOTFOUND"]
+    MOTOR["Hermes nativo :8642<br/>Swarm UP"]
+    AUTH["API autenticada / capacidades<br/>PENDENTE"]
+    INV["Catalogo Hermes /v1/toolsets<br/>candidato no PR 2236"]
+    CLIENT -. "contrato OAuth / admin" .-> MCP
+    MCP --> ADMIN
+    ADMIN --> URL
+    URL -. "alvo contratado, sem efeito provado" .-> DNS
+    DNS -. "nao resolveu" .-> MOTOR
+    MOTOR -. "health e credencial do owner" .-> AUTH
+    AUTH -. "nao implantado / nao medido" .-> INV
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class MCP cd26ok
+    class URL,DNS,AUTH,INV cd26pending
+```
+
 NEXT_CURSOR: diagnosticar DNS do serviço pela rota administrativa autorizada, validar health privado, aplicar apenas binding autorizado com reversão, medir status e catálogo reais. Nenhum segredo, restart ou mudança produtiva nesta medição.
 
 ## Contrato nativo reutilizado — Contabo, 29/11/2026 (histórico)
