@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 const target = process.env.MCP_TEST_TARGET === "dist" ? "dist" : "src";
-const { DELEGATION_A2A_TOOL: tool } = await import("../" + target + "/tools/core/hermes_delegar_tarefa.js");
+const { DELEGATION_A2A_TOOL: tool, readHermesInventory } = await import("../" + target + "/tools/core/hermes_delegar_tarefa.js");
 
 const ctx = {admin:true, oauthScope:"mcp admin", callerUser:"owner-test", correlationId:"probe-test"};
 const url = "http://centraldark_centraldark-agent:8642";
@@ -113,4 +113,34 @@ test("admission rejection, conflict and ambiguous timeout never become green",as
   }
   mode="ok";
 });
+
+test("admin inventory reflects new registered items without execution or credential output", async()=>{
+  const previous=globalThis.fetch;
+  let calls=0;
+  const rows=[
+    {kind:"plugin",name:"future_plugin",owner:"bundled",state:"DISABLED",secret:"fixture-private"},
+    {kind:"mcp_server",name:"failed_server",owner:"mcp",state:"FAILED",error:"fixture-private"},
+    {kind:"provider",name:"future_provider",owner:"browser_provider",state:"REGISTERED"},
+    {kind:"tool",name:"bad secret fixture-private",owner:"native",state:"REGISTERED"},
+  ];
+  globalThis.fetch=async(target,options)=>{
+    calls++;assert.equal(target,url+"/v1/toolsets?inventory=1");assert.equal(options.method,"GET");
+    assert.equal(options.headers.Authorization,"Bearer "+key);assert.equal(options.redirect,"error");
+    return new Response(JSON.stringify({inventory:{schema:"hermes.admin.inventory.v1",rows,failedSections:[]}}),{status:200});
+  };
+  try {
+    assert.equal((await readHermesInventory({...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+    assert.equal(calls,0);
+    const a=await readHermesInventory(ctx,{limit:1});
+    assert.equal(a.totalMatched,3);assert.equal(a.nextOffset,1);assert.equal(a.executionVerified,false);
+    assert.equal((await readHermesInventory(ctx,{filter:"failed"})).items[0].state,"FAILED");
+    assert.equal((await readHermesInventory(ctx,{filter:"future_plugin"})).items[0].state,"DISABLED");
+    rows.push({kind:"tool",name:"new_tool",owner:"native",state:"REGISTERED"});
+    const b=await readHermesInventory(ctx);
+    assert.equal(b.totalMatched,4);assert.ok(!JSON.stringify(b).includes("fixture-private"));
+    delete process.env.CENTRALDARK_HERMES_API_URL;
+    assert.equal((await readHermesInventory(ctx)).status,"HERMES_NATIVE_URL_REQUIRED");
+  } finally {process.env.CENTRALDARK_HERMES_API_URL=url;globalThis.fetch=previous;}
+});
+
 test.after(()=>{globalThis.fetch=original});
