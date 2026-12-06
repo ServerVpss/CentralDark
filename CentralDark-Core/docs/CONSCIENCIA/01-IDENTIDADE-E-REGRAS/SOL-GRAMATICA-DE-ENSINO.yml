@@ -65,6 +65,21 @@ comunicacao_ptbr_visual_obrigatoria_20261121:
     result_label_requires_corresponding_proof: true
     no_claim_of_runtime_consumption_from_documentation_alone: true
     no_parallel_communication_owner: true
+  alertas_operacionais:
+    ingress: ALERTA_DE_MANUTENCAO_PARA_O_CHEFE
+    applies_to_any_authorized_consumer_regardless_of_agent_model_or_provider: true
+    presentation_section: "Apresentação do alerta operacional"
+    learning_anchor: "docs/CONSCIENCIA/APRENDIZADOS.md#alertas-operacionais-com-transição-e-evidência-06122026"
+    before_emitting:
+      reconcile_latest_evidence: true
+      comparison_scope: [entidade, ambiente, revisao_aplicavel]
+      notify_only: [descoberta, agravamento, recuperacao, bloqueio_material_novo, decisao_necessaria]
+      repeated_state_without_material_change: NAO_NOTIFICAR
+      only_old_observation: ROTULAR_ULTIMA_MEDICAO_SEM_AFIRMAR_ATUALIDADE
+      distinguish: [estado_anterior, estado_atual, hora_da_evidencia, impacto, causa_confirmada_ou_suspeita]
+    preserve: [sentinela, relogio_existente, memoria, responsabilidades, campos_tecnicos, sigilo]
+    proof_per_consumer: [ref_e_sha_lidos, caso_aplicado, saida_ou_supressao_observada]
+    documented_inheritance_is_not_runtime_proof: true
   runtime_validation: TEST_EACH_CONSUMER_BEFORE_DECLARING_ACTIVE
   mcp_professor_continuity:
     on_connection: "MCP_INITIALIZE_INSTRUCTIONS"
