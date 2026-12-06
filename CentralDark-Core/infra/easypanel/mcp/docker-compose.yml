@@ -15,6 +15,7 @@
         "127.0.0.1:9100:9100"
       ],
       "environment": {
+        "CENTRALDARK_HERMES_API_URL": "http://centraldark_centraldark-agent:8642",
         "CENTRALDARK_DESKTOP_PAIRING_ENABLED": "1",
         "MCP_HOST": "0.0.0.0",
         "MCP_PUBLIC_URL": "https://mcp.centralldark.com",
