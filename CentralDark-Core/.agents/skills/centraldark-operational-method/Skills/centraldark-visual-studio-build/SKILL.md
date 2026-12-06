@@ -25,6 +25,15 @@ Quando o pedido for só identificar o que está aberto, enumere as janelas pela 
 
 Nesta rodada, quatro sessões do Cua posicionaram um cursor por monitor por 12 segundos e fecharam 4/4. O CHEFE confirmou visualmente os quatro ao mesmo tempo. Nenhum clique ou digitação nesta prova. A primeira rota leu o estado do driver, mas a abertura de sessão retornou acesso negado; a demonstração só funcionou pela autorização pontual da plataforma. Essa autorização não se transfere a cliques ou escritas. Movimento aceito, render visto, mensagem enviada e execução concluída são evidências distintas.
 
+### Delegar ao Hermes no terminal integrado
+
+1. Reconcilie a missão pelo que está na tela, o alvo vivo e o prompt livre. Preserve a mesma instância e o tamanho da janela.
+2. Use a sessão autorizada do Cua virtual para marcar o terminal identificado. Marcar não é clicar; neste caso o campo já tinha foco e o clique era desnecessário. Não mexa no mouse físico nem dispute foco.
+3. Digite a instrução curta no campo certo. Nesta prova o Visual Studio recusou digitação em segundo plano (`background_unavailable`). A rota em primeiro plano funcionou somente com a janela já em foco, maximizada e sem forçar ativação. Se o foco mudar, pare sem digitar ou enviar.
+4. Se o driver não confirmar o efeito, confira o texto inteiro no prompt. Com texto, alvo e semântica confirmados, use **um único Enter**. Não redigite nem repita Enter sob incerteza. Confira o texto no histórico e o início do processamento; aceite, resposta do agente e conclusão do trabalho são provas distintas.
+
+**Contraprova (06/12/2026, Casa, `TDLib-0606`):** texto íntegro no terminal do Hermes, um Enter com efeito confirmado pelo histórico e Hermes processando. O Visual Studio permaneceu maximizado. Não foi necessário clicar. Não extrapolar esta entrega para compilação concluída, outro monitor ou outra sessão.
+
 ### Preflight do compilador x64 (somente o ambiente do processo)
 
 No Windows PowerShell/PowerShell, selecionar a instância pretendida entre os resultados do `vswhere`; confirmar a versão exigida pelo projeto. Exemplo quando a instância mais recente é a correta:
