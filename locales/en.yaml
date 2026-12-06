@@ -2838,6 +2838,7 @@ cli:
     busy_reload_skills: "Reloading skills..."
     processing_command: "Processing command..."
     compaction_preflight: "📦 Preflight compression: ~{tokens} tokens >= {threshold} threshold. This may take a moment."
+    compaction_pre_api: "📦 Pre-API compression: ~{tokens} tokens near the context/output limit. Compacting before the next model call."
     compaction_progress: "🗜️ Compacting context — summarizing earlier conversation so I can continue..."
     compaction_heartbeat: "🗜️ Compacting context — still summarizing earlier conversation so I can continue..."
     compaction_complete: "✓ Context compaction complete — continuing turn..."
