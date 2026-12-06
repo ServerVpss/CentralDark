@@ -1,7 +1,7 @@
 // CentralDark Plugin — ponto de entrada único; Grafo Vivo permanece módulo existente.
 // Registra views, comandos, Hub de conhecimento e autoatualizador.
 
-import { FileSystemAdapter, Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { FileSystemAdapter, ItemView, Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
 import { GrafoVivoView, VIEW_TYPE_GRAFO_VIVO } from "./view";
 import { Grafo3DView, VIEW_TYPE_GRAFO_3D } from "./view3d";
 import { DEFAULT_SETTINGS, GrafoVivoSettings, GrafoVivoSettingTab } from "./settings";
@@ -12,12 +12,64 @@ import { installCentralDarkDateFormatting } from "../../../../central-horario/fr
 
 installCentralDarkDateFormatting();
 
+const VIEW_TYPE_STATION_DOT = "centraldark-estacao-dot";
+const DAILY_NOTE = "00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md";
+
+class StationDotView extends ItemView {
+  constructor(leaf: WorkspaceLeaf, private readonly plugin: GrafoVivoPlugin) {
+    super(leaf);
+  }
+
+  getViewType() { return VIEW_TYPE_STATION_DOT; }
+  getDisplayText() { return "Estação Dot"; }
+
+  async onOpen() {
+    this.contentEl.empty();
+    const nav = this.contentEl.createDiv();
+    const pane = this.contentEl.createDiv();
+    const station = nav.createEl("button", { text: "Estação Dot", attr: { type: "button" } });
+    const checklist = nav.createEl("button", { text: "Checklist Diário", attr: { type: "button" } });
+    this.registerDomEvent(station, "click", () => void this.plugin.renderOfflineStation(pane));
+    this.registerDomEvent(checklist, "click", () => void this.renderChecklist(pane));
+    await this.plugin.renderOfflineStation(pane);
+  }
+
+  private async renderChecklist(container: HTMLElement) {
+    container.empty();
+    const view = container.createDiv();
+    view.createEl("h2", { text: "Checklist Diário" });
+    const vault = this.app.vault;
+    const candidates = [DAILY_NOTE, "docs/BRAIN/" + DAILY_NOTE, "CentralDark-Core/docs/BRAIN/" + DAILY_NOTE]
+      .map((relative) => vault.getAbstractFileByPath(normalizePath(relative)))
+      .filter((file): file is TFile => file instanceof TFile);
+    if (candidates.length !== 1) {
+      view.createEl("p", { text: candidates.length ? "Mais de uma origem encontrada. Confirme o cofre correto." : "Nota canônica não encontrada neste cofre." });
+      return;
+    }
+    const file = candidates[0];
+    try {
+      const note = await vault.read(file);
+      view.createEl("p", { text: "Histórico do cofre · " + file.path + " · modificado em " + new Date(file.stat.mtime).toLocaleString() + ". Não representa o HUD ao vivo." });
+      const entries = note.split(/\r?\n/).filter((line) => /^\s*[-*]\s+\[[ xX]\]\s+/.test(line));
+      if (!entries.length) {
+        view.createEl("p", { text: "A nota não contém itens marcados como checklist." });
+        return;
+      }
+      const list = view.createEl("ul");
+      for (const entry of entries) list.createEl("li", { text: entry.trim().replace(/^[-*]\s+/, "") });
+    } catch {
+      view.createEl("p", { text: "Não foi possível ler a nota canônica." });
+    }
+  }
+}
+
 export default class GrafoVivoPlugin extends Plugin {
   settings: GrafoVivoSettings = DEFAULT_SETTINGS;
   autoUpdater!: AutoAtualizador;
   semanticClient: SemanticClient | null = null;
   knowledgeHubClient: KnowledgeHubClient | null = null;
   private pendingKnowledgeSync = new Map<string, number>();
+  private stationOpening = false;
 
   async onload() {
     await this.loadSettings();
@@ -32,6 +84,8 @@ export default class GrafoVivoPlugin extends Plugin {
       VIEW_TYPE_GRAFO_3D,
       (leaf) => new Grafo3DView(leaf, this),
     );
+
+    this.registerView(VIEW_TYPE_STATION_DOT, (leaf) => new StationDotView(leaf, this));
 
     this.registerEvent(this.app.vault.on("create", (file) => this.agendarKnowledgeAutoSync(file)));
     this.registerEvent(this.app.vault.on("modify", (file) => this.agendarKnowledgeAutoSync(file)));
@@ -51,35 +105,21 @@ export default class GrafoVivoPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: "abrir-estacao-dot",
+      name: "Abrir Estação Dot em uma aba",
+      callback: () => this.ativarStation(),
+    });
+
+    this.addCommand({
       id: "abrir-estacao-dot-offline",
       name: "Abrir Estação Dot offline",
       callback: async () => {
-        const path = this.pluginAssetPath("index.html");
-        if (!path) {
-          new Notice("Pasta do CentralDark Plugin indisponível.");
-          return;
-        }
-        try {
-          const html = await this.app.vault.adapter.read(path);
-          if (html.length > 1024 * 1024 || !/<head\s*>/i.test(html)) {
-            new Notice("O index.html não é um painel offline válido.");
-            return;
-          }
-          const modal = new Modal(this.app);
-          modal.setTitle("Estação Dot · offline");
-          modal.modalEl.style.width = "min(96vw, 1280px)";
-          const frame = modal.contentEl.createEl("iframe", {
-            title: "Estação Dot offline",
-            attr: { sandbox: "allow-scripts allow-downloads", referrerpolicy: "no-referrer" },
-          });
-          frame.style.cssText = "width:100%;height:76vh;border:0";
-          const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
-          frame.srcdoc = html.replace(/<head\s*>/i, (head) => head + '<meta http-equiv="Content-Security-Policy" content="' + policy + '">');
-          modal.onClose = () => modal.contentEl.empty();
-          modal.open();
-        } catch {
-          new Notice("Não consegui ler o index.html da Estação na pasta do plugin.");
-        }
+        const modal = new Modal(this.app);
+        modal.setTitle("Estação Dot · offline");
+        modal.modalEl.style.width = "min(96vw, 1280px)";
+        modal.onClose = () => modal.contentEl.empty();
+        await this.renderOfflineStation(modal.contentEl);
+        modal.open();
       },
     });
 
@@ -241,6 +281,48 @@ export default class GrafoVivoPlugin extends Plugin {
       if (leaf) await leaf.setViewState({ type: VIEW_TYPE_GRAFO_3D, active: true });
     }
     if (leaf) workspace.revealLeaf(leaf);
+  }
+
+  async ativarStation() {
+    if (this.stationOpening) return;
+    this.stationOpening = true;
+    try {
+      const workspace = this.app.workspace;
+      let leaf = workspace.getLeavesOfType(VIEW_TYPE_STATION_DOT)[0];
+      if (!leaf) {
+        leaf = workspace.getLeaf("tab");
+        await leaf.setViewState({ type: VIEW_TYPE_STATION_DOT, active: true });
+      }
+      await workspace.revealLeaf(leaf);
+    } finally {
+      this.stationOpening = false;
+    }
+  }
+
+  async renderOfflineStation(container: HTMLElement) {
+    container.empty();
+    const view = container.createDiv();
+    const asset = this.pluginAssetPath("index.html");
+    if (!asset) {
+      view.createEl("p", { text: "Pasta do CentralDark Plugin indisponível." });
+      return;
+    }
+    try {
+      const html = await this.app.vault.adapter.read(asset);
+      if (html.length > 1024 * 1024 || !/<head\s*>/i.test(html)) {
+        view.createEl("p", { text: "O index.html não é um painel offline válido." });
+        return;
+      }
+      const frame = view.createEl("iframe", {
+        title: "Estação Dot offline",
+        attr: { sandbox: "allow-scripts allow-downloads", referrerpolicy: "no-referrer" },
+      });
+      frame.style.cssText = "width:100%;height:76vh;border:0";
+      const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
+      frame.srcdoc = html.replace(/<head\s*>/i, (head) => head + '<meta http-equiv="Content-Security-Policy" content="' + policy + '">');
+    } catch {
+      view.createEl("p", { text: "Não consegui ler o index.html da Estação na pasta do plugin." });
+    }
   }
 
   pluginAssetPath(relative: string): string | null {
