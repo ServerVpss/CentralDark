@@ -2402,7 +2402,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         """GET /v1/toolsets — each toolset the api_server agent exposes: enabled/configured state
         plus the concrete tool names it expands to."""
         if request.query.get("inventory") == "1":
-            if not self._api_key:
+            if not self._expected_api_key():
                 return _error_response("Authenticated inventory requires a configured API key", 401)
             try:
                 from gateway.session_local_inventory import admin_capability_inventory
