@@ -60,9 +60,14 @@ test("prioridade zero global consulta receita antes de qualquer execucao e escol
     assert.equal(out.ok,false);
     assert.equal(out.status,"CENTRALDARK_HOSTED_DEPLOY_ROUTE_LOCKED");
   }
-  const missing = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",{});
-  assert.equal(missing.ok,false);
-  assert.equal(missing.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
+  const missingPreview = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
+    {owner:"mcp",dryRun:true});
+  assert.equal(missingPreview.ok,false);
+  assert.equal(missingPreview.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
+  const missingApply = classifyCanonicalRecipeFirst(null,"centraldark_deploy_micro_fallback",
+    {owner:"mcp",dryRun:false});
+  assert.equal(missingApply.ok,false);
+  assert.equal(missingApply.status,"CANONICAL_RECIPE_PRIORITY_NOT_LOADED");
 });
 test("microdeploy nativo não converte plano ou commit em implantação", async () => {
   const target = centraldarkCapabilityTools.find(t=>t.name==="centraldark_deploy_micro_fallback");
@@ -127,6 +132,84 @@ test("fallback de receita inválida não libera execução por compatibilidade a
   assert.ok(source.includes("executeMutation: false"));
   assert.ok(source.includes('ok: safeRead'));
   assert.ok(source.includes("RUNTIME_OWNER_FIRST"));
+});
+
+
+test("microdeploy MCP descreve runtime Docker e receipt v3 com falha persistente", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes('CENTRALDARK_MCP_RUNTIME_DRIVER:-docker'));
+  assert.ok(script.includes('CENTRALDARK_MCP_CONTAINER:-centraldark_mcp-mcp-1'));
+  assert.ok(script.includes('apps/modulos/mcp/src/device-pairing.js|apps/modulos/mcp/dist/device-pairing.js'));
+  assert.ok(script.includes('centraldark.main-pinned-runtime-fast-path.receipt.v3'));
+  assert.ok(script.includes('"operation_id"'));
+  assert.ok(script.includes('"resource_id"'));
+  assert.ok(script.includes('FAILURE_RECEIPT='));
+  assert.ok(script.includes('docker restart "$DOCKER_CONTAINER"'));
+});
+
+
+test("prova controlada MCP permanece dry-run por padrão e é encaminhada só explicitamente", async () => {
+  const target = centraldarkCapabilityTools.find(t=>t.name==="centraldark_deploy_micro_fallback");
+  const parsed = target.inputSchema.safeParse({
+    owner:"mcp", sourceSha:"a".repeat(40), files:["apps/modulos/mcp/dist/index.js"],
+    dryRun:true, proofFailAfterPromotion:true
+  });
+  assert.equal(parsed.success,true);
+  const x = await target.handler(parsed.data);
+  const out=JSON.parse(x.content[0].text);
+  assert.equal(out.status,"DRY_RUN");
+  assert.equal(out.plan.proofFailAfterPromotion,true);
+});
+
+test("executor contém fencing de intent, readback atômico e falha antes do restart", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes("--proof-fail-after-promotion"));
+  assert.ok(script.includes('CURRENT_PHASE="proof_after_promotion"'));
+  assert.ok(script.includes("PROOF_FAILURE_AFTER_PROMOTION=ARMED"));
+  assert.ok(script.indexOf("PROOF_FAILURE_AFTER_PROMOTION=ARMED") < script.indexOf('CURRENT_PHASE="restart"'));
+  assert.ok(script.includes('write_receipt "PREPARED"'));
+  assert.ok(script.includes("AMBIGUOUS_PREPARED_RECEIPT="));
+  assert.ok(script.includes("RECEIPT_READBACK=PASS"));
+  assert.ok(script.includes("os.replace(tmp,path)"));
+  assert.ok(script.includes("verify_restored_file"));
+  assert.ok(script.includes('DOUBLE_COMPENSATION_STATE="PASS"'));
+  assert.ok(script.includes("runtime_identity_verify"));
+});
+
+
+test("executor não depende de placeholder de caminho VPS", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.equal(script.includes("<caminho-vps>"), false);
+  assert.ok(script.includes("DISCOVERED_REPO"));
+  assert.ok(script.includes("CENTRALDARK_MCP_TARGET_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_FASTPATH_BACKUP_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_TMP_ROOT"));
+  assert.ok(script.includes("CENTRALDARK_PM2_HOME"));
+});
+
+
+test("microdeploy MCP valida par causal e projeta apenas alvos reais do Docker", async () => {
+  const fs = await import("node:fs/promises");
+  const script = await fs.readFile(new URL("../../../../scripts/vps/main-pinned-microdeploy.sh", import.meta.url), "utf8");
+  assert.ok(script.includes('SOURCE_GIT_PREFIX="CentralDark-Core/"'));
+  assert.ok(script.includes('git -C "$SCRATCH" cat-file -e "$SOURCE:${SOURCE_GIT_PREFIX}$rel"'));
+  assert.ok(script.includes('for rel in "${RUNTIME_FILES[@]}"; do target_promote "$rel" "$SOURCE_CORE/$rel"'));
+  assert.ok(script.includes('"runtime_fileset"'));
+  assert.ok(script.includes('"source_only_fileset"'));
+  assert.ok(script.includes("RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_BEFORE_PROMOTION"));
+});
+
+test("contraprova Linux de layout Docker e rollback em fixture sem daemon", {skip: process.platform !== "linux"}, async () => {
+  const {spawnSync} = await import("node:child_process");
+  const {fileURLToPath} = await import("node:url");
+  const fixture = fileURLToPath(new URL("../../../../scripts/vps/tests/main-pinned-microdeploy-contract.test.sh", import.meta.url));
+  const run = spawnSync("bash", [fixture], {encoding:"utf8", timeout:30000});
+  assert.ifError(run.error);
+  assert.equal(run.status, 0, run.stderr || run.stdout);
+  assert.equal(run.stdout.split(/\r?\n/).filter(line => line.endsWith("=PASS")).length, 10);
 });
 
 test("inventário usa o Core validado sem deslocar o scratch da raiz Git", async () => {

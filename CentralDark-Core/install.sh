@@ -1173,6 +1173,9 @@ Modos:
   --scan                Varredura de scripts e duplicatas via owner existente
   --diff                Reconciliar diferenças via owner existente
   --inventory-menu      Menu openKylin/Forja do mesmo owner
+  --inventory-section N [--confirm]  Executa uma seção do mesmo menu
+  --forja-deps-check|--forja-deps-plan|--forja-deps-apply  Toolchain incremental da Forja
+  --forja-deps-path      Caminhos da toolchain local
   --pulse-plan          Planejar pulso de SHA sem microdeploy
   --update              Atualiza install.sh + repo local (git pull main)
   --no-update           Pula o auto-update desta execução
@@ -1481,6 +1484,13 @@ main() {
 # launchers, migracao de shell ou logging em disco antes dessas opcoes.
 case "${1:-}" in
   --help|-h) usage; exit 0 ;;
+  --forja-deps-check|--forja-deps-plan|--forja-deps-apply|--forja-deps-path)
+    exec bash "$SCRIPT_DIR/scripts/installer/centraldark-installer-deterministic-beta1.sh" "$@" ;;
+  --inventory-section)
+    shift
+    run_reconciler --section "$@" 2>&1 | sanitize
+    exit $?
+    ;;
   --runner-linux-check) runner_linux_phase check; exit $? ;;
   --runner-linux-install)
     if [ "${2:-}" = "--dry-run" ]; then runner_linux_phase install --dry-run; exit $?; fi
