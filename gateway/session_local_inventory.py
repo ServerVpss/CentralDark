@@ -314,7 +314,7 @@ def admin_capability_inventory():
             state = ("DISABLED" if key in disabled or manifest.name in disabled else
                      "FAILED" if observed and observed.get("error") else
                      "ENABLED" if observed and observed.get("enabled") else
-                     "DISABLED" if observed else "DISCOVERED")
+                     "DISABLED" if observed and manifest.kind not in {"exclusive", "model-provider"} else "DISCOVERED")
             add("plugin", key, manifest.source or "unknown", state)
             for name in manifest.provides_tools:
                 add("plugin_tool", name, key, "DECLARED")
@@ -326,6 +326,24 @@ def admin_capability_inventory():
                 add("plugin", key, observed.get("source") or "unknown", state)
     except Exception:
         failed.append("plugins")
+    try:
+        import sys
+        from agent.provider_registry import ProviderRegistry
+        from hermes_cli.plugins_registrars import _SCOPED_PROVIDER_REGISTRARS
+        # Derive the adapter families from Hermes' own registration table; no
+        # extra static registry or import of an inactive provider module.
+        for method, kind, module, *_ in _SCOPED_PROVIDER_REGISTRARS:
+            add("adapter", kind, module, "DECLARED")
+            try:
+                registry = getattr(sys.modules.get(module), "_registry", None)
+                if isinstance(registry, ProviderRegistry):
+                    for provider in registry.list_providers():
+                        add("provider", provider.name, kind, "REGISTERED")
+            except Exception:
+                if "adapters" not in failed:
+                    failed.append("adapters")
+    except Exception:
+        failed.append("adapters")
     try:
         from tools.mcp_tool_discovery import get_mcp_status
         from hermes_cli.config import load_config_readonly
