@@ -33,7 +33,11 @@
 #   PAYLOAD_BASE_SHA  commit usado para preparar o payload (default: HEAD inicial);
 #                     imutavel durante retries; mudanca remota no escopo bloqueia
 #   PYTHON_BIN        Python comprovado para gates (default: python)
-#   WRITER_SPARSE     1 = materializar somente contrato + escopo no worktree
+#   WRITER_SPARSE     default 1 = materializar contrato + escopo no worktree
+#   WRITER_FULL_CHECKOUT_REASON  justificativa obrigatoria quando WRITER_SPARSE=0
+#   WRITER_TRACE_PR    PR existente da missao para recibo e readback antes da faxina
+#   WRITER_TRACE_REPO  repo do recibo (default: GITHUB_REPOSITORY); sem recibo, preservar
+#   WRITER_TEMP_ROOT   raiz autorizada; Casa usa F:/_worktrees por default
 #   WRITER_SPARSE_PATHS paths extras para dependencias dos gates, separados por espaco
 # =============================================================================
 set -euo pipefail
@@ -51,7 +55,10 @@ GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-bot@centralldark.com}"
 SOURCE_ROOT="${SOURCE_ROOT:-$(pwd)}"
 PAYLOAD_BASE_SHA="${PAYLOAD_BASE_SHA:-$(git rev-parse HEAD)}"
 PYTHON_BIN="${PYTHON_BIN:-python}"
-WRITER_SPARSE="${WRITER_SPARSE:-0}"
+WRITER_SPARSE="${WRITER_SPARSE:-1}"
+WRITER_FULL_CHECKOUT_REASON="${WRITER_FULL_CHECKOUT_REASON:-}"
+WRITER_TRACE_PR="${WRITER_TRACE_PR:-}"
+WRITER_TRACE_REPO="${WRITER_TRACE_REPO:-${GITHUB_REPOSITORY:-}}"
 WRITER_SPARSE_PATHS="${WRITER_SPARSE_PATHS:-}"
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
@@ -67,6 +74,13 @@ if ! [[ "$PAYLOAD_BASE_SHA" =~ ^[0-9a-fA-F]{40}$|^[0-9a-fA-F]{64}$ ]] ||
   exit 2
 fi
 readonly PAYLOAD_BASE_SHA
+if [ "$WRITER_SPARSE" = "0" ]; then
+  if ! [[ "$WRITER_FULL_CHECKOUT_REASON" =~ [^[:space:]] ]]; then
+    echo "${WRITER_TAG}_FULL_CHECKOUT_REASON_REQUIRED=1" >&2
+    exit 2
+  fi
+  echo "${WRITER_TAG}_FULL_CHECKOUT_EXCEPTION=$WRITER_FULL_CHECKOUT_REASON"
+fi
 
 # shellcheck disable=SC2206
 if [ "$AUTO_DISCOVER" = "1" ]; then
@@ -159,29 +173,89 @@ if [ -z "$REGENERATE_CMD" ] && ! has_payload; then
   exit 0
 fi
 
-TASK_TEMP="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/writer-${WRITER_TAG}.XXXXXX")"
+# Use the existing owner for workspace identity and final absence readback.
+EPHEMERAL_HELPER="$REPO_ROOT/CentralDark-Core/scripts/centraldark/ephemeral-workspace.mjs"
+if [ ! -f "$EPHEMERAL_HELPER" ]; then
+  EPHEMERAL_HELPER="$REPO_ROOT/scripts/centraldark/ephemeral-workspace.mjs"
+fi
+[ -f "$EPHEMERAL_HELPER" ] || { echo "${WRITER_TAG}_EPHEMERAL_OWNER_MISSING=1" >&2; exit 2; }
+if [ "${COMPUTERNAME:-}" = "SEGREDO" ]; then
+  TASK_ROOT="${WRITER_TEMP_ROOT:-F:/_worktrees}"
+else
+  TASK_ROOT="${WRITER_TEMP_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}}"
+fi
+[ -d "$TASK_ROOT" ] || { echo "${WRITER_TAG}_TEMP_ROOT_MISSING=1" >&2; exit 2; }
+TASK_ROOT="$(cd "$TASK_ROOT" && pwd -P)"
+TASK_NAME="writer-$WRITER_TAG-$$-$RANDOM-$RANDOM"
+node "$EPHEMERAL_HELPER" create --root "$TASK_ROOT" --name "$TASK_NAME" \
+  --owner "$WRITER_TAG" --purpose git-worktree-publication
+TASK_TEMP="$TASK_ROOT/$TASK_NAME"
 WORKTREE=""
-cleanup_worktree() {
-  [ -n "$WORKTREE" ] || return 0
-  if git worktree remove --force "$WORKTREE" 2>/dev/null; then
-    WORKTREE=""
-    return 0
+CLEANUP_ALLOWED=0
+RETAINED_ATTEMPTS=0
+cleanup_trace() {
+  local phase="$1" body="$2" pr number comment readback
+  if ! [[ "$WRITER_TRACE_PR" =~ ^[1-9][0-9]*$ ]] ||
+     ! [[ "$WRITER_TRACE_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] ||
+     ! command -v gh >/dev/null 2>&1; then
+    echo "${WRITER_TAG}_PENDING_CLEANUP reason=PR_TRACE_ROUTE_MISSING phase=$phase" >&2
+    return 1
   fi
-  echo "${WRITER_TAG}_WORKTREE_PRESERVED=$WORKTREE" >&2
-  return 1
+  pr="repos/$WRITER_TRACE_REPO"
+  number="$(gh api --hostname github.com "$pr/pulls/$WRITER_TRACE_PR" --jq .number)" || return 1
+  [ "$number" = "$WRITER_TRACE_PR" ] || return 1
+  comment="$(gh api --hostname github.com --method POST "$pr/issues/$WRITER_TRACE_PR/comments" -f "body=$body" --jq .id)" || return 1
+  [[ "$comment" =~ ^[1-9][0-9]*$ ]] || return 1
+  readback="$(gh api --hostname github.com "$pr/issues/comments/$comment" --jq .body)" || return 1
+  [ "$readback" = "$body" ] || return 1
+  echo "${WRITER_TAG}_TRACE_READBACK=$comment phase=$phase"
+}
+cleanup_worktree() {
+  [ -n "$WORKTREE" ] || return 1
+  [ "$CLEANUP_ALLOWED" -eq 1 ] || return 1
+  local head remote status registered path outcome links
+  head="$(git -C "$WORKTREE" rev-parse HEAD)" || return 1
+  remote="$(git ls-remote origin refs/heads/main | cut -f1)" || return 1
+  [ "$head" = "$remote" ] || return 1
+  status="$(git -C "$WORKTREE" status --porcelain=v1 --untracked-files=all --ignored=matching)" || return 1
+  [ -z "$status" ] || return 1
+  links="$(find "$WORKTREE" -type l -print -quit)" || return 1
+  [ -z "$links" ] || return 1
+  path="$(git -C "$WORKTREE" rev-parse --show-toplevel)" || return 1
+  outcome=PUSH_READBACK_AND_GATES_PASS
+  if [ "$head" = "$BASE_SHA" ]; then outcome=NO_CHANGE; fi
+  cleanup_trace BEFORE "WRITER=$WRITER_TAG PHASE=TRACE_BEFORE_DELETE SHA=$head WORKTREE=$path TEMP=$TASK_TEMP RESULT=$outcome STATUS=VERIFIED_MAIN_CLEAN" || return 1
+  git worktree remove "$WORKTREE" || return 1
+  [ ! -e "$WORKTREE" ] || return 1
+  registered="$(git worktree list --porcelain)" || return 1
+  if printf '%s\n' "$registered" | grep -Fxq "worktree $path"; then return 1; fi
+  WORKTREE=""
+  cleanup_trace AFTER "WRITER=$WRITER_TAG PHASE=DELETE_READBACK SHA=$head WORKTREE=$path STATUS=ABSENT_AND_UNREGISTERED" || return 1
 }
 cleanup_writer() {
-  local result=$?
+  local result=$? unexpected links
   trap - EXIT
-  if ! cleanup_worktree; then
-    echo "${WRITER_TAG}_TEMP_PRESERVED=$TASK_TEMP" >&2
+  if [ "$result" -ne 0 ] || [ "$CLEANUP_ALLOWED" -ne 1 ] ||
+     [ "$RETAINED_ATTEMPTS" -ne 0 ] || ! cleanup_worktree; then
+    echo "${WRITER_TAG}_PENDING_CLEANUP temp=$TASK_TEMP worktree=$WORKTREE result=$result" >&2
+    exit "$result"
+  fi
+  # Only the canonical marker and the copy of the input payload may remain.
+  if ! unexpected="$(find "$TASK_TEMP" -mindepth 1 -maxdepth 1 ! -name payload ! -name .centraldark-ephemeral.json -print -quit)" ||
+     ! links="$(find "$TASK_TEMP" -type l -print -quit)" ||
+     [ -n "$unexpected" ] || [ -n "$links" ]; then
+    echo "${WRITER_TAG}_PENDING_CLEANUP temp=$TASK_TEMP reason=UNCLASSIFIED_RESIDUE" >&2
+    exit "$result"
+  fi
+  if ! node "$EPHEMERAL_HELPER" cleanup --path "$TASK_TEMP" || [ -e "$TASK_TEMP" ]; then
+    echo "${WRITER_TAG}_PENDING_CLEANUP temp=$TASK_TEMP reason=TEMP_READBACK_FAILED" >&2
     exit 1
   fi
-  # mktemp created this exact private directory; never prune other worktrees.
-  if ! rm -rf -- "$TASK_TEMP"; then
-    echo "${WRITER_TAG}_TEMP_CLEANUP_FAILED=$TASK_TEMP" >&2
+  if ! cleanup_trace AFTER_TEMP "WRITER=$WRITER_TAG PHASE=DELETE_READBACK TEMP=$TASK_TEMP STATUS=ABSENT"; then
+    echo "${WRITER_TAG}_PENDING_CLEANUP reason=FINAL_TRACE_READBACK_MISSING" >&2
     exit 1
   fi
+  echo "${WRITER_TAG}_WORKTREE_CLEANUP=PASS"
   exit "$result"
 }
 trap cleanup_writer EXIT
@@ -350,11 +424,14 @@ for TRY in $(seq 1 "$MAX_TRIES"); do
   STATUS=$?
   set -e
 
-  cleanup_worktree || exit 1
-
   if [ "$STATUS" -eq 0 ]; then
+    CLEANUP_ALLOWED=1
     exit 0
   fi
+  # Failed/rejected attempts can contain unpublished commits; do not discard them.
+  RETAINED_ATTEMPTS=$((RETAINED_ATTEMPTS + 1))
+  echo "${WRITER_TAG}_WORKTREE_PRESERVED=$WORKTREE status=$STATUS" >&2
+  WORKTREE=""
   if [ "$STATUS" -ne 75 ]; then
     echo "❌ ${WRITER_TAG}_FAIL status=$STATUS (nao concorrencial)"
     exit "$STATUS"

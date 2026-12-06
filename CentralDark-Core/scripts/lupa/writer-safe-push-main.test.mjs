@@ -8,6 +8,7 @@ import test from 'node:test';
 
 const writer = join(dirname(fileURLToPath(import.meta.url)), 'writer-safe-push-main.sh');
 const shell = process.env.BASH_BIN || 'bash';
+const helper = join(dirname(writer), '../centraldark/ephemeral-workspace.mjs');
 const python = process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3');
 // Git Bash receives POSIX-style separators; Node filesystem APIs keep native paths.
 const shellPath = value => process.platform === 'win32' ? value.replaceAll('\\', '/') : value;
@@ -34,7 +35,7 @@ function put(root, path, content) {
 }
 
 function fixture(t, {monorepo = true} = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'centraldark-writer-test-'));
+  const root = mkdtempSync(join(process.env.CENTRALDARK_WRITER_TEST_ROOT || tmpdir(), 'centraldark-writer-test-'));
   t.after(() => rmSync(root, {recursive: true, force: true}));
   const source = join(root, 'source'), remote = join(root, 'origin.git');
   const peer = join(root, 'peer'), temp = join(root, 'temp');
@@ -55,6 +56,28 @@ function fixture(t, {monorepo = true} = {}) {
   git(['config', 'user.name', 'User preserved']);
   git(['config', 'user.email', 'user@example.invalid']);
   const prefix = monorepo ? 'CentralDark-Core/' : '';
+  put(source, prefix + 'scripts/centraldark/ephemeral-workspace.mjs', readFileSync(helper));
+  const mockBin = join(root, 'mock-bin');
+  const traceFile = join(root, 'trace-body');
+  put(root, 'mock-bin/gh', '#!/bin/sh\nexec node "$TEST_GH_HELPER" "$@"\n');
+  chmodSync(join(mockBin, 'gh'), 0o755);
+  put(root, 'mock-gh.mjs', `
+import {readFileSync, writeFileSync, appendFileSync} from 'node:fs';
+const args = process.argv.slice(2);
+if (args.includes('.number')) { console.log('2236'); }
+else if (args.includes('.id')) {
+  const body = args.find(a => a.startsWith('body='));
+  if (!body) process.exit(9);
+  writeFileSync(process.env.TEST_TRACE_FILE, body.slice(5));
+  appendFileSync(process.env.TEST_TRACE_FILE + '.history', body.slice(5) + '\\n');
+  console.log('123');
+} else if (args.includes('.body')) {
+  if (process.env.FAIL_TRACE === '1') console.log('WRONG');
+  else process.stdout.write(readFileSync(process.env.TEST_TRACE_FILE, 'utf8'));
+} else process.exit(9);
+`);
+  Object.assign(env, {TEST_GH_HELPER: shellPath(join(root, 'mock-gh.mjs')), TEST_TRACE_FILE: traceFile});
+  env.PATH = shellPath(mockBin) + (process.platform === 'win32' ? ';' : ':') + process.env.PATH;
   put(source, prefix + 'CENTRALDARK_AI_BOOT.yaml', 'fixture: true\n');
   put(source, prefix + 'docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md', responseContract);
   put(source, prefix + 'scripts/trigger-fabric/verify_repo_contract.py',
@@ -101,20 +124,22 @@ if (process.env.FAIL_GATE === ${JSON.stringify(gate)}) process.exit(23);
     return spawnSync(shell, [shellPath(writer)], {cwd: source, encoding: 'utf8', timeout: 30_000,
       env: {...env, WRITER_TAG: 'TEST_MAIN', COMMIT_MESSAGE: 'verified scoped delta',
         SOURCE_ROOT: shellPath(source), PAYLOAD_BASE_SHA: base, RUNNER_TEMP: shellPath(temp), PYTHON_BIN: shellPath(python),
-        WRITER_SPARSE: '1', EXPECT_SPARSE: '1', MAX_TRIES: '2',
+        WRITER_TEMP_ROOT: shellPath(temp), WRITER_TRACE_PR: '2236', WRITER_TRACE_REPO: 'ServerVpss/CentralDark',
+        EXPECT_SPARSE: '1', MAX_TRIES: '2',
         PATHS: `.github/actions.lock ${prefix}docs/note.md`, ...extra}});
   }
-  function preserved(worktreeCount = 1) {
+  function preserved(worktreeCount = 1, retained = false) {
     assert.equal(git(['rev-parse', 'HEAD']), base);
     assert.deepEqual(readFileSync(join(source, '.git/index')), index);
     assert.deepEqual(readFileSync(join(source, '.git/config')), config);
     assert.equal(readFileSync(join(source, 'user-untracked.txt'), 'utf8'), 'untracked user work\n');
     assert.equal(readFileSync(join(source, 'user.txt'), 'utf8'), 'staged user work\n');
     assert.equal(git(['worktree', 'list', '--porcelain']).split('\n').filter(x => x.startsWith('worktree ')).length, worktreeCount);
-    assert.deepEqual(readdirSync(temp), []);
+    if (retained) assert.equal(readdirSync(temp).length, 1);
+    else assert.deepEqual(readdirSync(temp), []);
   }
   function remoteFile(path) { return git(['--git-dir', remote, 'show', 'main:' + path], root); }
-  return {root, source, peer, remote, temp, env, prefix, base, gateLog, git, run, advance, preserved, remoteFile};
+  return {root, source, peer, remote, temp, env, prefix, base, gateLog, traceFile, git, run, advance, preserved, remoteFile};
 }
 
 test('monorepo sparse writer preserves dirty Casa, identity and unrelated remote advance', t => {
@@ -123,6 +148,9 @@ test('monorepo sparse writer preserves dirty Casa, identity and unrelated remote
   const r = f.run();
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /REMOTE_HEAD_VERIFIED=[a-f0-9]{40}/);
+  assert.match(r.stdout, /WORKTREE_CLEANUP=PASS/);
+  const history = readFileSync(f.traceFile + '.history', 'utf8');
+  assert.match(history, /TRACE_BEFORE_DELETE[\s\S]*DELETE_READBACK[\s\S]*TEMP=.*STATUS=ABSENT/);
   assert.equal(f.remoteFile('.github/actions.lock'), 'new verified lock');
   assert.equal(f.remoteFile(f.prefix + 'docs/note.md'), 'new verified note');
   assert.equal(f.remoteFile('another-owner.txt'), 'another writer contribution');
@@ -142,7 +170,8 @@ test('changed remote blob in the payload scope blocks without overwrite', t => {
   assert.equal(f.remoteFile('.github/actions.lock'), 'original lock');
   assert.equal(f.remoteFile(f.prefix + 'docs/note.md'), 'new contribution from peer');
   assert.equal(existsSync(f.gateLog), false);
-  f.preserved();
+  assert.match(r.stderr, /PENDING_CLEANUP/);
+  f.preserved(1, true);
 });
 
 test('push race retries against immutable payload base and preserves competing content', t => {
@@ -174,7 +203,8 @@ if (!existsSync(marker)) {
   assert.match(r.stdout + r.stderr, /BLOCKED_SCOPED_DRIFT/);
   assert.equal(f.remoteFile(f.prefix + 'docs/note.md'), 'concurrent during push');
   assert.equal(f.remoteFile('.github/actions.lock'), 'original lock');
-  f.preserved();
+  assert.match(r.stderr, /WORKTREE_PRESERVED/);
+  f.preserved(2, true);
 });
 
 test('legacy layout still runs all gates and publishes from its root', t => {
@@ -185,7 +215,7 @@ test('legacy layout still runs all gates and publishes from its root', t => {
   f.preserved();
 });
 
-test('failed gate never pushes and removes only task-owned worktree', t => {
+test('failed gate never pushes and preserves unpublished task-owned worktree', t => {
   const f = fixture(t);
   const unrelated = join(f.root, 'unrelated-worktree');
   f.git(['worktree', 'add', '--detach', unrelated, f.base]);
@@ -196,5 +226,38 @@ test('failed gate never pushes and removes only task-owned worktree', t => {
   assert.equal(f.git(['--git-dir', f.remote, 'rev-parse', 'main'], f.root), f.base);
   assert.equal(f.remoteFile('.github/actions.lock'), 'original lock');
   assert.equal(readFileSync(join(unrelated, 'other-user.txt'), 'utf8'), 'unrelated worktree must remain\n');
-  f.preserved(2);
+  assert.match(r.stderr, /WORKTREE_PRESERVED/);
+  assert.match(r.stderr, /PENDING_CLEANUP/);
+  f.preserved(3, true);
+});
+
+test('complete checkout needs explicit reason before creating a workspace', t => {
+  const f = fixture(t);
+  const r = f.run({WRITER_SPARSE: '0'});
+  assert.equal(r.status, 2, r.stdout + r.stderr);
+  assert.match(r.stderr, /FULL_CHECKOUT_REASON_REQUIRED/);
+  f.preserved();
+});
+
+test('missing or mismatched receipt never deletes a published worktree', t => {
+  for (const extra of [{WRITER_TRACE_PR: ''}, {FAIL_TRACE: '1'}]) {
+    const f = fixture(t);
+    const r = f.run(extra);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /REMOTE_HEAD_VERIFIED/);
+    assert.match(r.stderr, /PENDING_CLEANUP/);
+    assert.doesNotMatch(r.stdout, /WORKTREE_CLEANUP=PASS/);
+    f.preserved(2, true);
+  }
+});
+
+test('untracked worktree files block teardown', t => {
+  const f = fixture(t);
+  const r = f.run({REGENERATE_CMD: 'echo new > CentralDark-Core/docs/note.md; echo keep > unique-scratch.txt'});
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stderr, /PENDING_CLEANUP/);
+  assert.doesNotMatch(r.stdout, /WORKTREE_CLEANUP=PASS/);
+  const retained = join(f.temp, readdirSync(f.temp)[0], 'worktree-1', 'unique-scratch.txt');
+  assert.equal(readFileSync(retained, 'utf8').trim(), 'keep');
+  f.preserved(2, true);
 });
