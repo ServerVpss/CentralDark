@@ -94,7 +94,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }, [api, unavailableReason])
 
   const run = async (id: number, confirmed = false, text: string | null = null) => {
-    if (!root || busy) {return}
+    if (!root || !canQuery(id)) {return}
     setActive(id)
     setPending(null)
     setError('')
@@ -112,6 +112,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const select = (id: number) => {
+    if (!canQuery(id)) return
     if (discoveryOnly && observations.some(row => row.id === id)) {
       setActive(id)
       setError('')
@@ -180,14 +181,14 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
         {sections.map(({ id, title, description, icon: Icon }) => {
           const observation = discoveryOnly ? observations.find(row => row.id === id) : undefined
           return (
-          <button aria-label={title + ' · abrir submenu'} className={'flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2 text-left transition-colors disabled:opacity-50 ' + 'border-border bg-background hover:border-primary focus-visible:ring-2 focus-visible:ring-primary'} disabled={busy} key={id}
+          <button aria-label={title + ' · abrir submenu'} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" disabled={busy} key={id}
             onClick={() => openGroup(id)}
             type="button">
             <Icon className="shrink-0 text-primary" size={20} />
             <span className="min-w-0">
               <span className="block text-sm font-medium">{title}</span>
               <span className="block text-xs text-muted-foreground">{observation ? observation.status + ' · ' + observationSummary(observation) : discoveryOnly && id === 13 ? 'Descoberta HTTPS e pareamento' : description}</span>
-              <span className="block text-xs text-muted-foreground">{forjaViews(id, discoveryOnly).length} opção(ões) · {canQuery(id) ? 'Disponível para consulta' : 'Consulta indisponível'}</span>
+              <span className="block text-xs text-muted-foreground">{forjaViews(id, discoveryOnly).length} opção(ões) · {canQuery(id) ? (id === 7 || id === 15 ? 'Requer confirmação' : 'Consulta habilitada') : 'Indisponível neste ambiente'}</span>
             </span>
           </button>
           )
@@ -222,7 +223,13 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
               </button>
             ))}
           </div>
-          {active === null && <p className="mt-3 text-xs text-muted-foreground">Selecione uma opção para consultar. Abrir o submenu não executa comandos.</p>}
+          {active === null && <p className="mt-3 text-xs text-muted-foreground">Selecione uma opção. Abrir o submenu não executa comandos.</p>}
+          {(group === 7 || group === 15) && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+            <span className="text-xs text-muted-foreground">Grupos relacionados:</span>
+            {(group === 7 ? [6, 5] : [14, 9]).map(id => (
+              <button className="rounded-md border border-border px-3 py-2 text-sm hover:border-primary disabled:opacity-50" disabled={busy} key={id} onClick={() => openGroup(id)} type="button">{sections.find(row => row.id === id)?.title} ›</button>
+            ))}
+          </div>}
         </>
       )}
       {group !== null && pending !== null && (
@@ -248,7 +255,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
           <div className="rounded-lg border border-border p-3">
             <p className="text-sm font-medium">{sections.find(row => row.id === activeObservation.id)?.title} · {activeObservation.status}</p>
             <p className="mt-1 text-sm text-muted-foreground">{activeObservation.id === 6 ? 'Motivo: ' : ''}{observationSummary(activeObservation)}</p>
-            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{outputForView(activeObservation.details)}</pre>
+            <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{activeObservation.exitCode === null || activeObservation.exitCode === 0 ? outputForView(activeObservation.details) : activeObservation.details}</pre>
             <p className="mt-1 text-xs text-muted-foreground">Forja · Última medição/registro: {new Date(activeObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
             <p className="mt-1 text-xs text-muted-foreground">Core: {observationOwner.slice(0, 12)} · {activeObservation.exitCode === null ? 'Resumo ou recibo; sem nova execução' : 'Código de saída: ' + activeObservation.exitCode}. Registro, não execução ao vivo pelo navegador.</p>
           </div>
