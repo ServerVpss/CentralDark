@@ -73,8 +73,7 @@ export function isAccountGrant(grant) {
 export async function verifySupabaseAccount(authorization) {
     const config = getCentralDarkSupabaseAuthConfig();
     const match = /^Bearer\s+([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.exec(String(authorization || ""));
-    if (!config || !match || match[1].length > 8192)
-        return null;
+    if (!config || !match || match[1].length > 8192) return null;
     const bearer = match[1];
     const base = config.supabaseUrl;
     const headers = { apikey: config.supabasePublishableKey, Authorization: "Bearer " + bearer, Accept: "application/json" };
@@ -82,33 +81,25 @@ export async function verifySupabaseAccount(authorization) {
     try {
         // Auth server verifies the JWT; parsed claims alone never establish identity.
         const response = await fetch(base + "/auth/v1/user", opts);
-        if (!response.ok)
-            return null;
+        if (!response.ok) return null;
         const user = await response.json();
         const claims = JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString("utf8"));
         if (!ACCOUNT_ID.test(user?.id || "") || user.is_anonymous === true || claims.sub !== user.id ||
             claims.iss !== base + "/auth/v1" || claims.role !== "authenticated" ||
             !ACCOUNT_ID.test(claims.session_id || "") || !Number.isFinite(claims.exp) ||
-            claims.exp * 1000 <= Date.now())
-            return null;
+            claims.exp * 1000 <= Date.now()) return null;
         const roles = new URL(base + "/rest/v1/user_roles");
         roles.searchParams.set("user_id", "eq." + user.id);
         roles.searchParams.set("select", "role");
         const roleResponse = await fetch(roles, opts);
-        if (!roleResponse.ok)
-            return null;
+        if (!roleResponse.ok) return null;
         const rows = await roleResponse.json();
-        if (!Array.isArray(rows))
-            return null;
+        if (!Array.isArray(rows)) return null;
         const role = ACCOUNT_ROLES.find(r => rows.some(row => row?.role === r));
-        if (!role)
-            return null;
+        if (!role) return null;
         return { account_id: user.id, account_role: role, account_session_id: claims.session_id,
             account_expires_at: claims.exp * 1000, account_bearer: bearer };
-    }
-    catch {
-        return null;
-    }
+    } catch { return null; }
 }
 function accountScopeAllowed(scope, role) {
     const scopes = String(scope || "").split(/\s+/).filter(Boolean);
@@ -123,61 +114,46 @@ function accountValidatorKey() {
 async function validateAccountBinding(grant) {
     const key = accountValidatorKey();
     const conf = getCentralDarkSupabaseAuthConfig();
-    if (!key || !conf)
-        throw new Error("ACCOUNT_VALIDATOR_NOT_CONFIGURED");
+    if (!key || !conf) throw new Error("ACCOUNT_VALIDATOR_NOT_CONFIGURED");
     const response = await fetch(conf.supabaseUrl + "/functions/v1/mcp-session-validate", {
         method: "POST", redirect: "error", signal: AbortSignal.timeout(6000),
         headers: { apikey: conf.supabasePublishableKey, "Content-Type": "application/json",
-            "X-CentralDark-MCP-Proof": key, Accept: "application/json" },
-        body: JSON.stringify({ user_id: grant.account_id, session_id: grant.account_session_id })
+            "X-CentralDark-MCP-Proof": key, Accept:"application/json" },
+        body: JSON.stringify({user_id:grant.account_id,session_id:grant.account_session_id})
     });
-    if (!response.ok)
-        throw new Error("ACCOUNT_VALIDATOR_UNAVAILABLE");
+    if (!response.ok) throw new Error("ACCOUNT_VALIDATOR_UNAVAILABLE");
     const body = await response.json();
-    if (body?.valid === false)
-        return null;
+    if (body?.valid === false) return null;
     if (body?.valid !== true || !ACCOUNT_ROLES.includes(body.role) ||
         body.user_id !== grant.account_id || body.session_id !== grant.account_session_id)
         throw new Error("ACCOUNT_VALIDATOR_RESPONSE_INVALID");
     const notAfter = body.not_after === null ? Infinity : Date.parse(body.not_after);
-    if (Number.isNaN(notAfter))
-        throw new Error("ACCOUNT_VALIDATOR_EXPIRY_INVALID");
-    return { role: body.role, notAfter };
+    if (Number.isNaN(notAfter)) throw new Error("ACCOUNT_VALIDATOR_EXPIRY_INVALID");
+    return {role:body.role, notAfter};
 }
 export async function revalidateAccountGrant(grant) {
     if (isAccountGrant(grant) && grant.account_authority === "session-v1") {
         if (!Number.isFinite(grant.account_grant_expires_at) || grant.account_grant_expires_at <= Date.now() ||
-            !accountGrantIsActive(grant))
-            return null;
+            !accountGrantIsActive(grant)) return null;
         let binding;
-        try {
-            binding = await validateAccountBinding(grant);
-        }
-        catch {
-            return null;
-        } // Unavailability denies the call, but doesn't burn refresh.
+        try { binding = await validateAccountBinding(grant); }
+        catch { return null; } // Unavailability denies the call, but doesn't burn refresh.
         if (!binding || binding.role !== grant.account_role || binding.notAfter <= Date.now() ||
             !accountScopeAllowed(grant.oauth_scope, binding.role)) {
-            try {
-                revokeAccountFamily(grant);
-            }
-            catch { /* Deny even if disk unavailable. */ }
+            try { revokeAccountFamily(grant); } catch { /* Deny even if disk unavailable. */ }
             return null;
         }
-        if (!accountGrantIsActive(grant))
-            return null;
-        return { account_id: grant.account_id, account_role: binding.role,
-            account_session_id: grant.account_session_id, account_expires_at: grant.account_expires_at };
+        if (!accountGrantIsActive(grant)) return null;
+        return { account_id:grant.account_id, account_role:binding.role,
+            account_session_id:grant.account_session_id, account_expires_at:grant.account_expires_at };
     }
     if (!isAccountGrant(grant) || typeof grant.account_bearer !== "string" ||
-        !Number.isFinite(grant.account_expires_at) || grant.account_expires_at <= Date.now())
-        return null;
+        !Number.isFinite(grant.account_expires_at) || grant.account_expires_at <= Date.now()) return null;
     const account = await verifySupabaseAccount("Bearer " + grant.account_bearer);
     if (!account || account.account_id !== grant.account_id || account.account_role !== grant.account_role ||
         account.account_session_id !== grant.account_session_id ||
         account.account_expires_at !== grant.account_expires_at || !accountScopeAllowed(grant.oauth_scope, account.account_role) ||
-        !accountGrantIsActive(grant))
-        return null;
+        !accountGrantIsActive(grant)) return null;
     return account;
 }
 function isLoopbackCallback(value) {
@@ -185,18 +161,15 @@ function isLoopbackCallback(value) {
         const url = new URL(value);
         return url.protocol === "http:" && ["127.0.0.1", "[::1]", "localhost"].includes(url.hostname) &&
             !url.username && !url.password && !url.hash;
-    }
-    catch {
-        return false;
-    }
+    } catch { return false; }
 }
 function accountGrantFields(grant) {
     return isAccountGrant(grant) ? { account_id: grant.account_id, account_role: grant.account_role,
         account_session_id: grant.account_session_id, account_expires_at: grant.account_expires_at,
         account_grant_id: grant.account_grant_id,
         ...(grant.account_authority === "session-v1" ? {
-            account_authority: grant.account_authority, account_grant_expires_at: grant.account_grant_expires_at
-        } : { account_bearer: grant.account_bearer }),
+            account_authority:grant.account_authority, account_grant_expires_at:grant.account_grant_expires_at
+        } : {account_bearer: grant.account_bearer}),
         ...(grant.consent_receipt_hash && grant.consent_receipt_expires_at > Date.now() ? {
             consent_receipt_hash: grant.consent_receipt_hash,
             consent_receipt_expires_at: grant.consent_receipt_expires_at
@@ -506,26 +479,19 @@ export async function handleAuthorize(req, res) {
             if (!/^[a-f0-9]{64}$/.test(receipt))
                 return oauthError(res, 400, "invalid_request", "Recibo de consentimento invalido.");
             const account = await verifySupabaseAccount(req.headers.authorization);
-            if (!account)
-                return oauthError(res, 401, "access_denied", "Sessao CentralDark invalida.");
+            if (!account) return oauthError(res, 401, "access_denied", "Sessao CentralDark invalida.");
             const status = getAccountConsentStatus(receipt, account);
-            if (status === "unknown")
-                return res.status(404).json({ ok: false, status });
-            return res.json({ ok: true, status });
+            if (status === "unknown") return res.status(404).json({ok:false, status});
+            return res.json({ok:true, status});
         }
         if (req.method === "POST" && param(req, "action") === "revoke_session") {
-            res.setHeader("Cache-Control", "no-store");
+            res.setHeader("Cache-Control","no-store");
             if (!requestedJson || req.headers.origin !== DESKTOP_ORIGIN)
-                return oauthError(res, 403, "access_denied", "Origem de revogacao invalida.");
+                return oauthError(res,403,"access_denied","Origem de revogacao invalida.");
             const account = await verifySupabaseAccount(req.headers.authorization);
-            if (!account)
-                return oauthError(res, 401, "access_denied", "Sessao CentralDark invalida.");
-            try {
-                return res.json({ ok: true, revoked: revokeOwnAccountSession(account) });
-            }
-            catch {
-                return oauthError(res, 503, "temporarily_unavailable", "Revogacao ainda nao persistida.");
-            }
+            if (!account) return oauthError(res,401,"access_denied","Sessao CentralDark invalida.");
+            try { return res.json({ok:true,revoked:revokeOwnAccountSession(account)}); }
+            catch { return oauthError(res,503,"temporarily_unavailable","Revogacao ainda nao persistida."); }
         }
         const deviceClientId = param(req, "client_id");
         const pendingPair = devicePairingStore?.pendingConsent(param(req, "pair_id"));
@@ -668,34 +634,27 @@ export async function handleAuthorize(req, res) {
         let sessaoCockpit = false;
         let ownerToken = "";
         if (standardOAuthFromMcp) {
-            if (!requestedJson)
-                return oauthError(res, 403, "access_denied", "Confirme pelo login CentralDark.");
+            if (!requestedJson) return oauthError(res, 403, "access_denied", "Confirme pelo login CentralDark.");
             account = await verifySupabaseAccount(req.headers.authorization);
-            if (!account)
-                return oauthError(res, 401, "access_denied", "Conta CentralDark sem sessao ou papel valido.");
+            if (!account) return oauthError(res, 401, "access_denied", "Conta CentralDark sem sessao ou papel valido.");
             if (!accountScopeAllowed(scope, account.account_role))
                 return oauthError(res, 403, "access_denied", "Escopo nao permitido para esta conta.");
             // Optional durable authority must be explicitly configured; never
             // silently fall back to short JWT grants when a configured validator fails.
             if (process.env.CENTRALDARK_MCP_SESSION_VALIDATOR_KEY) {
                 if (!accountValidatorKey() || !accountPersistenceReady())
-                    return oauthError(res, 503, "server_error", "Persistencia MCP indisponivel.");
+                    return oauthError(res,503,"server_error","Persistencia MCP indisponivel.");
                 let binding;
-                try {
-                    binding = await validateAccountBinding(account);
-                }
-                catch {
-                    return oauthError(res, 503, "server_error", "Validador de sessao indisponivel.");
-                }
+                try { binding = await validateAccountBinding(account); }
+                catch { return oauthError(res,503,"server_error","Validador de sessao indisponivel."); }
                 if (!binding || binding.role !== account.account_role || binding.notAfter <= Date.now())
-                    return oauthError(res, 403, "access_denied", "Sessao CentralDark revogada ou papel alterado.");
-                account = { ...account, account_authority: "session-v1",
-                    account_grant_expires_at: Math.min(Date.now() + ACCOUNT_GRANT_TTL_MS, binding.notAfter) };
+                    return oauthError(res,403,"access_denied","Sessao CentralDark revogada ou papel alterado.");
+                account = {...account, account_authority:"session-v1",
+                    account_grant_expires_at:Math.min(Date.now()+ACCOUNT_GRANT_TTL_MS,binding.notAfter)};
                 // Only the verified identity/session binding is needed thereafter.
                 delete account.account_bearer;
             }
-        }
-        else {
+        } else {
             // O logado no Cockpit já provou identidade: não pedir senha de novo.
             // A senha segue apenas como fallback para quem não tem sessão admin.
             sessaoCockpit = isAdmin(req) || (requestedJson && await verifyRemoteBridgeSupabaseAdmin(req));
@@ -779,19 +738,15 @@ export async function handleOAuthCallback(req, res) {
 }
 export async function postToken(req, res) {
     const body = (req.body ?? {});
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control","no-store");
     if (req.query?.action === "revoke") {
         const token = typeof body.token === "string" ? body.token : "";
-        const clientId = tokenClientId(req, body);
+        const clientId = tokenClientId(req,body);
         if (!token || token.length > 512 || !clientId)
-            return oauthError(res, 400, "invalid_request", "token e client_id obrigatorios.");
+            return oauthError(res,400,"invalid_request","token e client_id obrigatorios.");
         // RFC 7009: unknown tokens and wrong client bindings disclose nothing.
-        try {
-            revokeOAuthToken(token, clientId);
-        }
-        catch {
-            return oauthError(res, 503, "temporarily_unavailable", "Revogacao ainda nao persistida.");
-        }
+        try { revokeOAuthToken(token,clientId); }
+        catch { return oauthError(res,503,"temporarily_unavailable","Revogacao ainda nao persistida."); }
         return res.status(200).send("");
     }
     const grant_type = String(body.grant_type ?? "");
@@ -870,9 +825,8 @@ export async function postToken(req, res) {
             oauth_scope: rt.oauth_scope || "mcp",
             ...accountGrantFields(rt),
         };
-        const pair = accountRefresh ? rotateAccountTokenPair(rt, input) : issueTokenPair(input);
-        if (!pair)
-            return oauthError(res, 400, "invalid_grant", "Refresh token ja consumido ou revogado.");
+        const pair = accountRefresh ? rotateAccountTokenPair(rt,input) : issueTokenPair(input);
+        if (!pair) return oauthError(res,400,"invalid_grant","Refresh token ja consumido ou revogado.");
         log.info("oauth_token_refreshed", { cid: req.cid, client_id: rt.client_id, gh_login: rt.gh_login, oauth_scope: rt.oauth_scope });
         res.json({
             access_token: pair.access.token,
