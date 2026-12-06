@@ -8,7 +8,7 @@ import {
     DEFAULT_REMOTE_SERVER_URL, SUPABASE1_ORIGIN, savedSessionMatchesContext,
     validateRemoteAuthContext, validateRemoteServerUrl,
 } from '../dist/remote-device/remote-utils.js';
-import { SERVER_ORIGIN, SUPABASE_ORIGIN } from '../centraldark/remote-config.mjs';
+import { SERVER_ORIGIN, <nome-de-segredo> } from '../centraldark/remote-config.mjs';
 import { MCPDevice, logoutRemoteDevice } from '../dist/remote-device/device.js';
 import { runIfMain } from './helpers/run-if-main.js';
 
@@ -16,11 +16,11 @@ process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
 
 async function runTests() {
     assert.equal(DEFAULT_REMOTE_SERVER_URL, SERVER_ORIGIN);
-    assert.equal(SUPABASE1_ORIGIN, SUPABASE_ORIGIN);
-    const trusted = validateRemoteAuthContext(SERVER_ORIGIN, SUPABASE_ORIGIN);
-    assert.deepEqual(trusted, {serverOrigin: SERVER_ORIGIN, supabaseUrl: SUPABASE_ORIGIN});
-    for (const value of [SUPABASE_ORIGIN, SUPABASE_ORIGIN + '/', SUPABASE_ORIGIN.toUpperCase() + ':443/']) {
-        assert.equal(validateRemoteAuthContext(SERVER_ORIGIN, value).supabaseUrl, SUPABASE_ORIGIN);
+    assert.equal(SUPABASE1_ORIGIN, <nome-de-segredo>);
+    const trusted = validateRemoteAuthContext(SERVER_ORIGIN, <nome-de-segredo>);
+    assert.deepEqual(trusted, {serverOrigin: SERVER_ORIGIN, supabaseUrl: <nome-de-segredo>});
+    for (const value of [<nome-de-segredo>, <nome-de-segredo> + '/', <nome-de-segredo>.toUpperCase() + ':443/']) {
+        assert.equal(validateRemoteAuthContext(SERVER_ORIGIN, value).supabaseUrl, <nome-de-segredo>);
     }
     const foreign = {serverOrigin: 'https://mcp.desktopcommander.app',
         supabaseUrl: 'https://olvbkozcufcbptfogatw.supabase.co'};
@@ -29,11 +29,11 @@ async function runTests() {
         'https://example.supabase.co', 'https://another-project.supabase.co',
         'https://supabase.co.attacker.example', 'https://evilsupabase.co',
         'http://127.0.0.1:54321', 'https://localhost:54321',
-        SUPABASE_ORIGIN + ':8443', SUPABASE_ORIGIN + '/other',
-        SUPABASE_ORIGIN + '//', SUPABASE_ORIGIN + '?q=1', SUPABASE_ORIGIN + '#x',
-        SUPABASE_ORIGIN + '.attacker.example',
-        SUPABASE_ORIGIN.replace('https://', 'http://'),
-        SUPABASE_ORIGIN.replace('https://', 'https://user:pass@'),
+        <nome-de-segredo> + ':8443', <nome-de-segredo> + '/other',
+        <nome-de-segredo> + '//', <nome-de-segredo> + '?q=1', <nome-de-segredo> + '#x',
+        <nome-de-segredo> + '.attacker.example',
+        <nome-de-segredo>.replace('https://', 'http://'),
+        <nome-de-segredo>.replace('https://', 'https://user:pass@'),
     ]) {
         assert.throws(() => validateRemoteAuthContext(SERVER_ORIGIN, value), /Unsafe|Invalid/, value);
     }
@@ -65,7 +65,7 @@ async function runTests() {
         assert.equal(device.trustedAuthContext, null);
         configOrigin = 'http://127.0.0.1:54321';
         await assert.rejects(device.fetchSupabaseConfig(), /Unsafe Supabase URL/);
-        configOrigin = SUPABASE_ORIGIN;
+        configOrigin = <nome-de-segredo>;
         await device.fetchSupabaseConfig();
         assert.deepEqual(device.trustedAuthContext, trusted);
 
@@ -91,6 +91,35 @@ async function runTests() {
         assert.equal(device.trustedAuthContext, null);
         assert.equal(await device.loadPersistedConfig(), null);
         assert.deepEqual(JSON.parse(await fs.readFile(configPath, 'utf8')), bound);
+
+        // The Tauri host owns pairing. An absent, foreign, invalid or revoked
+        // dedicated session must not start a new engine or device authorization.
+        const hosted = new MCPDevice({ requireExistingSession: true });
+        hosted.configPath = path.join(home, 'hosted-device.json');
+        let engineStarts = 0;
+        let sessionAttempts = 0;
+        hosted.desktop.initialize = async () => { engineStarts++; throw new Error('unexpected engine'); };
+        hosted.remoteChannel.initialize = () => {};
+        hosted.remoteChannel.setSession = async () => { sessionAttempts++; return { error: new Error('expired fixture') }; };
+        hosted.remoteChannel.findDevice = async () => null;
+        configOrigin = <nome-de-segredo>;
+        const beforeMissing = calls;
+        assert.equal(await hosted.start(), 'binding-required');
+        assert.equal(calls, beforeMissing, 'missing hosted session must not contact the backend');
+        const wrong = { ...bound, authContext: foreign };
+        await fs.writeFile(hosted.configPath, JSON.stringify(wrong));
+        assert.equal(await hosted.start(), 'binding-required');
+        assert.equal(sessionAttempts, 0, 'foreign session must not reach auth');
+        await fs.writeFile(hosted.configPath, JSON.stringify(bound));
+        assert.equal(await hosted.start(), 'binding-required');
+        assert.equal(sessionAttempts, 1);
+        hosted.remoteChannel.setSession = async () => { sessionAttempts++; return { error: null }; };
+        assert.equal(await hosted.start(), 'binding-required');
+        assert.equal(sessionAttempts, 2);
+        assert.equal(engineStarts, 0, 'no second local engine before a verified device session');
+        assert.deepEqual(JSON.parse(await fs.readFile(hosted.configPath, 'utf8')), bound,
+            'hosted startup must preserve the existing credential file');
+        console.log('PASS hosted startup: missing, foreign, invalid and revoked bindings');
     } finally {
         globalThis.fetch = originalFetch;
         if (originalServer === undefined) delete process.env.MCP_SERVER_URL;
