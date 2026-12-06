@@ -2,8 +2,13 @@
 # CentralDark Forja: persistent local development entry, same Tauri installer.
 # Release builds continue through the existing tauri:build command.
 set -euo pipefail
+detach=false
+if [[ "${1:-}" == "--detach" ]]; then
+  detach=true
+  shift
+fi
 if [[ "$(uname -s)" != Linux || $# -gt 1 ]]; then
-  echo 'Uso no Linux: bash apps/bootstrap-installer/scripts/dev-forja.sh [checkout Core existente]' >&2
+  echo 'Uso no Linux: bash apps/bootstrap-installer/scripts/dev-forja.sh [--detach] [checkout Core existente]' >&2
   exit 64
 fi
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
@@ -12,6 +17,23 @@ owner="$core/CentralDark-Core/scripts/installer/centraldark-installer-determinis
 if [[ ! -f "$core/scripts/install.sh" || ! -f "$owner" || ! -f "$core/CentralDark-Core/scripts/centraldark-inventory-reconcile.sh" ]]; then
   echo 'Core existente não localizado; nenhuma instalação iniciada.' >&2
   exit 64
+fi
+# WSLg shortcut: keep the same DEV session alive independently of the caller.
+# No login autostart, daemon loop, global environment change or duplicate executor.
+if "$detach"; then
+  unit=centraldark-installer-dev
+  if systemctl --user is-active --quiet "$unit.service"; then
+    echo 'Instalador DEV já ativo; reutilize a janela existente.'
+    exit 0
+  fi
+  opts=()
+  for k in DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR WSL_DISTRO_NAME WSL_INTEROP; do
+    if [[ -n "${!k:-}" ]]; then opts+=("--setenv=$k=${!k}"); fi
+  done
+  for k in CARGO_TARGET_DIR CARGO_PROFILE_DEV_DEBUG CARGO_INCREMENTAL CARGO_BUILD_JOBS; do
+    if [[ -n "${!k:-}" ]]; then opts+=("--setenv=$k=${!k}"); fi
+  done
+  exec systemd-run --user --unit="$unit" --collect --property=Type=exec --property=Restart=no "${opts[@]}" /usr/bin/bash "$repo/apps/bootstrap-installer/scripts/dev-forja.sh" "$core"
 fi
 export PATH="$(bash "$owner" --forja-deps-path):$PATH"
 cd "$repo"
