@@ -4,6 +4,7 @@ import { App, Notice, Platform, PluginSettingTab, Setting } from "obsidian";
 import type GrafoVivoPlugin from "./main";
 
 export interface GrafoVivoSettings {
+  maintenancePageUrl: string;
   urlGrafo: string;
   intervaloSegundos: number;
   abrirNotaAoClicar: boolean;
@@ -23,6 +24,7 @@ export interface GrafoVivoSettings {
 export const DEFAULT_SETTINGS: GrafoVivoSettings = {
   // Padrão 2026: plugin consome o mesmo Grafo Vivo e envia matéria candidata ao Hub único.
   // mode=vivo = PM2 operacional (leve, tempo real). UI full: /api/graph
+  maintenancePageUrl: "",
   urlGrafo: "https://grafo.centralldark.com/api/graph?mode=vivo",
   intervaloSegundos: 15,
   abrirNotaAoClicar: true,
@@ -51,6 +53,19 @@ export class GrafoVivoSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     containerEl.createEl("h2", { text: "CentralDark Plugin" });
+
+    new Setting(containerEl)
+      .setName("Página de manutenção")
+      .setDesc("Cole o link da Página do ChatGPT para abrir pelo comando Abrir Controle de Manutenção.")
+      .addText((txt) =>
+        txt
+          .setPlaceholder("https://chatgpt.com/space/page_…")
+          .setValue(this.plugin.settings.maintenancePageUrl)
+          .onChange(async (value) => {
+            this.plugin.settings.maintenancePageUrl = value.trim();
+            await this.plugin.saveSettings();
+          }),
+      );
 
     new Setting(containerEl)
       .setName("URL do grafo")
