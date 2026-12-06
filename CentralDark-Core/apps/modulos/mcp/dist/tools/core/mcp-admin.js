@@ -33,7 +33,7 @@ import { vpsLazyTools } from "../vps/vps-lazy.js";
 import { vpsRunOnceTools } from "../vps/vps-run-once.js";
 import { youtubeMediaTools } from "../media/youtube-transcript.js";
 import { mcpDiagnosticsTools } from "./mcp-diagnostics.js";
-import { DELEGATION_A2A_TOOL } from "./hermes_delegar_tarefa.js";
+import { DELEGATION_A2A_TOOL, readHermesInventory } from "./hermes_delegar_tarefa.js";
 import { mcpPolicyTools } from "./mcp-policy.js";
 import { canonicalRecipeFirstPreflight, GLOBAL_RECIPE_FIRST_CONTRACT } from "../deploy/centraldark-capabilities.js";
 import { ADMIN_CONFIRMATIONS, CATALOG_VERSION, guardDestructive, auditStartupSnapshot, getCanonicalExpectation, } from "../../lib/admin-guard.js";
@@ -417,8 +417,11 @@ export const mcpAdminTools = [
             cloudflareTag: z.string().max(160).optional(),
             cloudflareOffset: z.number().int().min(0).optional(),
             cloudflareLimit: z.number().int().min(1).max(100).optional(),
+            includeHermes: z.boolean().optional(),
+            hermesOffset: z.number().int().min(0).optional(),
+            hermesLimit: z.number().int().min(1).max(200).optional(),
         }),
-        handler: async (input) => {
+        handler: async (input, ctx) => {
             const filter = (input.filter ?? "").toString().toLowerCase().trim();
             const includeDestructive = input.includeDestructive ?? true;
             // Metabolismo lazy: o snapshot OpenAPI existente fica no mesmo catalogo,
@@ -456,6 +459,10 @@ export const mcpAdminTools = [
             const providerCapabilities = DELEGATED_PROVIDER_CAPABILITIES
                 .filter((cap) => !filter || Object.values(cap).some((value) => String(value || "").toLowerCase().includes(filter)))
                 .sort((a, b) => a.label.localeCompare(b.label));
+            const adminInventory = ctx?.admin === true && String(ctx?.oauthScope || "").split(/\s+/).includes("admin") && Boolean(ctx?.callerUser && ctx?.correlationId);
+            const hermesInventory = input.includeHermes === false || !adminInventory
+                ? { status: adminInventory ? "NOT_REQUESTED" : "ESCOPO_ADMIN_NECESSARIO", items: [] }
+                : await readHermesInventory(ctx, { filter, offset: input.hermesOffset ?? 0, limit: input.hermesLimit ?? 100 });
             return ok({
                 ok: true, dispatcher: "mcp_admin_call",
                 totalRuntimeTools: runtimeTools.length,
@@ -476,6 +483,7 @@ export const mcpAdminTools = [
                 providerCapabilities,
                 providerCapabilityCount: DELEGATED_PROVIDER_CAPABILITIES.length,
                 providerCapabilitiesReturned: providerCapabilities.length,
+                hermesInventory,
                 desktopCommanderEquivalenceCount: RDC_EQUIVALENCE_MATRIX.length,
                 desktopCommanderEquivalencesReturned: remoteEquivalences.length,
                 desktopCommanderEquivalences: remoteEquivalences,
