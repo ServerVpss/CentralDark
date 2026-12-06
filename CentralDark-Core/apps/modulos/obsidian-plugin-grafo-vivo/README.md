@@ -16,14 +16,16 @@ Nada de mexer no Juggl ou no Graph nativo — esse aqui é **nosso**, sobrevive 
 | Semântica local | `src/semantic.ts` | Fonte existente |
 | Configurações | `src/settings.ts` | Fonte existente |
 | Autoatualização / rollback | `src/autoUpdater.ts` | Fonte existente |
-| Hermes Live / HUD | `K:\\docs\\.obsidian\\plugins\\centraldark-grafo-vivo\\main.js` | **Presente no bundle instalado; fonte `src/` não reconciliada** |
-| Método, receitas e scripts | `.agents/skills/centraldark-operational-method/SKILL.md` | Owner Skill-Mãe, não duplicar no plugin |
-| Diagramas / memória | `docs/BRAIN/03-DOCUMENTACAO/03-GUIAS/DIAGRAMAS-CENTRALDARK.md` | Owner Obsidian |
-| Executor Hermes | `apps/modulos/HERMES-CORE/` | Owner de execução separado |
+| Hermes Live / HUD | `PLUGIN_DIR/main.js` da instalação comprovada | **Bundle instalado diverge; fonte TypeScript ainda não reconciliada** |
+| Método, receitas e scripts | [Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md) | Owner do método |
+| Diagramas / memória | [Diagramas CentralDark](../../../docs/BRAIN/03-DOCUMENTACAO/03-GUIAS/DIAGRAMAS-CENTRALDARK.md) | Owner Obsidian |
+| Executor Hermes | [`HERMES-CORE`](../HERMES-CORE/) | Owner de execução separado |
 
 **Regra de evolução:** `INTENCAO → SKILL-MAE → CAPACIDADE PERTINENTE → MESMO OWNER → EXECUCAO → PROVA → RECEITA/DIAGRAMA/INDICE`. Plugin exibe e aciona rotas autorizadas; não promove notas a verdade por conta própria. Outros plugins recebem apenas eventos pertinentes, com proteção contra loops.
 
-**Raiz universal:** não usar `%root%` nem fixar `K:\\`/IP no código. Na Casa, procurar `CENTRALDARK_ROOT` quando configurado; senão descobrir o repositório ancestral do vault por marcadores canônicos. Em Linux/VPS, a mesma variável pode apontar a instalação correspondente. `VAULT_ROOT` (pasta do Obsidian) é diferente de `CENTRALDARK_ROOT` (repositório). O endpoint Hermes local/remoto deve ser configurado e testado separadamente; ausência = `UNKNOWN`.
+**Raízes independentes:** `CENTRALDARK_ROOT` é a raiz Git; `CORE_ROOT` é a pasta com BOOT e LEIA (no checkout, `CentralDark-Core`). `VAULT_ROOT` é o vault efetivamente aberto e pode estar fora do repositório. `PLUGIN_DIR` é o caminho relativo ao vault informado pelo Obsidian em `manifest.dir`: a Estação, a atualização e o rollback resolvem os seus arquivos a partir dele. `HERMES_HOME` pertence ao executor e não é deduzido do vault nem do local do plugin.
+
+Na semântica local, uma raiz absoluta configurada tem prioridade, seguida de `CENTRALDARK_ROOT` e do alias `CENTRALDARK_REPO_ROOT`. Sem configuração, a busca sobe apenas pelos ancestrais do vault local e exige BOOT e LEIA. Para vault externo sem ancestral válido, configure a raiz explicitamente. Esses vínculos não dependem de letra de unidade ou do diretório de trabalho do Obsidian. O endpoint Hermes é independente; sem prova, seu estado é `UNKNOWN`.
 
 **Cadeado de publicação:** os dois bundles instalados têm `Hermes Live` e são diferentes do `main.js` do código-fonte. **Não executar build+deploy sobre o plugin ativo até reconciliar essa diferença** e provar que as views existentes continuam funcionando. O nome visível pode mudar sem alterar o ID técnico. Nunca copiar `data.json` com tokens para Git. Obsidian Git e o Hub de conhecimento são canais diferentes: `HUB_CANDIDATE != GITHUB_PUSH != RESTORE_PASS`.
 
@@ -34,20 +36,22 @@ Nada de mexer no Juggl ou no Graph nativo — esse aqui é **nosso**, sobrevive 
 
 1. Instalar deps e buildar:
    ```bash
-   cd apps/modulos/obsidian-plugin-grafo-vivo
-   npm install
+   cd CentralDark-Core/apps/modulos/obsidian-plugin-grafo-vivo
+   npm ci
    npm run build
    ```
-2. Copiar a pasta pro vault:
+2. Em um vault de teste, confirme a pasta de configuração em **Configurações → Arquivos e links** (padrão: `.obsidian`). Coloque o bundle só na pasta que o Obsidian carrega; se aparecer `plugins/plugins`, confirme a configuração efetiva antes de mover ou remover a cópia:
    ```
    <seu-vault>/.obsidian/plugins/centraldark-grafo-vivo/
    ├── main.js         ← gerado pelo build
    ├── manifest.json
-   └── styles.css
+   ├── styles.css
+   └── index.html      ← instantâneo privado opcional; não publique
    ```
-3. Reiniciar o Obsidian → **Configurações → Community plugins → Ativar "CentralDark Grafo Vivo"**.
+3. Reiniciar o Obsidian → **Configurações → Community plugins → Ativar "CentralDark Plugin"**.
 4. Clicar no ícone de bifurcação (🍴) na barra lateral esquerda **ou** rodar o comando **"Abrir Grafo Vivo CentralDark"** na paleta.
 5. Para o 3D: clicar no ícone de órbita (🌀) ou comando **"Abrir Grafo 3D · Jarvis"**.
+6. Para a Estação local, rode **Abrir Estação Dot offline** na paleta. Ela lê `index.html` ao lado do manifesto e funciona sem `server.mjs`. A página online é configurada separadamente em **Página de manutenção**. Não copie `data.json` nem o instantâneo privado para o Git.
 
 ---
 
