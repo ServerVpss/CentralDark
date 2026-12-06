@@ -38,6 +38,17 @@ updated: 2026-08-27
 - **NEXT_CURSOR:** reconciliar referências e receitas existentes e provar o replay na próxima operação autorizada.
 <!-- /CENTRALDARK_MICHELIN_EXCELENCIA_CONSISTENTE_20261206 -->
 
+<!-- CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
+## Aprendizado — mapa de infraestrutura deve resolver cliente, alvo e runtime (06/12/2026)
+
+- **Erro causal:** `AGENTS.md` ainda elevava a prova SSH Git de 11/10 (alias Segredo-VPS / servidor antigo) a instrução ativa genérica. Outras receitas diziam apenas ssh contabo, sem fixar a superfície Windows que detinha a identidade autorizada. A execução iniciou SSH de dentro do openKylin, recebeu Permission denied e criou atrito de senha desnecessário.
+- **Contraprova real:** PowerShell nativo Windows SEGREDO, `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` → vmi3790535 / root / /root, exit 0 sem prompt. Não alterou SSH nem chaves. Reusar cliente, alias, identidade e alvo existentes; não trocar rota por semelhança de nome.
+- **Aprendizado aplicado:** atualizar instruções vigentes, não somente adicionar lembrança. [Owner SSH](05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026), [Hermes API](../../infra/api/hermes/README.md#current--06122026) são mapas especializados existentes. BOOT, LEIA, AGENTS, RULES, SOUL e Skill Mãe apontam para eles; recibos antigos ficam históricos. Não confundir Forja WSL2 com Contabo, alias/IP legado com destino vigente, snapshot de Docker com configuração autorizada.
+- **Achado subsequente:** SSH PASS, MCP HTTP 200, Hermes container UP; URL privada MISSING e DNS EAI_AGAIN/ENOTFOUND. A autenticação SSH não implica API autenticada ou deploy. Compose produtivo usa dois arquivos, não substituir pelo snapshot antigo.
+- **Limites:** nenhum segredo, porta, serviço, SSH config ou runtime alterado na reconciliação; prova de consumo da nova documentação pelos executores locais ainda pendente. Registrar esta seção complementar sem renumerar NeuroLink ou criar outra Skill/owner.
+- **NEXT_CURSOR:** validar consumo do mapa por agentes e corrigir DNS/binding Hermes pela rota administrativa autorizada, sem repetir a sondagem bloqueada nem promover o PR implicitamente.
+<!-- /CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
+
 <!-- NEUROLINK_GLOBAL_BEGIN -->
 ## 🧠 NeuroLink global — duas frentes
 
