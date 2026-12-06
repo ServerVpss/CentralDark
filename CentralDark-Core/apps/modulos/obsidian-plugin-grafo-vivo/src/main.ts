@@ -51,6 +51,20 @@ export default class GrafoVivoPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: "abrir-controle-manutencao",
+      name: "Abrir Controle de Manutenção",
+      callback: () => {
+        const configured = this.settings.maintenancePageUrl;
+        const url = typeof configured === "string" ? configured.trim() : "";
+        if (!/^https:\/\/chatgpt\.com\/space\/page_[a-f0-9]{32}$/.test(url)) {
+          new Notice("Configure o link da Página do ChatGPT nas opções do CentralDark Plugin.");
+          return;
+        }
+        window.open(url, "_blank", "noopener,noreferrer");
+      },
+    });
+
+    this.addCommand({
       id: "abrir-grafo-vivo",
       name: "Abrir Grafo Vivo CentralDark",
       callback: () => this.ativarView(),
