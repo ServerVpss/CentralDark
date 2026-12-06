@@ -74,7 +74,10 @@ def render_pretty(source, target, fmt, theme, width):
         source = normalized
     cmd = ["node", "scripts/render.mjs", "--input", str(source),
            "--output", str(target), "--theme", theme,
-           "--format", "ascii" if fmt == "txt" else fmt]
+           "--format", "ascii" if fmt == "txt" else fmt,
+           "--node-spacing", "48", "--layer-spacing", "65", "--padding", "65"]
+    if os.name == "nt":
+        cmd += ["--font", "Arial"]
     if fmt == "txt":
         cmd += ["--color-mode", "none"]
     elif fmt == "png":
