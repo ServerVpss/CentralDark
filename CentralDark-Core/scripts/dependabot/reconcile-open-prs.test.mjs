@@ -80,7 +80,7 @@ test('existing approval owner requires authorized human, same repo, current scop
   assert.equal(candidate({...pr, user: {login: 'dependabot[bot]'}}), true);
 });
 
-async function reconcileOnlyCase({initial = pr, afterUpdate = initial, updatedHead = null, update = 422, childStatus = 0, env = {}} = {}) {
+async function reconcileOnlyCase({initial = pr, afterUpdate = initial, updatedHead = null, update = 422, childStatus = 0, env = {}, behind = initial.mergeable_state === 'behind' ? 1 : 0, compareStatus = 200} = {}) {
   const calls = [], children = [];
   let live = initial;
   const response = (status, data) => ({status, ok: status >= 200 && status < 300, text: async () => JSON.stringify(data)});
@@ -89,6 +89,7 @@ async function reconcileOnlyCase({initial = pr, afterUpdate = initial, updatedHe
     calls.push({path, method: options.method, body: options.body && JSON.parse(options.body)});
     if (path.startsWith('/pulls?')) return response(200, [initial]);
     if (path === '/pulls/' + initial.number) return response(200, live);
+    if (path.startsWith('/compare/')) return response(compareStatus, {base_commit: {sha: 'b'.repeat(40)}, behind_by: behind});
     if (path.endsWith('/update-branch')) { live = afterUpdate; return response(update, {}); }
     throw new Error('Unexpected side effect: ' + path);
   };
@@ -138,4 +139,33 @@ test('root COSTURA does not apply stale or unverified resolution', async () => {
   assert.equal(unverified.exit,2);
   const unknown=await reconcileOnlyCase({initial:dirty,childStatus:20});
   assert.equal(unknown.exit,2);
+});
+
+// Ancestry is independent of GitHub check/mergeability labels.
+test('root COSTURA measures actual ancestry for every eligible mergeable PR', async () => {
+  for (const mergeable_state of ['clean', 'unstable', 'blocked', 'has_hooks', 'behind']) {
+    const initial = {...pr, mergeable_state};
+    const lag = await reconcileOnlyCase({initial, behind: 5, update: 202});
+    assert.equal(lag.exit, 0);
+    const writes = lag.calls.filter(c => c.method !== 'GET');
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].method, 'PUT');
+    assert.equal(writes[0].body.expected_head_sha, head);
+    assert.equal(lag.children.length, 0);
+    const current = await reconcileOnlyCase({initial, behind: 0});
+    assert.equal(current.exit, 0);
+    assert.equal(current.calls.filter(c => c.method !== 'GET').length, 0);
+  }
+});
+test('root COSTURA fails closed for unproven ancestry and preserves protected scopes', async () => {
+  for (const settings of [{behind: null}, {compareStatus: 403}]) {
+    const result = await reconcileOnlyCase(settings);
+    assert.equal(result.exit, 2);
+    assert.equal(result.calls.filter(c => c.method !== 'GET').length, 0);
+  }
+  for (const initial of [{...pr, draft: true}, {...pr, auto_merge: {}}, {...pr, number: 1977}, {...pr, user: {login: 'external'}}, {...pr, head: {...pr.head, repo: {full_name: 'other/fork'}}}]) {
+    const result = await reconcileOnlyCase({initial, behind: 5, update: 202});
+    assert.equal(result.calls.filter(c => c.method !== 'GET').length, 0);
+    assert.equal(result.children.length, 0);
+  }
 });
