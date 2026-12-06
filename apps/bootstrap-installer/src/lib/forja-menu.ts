@@ -77,9 +77,18 @@ const views: Record<number, ForjaView[]> = {
     view('models', 'Voz, embeddings e OCR', 'Inventário e estados informados', /VOZ_ASR_TTS|EMBEDDINGS|IMAGEM_OCR|OUTROS count=|VIDEO_READY|LLM_CHAT_READY|CATALOGO !=|MODELOS=|UNKNOWN: KyTensor/i),
     view('channels', 'Canais e MCP', 'Capacidades registradas e limites', /CHANNELS_GUI_CAPTURA|CANAL_AUTENTICADO|MCP_DESKTOP_RUNTIME|READ_ONLY|OFICIAL=/i)
   ],
-  14: [],
+  14: [
+    view('revisions', 'Versões principal e local', 'Revisões comparadas pelo semáforo', /Versão principal.*SHA|FALHOU:/i),
+    view('summary', 'Conformidade e pendências', 'Contagens e categorias retornadas', /Alinhados:|Pendentes:|Aplicados:|^\s+[^:]+:\s*\d+\s*$|PENDENTES/i),
+    view('evidence', 'Registros e backup', 'Localização dos recibos e cópias conferidas', /Passado \/ Atual \/ Presente:|Cópia de segurança|Testes dos serviços/i)
+  ],
   15: [],
-  16: []
+  16: [
+    view('state', 'Prontidão da toolchain', 'Estado e condição de runtime', /FORJA_DEPS_(STATUS|RUNTIME_READY|REASON)=/i),
+    view('packages', 'Pacotes pendentes', 'Pacotes APT indicados pelo Core', /FORJA_DEPS_MISSING_APT=/i),
+    view('tools', 'Node, pnpm, Rust e Cargo', 'Versões observadas', /FORJA_DEPS_(NODE|PNPM|RUST|CARGO)=/i),
+    view('webkit', 'WebKitGTK', 'Biblioteca gráfica observada', /FORJA_DEPS_WEBKIT=/i)
+  ]
 }
 
 export function forjaViews(section: number, discoveryOnly = false): ForjaView[] {
