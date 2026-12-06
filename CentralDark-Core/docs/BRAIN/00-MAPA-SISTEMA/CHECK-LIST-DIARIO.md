@@ -8,7 +8,7 @@ pr_mother: "RETIRED"
 semantic_role: "hud_current_projection_history_and_learning_map"
 priority: "PROVENANCE"
 checked_day_utc: "2026-10-07"
-updated: 2026-12-06T21:00:35.101Z
+updated: 2026-12-06T21:05:05.446Z
 source_rule: "HUD CURRENT deriva realidade viva; este arquivo preserva história e aprendizados"
 mirror_role: "CASA-VAULT = memoria operacional/espelho; Git+owners continuam autoridade tecnica"
 aliases:
@@ -17,11 +17,11 @@ aliases:
   - "DIARIO"
   - "REGISTRA"
 data_criacao: UNKNOWN
-ultima_atualizacao: 2026-12-06T21:00:35.101Z
-ultima_modificacao: 2026-12-06T21:00:35.101Z
-ultima_verificacao: 2026-12-06T21:00:35.101Z
+ultima_atualizacao: 2026-12-06T21:05:05.446Z
+ultima_modificacao: 2026-12-06T21:05:05.446Z
+ultima_verificacao: 2026-12-06T21:05:05.446Z
 fuso_horario: UTC
-hash_conteudo: sha256:8c303dbee8a155f67a1e1820a3dd0cc438a05640093a446b79b8ca6dab569ce5
+hash_conteudo: sha256:b3c92c6cc3b48ba3461bdee98dd79c6a583aae4847166bb918ba2bb7ce2d8d61
 rastro: 'PR #2243 / HUD #1977 / jornada 2026-12-06; prova parcial'
 grupo_notas: GRUPO_02
 relacionado_a: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md
@@ -820,3 +820,11 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - Job Hermes f052f0dc37ed, every 5m, enabled, last_status ok, 4245 conclusões observadas. Não prova ingestão do novo método. MCP Obsidian: SOURCE_CONTRACT_PRESENT_RUNTIME_T1_REQUIRED, sync bidirecional não provado.
 - APRENDIZADO: preservar caminho incompleto, não somente vitórias. RECEITA: mesmo owner do !RASTRO, checklist e fiscal com readback remoto/local. Implementação/consumo pendentes.
 - CHECK-OUT / NEXT_CURSOR: reconciliar contrato no PR de governança, validar e promover conforme gates; materializar no vault sem misturar dirty; comprovar binding dos plugins e jornada real, retomar renderer Forja e checkpoints das demais frentes. Não reiniciar agentes nem ativar auto-push cego.
+
+### Readback da jornada e reconciliação posterior
+
+- MISSION_ID: PRINCIPIOS_PERMANENTES_COMPORTAMENTO; CHECK-IN/OUT da mesma jornada CD-20261206-OBSIDIAN-RASTRO-01.
+- CHECKPOINT: [recibo missão #2235](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7464906328) e [recibo HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7464907168), ambos relidos; [continuidade Forja #2243](https://github.com/ServerVpss/CentralDark/pull/2243#issuecomment-7464907990). Commit WIP do fiscal 289be6081fe0ca342302cd189decd0ed752e7ccb, 38/38 testes.
+- Vault agora aberto: F:/CentralDark/CentralDark-Core; os dois IDs listados habilitados. Carga efetiva dos plugins UNKNOWN. Asset oficial CentralDark v0.5.0 blob d474a2a477682a593bf5c3065fc02b39a13a9c25; instalado e fonte main diferem do asset. Não substituir nem ligar push cego.
+- Job 4246: error NATIVE_NOTEPAD_READ_FAILED no NotepadStore.load do adaptador Hermes, não Notepad Windows. Skill LOCALAPPDATA 958738b6eb1e09e6e9821f772f3765ccda925f6d diverge da canônica aad1995af118f1d79ba87f29d23417b7699c86d9; causa interna CLI e consumidor real pendentes.
+- NEXT_CURSOR=RECONCILIAR_NOTEPAD_E_MATERIALIZAR_CHECKLIST_MAIN_VAULT. CHECKLIST_MAIN_VAULT_SYNC=PENDENTE; AUTOCONSUMO=PENDENTE; FIXED_POINT=PENDENTE. Nota candidata ainda no PR, não na main.
