@@ -648,6 +648,8 @@ antes de editar; sem sobrescrever outro writer. VPS offline não impede
 editar GitHub: SSH da VPS e deploy/readback ficam PENDENTES, nunca PASS.
 Segurança mínima e sintaxe/testes locais pertinentes continuam obrigatórios.
 
+**Triagem contínua (CHEFE, 06/12/2026) — TRIAGEM_CONTINUA_SEM_ESPERA_CI_20261206:** executar os testes locais do owner e corrigir o delta comprovado imediatamente, sem esperar o CI hospedado. Ler os resultados já disponíveis; distinguir falha do código/diagrama, falha de infraestrutura/runner, baseline conhecido e pendência de prova. Reusar o último verde compatível; repetir apenas testes afetados pela correção. Para Mermaid, executar o verificador canônico de preservação e a validação/renderização disponível; não apagar elementos, afrouxar gates ou declarar render/runtime PASS por simples commit. Se o CI revelar regressão causal posteriormente, reconciliar no mesmo owner; se houver proteção obrigatória de uma promoção, respeitar o gate. Provar também o consumo dos mapas pelos executores sem sobrescrever worktrees ou cópias independentes. `CI_PENDING != BLOCKER_FOR_LOCAL_TRIAGE`; `DOCUMENTED != LOADED`; `UNKNOWN != PASS`.
+
 ## Modo atual de evolução — filho compatível obrigatório quando já existe
 
 ```text
