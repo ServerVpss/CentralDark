@@ -731,3 +731,17 @@ Fontes lidas diretamente: `uzairansaruzi/hermex@master` arquivos `HermesMobile/N
 
 **HUD:** `STATIC_INVENTORY=APROVADO_NESTES_3_ARQUIVOS`; `MEMORY_READ_EDGE=APROVADO`; `MEMORY_UI_AUTH=PENDENTE`; `ALL_ROUTES_FUNCTIONAL=PENDENTE`. Usar as rotas reais por tela e método antes de qualquer delta adicional.
 <!-- /HERMEX_ENDPOINT_INVENTORY_20261205 -->
+
+<!-- HERMEX_SIX_READ_CAPABILITIES_20261205 -->
+### Complemento — seis GET/HEAD Hermex e contraprova (05/12/2026 Bahia)
+
+**Contexto:** CHEFE confirmou Uso funcionando no iPhone e havia Memória 418. O cliente Hermes em `uzairansaruzi/hermex@master` usa `GET /api/files/read` para My Notes/User Profile, previamente corrigido com `GET /api/files/read`: contraprova agora 401 sem sessão e `/api/files/upload` continua 418 (sem liberação de escrita). A documentação `nesquena/hermes-webui@master` usa Tailscale como transporte opcional, mas o Hermex pode conectar diretamente ao Hermes nativo pelo proxy HTTPS atual sem WebUI adicional e sem Tailscale.
+
+**Mapeamento confirmado no código do cliente e teste público anterior:** `/api/skills/content`, `/api/dashboard/plugins/hub`, `/api/plugins/hermex-push/pairing`, `/api/plugins/hermex-push/provider-quota`, `/api/hermes/update/check`, `/api/actions/hermes-update/status` retornaram todos 418 por falta de `Path` na regra `cd-api-hermex`. `/api/files/read=401`, `/api/status=200`, `/api/mcp=401` e `/api/files/upload=418` foram verificados na mesma rodada.
+
+**Delta efetivo Contabo:** só seis condições adicionais `Path(... ) && (Method(GET) || Method(HEAD))` no roteador existente `cd-api-hermex`, sem alterar outros routers, priorities, middleware, serviço, senha, DNS ou Hermes. Backup íntegro em `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-read-surfaces-20261206T022913Z`; SHA256 anterior `6b1f9e7233598f6c15b09c45bd813ebc7e77b1470ae87ee3991fbd775cbe0bcc`; após `e352a8018a281aa2822e926d617294c8c40264dc879b1c23fc198bc8d4cf0bf9`.
+
+**Contraprova Casa após deploy:** as seis rotas passaram a retornar 401 **sem autenticação**, comprovando encaminhamento ao backend e exigência de login, não necessariamente tela funcional no iPhone. `/api/status=200`; `/api/files/read=401`; `/api/analytics/usage?days=1=401`; `/api/mcp=401`; `/api/files/upload=418` (bloqueado). Fonte na `main` sincronizada commit `b270d454935ab68d216403684bc5ef6017864d54`.
+
+**Estado:** `PUBLIC_ROUTE_DELTA=APROVADO`; `AUTHENTICATED_IPHONE_READS=PENDENTE`; `WRITE_CAPABILITIES_NAO_ABERTAS`; `FIXED_POINT_INTEGRAL=PENDENTE`. Não abrir `PathPrefix(/api/)` global; manter separação entre o WebUI `nesquena/hermes-webui` e o dashboard nativo Hermes. Não repetir login/reset.
+<!-- /HERMEX_SIX_READ_CAPABILITIES_20261205 -->
