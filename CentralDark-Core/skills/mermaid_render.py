@@ -9,6 +9,7 @@ import argparse
 import os
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -61,6 +62,16 @@ def valid_output(path, fmt):
 def render_pretty(source, target, fmt, theme, width):
     if not pretty_ready():
         return False
+    # beautiful-mermaid accepts the graph body, not Mermaid YAML frontmatter.
+    # Only adapt the title-only header; configs and other metadata require mmdc.
+    raw = source.read_text(encoding="utf-8-sig")
+    if raw.startswith("---\n"):
+        match = re.match(r"\A---\n(title:[^\n]+)\n---\n+", raw)
+        if not match:
+            return False
+        normalized = target.parent / "pretty-input.mmd"
+        normalized.write_text(raw[match.end():], encoding="utf-8")
+        source = normalized
     cmd = ["node", "scripts/render.mjs", "--input", str(source),
            "--output", str(target), "--theme", theme,
            "--format", "ascii" if fmt == "txt" else fmt]
