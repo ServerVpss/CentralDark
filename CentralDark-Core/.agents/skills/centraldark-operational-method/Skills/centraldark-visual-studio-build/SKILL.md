@@ -21,6 +21,10 @@ Quando o pedido for só identificar o que está aberto, enumere as janelas pela 
 
 **Contraprova (06/12/2026, Casa):** após restaurar o Visual Studio com a solução `Telegram.WinUI`, uma nova inspeção de somente leitura identificou o Hermes no `Developer PowerShell 7`. A janela continuou maximizada e o foco permaneceu no terminal. Isso comprova descoberta e preservação nesta sessão, não colagem, envio ou compilação. Operações de entrada autorizadas seguem a receita visual existente e exigem verificação própria; não repetir colagem de efeito incerto.
 
+**Quatro monitores, prova de 06/12/2026.** Reutilize o [cursor virtual Cua](../centraldark-hermes-visual-computer-use/references/native-cursor.md), sem confundir monitor com identidade de executor. Mapeie a topologia atual; por frente, associe janela, sessão, missão, último resultado observado e próximo passo. Leituras independentes podem coexistir. Um escritor por alvo para foco, digitação e envio. Se a ação exigir entrada, confirme o alvo e o campo livre; execute uma vez e confira recebimento antes de repetir. Não minimize nem redimensione janelas existentes.
+
+Nesta rodada, quatro sessões do Cua posicionaram um cursor por monitor por 12 segundos e fecharam 4/4. O CHEFE confirmou visualmente os quatro ao mesmo tempo. Nenhum clique ou digitação nesta prova. A primeira rota leu o estado do driver, mas a abertura de sessão retornou acesso negado; a demonstração só funcionou pela autorização pontual da plataforma. Essa autorização não se transfere a cliques ou escritas. Movimento aceito, render visto, mensagem enviada e execução concluída são evidências distintas.
+
 ### Preflight do compilador x64 (somente o ambiente do processo)
 
 No Windows PowerShell/PowerShell, selecionar a instância pretendida entre os resultados do `vswhere`; confirmar a versão exigida pelo projeto. Exemplo quando a instância mais recente é a correta:
