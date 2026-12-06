@@ -1,5 +1,7 @@
 # Casa → API nativa da IA na VPS
 
+> **CURRENT 06/12/2026 — reconciliação de alvo:** o conteúdo e o SVG de outubro abaixo descrevem medições históricas, inclusive os títulos CURRENT daquele instante. O mapa vigente de SSH está em [05-SSH-VPS](05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): Contabo = `ssh.exe contabo` pelo PowerShell Windows, host `vmi3790535`, root, /root, exit 0 sem senha. O IP/alias `89.117.78.124` / `Segredo-VPS` / `segredo-vpss` e a falha de SSH Windows de outubro não são estado da Contabo. Para serviço/Compose/rede ler [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026) e [Hermes nativo](../../infra/api/hermes/README.md#current--06122026). Não reexecutar túneis, portas, chaves ou comandos históricos sem resolver alvo e autorização.
+
 Medição: **01/10/2026, aproximadamente 15:15–15:18 BRT**. Casa é cliente da API neste momento; a execução nativa fica na VPS. O papel futuro de laboratório/GPU no plano não é requisito do uso atual.
 
 ![Rotas medidas entre Casa e VPS](IMAGENS/CASA-VPS-IA-ROTAS-20261001.svg)
@@ -235,7 +237,7 @@ Owner de evidência: `docs/CONSCIENCIA/RECEIPTS/2026-10-04-kylin-native-hermes-r
 PR-mãe receipt: `#1562 / 5975848027`.
 
 
-## Selo de rota CURRENT — Casa SEGREDO → VPS por SSH do Git — 11/10/2026
+## Selo histórico — Casa SEGREDO → VPS legada por SSH do Git — 11/10/2026
 
 <!-- CENTRALDARK_SSH_GIT_CLIENT_PASS_20261011 -->
 
@@ -262,4 +264,4 @@ Para acesso interativo no PowerShell da Casa, reutilizar:
 
 **Veredito por escopo:** `CASA_TO_VPS_SSH_GIT=PASS`; `WINDOWS_NATIVE_SSH_BINARY=FAIL_OBSERVED`; `HERMES_A2A_ROUNDTRIP=UNKNOWN`; `VPS_HUD_CHECKOUT_SYNC=UNKNOWN`. Uma rota SSH que passou **não** comprova nenhum outro serviço.
 
-**👉 O QUE FAZER AGORA:** reutilizar a rota SSH do Git para medições autorizadas Casa→VPS; preservar o worktree sujo e as modificações locais antes de qualquer reconciliação Git. Não criar segundo Hermes nem segundo responsável por causa deste transporte.
+**👉 Orientação histórica de 11/10 (não aplicar à Contabo):** a rota SSH do Git foi reutilizada para medições autorizadas Casa→VPS legada; preservar o worktree sujo e as modificações locais antes de qualquer reconciliação Git. Não criar segundo Hermes nem segundo responsável por causa deste transporte.
