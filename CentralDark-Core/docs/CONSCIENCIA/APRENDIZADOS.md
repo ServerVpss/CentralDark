@@ -38,6 +38,34 @@ updated: 2026-08-27
 - **Anti-receita:** não recitar princípios, não elogiar por reflexo, não substituir execução por plano, não despejar telemetria em conversa normal e não fabricar resultado.
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+## EVOLVE — cristalização incremental por execução (04/12/2026)
+
+- **Decisão humana:** registrar aprendizado material a cada execução, ainda que a missão permaneça incompleta; revisar cristais anteriores, preservar ganhos, identificar regressões, melhorar o método existente somente com prova.
+- **Exemplo observado:** na integração Desktop, Hermes CLI e Codex leram em paralelo com SOL como escritora; a rodada anterior registrou 111/113 e a reexecução focada 17/17 (não uma suíte global única), com diagnóstico de tradução e rótulos. [Rastro #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7426941773). É exemplo de aprendizado parcial, não série longitudinal comprovada.
+- **Lei/owner:** [RULES.md — EVOLVE](../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve); A-Evolve, AlphaEvolve, Evo-Harness, MUSE-Autoskill e comércio agêntico referenciados na receita. Preservar as provas anteriores e não confundir documentação, teste e deploy.
+- **Estado:** decisão documentada em candidato do PR #2235, consumo por runtime e série de evolução real pendentes. Entrada complementar não numerada; não alterar a linhagem NeuroLink por ritual.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+## Limite de chamadas do conector — recuperar por lotes menores (04/12/2026)
+
+- **Falha observada:** na preparação da cristalização !EVOLVE, o conector retornou `Code Mode exceeded the maximum number of tool calls` antes de atualizar a branch. Não confundir interrupção do despacho com falha de todos os objetos ou com quota de API.
+- **Correção executada:** HEAD preservado, preparação em dois lotes de seis, árvore e commit únicos com base esperada, atualização sem force e readback 12/12 (+94/-0) no commit `be9f0f75fc21b4d761a141737da1241476300bfa`. [Recibo comprovado](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7427084834).
+- **Cristalização:** em futuros limites por despacho, dividir operações autorizadas em lotes menores, reaproveitar resultados confirmados, conferir o efeito e ref antes de repetir escrita e enviar apenas o restante. Respeitar Retry-After, cotas globais, aprovações e um escritor por escopo; tamanho é adaptativo. Não trocar identidade para burlar limites.
+- **Reuso obrigatório:** [RULES.md](../../RULES.md#retomada-em-lotes-seguros), [receita da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros), BOOT delta_util_contract.connector_batch_recovery e LEIA. Registro complementar, sem renumerar NeuroLink. Prova de um despacho GitHub; aplicação por outros conectores exige contraprova própria.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+## Especificação antes da delegação — teste como juiz (04/12/2026)
+
+- **Fonte:** ensinamento trazido pelo CHEFE: agentes podem errar com confiança e abrir PRs atraentes que resolvem outro problema; ambiguidade escalada pelo gerente multiplica retrabalho. Esta é uma lição de experiência apresentada pelo humano, não um incidente ou estatística CentralDark comprovados.
+- **Decisão:** quatro controles: tarefa pequena (porte aproximado de meio dia humano), aceite escrito antes de delegação, teste automatizado pertinente como juiz antes de merge, fronteiras humanas para segredos, migrações em produção e exclusões operacionais. O trabalho humano desloca-se para decomposição, critérios, decisão e revisão.
+- **Reuso:** aperfeiçoar aprendizado #176 / HEREDITARY_CRITERION_DNA, com [RULES.md](../../RULES.md#especificação-antes-da-delegação), [receita herdada](../../.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente) e BOOT. Não criar outro gerente, gate, formulário ou fluxo de aceitação. Não exigir microaprovação de tarefa clara. Se persistir ambiguidade que muda o resultado, reconciliar antes da mutação dependente.
+- **Contraprova futura:** comparar especificação/aceite com efeito, testar no mesmo HEAD, conferir retrabalho e ausência de regressões. Revisão humana de exclusões inclui rastro, alvo e preservação; a nova condição prevalece sobre faxina operacional automática sem aprovação. Agente não executa migração em produção nem manipula valores de segredo; uso opaco autorizado pelo runtime permanece.
+- **Estado:** ensinamento registrado como decisão candidata no PR #2235; consumo e enforcement por runtime ainda requerem testes próprios. Entrada complementar, sem renumerar NeuroLink.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 
 <!-- CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
 ## Aprendizado — diretórios com ponto, configuração e memória dos agentes (05/12/2026)

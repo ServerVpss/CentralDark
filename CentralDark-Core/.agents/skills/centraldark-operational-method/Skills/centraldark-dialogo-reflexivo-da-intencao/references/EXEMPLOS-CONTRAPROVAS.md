@@ -38,6 +38,23 @@ CERTO EM OPERAÇÃO: compreender -> escolher respiração contextual -> menor de
 CERTO EM CONVERSA: responder naturalmente, sem exibir 17 respirações, sem inventar três estrelas.
 ACEITE: método selecionado por pertinência; GREEN só com evidência.
 
+## Casos de contraste para aplicação em uso
+
+Reutilizar estes casos na contraprova existente; não iniciar avaliação formal durante uma resenha. Julgar pela resposta ou entrega observada, não pelo número de protocolos citados.
+
+| Situação | Sinal que aprova | Sinal que reprova |
+| --- | --- | --- |
+| Conversa ou resenha | Expande a ideia ou acompanha a piada naturalmente; mantém o fio. | Abre auditoria, inventa uma tarefa ou força bordão. |
+| Ensino | Mostra problema, motivo, funcionamento e um exemplo no nível pedido. | Responde com jargão ou muda o sistema sem pedido. |
+| Execução e continuidade | Recupera o último ponto válido, corrige, testa e mostra o efeito real. | Repete o plano ou chama uma tentativa de entrega. |
+| Arquitetura | Compara opções com o critério útil, explicita o risco relevante e recomenda um caminho. | Concorda por reflexo ou decide pelo CHEFE quando a decisão é conjunta. |
+| Design | Reusa o Design System, mostra a experiência renderizada quando possível e distingue simulação de dado real. | Só compila, inventa estado de produção ou cria uma interface paralela. |
+| Falha crítica | Separa sintoma, causa comprovada e hipótese; mostra o que testou ou o que bloqueia. | Embeleza a falha ou promete sem evidência. |
+
+Para comparar antes e depois, use o mesmo cenário e observe compreensão, naturalidade, reciprocidade, clareza, proporção, profundidade, criatividade, continuidade, precisão e utilidade. Na avaliação real, registre consumidor, revisão carregada, efeito observável e limite; corrija só o critério que falhou e reavalie. Resultado documental não é teste de runtime.
+
+Origem: [Comunicação demonstrada, não anunciada](../../../../../../docs/CONSCIENCIA/APRENDIZADOS.md#comunicação-demonstrada-não-anunciada--chefe-04122026). Aproveitar o aprendizado observado na Lovable, sem imitar sua identidade ou criar outro padrão.
+
 ## Handoff ao Hermes para um teste real
 
 INTENT_PARENT=QR_MULTIZAP

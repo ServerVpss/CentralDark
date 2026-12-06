@@ -542,6 +542,20 @@ a prova dependente e exige remediação, nova contraprova, readback e receipt pr
 Cada nó continua até `FIXED_POINT` ou até um `HUMAN_ONLY_BLOCKER` exato; etapas de
 entrega e deploy são intermediários, nunca `DONE`.
 
+
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+### Aceite escrito e decomposição antes da delegação (04/12/2026)
+
+Aprimorar o #176 conforme a [lei do RULES](../../../../RULES.md#especificação-antes-da-delegação): a autonomia para propor critérios técnicos não autoriza inventar requisitos. Uma especificação errada multiplicada por dez especialistas continua errada. Reusar o GOAL e receipt/PR atuais, sem outro formulário ou motor.
+
+**Antes de despachar:** escrever no registro existente uma frase de objetivo, alvo/owner, fora de escopo, estado atual, resultado que deve ser observável, teste automatizado e fronteiras. Quebrar trabalho grande em unidades do porte aproximado de meio dia humano. Enviar o mesmo aceite pai aos subagentes, cada qual com subescopo e prova próprios. Leituras/contraprovas em paralelo; um escritor por escopo. Se a fonte não resolver ambiguidade material, interromper somente a mutação dependente e obter decisão humana; não votar requisito nem usar confiança como prova. Sem burocracia para intenção inequívoca.
+
+**Antes de merge:** testar no mesmo HEAD o comportamento que expressa o aceite, inclusive falha controlada/regressão quando pertinente; reconciliar com a intenção, não com a beleza do PR. Sem teste automatizado pertinente ou gate obrigatório, promoção pendente. O teste não substitui revisão humana de decisões e efeitos críticos. Agente não manipula valores de segredos, não roda migração em produção e não realiza exclusão operacional sem revisão/aprovação humana do alvo. Runtime autorizado pode usar credencial opaca. Reusar handoff humano proativo e faxina segura; sem revisão, preservar.
+
+**Exemplo:** pedido "trocar o texto de versão" → aceite: botão original abre mesmo Update, versão/commits reais, link antigo ausente; não instalar atualização nem criar novo updater. Testar clique/readback e regressão, sem escrever em segredo ou promover código só porque o modal parece bonito. Exemplo ilustrativo de decomposição, não novo recibo de execução.
+
+**!EVOLVE:** avaliar desvio entre problema pedido e entregue, retrabalho de revisão, cobertura de aceite e regressões. Registrar resultado real ou pendência no mesmo owner e manter o último verde.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 ### Teste e proveniência
 
 A formulação executável vive em `contracts/TLC23-RUNTIME-GATE.yml` sob
