@@ -586,3 +586,19 @@ Se uma regressão aparecer: (a) comparar exatamente o hostname com `.com`; (b) m
 
 **Contraprova pública posterior (Casa, sem senha):** `/api/status=200`, `/api/plugins/kanban/board=401`, `/api/plugins/kanban/tasks=401`, `/api/memory=401`, `/api/cron/jobs=401`, `/api/mcp=401`. O 418 deixou de ocorrer nas famílias promovidas; o 401 sem credencial é barreira de autenticação, **não** prova de leitura autenticada dos dados. `/api/config=418` permaneceu fora do delta; demais endpoints do dashboard devem ser inventariados por uso real antes de publicar. Não substituir o deny geral por `PathPrefix(/api/)` sem avaliar exposição administrativa. Configuração fonte sincronizada na `main` no commit `151a0f9d8b0e76f415c14df72b106caca31e38ed` com readback. **Próximo cursor:** teste no Hermex com sessão legítima das telas Kanban/tarefas/memória/cron; diagnosticar as demais páginas com o par pathname+método+status. `E2E_IPHONE_FEATURES=PENDENTE`, `PUBLIC_ROUTING_418_FIXED_FOR_FOUR_FAMILIES=APROVADO`.
 <!-- /CENTRALDARK_HERMEX_FEATURES_418_RECONCILIATION_20261205 -->
+
+<!-- CENTRALDARK_HERMEX_INSIGHTS_WORKSPACES_20261205 -->
+### Continuidade — Hermex Uso/Workspaces, HTTP 418 resolvido na borda (05/12/2026, Bahia)
+
+**Entrada real:** aplicativo Hermex 2.3 (1), iOS 26.1, Hermes remoto na Contabo. Teste de conexão informado pelo aplicativo: Passed em conexão, login, identidade, autorização ao vivo e handshake. Kanban/tarefas funcionavam após ajuste anterior; Uso 418 e Projetos/Workspaces ausentes.
+
+**Origem da rota:** no código do Hermex, `HermesMobile/Networking/Hermes/HermesInsightsClient.swift` solicita `analyticsUsage` e `analyticsModels`; `HermesREST.swift` monta `/api/analytics/usage` e `/api/analytics/models`. O código Hermes/desktop `web/src/lib/api.ts` usa também `/api/chat/workspaces`, candidato ao problema de Projetos, não confirmação de mapeamento dessa tela específica do Hermex. O playbook Hermex `.github/triage/PLAYBOOK.md` foi lido na origem `uzairansaruzi/hermex@master` e orientou diagnóstico específico sem reset do login.
+
+**Contraprova pública antes:** `/api/status=200`, `/api/analytics/usage?days=30=418`, `/api/analytics/models?days=30=418`, `/api/chat/workspaces=418`, `/api/memory=401`, `/api/plugins/kanban/board=401`.
+
+**Delta executado na Contabo:** acrescentadas somente `Path(\`/api/analytics/usage\`)`, `Path(\`/api/analytics/models\`)` e `Path(\`/api/chat/workspaces\`)` à regra autenticada `cd-api-hermex` já existente; todos os demais routers, serviço, middleware, prioridades, regra deny e MCP preservados. Backup íntegro no host: `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-insights-20261206T021158Z`. Hash SHA-256 antes `1539d602c863e305028c9639a7c8df206b50d75d367c022a60cdac2e3c3a2ab7`, depois `4288be2381f5eaa7551107b8bfe21f50d2e8c2bdef2df06a4d98a8a917bf4014`. Nenhum restart, troca de senha, novo token ou mudança de domínio.
+
+**Contraprova pública depois (sem credencial):** `/api/status=200`, as duas rotas `/api/analytics/*=401`, `/api/chat/workspaces=401`, `/api/plugins/kanban/board=401`, `/api/memory=401`, `/api/mcp=401`; `/api/config=418` permaneceu restrito. `418->401` demonstra a rota chegando ao backend com autenticação exigida, não leitura autenticada dos dados. Fonte sincronizada na main, commit `72ccb0c6c5f8e43f348d2dd5bf6d313298d747e4`.
+
+**Ponto de continuidade:** validar na sessão já autenticada do Hermex as telas Uso e Projetos, sem exigir novo login. Se Projetos continuar ausente, identificar o endpoint específico do cliente antes de qualquer outro roteamento. `ROUTING_PUBLIC=APROVADO`; `AUTHENTICATED_UI_USAGE=UNKNOWN`; `AUTHENTICATED_UI_PROJECTS=UNKNOWN`; `FIXED_POINT_FULL_APP=PENDENTE`. Evitar replay de resets e da configuração MCP.
+<!-- /CENTRALDARK_HERMEX_INSIGHTS_WORKSPACES_20261205 -->
