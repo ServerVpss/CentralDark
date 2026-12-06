@@ -221,7 +221,7 @@ for (const item of prs) {
     }
     // mergeable_state can report check status (for example unstable) on a branch
     // that is still behind main. Measure ancestry independently of the checks.
-    if (pr.mergeable === true && pr.mergeable_state === 'unstable') {
+    if (pr.mergeable === true) {
       // The PR's base.sha can lag the actual main tip; resolve main in Compare.
       const compare = await api(`/compare/${encodeURIComponent(pr.base.ref)}...${pr.head.sha}?per_page=1`);
       const base = compare.data?.base_commit?.sha;
