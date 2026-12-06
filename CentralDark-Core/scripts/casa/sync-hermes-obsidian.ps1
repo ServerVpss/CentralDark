@@ -39,6 +39,9 @@ function Invoke-PythonGuard([string[]]$GuardArgs) {
         Write-Host 'META_LUPA_GUARD=BLOCKED_PYTHON_NOT_FOUND'
         return $false
     }
+    # PowerShell 5.1 can turn native stderr into a terminating ErrorRecord.
+    # The guard verdict must come from the native exit code.
+    $ErrorActionPreference = 'Continue'
     $output = & $python.Source @GuardArgs 2>&1
     $code = $LASTEXITCODE
     foreach ($line in $output) { Write-Host $line }
@@ -57,8 +60,8 @@ function Resolve-GuardRoot([string]$RepositoryRoot) {
         $valid = $true
         foreach ($relative in $required) {
             $gitPath = $prefix + $relative
-            & git -C $RepositoryRoot cat-file -e "HEAD:$gitPath" 2>$null
-            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath (Join-Path $RepositoryRoot $gitPath) -PathType Leaf)) {
+            $tracked = & git -C $RepositoryRoot ls-tree --name-only HEAD -- $gitPath
+            if ($LASTEXITCODE -ne 0 -or $tracked -cne $gitPath -or -not (Test-Path -LiteralPath (Join-Path $RepositoryRoot $gitPath) -PathType Leaf)) {
                 $valid = $false
                 break
             }
