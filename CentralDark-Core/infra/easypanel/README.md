@@ -1,6 +1,67 @@
 # EasyPanel — Contabo
 
-## Snapshot de infraestrutura (2026-11-29, UTC)
+## Snapshot CURRENT — 06/12/2026
+
+Readback real via SSH nativo Windows, alias `contabo` (host `vmi3790535`, root, /root, exit 0, sem prompt). IP de origem documentado: `144.91.114.42` ([owner de domínios](../../docs/DOMINIOS/API-CENTRALDARK.md)); usar o alias verificado, não IP fixo como fallback implícito. [Mapa SSH](../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia).
+
+| Componente | Binding observado | Estado 06/12 |
+| --- | --- | --- |
+| MCP produção | Compose `centraldark_mcp`, serviço `mcp`, contêiner `centraldark_mcp-mcp-1`, ID curto `593e6ff0fc56` | Em execução; HTTP 200 em `http://127.0.0.1:9100/health` |
+| Imagem MCP | `centraldark/mcp:1cdb8f8-owner-binding`, ID `sha256:c6f4b47cfc6c979772c961d60e3da2b2994bf6b7353ce20fbbc80225bddbab0d` | Imagem declarada no Compose e imagem local correspondem ao contêiner; identidade integral com MAIN não comprovada |
+| MCP DEV | `centraldark_mcp_dev-mcp-1`, imagem `centraldark/mcp:dev-corepath-c436df97` | Em execução; não é produção |
+| Hermes nativo | serviço Swarm `centraldark_centraldark-agent`; tarefa observada `centraldark_centraldark-agent.1.urs6ut38hhssjfx1yoj7zo4ui`; imagem `centraldark/hermes:a45f6148-login-ptbr-candidate` | Em execução; disponibilidade/autenticação da API não inferidas de docker ps |
+| Redes | MCP em `centraldark_mcp_default` + `easypanel`; tarefa Hermes observada entre os membros de `easypanel` | Associação confirmada; DNS interno ao nome `centraldark_centraldark-agent` retornou EAI_AGAIN / ENOTFOUND |
+| URL do Hermes | alvo contratado `http://centraldark_centraldark-agent:8642` | Binding ausente no MCP; health não alcançado nesta rodada; não promover como rota saudável |
+| Outros serviços observados | `centraldark_status` (tarefa Swarm), `centraldark-instinto-superior-web`, `centraldark-panel-edge`, `centraldark-mcp-cloudflared`, `centraldark-mcp-dev-cloudflared`, `centraldark-cockpit-dev`, `centraldark-hermes-8643-bridge` | Processos/contêineres em execução; portas e health individuais não medidos; nome não prova endpoint |
+| Dashboard Hermes separado | `centraldark-hermes-dashboard` | Exited (143); não iniciar outro motor por causa deste inventário |
+
+### Topologia observada (Mermaid)
+
+```mermaid
+flowchart TD
+    SSH["Casa Windows: ssh.exe contabo"] --> HOST["Contabo vmi3790535"]
+    subgraph EP["EasyPanel / Docker - medicao 06/12"]
+        BASE["docker-compose.yml"]
+        OVERRIDE["docker-compose.override.yml"]
+        BASE --> PROD["centraldark_mcp-mcp-1<br/>imagem 1cdb8f8-owner-binding"]
+        OVERRIDE --> PROD
+        PROD --> HEALTH["127.0.0.1:9100/health<br/>HTTP 200"]
+        DEV["centraldark_mcp_dev-mcp-1<br/>ambiente separado"]
+        NET["Rede easypanel<br/>membros observados"]
+        LOCALNET["centraldark_mcp_default"]
+        H["centraldark_centraldark-agent<br/>Swarm: container UP"]
+        PROD --- NET
+        PROD --- LOCALNET
+        DEV --- NET
+        H --- NET
+        PROD -. "URL ausente / DNS ENOTFOUND" .-> H
+        API["Hermes API :8642<br/>health e auth pendentes"]
+        H -. "contrato privado" .-> API
+    end
+    HOST --> EP
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class HEALTH,SSH cd26ok
+    class API cd26pending
+```
+
+A associação a uma rede Docker não confirma resolução DNS ou API. Nenhuma seta pública, porta ou listener novo foi criado.
+
+### Compose efetivamente consumido pelo MCP produtivo
+
+Diretório de trabalho obtido das labels Docker: `/etc/easypanel/projects/centraldark/mcp/code`. São **dois** arquivos, nesta ordem:
+
+| Arquivo vivo | SHA-256 na medição |
+| --- | --- |
+| `docker-compose.yml` (YAML, serviço mcp, imagem acima) | `604028d6fe6b41c49efcd78436c5089fa2847c012d68891a438bb131c00b0a99` |
+| `docker-compose.override.yml` (JSON, sem seção do serviço mcp) | `5f923788e1bc2549a058186f8760d69681857d30b20e798e0d736d26dda20ccf` |
+
+Compose 5.8.0; config --quiet PASS usando projeto e ambos os arquivos. Nenhum deles declarava CENTRALDARK_HERMES_API_URL; o ambiente do contêiner também retornou MISSING. Não executar o Compose versionado antigo como substituição integral: resolver labels atuais, preservar override, imagem, volumes, redes, referências privadas e configuração do painel. A alteração de URL preparada no PR #2236 (commit d082a86c34cb) ainda não está aplicada; o DNS precisa de diagnóstico autorizado antes de declarar o vínculo funcional. A última sondagem adicional foi bloqueada pelo controle da ferramenta e não foi executada; não contornar a recusa.
+
+Não houve alteração, restart, recriação, exposição de porta, leitura de valores de credencial nem deploy nesta medição. IDs, hashes, status e portas são evidência datada, não constantes para futuras execuções. A raiz Git no host foi observada em 29/11 no snapshot abaixo; não revalidada em 06/12.
+
+## Snapshot histórico de infraestrutura (2026-11-29, UTC)
 
 Host observado: `vmi3790535`. Checkout limpo `/srv/centraldark/source`, branch `main`, revisão `c32d9b50c65cb2611e61a504e0be35133018f653`. Git 2.43.0, Supabase CLI 3.4.0 (instalação comprovada, autenticação não medida nesta etapa).
 

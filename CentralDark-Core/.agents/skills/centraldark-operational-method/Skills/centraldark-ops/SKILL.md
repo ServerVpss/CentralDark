@@ -123,8 +123,8 @@ Para MCP com variáveis ausentes/duplicadas, conferir a precedência/Environment
 ## MVP VPS — um comando, mesmo auto-sync, sem esteira de deploy
 
 Quando CHEFE pedir apenas **puxar a main para a VPS**, reutilize
-`scripts/vps/auto-sync-main.sh` (cron atual */5; mesma trava flock).
-**Binding vigente (29/11/2026):** Forja = VPS Local = Casa, openKylin WSL2; servidor externo Contabo via `ssh contabo` (vmi3790535, exit 0). Resolver o checkout de promoção existente antes de executar o sincronizador; a receita abaixo de `Segredo-VPS` e `/root/CentralDark` é histórica, não default Contabo. Não reutilizar caminhos de outra VPS sem readback. Comando manual histórico:
+`scripts/vps/auto-sync-main.sh` no owner autorizado já existente; medir instalação, agenda e trava reais (*/5 é registro histórico, não prova atual da Contabo).
+**Binding vigente (06/12/2026):** Forja = VPS Local = Casa, openKylin WSL2. Contabo externa: executar pelo **PowerShell nativo Windows**, `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'`; prova `vmi3790535 / root / /root`, exit 0 sem senha. Não encaminhar pelo SSH do openKylin (falhou) nem substituir por alias/IP legado. Recuperar o [mapa SSH](../../../../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [inventário Docker](../../../../../infra/easypanel/README.md#snapshot-current--06122026). Resolver o checkout de promoção antes de executar o sincronizador. A receita abaixo de `Segredo-VPS` e `/root/CentralDark` é **histórica de outro alvo; não executar na Contabo**. Comando manual histórico:
 ```powershell
 & 'C:\Program Files\Git\usr\bin\ssh.exe' Segredo-VPS 'bash /root/CentralDark/scripts/vps/auto-sync-main.sh && bash /root/CentralDark/scripts/vps/auto-sync-main.sh --manual'
 ```
@@ -314,18 +314,15 @@ LOCAL_CONFIG_SEALED → VPS_IS_CONSEQUENCE → REPLAY_WHEN_ROUTE_RETURNS
    - `git -C F:/CentralDark status -sb` and `rev-parse HEAD`
    - Record dirty/behind. Do not fetch-reset unless ordered.
    - Session binding: see `references/hermes-desktop-binding.md`.
-3. **VPS externa**: resolver alvo real; Contabo usa `ssh contabo` conforme prova vigente de 29/11/2026. Os bindings `segredo-vpss`, `/root/CentralDark`, PM2 e Caddy abaixo são históricos de outro ambiente; não os impor à Contabo sem owner/readback.
-   - Measure in one ssh: `/root/CentralDark` HEAD, `/var/lib/centraldark/canonical-main` HEAD, `origin/main`, branch, dirty porcelain, PM2 with `PM2_HOME=/root/.pm2`, Caddy live import, `:9400`, public health.
-   - Canonical-main is the source of truth for already-promoted files. `/root/CentralDark` checkout may lag; do not reset the whole tree to "fix" two files.
-   - Classify every dirty path before any sync (`GENERATED` / `RUNTIME_STATE` / `CASA_KNOWLEDGE` / `CANONICAL_CODE` / `SECRET` / `UNKNOWN`). Never stash, reset, or force-clean unclassified dirty.
-   - If checkout is **behind** live `origin/main`, dirty does **not** overlap the main file delta, and the worktree allows it: `git -C /root/CentralDark merge --ff-only origin/main`. Record `VPS_HEAD_BEFORE` and `VPS_HEAD_AFTER`. Generated/runtime dirty stays.
-   - If a child PR is still OPEN: sync VPS to **live main only**. Do not copy or restart from the child branch. `MERGED != DEPLOYED`; OPEN child is not a deploy source.
-4. **Diff only the authorized files** against canonical-main (and against live Caddy if a Caddyfile is in scope).
-5. **Backup** those files next to the owner (`_tmp/microdeploy-<utc>/`).
-6. **Copy from canonical-main** (already at expected main SHA) into the runtime owner paths. Do not rewrite `/etc/caddy` if the managed import already matches.
-7. **Prove compile/validate**: `python3 -m py_compile` for Python; `caddy validate --config /etc/caddy/Caddyfile` for Caddy.
-8. **Restart only if content changed** and only the owning process.
-9. **Counterproof** both stripped upstream and public prefixed URL. Capture PM2 restart deltas so you can assert no other process moved.
+3. **VPS externa:** usar a receita Windows/Contabo acima e medir o owner atual: EasyPanel/Docker, labels Compose/Swarm, imagem ativa, redes, health e checkout de promoção identificado. Não pressupor `/root/CentralDark`, PM2, Caddy, systemd ou porta 9400: são bindings históricos de outros ambientes.
+   - Classificar dirty paths antes de sincronizar (`GENERATED` / `RUNTIME_STATE` / `CASA_KNOWLEDGE` / `CANONICAL_CODE` / `SECRET` / `UNKNOWN`); não limpar, resetar ou stashear à força.
+   - Só atualizar o checkout autorizado em fast-forward, após verificar raiz, estado e ancestralidade. PR OPEN não é fonte de deploy produtivo: sincronizar apenas MAIN autorizada e fixada.
+4. **Diff causal:** comparar somente o fileset autorizado com a fonte MAIN pinada e o owner real. Ler os dois Compose efetivamente usados quando o alvo for MCP produtivo; preservar override e configuração gerada do painel.
+5. **Backup/reversão:** preparar somente o owner alterado e referências privadas já existentes, sem exportar segredos.
+6. **Aplicar** pelo executor autorizado do driver real, preservando imagem (quando delta for somente configuração), redes, volumes, referências de ambiente e demais serviços. Não aplicar snapshot antigo integralmente.
+7. **Validar** sintaxe, configuração efetiva e testes pertinentes ao delta antes da promoção.
+8. **Restart/recreate** somente se necessário ao efeito autorizado e somente no owner confirmado.
+9. **Contraprova** de health, autenticação e efeito específico no destino; comparar estado dos demais serviços. MCP health 200, DNS do Hermes, API autenticada e delegação são provas separadas.
 10. **Receipt** under `<ENVIRONMENT_ROOT>/LOGS/CASA/...` with MAIN_HEAD, CASA_HEAD, VPS_SOURCE, RUNTIME_OWNER, health codes, deployed blob SHAs, UNKNOWN list. Persist the owner as a repo-relative path and record the resolved absolute path only as execution evidence. Stop. Do not crystallize a dirty checkout as main.
 
 ## Hermes Desktop boot/update failure trigger
@@ -336,7 +333,7 @@ Required move:
 
 1. Load this skill and `references/hermes-desktop-communication-style.md`.
 2. Measure the local Hermes install (`hermes --version`, `hermes doctor` or targeted status, running Hermes/Python processes, recent logs under `%LOCALAPPDATA%\\hermes\\logs`).
-3. If local Desktop/backend is down, use the authorized current VPS as alternate body only when the route works (Contabo: `ssh contabo`; `segredo-vpss` is historical). Prove SSH to that target, `hermes --version`, `hermes cron list`, ports/firewall, and CentralDark workdir state before declaring blocked.
+3. If local Desktop/backend is down, use the authorized current VPS only when its route works (Contabo: native Windows `ssh.exe contabo`; `segredo-vpss` is historical). Resolve the live Hermes container and run the pertinent native status inside its authorized owner; do not infer host CLI/systemd bindings. Prove SSH, service health, permissions and actual workdir separately.
 4. Do not claim CentralDark is down because one surface failed. Surface failure means `SURFACE=DOWN|DEGRADED`; organism status depends on alternate channel proof.
 5. For update-related boot hangs, check whether the install is finishing dependency sync before killing processes. Prefer `hermes pm install`/`hermes update --yes --keep-stash --no-gateway-restart` only when safe and measured; do not use `--force-venv` unless CHEFE explicitly authorizes.
 6. Receipt must separate: `LOCAL_DESKTOP`, `LOCAL_BACKEND`, `LOCAL_CLI`, `VPS_SSH`, `VPS_HERMES`, `CENTRALDARK_OPS_ROUTE`, `BLOCKER_EXACT`.
