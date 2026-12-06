@@ -26,7 +26,7 @@ SVG / PNG / ASCII terminal. Não precisa de browser.
 **Uso rápido:**
 ```bash
 cd skills/pretty-mermaid
-npm install   # 1x
+npm ci --ignore-scripts --no-audit --no-fund   # lockfile versionado
 node scripts/render.mjs \
   --input examples/centraldark-arquitetura.mmd \
   --output examples/centraldark-arquitetura.svg \
@@ -37,6 +37,27 @@ node scripts/render.mjs \
 
 **CURRENT 06/12:** a fonte `.mmd` foi reconciliada com EasyPanel/Contabo e WSL2. Os `.svg` e `.png` antigos permanecem snapshots de exemplo até nova renderização validada; não usar como mapa de produção. Consultar a fonte Mermaid e os owners SSH/EasyPanel.
 — Arquitetura Casa ↔ GitHub ↔ VPS com tema tokyo-night.
+
+## Preparação e validação local (Casa / Forja)
+
+O wrapper existente `skills/mermaid_render.py` usa primeiro o renderer local. O
+`package.json` e o `package-lock.json` em `skills/pretty-mermaid/` já contêm as
+dependências necessárias: beautiful-mermaid e @resvg/resvg-js. Não instalar
+globais nem versionar node_modules.
+
+A partir de CentralDark-Core:
+
+```bash
+python skills/mermaid_render.py skills/pretty-mermaid/examples/centraldark-arquitetura.mmd --install-deps --svg arquitetura.svg --png arquitetura.png --ascii arquitetura.txt
+```
+
+O wrapper valida a saída e só substitui o destino após sucesso. O fallback
+mmdc local é usado quando disponível; Kroki externo requer `--allow-external`
+e autorização para enviar aquele conteúdo. Não enviar mapas internos a serviços
+externos por falta de dependência. Para validar uma alteração, usar o mesmo
+blob da fonte e registrar o renderer, seu lockfile, a saída e a prova visual.
+Se falhar, preservar os exports anteriores e marcar RENDER=FAIL/UNKNOWN;
+não substituir o desenho nem declarar runtime PASS.
 
 ## Como escolher
 
