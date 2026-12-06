@@ -14,7 +14,7 @@ Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece
 | Alvo | Origem/cliente preferencial | Binding | Estado e limite |
 |---|---|---|---|
 | Contabo, VPS externa | PowerShell da Casa SEGREDO, **`ssh.exe` nativo Windows** | alias `contabo`; host confirmado `vmi3790535`, usuário `root`, diretório `/root`; IP documentado `144.91.114.42` | BatchMode autenticou sem prompt e exit 0 em 06/12; IP de origem documentado em API-CENTRALDARK; não substituir alias por IP nem presumir IP imutável |
-| Forja = VPS Local = VPS da Casa | openKylin WSL2 no SEGREDO | `wsl.exe -d openKylin --exec <comando>` ou alias `openkylin` pelo arquivo separado `config_openkylin` | Prova 29/11; rota e credenciais distintas da Contabo |
+| DEV CASA (Forja / VPS Local / VPS da Casa) | openKylin WSL2 no SEGREDO | `wsl.exe -d openKylin --exec <comando>` ou alias `openkylin` pelo arquivo separado `config_openkylin` | Prova 29/11; rota e credenciais distintas da Contabo |
 | Windows → WSL → SSH Contabo | SSH iniciado **dentro** do openKylin | alias `contabo` | FALHOU nesta rodada: Permission denied (publickey,password). Não substituir o cliente Windows nem pedir senha por essa falha |
 | Servidor legado / Hostinger | Git OpenSSH histórico | `Segredo-VPS` / `segredo-vpss`, `89.117.78.124:22` | Evidência histórica de outubro; não é alias/IP padrão da Contabo. Preservar configuração protegida; não reativar por inferência |
 | VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Não é o WSL2 atual; IP NAT antigo exige remedição |
