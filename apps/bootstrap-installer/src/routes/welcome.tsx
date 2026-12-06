@@ -47,7 +47,7 @@ export default function Welcome({ onForja, onInstall, onCatalog, installLabel = 
         </p>
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <HackeryButton className="centraldark-install-button" label={installLabel} onClick={onInstall} />
-          <HackeryButton className="centraldark-install-button" label="Inventário / Forja" onClick={onForja} />
+          <HackeryButton className="centraldark-install-button" label="Inventário / DEV CASA" onClick={onForja} />
         </div>
         {onCatalog && <HackeryButton className="centraldark-install-button mt-3 w-full justify-center" label="Central de releases" onClick={onCatalog} />}
       </div>
@@ -127,14 +127,14 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded
             <div className="centraldark-launcher-actions">
               <HackeryButton className="centraldark-launcher-primary" label={<><Download size={16} aria-hidden="true" /> {installLabel}</>}
                 disabled={!embedded && !native && !simulated} onClick={onInstall} />
-              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / Forja</>} onClick={onForja} />
+              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / DEV CASA</>} onClick={onForja} />
               <HackeryButton label={<><Layers size={16} aria-hidden="true" /> Central de releases</>} onClick={onCatalog} />
             </div>
           </div>
         </div>
       </div>
       <footer className="centraldark-launcher-dock">
-        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / Forja local' : native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
+        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / DEV CASA' : native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
         <div aria-live="polite"><span>PUBLICAÇÕES</span><strong>{loading ? 'Consultando...' : answered + '/' + RELEASE_SOURCES.length + ' fontes responderam'}</strong></div>
         <div><span>VERSÕES INSTALADAS</span><strong>Inventário a validar</strong></div>
       </footer>
