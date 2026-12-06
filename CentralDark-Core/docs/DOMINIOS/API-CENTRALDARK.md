@@ -602,3 +602,19 @@ Se uma regressão aparecer: (a) comparar exatamente o hostname com `.com`; (b) m
 
 **Ponto de continuidade:** validar na sessão já autenticada do Hermex as telas Uso e Projetos, sem exigir novo login. Se Projetos continuar ausente, identificar o endpoint específico do cliente antes de qualquer outro roteamento. `ROUTING_PUBLIC=APROVADO`; `AUTHENTICATED_UI_USAGE=UNKNOWN`; `AUTHENTICATED_UI_PROJECTS=UNKNOWN`; `FIXED_POINT_FULL_APP=PENDENTE`. Evitar replay de resets e da configuração MCP.
 <!-- /CENTRALDARK_HERMEX_INSIGHTS_WORKSPACES_20261205 -->
+
+<!-- CENTRALDARK_HERMEX_READ_ENDPOINTS_20261205 -->
+### Continuidade — leitura autenticada das telas Hermex (05/12/2026, Bahia)
+
+**Fonte:** issues upstream Hermex #1052 (projetos do Hermes são pastas), #1678 (analytics), #1756 (eventos/refresh), #395 (paridade); commits CentralDark `69cf9823`, `151a0f9d`, `72ccb0c6`; cliente Hermex `HermesMobile/Networking/Hermes/HermesREST.swift` e handlers `hermes_cli/web_routers`.
+
+**Problema medido:** embora status/chat/kanban/memória/analytics já tivessem rotas, as leituras `/api/dashboard/plugins`, `/api/dashboard/plugins/catalog`, `/api/model/info`, `/api/skills`, `/api/messaging/platforms`, `/api/config`, `/api/tools/toolsets`, `/api/system/stats`, `/api/plugins/hermex-push/capabilities` retornavam HTTP 418 público. O Traefik enviava caminhos não mapeados ao `cd-api-unmapped`.
+
+**Delta aplicado no runtime da Contabo:** adicionar somente essas nove rotas à regra `cd-api-hermex`, **condicionadas a GET/HEAD** para não abrir escrita por acidente; preservar prioridades, serviço, middlewares, API MCP e roteador de bloqueio geral. Não reiniciar Hermes, não trocar URL nem senha. Backup byte-idêntico `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-read-routes-20261206T022248Z`; SHA-256 anterior `4288be2381f5eaa7551107b8bfe21f50d2e8c2bdef2df06a4d98a8a917bf4014`, posterior `64646ad4d5121765041f1cf93daa45a26edb3f678344808debfee60e6e1aabf6`.
+
+**Contraprova da Casa sem credenciais:** `/api/status=200`, `/api/dashboard/plugins=200`, `/api/dashboard/plugins/catalog=401`, `/api/model/info=200`, `/api/skills=401`, `/api/messaging/platforms=401`, `/api/config=401`, `/api/tools/toolsets=401`, `/api/system/stats=401`, `/api/plugins/hermex-push/capabilities=401`, `/api/mcp=401`, `/api/workspaces=418` (legado intencionalmente não promovido). O backend permite acesso anônimo apenas aos endpoints que ele já define públicos (`/api/dashboard/plugins`, `/api/model/info`); os demais seguem autenticados. HTTP 401 sem sessão prova que o proxy encaminha e o backend exige autenticação, não que a tela autenticada tenha carregado.
+
+**GitHub:** source `infra/easypanel/traefik/centraldark-api.yaml` atualizado na `main` pelo commit `7093ffb927e4816dab8c3c08758f4b38ec80f1e5`. `FIXED_POINT_EDGE_9_READ_ENDPOINTS=APROVADO`; `FIXED_POINT_HERMEX_ALL_FEATURES=PENDENTE`, pois ainda faltam contraprova de sessões autenticadas do iPhone e inventário de outras rotas/escritas por tela. Não ativar `PathPrefix(/api/)` global nem reexecutar resets da senha.
+
+**Delegação Hermes VPS:** `hermes --version` no contêiner mostrou `vunknown (2026.9.24)`, `hermes status` confirmou gateway funcionando; a chamada de diagnóstico como usuário errado encontrou `unsafe_control_path`, e a chamada com UID 10000 expirou sem veredito. Não alterar proprietário de volume ou reiniciar gateway para contornar sem diagnóstico específico.
+<!-- /CENTRALDARK_HERMEX_READ_ENDPOINTS_20261205 -->
