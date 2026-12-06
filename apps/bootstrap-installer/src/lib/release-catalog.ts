@@ -1,12 +1,12 @@
 // Single catalog owner shared by the Cockpit and native installer.
 export * from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts'
 
-import { fetchReleaseCatalog as sharedFetch, RELEASE_SOURCES } from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog'
+import { fetchReleaseCatalog as sharedFetch, RELEASE_SOURCES } from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts'
 
 // Reuse the shared parser and sources. Only this protected DEV preview uses the
 // local, read-only release feed. Native and other surfaces keep their transport.
 export function fetchReleaseCatalog(request: typeof fetch = fetch, signal?: AbortSignal) {
-  if (!import.meta.env.DEV || import.meta.env.BASE_URL !== '/install/' || '__TAURI_INTERNALS__' in window || request !== fetch) {
+  if (request !== fetch || !import.meta.env?.DEV || import.meta.env.BASE_URL !== '/install/' || '__TAURI_INTERNALS__' in window) {
     return sharedFetch(request, signal)
   }
   const devRequest: typeof fetch = (input, init) => {
