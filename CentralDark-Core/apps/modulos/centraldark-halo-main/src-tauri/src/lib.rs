@@ -1,6 +1,7 @@
 mod halo_focus;
 mod logging;
 mod platform;
+mod ragnarok_cursor;
 mod session_vault;
 mod settings;
 mod state;
@@ -461,6 +462,7 @@ pub fn run() {
         eprintln!("Não foi possível iniciar os registros do Segredo Agente Remoto: {error}");
     }
     std::panic::set_hook(Box::new(|info| {
+        ragnarok_cursor::restore_system_cursors();
         // Source line only, never the panic payload or local filesystem paths.
         if let Some(location) = info.location() {
             log::error!("AGENT_DIAG stage=native_runtime state=error code=RUST_PANIC line={}", location.line());
@@ -517,6 +519,7 @@ pub fn run() {
                 .set_activation_policy(tauri::ActivationPolicy::Accessory)?;
 
             let overlays = sync_overlays(app.handle()).map_err(std::io::Error::other)?;
+            ragnarok_cursor::spawn_ragnarok_cursor();
             log::info!("Sobreposições prontas para {} monitor(es)", overlays.len());
             tray::create_tray(app.handle())?;
             // O DEV abre a MESMA janela React automaticamente para personalização;
@@ -599,6 +602,7 @@ pub fn run() {
 
     app.run(|app_handle, event| {
         if let tauri::RunEvent::ExitRequested { .. } = event {
+            ragnarok_cursor::restore_system_cursors();
             render_state(app_handle, HaloState::Idle, &HaloTarget::All);
             log::info!("Segredo Agente Remoto encerrado");
         }
@@ -636,6 +640,7 @@ fn open_logs() -> Result<(), String> {
 
 #[tauri::command]
 fn quit_app(app: AppHandle) {
+    ragnarok_cursor::restore_system_cursors();
     render_state(&app, HaloState::Idle, &HaloTarget::All);
     app.exit(0);
 }
