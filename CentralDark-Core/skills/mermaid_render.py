@@ -58,7 +58,7 @@ def valid_output(path, fmt):
         return False
 
 
-def render_pretty(source, target, fmt, theme):
+def render_pretty(source, target, fmt, theme, width):
     if not pretty_ready():
         return False
     cmd = ["node", "scripts/render.mjs", "--input", str(source),
@@ -66,13 +66,15 @@ def render_pretty(source, target, fmt, theme):
            "--format", "ascii" if fmt == "txt" else fmt]
     if fmt == "txt":
         cmd += ["--color-mode", "none"]
+    elif fmt == "png":
+        cmd += ["--width", str(width)]
     return run(cmd, cwd=PRETTY_SKILL) and valid_output(target, fmt)
 
 
-def render_mmdc(source, target, fmt):
+def render_mmdc(source, target, fmt, width):
     cli = shutil.which("mmdc")
     return bool(cli and fmt in ("svg", "png")
-                and run([cli, "-i", str(source), "-o", str(target)])
+                and run([cli, "-i", str(source), "-o", str(target), "-w", str(width)])
                 and valid_output(target, fmt))
 
 
@@ -86,13 +88,13 @@ def render_kroki(source, target, fmt):
                 and valid_output(target, fmt))
 
 
-def render(source, destination, fmt, theme, allow_external=False):
+def render(source, destination, fmt, theme, allow_external=False, width=2400):
     # Temporary output in the destination filesystem; never replace a valid
     # existing export with a failed response or a stale file.
     with tempfile.TemporaryDirectory(prefix=".mermaid-", dir=destination.parent) as d:
         target = Path(d) / ("diagram." + fmt)
-        routes = [("pretty-mermaid", lambda: render_pretty(source, target, fmt, theme)),
-                  ("mmdc", lambda: render_mmdc(source, target, fmt))]
+        routes = [("pretty-mermaid", lambda: render_pretty(source, target, fmt, theme, width)),
+                  ("mmdc", lambda: render_mmdc(source, target, fmt, width))]
         if allow_external:
             routes.append(("kroki", lambda: render_kroki(source, target, fmt)))
         for name, attempt in routes:
@@ -110,11 +112,14 @@ def main():
     ap.add_argument("--png")
     ap.add_argument("--ascii")
     ap.add_argument("--theme", default="tokyo-night")
+    ap.add_argument("--width", type=int, default=2400, help="largura PNG local (100-10000)")
     ap.add_argument("--install-deps", action="store_true",
                     help="preparar dependências locais pelo lockfile existente")
     ap.add_argument("--allow-external", action="store_true",
                     help="autorizar envio da fonte ao serviço externo Kroki")
     args = ap.parse_args()
+    if not 100 <= args.width <= 10000:
+        ap.error("width deve estar entre 100 e 10000")
     source = Path(args.mmd).resolve()
     if not source.is_file():
         ap.error("fonte Mermaid inexistente")
@@ -128,7 +133,7 @@ def main():
         destination = Path(p).resolve()
         if destination == source:
             ap.error("destino nao pode sobrescrever a fonte")
-        engine = render(source, destination, fmt, args.theme, args.allow_external)
+        engine = render(source, destination, fmt, args.theme, args.allow_external, args.width)
         if not engine:
             print("RENDER_FAILED: " + str(destination), file=sys.stderr)
             return 1
