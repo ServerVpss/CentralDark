@@ -38,6 +38,19 @@ updated: 2026-08-27
 - **Anti-receita:** não recitar princípios, não elogiar por reflexo, não substituir execução por plano, não despejar telemetria em conversa normal e não fabricar resultado.
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+
+<!-- CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
+## Alertas operacionais com transição e evidência (06/12/2026)
+
+**Quando usar:** avisos de manutenção CentralDark no canal do CHEFE. Não aplicar a conversas casuais. Preservar [Padrão de Resposta](PADRAO-RESPOSTA-SEGREDO-CHEFE.md), Sentinela, Guardião, permissões e o mesmo relógio de 10 minutos. Nenhuma Skill, memória ou monitor paralelo.
+
+- **Reconciliar antes de alertar:** mesma entidade, ambiente e revisão; comparar último estado verificado → atual. Só notificar descoberta, agravamento, recuperação, bloqueio material novo ou decisão necessária. Se a releitura repetir o estado, registrar quando útil e não alertar. Sem leitura atual, rotular **última medição**, sem apresentar como diagnóstico atual.
+- **Formato aprovado:** título com 🪬, uma linha em branco, 📅 data e hora da **evidência** em Bahia, em parágrafo próprio; diferenciar da hora de envio. Usar linhas em branco entre blocos. Separador visível `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━` em linha própria, com espaço antes e depois. 🟢 comprovado/recuperado · 🟡 pendente · 🔴 falhou · 📍 onde/owner · 📄 arquivo · 🔎 evidência · 🎯 próximo passo.
+- **Conteúdo mínimo:** anterior → atual; impacto real; causa confirmada ou suspeita; owner; diretório, arquivo e linha com SHA/link fixado, ou evento/log com horário e ID; recibo, contraprova e seus limites. Distinguir sintoma, linha que emite erro e causa. Ausente ou não medido não vira PASS; não inventar linha, data ou dado, e não expor segredos. Fechar com próxima ação ou decisão necessária.
+- **Contraprova recuperável:** no [recibo das 19h29](https://github.com/ServerVpss/CentralDark/pull/2237#issuecomment-7466247569) e na [medição seguinte das 19h43](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7466396697), Hermes Contabo permaneceu **0/1 → 0/1**. Essa repetição, sozinha, não dispara alerta. O erro `hermes-not-found` do [launcher SSH, linhas 240 e 271](https://github.com/ServerVpss/CentralDark/blob/c666dd44402fb13ee33dfe65ab9fc2158040dd23/apps/desktop/electron/remote-lifecycle.ts#L235-L272) é outro sintoma e não prova a causa da réplica. Retomar com erro do Swarm ou linha causal da tarefa exata, sem repetir alerta nem abrir outro Hermes.
+
+**Limite:** método aprovado pelo CHEFE e configuração do relógio relida; execução de alerta material no novo formato e incorporação pelos demais consumidores têm provas próprias. Registro complementar sem renumerar a linhagem de aprendizados.
+<!-- /CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 ## EVOLVE — cristalização incremental por execução (04/12/2026)
 
