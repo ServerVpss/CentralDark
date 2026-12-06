@@ -9,6 +9,38 @@ O control plane oficial e as fronteiras OAuth abaixo permanecem o contrato. Para
 
 A leitura atual confirmou MCP produtivo HTTP 200 e Hermes em execução, mas o binding privado do Hermes estava ausente e DNS interno falhou ([contrato nativo](../../infra/api/hermes/README.md#current--06122026)). A rota própria Casa respondeu list_processes nesta rodada; list_sessions falhou. Isso não comprova paridade do transporte próprio pareado, captura ou execução reversa. O seletor Commander/Tailscale/fallback está no PR #2236 e não foi promovido. Não confundir o fallback de terceiro autorizado para operações da Casa com requisito do produto. Não abrir portas nem ativar outra ponte por causa deste inventário.
 
+### Mapa visual das fronteiras (Mermaid)
+
+```mermaid
+flowchart LR
+    USER["Cliente autorizado / Casa"]
+    CP["Control plane MCP<br/>mcp.centralldark.com/mcp"]
+    VPS["Contabo / EasyPanel"]
+    SSH["PowerShell Windows / ssh.exe contabo<br/>exit 0 sem senha"]
+    BRIDGE["Casa Commander nativo<br/>list_processes PASS"]
+    SESSION["list_sessions: FAIL<br/>paridade nao comprovada"]
+    RDC["Desktop Commander externo<br/>fallback opcional autorizado"]
+    SELECT["PR 2236: seletor Commander / Tailscale<br/>nao promovido"]
+    HERMES["Hermes privado :8642<br/>DNS / binding pendentes"]
+    USER -. "contrato OAuth2 PKCE" .-> CP
+    CP -. "owner de producao" .-> VPS
+    USER --> SSH
+    SSH --> VPS
+    CP -. "capacidade propria" .-> BRIDGE
+    BRIDGE --> SESSION
+    BRIDGE -. "candidato" .-> SELECT
+    USER -. "fallback quando autorizado" .-> RDC
+    VPS -. "API interna nao alcancada" .-> HERMES
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class SSH,BRIDGE cd26ok
+    class SESSION,SELECT,HERMES cd26pending
+    class RDC cd26hist
+```
+
+O PASS de leitura de processos não confirma sessão visual, shell reverso, execução de ferramenta ou fallback automático.
+
 ## Rota operacional
 
 - **Control plane primário:** `https://mcp.centralldark.com/mcp`
