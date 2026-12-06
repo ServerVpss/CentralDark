@@ -15,6 +15,39 @@ Readback real via SSH nativo Windows, alias `contabo` (host `vmi3790535`, root, 
 | Outros serviços observados | `centraldark_status` (tarefa Swarm), `centraldark-instinto-superior-web`, `centraldark-panel-edge`, `centraldark-mcp-cloudflared`, `centraldark-mcp-dev-cloudflared`, `centraldark-cockpit-dev`, `centraldark-hermes-8643-bridge` | Processos/contêineres em execução; portas e health individuais não medidos; nome não prova endpoint |
 | Dashboard Hermes separado | `centraldark-hermes-dashboard` | Exited (143); não iniciar outro motor por causa deste inventário |
 
+### Topologia observada (Mermaid)
+
+```mermaid
+flowchart TD
+    SSH["Casa Windows: ssh.exe contabo"] --> HOST["Contabo vmi3790535"]
+    subgraph EP["EasyPanel / Docker - medicao 06/12"]
+        BASE["docker-compose.yml"]
+        OVERRIDE["docker-compose.override.yml"]
+        BASE --> PROD["centraldark_mcp-mcp-1<br/>imagem 1cdb8f8-owner-binding"]
+        OVERRIDE --> PROD
+        PROD --> HEALTH["127.0.0.1:9100/health<br/>HTTP 200"]
+        DEV["centraldark_mcp_dev-mcp-1<br/>ambiente separado"]
+        NET["Rede easypanel<br/>membros observados"]
+        LOCALNET["centraldark_mcp_default"]
+        H["centraldark_centraldark-agent<br/>Swarm: container UP"]
+        PROD --- NET
+        PROD --- LOCALNET
+        DEV --- NET
+        H --- NET
+        PROD -. "URL ausente / DNS ENOTFOUND" .-> H
+        API["Hermes API :8642<br/>health e auth pendentes"]
+        H -. "contrato privado" .-> API
+    end
+    HOST --> EP
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class HEALTH,SSH cd26ok
+    class API cd26pending
+```
+
+A associação a uma rede Docker não confirma resolução DNS ou API. Nenhuma seta pública, porta ou listener novo foi criado.
+
 ### Compose efetivamente consumido pelo MCP produtivo
 
 Diretório de trabalho obtido das labels Docker: `/etc/easypanel/projects/centraldark/mcp/code`. São **dois** arquivos, nesta ordem:

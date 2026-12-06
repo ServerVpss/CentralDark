@@ -20,6 +20,28 @@ Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece
 | VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Não é o WSL2 atual; IP NAT antigo exige remedição |
 | Tailscale/Casa Commander | Transporte privado do Agente Remoto | resolver peer/serviço real conforme catálogo | Não é requisito do SSH Windows para Contabo; online não prova execução nem sentido reverso |
 
+### Mapa visual do owner SSH
+
+```mermaid
+flowchart TD
+    WIN["Casa SEGREDO / PowerShell Windows"]
+    WIN -->|ssh.exe contabo / exit 0| CONTABO["Contabo vmi3790535<br/>root / /root<br/>IP documentado: 144.91.114.42"]
+    WIN -->|wsl.exe -d openKylin --exec| FORJA["Forja local / WSL2 openKylin"]
+    WIN -->|config_openkylin / alias openkylin| FORJA
+    FORJA -. "SSH Contabo dentro do WSL: Permission denied" .-> CONTABO
+    LEGACY["Segredo-VPS / segredo-vpss<br/>89.117.78.124:22 / Hostinger<br/>Git SSH historico"]
+    VM["VMware / openkylin-vm<br/>binding historico separado"]
+    WIN -. "historico, nao fallback" .-> LEGACY
+    WIN -. "historico, remedir" .-> VM
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class CONTABO,FORJA cd26ok
+    class LEGACY,VM cd26hist
+```
+
+Verde representa a prova datada do acesso, não todos os serviços. A rota Windows não depende do WSL ou do Tailscale. O acesso reverso e a API Hermes são provas distintas.
+
 ### Receita exata comprovada (leitura)
 
 No **PowerShell nativo do Windows SEGREDO**, usar o alias já configurado, sem ler/copiar chave nem modificar a configuração:
