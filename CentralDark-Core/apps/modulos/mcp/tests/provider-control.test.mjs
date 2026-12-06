@@ -71,6 +71,7 @@ test("status de credencial nunca devolve valor", () => {
     CONTABO_API_PASSWORD: "pwd",
     TAILSCALE_API_KEY: "configured-not-a-secret",
     BUILDKITE_API_TOKEN: "configured-not-a-secret",
+    EASYPANEL_API_KEY: "fixture-easypanel-not-a-real-key",
   };
   const status = providerCredentialStatus(env);
   assert.deepEqual(status, {
@@ -83,6 +84,7 @@ test("status de credencial nunca devolve valor", () => {
     },
     tailscale: { TAILSCALE_API_KEY: "CONFIGURED" },
     buildkite: { BUILDKITE_API_TOKEN: "CONFIGURED" },
+    easypanel: { EASYPANEL_API_KEY: "CONFIGURED" },
   });
   const serialized = JSON.stringify(status);
   for (const value of Object.values(env)) assert.equal(serialized.includes(value), false);
