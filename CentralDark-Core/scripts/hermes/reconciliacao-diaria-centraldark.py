@@ -135,13 +135,35 @@ class NotepadStore:
         self.run, self.hermes = runner, hermes
 
     def load(self):
-        result = self.run([self.hermes, "cron", "notepad", JOB_ID, "get", NOTE_KEY])
-        output = ANSI.sub("", result["out"]).strip()
+        argv = [self.hermes, "cron", "notepad", JOB_ID, "get", NOTE_KEY]
         missing = f"No notepad key '{NOTE_KEY}' for job {JOB_ID}."
-        if result["code"] == 1 and output == missing and not result["timeout"]:
-            return {"schema": SCHEMA}
-        if result["code"] != 0:
-            raise Blocked("NATIVE_NOTEPAD_READ_FAILED")
+        # Only retry a confirmed transient READ, never a write or an unknown cursor.
+        # ProcessRunner retains the shared tick deadline on every attempt.
+        for attempt in range(2):
+            result = self.run(argv)
+            output = ANSI.sub("", result["out"]).strip()
+            if result["code"] == 1 and output == missing and not result["timeout"]:
+                return {"schema": SCHEMA}
+            if result["code"] == 0 and not result["timeout"]:
+                break
+            diagnostic = ANSI.sub("", str(result.get("err", ""))).lower()
+            if result["timeout"]:
+                reason = "TIMEOUT"
+            elif re.search(r"\b(?:database(?: table)? is locked|database is busy|sqlite_busy|sqlite_locked)\b", diagnostic):
+                reason = "SQLITE_LOCKED"
+            elif "unicodeencodeerror" in diagnostic or "unicodedecodeerror" in diagnostic:
+                reason = "ENCODING"
+            elif "permission denied" in diagnostic or "access is denied" in diagnostic:
+                reason = "ACCESS_DENIED"
+            elif "unrecognized arguments" in diagnostic or "invalid choice" in diagnostic:
+                reason = "CLI_MISMATCH"
+            else:
+                reason = "CLI_EXIT"
+            if attempt == 0 and reason in {"TIMEOUT", "SQLITE_LOCKED"}:
+                time.sleep(0.5)
+                continue
+            # Never include raw output or private cursor contents in a delivery.
+            raise Blocked("NATIVE_NOTEPAD_READ_FAILED:" + reason)
         try:
             value = json.loads(output)
         except ValueError:

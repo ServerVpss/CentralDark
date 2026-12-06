@@ -506,6 +506,40 @@ class BoundaryTests(unittest.TestCase):
             with self.assertRaises(m.Blocked):
                 m.NotepadStore(bad).load()
 
+    def test_native_notepad_retries_only_transient_reads(self):
+        valid = {"code": 0, "timeout": False, "out": json.dumps({"schema": m.SCHEMA}), "err": ""}
+        for failure in (
+            {"code": None, "timeout": True, "out": "", "err": ""},
+            {"code": 1, "timeout": False, "out": "", "err": "sqlite3.OperationalError: database is locked"},
+        ):
+            calls = []
+            def runner(argv, **kwargs):
+                calls.append(argv)
+                return failure if len(calls) == 1 else valid
+            with patch.object(m.time, "sleep"):
+                self.assertEqual(m.NotepadStore(runner).load(), {"schema": m.SCHEMA})
+            self.assertEqual([a[4] for a in calls], ["get", "get"])
+
+    def test_native_notepad_exhausted_transient_read_is_not_empty_cursor(self):
+        calls = []
+        def locked(argv, **kwargs):
+            calls.append(argv)
+            return {"code": 1, "timeout": False, "out": "", "err": "database is locked; PRIVATE_CURSOR"}
+        with patch.object(m.time, "sleep"):
+            with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_READ_FAILED:SQLITE_LOCKED$"):
+                m.NotepadStore(locked).load()
+        self.assertEqual([a[4] for a in calls], ["get", "get"])
+
+    def test_native_notepad_permanent_failure_no_retry_or_private_output(self):
+        for err, reason in (("permission denied", "ACCESS_DENIED"), ("UnicodeEncodeError", "ENCODING"), ("invalid choice", "CLI_MISMATCH"), ("unexpected PRIVATE_CURSOR", "CLI_EXIT")):
+            calls = []
+            def fail(argv, **kwargs):
+                calls.append(argv)
+                return {"code": 1, "timeout": False, "out": "", "err": err}
+            with self.assertRaisesRegex(m.Blocked, "^NATIVE_NOTEPAD_READ_FAILED:" + reason + "$"):
+                m.NotepadStore(fail).load()
+            self.assertEqual(len(calls), 1)
+
     def test_native_notepad_writes_then_reads_back_exact_value(self):
         saved, calls = {}, []
         def runner(argv, **kwargs):
