@@ -793,3 +793,11 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - [ ] **UNKNOWN:** espelho Obsidian do checklist não localizado nesta execução; HUD local foi lido como projeção existente, não como autoridade. HUD mantém 7 missões e `Pendências.md` mantém 8 itens; divergência de projeção permanece sem mutação física.
 
 **Estado consolidado:** `FAIL` para convergência VPS/main; `PASS` apenas para os claims MCP/gateway medidos; `UNKNOWN` para PM2 e espelho do checklist. `FIXED_POINT=false`.
+
+### 2026-12-06 — Portabilidade do CentralDark Plugin
+
+- **CHECK-IN:** retomei o [PR #2244](https://github.com/ServerVpss/CentralDark/pull/2244) mantendo a Estação offline, o cofre e a instalação existente.
+- **JORNADA:** distingui raiz do repositório, Core, vault, pasta carregada pelo Obsidian e pasta do Hermes. O HTML, o atualizador e o rollback usam a pasta informada pelo manifesto; a semântica usa uma raiz explícita ou BOOT/LEIA na cadeia ancestral do vault.
+- **CHECKLIST:** build e sintaxe aprovados; 39 asserções isoladas cobriram caminhos Windows com letras diferentes, Linux, espaços/acentos, vault externo, backup e rollback em adaptador de teste. Nenhuma dessas provas representa instalação real.
+- **CHECKPOINT:** a disposição `plugins/plugins` é um fato do filesystem, não prova de qual pasta o Obsidian carrega. O HTML está preservado; o bundle legado não foi substituído, pois diverge da release e há capacidades não reconciliadas.
+- **CHECK-OUT / NEXT_CURSOR:** confirmar a pasta ativa pela configuração do Obsidian; reconciliar Hermes Live/HUD com o owner do bundle antes de testar abertura, atualização e rollback no Windows. Sem release, sincronização real ou FIXED_POINT por este recibo.
