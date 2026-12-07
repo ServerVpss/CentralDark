@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Welcome from '../../../../bootstrap-installer/src/routes/welcome'
 import Forja from '../../../../bootstrap-installer/src/routes/forja'
+import ReleaseCatalog from '../../../../bootstrap-installer/src/routes/release-catalog'
 import '../../../../bootstrap-installer/src/forja-embedded.css'
 
 type Answer = { exit_code: number | null; output: string }
@@ -14,7 +15,7 @@ const api = {
   }
 }
 export function ForjaIntegrated() {
-  const [page, setPage] = useState<'welcome'|'inventory'|'plan'>('welcome')
+  const [page, setPage] = useState<'welcome'|'inventory'|'plan'|'catalog'>('welcome')
   const [result, setResult] = useState<Answer|null>(null)
   const [error, setError] = useState('')
   const plan = () => {
@@ -22,8 +23,9 @@ export function ForjaIntegrated() {
     void (bridge()?.plan() ?? Promise.reject(new Error('Ponte Forja indisponivel'))).then(setResult).catch(e => setError(String(e)))
   }
   return <div className="centraldark-embedded-forja">
-    {page === 'welcome' && <Welcome embedded installLabel="Planejar instalação" onForja={() => setPage('inventory')} onInstall={plan} />}
+    {page === 'welcome' && <Welcome embedded installLabel="Planejar instalação" onForja={() => setPage('inventory')} onInstall={plan} onCatalog={() => setPage('catalog')} />}
     {page === 'inventory' && <Forja onBack={() => setPage('welcome')} api={api} readOnly />}
+    {page === 'catalog' && <ReleaseCatalog onBack={() => setPage('welcome')} loadInventory={undefined} openExternal={async url => { await window.hermesDesktop.openExternal(url) }} />}
     {page === 'plan' && <section className="p-6">
       <button type="button" onClick={() => setPage('welcome')} className="rounded border px-4 py-2">Voltar</button>
       <h1>Forja — plano de instalação</h1>

@@ -1,0 +1,36 @@
+/* Local-only organization tools reused from the original Cockpit. */
+.cdos-cockpit-native-tasks { display:grid;gap:13px;min-width:0; }
+.cdos-cockpit-native-tasks form {display:flex;gap:9px;align-items:center;flex-wrap:wrap;}
+.cdos-cockpit-native-tasks form input { flex:1; min-width:180px; }
+.cdos-cockpit-native-tasks form button,
+.cdos-cockpit-native-notes button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  color:var(--cdos-bg);background:var(--cdos-gold);
+  border:1px solid var(--cdos-gold);border-radius:8px;
+  padding:8px 12px;font-size:12px;font-weight:650;
+}
+.cdos-cockpit-native-tasks form button:disabled {opacity:.45;cursor:not-allowed;}
+.cdos-cockpit-native-task-columns { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.cdos-cockpit-native-task-columns > section {
+  min-width:0;padding:12px;background:var(--cdos-bg);border:1px solid var(--cdos-border);border-radius:9px;
+}
+.cdos-cockpit-native-task-columns h3 {
+  display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;margin:0 0 10px;
+}
+.cdos-cockpit-native-task-columns h3 span {color:var(--cdos-gold);}
+.cdos-cockpit-native-task {
+  display:flex;align-items:center;justify-content:space-between;gap:9px;
+  padding:9px 8px;margin-top:5px;border:1px solid var(--cdos-border);border-radius:7px;
+  color:var(--cdos-ink);font-size:11px;overflow-wrap:anywhere;
+}
+.cdos-cockpit-native-task button {color:var(--cdos-gold);border:0;background:transparent;}
+.cdos-cockpit-task-empty {font-size:11px;color:var(--cdos-muted);}
+.cdos-cockpit-native-notes {display:grid;gap:8px;}
+.cdos-cockpit-native-notes > div {display:flex;align-items:center;gap:9px;font-size:11px;color:var(--cdos-muted);}
+.cdos-cockpit-native-notes > div button {margin-left:auto;}
+.cdos-cockpit-native-notes textarea {min-height:130px;resize:vertical;}
+.cdos-cockpit-toast {margin:8px 0;padding:10px 12px;border:1px solid var(--cdos-gold);
+  border-radius:9px;color:var(--cdos-ink);background:var(--cdos-panel);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;}
+.cdos-cockpit-toast button {border:0;color:var(--cdos-gold);background:transparent;font-size:17px;}
+@media (max-width:720px){.cdos-cockpit-native-task-columns{grid-template-columns:minmax(0,1fr);}}

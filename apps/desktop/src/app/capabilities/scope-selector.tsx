@@ -7,6 +7,7 @@ import type { DesktopRosterAgent } from '@/global'
 import { getProfiles, type ProfileScope, profileScopeKey } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
+import { connectionLabelForDisplay } from '@/lib/connection-display'
 import { activeGatewayConnectionId } from '@/store/gateway'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 
@@ -51,6 +52,7 @@ export function useCapabilityScope({
   fixedConnection?: string
   fixedProfile?: string
 }): CapabilityScope {
+  const { t } = useI18n()
   const activeProfile = useStore($activeGatewayProfile)
   const [scopeOverride, setScopeOverride] = useState<null | string | { connectionId: string; profile: string }>(null)
 
@@ -114,22 +116,24 @@ export function useCapabilityScope({
     if (multiConnection && rosterData?.agents?.length) {
       const activeId = activeGatewayConnectionId() ?? 'local'
 
-      return rosterData.agents.map((agent: DesktopRosterAgent) => ({
-        key: `${agent.connectionId}::${agent.profile}`,
-        label:
-          agent.connectionId === activeId
-            ? `${agent.profile} — ${agent.connectionLabel} (current)`
-            : `${agent.profile} — ${agent.connectionLabel}`,
-        value: `${agent.connectionId}::${agent.profile}`
-      }))
+      return rosterData.agents.map((agent: DesktopRosterAgent) => {
+        const profile = agent.profile === 'default' ? t.profiles.defaultProfile : agent.profile
+        const gateway = connectionLabelForDisplay({ kind: agent.connectionKind, label: agent.connectionLabel }, t.catalog.thisComputer)
+        const label = t.profiles.fleet.onGateway(profile, gateway)
+        return {
+          key: agent.connectionId + '::' + agent.profile,
+          label: agent.connectionId === activeId ? label + ' (' + t.settings.connections.currentPill + ')' : label,
+          value: agent.connectionId + '::' + agent.profile
+        }
+      })
     }
 
     return (profilesData?.profiles ?? []).map(p => ({
       key: p.name,
-      label: p.is_default ? 'Hermes (default)' : p.name,
+      label: p.is_default && p.name === 'default' ? t.profiles.defaultProfile : p.name,
       value: p.name
     }))
-  }, [multiConnection, profilesData, rosterData])
+  }, [multiConnection, profilesData, rosterData, t])
 
   // The selector's current value must match one option's value exactly. On the
   // roster path an ambient (non-override) scope is the active gateway's

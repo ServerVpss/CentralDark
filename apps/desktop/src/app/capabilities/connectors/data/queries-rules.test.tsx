@@ -7,7 +7,7 @@ import { queryClient } from '@/lib/query-client'
 import { $freeTierTurnCompleted, noteFreeTierTurnComplete } from '@/store/free-tier-sign-in'
 import { setPrimaryGateway, setPrimaryGatewayConnectionId } from '@/store/gateway'
 
-import { connectorsListQueryKey } from './keys'
+import { connectorsListQueryKey, invalidateConnectors } from './keys'
 import { useHostedConnectors } from './queries'
 
 const row = { connected: false, connector: 'notion', enabled: true, gateway_disabled_tools: [] }
@@ -115,5 +115,24 @@ describe('a connected app first seen on a list read', () => {
     await waitFor(() => expect(asked(request, 'connectors.policy.get')).toBe(true))
 
     expect($freeTierTurnCompleted.get()).toBe(before)
+  })
+})
+
+describe('shared connection state across administration and native connector views', () => {
+  it('reflects gateway connection and disconnection in both consumers of the same scope', async () => {
+    const listed = [{ ...row }]
+    const request = gateway(listed)
+    const admin = mount()
+    const native = mount()
+    const state = (view: typeof admin) => view.result.current.rows.find(r => r.slug === 'notion')?.connected
+    await waitFor(() => { expect(state(admin)).toBe(false); expect(state(native)).toBe(false) })
+    expect(request.mock.calls.filter(([name]) => name === 'connectors.list')).toHaveLength(1)
+    listed[0] = { ...row, connected: true }
+    invalidateConnectors('default', 'list', 'accounts')
+    await waitFor(() => { expect(state(native)).toBe(true); expect(state(admin)).toBe(true) })
+    listed[0] = { ...row, connected: false }
+    invalidateConnectors('default', 'list', 'accounts')
+    await waitFor(() => { expect(state(admin)).toBe(false); expect(state(native)).toBe(false) })
+    expect(connectorsListQueryKey({ connectionId: 'another-gateway', profile: 'default' })).not.toEqual(connectorsListQueryKey('default'))
   })
 })
