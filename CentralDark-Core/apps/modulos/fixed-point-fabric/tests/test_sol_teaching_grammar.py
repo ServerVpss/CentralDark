@@ -456,6 +456,59 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
         self.assertIn("Código de verificação", self.response)
         self.assertIn("Resultado: APROVADO", self.response)
 
+    def test_operational_closure_uses_emoji_first_and_hides_machine_cursor(self):
+        expected_lines = (
+            "✅ Feito: [o que foi feito]",
+            "🔍 Evidência: [o que prova que funcionou ou foi conferido]",
+            "⏳ Pendência: [o que ainda falta ou depende de autorização]",
+            "🚀 Próximo passo: [a ação concreta seguinte]",
+            "⚙️ Qual BOOT usar: [o perfil operacional adequado]",
+            "🧵 Fio da missão: [resumo curto de onde está a missão]",
+        )
+        self.assertIn("operational_closure:", self.entry_boot)
+        self.assertIn("emoji_must_be_first_visible_character_of_each_line: true", self.entry_boot)
+        self.assertIn('feito: "✅ Feito:"', self.entry_boot)
+        self.assertIn('fio_da_missao: "🧵 Fio da missão:"', self.entry_boot)
+
+        response_block = self.response.split(
+            "### Fechamento operacional com emoji na primeira posição", 1
+        )[1].split("O caminho antigo", 1)[0]
+        for line in expected_lines:
+            with self.subTest(line=line):
+                self.assertIn(line, response_block)
+                self.assertTrue(line.startswith(tuple("✅🔍⏳🚀⚙️🧵")))
+
+        grammar_block = self.grammar.split(
+            "comunicacao_ptbr_visual_obrigatoria_20261121:", 1
+        )[1].split("\n# CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119:", 1)[0]
+        for marker in (
+            "emoji_is_first_visible_character: true",
+            'feito: "✅ Feito:"',
+            'evidencia: "🔍 Evidência:"',
+            'pendencia: "⏳ Pendência:"',
+            'proximo_passo: "🚀 Próximo passo:"',
+            'qual_boot_usar: "⚙️ Qual BOOT usar:"',
+            'fio_da_missao: "🧵 Fio da missão:"',
+            "do_not_force_on_casual_conversation: true",
+        ):
+            self.assertIn(marker, grammar_block)
+
+        visual_map = self.grammar.split(
+            "mapa_visual_semantico_20261119:", 1
+        )[1].split("\nhuman_glossary:", 1)[0]
+        self.assertEqual(len(re.findall(r"(?m)^  labels:$", visual_map)), 1)
+        self.assertIn("  continuity:\n", visual_map)
+
+        mcp = (self.repo / "apps/modulos/mcp/src/mcp-server.js").read_text(encoding="utf-8")
+        for marker in (
+            "o emoji como primeiro caractere visível de cada linha",
+            "`✅ Feito:`",
+            "`🧵 Fio da missão:`",
+            "Não force esse fechamento em pergunta simples ou conversa casual",
+            "nunca o use como título ou expressão na resposta humana",
+        ):
+            self.assertIn(marker, mcp)
+
 if __name__ == "__main__":
     unittest.main()
 
