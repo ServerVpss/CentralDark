@@ -134,6 +134,34 @@ HERMES_VPS_RUNTIME -->|HERMES_INFERENCE| NOUS_PROVIDER --> SOLAR_FREE --> SOLAR_
 HERMES_VPS_RUNTIME -->|REVERSE_TRACE_REQUEST| REVERSE_ROUTE --> REVERSE_OK
 
 
+%% CD26_INFRA_SCOPE: atualizacao dos bindings, nao do FLOW REGISTRY
+subgraph CD26_BINDINGS["Infraestrutura medida 06/12/2026 — owners existentes"]
+  CD26_WIN["Casa Windows SEGREDO"]
+  CD26_FORJA["Forja / openKylin WSL2"]
+  CD26_SSH["ssh.exe contabo / root<br/>exit 0 sem prompt"]
+  CD26_EP["Contabo vmi3790535<br/>EasyPanel / Docker"]
+  CD26_MCP["MCP prod :9100<br/>health 200"]
+  CD26_H["Hermes Swarm :8642<br/>container UP; API pendente"]
+  CD26_HIST["Rotas PROVEN acima: receipts historicos<br/>replay atual necessario"]
+  CD26_WIN --> CD26_FORJA
+  CD26_WIN --> CD26_SSH --> CD26_EP
+  CD26_EP --> CD26_MCP
+  CD26_EP --> CD26_H
+  CD26_MCP -. "URL MISSING / DNS ENOTFOUND" .-> CD26_H
+end
+CD26_HIST -. "preserva proveniencia" .-> HERMES_VPS_RUNTIME
+CD26_EP -. "owner do runtime atual" .-> HERMES_VPS_RUNTIME
+CD26_MCP -. "medicao de health, nao efeito" .-> EVID
+click CD26_SSH "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md" "Mapa SSH"
+click CD26_EP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "Mapa EasyPanel"
+click CD26_H "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md" "Contrato Hermes"
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+class CD26_HIST cd26hist
+class CD26_SSH,CD26_MCP cd26ok
+class CD26_H cd26pending
+
 %% CD_REGISTRY_PROJECTION_BEGIN
 subgraph CANONICAL_FLOW_REGISTRY_PROJECTION["FLOW REGISTRY — projeção derivada / não autoridade"]
 %% CD_FLOW:arch.chefe-sol
