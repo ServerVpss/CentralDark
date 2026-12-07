@@ -81,6 +81,24 @@ NO_SHORTCUT_FOR_MATERIAL_AXIS=true
 META_MENOS_E_MAIS_ACTIVE=true
 ```
 
+<!-- CENTRALDARK_MULTIBUSSOLA_AUTO_ATIVACAO_20261207 -->
+### 1.1 Ativação automática e aviso determinístico — decisão CHEFE (07/12/2026)
+
+A Multibússola deve entrar automaticamente no fluxo existente, sem exigir que o CHEFE digite o gatilho, quando a intenção CentralDark envolver comando amplo, pesquisa/investigação material, diagnóstico complexo, dúvida que possa mudar a conclusão, divergência entre fontes ou recuperação de contexto relevante entre chats, agentes e ambientes. A invocação explícita continua válida. Uma pergunta simples, prova vigente suficiente ou repetição do mesmo delta não exige nova varredura.
+
+**Aviso obrigatório, literal e visível ao CHEFE, imediatamente antes da primeira rodada de consultas da Multibússola (após a entrada canônica aplicável):**
+
+> 🧭 !MULTIBUSSOLA ATIVADA — cruzando fontes autorizadas em paralelo.
+
+Na linha seguinte, indicar brevemente `Motivo: <motivo concreto> | Fontes selecionadas: <rotas pertinentes>`. Exibir uma vez por ativação real; nova ativação somente por novo escopo ou dúvida material. Não exibir a frase para tarefa simples sem ativação nem declarar acesso, execução ou cobertura antes da prova. Se uma fonte selecionada falhar, marcar a limitação e seguir pelas alternativas autorizadas, sem contornar controles.
+
+**Percepção paralela:** considerar o conjunto de conectores e ferramentas disponíveis, inclusive GitHub/MAIN, PR/HUD, Casa e Casa Commander, Contabo via SSH/API, MCP CentralDark/CentrlDark, Tailscale, Cloudflare, Supabase, Remote Desktop Commander, navegador, contexto entre conversas, memórias/lembranças, checkpoints e web oficial quando pertinente. Acionar todas as rotas autorizadas com potencial de ganho informacional material para a intenção, em paralelo quando independentes; buscar auxiliares quando a rota primária falhar ou não discriminar a dúvida. Preservar prioridade da receita existente, deduplicar provas/rotas equivalentes e reutilizar evidências válidas. Não chamar ferramentas irrelevantes por quantidade, não ler dados privados desnecessários, não ampliar autorização nem executar mutações pela mera ativação da análise. ONE_WRITER_PER_SCOPE e execução proporcional permanecem.
+
+**Fechamento visível:** `🧭 !MULTIBUSSOLA — fontes: N/M | estado: APROVADO/PENDENTE/FALHOU.` Substituir N pelo número de frentes materiais efetivamente verificadas e M pelas frentes materiais selecionadas, sem contar aliases como fontes independentes; selecionar o estado real, distinguir fontes não acessíveis e resumir o achado, a contradição ou próximo passo. APROVADO refere-se apenas ao escopo comprovado; não equivale a êxito global nem a percentual de inteligência. A evidência de 07/12/2026 mostrou ganho de cobertura ao confrontar GitHub, Casa, SSH Contabo, Tailscale, Cloudflare e Supabase, inclusive detectando limitações das APIs administrativas; quantidade de chamadas não é qualidade por si só.
+
+Esta é uma extensão do gatilho e dos avisos do owner existente, herdada pelas superfícies que efetivamente consumirem o método. Não cria novo router, skill, memória, relógio, motor ou bloqueio universal. A adoção automática por cada runtime requer prova observável; documentação publicada não equivale a execução.
+<!-- /CENTRALDARK_MULTIBUSSOLA_AUTO_ATIVACAO_20261207 -->
+
 ## 2. Matriz direcional oficial
 
 ```text
