@@ -19,6 +19,10 @@ oracle_review_on_change: true
 
 Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Hermes on the VPS, prove SSH/port access for CentralDark infrastructure, or pastes Hermes Desktop/backend logs such as `completing source-update dependencies`, `Timed out waiting for Hermes backend port announcement`, `Desktop boot failed`, `refreshProfiles failed`, `bootstrap reset`, or `ssh connection closed (no-mux tunnels killed)`. Keep responses short and natural in PT-BR: answer SIM/NAO or explain the operational result first, followed by a plain-language account of the evidence. Keep exact machine fields and receipts in technical artifacts, not as mandatory conversational labels.
 
+## Recuperação de login do Dashboard Hermes (Contabo)
+
+Se CHEFE pedir senha, redefinição, ou relatar HTTP 401 após reset, consultar primeiro a [receita canônica comprovada de recuperação](../../../../../docs/DOMINIOS/API-CENTRALDARK.md#recuperacao-da-senha-do-dashboard-hermes-na-contabo). O ambiente S6 pode sobrescrever o hash do config.yaml; não propor alteração isolada do YAML, reset improvisado, restart geral nem comando upstream sem verificar a versão. Reutilizar o helper existente e o terminal interativo autorizado; nenhum segredo no chat. A Skill encaminha ao owner da receita, não mantém cópia paralela.
+
 ## Paired operational skill
 
 This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
