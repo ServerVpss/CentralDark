@@ -1,6 +1,7 @@
 // CentralDark Agent: existing Remote Bridge dashboard, adapted to the Hermes React shell.
 // Only the existing Bridge IPC can authorize pairing/start actions. No fake PASS, no new Electron.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, Monitor, Users,
@@ -8,6 +9,8 @@ import {
 } from "lucide-react";
 import { CentralDarkEye } from "@/components/brand-mark";
 import "./AgentBridgeView.css";
+import type { Capacity, HostTelemetry } from "../../../electron/infrastructure-telemetry";
+import { isFresh, refreshInfrastructureTelemetry, useInfrastructureTelemetry } from "./infrastructure-telemetry-store";
 
 type Pairing = { state?: string; code?: string; error?: string };
 type BridgeStatus = {
@@ -42,17 +45,56 @@ function StateDot({level,className="bridge-state-dot"}: {level:Level;className?:
 function StatusPill({ level, children }: {level: Level; children: React.ReactNode}) {
   return <span className={"bridge-pill " + level}>{level==="pass"&&<StateDot level={level}/>} {children}</span>;
 }
+type MetricRow = readonly [string, string, number?];
+const metricGroups = ["Hardware","GPU","Rede","Servi\u00e7os","Cont\u00eaineres","Sistema"] as const;
+type MetricGroup = typeof metricGroups[number];
+function metricGroup(label:string):MetricGroup {
+  if (/^(Interfaces|TCP |UDP )/.test(label)) return "Rede";
+  if (/^Cont\u00eainer|^Hermes \u00b7 cont\u00eainer/.test(label)) return "Cont\u00eaineres";
+  if (/^Servi\u00e7o/.test(label)) return "Servi\u00e7os";
+  if (/GPU|VRAM|ASIC|Ventoinha|Clock|Adaptador/.test(label)) return "GPU";
+  if (/^(Sistema|Kernel|Git |Tempo ligado)/.test(label)) return "Sistema";
+  return "Hardware";
+}
+function isPrimaryMetric([label,,pct]:MetricRow) {
+  return pct!==undefined || /^(CPU|Mem\u00f3ria RAM|GPU|GPU \| .+|VRAM.*|Disco(?: .*)?)$/.test(label) && label!=="Discos f\u00edsicos" ||
+    label==="R\u00e9plicas Swarm" || label==="Hermes \u00b7 Swarm";
+}
+function MetricRows({rows,className}: {rows:ReadonlyArray<MetricRow>;className?:string}) {
+  return <dl className={className}>{rows.map(([label,value,pct],index)=><div className="bridge-metric-row" key={label+":"+index}><dt>{label}</dt><dd>{value}</dd>{pct!==undefined&&<progress className="bridge-metric-bar" data-level={pct>=95?"critical":pct>=80?"attention":"normal"} aria-label={label+" percentual utilizado"} max={100} value={pct}/>}</div>)}</dl>;
+}
 function MetricCard({icon:Icon,title,subtitle,rows,detail,level="pending"}: {
   icon:LucideIcon; title:string; subtitle:string;
-  rows:ReadonlyArray<readonly [string,string]>; detail:string; level?:Level;
+  rows:ReadonlyArray<MetricRow>; detail:string; level?:Level;
 }) {
+  const [expanded,setExpanded]=useState<MetricGroup|null>(null);
+  const panelId=useId();
+  const primary:MetricRow[]=[];
+  const groups=Object.fromEntries(metricGroups.map(group=>[group,[]])) as Record<MetricGroup,MetricRow[]>;
+  for(const row of rows) {
+    if(isPrimaryMetric(row)) primary.push(row);
+    else groups[metricGroup(row[0])].push(row);
+  }
+  const active=expanded&&groups[expanded].length?expanded:null;
   return <article className="bridge-metric-card">
+    <div className="bridge-metric-summary" data-expanded={!!active}>
     <header><span className="bridge-card-icon"><Icon size={20} strokeWidth={1.8} aria-hidden="true"/></span>
       <div><h3>{title}</h3><small>{subtitle}</small></div></header>
-    <dl>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <MetricRows rows={primary} className="bridge-metric-primary"/>
     <p className={"bridge-metric-detail "+level}><StateDot level={level}/>{detail}</p>
+    <div className="bridge-metric-sections" role="group" aria-label={"Detalhes de "+title}>
+      {metricGroups.filter(group=>groups[group].length).map(group=><Button key={group} type="button" variant={active===group?"secondary":"chip"} size="xs"
+        aria-expanded={active===group} aria-controls={panelId} onClick={()=>setExpanded(current=>current===group?null:group)}>
+        {group} <ChevronRight className={active===group?"bridge-metric-chevron-open":undefined} aria-hidden="true"/>
+      </Button>)}
+    </div>
+    </div>
+    <div id={panelId} className="bridge-metric-expanded" hidden={!active} aria-label={active||undefined}>
+      {active&&<MetricRows rows={groups[active]}/>}
+    </div>
   </article>;
 }
+
 function ServiceRow({icon:Icon,title,detail,level}: {
   icon:LucideIcon; title:string; detail:string; level:Level;
 }) {
@@ -77,10 +119,87 @@ function duration(startedAt?:number, now = Date.now()) {
   return [Math.floor(seconds/3600), Math.floor((seconds%3600)/60), seconds%60]
     .map(value=>String(value).padStart(2,"0")).join(":");
 }
+const absent="Indisponível";
+const gib=(n:number)=> (n/1073741824).toLocaleString("pt-BR",{maximumFractionDigits:1});
+const percentage=(n:number)=>n.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const usedPercent=(c:Capacity)=>Math.min(100,Math.max(0,c.used/c.total*100));
+const capacityRow=(label:string,c?:Capacity):MetricRow=>c?[label,gib(c.used)+" / "+gib(c.total)+" GiB",usedPercent(c)]:[label,absent];
+const cpuRow=(m?:HostTelemetry):MetricRow=>m?.cpu!==undefined?["CPU",percentage(m.cpu),m.cpu]:["CPU",absent];
+const replicas=(r?:{running:number;desired:number})=>r?r.running+"/"+r.desired:absent;
+const uptime=(seconds?:number)=>seconds===undefined?absent:Math.floor(seconds/86400)+"d "+Math.floor((seconds%86400)/3600)+"h";
+function diskRows(m?:HostTelemetry):MetricRow[]{
+  return m?.disks?.length?m.disks.map(d=>["Disco "+d.label,percentage(usedPercent(d))+" ocupado",usedPercent(d)]):[["Disco",absent]];
+}
+function casaRows(m?:HostTelemetry,now=Date.now()):MetricRow[]{
+  const gpu=m?.gpu,age=now-Date.parse(gpu?.observedAt||'');
+  const live=gpu?.state==="live"&&isFresh(m,now,15000)&&Number.isFinite(age)&&age>=-15000&&age<=30000;
+  const sensor=(name:string)=>live?gpu?.sensors?.find(s=>s.name===name):undefined;
+  const metric=(label:string,name:string):MetricRow=>{
+    const s=sensor(name);return [label,s?s.value.toLocaleString("pt-BR",{maximumFractionDigits:2})+" "+(s.unit==="C"?"°C":s.unit)+" · "+s.source:absent];
+  };
+  const gpuText=live&&gpu?.utilization!==undefined?(gpu.name?gpu.name+" · ":"")+percentage(gpu.utilization):
+    (gpu?.name?gpu.name+" · ":"")+(gpu?.state==="stale"||gpu?.state==="live"&&!live?"sensor antigo":absent);
+  const v=sensor("Memory usage"),total=gpu?.totalBytes;
+  const vram=live&&v&&total!==undefined?{used:v.value*1048576,total}:undefined;
+  const usage=live?gpu?.utilization:undefined;
+  const stamp=gpu?.observedAt&&Number.isFinite(Date.parse(gpu.observedAt))?new Date(gpu.observedAt).toLocaleTimeString("pt-BR"):"sem leitura";
+  const inventoryRows:MetricRow[]=[];
+  if(m?.platform)inventoryRows.push(["Sistema",m.osName||(m.platform==="win32"?"Windows "+(m.osRelease||""):m.platform+" "+(m.osRelease||""))]);
+  if(m?.cpuModel)inventoryRows.push(["Processador",m.cpuModel]);
+  if(m?.physicalDisks)inventoryRows.push(["Discos f\u00edsicos",String(m.physicalDisks.length)]);
+  if(m?.graphicsAdapters)inventoryRows.push(["Adaptadores gr\u00e1ficos",String(m.graphicsAdapters.length)],...m.graphicsAdapters.map((a,i):MetricRow=>["Adaptador "+(i+1),a.name+(a.driver?" | "+a.driver:"")]));
+  if(m?.gpuReadings&&m.gpuReadings.length>1)for(const g of m.gpuReadings) { const age=now-Date.parse(g.observedAt||"");const valid=g.state==="live"&&age>=-15000&&age<=30000; inventoryRows.push(["GPU | "+(g.name||"WDDM"),valid&&g.utilization!==undefined?percentage(g.utilization)+" | WDDM":absent,valid?g.utilization:undefined]); }
+  return [...inventoryRows,capacityRow("Memória RAM",m?.ram),cpuRow(m),["GPU",gpuText,usage],
+    ["Fonte GPU",(gpu?.source||absent)+" · "+(live?"LIVE":gpu?.state==="stale"||gpu?.state==="live"?"STALE":"UNKNOWN")+" · "+stamp],
+    metric("Temperatura GPU","GPU temperature"),vram?capacityRow("VRAM · ADL/WDDM",vram):["VRAM · ADL/WDDM",live&&v?gib(v.value*1048576)+" GiB (total indisponível)":absent],
+    metric("Clock GPU","Core clock"),metric("Clock memória","Memory clock"),metric("Potência ASIC","ASIC power"),
+    metric("Ventoinha","Fan tachometer"),metric("Ventoinha (%)","Fan speed"),...diskRows(m),
+    ["Interfaces de rede",m?.network===undefined?absent:String(m.network)],["Tempo ligado",uptime(m?.uptime)]];
+}
+function linuxRows(m?:HostTelemetry,now=Date.now(),_ttl=45000):MetricRow[]{
+  const age=now-Date.parse(m?.observedAt||"");
+  const measured=m&&Number.isFinite(age)&&age>=-15000?m:undefined;
+  const show=(value?:string)=>value||absent
+  const ports=(values?:number[])=>values===undefined?absent:values.length?values.join(', '):"Nenhuma observada"
+  const services=measured?.serviceInventory
+  const containers=measured?.containerInventory
+  return [
+    ["Sistema",show(measured?.osName)],["Kernel",show(measured?.osRelease)],["Processador",show(measured?.cpuModel)],
+    ["CPUs l\u00f3gicas",measured?.cores===undefined?absent:String(measured.cores)],
+    cpuRow(measured),capacityRow("Mem\u00f3ria RAM",measured?.ram),...diskRows(measured),
+    ["Interfaces e IPs locais",measured?.addresses===undefined?absent:measured.addresses.length?measured.addresses.map(a=>a.interface+" "+a.cidr).join(" | "):"Nenhum observado"],
+    ["TCP em escuta local",ports(measured?.tcpListeningPorts)],["UDP vinculadas localmente",ports(measured?.udpBoundPorts)],
+    ["R\u00e9plicas Swarm",replicas(measured?.swarm)],["Hermes \u00b7 Swarm",replicas(measured?.hermes)],
+    ["Servi\u00e7os Swarm",services===undefined?absent:String(services.length)],
+    ...(services||[]).map((s):MetricRow=>["Servi\u00e7o "+s.name,replicas(s)]),
+    ["Cont\u00eaineres listados",measured?.containers===undefined?absent:String(measured.containers)],
+    ["Hermes \u00b7 cont\u00eaineres em execu\u00e7\u00e3o",measured?.hermesRunningContainers===undefined?absent:String(measured.hermesRunningContainers.length)],
+    ...(containers||[]).map((c):MetricRow=>["Cont\u00eainer "+c.name,({running:"Em execu\u00e7\u00e3o",restarting:"Reiniciando",paused:"Pausado",exited:"Encerrado",created:"Criado",removing:"Removendo",dead:"Inativo"} as Record<string,string>)[c.state]||c.state]),
+    ["Git \u00b7 checkout local",measured?.git?measured.git.slice(0,12):absent],["Tempo ligado",uptime(measured?.uptime)]
+  ]
+}
+function infraLevel(m:HostTelemetry|undefined,now:number,ttl:number):Level{
+  if(!isFresh(m,now,ttl))return "pending";
+  if(m?.hermes&&m.hermes.running<m.hermes.desired)return "fail";
+  if(m?.swarm&&m.swarm.running<m.swarm.desired)return "fail";
+  return "pass";
+}
+function infraDetail(m:HostTelemetry|undefined,now:number,ttl:number,native:boolean,source:string){
+  if(!native)return "Ponte de telemetria ainda não carregada";
+  if(!m?.observedAt)return m?.reason||"Aguardando medição do host";
+  const time=new Date(m.observedAt).toLocaleTimeString("pt-BR",{timeZone:"America/Bahia"});
+  if(!isFresh(m,now,ttl))return "Dados antigos · "+time+" · "+source+(m.reason?" · "+m.reason:"");
+  if(m.hermes&&m.hermes.running<m.hermes.desired)return "Host medido "+time+" · Hermes "+replicas(m.hermes);
+  if(m.swarm&&m.swarm.running<m.swarm.desired)return "Host medido "+time+" · réplicas incompletas";
+  return "Medido "+time+" · "+source;
+}
+
 export function AgentBridgeView({ onOpenOs, onNavigate }: {
   onOpenOs:()=>void; onNavigate:(page:string)=>void;
 }) {
   const api=(window as unknown as {centralDark?:BridgeApi}).centralDark;
+  const nativeTelemetry=window.hermesDesktop?.getInfrastructureTelemetry;
+  const {data:infra}=useInfrastructureTelemetry();
   const [status,setStatus]=useState<BridgeStatus>(EMPTY);
   const [auth,setAuth]=useState<BridgeAuth>({authenticated:false});
   const [busy,setBusy]=useState(false);
@@ -89,16 +208,21 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
   const refreshInFlight=useRef(false);
   const sessionGeneration=useRef(0);
   const refresh=useCallback(async () => {
-    if(!api?.getStatus||!auth.authenticated||refreshInFlight.current)return;
+    const bridgeReady=!!api?.getStatus&&auth.authenticated;
+    if(!bridgeReady||refreshInFlight.current)return;
     const generation=sessionGeneration.current;
     refreshInFlight.current=true;
     setBusy(true);
     try {
-      const next=await api.getStatus();
-      if(generation===sessionGeneration.current){setStatus(next);setNow(Date.now());}
-    }
-    catch {if(generation===sessionGeneration.current){setStatus(EMPTY);setMessage({level:"fail",text:"Falha na consulta à Casa"});}}
-    finally{refreshInFlight.current=false;if(generation===sessionGeneration.current)setBusy(false);}
+      const jobs:Promise<unknown>[]=[];
+      if(bridgeReady)jobs.push(api!.getStatus!().then(next=>{
+        if(generation===sessionGeneration.current)setStatus(next);
+      }).catch(()=>{
+        if(generation===sessionGeneration.current){setStatus(EMPTY);setMessage({level:"fail",text:"Falha na consulta à Casa"});}
+      }));
+      await Promise.all(jobs);
+      if(generation===sessionGeneration.current)setNow(Date.now());
+    }finally{refreshInFlight.current=false;if(generation===sessionGeneration.current)setBusy(false);}
   },[api,auth.authenticated]);
   useEffect(()=>{
     if(!api?.getAuthStatus)return;
@@ -158,7 +282,7 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
         </div>
         <div className="bridge-top-actions">
           <button type="button" onClick={()=>void logout()} disabled={!authorized || !api?.logout} title={auth.user?.email || ""}><LogOut size={16} aria-hidden="true"/> Sair da conta</button>
-          <button type="button" onClick={()=>void refresh()} disabled={!authorized||!api?.getStatus||busy}>
+          <button type="button" onClick={()=>{void refresh();void refreshInfrastructureTelemetry();}} disabled={busy||(!nativeTelemetry&&(!authorized||!api?.getStatus))}>
             <RefreshCw size={16} className={busy?"bridge-spin":""}/>{busy?"Atualizando":"Atualizar"}
           </button>
         </div>
@@ -205,17 +329,17 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
         {message.level==="fail"?<TriangleAlert size={17}/>:<Activity size={17}/>} {message.text}
       </div>}
       <section className="bridge-infrastructure" aria-label="Infraestrutura">
-        <header className="bridge-section-heading"><h2>Infraestrutura</h2><small>{active?"Estado recebido do Bridge":"Aguardando leitura dos serviços"}</small></header>
+        <header className="bridge-section-heading"><h2>Infraestrutura</h2><small>{nativeTelemetry?"Medição real · Casa 5 s · Forja 30 s · Contabo 60 s":"Aguardando ponte de telemetria"}</small></header>
         <div className="bridge-grid bridge-metrics-grid">
-          <MetricCard icon={Monitor} title="Este computador" subtitle="Casa · ambiente local"
-            rows={[["Memória RAM","—"],["CPU","—"],["GPU / discos / rede","—"]]}
-            level={localLevel} detail={localLevel==="pass"?"Bridge local respondeu":localLevel==="fail"?"Bridge sem resposta":"Aguardando medição do computador"}/>
-          <MetricCard icon={Flame} title="Forja" subtitle="Ambiente de validação"
-            rows={[["Serviços Swarm","—"],["CPU / RAM / disco","—"],["Git · MAIN","—"]]}
-            detail="Aguardando medição da Forja"/>
-          <MetricCard icon={Cloud} title="Contabo" subtitle="VPS · Linux"
-            rows={[["CPU","—"],["Memória RAM","—"],["Disco / rede","—"],["Hermes / contêineres","—"]]}
-            detail="Aguardando medição do host"/>
+          <MetricCard icon={Monitor} title="Este computador" subtitle={(infra?.casa.host?.toUpperCase()==="SEGREDO"?"Casa · ":"Local · ")+(infra?.casa.host||"ambiente local")}
+            rows={casaRows(infra?.casa,now)} level={infraLevel(infra?.casa,now,15000)}
+            detail={infraDetail(infra?.casa,now,15000,!!nativeTelemetry,"Windows · discos 30 s")}/>
+          <MetricCard icon={Flame} title="Forja" subtitle={"VPS da Casa · openKylin"+(infra?.forja.observedAt&&!isFresh(infra.forja,now,45000)?" · dados antigos":"")}
+            rows={linuxRows(infra?.forja,now,45000)} level={infraLevel(infra?.forja,now,45000)}
+            detail={infraDetail(infra?.forja,now,45000,!!nativeTelemetry,"WSL2")}/>
+          <MetricCard icon={Cloud} title="Contabo" subtitle={"VPS externa · "+(infra?.contabo.observedAt?infra.contabo.host:"Linux")+(infra?.contabo.observedAt&&!isFresh(infra.contabo,now,90000)?" · dados antigos":"")}
+            rows={linuxRows(infra?.contabo,now,90000)} level={infraLevel(infra?.contabo,now,90000)}
+            detail={infraDetail(infra?.contabo,now,90000,!!nativeTelemetry,"SSH nativo")}/>
         </div>
       </section>
       <div className="bridge-control-grid">
@@ -223,7 +347,7 @@ export function AgentBridgeView({ onOpenOs, onNavigate }: {
           <header className="bridge-section-heading"><h2>Administração</h2><small>Acesso por perfil</small></header>
           <div className="bridge-admin-grid">
             <AdminShortcut icon={Users} title="Clientes e planos" detail="Acesso administrativo a confirmar"/>
-            <AdminShortcut icon={Monitor} title="Dispositivos e atendimento" detail="Vínculo e autorização a confirmar"/>
+            <AdminShortcut icon={Monitor} title="Dispositivos e atendimento" detail="Vínculo e autorização a confirmar" onClick={()=>onNavigate("support")}/>
             <AdminShortcut icon={BookOpen} title="Catálogo e receitas" detail="Biblioteca existente" onClick={()=>onNavigate("rov")}/>
             <AdminShortcut icon={ListChecks} title="Missões e registros" detail="Registros históricos existentes" onClick={()=>onNavigate("register")}/>
           </div>

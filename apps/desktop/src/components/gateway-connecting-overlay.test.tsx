@@ -54,11 +54,8 @@ function resetStores() {
 beforeEach(resetStores)
 afterEach(cleanup)
 
-// The connecting overlay renders "CONN" + a scrambled tail inside one
-// uppercase span; match that node specifically so the recovery overlay's
-// "Lost connection…" copy doesn't read as a false positive.
-const isConnectingShown = () =>
-  screen.queryAllByText((_, el) => /^CONN[/\\|\-_=+<>~:*A-Z]*$/.test(el?.textContent?.trim() ?? '')).length > 0
+// Only the actual connecting surface counts, not a recovery or local notice.
+const isConnectingShown = () => Boolean(document.querySelector('[data-centraldark-connecting-decode]'))
 
 const isRecoveryShown = () =>
   Boolean(screen.queryByText(/use local gateway/i) || screen.queryByText(/retry/i) || screen.queryByText(/sign in/i))
@@ -204,5 +201,64 @@ describe('first-run starting screen', () => {
     }
 
     expect(isConnectingShown()).toBe(false)
+  })
+})
+
+describe('Portuguese connecting phrases', () => {
+  const advance = async (ms: number) => {
+    await act(async () => vi.advanceTimersByTime(ms))
+  }
+
+  const label = () => document.querySelector('[data-centraldark-connecting-label]')?.textContent
+  const visual = () => document.querySelector('[data-centraldark-connecting-decode]')?.textContent
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn()
+    }))
+    markOnboardingDecided()
+    $introView.set('off')
+    $desktopBoot.set({ ...$desktopBoot.get(), running: true, visible: true, progress: 5 })
+    setGatewayState('connecting')
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  })
+
+  it('decodes each Portuguese phrase, holds it, and repeats only while connecting', async () => {
+    render(<GatewayConnectingOverlay />)
+    const phrases = ['CONECTANDO...', 'AGUARDE...', 'ESTAMOS QUASE...', 'POR FAVOR, ESPERE...']
+    expect(label()).toBe(phrases[0])
+    for (const phrase of phrases) {
+      expect(label()).toBe(phrase)
+      await advance(45)
+      expect(visual()).not.toBe(phrase)
+      expect(label()).toBe(phrase)
+      await advance(2155)
+      expect(visual()).toBe(phrase)
+      await advance(600)
+    }
+    expect(label()).toBe(phrases[0])
+    await act(async () => setGatewayState('open'))
+    await advance(660)
+    await advance(520)
+    expect(label()).toBeUndefined()
+  })
+
+  it('uses a stable readable phrase without scramble or rotation under reduced motion', async () => {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({
+      matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn()
+    }))
+    render(<GatewayConnectingOverlay />)
+    expect(visual()).toBe('CONECTANDO...')
+    await advance(12000)
+    expect(label()).toBe('CONECTANDO...')
+    expect(visual()).toBe('CONECTANDO...')
+    await act(async () => setGatewayState('open'))
+    expect(label()).toBeUndefined()
   })
 })

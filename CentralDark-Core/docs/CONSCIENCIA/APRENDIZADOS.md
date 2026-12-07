@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
+## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
+
+**Decisão confirmada pelo CHEFE:** reconhecer o CentralDark Harness OS como a superfície integrada em que a função Cockpit/Sala de Controle foi incorporada ao Harness. Não recomendar um segundo Cockpit independente para substituir ou duplicar o produto vigente; preservar as superfícies, nomes técnicos e instalações históricas existentes. Owner de identidade: `CENTRALDARK_AI_BOOT.one_agent_contract.product_source_identity`; owner Desktop: `apps/desktop/`.
+
+**Princípio reutilizável:** memória sem reconciliação vira informação velha; memória com continuidade vira inteligência operacional. Antes de recomendar arquitetura ou localizar uma superfície, recuperar decisões anteriores pertinentes, confrontar com o owner canônico e a MAIN vigente, preservar a decisão comprovada e medir somente o binding mutável necessário (ambiente, monitor, porta, PID, revisão, sessão). Não transformar lembrança em prova de runtime nem redescobrir identidade já decidida sem contraevidência material. Reusar RULES, Skill Mãe e !EVOLVE; nenhuma nova lei, memória, loader ou arquitetura.
+
+**Evidência e limite:** conversa de 07/12/2026: o CHEFE aprovou o reconhecimento da unificação e solicitou este registro. BOOT `01600a508a7a` e LEIA `3b5ec5ebe78d` consultados pela conexão GitHub. Localização visual, PID, porta e revisão da instância não foram medidos nesse turno; não são invariantes. Aceite conversacional não prova consumo automático intersuperfícies. Referência de preservação do código DEV: [PR #2251](https://github.com/ServerVpss/CentralDark/pull/2251); aprendizado complementar à convergência pelo atualizador abaixo.
+<!-- /CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
+
 <!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
 ## Aprendizado — edição viva e convergência pelo atualizador (06/12/2026)
 
