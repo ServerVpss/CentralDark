@@ -52,6 +52,35 @@ export function semanticOutcome(payload) {
         status: typeof data.status === "string" ? data.status.slice(0, 80) : null,
     };
 }
+// Apresentação observável da chamada; não certifica o efeito nem agrega outras sessões.
+export function visibleToolActivity(payload, errorCode = "NONE") {
+  const data = asObject(payload.structuredContent);
+  const legacy = legacyJsonResult(payload);
+  const records = [data, asObject(data.result), legacy, asObject(legacy.result)];
+  const codes = [errorCode, ...records.flatMap(x => [x.status, x.state, x.executionStatus, x.error_code])]
+    .filter(x => typeof x === "string").map(x => x.trim().toUpperCase().split(":", 1)[0]);
+  const has = (...values) => codes.some(code => values.includes(code));
+  const credentials = codes.some(code => /(?:^|_)CREDENTIALS_MISSING$/.test(code));
+  const unreachable = codes.some(code => /(?:^|_)UNREACHABLE$/.test(code));
+  const pending = has("PENDING", "PENDENTE", "QUEUED", "RUNNING", "IN_PROGRESS", "BLOCKED", "UNKNOWN",
+    "OAUTH_ADMIN_CONSENT_REQUIRED", "CONFIRMACAO_ADMIN_NECESSARIA");
+  const failed = payload.isError === true || errorCode !== "NONE" ||
+    records.some(x => x.ok === false || x.success === false) ||
+    has("ERROR", "FAIL", "FAILED", "FALHOU", "FAILURE") || credentials || unreachable;
+  let state = "RETORNO_RECEBIDO", reason_code = "EFFECT_NOT_CERTIFIED", summary = "Retorno recebido; confira a evidência da fonte.";
+  if (credentials) {
+    state = "FALHOU"; reason_code = "CREDENTIALS_MISSING"; summary = "Credenciais indisponíveis para esta rota.";
+  } else if (unreachable) {
+    state = "FALHOU"; reason_code = "ROUTE_UNREACHABLE"; summary = "Rota não alcançada.";
+  } else if (pending && payload.isError !== true && errorCode === "NONE") {
+    state = "PENDENTE"; reason_code = "OPERATION_PENDING"; summary = "Operação pendente ou bloqueada; confira o retorno.";
+  } else if (failed) {
+    state = "FALHOU"; reason_code = "OPERATION_FAILED"; summary = "A chamada ou a operação retornou falha; confira o retorno seguro.";
+  }
+  // Só textos fixos: nunca copiar erros, argumentos, tokens ou dados privados para a narração.
+  return { state, reason_code, summary, source_verified: false };
+}
+
 // Read *reported* causal references only. The outer envelope cannot validate
 // the runtime receipt and must never turn a completed tool call into a PASS.
 function continuityFromPayload(payload, toolName) {
@@ -114,6 +143,7 @@ export function decorateToolResult(raw, { toolName = "UNKNOWN", correlationId = 
         action_is_proof: false,
         evidence_boundary: "MCP_TOOL_CALL_COMPLETED",
         continuity: continuityFromPayload(payload, toolName),
+        activity: visibleToolActivity(payload, errorCode),
     };
     return {
         ...payload,

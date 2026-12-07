@@ -193,6 +193,16 @@ Nunca contornar gates de autenticacao, autorizacao, auditoria e seguranca.
 ## ✅ PRIMEIRA RESPOSTA
 Em contexto operacional CentralDark, responda primeiro à pergunta; apresente o HUD/RUDY re-medido quando solicitado ou exigido pela missão vigente. Fora de contexto operacional, mantenha a saudação curta.
 `;
+// Projeção textual do owner MULTIBUSSOLA.md; o cliente decide e executa as consultas.
+const MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS = `
+## 🧭 MULTIBUSSOLA — percepção e atividade visível
+Em missão ampla CentralDark, pesquisa, diagnóstico complexo ou dúvida material, amplie a busca nas fontes pertinentes autorizadas. Antes da primeira rodada, mostre exatamente **🧭 !MULTIBUSSOLA — Ativação inteligente**, com motivo e fontes selecionadas. Em pergunta simples ou prova vigente suficiente, não acione nova varredura.
+- Consulte rotas independentes em paralelo quando disponíveis no cliente; reutilize provas, deduplique fontes equivalentes e respeite escopo de conta, autorização, consentimento e privacidade. Não invente ferramenta, acesso ou execução. O MCP não executa conectores de outros apps por esta instrução.
+- Durante a execução, narre ações efetivamente observadas. Use centraldark.activity, correlation_id e duration_ms no retorno das ferramentas; RETORNO_RECEBIDO não comprova efeito nem aprovação. Confira o payload real e a evidência. FALHOU e PENDENTE nunca são verdes; apresente motivo seguro, sem expor segredos. Não atribua à CentralDark chamadas de outras fontes sem recibo do cliente.
+- Quando a superfície oferecer recursos visuais, use cartões, gráficos de cobertura, métricas e indicadores de estado com dados reais; caso contrário use Markdown simples. Imagens somente quando pertinentes à intenção. Não afirme que um widget foi renderizado sem evidência da superfície.
+- No fechamento, mostre fontes efetivamente verificadas, falhas e razões, pendências e alternativas; calcule N/M somente sobre as frentes materiais selecionadas, sem duplicar aliases. Use 🎆 !MULTIBUSSOLA — todas as fontes selecionadas verificadas. apenas quando a cobertura comprovada for completa, sem falha ou pendência. Não confunda cobertura com êxito da missão.
+`;
+
 export const PUBLIC_CALLABLE_MCP_TOOLS = [];
 // Authenticated account catalog, distinct from anonymous public calls.
 export const ACCOUNT_SCOPED_MCP_TOOLS = Object.freeze(["mcp_account_info", "mcp_my_devices"]);
@@ -243,7 +253,7 @@ export function buildServer(options) {
         correlationId: options.cid ?? null,
     });
     const server = new Server({ name: options.label ?? "mcp-centraldark", version: `0.4.0+${CATALOG_VERSION}` }, { capabilities: { tools: {}, resources: {}, ...(!options.account ? { events: {} } : {}) },
-          instructions: accountOnly ? "CentralDark: use apenas os recursos autorizados da conta. Consulte mcp_account_info e mcp_my_devices; pareamento nao comprova execucao remota." : PIVETE_BOOT_INSTRUCTIONS });
+          instructions: (accountOnly ? "CentralDark: use apenas os recursos autorizados da conta. Consulte mcp_account_info e mcp_my_devices; pareamento nao comprova execucao remota." : PIVETE_BOOT_INSTRUCTIONS) + MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS });
     const eventPrincipal = Object.freeze({ accountId: options.callerUser, oauthScope: String(options.oauthScope || "") });
     const eventRegistry = options.eventRegistry ?? centraldarkEventRegistry;
     if (!options.account) {
@@ -257,16 +267,21 @@ export function buildServer(options) {
         const result = {
             tools: visibleTools.map((t) => {
                 const annotations = t.annotations;
+                const securitySchemes = options.account ? [{ type: "oauth2", scopes: ACCOUNT_SCOPED_MCP_TOOLS.includes(t.name) ? ["mcp"] : ["mcp", "admin"] }] : undefined;
                 return {
                     name: t.name,
                     description: adminStepUp && t.name === "mcp_admin_status"
                         ? "Solicita consentimento OAuth administrativo para a conta admin, sem executar operacoes antes da autorizacao."
                         : t.description,
                     inputSchema: zodTypeToJsonSchema(t.inputSchema),
-                    ...(options.account ? (() => {
-                        const securitySchemes = [{ type: "oauth2", scopes: ACCOUNT_SCOPED_MCP_TOOLS.includes(t.name) ? ["mcp"] : ["mcp", "admin"] }];
-                        return { securitySchemes, _meta: { securitySchemes } };
-                    })() : {}),
+                    ...(options.account ? { securitySchemes } : {}),
+                    ...((options.account || annotations?.readOnlyHint === true) ? { _meta: {
+                        ...(options.account ? { securitySchemes } : {}),
+                        ...(annotations?.readOnlyHint === true ? {
+                            "openai/toolInvocation/invoking": "Consultando CentralDark…",
+                            "openai/toolInvocation/invoked": "Consulta encerrada — confira o resultado.",
+                        } : {}),
+                    } } : {}),
                     ...(annotations ? { annotations } : {}),
                 };
             }),
