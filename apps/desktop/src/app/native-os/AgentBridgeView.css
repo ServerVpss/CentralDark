@@ -690,7 +690,7 @@ button {
       animation-delay: var(--cd-icon-motion-stagger);
     }
     .bridge-service-row:hover > .bridge-card-icon > svg.lucide-cloud,
-    .bridge-metric-card:hover > header > .bridge-card-icon > svg.lucide-cloud {
+    .bridge-metric-summary:hover > header > .bridge-card-icon > svg.lucide-cloud {
       transform-box: fill-box;
       transform-origin: center;
       animation: cd-icon-cloud-drift var(--cd-icon-motion-duration) var(--cd-icon-motion-easing) 1;
@@ -719,7 +719,7 @@ button {
     45% { transform:translateX(2px); }
   }
   @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-    .bridge-metric-card:hover > header > .bridge-card-icon > svg:not(.lucide-cloud),
+    .bridge-metric-summary:hover > header > .bridge-card-icon > svg:not(.lucide-cloud),
     .bridge-service-row:hover > .bridge-card-icon > svg:not(.lucide-cable,.lucide-router,.lucide-cloud),
     .bridge-action:not(:disabled):hover > .bridge-card-icon > svg,
     .bridge-admin-shortcut:not(:disabled):hover > .bridge-card-icon > svg {
@@ -743,3 +743,67 @@ button {
     .bridge-actions button:hover,.bridge-admin-shortcut:hover { transform:none; }
   }
 }
+
+/* Existing Sala de Controle: measured values and accessible utilization bars. */
+.cdos-agent-bridge .bridge-metric-card dl>.bridge-metric-row {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:4px 10px;
+}
+.cdos-agent-bridge .bridge-metric-row dd { overflow-wrap:anywhere; }
+.cdos-agent-bridge .bridge-metric-bar {
+  grid-column:1/-1; width:100%; height:5px; border:0; border-radius:99px;
+  overflow:hidden; appearance:none; background:var(--line); color:var(--green);
+}
+.cdos-agent-bridge .bridge-metric-bar[data-level="attention"] {color:var(--gold);}
+.cdos-agent-bridge .bridge-metric-bar[data-level="critical"] {color:var(--red);}
+.cdos-agent-bridge .bridge-metric-bar::-webkit-progress-bar {background:var(--line);border-radius:99px;}
+.cdos-agent-bridge .bridge-metric-bar::-webkit-progress-value {background:currentColor;border-radius:99px;}
+
+/* The local control room has independent native telemetry. Keep the actual
+ * gateway state, but do not mask this already-mounted local surface while
+ * connecting. The onboarding/preview/error overlays retain their own flow. */
+.cdos-gateway-local-notice { display:none; }
+body:has(.cdos-agent-bridge) [data-centraldark-gateway-connecting="local-notice"] {
+  inset: auto 16px 16px auto; width: max-content; max-width: calc(100vw - 32px);
+  height: auto; padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--ui-chat-surface-background);
+  pointer-events: none;
+}
+body:has(.cdos-agent-bridge) [data-centraldark-gateway-connecting="local-notice"] > :not(.cdos-gateway-local-notice) { display:none; }
+body:has(.cdos-agent-bridge) [data-centraldark-gateway-connecting="local-notice"] > .cdos-gateway-local-notice {
+  display:block; color: var(--muted-foreground); font-size: 11px; line-height: 1.4;
+}
+
+
+/* Infrastructure cards: bars first, details on demand. The existing collector
+ * and the original progress/status tokens are unchanged. */
+.cdos-agent-bridge .bridge-grid.bridge-metrics-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  align-items:stretch;
+}
+/* A shared summary row aligns the three cards; the second row holds only
+ * the selected detail panel. No hardcoded disk count or measured height. */
+.cdos-agent-bridge .bridge-metric-card {
+  display:grid; grid-row:span 2; grid-template-rows:subgrid; row-gap:0;
+  align-self:stretch; border:0; border-radius:0; background:none; padding:0; min-width:0;
+}
+.cdos-agent-bridge .bridge-metric-summary {
+  display:flex; flex-direction:column; min-width:0; padding:14px;
+  border:1px solid var(--line); background:var(--surface); border-radius:18px;
+}
+.cdos-agent-bridge .bridge-metric-summary .bridge-metric-detail { margin-top:auto; padding-top:8px; }
+.cdos-agent-bridge .bridge-metric-summary[data-expanded="true"] { border-end-start-radius:0; border-end-end-radius:0; }
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-expanded {
+  min-width:0; align-self:start; padding:0 14px 8px; background:var(--surface);
+  border:1px solid var(--line); border-top:0; border-radius:0 0 18px 18px;
+}
+.cdos-agent-bridge .bridge-metric-expanded[hidden] { display:none; }
+
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-primary { min-height:0; gap:6px; padding:8px 0; }
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-row { align-items:baseline; }
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-row dt { overflow-wrap:anywhere; }
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-row dd { min-width:0; }
+.cdos-agent-bridge .bridge-metric-card .bridge-metric-detail { min-width:0; overflow-wrap:anywhere; margin-top:auto; }
+.cdos-agent-bridge .bridge-metric-sections { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+.cdos-agent-bridge .bridge-metric-chevron-open { transform:rotate(90deg); }
+.cdos-agent-bridge .bridge-metric-expanded:not([hidden]) { max-height:280px; overflow:auto; overscroll-behavior:contain; margin:0; }
+.cdos-agent-bridge .bridge-metric-expanded dl { min-height:0; padding:8px 0; border-bottom:0; }
