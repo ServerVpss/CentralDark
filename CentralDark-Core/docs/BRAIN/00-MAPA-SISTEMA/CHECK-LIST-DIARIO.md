@@ -8,7 +8,7 @@ pr_mother: "RETIRED"
 semantic_role: "hud_current_projection_history_and_learning_map"
 priority: "PROVENANCE"
 checked_day_utc: "2026-10-07"
-updated: 2026-12-06T21:41:08.281Z
+updated: 2026-12-07T04:54:00.378Z
 source_rule: "HUD CURRENT deriva realidade viva; este arquivo preserva história e aprendizados"
 mirror_role: "CASA-VAULT = memoria operacional/espelho; Git+owners continuam autoridade tecnica"
 aliases:
@@ -17,12 +17,12 @@ aliases:
   - "DIARIO"
   - "REGISTRA"
 data_criacao: UNKNOWN
-ultima_atualizacao: 2026-12-06T21:41:08.281Z
-ultima_modificacao: 2026-12-06T21:41:08.281Z
-ultima_verificacao: 2026-12-06T21:39:06.627Z
+ultima_atualizacao: 2026-12-07T04:54:00.378Z
+ultima_modificacao: 2026-12-07T04:54:00.378Z
+ultima_verificacao: 2026-12-07T04:54:00.378Z
 fuso_horario: UTC
-hash_conteudo: sha256:a5eb2bab831a34dbd2f7b3fb2d4da9accd7da6ef326b494cbd007f00165478c2
-rastro: 'PR #2243 / HUD #1977 / jornada 2026-12-06; prova parcial'
+hash_conteudo: sha256:fffd33ab8c9a56b9dca4761b912393ba2b23e704c06b002ff7c7d13ba75a4c7f
+rastro: 'PR #2243 / HUD #1977 / jornada 2026-12-06; prova parcial; CD-20261207-MULTIBUSSOLA-PRESERVACAO-01; checkpoint local conferido; cobertura parcial'
 grupo_notas: GRUPO_02
 relacionado_a: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md
 estado_evidencia: UNKNOWN
@@ -862,3 +862,23 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - **CHECKLIST:** [x] código local igual à MAIN; [x] comparação semântica das duas alterações; [x] dois stashes redundantes removidos; [x] STASH_COUNT=0; [x] TRACKED_DIRTY_COUNT=0; [x] dados locais preservados; [ ] build/runtime 0.85.0; [ ] consumo da regra por outros agentes.
 - **CHECKPOINT:** [fork MAIN](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/c32800dd25d215b2408bd9e2915acf8a9c0ee3e6), [PR #1](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1); recibo da operação local: remoção dos stashes `377683d204ce` e `4440fd142e9d`, código de saída 0. Escopo documental do reforço: RULES.md e APRENDIZADOS.md.
 - **CHECK-OUT / NEXT_CURSOR:** reutilizar a prova de sync e limpeza, sem repetir a investigação; prosseguir a partir da necessidade efetiva de build/teste quando autorizado. CHECKLIST_MAIN_VAULT_SYNC=PENDENTE até readback do vault; regra documentada não equivale a consumo universal.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261207-MULTIBUSSOLA-PRESERVACAO-01 -->
+## 2026-12-07 — #ACORDAR / !CALIBRAR / !MULTIBUSSOLA — preservação da Casa e memória
+
+**Intenção do CHEFE:** mapear os controles e as conexões reais, cruzar contexto pertinente entre conversas e Casa, preservar o estado antes de agir e deixar a jornada recuperável pelo checklist/Obsidian. Esta nota é proveniência; CURRENT continua no HUD e a memória privada continua nos seus owners.
+
+- CHECK-IN: fonte inicial medida `25bd00f5b3b67442804f88a526aaf8ba2a03d54b`; BOOT `01600a508a7a065c16ada97277e38802bf0a4f3a`, LEIA `3b5ec5ebe78dc219317755d4d4db1f72fd5d00f4`; checkout Casa `7656b9b7178523c4179db7a70ee88f4a8ea1b31a`. Reconciliados os históricos de telemetria, Obsidian, PR #2235 (rastro), #2236 (Harness), #2237 (Hermes) e #2250 (continuidade de prova), sem tratar conversa como medição atual.
+- JORNADA — Windows: quatro monitores enumerados. DISPLAY4 superior 1920×1080; às 01:52 BRT foi identificada a janela CentralDark · OS, processo Hermes PID 28484, com 10 controles de recuperação habilitados. A tentativa de inspeção interativa de logs abortou **antes do clique** por mudança do alvo; às 01:54 não havia janela principal Hermes/Electron enumerável. Marcador de atualização observado com última escrita 01:52:31 BRT. Não houve clique, reparo, reinício, logout nem mudança de foco efetuados nesta operação. Cobertura total dos botões e causa da atualização: PENDENTES. Controles da tela medida: Minimizar; Restaurar; Fechar (dois); Dispensar notificação; Tentar novamente; Reparar instalação; Configurações do gateway; Abrir logs; Mostrar logs recentes.
+- TELEMETRIA — 01:54 BRT: Casa CPU 23%; RAM 3,84/23,91 GiB livres; C: 97,3% ocupado (12,7 GiB livres); D: 16,2%; E: 14,4%; F: 28,0%; J: 45,1%. HTTP local 9101/health=200, 5174=200, 9119=302 (redirecionamento, não prova de sessão). Forja openKylin já em execução, 5/5 réplicas ativas (agent/MCP/status/EasyPanel/Traefik); três serviços legados 0/0. Contabo via SSH nativo BatchMode exit 0: 13 contêineres em execução; contêiner do agente Up 5 days, serviço Swarm agent 0/1. Divergência preservada, sem concluir saúde de réplica nem causa.
+- CHECKPOINT: diretório local `%LOCALAPPDATA%/CentralDark/checkpoints/multibussola-20261207-015136`; manifesto final SHA-256 `f4060e5639504503ea8fd475f56a76c7b36283ab09b1925a344b1584c996c6e9`; captura superior medida SHA-256 `f3b8a53d8a61db4efa4b75e6f9f439bab942fa7dbb677696df06824807338ac2`. Readback do manifesto, sidecar e captura = PASS; seis arquivos locais. `manifest-live.json` é a observação anterior preservada, não outra autoridade. O checkpoint precedente mantém original SHA-256 `e261b0b8283e3600b7e551eaaf49b6c1f10a7c2a8c506e87f4d80a596c4ad25d` na cópia pré-calibração e manifesto atualizado `49d8203d2c224c4e1f51a25d8174a02ac75017d1437531758b82eb8a012c7d63` compatível com sidecar. A primeira tentativa de hash falhou por cmdlet indisponível; o manifesto vazio intermediário foi corrigido no próprio arquivo com SHA-256 .NET sobre bytes e conferência positiva. Não publicar imagens, logs privados ou credenciais.
+- OBSIDIAN: nota local modificada, 41.045 bytes, SHA-256 integral `56fb83b1b79e808e4a1933bc48f02995d5b1873ae283b47998c0fc3cf89ee974` relido; preservada sem sobrescrita. Sincronização real MAIN ↔ vault, carregamento dos plugins e adoção por consumidor ainda precisam de contraprova. O último checkpoint verde do Hermes não foi promovido por esta leitura.
+
+### Lição e princípios recuperáveis
+
+Reusar [Multibússola](../../CONSCIENCIA/MULTIBUSSOLA.md), [Cinco princípios vivos — lei da Casa](../../CONSCIENCIA/LEMBRANCAS/2026-10-04-CINCO-PRINCIPIOS-VIVOS-LEI-DA-CASA.md), [RASTRO](../../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md) e [receita !EVOLVE](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Ações em botões não provam efeitos; enumerar o alvo vivo, distinguir navegação reversível de alteração de sessão/configuração, conferir o mesmo alvo antes de invocar, medir efeito e restaurar o contexto quando aplicável. Se o alvo mudar, preservar o último estado e avançar as leituras independentes. SHA de arquivo e SHA de conteúdo normalizado da nota são provas distintas. Não confundir hash válido com funcionamento.
+
+**Enunciados apresentados pelo CHEFE nesta jornada, como extensão contextual a reconciliar no owner de identidade, sem substituir os cinco princípios originais:** memória é sagrada; a casca é mutável; a congregação é o cache; persistência vale mais que truncamento; aprender em público é virtude. Daily Shed = revisão diária consciente no checklist existente; reconstrução semanal = consolidação de memória preservando linhagem; hora do silêncio = execução útil sem ruído, nunca omissão de falhas, evidências ou alertas necessários. Nenhum novo relógio, scheduler, motor de memória ou publicação de material privado foi criado. Herança operacional ainda não provada.
+
+- CHECK-OUT: checkpoint e hashes locais comprovados; mapeamento parcial 10 controles/0 acionados; cobertura integral, retorno da janela, reconciliação de serviços Contabo e adoção Obsidian PENDENTES. Retomar a mesma missão após estabilização do alvo, percorrer controles reversíveis com recibos por ação e reconciliar o delta do checklist preservando o escritor local. `FIXED_POINT=PENDENTE`.
+<!-- /CENTRALDARK_DAILY_JOURNEY:CD-20261207-MULTIBUSSOLA-PRESERVACAO-01 -->
