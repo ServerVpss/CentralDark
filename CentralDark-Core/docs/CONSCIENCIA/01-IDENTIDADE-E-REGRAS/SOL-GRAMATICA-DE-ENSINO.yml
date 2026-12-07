@@ -111,8 +111,7 @@ mapa_visual_semantico_20261119:
     machine_fields_unchanged: true
     docs_review_only_touched_human_sections: true
     runtime_consumption_requires_test: true
-  labels:
-    runtime_consumption_requires_test: true
+  continuity:
     machine_continuity_fields_are_not_human_labels: [NEXT_CURSOR, RECEIPT_SHA256, MISSION_ID, OWNER, CURRENT]
     never_render_next_cursor_label_in_common_human_response: true
     human_next_step_format: "VERBO + ALVO + ACAO IMEDIATA + FINALIDADE QUANDO UTIL"
