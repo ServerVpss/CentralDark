@@ -55,6 +55,7 @@ it.each(['peerJoinUnconfirmed', 'disbandMemberHomeUnknown', 'peerStartWithoutRet
   }
 )
 const bannedTerms = {
+  'pt-br': /\broster\b|\bhosted room\b|\bgroup driver\b/iu,
   en: /\brooms?\b|gateway[- ]groups?|group driver|canonical|hosted room|RoomLink/iu,
   ja: /ルーム|部屋|ゲートウェイ(?:の)?グループ|グループの実行機能|正規の(?:グループ|チャット)|ホスト型/iu,
   zh: /房间|网关群组|群组运行程序|规范群|托管房间/iu,

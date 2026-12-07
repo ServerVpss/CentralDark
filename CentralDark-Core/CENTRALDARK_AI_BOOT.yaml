@@ -47,6 +47,11 @@ CENTRALDARK_AI_BOOT:
     status: CANONICAL_REQUIRED_NOT_RUNTIME_PROVEN
     scope: "ServerVpss/CentralDark@main"
     triggers: [GITHUB_CONNECTOR_CONNECTED_TO_CENTRALDARK, CHEFE_SAYS_GITHUB_CONNECTED, NEW_CENTRALDARK_REPO_SESSION]
+    applies_to: [GITHUB_CONNECTOR, CENTRALDARK_MCP, LOCAL_REPOSITORY_AGENT, HERMES_CLI, DESKTOP, WEB, VPS]
+    same_canonical_entry_for_all_surfaces: true
+    new_session_or_relevant_intent_requires_fresh_read: true
+    evolve_contract: "CENTRALDARK_AI_BOOT.delta_util_contract.evolve"
+    connector_recovery_contract: "RULES.md#retomada-em-lotes-seguros"
     trigger_is_agent_obligation_not_native_github_event: true
     read_order_mandatory:
       - "CENTRALDARK_AI_BOOT.yaml"
@@ -65,8 +70,15 @@ CENTRALDARK_AI_BOOT:
       agents: "CentralDark-Core/AGENTS.md"
       soul: "CentralDark-Core/docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md"
       root_agents: "AGENTS.md"
+      ssh_route_map: "CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md"
+      contabo_runtime_map: "CentralDark-Core/infra/easypanel/README.md"
+      hermes_native_api_map: "CentralDark-Core/infra/api/hermes/README.md"
+      public_domain_map: "CentralDark-Core/docs/DOMINIOS/API-CENTRALDARK.md"
       design_system: "CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md"
       visual_design_method: "CentralDark-Core/.agents/skills/visual-design-method/SKILL.md"
+      evolve_recipe: "CentralDark-Core/.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md"
+      aprendizados: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"
+      lembrancas_entry: "CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md"
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
@@ -110,6 +122,7 @@ CENTRALDARK_AI_BOOT:
       - "REUSE_OWNER_AND_EXECUTE_ONLY_AUTHORIZED_DELTA"
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
+      - "REVIEW_PERTINENT_CRYSTALS_AND_PERSIST_PROVEN_DELTA_WITHOUT_WAITING_GLOBAL_FIXED_POINT"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
       - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
       - "PRESENT_REAL_RECEIPT_AND_NEXT_STEP"
@@ -142,7 +155,8 @@ CENTRALDARK_AI_BOOT:
     escopo: "Todo o repositório ServerVpss/CentralDark, inclusive operações só pelo GitHub, Bot CentralDark, Casa e CI."
     owner: ".agents/skills/centraldark-operational-method/SKILL.md#faxina-após-o-teste"
     encerramentos: [CONCLUIDO, FALHOU, INTERROMPIDO]
-    ordem: [INVENTARIAR_TEMPORARIOS_DA_TAREFA, REGISTRAR_PROVA, VALIDAR_DONO_E_CAMINHO, REMOVER_APENAS_TEMPORARIOS_AUTORIZADOS, CONFERIR_ESTADO_FINAL]
+    ordem: [INVENTARIAR_TEMPORARIOS_DA_TAREFA, REGISTRAR_PROVA, VALIDAR_DONO_E_CAMINHO, REVISAO_E_APROVACAO_HUMANA_DO_ALVO, REMOVER_APENAS_TEMPORARIOS_AUTORIZADOS, CONFERIR_ESTADO_FINAL]
+    sem_revisao_humana: "PRESERVADO_COM_MOTIVO_PENDING_CLEANUP"
     estados: [CONCLUIDA, SEM_TEMPORARIOS, PRESERVADO_COM_MOTIVO]
     sem_temporarios: "Verificar e registrar SEM_TEMPORARIOS; leitura não autoriza criar ou remover recursos."
     preservar: [ARQUIVOS_DO_USUARIO, TRABALHO_DE_TERCEIROS, EVIDENCIA_NECESSARIA, RECURSOS_PREEXISTENTES]
@@ -169,6 +183,20 @@ CENTRALDARK_AI_BOOT:
       tool_calls_require_client: true
       runtime_consumer_proof_required: true
     human_next_step: "👉 O QUE FAZER AGORA"
+    operational_closure:
+      applies_to: [OPERATIONAL_TASKS, MISSION_UPDATES, EXECUTION_HANDOFFS]
+      line_order: [FEITO, EVIDENCIA, PENDENCIA, PROXIMO_PASSO, QUAL_BOOT_USAR, FIO_DA_MISSAO]
+      emoji_must_be_first_visible_character_of_each_line: true
+      format: "EMOJI + ESPACO + ROTULO + DOIS_PONTOS + CONTEUDO"
+      exact_human_labels:
+        feito: "✅ Feito:"
+        evidencia: "🔍 Evidência:"
+        pendencia: "⏳ Pendência:"
+        proximo_passo: "🚀 Próximo passo:"
+        qual_boot_usar: "⚙️ Qual BOOT usar:"
+        fio_da_missao: "🧵 Fio da missão:"
+      preserve_machine_fields_in_receipts_and_logs: true
+      never_invent_pending_or_next_action: true
     preserve_machine_fields: true
     runtime_consumption_requires_test: true
     inherits: ["RULES.md", "AGENTS.md"]
@@ -632,6 +660,20 @@ CENTRALDARK_AI_BOOT:
     recalculate_intent_alignment_each_material_turn: true
     target_intent_alignment_confidence_for_material_mutation: "ADAPTIVE_NOT_GATE"
     intent_confidence_is_technical_proof: false
+    specification_acceptance:
+      owner: "RULES.md#especificação-antes-da-delegação"
+      contract: ".agents/skills/centraldark-operational-method/contracts/TLC23-RUNTIME-GATE.yml#hereditary_criterion_dna"
+      task_size_reference: "APPROX_HALF_DAY_HUMAN_SCOPE_NOT_DEADLINE"
+      written_before_delegation_or_edit: true
+      required_fields: [GOAL, OWNER_SCOPE, NON_SCOPE, BASELINE, OBSERVABLE_ACCEPTANCE, AUTOMATED_TEST, AUTHORITY_LIMITS]
+      children_inherit_parent_acceptance: true
+      unresolved_material_ambiguity: "BLOCK_DEPENDENT_MUTATION_RECOVER_CONTEXT_OR_ASK_INDISPENSABLE_HUMAN_DECISION"
+      before_any_merge: "RELEVANT_AUTOMATED_TEST_PASS_SAME_HEAD_AND_EXISTING_GATES"
+      no_direct_agent_secret_value_access_or_mutation: true
+      authorized_opaque_runtime_secret_use_preserved: true
+      agent_production_migration: "FORBIDDEN_HUMAN_EXECUTION_ONLY"
+      operational_deletion_requires_human_review_and_recorded_approval: true
+      review_outcome_in_existing_evolve_receipt: true
     meta_grill_before_material_response: false
     canonical_docs_before_question_or_contradiction: true
     falsify_chefe_intuition_against_canon_and_current_before_countering: true
@@ -796,6 +838,7 @@ CENTRALDARK_AI_BOOT:
     admin_ui_control_path: "/api/telegram/mtproto"
     one_transport_owner_per_identity: true
     stale_webhook_must_be_deleted_on_bot_boot: true
+    stale_webhook_operational_deletion_requires_recorded_human_review: true
 
   telegram_orchestrator_contract:
     authority: "SEGREDO/CHEFE"
@@ -925,6 +968,31 @@ CENTRALDARK_AI_BOOT:
     all_material_useful_learning_requires_persistent_owner_registration: true
     agente_responsavel_por_registro_teste_e_readback: true
     relevant_existing_triggers: ["!DELTAÚTIL", "!AURÉOLA CANÔNICA"]
+    # EVOLVE: ponte documental do Kaizen existente.
+    evolve:
+      semantic_trigger: "!EVOLVE"
+      case_insensitive: true
+      rules_owner: "RULES.md#evolve"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve"
+      review_after_material_execution: true
+      learning_waits_global_fixed_point: false
+      compare_last_proven_state: true
+      preserve_last_good_state: true
+      outcomes: [MELHOR, IGUAL, PIOR, UNKNOWN]
+      resolver: "scripts/trigger-fabric/centraldark_master_cycle.py"
+      resolver_phase_marker: "CRISTALIZAR"
+      runtime_trigger_consumption: "REQUIRES_CONSUMER_READBACK_AND_RUNTIME_PROOF"
+      applies_on_any_surface: true
+      new_authority: false
+    connector_batch_recovery:
+      owner: "RULES.md#retomada-em-lotes-seguros"
+      recipe: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros"
+      applies_to: [GITHUB_CONNECTOR, CENTRALDARK_MCP, OTHER_AUTHORIZED_CONNECTORS]
+      per_dispatch_limit: [READ_CURRENT_REF, RECONCILE_EXISTING_RECEIPTS, SPLIT_PENDING_WORK_IN_SMALLER_ALLOWED_BATCHES, REUSE_VALID_BLOBS, COMMIT_COHERENT_DELTA, UPDATE_REF_WITH_EXPECTED_BASE_NO_FORCE, READBACK]
+      uncertain_write_or_changed_base: "RECONCILE_BEFORE_RETRY"
+      rate_or_quota_limit: "RESPECT_RETRY_AFTER_AND_QUOTA_OR_REPORT_PENDING"
+      bypass_limits_or_authorization: false
+      one_writer_per_scope: true
     existing_learning_owner: "docs/CONSCIENCIA/APRENDIZADOS.md"
     learning_flow: [IDENTIFY_USEFUL_DELTA, REUSE_CANONICAL_OWNER, REGISTER_IN_EXISTING_OWNER, TEST_AFFECTED_SCOPE, COMMIT_OR_APPROVED_PR, VERIFY_SHA_AND_READBACK, RETURN_TO_CURRENT_INTENT]
     report_pending_if_cannot_persist: true
@@ -1103,6 +1171,7 @@ CENTRALDARK_AI_BOOT:
       explicit_keep_draft_preserved: true
       ephemeral_branch_open_ready_pr_same_turn: true
       ephemeral_branch_delete_after_merge: true
+      ephemeral_branch_delete_requires_recorded_human_review: true
       persistent_branch_requires_explicit_owner_and_purpose: true
       existing_open_prs_remain_valid: true
       existing_compatible_child_pr_is_mandatory_lane: true

@@ -13,6 +13,7 @@
     "ignoreDeprecations": "6.0",
     "composite": true,
     "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
     "declaration": true,
     "rootDir": "..",
     "outDir": "build/electron-types"

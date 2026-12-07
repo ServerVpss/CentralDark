@@ -37,6 +37,8 @@ writer: SOL
 
 Este MOC é **mapa de navegação**, não um segundo cérebro e não um snapshot eterno de runtime. Números de tools, processos, portas e serviços só valem enquanto a chave material da prova não mudar.
 
+> **CURRENT 06/12/2026 — infraestrutura:** o delta visual abaixo distingue vínculos atuais, históricos e não provados; ler o [mapa SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md#snapshot-current--06122026) e [API Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md#current--06122026). Cinza = referência histórica/conceitual, não destino de execução. Verde = prova datada; âmbar = pendente/UNKNOWN. Não confundir a seta lógica com execução comprovada.
+
 ## 📍 Norte do estado atual — direto, sem ritual obrigatório
 
 ```text
@@ -811,6 +813,38 @@ flowchart TB
     HUD <--> SERV
     CASA <--> SERV
     SERV <--> GIT
+
+    %% CURRENT 2026-12-06 - delta aditivo; bindings antigos preservados como historia
+    subgraph CD26_INFRA["CURRENT 06/12 - infraestrutura medida"]
+        CD26_WIN["Windows SEGREDO"]
+        CD26_FORJA["Forja local: openKylin WSL2"]
+        CD26_SSH["ssh.exe contabo - Windows nativo<br/>exit 0, root, sem senha"]
+        CD26_VPS["Contabo vmi3790535<br/>IP documentado: 144.91.114.42"]
+        CD26_EP["EasyPanel / Docker<br/>Compose base + override"]
+        CD26_MCP["MCP producao :9100<br/>health 200"]
+        CD26_HERMES["Hermes Swarm :8642<br/>container UP; API pendente"]
+        CD26_DEV["MCP DEV<br/>separado da producao"]
+        CD26_WIN --> CD26_FORJA
+        CD26_WIN --> CD26_SSH
+        CD26_SSH --> CD26_VPS
+        CD26_VPS --> CD26_EP
+        CD26_EP --> CD26_MCP
+        CD26_EP --> CD26_HERMES
+        CD26_EP --> CD26_DEV
+        CD26_MCP -. "DNS ENOTFOUND; URL ausente" .-> CD26_HERMES
+    end
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_HERMES cd26pending
+    CASA -. "bindings fisicos" .-> CD26_WIN
+    SERV -. "runtime externo" .-> CD26_EP
+    GIT -. "promocao autorizada; nao automatica" .-> CD26_VPS
+    CD26_SSH -. "nao requer Tailscale" .-> CASA
+    CD26_LEGACY["Hostinger / Segredo-VPS / VMware<br/>historico, nao rota atual"]
+    CD26_LEGACY -. "proveniencia" .-> CASA
+    class CD26_LEGACY cd26hist
 ```
 
 **Uma só leitura do desenho:** **CHEFE → Instinto Superior**. A janela do Instinto Superior reaproveita **internamente** o comportamento Tray do One Shot; HUD/Obsidian, Casa/Sensores, MCP/Hermes/VPS/Supabase e GitHub/Aprendizados são capacidades do mesmo organismo, com ida e retorno pelas rotas já existentes. **Tray ≠ outro aplicativo; interface ≠ autoridade; documento ≠ prova de runtime.**

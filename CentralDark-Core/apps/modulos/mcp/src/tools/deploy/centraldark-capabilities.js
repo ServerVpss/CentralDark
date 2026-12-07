@@ -17,6 +17,7 @@ const OWNER_PROFILES = Object.freeze({
     prefixes: ["apps/modulos/mcp/"],
     apps: ["CentralDark-MCP"],
     health: "http://127.0.0.1:9100/health",
+    runtime: { driver: "docker", resource: "centraldark_mcp-mcp-1", overrideEnv: "CENTRALDARK_MCP_CONTAINER" },
   },
   hub_bot: {
     prefixes: ["apps/bot-telegram/"],
@@ -52,7 +53,7 @@ function scratchRoot() {
 }
 
 function abs(rel) {
-  return path.join(repoRoot(), rel);
+  return path.join(config.vps.corePath, rel);
 }
 
 function shq(value) {
@@ -189,7 +190,7 @@ export function classifyCanonicalRecipeFirst(recipe, toolName, input = {}) {
     // Bootstrap resiliente: o runtime antigo ainda pode carregar a receita
     // github_actions_canonical_deploy. Ler aquela receita NAO autoriza voltar
     // ao hosted: so a tool MCP nativa pode continuar, com SHA fixado na promocao.
-    const nativeCompat = name === "centraldark_deploy_micro_fallback"
+    const nativeCompat = recipe?.primary_path === "github_actions_canonical_deploy" && name === "centraldark_deploy_micro_fallback"
       && (input?.dryRun !== false || /^[0-9a-f]{40}$/i.test(String(input?.sourceSha || "")));
     return {
       ...base,
@@ -383,6 +384,7 @@ export const centraldarkCapabilityTools = [
       sourceSha: z.string().regex(/^[0-9a-f]{40}$/i).optional(),
       files: z.array(z.string().min(1)).min(1).max(30),
       dryRun: z.boolean().optional().default(true),
+      proofFailAfterPromotion: z.boolean().optional().default(false).describe("Prova controlada MCP: falha depois da promoção e antes do restart para exercitar rollback."),
       confirm: z.string().optional().describe(`Execução real exige: ${MICRO_CONFIRM}`),
     }),
     handler: async (input) => {
@@ -401,14 +403,17 @@ export const centraldarkCapabilityTools = [
         files,
         apps: profile.apps,
         health: profile.health,
+        runtime: profile.runtime ?? null,
         scratch: scratchRoot(),
         recipeFirst: recipeFirst.status,
         route: "MCP_CENTRALDARK_VPS_DIRECT",
         hostedRunnerRequired: false,
+        proofFailAfterPromotion: input.proofFailAfterPromotion === true,
       };
       if ((input.dryRun ?? true) || input.confirm !== MICRO_CONFIRM) {
         return ok({ ok: true, status: "DRY_RUN", plan, requiredConfirm: MICRO_CONFIRM });
       }
+      if (input.proofFailAfterPromotion === true && input.owner !== "mcp") return ok({ ok: false, status: "PROOF_MODE_MCP_ONLY", plan });
       if (!input.sourceSha) return ok({ ok: false, status: "SOURCE_SHA_REQUIRED_FOR_NATIVE_DEPLOY", plan });
       if (!(await exists(MICRO_SCRIPT_REL))) return ok({ ok: false, status: "MICRODEPLOY_SCRIPT_MISSING", plan });
       const args = [
@@ -416,6 +421,7 @@ export const centraldarkCapabilityTools = [
         shq(abs(MICRO_SCRIPT_REL)),
         "--owner", shq(input.owner),
         ...(input.sourceSha ? ["--source", shq(input.sourceSha)] : []),
+        ...(input.proofFailAfterPromotion === true ? ["--proof-fail-after-promotion"] : []),
         ...files.flatMap((file) => ["--file", shq(file)]),
       ];
       const res = await runShell(args.join(" "), { cwd: repoRoot(), timeoutMs: 300_000 });
