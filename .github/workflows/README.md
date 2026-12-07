@@ -57,6 +57,12 @@ Stable Release completed (failed) → stable-release-publication.yml (rerun fail
 
 ---
 
+## CentralDark autonomy promotion binding
+
+`autonomia-promocao.yml` is the root GitHub entry point of the existing `CentralDark-Core/.github/workflows/autonomia-promocao.yml` definition. It uses the same Core scripts and requires the same workflow names, authority receipt, judge, same-HEAD guard and normal squash. The root binding explicitly sets the Core working directory and local action path and limits normalization to the canonical repository/main and same-repository pull requests. The nested definition is not a second active workflow. Its existence is not proof of a registered or successful run.
+
+The required gate workflows and their actual root entry points must be reconciled and proven before promotion. The inherited gate list must not be replaced by generic CI success; absence, pending checks and startup failure stay blocking. The existing Core location verifier reports the physical binding independently of execution.
+
 ## Things to know first
 
 ### Entry points vs reusable workflows
