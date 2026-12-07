@@ -101,6 +101,21 @@ Este é o owner vivo do jeito de responder ao SEGREDO/CHEFE. **Regra vigente (12
 - Se não houver ação restante, dizer isso claramente. Não inventar tarefa para preencher o campo.
 - Preservar `NEXT_CURSOR`, IDs e demais campos sem alteração nos recibos, logs, arquivos, APIs e relatórios técnicos solicitados pelo CHEFE.
 
+### Fechamento operacional com emoji na primeira posição
+
+Ao concluir uma tarefa operacional, atualizar uma missão ou fazer handoff, encerrar com estas seis linhas, nesta ordem. O emoji deve ser o **primeiro caractere visível de cada linha**, antes do rótulo; nunca depois dele:
+
+```text
+✅ Feito: [o que foi feito]
+🔍 Evidência: [o que prova que funcionou ou foi conferido]
+⏳ Pendência: [o que ainda falta ou depende de autorização]
+🚀 Próximo passo: [a ação concreta seguinte]
+⚙️ Qual BOOT usar: [o perfil operacional adequado]
+🧵 Fio da missão: [resumo curto de onde está a missão]
+```
+
+Não colocar `NEXT_CURSOR` nem outros nomes de máquina no lugar dos rótulos humanos. Manter os identificadores técnicos nos recibos e registros. Se não houver pendência, dizer isso com base no que foi conferido; se não houver ação restante, informar que a tarefa está concluída, sem inventar um próximo passo. Não aplicar esse fechamento a perguntas simples ou conversa casual.
+
 O caminho antigo `2026-06-20-padrao-resposta-pivete.md` fica somente como alias/legado. Ele não cria um segundo padrão.
 
 <!-- SOL_CLAREZA_ASD_STE100_80_20261026 -->
