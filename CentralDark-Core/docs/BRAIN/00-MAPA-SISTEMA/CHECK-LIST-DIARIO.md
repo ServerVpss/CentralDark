@@ -844,3 +844,21 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - CHECKPOINT: [rastro da missão](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7465455071) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7465455724), ambos relidos. Recibo anterior #7465276771 preservado.
 - APRENDIZADO / RECEITA: status ok sozinho não prova SET; comparar instalação, timestamp do SQLite, término do ciclo e hash instalado. Não repetir escrita nem disparar job concorrente. Prova limitada ao ciclo observado, sem alegar reconciliação integral ou disponibilidade futura.
 - CHECK-OUT / NEXT_CURSOR: NOTEPAD_AUTO_PERSISTENCE=PASS no ciclo 4251; FIXED_POINT_GLOBAL=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE. RECONCILIAR_PR_2235_COM_MAIN_CONFORME_GATES_E_PROVAR_CHECKLIST_MAIN_VAULT_AUTOMATICO. PR #2244 permanece com Dot; preservar #2243 e demais WIP.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261207-OPENBOT-UPSTREAM-FIRST -->
+### 2026-12-07 — OpenBot e fonte oficial primeiro
+
+- **CHECK-IN:** missão OPENBOT_UPSTREAM_RECONCILIATION, fork [PR #2](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2), HEAD observado `8641e3dba81052f1037e67e0b592d835c609b124`, main do fork `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`. Escopo da correção GitHub-only.
+- **JORNADA / APRENDIZADO:** "Qualquer problema que der conosco, você pega direto da fonte oficial, porque se a fonte oficial já passou por esse problema, a gente não precisa repetir esse problema." Complemento do [aprendizado 228](../../CONSCIENCIA/APRENDIZADOS.md#228-hermes-fork-delta-mínimo-teste-isolado-e-promoção-segura). Buscar e reutilizar a solução original antes de implementar uma nova; delta próprio somente para lacuna ou divergência específica do fork.
+- **CHECKLIST:** [x] fonte oficial OpenBot consultada; [x] correção Vue I18n v11.4.14 e ancestralidade na v11.4.26 conferidas na rodada anterior; [x] inconsistência do advisory identificada; [ ] OSV integral verde; [ ] runtime nativo compilado e pinado; [ ] merge do fork.
+- **CHECKPOINT:** [PR #2 e recibos](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2); [OSV da rodada atual](https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/47745496467/job/146386231769). Sem novo gate, sem suprimir vulnerabilidade, sem tocar na Casa.
+- **CHECK-OUT / NEXT_CURSOR:** reconciliar alerta com fonte oficial; testar e promover correção no mesmo PR. FIXED_POINT_FORK=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE (Casa fora do escopo); consumo do ensinamento pelos agentes ainda não provado.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261207-CONTINUIDADE-PROVA -->
+### 2026-12-07 — Continuidade de prova e faxina OpenBot
+
+- **CHECK-IN:** correção de comportamento solicitada pelo CHEFE no fio da atualização do fork, destino `D:/Centraldark-OS-Bot`, MAIN `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`.
+- **JORNADA / APRENDIZADO:** reutilizar prova recém-produzida, não reiniciar investigação a cada mensagem e não criar ressalva, stash ou backup redundante. A mudança de checkout exige comparação discriminante, não repetição integral. Registro no aprendizado 115 e complemento `CENTRALDARK_CONTINUIDADE_PROVA_20261207` do EXECUTION_FIRST_PROTOCOL em RULES.md.
+- **CHECKLIST:** [x] código local igual à MAIN; [x] comparação semântica das duas alterações; [x] dois stashes redundantes removidos; [x] STASH_COUNT=0; [x] TRACKED_DIRTY_COUNT=0; [x] dados locais preservados; [ ] build/runtime 0.85.0; [ ] consumo da regra por outros agentes.
+- **CHECKPOINT:** [fork MAIN](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/c32800dd25d215b2408bd9e2915acf8a9c0ee3e6), [PR #1](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1); recibo da operação local: remoção dos stashes `377683d204ce` e `4440fd142e9d`, código de saída 0. Escopo documental do reforço: RULES.md e APRENDIZADOS.md.
+- **CHECK-OUT / NEXT_CURSOR:** reutilizar a prova de sync e limpeza, sem repetir a investigação; prosseguir a partir da necessidade efetiva de build/teste quando autorizado. CHECKLIST_MAIN_VAULT_SYNC=PENDENTE até readback do vault; regra documentada não equivale a consumo universal.

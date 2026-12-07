@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+## Aprendizado — edição viva e convergência pelo atualizador (06/12/2026)
+
+**Ensinamento do CHEFE:** editar e visualizar o CentralDark Harness OS no DEV, localizar e corrigir a falha em tempo real, testar e publicar o delta aprovado na MAIN. A oferta de atualização pode ser consequência do próprio trabalho que já está visível no DEV, somada às contribuições válidas de outras frentes. Não confundir oferta de atualização com defeito ou divergência funcional, nem interromper o ciclo para instalar cada commit.
+
+**Aplicação:** distinguir conteúdo DEV/WIP, SHA local, MAIN remota, revisão ofertada e artefato instalado. Reutilizar o atualizador nativo no momento adequado, preservar alterações não publicadas e sessões; em erro real, corrigir e retestar o menor cone causal, preservando o último verde e os gates existentes. Publicação e aplicação no runtime têm provas diferentes.
+
+**Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
@@ -1296,6 +1306,14 @@ O validador agora exige checksum externo, manifest único, metadados internos, c
 - **Contraprova:** se o executor apenas reformula o que o CHEFE acabou de dizer, repete ressalva já absorvida, volta a uma regra anterior sem delta ou força o CHEFE a ensinar novamente conhecimento já cristalizado, o ciclo falhou.
 - **Sinal de sucesso:** uma fala do CHEFE gera hipóteses/caminhos úteis, o sistema elimina o que não se sustenta, incorpora o que se torna verdadeiro e o próximo executor começa desse ponto mais alto.
 
+
+<!-- CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
+**Complemento do aprendizado 115 — continuidade entre mensagens e prevenção de ressalva repetitiva (07/12/2026).**
+- **Caso real:** no fork OpenBot, o [PR #1 mergeado](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1) preservou as alterações de integração; MAIN `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`. Após provar que a worktree de reconciliação não tinha delta exclusivo rastreado, o agente a removeu. Ao atualizar o checkout principal, criou o stash `377683d204ce46ca8327d77a3be8335dadb31c93` antes da comparação semântica, apesar de já conhecer a integração publicada. O CHEFE precisou cobrar a limpeza. A comparação final confirmou a mesma finalidade e lógica de atualização e janela nativa nos dois stashes (`377683d204ce`, `4440fd142e9d`); ambos foram removidos, com readback `STASH_COUNT=0`, `TRACKED_DIRTY_COUNT=0`, MAIN local igual à remota e diretório de dados locais preservado.
+- **Causa:** precaução automática aplicada antes de recuperar a prova pertinente e discriminar a diferença real entre os checkouts. Verificar o novo checkout era legítimo; repetir a conclusão e criar uma pendência sem testar sua necessidade não era.
+- **Receita:** recuperar a conclusão e sua evidência no fio → conferir somente mudança material de alvo/SHA/condições → reutilizar o que continua válido → preservar apenas o conteúdo realmente exclusivo ou ainda desconhecido → executar → fechar resíduo autorizado → readback. Aplicar [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol), complemento `CENTRALDARK_CONTINUIDADE_PROVA_20261207`. Não transformar leitura obrigatória de governança em reinício de diagnóstico, nem memória em prova de estado vivo.
+- **Limite da prova:** sincronização do código e limpeza dos stashes foram observadas; build e funcionamento da versão 0.85.0 não foram certificados por essa operação. Registro da regra não prova consumo universal.
+<!-- /CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
 
 ### 116. Hermes local Casa vira corpo de controle da mesma CentralDark; VPS entra por capability provada, não por endpoint presumido
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L116`; `PREV_GLOBAL_UID=L115`; `NEXT_GLOBAL_UID=L117`; `LEGACY_LEARNING_NUMBER=116`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
@@ -3665,6 +3683,16 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
 - **Data:** 2026-11-13
 - **Contexto:** Na atualização do fork ServerVpss/hermes-agent, uma melhoria isolada de WhatsApp foi reaplicada sobre a main atual por cherry-pick. O clone completo do histórico foi maior que o necessário, mas a integração ficou limitada ao commit autorizado, com patch-id idêntico e testes verdes. Depois o repositório teve allow_auto_merge habilitado via gh CLI e o PR foi integrado.
 - **Aprendizado:** Aplicar REUSE_BEFORE_CREATE + KAIZEN: manter Hermes upstream como motor, o fork como camada controlada, e absorver apenas deltas úteis. Para mudanças isoladas, preferir fetch/partial clone mínimo em vez de baixar histórico completo; aplicar somente o commit/delta autorizado, verificar patch-id/diff, testar o cone afetado e só então promover. AUTO_MERGE deve ser política do repo + PR elegível, com readback do merge SHA. DOWNLOAD_SCOPE não deve exceder o necessário; INTEGRATION_SCOPE deve permanecer mínimo e provado.
+
+<!-- CENTRALDARK_FORK_UPSTREAM_FIRST_20261207 -->
+**Complemento do CHEFE — 07/12/2026 (aplicável a todos os forks e dependências herdadas):**
+
+> Qualquer problema que der conosco, você pega direto da fonte oficial, porque se a fonte oficial já passou por esse problema, a gente não precisa repetir esse problema.
+
+**Receita:** a cada falha, identificar o owner original e a versão afetada; consultar primeiro a `main`, releases, PRs, commits, issues e advisories oficiais pertinentes. Se o upstream já corrigiu o problema, reaproveitar o delta oficial comprovado (incluindo manifesto/lockfile, quando aplicável), preservar os deltas CentralDark e verificar compatibilidade, testes afetados e readback. Se a origem ainda não corrigiu, registrar a lacuna e só então aplicar o menor delta próprio no owner existente. Se o erro for específico do fork, adaptar apenas configuração/integração local. Não reinventar correções já existentes, não importar mudanças não relacionadas em uma correção isolada e não reduzir gates para fabricar PASS. A pesquisa oficial é precondição proporcional, não espera passiva por upstream. `UPSTREAM_FIX_FOUND != FORK_FIX_VERIFIED`.
+
+**Caso concreto — OpenBot 0.85.0:** [fork PR #2](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2), HEAD observado `8641e3dba81052f1037e67e0b592d835c609b124`; [OpenBot oficial](https://github.com/nightly-labs/openbot/tree/311281b6162f4d27af0d4d79c77055ada2f2531e). [Vue I18n v11.4.14](https://github.com/intlify/vue-i18n/releases/tag/v11.4.14) e [correção oficial #2681](https://github.com/intlify/vue-i18n/pull/2681) já precedem v11.4.26; [advisory oficial](https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-mp7h-j8pr-w35w/GHSA-mp7h-j8pr-w35w.json) apresenta faixa legada 7.x sem limite superior no evento e metadado `< 9.0.0`. Distinguir falha de cadastro do scanner e defeito de código; alerta OSV permanece falhando, não é PASS. Nova homologação nativa e merge do PR #2 pendentes. Casa preservada. 
+<!-- /CENTRALDARK_FORK_UPSTREAM_FIRST_20261207 -->
 
 ### 229. Feedback + readback fecham a ação; capability bloqueada não encerra a missão
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L229`; `PREV_GLOBAL_UID=L228A`; `NEXT_GLOBAL_UID=L230`; `LEGACY_LEARNING_NUMBER=229`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
