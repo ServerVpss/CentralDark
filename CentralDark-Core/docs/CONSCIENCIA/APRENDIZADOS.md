@@ -38,6 +38,47 @@ updated: 2026-08-27
 - **Anti-receita:** não recitar princípios, não elogiar por reflexo, não substituir execução por plano, não despejar telemetria em conversa normal e não fabricar resultado.
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+## EVOLVE — cristalização incremental por execução (04/12/2026)
+
+- **Decisão humana:** registrar aprendizado material a cada execução, ainda que a missão permaneça incompleta; revisar cristais anteriores, preservar ganhos, identificar regressões, melhorar o método existente somente com prova.
+- **Exemplo observado:** na integração Desktop, Hermes CLI e Codex leram em paralelo com SOL como escritora; a rodada anterior registrou 111/113 e a reexecução focada 17/17 (não uma suíte global única), com diagnóstico de tradução e rótulos. [Rastro #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7426941773). É exemplo de aprendizado parcial, não série longitudinal comprovada.
+- **Lei/owner:** [RULES.md — EVOLVE](../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve); A-Evolve, AlphaEvolve, Evo-Harness, MUSE-Autoskill e comércio agêntico referenciados na receita. Preservar as provas anteriores e não confundir documentação, teste e deploy.
+- **Continuidade (06/12/2026):** aprendizado útil validado não termina no registro. A mesma [receita !EVOLVE](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve) define a recuperação sem a conversa original, a contraprova por consumidor e a conferência do relógio existente. Sem evidência nova, preservar o último estado; sem prova de execução, não marcar herança ativa.
+- **Estado:** decisão documentada em candidato do PR #2235, consumo por runtime e série de evolução real pendentes. Entrada complementar não numerada; não alterar a linhagem NeuroLink por ritual.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
+<!-- CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
+## Alertas operacionais com transição e evidência (06/12/2026)
+
+**Quando usar:** alertas de manutenção CentralDark destinados ao CHEFE. Vale para todo consumidor autorizado, independentemente de agente, modelo ou provedor. BOOT → LEIA → Skill Mãe encaminham para a [Gramática SOL](01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml), que decide quando emitir, e o [Padrão de Resposta](PADRAO-RESPOSTA-SEGREDO-CHEFE.md#-apresentação-do-alerta-operacional), que define apresentação e conteúdo. Não aplicar a conversas casuais. Preservar Sentinela, Guardião, memória, responsabilidades, permissões e o mesmo relógio de 10 minutos. Nenhuma Skill, memória ou monitor paralelo.
+
+- **Reconciliar antes de alertar:** mesma entidade, ambiente e revisão; comparar último estado verificado → atual. Só notificar descoberta, agravamento, recuperação, bloqueio material novo ou decisão necessária. Se a releitura repetir o estado, registrar quando útil e não alertar. Sem leitura atual, rotular **última medição**, sem apresentar como diagnóstico atual.
+- **Lição:** medir sem confundir sintoma, linha que emite erro e causa. Referência e horário ausentes não viram PASS. O estado anterior → atual só vale quando a comparação é pertinente ao mesmo alvo.
+- **Contraprova recuperável:** no [recibo das 19h29](https://github.com/ServerVpss/CentralDark/pull/2237#issuecomment-7466247569) e na [medição seguinte das 19h43](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7466396697), Hermes Contabo permaneceu **0/1 → 0/1**. Essa repetição, sozinha, não dispara alerta. O erro `hermes-not-found` do [launcher SSH, linhas 240 e 271](https://github.com/ServerVpss/CentralDark/blob/c666dd44402fb13ee33dfe65ab9fc2158040dd23/apps/desktop/electron/remote-lifecycle.ts#L235-L272) é outro sintoma e não prova a causa da réplica. Retomar com erro do Swarm ou linha causal da tarefa exata, sem repetir alerta nem abrir outro Hermes.
+
+**Recibo e limite:** [PR #2245 e contraprova 3/3 da primeira revisão](https://github.com/ServerVpss/CentralDark/pull/2245#issuecomment-7466784464). Relógio existente relido; bancada e herança documental não confirmam alerta real nem carregamento por todo consumidor. Para fechar, reler o ref integrado pelos consumidores existentes e verificar a saída ou a supressão de um caso, com caminho, linhas, SHA e recibo por consumidor.
+<!-- /CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+## Limite de chamadas do conector — recuperar por lotes menores (04/12/2026)
+
+- **Falha observada:** na preparação da cristalização !EVOLVE, o conector retornou `Code Mode exceeded the maximum number of tool calls` antes de atualizar a branch. Não confundir interrupção do despacho com falha de todos os objetos ou com quota de API.
+- **Correção executada:** HEAD preservado, preparação em dois lotes de seis, árvore e commit únicos com base esperada, atualização sem force e readback 12/12 (+94/-0) no commit `be9f0f75fc21b4d761a141737da1241476300bfa`. [Recibo comprovado](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7427084834).
+- **Cristalização:** em futuros limites por despacho, dividir operações autorizadas em lotes menores, reaproveitar resultados confirmados, conferir o efeito e ref antes de repetir escrita e enviar apenas o restante. Respeitar Retry-After, cotas globais, aprovações e um escritor por escopo; tamanho é adaptativo. Não trocar identidade para burlar limites.
+- **Reuso obrigatório:** [RULES.md](../../RULES.md#retomada-em-lotes-seguros), [receita da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros), BOOT delta_util_contract.connector_batch_recovery e LEIA. Registro complementar, sem renumerar NeuroLink. Prova de um despacho GitHub; aplicação por outros conectores exige contraprova própria.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+## Especificação antes da delegação — teste como juiz (04/12/2026)
+
+- **Fonte:** ensinamento trazido pelo CHEFE: agentes podem errar com confiança e abrir PRs atraentes que resolvem outro problema; ambiguidade escalada pelo gerente multiplica retrabalho. Esta é uma lição de experiência apresentada pelo humano, não um incidente ou estatística CentralDark comprovados.
+- **Decisão:** quatro controles: tarefa pequena (porte aproximado de meio dia humano), aceite escrito antes de delegação, teste automatizado pertinente como juiz antes de merge, fronteiras humanas para segredos, migrações em produção e exclusões operacionais. O trabalho humano desloca-se para decomposição, critérios, decisão e revisão.
+- **Reuso:** aperfeiçoar aprendizado #176 / HEREDITARY_CRITERION_DNA, com [RULES.md](../../RULES.md#especificação-antes-da-delegação), [receita herdada](../../.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente) e BOOT. Não criar outro gerente, gate, formulário ou fluxo de aceitação. Não exigir microaprovação de tarefa clara. Se persistir ambiguidade que muda o resultado, reconciliar antes da mutação dependente.
+- **Contraprova futura:** comparar especificação/aceite com efeito, testar no mesmo HEAD, conferir retrabalho e ausência de regressões. Revisão humana de exclusões inclui rastro, alvo e preservação; a nova condição prevalece sobre faxina operacional automática sem aprovação. Agente não executa migração em produção nem manipula valores de segredo; uso opaco autorizado pelo runtime permanece.
+- **Estado:** ensinamento registrado como decisão candidata no PR #2235; consumo e enforcement por runtime ainda requerem testes próprios. Entrada complementar, sem renumerar NeuroLink.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 
 <!-- CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
 ## Aprendizado — diretórios com ponto, configuração e memória dos agentes (05/12/2026)

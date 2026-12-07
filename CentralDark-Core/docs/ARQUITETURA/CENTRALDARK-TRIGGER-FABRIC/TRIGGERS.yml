@@ -4,6 +4,8 @@
 # @last_updated: 2026-11-02T02:16:51Z
 # @escopo: registrar Auréola como entrada visual explícita, sem autoridade de mutação ou prova de execução.
 schema: centraldark.trigger-map.v1
+# !EVOLVE: reutiliza o marcador CRISTALIZAR do resolvedor existente; consultar RULES.md#evolve.
+# A ativação semântica não amplia autoridade nem prova execução pelo consumidor.
 human_triggers:
   - id: AUREOLA_CANONICA
     token: "!AURÉOLA CANÔNICA"
@@ -192,7 +194,7 @@ human_triggers:
     emoji: "🔏"
     aliases: ["RASTRO", "TRAVA RASTRO", "CADEADO DO RASTRO"]
     owner: "AGENTS.md + docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
-    behavior: [RESPONSE_WITHOUT_TRACE_INVALID, EVERY_WRITE_CLAIM_TO_CHEFE_CARRIES_COMMIT_SHA_PATH_LINK_READBACK, EVERY_MEMORY_CLAIM_NAMES_WHERE, ACTIVE_LEDGER_RECEIPT_SAME_CYCLE_AS_DIRECT_MAIN, DIRECT_MAIN_COMMIT_CHAIN_ENUMERATED, LEDGER_READBACK_BEFORE_RETURN, APPLIES_TO_ALL_ENGINES]
+    behavior: [RESPONSE_WITHOUT_TRACE_INVALID, EVERY_WRITE_CLAIM_TO_CHEFE_CARRIES_COMMIT_SHA_PATH_LINK_READBACK, EVERY_MEMORY_CLAIM_NAMES_WHERE, ACTIVE_LEDGER_RECEIPT_SAME_CYCLE_AS_DIRECT_MAIN, DIRECT_MAIN_COMMIT_CHAIN_ENUMERATED, LEDGER_READBACK_BEFORE_RETURN, APPLIES_TO_ALL_ENGINES, PRESERVE_INCOMPLETE_MISSION_JOURNEY, CHECKLIST_DAILY_READBACK, VERIFY_JOURNEY_RECEIPT]
     authority_expansion: false
 
   - id: BOOT
@@ -212,6 +214,16 @@ semantic_trigger_resolution:
     global_enforcer: scripts/agent-call.mjs
     mutation_gate: ENTRY_AND_EXIT_REQUIRED
     hud_schema: FIXED_LAYOUT_LIVE_DATA
+    evolve:
+      token: "!EVOLVE"
+      existing_phase_marker: CRISTALIZAR
+      case_insensitive: true
+      rules_owner: "RULES.md#evolve"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve"
+      receipt_path: "master_funnel.evolve"
+      mutation_authority: false
+      execution_proof: false
+      creates_new_pipeline: false
   failure_discriminant:
     owner: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml#failure_discriminant"
     source_learning: "docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml#conversational_counterproof"
@@ -266,7 +278,7 @@ entry_triggers:
     status: CONTRACT_AND_CI_ENFORCED_RUNTIME_ACTIVATION_MUST_BE_OBSERVED
   - event: PRE_HUMAN_RETURN
     owner: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml"
-    behavior: [CLAIM_PROOF_MATCH, TEMPORAL_CHECK, TOP_DOWN_BOTTOM_UP_ROUND_TRIP, ARITHMETIC_DENOMINATOR_CHECK, FALSE_GREEN_CHECK, HISTORY_CURRENT_CHECK, SPEC_IMPLEMENTATION_CHECK, ACTION_PROOF_CHECK, SELF_COUNTERPROOF, COMPLETE_SIEVE_APPLICABILITY_CHECK, COMPLETE_SIEVE_READBACK, MISSION_STATE_READY_FOR_HUD_WHEN_MATERIAL_STATE_CHANGED]
+    behavior: [CLAIM_PROOF_MATCH, TEMPORAL_CHECK, TOP_DOWN_BOTTOM_UP_ROUND_TRIP, ARITHMETIC_DENOMINATOR_CHECK, FALSE_GREEN_CHECK, HISTORY_CURRENT_CHECK, SPEC_IMPLEMENTATION_CHECK, ACTION_PROOF_CHECK, SELF_COUNTERPROOF, COMPLETE_SIEVE_APPLICABILITY_CHECK, COMPLETE_SIEVE_READBACK, MISSION_STATE_READY_FOR_HUD_WHEN_MATERIAL_STATE_CHANGED, PRESERVE_INCOMPLETE_MISSION_JOURNEY, CHECKLIST_DAILY_READBACK, VERIFY_JOURNEY_RECEIPT]
     status: CONTRACT_ENFORCED
   - event: RESUME
     owner: "continuity/receipts/last_good_state"
