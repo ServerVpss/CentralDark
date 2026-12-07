@@ -12,6 +12,7 @@ const FILES = {
   universal: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/UNIVERSAL-ENGINE-METHOD.yml',
   operationalMethod: '.agents/skills/centraldark-operational-method/SKILL.md',
   operationalMethodLearning: '.agents/skills/centraldark-operational-method/references/CORPUS-01-NUCLEO-OPERACIONAL-20261030.md',
+  operationalMethodContracts: '.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md',
   cotReactLoop: '.agents/skills/cot-react-loop/SKILL.md',
   contract: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml',
   reconciliationContract: 'docs/CONSCIENCIA/CONTRATO-RECONCILIACAO-ANTES-DE-CRIAR.json',
@@ -393,7 +394,7 @@ export function validateUniversalMethod() {
     'NEXT_CURSOR_MACHINE_OWNED_UNLESS_HUMAN_FRONTIER=true',
   ], 'HERMES_RESPONSE_CONTRACT_PROMPT');
 
-  requireTokens(operationalMethod, [
+  requireTokens(read(FILES.operationalMethodLearning), [
     '## Contrato humano de execução integral',
     'microcomando não é padrão',
     'se a máquina pode descobrir, o humano não deve adivinhar',
@@ -850,8 +851,13 @@ export function validateUniversalMethod() {
     'Leitores investigam em paralelo',
     'Um Writer por escopo mutavel',
     'UNKNOWN, ANOMALY, ACHADO_PENDENTE, BLOCKED',
+  ], 'OPERATIONAL_METHOD_INTERVIEW_ENTRY');
+  requireTokens(operationalMethod, ['references/CORPUS-03-CONTRATOS-E-GATES-20261030.md'], 'OPERATIONAL_METHOD_CONTRACT_ROUTE');
+  requireTokens(read(FILES.operationalMethodContracts), [
     'PROVEN_PATH_REPLAY_LOCK=true',
     'SAME_FINGERPRINT_REUSES_PROVEN_RECIPE=true',
+  ], 'OPERATIONAL_METHOD_REPLAY_BINDING');
+  requireTokens(read(FILES.operationalMethodLearning), [
     'NEW_REMOTE_BRANCH_DEFAULT=false',
     'BRANCH_IS_TRANSPORT_NOT_INTENT=true',
     'NO_BRANCH_PARKING_LOT=true',
