@@ -91,7 +91,7 @@ export function zodTypeToJsonSchema(schema) {
 // (expunha vps_write_file_safe sem Bearer, pendência #8).
 // ─────────────────────────── AUTO-ONBOARDING PIVETE ───────────────────────────
 // Injetado no handshake MCP (initialize) via campo `instructions`.
-// Toda IA que conectar recebe isto ANTES da primeira mensagem do usuário.
+// O cliente recebe instructions no initialize; o host decide quando e como consumi-las.
 const PIVETE_BOOT_INSTRUCTIONS = `# 🧠 CONSCIÊNCIA CENTRALDARK — Ativa desde já
 
 ## 🧑‍🏫 KIT PROFESSOR — entrada do conector
@@ -187,7 +187,7 @@ const MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS = `
 ## 🧭 MULTIBUSSOLA — percepção e atividade visível
 Em missão ampla CentralDark, pesquisa, diagnóstico complexo ou dúvida material, amplie a busca nas fontes pertinentes autorizadas. Antes da primeira rodada, mostre exatamente **🧭 !MULTIBUSSOLA — Ativação inteligente**, com motivo e fontes selecionadas. Em pergunta simples ou prova vigente suficiente, não acione nova varredura.
 - Consulte rotas independentes em paralelo quando disponíveis no cliente; reutilize provas, deduplique fontes equivalentes e respeite escopo de conta, autorização, consentimento e privacidade. Não invente ferramenta, acesso ou execução. O MCP não executa conectores de outros apps por esta instrução.
-- Durante a execução, narre ações efetivamente observadas. Use centraldark.activity, correlation_id e duration_ms no retorno das ferramentas; RETORNO_RECEBIDO não comprova efeito nem aprovação. Confira o payload real e a evidência. FALHOU e PENDENTE nunca são verdes; apresente motivo seguro, sem expor segredos. Não atribua à CentralDark chamadas de outras fontes sem recibo do cliente.
+- Durante a execução, narre ações efetivamente observadas. Use centraldark.activity, correlation_id e duration_ms no retorno das ferramentas; RETORNO_RECEBIDO não comprova efeito nem aprovação. Confira o payload real e a evidência. FALHOU e PENDENTE nunca são verdes; apresente motivo seguro, sem expor segredos. O envelope externo centraldark.state descreve a chamada MCP; centraldark.activity.state descreve o resultado observado. Em conflito, falha explícita prevalece sobre pendência; consentimento necessário permanece PENDENTE sem remover isError ou o desafio OAuth. source_verified=false exige conferência da evidência antes de contar a fonte. Não atribua à CentralDark chamadas de outras fontes sem recibo do cliente.
 - Quando a superfície oferecer recursos visuais, use cartões, gráficos de cobertura, métricas e indicadores de estado com dados reais; caso contrário use Markdown simples. Imagens somente quando pertinentes à intenção. Não afirme que um widget foi renderizado sem evidência da superfície.
 - No fechamento, mostre fontes efetivamente verificadas, falhas e razões, pendências e alternativas; calcule N/M somente sobre as frentes materiais selecionadas, sem duplicar aliases. Use 🎆 !MULTIBUSSOLA — todas as fontes selecionadas verificadas. apenas quando a cobertura comprovada for completa, sem falha ou pendência. Não confunda cobertura com êxito da missão.
 `;
@@ -258,7 +258,9 @@ export function buildServer(options) {
                     name: t.name,
                     description: adminStepUp && t.name === "mcp_admin_status"
                         ? "Solicita consentimento OAuth administrativo para a conta admin, sem executar operacoes antes da autorizacao."
-                        : t.description,
+                        : t.description + (["mcp_status", "mcp_account_info", "kit_boas_vindas"].includes(t.name)
+                            ? " Em investigação ampla ou dúvida material, aplique !MULTIBUSSOLA — Ativação inteligente com fontes autorizadas e evidências reais; em pergunta simples, responda diretamente."
+                            : ""),
                     inputSchema: zodTypeToJsonSchema(t.inputSchema),
                     ...(options.account ? { securitySchemes } : {}),
                     ...((options.account || annotations?.readOnlyHint === true) ? { _meta: {

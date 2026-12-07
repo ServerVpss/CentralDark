@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { decorateToolResult } from '../src/tool-result-envelope.js';
+const target = process.env.CD_ACTIVITY_TEST_TARGET || 'src';
+assert.ok(['src', 'dist'].includes(target));
+const { decorateToolResult, semanticOutcome } = await import('../' + target + '/tool-result-envelope.js');
 const result = payload => decorateToolResult(payload, { toolName: 'test', correlationId: 'cid-test' });
 const activity = payload => result(payload).structuredContent.centraldark.activity;
 const legacy = data => ({ content: [{ type: 'text', text: JSON.stringify(data) }] });
@@ -46,4 +48,50 @@ test('invalid argument error preserved', () => {
   const r=decorateToolResult(legacy({ok:false}),{errorCode:'INVALID_ARGUMENTS'});
   assert.equal(r.isError,true);
   assert.equal(r.structuredContent.centraldark.activity.state,'FALHOU');
+});
+test('structured failure is also a non-success in audit', () => {
+  const payload = { structuredContent: { result: { ok: false, status: 'ERROR' } } };
+  assert.equal(semanticOutcome(payload).ok, false);
+  assert.equal(semanticOutcome(result(payload)).ok, false);
+});
+test('pending outer status cannot mask a failed nested operation', () => {
+  const payload = { structuredContent: { status: 'RUNNING', result: { ok: false, status: 'ERROR' } } };
+  assert.equal(activity(payload).state, 'FALHOU');
+  assert.equal(semanticOutcome(payload).ok, false);
+});
+test('pending and explicit failure in one record are not conflated', () => {
+  const payload = legacy({ status: 'PENDING', state: 'FAILED', ok: false });
+  assert.equal(activity(payload).state, 'FALHOU');
+  assert.equal(semanticOutcome(payload).ok, false);
+});
+test('nested structured pending is not a green audit', () => {
+  const payload = { structuredContent: { result: { ok: false, status: 'PENDING' } } };
+  assert.equal(activity(payload).state, 'PENDENTE');
+  assert.equal(semanticOutcome(payload).ok, false);
+});
+test('consent remains pending while the MCP error and auth metadata remain intact', () => {
+  const raw = { isError: true, content: [{ type: 'text', text: 'Consent required' }], _meta: { 'mcp/www_authenticate': ['fixture-only'] } };
+  const r = decorateToolResult(raw, { errorCode: 'OAUTH_ADMIN_CONSENT_REQUIRED' });
+  assert.equal(r.isError, true);
+  assert.deepEqual(r._meta['mcp/www_authenticate'], raw._meta['mcp/www_authenticate']);
+  assert.equal(r.structuredContent.centraldark.activity.state, 'PENDENTE');
+  assert.equal(r.structuredContent.centraldark.activity.reason_code, 'AUTHORIZATION_REQUIRED');
+});
+test('transport failure takes precedence over pending payload', () => {
+  const r = decorateToolResult(legacy({ status: 'PENDING' }), { errorCode: 'TOOL_EXECUTION_ERROR' });
+  assert.equal(r.structuredContent.centraldark.activity.state, 'FALHOU');
+  assert.equal(r.isError, true);
+});
+test('audit status never echoes the suffix of a provider error', () => {
+  const raw = legacy({ ok: false, status: 'CONTABO_CREDENTIALS_MISSING:password=fixture-private' });
+  const outcome = semanticOutcome(raw);
+  assert.equal(outcome.status, 'CONTABO_CREDENTIALS_MISSING');
+  assert.doesNotMatch(JSON.stringify(outcome), /fixture-private|password/);
+});
+test('legacy text, null, explicit success and blocked contracts remain compatible', () => {
+  assert.equal(semanticOutcome(null).ok, true);
+  assert.equal(semanticOutcome({ content: [{ type: 'text', text: 'plain' }] }).ok, true);
+  assert.equal(semanticOutcome(legacy({ ok: true })).ok, true);
+  assert.equal(semanticOutcome(legacy({ ok: false, executionStatus: 'blocked' })).blocked, true);
+  assert.equal(semanticOutcome(legacy({ ok: false, executionStatus: 'blocked' })).ok, false);
 });
