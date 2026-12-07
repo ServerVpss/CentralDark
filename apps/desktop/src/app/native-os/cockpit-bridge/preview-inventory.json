@@ -1,0 +1,426 @@
+{
+  "items": [
+    {
+      "id": "geral",
+      "name": "Geral",
+      "desc": "Estado geral do Cockpit e da Forja.",
+      "admin": false,
+      "original": "Começar aqui"
+    },
+    {
+      "id": "visao",
+      "name": "Resumo",
+      "desc": "Como está tudo agora, num olhar só.",
+      "admin": false,
+      "original": "Começar aqui"
+    },
+    {
+      "id": "jornada",
+      "name": "Aprender jogando",
+      "desc": "Um passo a passo para entender o sistema.",
+      "admin": false,
+      "original": "Começar aqui"
+    },
+    {
+      "id": "portal",
+      "name": "Portal",
+      "desc": "A porta de entrada para os seus produtos.",
+      "admin": false,
+      "original": "Começar aqui"
+    },
+    {
+      "id": "sistema",
+      "name": "Saúde do sistema",
+      "desc": "Avisos, cofre e estado em um lugar.",
+      "admin": true,
+      "original": "Acompanhar"
+    },
+    {
+      "id": "admin",
+      "name": "Administração",
+      "desc": "Contas e permissões de acesso.",
+      "admin": true,
+      "original": "Acompanhar"
+    },
+    {
+      "id": "sync",
+      "name": "Minha oficina",
+      "desc": "O que mudou no código e quando.",
+      "admin": false,
+      "original": "Acompanhar"
+    },
+    {
+      "id": "recibos",
+      "name": "Comprovantes",
+      "desc": "Provas do que foi feito.",
+      "admin": false,
+      "original": "Acompanhar"
+    },
+    {
+      "id": "raioxvivo",
+      "name": "Raio-X",
+      "desc": "Olhar por dentro, peça por peça.",
+      "admin": false,
+      "original": "Acompanhar"
+    },
+    {
+      "id": "builder-bolt",
+      "name": "Construtor",
+      "desc": "Monte telas e funções novas.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "centraldarkbot",
+      "name": "Estúdio",
+      "desc": "Sua mesa de trabalho criativa.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "design",
+      "name": "Aparência",
+      "desc": "Cores, peles e visual.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "arquitetura",
+      "name": "Mapa do sistema",
+      "desc": "Como as partes se conectam.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "agent-mode",
+      "name": "Modo assistente",
+      "desc": "Deixe a IA executar tarefas.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "html-consolidation",
+      "name": "Histórico de páginas",
+      "desc": "Páginas antigas já unificadas.",
+      "admin": false,
+      "original": "Criar e montar"
+    },
+    {
+      "id": "forja",
+      "name": "Forja",
+      "desc": "Ferramentas para construir e conferir.",
+      "admin": false,
+      "original": "Forja (ferramentas)"
+    },
+    {
+      "id": "forja-regras",
+      "name": "Regras",
+      "desc": "Como a forja trabalha.",
+      "admin": false,
+      "original": "Forja (ferramentas)"
+    },
+    {
+      "id": "forja-inventario",
+      "name": "Inventário",
+      "desc": "O que já existe na oficina.",
+      "admin": false,
+      "original": "Forja (ferramentas)"
+    },
+    {
+      "id": "gram-permissions",
+      "name": "Permissões",
+      "desc": "Quem pode usar cada ferramenta.",
+      "admin": true,
+      "original": "Forja (ferramentas)"
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "desc": "Seu ajudante animado.",
+      "admin": false,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "goals",
+      "name": "Metas",
+      "desc": "O que estamos buscando agora.",
+      "admin": false,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "dream-reviewer",
+      "name": "Revisão noturna",
+      "desc": "Ideias revisadas com calma.",
+      "admin": false,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "genesis",
+      "name": "Gênesis",
+      "desc": "A origem e a evolução do sistema.",
+      "admin": true,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian",
+      "desc": "Abra suas anotações.",
+      "admin": false,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "pr1873",
+      "name": "Mapa de mudanças",
+      "desc": "Veja os registros das alterações.",
+      "admin": false,
+      "original": "Assistentes e ideias"
+    },
+    {
+      "id": "gram",
+      "name": "Mensagens",
+      "desc": "Suas conversas no Gram.",
+      "admin": true,
+      "original": "Mensagens e arquivos"
+    },
+    {
+      "id": "unigram",
+      "name": "Unigram",
+      "desc": "Seu aplicativo de mensagens.",
+      "admin": false,
+      "original": "Mensagens e arquivos"
+    },
+    {
+      "id": "downloads",
+      "name": "Baixar arquivos",
+      "desc": "Pacotes e instaladores.",
+      "admin": false,
+      "original": "Mensagens e arquivos"
+    },
+    {
+      "id": "centraldark-halo",
+      "name": "CentralDark Halo",
+      "desc": "Atalho para o overlay e as superfícies do CentralDark.",
+      "original": "Atalho fora do menu",
+      "admin": false
+    }
+  ],
+  "groups": [
+    {
+      "name": "Visão geral",
+      "icon": "grid",
+      "ids": [
+        "geral",
+        "visao",
+        "portal"
+      ]
+    },
+    {
+      "name": "Operação",
+      "icon": "pulse",
+      "ids": [
+        "sistema",
+        "raioxvivo",
+        "recibos",
+        "sync",
+        "arquitetura",
+        "pr1873"
+      ]
+    },
+    {
+      "name": "Criação",
+      "icon": "tool",
+      "ids": [
+        "forja",
+        "builder-bolt",
+        "centraldarkbot",
+        "design",
+        "forja-regras",
+        "forja-inventario",
+        "html-consolidation"
+      ]
+    },
+    {
+      "name": "Assistentes",
+      "icon": "spark",
+      "ids": [
+        "hermes",
+        "agent-mode",
+        "goals",
+        "jornada",
+        "dream-reviewer",
+        "genesis",
+        "obsidian",
+        "centraldark-halo"
+      ]
+    },
+    {
+      "name": "Admin e arquivos",
+      "icon": "shield",
+      "ids": [
+        "admin",
+        "gram-permissions",
+        "gram",
+        "unigram",
+        "downloads"
+      ]
+    }
+  ],
+  "subs": {
+    "admin": [
+      "Visão geral",
+      "Módulos",
+      "Usuários",
+      "Contas / Conexões",
+      "Catálogo MCP",
+      "Integração HUB",
+      "Observabilidade",
+      "Notificações",
+      "Cofre / Credenciais",
+      "Segurança / Permissões"
+    ],
+    "sistema": [
+      "Mega Painel",
+      "Status",
+      "Runtime / Capabilities",
+      "Infraestrutura",
+      "Radar"
+    ],
+    "design": [
+      "Tokens",
+      "Temas globais",
+      "Biblioteca",
+      "Marketplace",
+      "Superfícies",
+      "Auditoria",
+      "DOM Vivo"
+    ],
+    "portal": [
+      "Página inicial",
+      "Catálogo",
+      "TelePainel",
+      "WhatsApp/CRM",
+      "Financeiro"
+    ],
+    "builder-bolt": [
+      "Construção de sites",
+      "Editor",
+      "Preview",
+      "Projetos existentes",
+      "Modelos e componentes",
+      "Git e versões"
+    ],
+    "jornada": [
+      "Intenção",
+      "Descoberta",
+      "Multibússola",
+      "Kaizen",
+      "Construção",
+      "Prova real",
+      "Conquista",
+      "Próximo nível"
+    ]
+  },
+  "detail": {
+    "Visão geral": [
+      "Contas e permissões",
+      "Cloudflare",
+      "APIs e MCPs",
+      "Cofre",
+      "Bots",
+      "Providers / OAuth",
+      "Auditoria",
+      "Estado das conexões"
+    ],
+    "Contas / Conexões": [
+      "Gerenciar GitHub App",
+      "Cloudflare",
+      "Contabo",
+      "Tailscale",
+      "GitHub",
+      "VPS",
+      "Google Drive",
+      "Cofre",
+      "Autorizar conta",
+      "Selecionar repositórios"
+    ],
+    "Catálogo MCP": [
+      "Estado do MCP",
+      "Saúde",
+      "Catálogo",
+      "Rotas",
+      "Ferramentas",
+      "Logs",
+      "Auditoria detalhada",
+      "Saúde profunda",
+      "Conector",
+      "Clientes OAuth",
+      "Chaves",
+      "Métricas",
+      "Observabilidade",
+      "Grok",
+      "Buildkite",
+      "Linear",
+      "Tailscale",
+      "Intenção",
+      "Dispositivos"
+    ],
+    "Integração HUB": [
+      "Dashboard",
+      "Hermes",
+      "Inventário",
+      "Boot",
+      "Gateway",
+      "Catálogo",
+      "Políticas",
+      "Conectores",
+      "Abacus",
+      "Auditoria",
+      "Missões",
+      "Autonomia"
+    ],
+    "Observabilidade": [
+      "Rastro de ferramentas",
+      "Tool Call Lens",
+      "Central de Logs",
+      "API CentralDark",
+      "Heartbeat",
+      "Omni Router",
+      "Omni Models",
+      "Receipts",
+      "Live Fabric",
+      "Grafo Vivo",
+      "Casa",
+      "Screenpipe Casa",
+      "Screenpipe VPS",
+      "GitHub",
+      "Gmail",
+      "Commander Casa",
+      "Commander VPS",
+      "GitHub Actions · orçamento",
+      "Execução e sincronização"
+    ],
+    "Notificações": [
+      "Claude",
+      "PowerShell",
+      "Hermes",
+      "Dream",
+      "CentralDark / Sistema"
+    ],
+    "Infraestrutura": [
+      "Gaveta · Skills · Plugins",
+      "Cofre Obsidian",
+      "Cristal",
+      "Biblioteca",
+      "Painel CentralDark",
+      "Repositórios"
+    ],
+    "Runtime / Capabilities": [
+      "CPU",
+      "Memória",
+      "Radeon RX 580",
+      "Métricas",
+      "Rastreamento",
+      "Configurações / RTSS"
+    ]
+  }
+}
