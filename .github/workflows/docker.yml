@@ -83,7 +83,10 @@ jobs:
   # never weakened.
   mode:
     name: Resolve release phase and affected areas
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Direct trusted main pushes share the single Contabo micro runner.
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/docker.yml@refs/heads/main' && inputs.commit == '' && inputs['release-phase'] == '' && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    env:
+      CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/docker.yml@refs/heads/main' && inputs.commit == '' && inputs['release-phase'] == '' }}
     timeout-minutes: 10
     outputs:
       phase: ${{ steps.resolve.outputs.phase }}
@@ -103,8 +106,29 @@ jobs:
             *)    echo "::error::Invalid release-phase input: $PHASE"; exit 1 ;;
           esac
 
+      - name: Validate trusted Contabo route
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+      - name: Checkout trusted main on Contabo
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true' && steps.resolve.outputs.release != 'true'
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/detect-changes
+            scripts/ci/classify_changes.py
+            hermes_agent/__init__.py
+            hermes_agent/compat/
+          sparse-checkout-cone-mode: false
       - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
-        if: steps.resolve.outputs.release != 'true'
+        if: env.CENTRALDARK_TRUSTED_MAIN != 'true' && steps.resolve.outputs.release != 'true'
         with:
           ref: ${{ inputs.commit }}
 
