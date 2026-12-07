@@ -519,7 +519,7 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
 
         mcp_path = self.repo / "apps/modulos/mcp/src/mcp-server.js"
         source = mcp_path.read_text(encoding="utf-8")
-        escaped_backtick = r"\\`NEXT_CURSOR\\`"
+        escaped_backtick = r"\`NEXT_CURSOR\`"
         self.assertIn(escaped_backtick, source)
 
         valid = subprocess.run(
