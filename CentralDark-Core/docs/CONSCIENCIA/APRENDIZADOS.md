@@ -7,8 +7,8 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
-<!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261207 -->
-## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (07/12/2026)
+<!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
+## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
 **Origem comprovada:** revisão e correção da PR [#2246](https://github.com/ServerVpss/CentralDark/pull/2246), integrada pelo commit [8a3bcd2835c9](https://github.com/ServerVpss/CentralDark/commit/8a3bcd2835c9f76735346ab76820dce58b295b76).
 
@@ -19,7 +19,7 @@ updated: 2026-08-27
 - **Limite:** o merge da PR #2246 comprova que as correções documentais chegaram à main, mas não comprova por si só compilação/handshake do MCP em produção nem adoção por todos os consumidores.
 
 **Mnemônico:** `VALIDAR O TEXTO + VALIDAR O CONTÊINER + TESTAR O CONSUMIDOR`.
-<!-- /CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261207 -->
+<!-- /CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 
 
 <!-- CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
