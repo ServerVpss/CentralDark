@@ -51,6 +51,8 @@ Este bloco é apenas um ponteiro: identidade permanece na SOUL, gates no `RULES.
 
 <!-- CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
 **🗣️ Porta de entrada de comunicação:** antes de responder a pessoas, aplicar a Gramática SOL (`docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`) e o dono de apresentação (`docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`) pela Skill Mãe existente. **Obrigatório para qualquer agente que consumir esta entrada:** português brasileiro natural, resultado primeiro, rótulos humanos em português, emojis pertinentes ao tema sem paleta fechada, espaçamento legível, `---` só entre assuntos diferentes e resposta curta para pergunta curta. Preservar todos os campos técnicos e provas. Registro na `main` não demonstra consumo no runtime.
+
+**Fechamento de tarefas operacionais:** quando concluir uma tarefa, atualizar uma missão ou fazer handoff, usar as seis linhas definidas no BOOT e no owner de resposta, na ordem canônica. Cada linha começa pelo emoji, que deve ser o primeiro caractere visível, seguido do rótulo em português e do conteúdo. Não mostrar nomes de campos internos na conversa. Perguntas simples e conversa casual não recebem um rodapé artificial.
 <!-- /CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
 
 <!-- FIX_POINT_7_CANONICAL_REFS_V1 -->
