@@ -7,6 +7,22 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
+## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
+
+**Origem comprovada:** revisão e correção da PR [#2246](https://github.com/ServerVpss/CentralDark/pull/2246), integrada pelo commit [8a3bcd2835c9](https://github.com/ServerVpss/CentralDark/commit/8a3bcd2835c9f76735346ab76820dce58b295b76).
+
+- **Caso YAML:** na Gramática SOL, o mapa `mapa_visual_semantico_20261119` recebeu uma segunda chave `labels:` no mesmo nível. Chaves duplicadas podem fazer o parser sobrescrever silenciosamente o primeiro mapa. A correção colocou os campos de continuidade sob `continuity:` e preservou um único `labels:`. O teste existente passou a exigir exatamente uma chave `labels:` nesse mapa e a presença de `continuity:`. Correção registrada no commit [d9032169ad52](https://github.com/ServerVpss/CentralDark/commit/d9032169ad52f229b38daf27e1e28e24109e22c5).
+- **Caso JavaScript:** as instruções MCP `PIVETE_BOOT_INSTRUCTIONS` são conteúdo de uma template literal. Crases Markdown inseridas sem escape poderiam encerrar a string antes do fim e quebrar a sintaxe do arquivo. As crases literais foram escapadas no próprio texto da instrução; correção registrada no commit [266f5a197f85](https://github.com/ServerVpss/CentralDark/commit/266f5a197f8586819eb8bd593aa1e7b950452531).
+- **Regra reutilizável:** durante a contraprova, olhar também o contêiner que interpreta o conteúdo. Texto Markdown dentro de JavaScript continua precisando respeitar JavaScript; YAML precisa rejeitar chaves duplicadas, além de passar por estrutura e contrato do consumidor. Reutilizar a [skill yaml-validation-house-standard](../../.agents/skills/yaml-validation-house-standard/SKILL.md) para YAML e a Skill Mãe para a validação do arquivo hospedeiro. Não criar parser ou gate paralelo.
+- **Teste de regressão:** o teste existente `test_operational_closure_uses_emoji_first_and_hides_machine_cursor` protege a unicidade de `labels:` e a separação `continuity:`. Esta evolução acrescenta uma contraprova de sintaxe JavaScript: o arquivo MCP correto deve passar em `node --check`, e uma cópia de teste com uma crase literal sem escape deve falhar. O resultado dessa nova contraprova depende da execução do teste no candidato/CI; não declarar PASS antes do recibo.
+- **Limite:** o merge da PR #2246 comprova que as correções documentais chegaram à main, mas não comprova por si só compilação/handshake do MCP em produção nem adoção por todos os consumidores.
+- **Readback desta cristalização (06/12/2026, Bahia):** a PR #2247 foi integrada; merge commit `6c53c5c5b9477b1a786dbe7850cbb0c3228b700b`; a `main` foi relida em 4/4 arquivos. Os workflows CI, Nix, Docker e COSTURA terminaram `startup_failure` sem jobs retornados; portanto, o novo teste `node --check`/contraprova negativa ainda não tem execução comprovada e permanece PENDENTE. Não declarar compilação, handshake ou consumo em runtime.
+
+**Mnemônico:** `VALIDAR O TEXTO + VALIDAR O CONTÊINER + TESTAR O CONSUMIDOR`.
+<!-- /CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
+
+
 <!-- CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
 ## Aprendizado — CentralDark Desktop Commander próprio, Casa e Contabo (06/12/2026)
 
