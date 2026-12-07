@@ -1,0 +1,25 @@
+name: Dot runner proof (Contabo)
+# Recovered owner: dot-runner-proof-2201. No checkout, secrets, or deploy.
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: centraldark-contabo-runner-proof
+  cancel-in-progress: false
+jobs:
+  contabo-proof:
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
+    timeout-minutes: 3
+    steps:
+      - name: Minimal runner proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+          printf 'CENTRALDARK_RUNNER_PROOF=PASS\nRUNNER=%s\nSOURCE=%s\n' "$RUNNER_NAME" "$GITHUB_SHA"
