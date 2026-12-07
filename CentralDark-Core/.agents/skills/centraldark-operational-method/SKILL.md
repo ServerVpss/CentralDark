@@ -22,6 +22,22 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 <!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
 <!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 **Especificação antes da delegação — refinamento do #176:** aplicar [RULES.md](../../../RULES.md#especificação-antes-da-delegação) e [HEREDITARY_CRITERION_DNA](references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente), no owner TLC23 existente. GOAL em unidades pequenas, aceite observável escrito antes da delegação/edição, critérios pai preservados, teste automatizado pertinente no mesmo HEAD antes de merge. Não inventar requisito material; recuperar contexto e bloquear apenas a mutação ambígua. Segredos sem acesso/mutação direta; migração em produção é ação humana; exclusão operacional exige revisão/aprovação humana do alvo. Reutilizar handoff e rastro existentes; revisar o resultado com !EVOLVE.
+
+
+<!-- CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261207 -->
+## Contraprova da sintaxe no contexto real do arquivo
+
+**Regra para qualquer agente que edite código, configuração ou instrução embutida:** validar o arquivo no idioma que o interpreta, não somente o trecho de texto que foi alterado.
+
+1. **Identificar o contêiner e o consumidor.** Texto Markdown dentro de uma string JavaScript continua sujeito à sintaxe JavaScript. YAML continua sujeito à estrutura YAML; um bloco de workflow também precisa respeitar o contrato do GitHub Actions.
+2. **YAML:** reutilizar a skill existente [yaml-validation-house-standard](../yaml-validation-house-standard/SKILL.md). Conferir parse, chaves duplicadas, estrutura e schema/consumidor aplicável. Parser que sobrescreve chave repetida não prova `DUPLICATE_KEYS=PASS`.
+3. **JavaScript com template literal:** se o texto inserido contém crase literal, escapar como `\\``; se contém a sequência literal `${`, impedir interpolação com `\\${`. Não aplicar escapes indiscriminadamente: conferir o texto pretendido e a sintaxe resultante.
+4. **Validar o arquivo inteiro no mesmo candidato:** reutilizar `node --check <arquivo>`, compilação e testes já existentes conforme o consumidor. Quando a falha for de escape, acrescentar contraprova negativa que remova o escape e confirme que o parser rejeita o fixture; o caso correto também deve passar.
+5. **Fechar o ciclo:** readback do mesmo SHA, teste positivo, teste negativo quando pertinente e contraprova do consumidor. Se o parser ou runtime necessário não estiver disponível, registrar PENDENTE; leitura visual ou texto bem formatado não é prova de compilação.
+
+**Lição concreta:** na contraprova da PR #2246, uma chave `labels:` duplicada na Gramática SOL foi reconciliada no mapa existente, e crases Markdown sem escape dentro de `PIVETE_BOOT_INSTRUCTIONS` poderiam encerrar a template literal do MCP. A correção e o teste de regressão foram incorporados no mesmo fluxo; consultar o aprendizado datado em `docs/CONSCIENCIA/APRENDIZADOS.md`. Não criar parser, skill ou gate paralelo.
+<!-- /CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261207 -->
+
 <!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 
 
