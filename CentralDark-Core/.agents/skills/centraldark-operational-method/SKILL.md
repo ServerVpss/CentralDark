@@ -14,6 +14,37 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 <!-- CENTRALDARK_ROV_REPLAY_EDICAO_VELOZ_20261129 -->
 **🍒+1 ROV — mapa persistente, edição veloz e melhoria a cada execução (29/11/2026).** Antes de redescobrir controle ou método, recuperar [índice de intenção](catalogo/INDICE-PESQUISA.md), [mapas e receipts Gênesis](references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md#rov--mapa-persistente-de-controles-do-desktop-29112026), [Live Editing Fabric](Skills/centraldark-live-editing-fabric/SKILL.md) e [auto-melhoria com prova](references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização). Reusar selector semântico, owner, função, efeito, teste e fingerprint enquanto aplicáveis; ler estado atual e autorização antes de agir. Não fixar PID/HWND/coordenadas históricos. Mapear e salvar cada controle encontrado no cone da missão, sem clicar tudo nem ampliar escopo. Editar somente o menor delta com âncora única, blob/base conferido, contraprova, receipt e readback; reusar HMR/teste nativo quando pertinente, sem rebuild por ritual. Na saída de cada execução, revisar Skill Mãe, receita, catálogo, gates, scripts e guardrails; incorporar só ganho causal demonstrado no owner existente, ou registrar NOOP_JUSTIFIED/BLOCKED. Aplicar META-RSI/Kimetsu/Michelin conforme pertinência. Nova pasta somente quando necessária, com README.md de finalidade, owner, entradas e provas; Skill nova somente quando faltar capacidade, com SKILL.md e metadados nativos. Sem segundo catálogo, gate ou escritor. Documentação na MAIN não comprova carregamento no runtime.
 <!-- /CENTRALDARK_ROV_REPLAY_EDICAO_VELOZ_20261129 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — reusar o Kaizen por execução:** a lei em [RULES.md — EVOLVE](../../../RULES.md#evolve) torna obrigatória a revisão proporcional dos cristais pertinentes em cada saída material. Abrir [receita EVOLVE da Skill Mãe](references/AUTO-MELHORIA-COM-PROVA.md#evolve) para comparação baseline/candidato, contraprova, quatro vereditos, fontes externas e registro incremental. Não esperar FIXED_POINT global, criar skill paralela ou promover ganho não comprovado.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+**Entrada universal e recuperação:** a mesma Skill Mãe é consumida por agente no repositório, GitHub, MCP CentralDark, CLI, Desktop, Web ou VPS. Recuperar BOOT → LEIA → RULES e receita !EVOLVE no ref canônico, não confiar em memória como leitura. Se um despacho atingir limite de chamadas, aplicar [retomada em lotes seguros](references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros) antes de qualquer replay de escrita; não contornar cotas, aprovações ou identidade.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Especificação antes da delegação — refinamento do #176:** aplicar [RULES.md](../../../RULES.md#especificação-antes-da-delegação) e [HEREDITARY_CRITERION_DNA](references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente), no owner TLC23 existente. GOAL em unidades pequenas, aceite observável escrito antes da delegação/edição, critérios pai preservados, teste automatizado pertinente no mesmo HEAD antes de merge. Não inventar requisito material; recuperar contexto e bloquear apenas a mutação ambígua. Segredos sem acesso/mutação direta; migração em produção é ação humana; exclusão operacional exige revisão/aprovação humana do alvo. Reutilizar handoff e rastro existentes; revisar o resultado com !EVOLVE.
+
+
+<!-- CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261206 -->
+## Contraprova da sintaxe no contexto real do arquivo
+
+**Regra para qualquer agente que edite código, configuração ou instrução embutida:** validar o arquivo no idioma que o interpreta, não somente o trecho de texto que foi alterado.
+
+1. **Identificar o contêiner e o consumidor.** Texto Markdown dentro de uma string JavaScript continua sujeito à sintaxe JavaScript. YAML continua sujeito à estrutura YAML; um bloco de workflow também precisa respeitar o contrato do GitHub Actions.
+2. **YAML:** reutilizar a skill existente [yaml-validation-house-standard](../yaml-validation-house-standard/SKILL.md). Conferir parse, chaves duplicadas, estrutura e schema/consumidor aplicável. Parser que sobrescreve chave repetida não prova `DUPLICATE_KEYS=PASS`.
+3. **JavaScript com template literal:** se o texto inserido contém crase literal ou `${` literal, proteger esses caracteres para que não fechem a string nem iniciem interpolação.
+   - Para uma crase literal, inserir uma barra invertida imediatamente antes da crase.
+   - Para exibir `${` literalmente, inserir uma barra invertida imediatamente antes de `$`.
+   - Não aplicar escapes indiscriminadamente: conferir o texto pretendido e a sintaxe resultante.
+4. **Validar o arquivo inteiro no mesmo candidato:** reutilizar `node --check <arquivo>`, compilação e testes já existentes conforme o consumidor. Quando a falha for de escape, acrescentar contraprova negativa que remova o escape e confirme que o parser rejeita o fixture; o caso correto também deve passar.
+5. **Fechar o ciclo:** readback do mesmo SHA, teste positivo, teste negativo quando pertinente e contraprova do consumidor. Se o parser ou runtime necessário não estiver disponível, registrar PENDENTE; leitura visual ou texto bem formatado não é prova de compilação.
+
+**Lição concreta:** na contraprova da PR #2246, uma chave `labels:` duplicada na Gramática SOL foi reconciliada no mapa existente, e crases Markdown sem escape dentro de `PIVETE_BOOT_INSTRUCTIONS` poderiam encerrar a template literal do MCP. A correção e o teste de regressão foram incorporados no mesmo fluxo; consultar o aprendizado datado em `docs/CONSCIENCIA/APRENDIZADOS.md`. Não criar parser, skill ou gate paralelo.
+<!-- /CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261206 -->
+
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 
 # CENTRALDARK — Capacidade Operacional de Todo o Sistema
 

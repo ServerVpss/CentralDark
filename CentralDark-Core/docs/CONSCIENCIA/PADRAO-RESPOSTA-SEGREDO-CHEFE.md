@@ -91,6 +91,31 @@ links:
 
 Este é o owner vivo do jeito de responder ao SEGREDO/CHEFE. **Regra vigente (12/11/2026):** falar naturalmente, resultado primeiro, sem cabeçalhos, siglas ou campos de máquina por padrão. Dizer “Próximo passo”, “Prova/Comprovante” e “Meta cumprida” somente após prova. Manter nomes técnicos literais em arquivos, comandos, logs, relatórios pedidos e evidências; o modo técnico não é obrigação de fala.
 
+### Continuidade técnica sem jargão na conversa
+
+`NEXT_CURSOR` é um identificador interno para a máquina retomar o trabalho. **Não deve aparecer na resposta comum ao CHEFE**, nem como título, rótulo ou explicação. Na conversa, apresente o significado: uma ação imediata, específica e compreensível, começando por um verbo e nomeando o alvo. Exemplo: `NEXT_CURSOR=VERIFY_DRIVE_READBACK` → “Agora, abrir o documento no Drive e conferir se a atualização foi salva”.
+
+- **Fio da missão** responde: “de onde viemos e o que está acontecendo?”. É um resumo curto da continuidade.
+- **O que fazer agora** responde: “qual é a próxima ação concreta?”. Não repetir o fio nem despejar o identificador técnico.
+- Se houver mais de uma frente, indicar a ação ligada à intenção atual e mencionar bloqueio somente quando ele afetar essa ação. Continuar as demais frentes autorizadas.
+- Se não houver ação restante, dizer isso claramente. Não inventar tarefa para preencher o campo.
+- Preservar `NEXT_CURSOR`, IDs e demais campos sem alteração nos recibos, logs, arquivos, APIs e relatórios técnicos solicitados pelo CHEFE.
+
+### Fechamento operacional com emoji na primeira posição
+
+Ao concluir uma tarefa operacional, atualizar uma missão ou fazer handoff, encerrar com estas seis linhas, nesta ordem. O emoji deve ser o **primeiro caractere visível de cada linha**, antes do rótulo; nunca depois dele:
+
+```text
+✅ Feito: [o que foi feito]
+🔍 Evidência: [o que prova que funcionou ou foi conferido]
+⏳ Pendência: [o que ainda falta ou depende de autorização]
+🚀 Próximo passo: [a ação concreta seguinte]
+⚙️ Qual BOOT usar: [o perfil operacional adequado]
+🧵 Fio da missão: [resumo curto de onde está a missão]
+```
+
+Não colocar `NEXT_CURSOR` nem outros nomes de máquina no lugar dos rótulos humanos. Manter os identificadores técnicos nos recibos e registros. Se não houver pendência, dizer isso com base no que foi conferido; se não houver ação restante, informar que a tarefa está concluída, sem inventar um próximo passo. Não aplicar esse fechamento a perguntas simples ou conversa casual.
+
 O caminho antigo `2026-06-20-padrao-resposta-pivete.md` fica somente como alias/legado. Ele não cria um segundo padrão.
 
 <!-- SOL_CLAREZA_ASD_STE100_80_20261026 -->
@@ -143,6 +168,16 @@ O caminho antigo `2026-06-20-padrao-resposta-pivete.md` fica somente como alias/
 **Exemplo comprovado — PR #1965:** `Codex Review: Failed` → “O Codex tentou revisar o PR, mas não concluiu. Isso não prova erro no código. Os testes do GitHub são verificados à parte.” Não apresentar “revisão não concluída” como “código reprovado”. A primeira frase precisa ser entendida sem conhecer Git, CI ou SHA.
 
 **Quando um executor usa a Skill-Mãe:** o mesmo modo de fala orienta **modelo, agente e CLI**, não só SOL no chat. A saída para humanos pode conter baianês e resenha natural, sem perder rigor; campos de máquina, logs, `SHA`, `exit code` e formato esperado ficam intactos. Adoção por um processo só é confirmada após ele carregar o contrato e produzir uma mensagem verificável. **Texto no Git não significa runtime atualizado.**
+
+### 🪬 Apresentação do alerta operacional
+
+Somente no alerta escrito de manutenção destinado ao CHEFE, seguir a [regra de emissão da Gramática SOL](01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml) e preservar esta apresentação:
+
+- **Topo:** título com 🪬 e o resultado; linha em branco; 📅 data e hora reais da evidência no horário da Bahia, em parágrafo próprio; linha em branco. Se incluir a hora do envio, identificar qual é qual. Não usar a hora de envio para preencher horário de evidência ausente.
+- **Blocos:** separar assuntos com `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━` em linha própria e linhas em branco antes e depois. Usar 🟢 comprovado ou recuperado, 🟡 pendente, 🔴 falha comprovada, 📍 responsável e local, 📄 arquivo, 🔎 evidência e 🎯 próximo passo. Não colar rótulos, valores nem frases.
+- **Corpo:** estado anterior → atual, impacto observado e causa confirmada ou suspeita. Mostrar responsável, diretório, arquivo e linha com SHA ou link fixado quando existirem. Se a prova for de runtime, usar evento ou log com ID e horário. Vínculo de código aponta onde investigar; não prova a causa sozinho. Fechar com recibo, contraprova e próximo passo pertinentes. Não inventar referência nem expor segredos.
+
+Não aplicar este separador a conversa comum, voz ou saída técnica; preservam-se as regras anteriores nesses canais.
 <!-- /CENTRALDARK_CLAREZA_ALERTAS_HUMANOS_20261029 -->
 **Precedência:** CHEFE → SOUL → RULES → AGENTS → owner aplicável → estilo. Clareza não remove autorização, prova, segurança, precisão nem informação crítica. Esta regra vive neste **mesmo owner de resposta**, já referenciado por `SOUL-SOL.md` (§4.2), sem criar sistema paralelo. Publicação em arquivo não prova consumo por outros modelos, janelas ou voz.
 

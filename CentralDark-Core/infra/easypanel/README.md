@@ -2,6 +2,25 @@
 
 ## Snapshot CURRENT — 06/12/2026
 
+### DEV CASA / PROD CONTABO — equivalência funcional e baseline preservada (06/12/2026)
+
+Decisão do CHEFE: **DEV CASA** é o nome preferencial do servidor Linux local (aliases históricos: Forja, VPS Local, VPS da Casa, Casa no contexto de servidor); **PROD CONTABO** é o destino externo independente. Ver [RULES](../../RULES.md) e [mapa SSH](../../docs/CONSCIENCIA/05-SSH-VPS.md). Instalar, desenvolver e comprovar primeiro em DEV CASA. A promoção pelo Git ou por artefato/SSH comprovado preserva origem Git, versão anterior, configuração específica do destino, backup/reversão, teste e readback. Não confundir igualdade funcional com igualdade física.
+
+| Medição real em 06/12 | DEV CASA (SEGREDO) | PROD CONTABO (vmi3790535) |
+| --- | --- | --- |
+| Runtime | openKylin 3.0, kernel 6.6.114.1 WSL2 | Ubuntu 24.04.5 LTS, kernel 6.8.0-147-generic |
+| Checkout observado | /var/mnt/f/CentralDark, HEAD 7656b9b71785 | /srv/centraldark/source, HEAD f65c8c21438e |
+| Docker / Compose | 24.0.7 / 2.40.3+ds1-ok1 | 29.10.1 / 5.8.0 |
+| EasyPanel / Traefik | 1/1 / 3.7.13 | 1/1 / 3.7.13 |
+| Projetos EasyPanel | centraldark-agent, centraldark-mcp, centraldark-status | centraldark-agent, mcp, status |
+| Portas observadas | 3000, 443, 9119; 8443 recusada, 2053 não observada | 3000, 443, 9119, 8443 (Node), 2053 (Docker), 9100 loopback |
+| Caminhos comuns | /etc/easypanel, /etc/easypanel/traefik/config, /etc/easypanel/projects/centraldark, /var/lib/docker | mesmos |
+| /etc/centraldark | ausente | presente |
+
+**Baseline PROD a preservar:** DNS A de `easypanel.centralldark.com` aponta para 144.91.114.42, proxy ativo; regra de origem `centraldark_easypanel_contabo_8443` ID `1fcfc95db6504c40a1891fd07cd0a52b` limita o host exato à porta HTTPS 8443; SSL Full (strict); Cloudflare Access preservado. Testes em 06/12 às 23:19 UTC: host correto HTTP 302 Access (não comprova login/backend autenticado), host digitado `easypainel.centralldark.com` HTTP 525 e sem registro exato/regra dedicada; HTTPS local 8443 alcançou validação de certificado, mas curl local retornou 60 (cadeia de confiança não comprovada). Não tratar 302 como prova integral. DNS `dev.centralldark.com` permanece no túnel da Casa, não redirecionar o domínio produtivo. IP DEV observado 172.29.96.181 é efêmero, nunca default fixo de instalação. Nenhuma mutação de runtime/Cloudflare nesta medição.
+
+**Próximo delta do instalador existente:** resolver o owner do listener Node 8443 e a receita 2053, reconciliar nomes lógicos/aliases dos serviços e caminhos parametrizados, medir compatibilidade de toolchain, testar em DEV CASA e comprovar reversão antes de qualquer promoção. Não clonar segredos, volumes, chaves, configs geradas ou abrir portas públicas por inferência. Não aplicar o snapshot histórico como instalação integral. `DEV_CASA_PARITY=PENDING`; `PROD_BASELINE_PRESERVED=OBSERVED`; `FULL_RESTORE_TEST=PENDING`.
+
 Readback real via SSH nativo Windows, alias `contabo` (host `vmi3790535`, root, /root, exit 0, sem prompt). IP de origem documentado: `144.91.114.42` ([owner de domínios](../../docs/DOMINIOS/API-CENTRALDARK.md)); usar o alias verificado, não IP fixo como fallback implícito. [Mapa SSH](../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia).
 
 | Componente | Binding observado | Estado 06/12 |

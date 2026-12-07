@@ -121,14 +121,15 @@ def test_unstreamed_final_reply_after_streamed_segment_still_prints_panel(cli_st
 
 @pytest.mark.parametrize("status, rgb, expected", [
     ("preflight", "234;179;8", "Compactação preventiva: 207.038 tokens. Limite de 192.000 atingido."),
-    ("progress", "167;139;250", "Espremendo o contexto — resumindo a conversa anterior"),
+    ("pre_api", "234;179;8", "Compactação preventiva: 282.520 tokens. Limite próximo."),
+    ("progress", "167;139;250", "Espremendo o contexto — preservando a continuidade..."),
     ("heartbeat", "167;139;250", "Espremendo o contexto — resumo em andamento..."),
-    ("complete", "74;222;128", "Compactação concluída — continuando o turno..."),
+    ("complete", "74;222;128", "Contexto compactado — retomando a missão."),
 ])
 def test_pt_compaction_palette(monkeypatch, status, rgb, expected):
     import agent.i18n as i18n
     from agent.conversation_compression import (
-        PREFLIGHT_COMPRESSION_STATUS_TEMPLATE, COMPACTION_STATUS,
+        PREFLIGHT_COMPRESSION_STATUS_TEMPLATE, PRE_API_COMPRESSION_STATUS_TEMPLATE, COMPACTION_STATUS,
         COMPACTION_HEARTBEAT_STATUS, COMPACTION_DONE_STATUS,
     )
     from hermes_cli import colors
@@ -138,6 +139,7 @@ def test_pt_compaction_palette(monkeypatch, status, rgb, expected):
     monkeypatch.setattr(colors, "should_use_color", lambda: True)
     source = {
         "preflight": PREFLIGHT_COMPRESSION_STATUS_TEMPLATE.format(tokens=207038, threshold=192000),
+        "pre_api": PRE_API_COMPRESSION_STATUS_TEMPLATE.format(tokens=282520),
         "progress": COMPACTION_STATUS, "heartbeat": COMPACTION_HEARTBEAT_STATUS,
         "complete": COMPACTION_DONE_STATUS,
     }[status]
@@ -175,16 +177,21 @@ def test_pt_compaction_abort_preserves_diagnostics_and_history(monkeypatch):
 
 def test_pt_compaction_respects_language_color_policy_and_unrelated_notices(monkeypatch):
     import agent.i18n as i18n
-    from agent.conversation_compression import COMPACTION_STATUS
+    from agent.conversation_compression import COMPACTION_STATUS, PRE_API_COMPRESSION_STATUS_TEMPLATE
     from hermes_cli import colors
     from hermes_cli.cli_stream_mixin import _present_compaction_status
 
     monkeypatch.setattr(i18n, "get_language", lambda: "en")
     assert _present_compaction_status(COMPACTION_STATUS) == COMPACTION_STATUS
+    pre_api = PRE_API_COMPRESSION_STATUS_TEMPLATE.format(tokens=282520)
+    assert _present_compaction_status(pre_api) == pre_api
     monkeypatch.setattr(i18n, "get_language", lambda: "pt")
     monkeypatch.setattr(colors, "should_use_color", lambda: False)
     translated = _present_compaction_status(COMPACTION_STATUS)
     assert "\033[" not in translated and "Espremendo o contexto" in translated
+    assert _present_compaction_status("[agent] " + pre_api, log_prefix="[agent] ") == (
+        "[agent] 📦 Compactação preventiva: 282.520 tokens. Limite próximo."
+    )
     for notice in ("  ✓ [set 1 · 1/1] worker (3.0s)", "⚠ Compression aborted: unrelated notice"):
         assert _present_compaction_status(notice) == notice
 
