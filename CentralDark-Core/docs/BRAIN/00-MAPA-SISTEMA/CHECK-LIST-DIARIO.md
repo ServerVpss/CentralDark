@@ -8,7 +8,7 @@ pr_mother: "RETIRED"
 semantic_role: "hud_current_projection_history_and_learning_map"
 priority: "PROVENANCE"
 checked_day_utc: "2026-10-07"
-updated: 2026-10-10T15:59:49-03:00
+updated: 2026-12-06T21:41:08.281Z
 source_rule: "HUD CURRENT deriva realidade viva; este arquivo preserva história e aprendizados"
 mirror_role: "CASA-VAULT = memoria operacional/espelho; Git+owners continuam autoridade tecnica"
 aliases:
@@ -16,6 +16,16 @@ aliases:
   - "CHECK LIST"
   - "DIARIO"
   - "REGISTRA"
+data_criacao: UNKNOWN
+ultima_atualizacao: 2026-12-06T21:41:08.281Z
+ultima_modificacao: 2026-12-06T21:41:08.281Z
+ultima_verificacao: 2026-12-06T21:39:06.627Z
+fuso_horario: UTC
+hash_conteudo: sha256:a5eb2bab831a34dbd2f7b3fb2d4da9accd7da6ef326b494cbd007f00165478c2
+rastro: 'PR #2243 / HUD #1977 / jornada 2026-12-06; prova parcial'
+grupo_notas: GRUPO_02
+relacionado_a: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md
+estado_evidencia: UNKNOWN
 ---
 
 # 📋 CHECK-LIST DIARIO — controle operacional do CHEFE
@@ -339,6 +349,8 @@ REGISTER_BEFORE_REPORT=true
 ```
 
 ## Quando atualizar
+
+**Obrigação CHEFE 06/12/2026:** toda missão material passa pelo [contrato da jornada !RASTRO](../../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md#jornada-operacional-obrigatoria), inclusive WIP, CHECK-IN, CHECK-OUT, checklist, aprendizados, receitas e NEXT_CURSOR. Esta nota indexa a jornada com links aos receipts; HUD permanece CURRENT medido. Registrar no mesmo ciclo, reler GitHub e vault quando acessível. O job existente recupera omissões; não criar PR diária nem fingir sync. Sem delta, NO_CHANGE.
 
 Atualização obrigatória quando houver delta material:
 
@@ -793,3 +805,42 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - [ ] **UNKNOWN:** espelho Obsidian do checklist não localizado nesta execução; HUD local foi lido como projeção existente, não como autoridade. HUD mantém 7 missões e `Pendências.md` mantém 8 itens; divergência de projeção permanece sem mutação física.
 
 **Estado consolidado:** `FAIL` para convergência VPS/main; `PASS` apenas para os claims MCP/gateway medidos; `UNKNOWN` para PM2 e espelho do checklist. `FIXED_POINT=false`.
+
+### 2026-12-06 — Portabilidade do CentralDark Plugin
+
+- **CHECK-IN:** retomei o [PR #2244](https://github.com/ServerVpss/CentralDark/pull/2244) mantendo a Estação offline, o cofre e a instalação existente.
+- **JORNADA:** distingui raiz do repositório, Core, vault, pasta carregada pelo Obsidian e pasta do Hermes. O HTML, o atualizador e o rollback usam a pasta informada pelo manifesto; a semântica usa uma raiz explícita ou BOOT/LEIA na cadeia ancestral do vault.
+- **CHECKLIST:** build e sintaxe aprovados; 39 asserções isoladas cobriram caminhos Windows com letras diferentes, Linux, espaços/acentos, vault externo, backup e rollback em adaptador de teste. Nenhuma dessas provas representa instalação real.
+- **CHECKPOINT:** a disposição `plugins/plugins` é um fato do filesystem, não prova de qual pasta o Obsidian carrega. O HTML está preservado; o bundle legado não foi substituído, pois diverge da release e há capacidades não reconciliadas.
+- **CHECK-OUT / NEXT_CURSOR:** confirmar a pasta ativa pela configuração do Obsidian; reconciliar Hermes Live/HUD com o owner do bundle antes de testar abertura, atualização e rollback no Windows. Sem release, sincronização real ou FIXED_POINT por este recibo.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261206-OBSIDIAN-RASTRO-01 -->
+## 2026-12-06 — Continuidade Casa, Forja e Obsidian
+
+**Missões:** FORJA_DESKTOP_INTEGRATION_LOCAL e evolução transversal do !RASTRO. Histórico observado, não CURRENT eterno. Candidato de jornada ainda sem fiscal ponta a ponta.
+
+- CHECK-IN: Harness Windows b57556826ab91da831e80ef5034f17bbc1715a52; Linux DEV cb8981fd216b64e674a7b6ae7bbc5373087a9ba9; vault F:/CentralDark HEAD 7656b9b7178523c4179db7a70ee88f4a8ea1b31a; 169 entradas dirty na medição 20:53 UTC. Main medida cd5b1fdb90221ec336937f457ea41bf8af65b3b2.
+- JORNADA: Rust/Tauri instalador independente, Electron/Chromium Harness, Hermes = CentralDark Agente. Feed 5/5 HTTP200 em 5174 e 5175 na prova anterior; render após reload pendente. Inicialização seletiva preserva UI.
+- CHECKLIST: Forja WIP publicado 29df72b56756224b711b3baec571f9e29d8417f5 (#2243). Cockpit/Constructor, Unigram, PET, idiomas/bots/conectores/statusbar identificados localmente; owners/Goals e provas individuais pendentes. Não alegar backup integral.
+- CHECKPOINT: [PR Forja](https://github.com/ServerVpss/CentralDark/pull/2243#issuecomment-7464681193), [HUD vigente na medição](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7464682051). Último PASS Hermes não movido.
+- Obsidian aberto 1.15.1, release estável 1.15.1. Vault configurado na raiz; plugins encontrados em CentralDark-Core/.obsidian, listados como habilitados ali, ativação no vault aberto não provada. Git 2.41.1 vs release 2.44.0; intervalos 0, push desativado. CentralDark 0.5.0 vs release obsidian-plugin-v0.5.0; bundle instalado 6286bfea4fb17ce84a4e67e9d6b2bd18f7d6e2c1 != fonte local 8c2825cf4349cd871be68742913cdc99987f4b13. CLI não habilitada. Não substituir bundle sem contraprova.
+- Job Hermes f052f0dc37ed, every 5m, enabled, last_status ok, 4245 conclusões observadas. Não prova ingestão do novo método. MCP Obsidian: SOURCE_CONTRACT_PRESENT_RUNTIME_T1_REQUIRED, sync bidirecional não provado.
+- APRENDIZADO: preservar caminho incompleto, não somente vitórias. RECEITA: mesmo owner do !RASTRO, checklist e fiscal com readback remoto/local. Implementação/consumo pendentes.
+- CHECK-OUT / NEXT_CURSOR: reconciliar contrato no PR de governança, validar e promover conforme gates; materializar no vault sem misturar dirty; comprovar binding dos plugins e jornada real, retomar renderer Forja e checkpoints das demais frentes. Não reiniciar agentes nem ativar auto-push cego.
+
+### Readback da jornada e reconciliação posterior
+
+- MISSION_ID: PRINCIPIOS_PERMANENTES_COMPORTAMENTO; CHECK-IN/OUT da mesma jornada CD-20261206-OBSIDIAN-RASTRO-01.
+- CHECKPOINT: [recibo missão #2235](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7464906328) e [recibo HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7464907168), ambos relidos; [continuidade Forja #2243](https://github.com/ServerVpss/CentralDark/pull/2243#issuecomment-7464907990). Commit WIP do fiscal 289be6081fe0ca342302cd189decd0ed752e7ccb, 38/38 testes.
+- Vault agora aberto: F:/CentralDark/CentralDark-Core; os dois IDs listados habilitados. Carga efetiva dos plugins UNKNOWN. Asset oficial CentralDark v0.5.0 blob d474a2a477682a593bf5c3065fc02b39a13a9c25; instalado e fonte main diferem do asset. Não substituir nem ligar push cego.
+- Job 4246: error NATIVE_NOTEPAD_READ_FAILED no NotepadStore.load do adaptador Hermes, não Notepad Windows. Skill LOCALAPPDATA 958738b6eb1e09e6e9821f772f3765ccda925f6d diverge da canônica aad1995af118f1d79ba87f29d23417b7699c86d9; causa interna CLI e consumidor real pendentes.
+- NEXT_CURSOR=RECONCILIAR_NOTEPAD_E_MATERIALIZAR_CHECKLIST_MAIN_VAULT. CHECKLIST_MAIN_VAULT_SYNC=PENDENTE; AUTOCONSUMO=PENDENTE; FIXED_POINT=PENDENTE. Nota candidata ainda no PR, não na main.
+
+### Contraprova automática do Notepad — ciclo 4251 (06/12/2026)
+
+- CHECK-IN: mesmo job Hermes `f052f0dc37ed`, chave `reconciliation`, banco SQLite `HERMES_HOME/cron/notepad.db`. PR #2235, correção de escrita `3c5f92ba4075ee81546140bd14ccfbc888ca305d`.
+- JORNADA: candidato instalado às 21:27:45.924905 UTC. Leitura real anterior 10,81 s, 39/39 testes herméticos, 3/3 escrita e confirmação isoladas. Observação da Casa às 21:39:06.6276046 UTC: ciclo 4251 status ok, sem códigos de erro; fim 21:34:26.892361 UTC. SELECT read-only confirmou chave atualizada às 21:34:12.616297 UTC (18:34:12 Bahia), 2610 bytes, JSON válido, schema centraldark.reconciliation.v1, quatro campos. Blob instalado `791bc47c898b5967a42f4daf26737d138d55605a` igual ao publicado. Banco preservado, 12288 bytes. Nenhum valor privado publicado.
+- CHECKLIST: [x] leitura corrigida; [x] escrita corrigida e testada; [x] ciclo automático pós-instalação e persistência observada; [ ] causa histórica exata do erro 4249; [ ] promoção main; [ ] consumo automático do checklist e sync Obsidian/main.
+- CHECKPOINT: [rastro da missão](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7465455071) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7465455724), ambos relidos. Recibo anterior #7465276771 preservado.
+- APRENDIZADO / RECEITA: status ok sozinho não prova SET; comparar instalação, timestamp do SQLite, término do ciclo e hash instalado. Não repetir escrita nem disparar job concorrente. Prova limitada ao ciclo observado, sem alegar reconciliação integral ou disponibilidade futura.
+- CHECK-OUT / NEXT_CURSOR: NOTEPAD_AUTO_PERSISTENCE=PASS no ciclo 4251; FIXED_POINT_GLOBAL=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE. RECONCILIAR_PR_2235_COM_MAIN_CONFORME_GATES_E_PROVAR_CHECKLIST_MAIN_VAULT_AUTOMATICO. PR #2244 permanece com Dot; preservar #2243 e demais WIP.

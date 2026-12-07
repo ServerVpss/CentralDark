@@ -1,6 +1,6 @@
-# Release do Plugin — Fluxo Automatizado
+# Release do Plugin — preparação e gates
 
-O workflow `.github/workflows/obsidian-plugin-release.yml` publica release + tag no GitHub sozinho quando o `manifest.json` ou `checksums.json` do plugin muda em `main`.
+O workflow histórico `CentralDark-Core/.github/workflows/obsidian-plugin-release.yml` está abaixo do Core, não em `.github/workflows` na raiz Git. Não conte com disparo automático nessa posição: confira o workflow efetivamente registrado e o executor autorizado antes de publicar.
 
 ## Cortar uma nova versão
 
@@ -16,29 +16,16 @@ O workflow `.github/workflows/obsidian-plugin-release.yml` publica release + tag
    npm run build
    node gerar-release-assets.mjs
    ```
-4. Commitar os 4 arquivos essenciais + qualquer código:
+4. Proponha os arquivos de release pelo PR autorizado, com o código e a prova de preservação do bundle instalado:
    ```bash
    git add manifest.json changelog.json checksums.json main.js src/
    git commit -m "release(plugin): v0.5.0 <resumo>"
-   git push origin main
    ```
-5. O workflow dispara sozinho, roda no runner self-hosted da VPS e publica a release `obsidian-plugin-v0.5.0` com os 3 assets (`main.js`, `manifest.json`, `styles.css`).
+5. Só marque a publicação como concluída após conferir a tag e os três assets (`main.js`, `manifest.json`, `styles.css`) no canal publicado e verificar o manifesto servido ao plugin. O `index.html` privado e `data.json` ficam fora da release.
 
-## Republicar manualmente
+## Recuperação e rollback
 
-Se precisar republicar sem bumpar versão (ex: recuperar release deletada):
-
-1. Vá em **Actions → Obsidian Plugin Release → Run workflow**.
-2. Se a tag já existir, o job `detect` pula (`skip=true`). Delete a tag primeiro pelo GitHub UI:
-   ```bash
-   git push --delete origin obsidian-plugin-v0.5.0
-   ```
-
-## Rollback
-
-1. GitHub → Releases → deletar a release ruim.
-2. Deletar a tag: `git push --delete origin obsidian-plugin-v<versao>`.
-3. O próprio plugin tem rollback embutido (settings) que restaura o backup local da versão anterior no Obsidian.
+Use a rota de publicação autorizada, sem remover tag ou release existente por padrão. No Obsidian, o rollback lê o backup em `PLUGIN_DIR/.backup` pelo adaptador do vault; não escreve no histórico do GitHub nem toca no `index.html` privado ou no `data.json`. Teste primeiro em uma cópia sem credenciais.
 
 ## Convenções
 
@@ -49,4 +36,4 @@ Se precisar republicar sem bumpar versão (ex: recuperar release deletada):
 
 ## Como o auto-updater consome
 
-O plugin no Obsidian consulta a edge function `api.centralldark.com/api/graph?mode=vivo` (que espelha o release mais recente) e baixa os 3 assets diretamente dos releases do GitHub. Zero passo manual pra usuário final.
+O autoatualizador usa o endpoint de release configurado nas opções do plugin (padrão: função `plugin-release`) para ler o manifesto, o changelog, os checksums e os assets. Essa função lê arquivos do repositório; o feed `/api/graph` é uma rota separada. O código e o manifesto em `main` não comprovam qual versão foi servida no ambiente real.
