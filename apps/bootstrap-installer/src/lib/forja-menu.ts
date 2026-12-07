@@ -43,7 +43,7 @@ const views: Record<number, ForjaView[]> = {
   8: [
     view('system', 'Sistema e conectividade', 'Trecho do diagnóstico integral', /SISTEMA LINUX|SSH \/ CONECTIVIDADE/i, /IA NATIVA INSTALADA|MOTORES EM EXECUCAO/i),
     view('runtime', 'Motores e IA', 'Trecho das verificações de IA', /IA NATIVA INSTALADA|MOTORES EM EXECUCAO|KYTENSOR.*API|KYLINBOT.*STATUS/i, /RECIBOS EXISTENTES/i),
-    view('source', 'Fonte e monitor', 'Trecho das verificações da Forja', /FONTE \/ GIT DA FORJA|MONITOR UKUI/i, /XIAO K \/ KART/i)
+    view('source', 'Fonte e monitor', 'Trecho das verificações da DEV CASA', /FONTE \/ GIT DA FORJA|MONITOR UKUI/i, /XIAO K \/ KART/i)
   ],
   9: [
     view('receipt', 'Identidade do recibo', 'Schema e data UTC', /^\s*(schema|utc):|SEM RECIBO|SEM_READBACK/i),
@@ -51,7 +51,7 @@ const views: Record<number, ForjaView[]> = {
   ],
   10: [
     view('workspace', 'Workspace e montagem', 'Checkout e disco de dados', /WORKSPACE=|SOURCE=|Disco de dados|git indispon/i),
-    view('branch', 'Branch atual', 'Branch medida pelo Git da Forja', /BRANCH=|SOURCE=UNKNOWN|git indispon/i),
+    view('branch', 'Branch atual', 'Branch medida pelo Git da DEV CASA', /BRANCH=|SOURCE=UNKNOWN|git indispon/i),
     view('head', 'HEAD / SHA', 'Revisão local observada', /HEAD=|SOURCE=UNKNOWN|git indispon/i),
     view('changes', 'Alterações locais', 'Contagem rastreada, não diff completo', /ALTERACOES_TRACKED=|SOURCE=UNKNOWN|git indispon/i),
     view('gh', 'GitHub CLI / autenticação', 'Estado da CLI, sem credenciais', /GH_LINUX=/i),

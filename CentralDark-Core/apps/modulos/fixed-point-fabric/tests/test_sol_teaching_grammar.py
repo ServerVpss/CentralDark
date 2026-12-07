@@ -1,5 +1,8 @@
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 
@@ -455,6 +458,88 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
         self.assertIn("não uma restrição de vocabulário visual", emoji_rule)
         self.assertIn("Código de verificação", self.response)
         self.assertIn("Resultado: APROVADO", self.response)
+
+    def test_operational_closure_uses_emoji_first_and_hides_machine_cursor(self):
+        expected_lines = (
+            "✅ Feito: [o que foi feito]",
+            "🔍 Evidência: [o que prova que funcionou ou foi conferido]",
+            "⏳ Pendência: [o que ainda falta ou depende de autorização]",
+            "🚀 Próximo passo: [a ação concreta seguinte]",
+            "⚙️ Qual BOOT usar: [o perfil operacional adequado]",
+            "🧵 Fio da missão: [resumo curto de onde está a missão]",
+        )
+        self.assertIn("operational_closure:", self.entry_boot)
+        self.assertIn("emoji_must_be_first_visible_character_of_each_line: true", self.entry_boot)
+        self.assertIn('feito: "✅ Feito:"', self.entry_boot)
+        self.assertIn('fio_da_missao: "🧵 Fio da missão:"', self.entry_boot)
+
+        response_block = self.response.split(
+            "### Fechamento operacional com emoji na primeira posição", 1
+        )[1].split("O caminho antigo", 1)[0]
+        for line in expected_lines:
+            with self.subTest(line=line):
+                self.assertIn(line, response_block)
+                self.assertTrue(line.startswith(tuple("✅🔍⏳🚀⚙️🧵")))
+
+        grammar_block = self.grammar.split(
+            "comunicacao_ptbr_visual_obrigatoria_20261121:", 1
+        )[1].split("\n# CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119:", 1)[0]
+        for marker in (
+            "emoji_is_first_visible_character: true",
+            'feito: "✅ Feito:"',
+            'evidencia: "🔍 Evidência:"',
+            'pendencia: "⏳ Pendência:"',
+            'proximo_passo: "🚀 Próximo passo:"',
+            'qual_boot_usar: "⚙️ Qual BOOT usar:"',
+            'fio_da_missao: "🧵 Fio da missão:"',
+            "do_not_force_on_casual_conversation: true",
+        ):
+            self.assertIn(marker, grammar_block)
+
+        visual_map = self.grammar.split(
+            "mapa_visual_semantico_20261119:", 1
+        )[1].split("\nhuman_glossary:", 1)[0]
+        self.assertEqual(len(re.findall(r"(?m)^  labels:$", visual_map)), 1)
+        self.assertIn("  continuity:\n", visual_map)
+
+        mcp = (self.repo / "apps/modulos/mcp/src/mcp-server.js").read_text(encoding="utf-8")
+        for marker in (
+            "o emoji como primeiro caractere visível de cada linha",
+            "`✅ Feito:`",
+            "`🧵 Fio da missão:`",
+            "Não force esse fechamento em pergunta simples ou conversa casual",
+            "nunca o use como título ou expressão na resposta humana",
+        ):
+            self.assertIn(marker, mcp)
+
+    def test_mcp_handshake_template_literal_compiles_and_rejects_unescaped_backtick(self):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node.js indisponível; validação de sintaxe depende do runtime Node.")
+
+        mcp_path = self.repo / "apps/modulos/mcp/src/mcp-server.js"
+        source = mcp_path.read_text(encoding="utf-8")
+        escaped_backtick = r"\`NEXT_CURSOR\`"
+        self.assertIn(escaped_backtick, source)
+
+        valid = subprocess.run(
+            [node, "--check", str(mcp_path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(valid.returncode, 0, valid.stderr or valid.stdout)
+
+        malformed_source = source.replace(escaped_backtick, "`NEXT_CURSOR`", 1)
+        with tempfile.TemporaryDirectory(prefix="centraldark-template-literal-") as temp_dir:
+            fixture = Path(temp_dir) / "mcp-server-negative.mjs"
+            fixture.write_text(malformed_source, encoding="utf-8")
+            invalid = subprocess.run(
+                [node, "--check", str(fixture)],
+                capture_output=True, text=True, timeout=30,
+            )
+        self.assertNotEqual(
+            invalid.returncode, 0,
+            "Contraprova inválida: remover o escape da crase deveria quebrar a template literal.",
+        )
 
 if __name__ == "__main__":
     unittest.main()

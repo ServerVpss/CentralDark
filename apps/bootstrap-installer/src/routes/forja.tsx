@@ -20,7 +20,7 @@ const sections = [
   { id: 7, title: 'Conversa', description: 'Envio explícito ao agente', icon: MessageSquare },
   { id: 8, title: 'Diagnóstico', description: 'Checagens existentes', icon: Activity },
   { id: 9, title: 'Recibos', description: 'Evidências do Core', icon: ClipboardList },
-  { id: 10, title: 'Fonte / Git', description: 'Checkout da Forja', icon: GitBranch },
+  { id: 10, title: 'Fonte / Git', description: 'Checkout da DEV CASA', icon: GitBranch },
   { id: 11, title: 'Monitor', description: 'CPU, RAM e serviços', icon: Monitor },
   { id: 12, title: 'Xiao K / KART', description: 'IA gráfica', icon: HardDrive },
   { id: 13, title: 'MCP / canais', description: 'Multimodal e integrações', icon: Network },
@@ -166,8 +166,8 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
           <p className="text-xs tracking-widest text-primary">CENTRALDARK · CORE</p>
-          <h1 className="text-2xl font-semibold">{selectedGroup?.title ?? 'Inventário / Forja'}</h1>
-          <p className="text-xs text-muted-foreground">{selectedGroup ? 'Inventário / Forja · ' + selectedGroup.description : discoveryOnly ? 'Últimos inventários do Core · descoberta HTTPS' : readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
+          <h1 className="text-2xl font-semibold">{selectedGroup?.title ?? 'Inventário / DEV CASA'}</h1>
+          <p className="text-xs text-muted-foreground">{selectedGroup ? 'Inventário / DEV CASA · ' + selectedGroup.description : discoveryOnly ? 'Últimos inventários do Core · descoberta HTTPS' : readOnly ? "Mesmo Core · Linux local · consultas e planejamento" : "Mesmo Core · Linux local · comandos reais"}</p>
         </div>
         <button className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm disabled:opacity-50" disabled={busy} onClick={group === null ? onBack : () => openGroup(null)} type="button">
           <ArrowLeft size={16} /> {group === null ? 'Voltar' : 'Todos os grupos'}
@@ -256,7 +256,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
             <p className="text-sm font-medium">{sections.find(row => row.id === activeObservation.id)?.title} · {activeObservation.status}</p>
             <p className="mt-1 text-sm text-muted-foreground">{activeObservation.id === 6 ? 'Motivo: ' : ''}{observationSummary(activeObservation)}</p>
             <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{activeObservation.exitCode === null || activeObservation.exitCode === 0 ? outputForView(activeObservation.details) : activeObservation.details}</pre>
-            <p className="mt-1 text-xs text-muted-foreground">Forja · Última medição/registro: {new Date(activeObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
+            <p className="mt-1 text-xs text-muted-foreground">DEV CASA · Última medição/registro: {new Date(activeObservation.observedAt).toLocaleString('pt-BR', { timeZone: 'America/Bahia' })} (Bahia)</p>
             <p className="mt-1 text-xs text-muted-foreground">Core: {observationOwner.slice(0, 12)} · {activeObservation.exitCode === null ? 'Resumo ou recibo; sem nova execução' : 'Código de saída: ' + activeObservation.exitCode}. Registro, não execução ao vivo pelo navegador.</p>
           </div>
         )}
