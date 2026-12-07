@@ -853,3 +853,12 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - **CHECKLIST:** [x] fonte oficial OpenBot consultada; [x] correção Vue I18n v11.4.14 e ancestralidade na v11.4.26 conferidas na rodada anterior; [x] inconsistência do advisory identificada; [ ] OSV integral verde; [ ] runtime nativo compilado e pinado; [ ] merge do fork.
 - **CHECKPOINT:** [PR #2 e recibos](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2); [OSV da rodada atual](https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/47745496467/job/146386231769). Sem novo gate, sem suprimir vulnerabilidade, sem tocar na Casa.
 - **CHECK-OUT / NEXT_CURSOR:** reconciliar alerta com fonte oficial; testar e promover correção no mesmo PR. FIXED_POINT_FORK=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE (Casa fora do escopo); consumo do ensinamento pelos agentes ainda não provado.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261207-CONTINUIDADE-PROVA -->
+### 2026-12-07 — Continuidade de prova e faxina OpenBot
+
+- **CHECK-IN:** correção de comportamento solicitada pelo CHEFE no fio da atualização do fork, destino `D:/Centraldark-OS-Bot`, MAIN `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`.
+- **JORNADA / APRENDIZADO:** reutilizar prova recém-produzida, não reiniciar investigação a cada mensagem e não criar ressalva, stash ou backup redundante. A mudança de checkout exige comparação discriminante, não repetição integral. Registro no aprendizado 115 e complemento `CENTRALDARK_CONTINUIDADE_PROVA_20261207` do EXECUTION_FIRST_PROTOCOL em RULES.md.
+- **CHECKLIST:** [x] código local igual à MAIN; [x] comparação semântica das duas alterações; [x] dois stashes redundantes removidos; [x] STASH_COUNT=0; [x] TRACKED_DIRTY_COUNT=0; [x] dados locais preservados; [ ] build/runtime 0.85.0; [ ] consumo da regra por outros agentes.
+- **CHECKPOINT:** [fork MAIN](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/c32800dd25d215b2408bd9e2915acf8a9c0ee3e6), [PR #1](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1); recibo da operação local: remoção dos stashes `377683d204ce` e `4440fd142e9d`, código de saída 0. Escopo documental do reforço: RULES.md e APRENDIZADOS.md.
+- **CHECK-OUT / NEXT_CURSOR:** reutilizar a prova de sync e limpeza, sem repetir a investigação; prosseguir a partir da necessidade efetiva de build/teste quando autorizado. CHECKLIST_MAIN_VAULT_SYNC=PENDENTE até readback do vault; regra documentada não equivale a consumo universal.
