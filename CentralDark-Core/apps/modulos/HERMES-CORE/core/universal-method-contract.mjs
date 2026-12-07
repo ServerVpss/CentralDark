@@ -1134,6 +1134,7 @@ export function validateUniversalMethod() {
     'export function evaluateFixedPointTen',
     'export function validateFixedPointExecutionHeader',
     'export function buildFixedPointExecutionHeader',
+    'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING',
     '--build-execution-header-stdin',
     '--validate-execution-header-stdin',
     'FIXED_POINT_EXECUTION_HEADER_CRITERION_NOT_ACTUALLY_MEASURED',
@@ -1161,7 +1162,8 @@ export function validateUniversalMethod() {
 
   requireTokens(agentCall, [
     'validateFixedPointExecutionHeader',
-    'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING',
+    'if (fixedPointHeader.accepted !== true)',
+    'return fail(fixedPointHeader.status || "BLOCKED_FIXED_POINT_EXECUTION_HEADER_NOT_USED"',
     'EMIT_CURRENT_TEN_CRITERION_HEADER',
     'fixed_point_header_usage: fixedPointHeader.header_usage',
   ], 'FIXED_POINT_EXECUTION_HEADER_AGENT_GATE');
