@@ -1,5 +1,8 @@
 from pathlib import Path
 import re
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 
@@ -508,6 +511,35 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
             "nunca o use como título ou expressão na resposta humana",
         ):
             self.assertIn(marker, mcp)
+
+    def test_mcp_handshake_template_literal_compiles_and_rejects_unescaped_backtick(self):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("Node.js indisponível; validação de sintaxe depende do runtime Node.")
+
+        mcp_path = self.repo / "apps/modulos/mcp/src/mcp-server.js"
+        source = mcp_path.read_text(encoding="utf-8")
+        escaped_backtick = r"\\`NEXT_CURSOR\\`"
+        self.assertIn(escaped_backtick, source)
+
+        valid = subprocess.run(
+            [node, "--check", str(mcp_path)],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(valid.returncode, 0, valid.stderr or valid.stdout)
+
+        malformed_source = source.replace(escaped_backtick, "`NEXT_CURSOR`", 1)
+        with tempfile.TemporaryDirectory(prefix="centraldark-template-literal-") as temp_dir:
+            fixture = Path(temp_dir) / "mcp-server-negative.mjs"
+            fixture.write_text(malformed_source, encoding="utf-8")
+            invalid = subprocess.run(
+                [node, "--check", str(fixture)],
+                capture_output=True, text=True, timeout=30,
+            )
+        self.assertNotEqual(
+            invalid.returncode, 0,
+            "Contraprova inválida: remover o escape da crase deveria quebrar a template literal.",
+        )
 
 if __name__ == "__main__":
     unittest.main()
