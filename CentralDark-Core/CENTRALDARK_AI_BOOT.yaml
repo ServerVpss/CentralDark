@@ -183,6 +183,20 @@ CENTRALDARK_AI_BOOT:
       tool_calls_require_client: true
       runtime_consumer_proof_required: true
     human_next_step: "👉 O QUE FAZER AGORA"
+    operational_closure:
+      applies_to: [OPERATIONAL_TASKS, MISSION_UPDATES, EXECUTION_HANDOFFS]
+      line_order: [FEITO, EVIDENCIA, PENDENCIA, PROXIMO_PASSO, QUAL_BOOT_USAR, FIO_DA_MISSAO]
+      emoji_must_be_first_visible_character_of_each_line: true
+      format: "EMOJI + ESPACO + ROTULO + DOIS_PONTOS + CONTEUDO"
+      exact_human_labels:
+        feito: "✅ Feito:"
+        evidencia: "🔍 Evidência:"
+        pendencia: "⏳ Pendência:"
+        proximo_passo: "🚀 Próximo passo:"
+        qual_boot_usar: "⚙️ Qual BOOT usar:"
+        fio_da_missao: "🧵 Fio da missão:"
+      preserve_machine_fields_in_receipts_and_logs: true
+      never_invent_pending_or_next_action: true
     preserve_machine_fields: true
     runtime_consumption_requires_test: true
     inherits: ["RULES.md", "AGENTS.md"]

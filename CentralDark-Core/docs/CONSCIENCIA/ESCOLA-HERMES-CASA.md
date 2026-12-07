@@ -54,7 +54,13 @@ O promotor rejeita palavras e formatos típicos de segredo. Ele nunca lê `.env`
 
 ## Resultado
 
-A Casa ensina. O GitHub consolida. Todas as IAs recebem o aprendizado aprovado na próxima carga da fonte da verdade.
+A Casa ensina. O GitHub consolida o aprendizado aprovado. A disponibilidade na fonte canônica permite a herança, mas não comprova aplicação por nenhuma IA.
+
+## Fiscalização da adoção
+
+O Guardião da Memória, como fiscal independente dos executores, usa a [receita !EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve), o relógio e os rastros existentes. A Escola separa lição publicada, recuperação em bancada e adoção comprovada em operação. Cada consumidor é avaliado no próprio ambiente: versão da lição (ref/SHA), caso, horário da evidência, ação ou decisão observada e contraprova. Um recibo não aprova outro consumidor.
+
+Sem prova suficiente, manter pendente com responsável e condição objetiva de retomada. Sem mudança material, não repetir alerta. Cristalizar somente o aprendizado validado no responsável existente; não criar outro painel, relógio ou memória.
 
 ---
 
