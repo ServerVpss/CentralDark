@@ -34,3 +34,13 @@ flowchart TB
   end
 
   UNI --> API2["api.telegram.org"]
+
+  %% Reconciliação 06/12: não confundir inspeção de fonte antiga com runtime
+  CD26_SOURCE["Snapshot SOURCE_ONLY de 04/11<br/>main 7f799d3; runtime nao revalidado"]
+  CD26_TARGET["Alvo de consolidacao<br/>implantacao e emissores ativos UNKNOWN"]
+  CD26_SOURCE -. "escopo historico" .-> ATUAL
+  CD26_TARGET -. "proposta, nao health" .-> ALVO
+  classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+  classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+  class CD26_SOURCE cd26hist
+  class CD26_TARGET cd26pending

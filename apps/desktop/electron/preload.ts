@@ -29,6 +29,11 @@ const uiPreferencesSnapshot = ipcRenderer.sendSync('hermes:ui-preferences:snapsh
 
 import { unwrapExpectedNotFound } from './api-expected-404'
 
+contextBridge.exposeInMainWorld('centraldarkForja', {
+  info: () => ipcRenderer.invoke('centraldark:forja:info'),
+  run: (section: number) => ipcRenderer.invoke('centraldark:forja:section', section),
+  plan: () => ipcRenderer.invoke('centraldark:forja:plan')
+})
 contextBridge.exposeInMainWorld('hermesDesktop', {
   glassSupported: translucencySupport?.glass === true,
   translucencySupported: translucencySupport?.translucency === true,

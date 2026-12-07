@@ -52,6 +52,33 @@ Base `main` remeasured before this delta: `078bf351acaae46091669aa6acdec76ef1d10
 `BASE_HEAD` is provenance. Final current-state claims require remeasurement.
 
 
+
+<!-- CENTRALDARK_DAILY_JOURNEY_20261206 -->
+## Jornada operacional obrigatória
+
+Decisão CHEFE 06/12/2026. A main contém o contrato e conhecimento consolidado; PRs, commits WIP e comentários preservam a construção; a realidade medida decide CURRENT. O [CHECK-LIST-DIARIO existente](../../BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md) é passagem obrigatória da jornada, não segundo HUD, nem substituto do último PASS.
+
+Em cada início/retomada, mudança material, interrupção, falha, handoff e retorno material:
+- CHECK-IN: tempo, ambiente, missão/Goal/owner, executores observados, main/checkout/PR e último PASS. Classificar demais frentes recuperáveis.
+- JORNADA: deltas, tentativas, razões técnicas, decisões, descobertas, resultados e lacunas. Não publicar dados privados, segredos ou raciocínio interno.
+- CHECKLIST: cada item, estado PASS/FAIL/IN_PROGRESS/PENDING/BLOCKED/UNKNOWN/FUTURE, evidência e cursor.
+- CHECKPOINT: preservar WIP publicável por owner no PR existente quando autorizado. Estados WIP_PUBLISHED, VERIFIED, NO_CODE_CHANGE, LOCAL_PENDING, UNKNOWN. Não promover WIP para main nem mover último PASS. Não misturar writers, caches, binários ou escopos.
+- CHECK-OUT: o que mudou, ficou ativo/local/bloqueado, responsável, NEXT_CURSOR por missão.
+- APRENDIZADO e RECEITA: reaproveitar owners e registrar delta sobrevivente; candidato não é prova. Se não houver novidade, NO_NEW_LEARNING e/ou NO_NEW_RECIPE. Não inventar.
+- PERSISTÊNCIA: comentário cronológico no PR da missão e funil vigente; entrada compacta com links exatos na nota canônica; commit/readback conforme gates e leitura da cópia Obsidian. Sem PR de missão, reutilizar o próprio funil/receipt existente, sem PR diária. Histórico não substitui CURRENT. Main pode registrar fatos sanitizados e links sobre WIP, não promover código WIP.
+- FISCAL: validar a jornada antes de declarar o registro completo. Sem acesso ao vault, publicar a perna autorizada, encaminhar pelo owner e manter UNKNOWN/PENDING. Auto-push indiscriminado e notas brutas diretamente na main continuam proibidos.
+
+Reutilizar a reconciliação incremental Hermes existente (5 minutos, dedupe por delta) para recuperar omissões. Não atrasar o registro imediato à espera do tick. Esta obrigação específica da nota CHECK-LIST-DIARIO prevalece sobre espelhos locais genéricos opcionais, sem criar outro owner. Configuração do job não prova execução desta obrigação.
+
+### Fiscal da jornada
+
+    python scripts/trigger-fabric/rastro_fiscal.py --journey-receipt recibo.json --checklist-local-file caminho/CHECK-LIST-DIARIO.md --pretty
+
+O JSON de recibo usa schema centraldark.rastro-journey.v1 e campos journey_id, mission_id, observed_at (com fuso), check_in, journey, checklist (item/state/evidence/next_cursor por item), checkpoint (state/reference e commit_sha se publicado), check_out, next_cursor, learning, recipe, main_sha, checklist_sha256, mission_pr, mission_comment_id, hud_pr, hud_comment_id. A nota contém uma entrada marcada por <!-- CENTRALDARK_DAILY_JOURNEY:ID --> com ID da missão e links dos comentários. Cada comentário contém o mesmo marcador, <!-- CENTRALDARK_HUD_MISSION_ID:ID --> e o cursor.
+
+O fiscal existente compara main medida, hash da nota na main, bytes locais, PRs e comentários exatos, funil dinâmico e existência do commit WIP declarado. PASS significa registro estrutural e readback conferidos, não aprovação da missão, prova semântica de todos os itens, sync futuro ou FIXED_POINT. Ausência local fica UNKNOWN; divergência fica FAIL. O fiscal não escreve nem cria outro runtime. A invocação real em cada consumidor deve ser comprovada.
+<!-- /CENTRALDARK_DAILY_JOURNEY_20261206 -->
+
 ## Fiscal executável
 
 `TRACE_PRESENT != TRACE_VALID`.

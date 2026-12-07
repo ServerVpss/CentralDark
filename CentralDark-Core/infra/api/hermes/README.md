@@ -2,7 +2,43 @@
 
 Owner do motor: [receita de build Docker](../../../../Dockerfile) e [gateway nativo](../../../../gateway/). A integração declarada `POST /integrations/hermes/events` pertence ao [servidor MCP](../../../apps/modulos/mcp/src/index.js), não implica rota pública no domínio oficial. Motor e esteira têm responsabilidades distintas. O [inventário EasyPanel](../../easypanel/README.md) registra o motor ativo e a lacuna de proveniência. Não publicar listeners internos nem criar um motor concorrente.
 
-## Contrato nativo reutilizado — Contabo, 29/11/2026
+## CURRENT — 06/12/2026
+
+A rota administrativa SSH nativa Windows → `contabo` voltou a ser comprovada sem senha ([mapa SSH](../../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia)). O [inventário EasyPanel vivo](../../easypanel/README.md#snapshot-current--06122026) distingue a tarefa Hermes em execução do MCP produtivo e do DEV.
+
+- Dispatcher administrativo existente reconhece `hermes_delegar_tarefa` / `acao: status`; retornou `HERMES_NATIVE_URL_REQUIRED`. O adapter não precisa ser recriado por não aparecer na chamada direta; catálogo administrativo inclui itens mutantes quando solicitado.
+- `CENTRALDARK_HERMES_API_URL` ausente nos dois Compose ativos e no ambiente MCP. URL contratada `http://centraldark_centraldark-agent:8642` continua candidata a binding; resolução dentro do MCP retornou EAI_AGAIN/ENOTFOUND e health UNREACHABLE. A associação de ambos à rede easypanel não prova DNS/HTTP.
+- Configuração preparada no PR #2236, commit `d082a86c34cb`; não implantada. Inventário dinâmico de ferramentas/plugins/adaptadores preparado no mesmo PR; CI e consulta autenticada real pendentes. A prova autenticada de 29/11 abaixo é histórica, não estado corrente. Credencial de serviço e ação mutante continuam sujeitas ao owner e gates existentes. Não ampliar allowlist, publicar listeners, iniciar motor extra ou contornar recusa da ferramenta para corrigir DNS/credencial.
+
+### Vínculo privado e estado observado (Mermaid)
+
+```mermaid
+flowchart LR
+    CLIENT["Cliente MCP autorizado"]
+    MCP["MCP Contabo :9100<br/>health local 200"]
+    ADMIN["mcp_admin_call<br/>hermes_delegar_tarefa / status"]
+    URL["CENTRALDARK_HERMES_API_URL<br/>MISSING"]
+    DNS["DNS interno<br/>EAI_AGAIN / ENOTFOUND"]
+    MOTOR["Hermes nativo :8642<br/>Swarm UP"]
+    AUTH["API autenticada / capacidades<br/>PENDENTE"]
+    INV["Catalogo Hermes /v1/toolsets<br/>candidato no PR 2236"]
+    CLIENT -. "contrato OAuth / admin" .-> MCP
+    MCP --> ADMIN
+    ADMIN --> URL
+    URL -. "alvo contratado, sem efeito provado" .-> DNS
+    DNS -. "nao resolveu" .-> MOTOR
+    MOTOR -. "health e credencial do owner" .-> AUTH
+    AUTH -. "nao implantado / nao medido" .-> INV
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class MCP cd26ok
+    class URL,DNS,AUTH,INV cd26pending
+```
+
+NEXT_CURSOR: diagnosticar DNS do serviço pela rota administrativa autorizada, validar health privado, aplicar apenas binding autorizado com reversão, medir status e catálogo reais. Nenhum segredo, restart ou mudança produtiva nesta medição.
+
+## Contrato nativo reutilizado — Contabo, 29/11/2026 (histórico)
 
 - Motor ativo observado: `centraldark_centraldark-agent`, API HTTP :8642 na rede interna do EasyPanel. O MCP alcançou `http://centraldark_centraldark-agent:8642/health` com HTTP 200. `/v1/models` e `/v1/capabilities` anônimos: HTTP 401; autenticados a partir do contêiner MCP: HTTP 200, capacidade Runs anunciada. A prova usou credencial de serviço existente apenas em memória dos processos, sem persistência adicional ou exposição de valor.
 - A2A :9900: loopback, Agent Card HTTP 200, 32 skills declaradas. Não alargar seu bind para integrar Runs. Webhook :8644 e Dashboard :9119 fechados na medição.

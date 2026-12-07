@@ -41,3 +41,35 @@ flowchart TD
     style HERMES fill:#2a1a1a,stroke:#e74c3c,stroke-width:2px
 
 %% 🔏 !RASTRO — LEI DO RASTRO (owner AGENTS.md): RESPONSE_WITHOUT_TRACE=INVALID · escrita = SHA+caminho+link+readback · memória diz onde · #1562 no mesmo turno
+
+    %% CURRENT 2026-12-06 - delta aditivo; bindings antigos preservados como historia
+    subgraph CD26_INFRA["CURRENT 06/12 - infraestrutura medida"]
+        CD26_WIN["Windows SEGREDO"]
+        CD26_FORJA["Forja local: openKylin WSL2"]
+        CD26_SSH["ssh.exe contabo - Windows nativo<br/>exit 0, root, sem senha"]
+        CD26_VPS["Contabo vmi3790535<br/>IP documentado: 144.91.114.42"]
+        CD26_EP["EasyPanel / Docker<br/>Compose base + override"]
+        CD26_MCP["MCP producao :9100<br/>health 200"]
+        CD26_HERMES["Hermes Swarm :8642<br/>container UP; API pendente"]
+        CD26_DEV["MCP DEV<br/>separado da producao"]
+        CD26_WIN --> CD26_FORJA
+        CD26_WIN --> CD26_SSH
+        CD26_SSH --> CD26_VPS
+        CD26_VPS --> CD26_EP
+        CD26_EP --> CD26_MCP
+        CD26_EP --> CD26_HERMES
+        CD26_EP --> CD26_DEV
+        CD26_MCP -. "DNS ENOTFOUND; URL ausente" .-> CD26_HERMES
+    end
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_HERMES cd26pending
+    CD26_LEGACY["MCP :3100 / 113 tools e OMNI :8099<br/>bindings historicos, nao inventario atual"]
+    CD26_LEGACY -. "snapshot anterior" .-> MCP
+    CD26_LEGACY -. "nao inferir health" .-> OR
+    MCP -. "owner atual" .-> CD26_MCP
+    HERMES -. "motor remoto identificado" .-> CD26_HERMES
+    USUARIO -. "Casa" .-> CD26_WIN
+    class MCP,OR,CD26_LEGACY cd26hist

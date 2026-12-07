@@ -56,7 +56,8 @@ def _present_compaction_status(text: str, *, log_prefix: str = "") -> str:
     payload = text[len(prefix):]
     body = payload.lstrip(" \t")
     prefix += payload[:len(payload) - len(body)]
-    if not body.startswith(("📦 Preflight compression:", "🗜️ Compacting context",
+    if not body.startswith(("📦 Preflight compression:", "📦 Pre-API compression:",
+                            "🗜️ Compacting context",
                             "✓ Context compaction complete", "⚠ Compression aborted:")):
         return text
 
@@ -84,6 +85,13 @@ def _present_compaction_status(text: str, *, log_prefix: str = "") -> str:
     if preflight:
         return prefix + color(tr("preflight", tokens=preflight[1].replace(",", "."),
                                  threshold=preflight[2].replace(",", ".")), gold)
+
+    pre_api = re.fullmatch(
+        r"📦 Pre-API compression: ~([\d,]+) tokens near the context/output limit\. "
+        r"Compacting before the next model call\.", body,
+    )
+    if pre_api:
+        return prefix + color(tr("pre_api", tokens=pre_api[1].replace(",", ".")), gold)
 
     for original, key, shade in (
         (COMPACTION_STATUS, "progress", violet),
