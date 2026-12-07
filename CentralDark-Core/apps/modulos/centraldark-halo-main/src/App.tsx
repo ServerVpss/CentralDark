@@ -6,6 +6,7 @@ type ResizeDirection = "East" | "North" | "NorthEast" | "NorthWest" | "South" | 
 import { CentralOverlay } from "./components/CentralOverlay";
 import { useStateManager } from "./state/useStateManager";
 import { RemoteAgentLogin } from "./components/RemoteAgentLogin";
+import { RagnarokCursor } from "./components/RagnarokCursor";
 import { recordDiagnostic, observeDiagnostic } from "./agentDiagnostics";
 
 /**
@@ -64,6 +65,7 @@ function AgentWindowChrome() {
 
   return (
     <div className="agent-native-shell">
+      <RagnarokCursor />
       <header className="agent-native-titlebar">
         <div
           className="agent-titlebar-drag"

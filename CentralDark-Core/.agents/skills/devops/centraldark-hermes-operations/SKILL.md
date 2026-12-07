@@ -10,7 +10,9 @@ metadata:
     category: devops
     created_by: agent
 related_skills: [centraldark-ops, reconciliacao-diaria-centraldark, github-actions-runner-diagnostics, skill-synchronization]
-centraldark_autosync: true
+centraldark_autosync: false
+# Auto-sync owner: CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-operations/SKILL.md
+# Retained source procedure/adapter; no automatic second runtime installation.
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---

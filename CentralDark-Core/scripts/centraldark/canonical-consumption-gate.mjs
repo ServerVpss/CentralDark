@@ -1,8 +1,29 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const DEFAULT_FILE = 'docs/CONSCIENCIA/APRENDIZADOS.md';
+const BUSINESS_NOTE = 'LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md';
+
+// Reuse the canonical learning link; return the real note, not a duplicated summary.
+function recoverBusinessIntent(source, file) {
+  const result = { status: 'UNKNOWN', mutation_authority: false, semantic_application: 'UNKNOWN_UNTIL_AGENT_APPLIES' };
+  if (!source.includes('](' + BUSINESS_NOTE + ')')) return { ...result, reason: 'CANONICAL_INTENT_LINK_MISSING' };
+  try {
+    const root = fs.realpathSync(path.dirname(file));
+    const target = fs.realpathSync(path.join(root, BUSINESS_NOTE));
+    const relative = path.relative(root, target);
+    if (relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) return { ...result, reason: 'INTENT_PATH_OUTSIDE_OWNER' };
+    const raw = fs.readFileSync(target);
+    const content = raw.toString('utf8');
+    if (!content.includes('status: USER_STATED_INTENT') || !content.includes('# Foco empresarial e reinvestimento gradual') || !content.includes('Decisão expressa do CHEFE')) return { ...result, reason: 'INTENT_CONTENT_INVALID' };
+    return { ...result, status: 'READBACK_PASS', path: BUSINESS_NOTE, sha256: createHash('sha256').update(raw).digest('hex'), content, required_next: 'APPLY_WHEN_PERTINENT_TO_CURRENT_DECISION' };
+  } catch (error) {
+    return { ...result, reason: 'INTENT_READ_FAILED', error: error.code || error.name };
+  }
+}
+
 
 function parseArgs(argv) {
   const args = {
@@ -114,6 +135,7 @@ if (requested === 'PERTINENT' || requested === 'INDEX') {
     last: sections.at(-1).number,
     index: args.compact ? undefined : index,
     index_count: index.length,
+    business_intent: recoverBusinessIntent(textSource, absFile),
     warnings,
     rule: 'SELECT_ONLY_WHAT_CAN_CHANGE_CURRENT_DECISION',
   };

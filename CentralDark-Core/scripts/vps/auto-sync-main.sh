@@ -143,10 +143,10 @@ restart_if_needed() {
 # reconcile main -> ~/.hermes/skills through its hash/backup/one-writer gates.
 # Never use a PR HEAD, modify approvals config, or bypass dirty-checkout fail-close.
 sync_hermes_skills_on_main_delta() {
-  local from="$1" to="$2" checker="$REPO/scripts/skill-sync-check.sh"
+  local from="$1" to="$2" checker="$REPO/CentralDark-Core/scripts/skill-sync-check.sh"
   local diff_rc=0 result=""
   [[ "$from" != "$to" ]] || return 0
-  if git diff --quiet "$from" "$to" -- .agents/skills/; then
+  if git diff --quiet "$from" "$to" -- CentralDark-Core/.agents/skills/ CentralDark-Core/scripts/skill-sync-check.sh; then
     return 0
   else
     diff_rc=$?
@@ -212,47 +212,128 @@ if [[ "$branch" != "main" ]]; then
 fi
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || blocked "tracked changes owned elsewhere; HEAD=$before"
 
-# Untracked runtime scopes are preserved automatically so they cannot stall the
-# canonical main->VPS sync. They are restored after every path, including
-# fetch/merge failures; tracked edits still block above.
-STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-PRESERVE_DIR="$(dirname "$REPO")/$(basename "$REPO")-preserve/auto-sync-untracked-$STAMP"
-PRESERVE_MANIFEST="$PRESERVE_DIR/MANIFEST.tsv"
-RESTORED=0
-mkdir -p "$PRESERVE_DIR/untracked"
-: > "$PRESERVE_MANIFEST"
-restore_untracked() {
-  [[ "$RESTORED" -eq 0 ]] || return 0
-  if [[ -s "$PRESERVE_MANIFEST" ]]; then
-    tac "$PRESERVE_MANIFEST" | while IFS=$'\t' read -r rel saved; do
-      [[ -n "$rel" && -e "$saved" ]] || continue
-      if git ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
-        log "PRESERVED" "untracked path became tracked; left backup=$saved path=$rel"
-        continue
-      fi
-      mkdir -p "$(dirname "$REPO/$rel")"
-      if [[ -e "$REPO/$rel" ]]; then
-        log "PRESERVED" "restore collision; left backup=$saved path=$rel"
-      else
-        mv -- "$saved" "$REPO/$rel"
-      fi
-    done
-  fi
-  RESTORED=1
+# Preserve untracked runtime scopes with the existing TSV manifest. NUL Git
+# records preserve spaces and literal names; TSV-incompatible paths fail closed.
+# A per-directory in-progress marker lets the same restore routine recover a
+# process interruption. Historical backups without the marker are left alone.
+PRESERVE_ROOT="$(dirname "$REPO")/$(basename "$REPO")-preserve"
+PRESERVE_DIR=""
+path_exists() { [[ -e "$1" || -L "$1" ]]; }
+manifest_path_ok() {
+  local rel="$1"
+  [[ -n "$rel" && "$rel" != /* && "$rel" != *$'\t'* && "$rel" != *$'\n'* && "$rel" != *$'\r'* ]] || return 1
+  case "/$rel/" in */../*|*/./*|*//*|*/.git/*) return 1 ;; esac
 }
-trap 'restore_untracked' EXIT
+same_parent() {
+  local parent="$1" resolved
+  resolved="$(realpath -m -- "$parent")" || return 1
+  [[ "$resolved" == "$parent" ]]
+}
+restore_untracked() {
+  local dir="$1" manifest="$1/MANIFEST.tsv" marker="$1/.in-progress"
+  local line rel saved parent i rc
+  local -a rows=()
+  [[ -d "$dir" && ! -L "$dir" && -f "$manifest" && ! -L "$manifest" && -f "$marker" && ! -L "$marker" ]] || return 1
+  same_parent "$dir/untracked" || return 1
+  mapfile -t rows < "$manifest" || return 1
+  # Validate the complete journal before moving anything, including recovery.
+  for line in "${rows[@]}"; do
+    [[ "$line" == *$'\t'* ]] || return 1
+    rel="${line%%$'\t'*}"; saved="${line#*$'\t'}"
+    manifest_path_ok "$rel" && [[ "$saved" == "$dir/untracked/$rel" ]] || return 1
+    same_parent "$(dirname "$saved")" || return 1
+  done
+  for ((i=${#rows[@]}-1; i>=0; i--)); do
+    line="${rows[i]}"; rel="${line%%$'\t'*}"; saved="${line#*$'\t'}"
+    if ! path_exists "$saved"; then
+      path_exists "$REPO/$rel" || return 1
+      continue
+    fi
+    if git --literal-pathspecs ls-files --error-unmatch -- "$rel" >/dev/null 2>&1; then
+      log "PRESERVED" "untracked path became tracked; left backup=$saved path=$rel" || return 1
+      continue
+    else
+      rc=$?
+      [[ "$rc" -eq 1 ]] || return 1
+    fi
+    parent="$(dirname "$REPO/$rel")"
+    if path_exists "$REPO/$rel" || ! same_parent "$parent"; then
+      log "PRESERVED" "restore collision or unsafe parent; left backup=$saved path=$rel" || return 1
+      continue
+    fi
+    mkdir -p -- "$parent" || return 1
+    mv -nT -- "$saved" "$REPO/$rel" || return 1
+    if path_exists "$saved"; then
+      log "PRESERVED" "restore collision; left backup=$saved path=$rel" || return 1
+    else
+      path_exists "$REPO/$rel" || return 1
+    fi
+  done
+  rm -f -- "$marker" || return 1
+}
+finish_preservation() {
+  local rc=$?
+  trap - EXIT
+  if [[ -n "$PRESERVE_DIR" ]] && path_exists "$PRESERVE_DIR/.in-progress"; then
+    if ! restore_untracked "$PRESERVE_DIR"; then
+      log "BLOCKED" "PRESERVATION_RESTORE_FAILED dir=$PRESERVE_DIR" || true
+      status "BLOCKED" "PRESERVATION_RESTORE_FAILED"
+      rc=2
+    fi
+  fi
+  exit "$rc"
+}
+[[ "$PRESERVE_ROOT" != *$'\t'* && "$PRESERVE_ROOT" != *$'\n'* && "$PRESERVE_ROOT" != *$'\r'* ]] ||
+  blocked "PRESERVATION_UNSUPPORTED_ROOT"
+same_parent "$PRESERVE_ROOT" || blocked "PRESERVATION_UNSAFE_ROOT"
+if [[ -d "$PRESERVE_ROOT" ]]; then
+  for prior in "$PRESERVE_ROOT"/auto-sync-untracked-*; do
+    path_exists "$prior/.in-progress" || continue
+    restore_untracked "$prior" || blocked "PRESERVATION_RECOVERY_REQUIRED dir=$prior"
+    log "RECOVERED" "interrupted preservation journal reconciled dir=$prior"
+  done
+fi
 
-while IFS= read -r line; do
-  [[ "$line" == \?\?\ * ]] || continue
-  rel="${line#?? }"
-  rel="${rel%/}"
-  [[ -n "$rel" && -e "$REPO/$rel" ]] || continue
-  saved="$PRESERVE_DIR/untracked/$rel"
-  mkdir -p "$(dirname "$saved")"
-  mv -- "$REPO/$rel" "$saved"
-  printf '%s\t%s\n' "$rel" "$saved" >> "$PRESERVE_MANIFEST"
-done < <(git status --porcelain --untracked-files=normal)
-if [[ -s "$PRESERVE_MANIFEST" ]]; then
+# Preflight every record before moving any current untracked path. Capture the
+# exit status of git itself, not just that of a process-substitution consumer.
+status_file="$(mktemp "$REPO/logs/.auto-sync-untracked.XXXXXX")" || blocked "PRESERVATION_LIST_FAILED"
+if ! git status --porcelain=v1 -z --untracked-files=normal > "$status_file"; then
+  rm -f -- "$status_file"
+  blocked "PRESERVATION_LIST_FAILED"
+fi
+entries=()
+if ! mapfile -d '' -t entries < "$status_file"; then
+  rm -f -- "$status_file"
+  blocked "PRESERVATION_LIST_FAILED"
+fi
+rm -f -- "$status_file"
+paths=()
+for line in "${entries[@]}"; do
+  [[ "$line" == \?\?\ * ]] || blocked "tracked changes appeared during preservation preflight"
+  rel="${line#?? }"; rel="${rel%/}"
+  manifest_path_ok "$rel" || blocked "PRESERVATION_UNSUPPORTED_PATH"
+  path_exists "$REPO/$rel" && same_parent "$(dirname "$REPO/$rel")" ||
+    blocked "PRESERVATION_SOURCE_CHANGED"
+  paths+=("$rel")
+done
+if [[ "${#paths[@]}" -gt 0 ]]; then
+  mkdir -p -- "$PRESERVE_ROOT"
+  STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+  PRESERVE_DIR="$(mktemp -d "$PRESERVE_ROOT/auto-sync-untracked-$STAMP-XXXXXX")"
+  PRESERVE_MANIFEST="$PRESERVE_DIR/MANIFEST.tsv"
+  mkdir -p -- "$PRESERVE_DIR/untracked"
+  : > "$PRESERVE_MANIFEST"
+  : > "$PRESERVE_DIR/.in-progress"
+  trap 'finish_preservation' EXIT
+  for rel in "${paths[@]}"; do
+    path_exists "$REPO/$rel" && same_parent "$(dirname "$REPO/$rel")" ||
+      blocked "PRESERVATION_SOURCE_CHANGED"
+    saved="$PRESERVE_DIR/untracked/$rel"
+    mkdir -p -- "$(dirname "$saved")"
+    # Write intent before moving; if the journal write fails, leave source untouched.
+    printf '%s\t%s\n' "$rel" "$saved" >> "$PRESERVE_MANIFEST"
+    mv -T -- "$REPO/$rel" "$saved"
+  done
   log "PRESERVE" "untracked runtime scopes moved to $PRESERVE_DIR"
 fi
 
@@ -261,6 +342,9 @@ if ! git fetch --quiet origin main; then
 fi
 remote=$(git rev-parse --verify refs/remotes/origin/main) || blocked "origin/main unavailable"
 if [[ "$before" == "$remote" ]]; then
+  if [[ -n "$PRESERVE_DIR" ]]; then
+    restore_untracked "$PRESERVE_DIR" || blocked "PRESERVATION_RESTORE_FAILED dir=$PRESERVE_DIR"
+  fi
   log "OK" "CHECKOUT_SYNC_PASS sha=$before; RUNTIME_DEPLOY_UNKNOWN"
   status "PASS" "already at origin/main"
   restart_if_needed "$before" "$before"
@@ -275,6 +359,9 @@ if ! git merge --ff-only --quiet "$remote"; then
 fi
 after=$(git rev-parse --verify HEAD)
 [[ "$after" == "$remote" ]] || blocked "readback mismatch: HEAD=$after origin/main=$remote"
+if [[ -n "$PRESERVE_DIR" ]]; then
+  restore_untracked "$PRESERVE_DIR" || blocked "PRESERVATION_RESTORE_FAILED dir=$PRESERVE_DIR"
+fi
 log "SYNC" "CHECKOUT_SYNC_PASS from=$before to=$after; RUNTIME_DEPLOY_UNKNOWN"
 status "PASS" "fast-forward from=$before"
 sync_hermes_skills_on_main_delta "$before" "$after"

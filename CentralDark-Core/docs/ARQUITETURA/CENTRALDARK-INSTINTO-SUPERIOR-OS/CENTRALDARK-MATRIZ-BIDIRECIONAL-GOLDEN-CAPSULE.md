@@ -1,5 +1,9 @@
 # CENTRALDARK — MATRIZ BIDIRECIONAL / GOLDEN CAPSULE
 
+> **CURRENT 06/12/2026 — infraestrutura:** o delta visual abaixo distingue vínculos atuais, históricos e não provados; ler o [mapa SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md#snapshot-current--06122026) e [API Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md#current--06122026). Cinza = referência histórica/conceitual, não destino de execução. Verde = prova datada; âmbar = pendente/UNKNOWN. Não confundir a seta lógica com execução comprovada.
+
+A matriz original expressa intenção de bidirecionalidade. Não certifica roundtrip nem converte o conector de terceiro em requisito do produto.
+
 **ID canônico:** `CENTRALDARK_BIDIRECTIONAL_ROUTE_FABRIC_01`  
 **Cápsula:** `CENTRALDARK_GOLDEN_CAPSULE_01`  
 **Objetivo:** transformar a CentralDark em um painel administrativo local da Casa, com memória viva, execução local por IA, duas rotas bidirecionais e preservação do ouro no Git/GitHub.
@@ -858,6 +862,22 @@ flowchart TD
     OBS <--> GH
     HERMES <--> MATRIX
     LOCALAI <--> STATE
+    CD26_NATIVE["Casa Commander nativo / Agente Remoto<br/>rota propria: list_processes PASS; list_sessions FAIL"]
+    CD26_THIRD["Desktop Commander de terceiro<br/>fallback opcional, explicitamente autorizado"]
+    CD26_SELECTOR["PR 2236: seletor Commander / Tailscale<br/>nao promovido; efeito nao verificado"]
+    CD26_VPS["Contabo EasyPanel / MCP :9100"]
+    CD26_HERMES["Hermes :8642<br/>binding ausente / DNS falhou"]
+    CD26_SSH["Casa Windows: ssh.exe contabo<br/>exit 0, sem senha"]
+    MATRIX -. "rota propria" .-> CD26_NATIVE
+    CD26_NATIVE -. "seletor candidato" .-> CD26_SELECTOR
+    RB -. "compatibilidade historica" .-> CD26_THIRD
+    RA -. "runtime externo" .-> CD26_VPS
+    CD26_SSH --> CD26_VPS
+    CD26_VPS -. "API privada pendente" .-> CD26_HERMES
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    class RB,CD26_THIRD cd26hist
+    class CD26_SELECTOR,CD26_HERMES cd26pending
 ```
 
 ---

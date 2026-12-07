@@ -7,6 +7,34 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+### Lembrança útil — !EVOLVE (04/12/2026)
+
+O CHEFE definiu que a próxima execução deve herdar o melhor já comprovado, sem esperar que toda a missão termine. Revisar a cristalização pertinente, comparar com realidade e baseline, registrar ganho/erro útil ou NOOP e continuar no mesmo fio. A lei é [RULES.md — EVOLVE](../../../RULES.md#evolve); o método e as cinco fontes de pesquisa estão na [receita EVOLVE da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Esta lembrança é uma ponte, não uma segunda regra nem prova de consumo pelo runtime.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+### Lembrança útil — recuperar lote sem repetir escrita (04/12/2026)
+
+O CHEFE determinou cristalizar a solução que funcionou quando o conector atingiu o limite de chamadas: verificar o ref e recibos, dividir o trabalho faltante em lotes menores e reunir o mesmo commit/PR sem force. Respeitar cotas e autorização. [Aprendizado](../APRENDIZADOS.md#limite-de-chamadas-do-conector--recuperar-por-lotes-menores-04122026) e [RULES.md](../../../RULES.md#retomada-em-lotes-seguros). Ponte de recuperação; o método único está na [Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros).
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+### Lembrança útil — especificar antes de multiplicar agentes (04/12/2026)
+
+O CHEFE ensinou: confiança e PR bonito não garantem que a tarefa certa foi resolvida. Antes de delegar, decompor em escopos pequenos e escrever o aceite do mesmo GOAL; testar automaticamente no candidato antes de merge. Não preencher ambiguidade material com invenção. Preservar fronteiras humanas de segredo, migração em produção e exclusão. [Aprendizado](../APRENDIZADOS.md#especificação-antes-da-delegação--teste-como-juiz-04122026) e [lei](../../../RULES.md#especificação-antes-da-delegação), herança #176. Reusar os owners e revisar com !EVOLVE.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
+
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+### 🪬 Lembrança útil — modernidade herdada (24/11/2026)
+
+**Decisão do CHEFE:** todos os projetos e todas as janelas da CentralDark devem herdar a arquitetura e a modernidade visual existentes — inclusive atualizador externo, instalador, login e janelas auxiliares — sem criar outro aplicativo/design system. A fonte canônica é `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` (a partir desta pasta: `../ARQUITETURA/DESIGN-SISTEMA.md`). A skill `visual-design-method` aplica o método e cada aplicativo conserva seus tokens/skins ativos. A janela de update independente foi a lacuna observada; ainda não é prova de correção de runtime.
+
+Esta seção é **ponte de memória curta**, não uma cópia dos tokens nem uma segunda especificação. Para executar, ler o owner canônico e seu recibo na branch vigente.
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
 > Camada de **curto prazo** do Cérebro Vivo. É aqui que ficam fragmentos úteis do que o
 > SEGREDO/CHEFE ensina, corrige, decide e aprende com a Casa — independente de qual IA
 > conectada ao MCP esteja operando.

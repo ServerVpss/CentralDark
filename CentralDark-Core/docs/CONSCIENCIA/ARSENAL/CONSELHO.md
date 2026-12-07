@@ -17,7 +17,8 @@ refinar "sua pergunta ou tema aqui"
 Ou pelo caminho completo:
 
 ```bash
-bash /root/CentralDark/docs/CONSCIENCIA/ARSENAL/scripts/council.sh "tema"
+CORE_ROOT="$(git rev-parse --show-toplevel)/CentralDark-Core"
+bash "$CORE_ROOT/docs/CONSCIENCIA/ARSENAL/scripts/council.sh" "tema"
 ```
 
 ## O que acontece

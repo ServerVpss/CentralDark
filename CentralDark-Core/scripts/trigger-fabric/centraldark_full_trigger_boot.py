@@ -672,7 +672,7 @@ def canonical_consumption_gate_state(repo: Path) -> dict:
     except json.JSONDecodeError:
         payload = {"ok": False, "reason": "GATE_OUTPUT_NOT_JSON"}
     return {
-        "status": "BOUND" if proc.returncode == 0 else "ADVISORY_UNAVAILABLE",
+        "status": "BOUND" if proc.returncode == 0 and payload.get("ok") is True else "ADVISORY_UNAVAILABLE",
         "non_blocking": True,
         "owner": CANONICAL_CONSUMPTION_GATE.as_posix(),
         "canonical_source": CANONICAL_LEARNINGS.as_posix(),

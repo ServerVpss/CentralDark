@@ -669,3 +669,23 @@ Mensagem contendo `ACTOR=HERMES`, resposta do Oráculo ou timestamp de UI não a
 ## Kimetsu + Michelin + Diálogo Reflexivo (2026-11-04)
 
 Acoplar a [Skill Mãe](../centraldark-operational-method/SKILL.md), o [Diálogo Reflexivo da Intenção](../centraldark-operational-method/Skills/centraldark-dialogo-reflexivo-da-intencao/SKILL.md) e a [Michelin 3 Estrelas](../centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md) em execução material. Antes de escolher a respiração, distinguir conversa, correção, pergunta e ordem; preservar INTENT_PARENT e NEXT_CURSOR. Nova ideia lateral não muda missão. Respiração relevante precisa de evidência, não recitação. MARCADOR_RID_KIMETSU=TRUE.
+
+## Contraprova discriminante por tipo de claim
+
+Reutilizar a META-LUPA para verificar arquivo no SHA remoto fixado, branch
+publicada, PR mergeado e saude no alvo real. Branch atualizada nao prova
+merge na main; redirecionamento HTTP nao prova saude. Em pontuacao,
+recalcular os pesos por duas vias independentes; divergencia fica pendente.
+Em implementacao, testar entrada/saida, caso negativo e limite aplicavel;
+imprimir sucesso nao prova comportamento. Replay sem fingerprint selado
+permanece UNKNOWN. Preservar a evidência historica de uma selecao de
+respiracao sem transformar seu resultado em regra universal.
+
+Para PR fechado sem merge ou marcado como absorvido, localizar o PR integrador
+e conferir o delta relevante na main medida; comentario ou igualdade das
+pontas das branches nao prova integracao por squash, rebase ou merge.
+Confirmar ancestralidade quando aplicavel e conteudo quando necessario;
+absorcao parcial ou nao demonstrada nao autoriza PASS. Para writer, aplicar
+o escopo explicito e as regras de caminho do owner existente: comparar
+componentes reais de diretorio e igualdade para arquivo exato, rejeitando
+aliases ambiguos, prefixos textuais e sobreposicoes nao autorizadas.
