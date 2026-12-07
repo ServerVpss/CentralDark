@@ -24,7 +24,7 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 **Especificação antes da delegação — refinamento do #176:** aplicar [RULES.md](../../../RULES.md#especificação-antes-da-delegação) e [HEREDITARY_CRITERION_DNA](references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente), no owner TLC23 existente. GOAL em unidades pequenas, aceite observável escrito antes da delegação/edição, critérios pai preservados, teste automatizado pertinente no mesmo HEAD antes de merge. Não inventar requisito material; recuperar contexto e bloquear apenas a mutação ambígua. Segredos sem acesso/mutação direta; migração em produção é ação humana; exclusão operacional exige revisão/aprovação humana do alvo. Reutilizar handoff e rastro existentes; revisar o resultado com !EVOLVE.
 
 
-<!-- CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261207 -->
+<!-- CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261206 -->
 ## Contraprova da sintaxe no contexto real do arquivo
 
 **Regra para qualquer agente que edite código, configuração ou instrução embutida:** validar o arquivo no idioma que o interpreta, não somente o trecho de texto que foi alterado.
@@ -39,7 +39,7 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 5. **Fechar o ciclo:** readback do mesmo SHA, teste positivo, teste negativo quando pertinente e contraprova do consumidor. Se o parser ou runtime necessário não estiver disponível, registrar PENDENTE; leitura visual ou texto bem formatado não é prova de compilação.
 
 **Lição concreta:** na contraprova da PR #2246, uma chave `labels:` duplicada na Gramática SOL foi reconciliada no mapa existente, e crases Markdown sem escape dentro de `PIVETE_BOOT_INSTRUCTIONS` poderiam encerrar a template literal do MCP. A correção e o teste de regressão foram incorporados no mesmo fluxo; consultar o aprendizado datado em `docs/CONSCIENCIA/APRENDIZADOS.md`. Não criar parser, skill ou gate paralelo.
-<!-- /CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261207 -->
+<!-- /CENTRALDARK_CONTRAPROVA_FORMATO_REAL_20261206 -->
 
 <!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 
