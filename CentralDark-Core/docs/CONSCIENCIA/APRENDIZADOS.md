@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+## Aprendizado — edição viva e convergência pelo atualizador (06/12/2026)
+
+**Ensinamento do CHEFE:** editar e visualizar o CentralDark Harness OS no DEV, localizar e corrigir a falha em tempo real, testar e publicar o delta aprovado na MAIN. A oferta de atualização pode ser consequência do próprio trabalho que já está visível no DEV, somada às contribuições válidas de outras frentes. Não confundir oferta de atualização com defeito ou divergência funcional, nem interromper o ciclo para instalar cada commit.
+
+**Aplicação:** distinguir conteúdo DEV/WIP, SHA local, MAIN remota, revisão ofertada e artefato instalado. Reutilizar o atualizador nativo no momento adequado, preservar alterações não publicadas e sessões; em erro real, corrigir e retestar o menor cone causal, preservando o último verde e os gates existentes. Publicação e aplicação no runtime têm provas diferentes.
+
+**Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
