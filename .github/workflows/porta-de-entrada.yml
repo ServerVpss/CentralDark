@@ -72,7 +72,7 @@ jobs:
           }
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Testar fonte autenticada de autorização
         working-directory: CentralDark-Core

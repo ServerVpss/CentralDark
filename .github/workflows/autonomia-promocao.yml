@@ -54,7 +54,7 @@ jobs:
           persist-credentials: false
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Provar política Draft → Ready antes da mutação
         run: node --test scripts/github-autonomia-varredura.test.mjs
@@ -102,7 +102,7 @@ jobs:
           persist-credentials: false
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Provar presença de canais opcionais sem mostrar valor
         shell: bash
@@ -220,7 +220,7 @@ jobs:
           persist-credentials: false
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Baixar recibos produzidos pelo juiz
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
