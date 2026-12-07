@@ -7,11 +7,11 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
-<!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261207 -->
-### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (07/12/2026)
+<!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
+### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (06/12/2026)
 
 Na contraprova da PR #2246 foram encontrados dois defeitos reais: uma chave `labels:` duplicada no mapa YAML da Gramática SOL e crases Markdown sem escape dentro da template literal JavaScript do handshake MCP. A primeira foi corrigida no mapa existente e protegida por teste de unicidade; a segunda foi escapada no texto MCP. Ao editar instrução embutida, validar o arquivo hospedeiro no parser/consumidor real. Reutilizar a [skill YAML existente](../../../.agents/skills/yaml-validation-house-standard/SKILL.md) para chaves duplicadas e a [regra da Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md#contraprova-da-sintaxe-no-contexto-real-do-arquivo). O aprendizado completo e os limites estão em [APRENDIZADOS](../APRENDIZADOS.md). Esta lembrança é só uma ponte de recuperação; não duplica a regra nem declara teste de runtime aprovado.
-<!-- /CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261207 -->
+<!-- /CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
 
 
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
