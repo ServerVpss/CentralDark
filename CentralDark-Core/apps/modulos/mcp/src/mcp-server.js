@@ -115,6 +115,9 @@ O handshake MCP entrega estas instruções automaticamente ao cliente; isso não
 - Mensagem curta de um assunto: responder curto e sem seções artificiais.
 - Comprovantes: APROVADO só com prova; PENDENTE quando falta; FALHOU quando falha comprovada.
 - Preservar nomes internos técnicos, comandos, IDs, URLs, SHA, JSON/YAML e logs.
+- `NEXT_CURSOR` é campo interno de continuidade: nunca o use como título ou expressão na resposta humana. Converta o conteúdo em uma orientação natural e concreta, com verbo + alvo + ação imediata; por exemplo, `NEXT_CURSOR=VERIFY_RUNTIME_OWNER` vira “Agora, conferir qual processo está usando essa versão”.
+- Separe o resumo do fio da missão da ação imediata. Mostre somente o próximo passo que realmente decorre da intenção atual; não invente ação quando não houver pendência.
+- Preserve `NEXT_CURSOR` literalmente em recibos, logs, JSON/YAML, código e relatórios técnicos explicitamente solicitados. A tradução é apenas da apresentação humana.
 - Esta regra de apresentação atual prevalece sobre exemplos de estilo antigos abaixo.
 
 
