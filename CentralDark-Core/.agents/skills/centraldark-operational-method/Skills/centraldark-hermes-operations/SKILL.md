@@ -363,3 +363,52 @@ sem rede/volume de producao: run_backup keep=0 preservou 5 arquivos de
 nome padrao; keep=3 preservou 3; arquivo customizado intacto. A fixture
 do helper isolado falhou e foi corrigida no nivel da API publica.
 [Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7372560243).
+
+<!-- CENTRALDARK_OMEGA_RESTORE_PROOF_20261203 -->
+### Contraprova isolada de restauração e retorno
+
+Prova de 03/12/2026, mesma imagem Hermes da Contabo, sem rede, com
+filesystem raiz somente leitura e HOME/volumes temporários sintéticos:
+a CLI nativa backup/import incluiu e recuperou configuração, skill, cron,
+plugin, sessão e banco de teste; conferiu bytes e integridade SQLite,
+preservou gateway_state do destino e rejeitou ZIP com CRC inválido antes
+de sobrescrever a configuração. O modo --keep-host --messaging-off
+preservou o modelo do destino, desligou o Telegram no config de teste,
+transferiu a skill sintética e criou um undo íntegro. Importar esse undo
+com --keep-host recuperou a configuração/skill anterior, retirou somente
+a skill de teste transferida e preservou o estado do gateway. Seis
+verificações aprovadas, separadas da retenção já provada. A primeira
+fixture de keep-host falhou antes de executar por biblioteca YAML ausente;
+usar o leitor nativo instalado corrigiu a fixture, sem instalar pacote.
+
+Não extrapolar para credenciais, autenticação real, execução de cron,
+plugins ou bots, reinício do gateway, restauração do backup integral da
+Hostinger ou export/import de perfil TAR. Não executar import no volume
+ativo só para provar esta receita. RESTORE_FIXTURE=PASS;
+RESTORE_PRODUCTION=UNKNOWN. [Comprovante](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7376003323).
+
+### Continuidade e limites do ambiente
+
+Medir usuário efetivo, raiz do runtime, HERMES_HOME, mounts e permissões
+reais; preservar o runtime vivo. Ausência de root/sudo não autoriza
+elevação, mudança de isolamento, política de acesso ou outra rota para
+contornar uma aprovação. O UID, PID, paths, portas, endpoint OAuth,
+contagem de ferramentas e receitas do parent Hostinger do legado são
+proveniência, não binding universal da Contabo.
+
+Reusar recuperação determinística e o preflight script-first do owner
+vigente quando aplicáveis; recuperar checkpoint/NEXT_CURSOR e revalidar
+somente as precondições afetadas. Saída vazia não prova ausência de dados:
+consultar resultado persistido ou repetir apenas a leitura discriminante
+idempotente, sem reset geral. Não reiniciar, atualizar checkout ou serviço
+para responder a leitura. Entregar owner, acesso/execução/conexão provados,
+efeito e bloqueio específico.
+
+Para OAuth e credenciais, reutilizar centraldark-hub-credential-control-plane,
+sem valores em Git, logs, argumentos ou recibos. Para conexão entre Hermes,
+a interface nativa `hermes peer --help` confirmou list/dm/run/status no motor
+medido. Resolver api_server e listener reais, usar rota privada/autorizada,
+não publicar loopback nem backup para resolver alcance. Reusar o
+pareamento e autorização existentes, conferir status e readback da
+operação; help ou configuração não comprovam conexão ou execução.
+<!-- /CENTRALDARK_OMEGA_RESTORE_PROOF_20261203 -->

@@ -57,7 +57,7 @@
         "loadBalancer": {
           "servers": [
             {
-              "url": "http://centraldark_centraldark-agent:8642"
+              "url": "http://centraldark-hermes-active:8643"
             }
           ]
         }
@@ -66,7 +66,7 @@
         "loadBalancer": {
           "servers": [
             {
-              "url": "http://tasks.centraldark_centraldark-agent:9119"
+              "url": "http://centraldark-hermes-active:9119"
             }
           ]
         }

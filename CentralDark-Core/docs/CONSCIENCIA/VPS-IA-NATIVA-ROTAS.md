@@ -1,5 +1,7 @@
 # Casa → API nativa da IA na VPS
 
+> **CURRENT 06/12/2026 — reconciliação de alvo:** o conteúdo e o SVG de outubro abaixo descrevem medições históricas, inclusive os títulos CURRENT daquele instante. O mapa vigente de SSH está em [05-SSH-VPS](05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): Contabo = `ssh.exe contabo` pelo PowerShell Windows, host `vmi3790535`, root, /root, exit 0 sem senha. O IP/alias `89.117.78.124` / `Segredo-VPS` / `segredo-vpss` e a falha de SSH Windows de outubro não são estado da Contabo. Para serviço/Compose/rede ler [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026) e [Hermes nativo](../../infra/api/hermes/README.md#current--06122026). Não reexecutar túneis, portas, chaves ou comandos históricos sem resolver alvo e autorização.
+
 Medição: **01/10/2026, aproximadamente 15:15–15:18 BRT**. Casa é cliente da API neste momento; a execução nativa fica na VPS. O papel futuro de laboratório/GPU no plano não é requisito do uso atual.
 
 ![Rotas medidas entre Casa e VPS](IMAGENS/CASA-VPS-IA-ROTAS-20261001.svg)
@@ -60,6 +62,23 @@ flowchart LR
  T --> A[Fala: modelos READY, não todos inferidos]
  V[VPS: KylinBot] --> O[OpenRouter / Claude: chave ausente]
  M[VPS: bibliotecas MCP] --> U[Sessão e tools: UNKNOWN]
+    CD26_OLD["Snapshot 01/10: kytensor e tunel<br/>nao confirma servicos Contabo atuais"]
+    CD26_OLD -.-> S
+    CD26_OLD -.-> T
+    CD26_SSH["Casa Windows: ssh.exe contabo<br/>exit 0 sem senha"]
+    CD26_EP["Contabo / EasyPanel / Docker"]
+    CD26_MCP["MCP prod :9100 / health 200"]
+    CD26_H["Hermes Swarm :8642<br/>API pendente"]
+    CD26_SSH --> CD26_EP
+    CD26_EP --> CD26_MCP
+    CD26_EP --> CD26_H
+    CD26_MCP -. "DNS ENOTFOUND / URL MISSING" .-> CD26_H
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class C,S,T,P,A,V,O,M,U,CD26_OLD cd26hist
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_H cd26pending
 ```
 
 ## Próximo cursor
@@ -235,7 +254,7 @@ Owner de evidência: `docs/CONSCIENCIA/RECEIPTS/2026-10-04-kylin-native-hermes-r
 PR-mãe receipt: `#1562 / 5975848027`.
 
 
-## Selo de rota CURRENT — Casa SEGREDO → VPS por SSH do Git — 11/10/2026
+## Selo histórico — Casa SEGREDO → VPS legada por SSH do Git — 11/10/2026
 
 <!-- CENTRALDARK_SSH_GIT_CLIENT_PASS_20261011 -->
 
@@ -262,4 +281,4 @@ Para acesso interativo no PowerShell da Casa, reutilizar:
 
 **Veredito por escopo:** `CASA_TO_VPS_SSH_GIT=PASS`; `WINDOWS_NATIVE_SSH_BINARY=FAIL_OBSERVED`; `HERMES_A2A_ROUNDTRIP=UNKNOWN`; `VPS_HUD_CHECKOUT_SYNC=UNKNOWN`. Uma rota SSH que passou **não** comprova nenhum outro serviço.
 
-**👉 O QUE FAZER AGORA:** reutilizar a rota SSH do Git para medições autorizadas Casa→VPS; preservar o worktree sujo e as modificações locais antes de qualquer reconciliação Git. Não criar segundo Hermes nem segundo responsável por causa deste transporte.
+**👉 Orientação histórica de 11/10 (não aplicar à Contabo):** a rota SSH do Git foi reutilizada para medições autorizadas Casa→VPS legada; preservar o worktree sujo e as modificações locais antes de qualquer reconciliação Git. Não criar segundo Hermes nem segundo responsável por causa deste transporte.

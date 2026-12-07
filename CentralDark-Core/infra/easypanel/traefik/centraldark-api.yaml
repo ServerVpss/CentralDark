@@ -24,6 +24,19 @@
         ],
         "service": "cd-api-mcp"
       },
+      "cd-api-hermex": {
+        "rule": "Host(`api.centralldark.com`) && (Path(`/api/status`) || Path(`/api/health`) || Path(`/api/auth/providers`) || Path(`/api/auth/me`) || Path(`/api/auth/ws-ticket`) || Path(`/api/webapp/socket-ticket`) || Path(`/api/ws`) || Path(`/auth/password-login`) || Path(`/auth/native/token`) || Path(`/auth/native/refresh`) || Path(`/login`) || Path(`/api/profiles`) || Path(`/api/sessions`) || PathPrefix(`/api/profiles/`) || PathPrefix(`/api/sessions/`) || PathPrefix(`/api/plugins/kanban/`) || Path(`/api/memory`) || PathPrefix(`/api/memory/`) || PathPrefix(`/api/cron/`) || Path(`/api/analytics/usage`) || Path(`/api/analytics/models`) || Path(`/api/chat/workspaces`) || (Path(`/api/dashboard/plugins`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/dashboard/plugins/catalog`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/model/info`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/skills`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/messaging/platforms`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/config`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/tools/toolsets`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/system/stats`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/plugins/hermex-push/capabilities`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/files/read`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/skills/content`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/dashboard/plugins/hub`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/plugins/hermex-push/pairing`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/plugins/hermex-push/provider-quota`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/hermes/update/check`) && (Method(`GET`) || Method(`HEAD`))) || (Path(`/api/actions/hermes-update/status`) && (Method(`GET`) || Method(`HEAD`))))",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 250,
+        "tls": {},
+        "middlewares": [
+          "cd-hermes-desktop-proto@file"
+        ],
+        "service": "cd-hermes-native-desktop@file"
+      },
       "cd-api-unmapped": {
         "rule": "Host(`api.centralldark.com`)",
         "entryPoints": [

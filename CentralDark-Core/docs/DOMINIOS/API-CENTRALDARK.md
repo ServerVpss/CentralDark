@@ -8,6 +8,12 @@ https://api.centralldark.com
 
 **Regra de grafia (errata 2026-10-21):** a identidade do produto e `CentralDark`; o dominio publico e `centralldark.com`, com **dois Ls**. Enderecos de acesso devem usar `*.centralldark.com` (por exemplo `api.centralldark.com` e `admin.centralldark.com`). A grafia do nome do produto nao e um hostname valido para os endpoints oficiais. Preservar grafias anteriores apenas como exemplos explicitamente marcados de erro ou evidencias historicas.
 
+## Referências CURRENT de infraestrutura — 06/12/2026
+
+Este documento mantém autoridade sobre os domínios oficiais e o histórico das mudanças de roteamento. Para executar na Contabo, consumir [mapa SSH CURRENT](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [inventário Docker/EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026). Acesso administrativo do Windows: `ssh.exe contabo`; host observado `vmi3790535`, root, exit 0 sem prompt. O IP de origem `144.91.114.42` está documentado na medição abaixo, não deve substituir o alias nem ser tratado como DNS imutável. Domínios públicos, SSH administrativo, rede interna Docker e portas de aplicação são camadas distintas.
+
+Na leitura de 06/12, o MCP produtivo respondeu HTTP 200 em 127.0.0.1:9100/health; o Hermes estava em execução, porém o nome do serviço interno não resolveu a partir do MCP. Ver [contrato Hermes](../../infra/api/hermes/README.md#current--06122026). A saúde local não revalida todos os domínios, TLS, OAuth, rotas Traefik ou firewall da medição de 28/11. Nenhum DNS público, listener, proxy ou regra foi alterado nesta revisão.
+
 ## Estado inicial comprovado — setor MCP (28/11/2026 03:34 UTC)
 
 `api.centralldark.com` tem o setor MCP publicado por HTTPS normal, sem dependência de túnel nessa rota. A configuração canônica de domínio permanece nesta documentação; o roteamento vivo está no Traefik existente da Contabo (`vmi3790535`), e não em um segundo proxy.
@@ -212,7 +218,7 @@ O 405 confirma que a segunda leitura chegou à validação de método do Worker 
 
 **Intenção:** reaproveitar o fork existente no disco F:, preservar a arquitetura funcional do Desktop Commander oficial com infraestrutura e autenticação CentralDark, um motor compartilhado por NPX e Agente Remoto. BOOT `5046b5f4794fed7df40a810397606c26a5bc7de2`, LEIA `3bfc1242697317fdce9f505dc0c62d4fde026df2`.
 
-- Checkout real `F:\CentralDark-DesktopCommanderMCP-main`, origin `ServerVpss/CentralDarkDesktopCommanderMCP`, branch existente `centraldark/remote-pairing-web`, HEAD inicial `77d8f1ba2b33555199c0f4dca53ecfe0176417d8`. Pacote privado `@centraldark/desktop-commander@0.3.3`, bin `centraldark/cli.mjs`. Não confundir a branch de trabalho com a main upstream nem com pacote publicado. Reuso da pasta, sem clone novo.
+- Checkout real `F:\CentralDark-DesktopCommanderMCP`, origin `ServerVpss/CentralDarkDesktopCommanderMCP`, branch existente `centraldark/remote-pairing-web`, HEAD inicial `77d8f1ba2b33555199c0f4dca53ecfe0176417d8`. Pacote privado `@centraldark/desktop-commander@0.3.3`, bin `centraldark/cli.mjs`. Não confundir a branch de trabalho com a main upstream nem com pacote publicado. Reuso da pasta, sem clone novo.
 - Comparação com [upstream oficial](https://github.com/wonderwhy-er/DesktopCommanderMCP): `package.json` blob `100fc93bdfd5dad3d61d25bd2de8cdf9d128794c`; cliente de autenticação `src/remote-device/device-authenticator.ts` blob `7e63c8fb16b7743ae3db9a6fd21946a3cd6c3bf2`; canal `src/remote-device/remote-channel.ts` blob `ae7f25896f87919e275f6762ba0a25e325e05b12`. Upstream distingue stdio local de dispositivo remoto, usa start/poll, sessão vinculada à origem, Realtime e MQTT. Código público do cliente não prova a implementação completa do backend hospedado. O fork preserva o código-base, mas `centraldark/cli.mjs` libera apenas descoberta e teste de pareamento; `centraldark/README.md` e [DESKTOP-PAIRING-PREVIEW](../../apps/modulos/mcp/docs/DESKTOP-PAIRING-PREVIEW.md) delimitam sessão opaca de teste, sem execução, transporte/identidade de dispositivo pendentes. O motor antigo do Casa Commander continua separado em execução na porta 9101; não contornar a restrição da CLI via entrypoint upstream nem enviar sessão CentralDark à infraestrutura original.
 - Instalação na Casa: Node v26.5.1, npm 11.17.0, `npm ci --include=dev --no-audit --no-fund` exit 0, 1042 pacotes; artefato `dist/index.js` presente após a instalação (SHA-256 `7e58b9d5d64732ff8cd77cd477de30751feb6b59bc2353dfaa78825f015b2f2b`, 7425 bytes), `node --check` exit 0. Avisos de tarballs no cache, depreciações e quatro scripts sem política allowScripts explícita reportados pelo npm; não foram removidos controles nem executado approve-scripts. Teste inicial 7/8: caminho URL .pathname incompatível com Windows. Corrigido somente teste `centraldark/test/remote-config.test.mjs` via fileURLToPath; reteste 8/8. Commit `a895c31283764a20bae5e71e55f3c61832c33195` publicado na branch existente, push exit 0, HEAD remoto conferido, blob `3560e937da7c9179ea7f69353190f9c985e7bc68` conferido por GitHub. Não houve merge ou publicação NPM.
 - CLI `node centraldark/cli.mjs remote --check`: exit 0, descoberta do domínio MCP e projeto Supabase CentralDark confirmada; explicitamente informa execução remota bloqueada. Nenhuma nova tentativa de consentimento/dispositivo. Contraprova atual: registro do único dispositivo SEGREDO (remote-bridge, tauri-windows-tray), heartbeat 05:09:03.230 UTC, idade 2 s, validade temporal positiva, owner_bound=false (legado). Casa Commander /health ok=true, engine_connected=false, receipt=null. A compilação não mudou o executor ativo, pareamento, Hermes, Cloudflare ou Contabo.
@@ -226,7 +232,7 @@ O 405 confirma que a segunda leitura chegou à validação de método do Worker 
 
 **Intenção:** a página de pareamento abre com o código do terminal já preenchido; o responsável apenas confere e clica Confirmar. O aviso anterior de solicitação incompleta confundia campo de código vazio com pedido estruturalmente incompleto.
 
-- Owner único do delta: `ServerVpss/CentralDarkDesktopCommanderMCP@centraldark/remote-pairing-web`, checkout existente `F:\CentralDark-DesktopCommanderMCP-main`. Commit inicial `a895c31283764a20bae5e71e55f3c61832c33195`, commit aplicado e push/readback `7d41836afcd6758c4c6b302699e4768563b5de02`. Alteração em CLI, rota React, retorno após login, testes e READMEs existentes, sem nova store ou backend. 
+- Owner único do delta: `ServerVpss/CentralDarkDesktopCommanderMCP@centraldark/remote-pairing-web`, checkout existente `F:\CentralDark-DesktopCommanderMCP`. Commit inicial `a895c31283764a20bae5e71e55f3c61832c33195`, commit aplicado e push/readback `7d41836afcd6758c4c6b302699e4768563b5de02`. Alteração em CLI, rota React, retorno após login, testes e READMEs existentes, sem nova store ou backend.
 - Após verificar o redirect oficial e os campos do pedido, o NPX abre o navegador com fragmento local `#pair_code=...`. Código continua visível no terminal, nunca é aceito em query nem no redirect recebido do servidor. O navegador aceita somente formato de código, cliente Bridge, scope MCP, ID e nonce compatíveis, sem duplicidade; retira o fragmento da barra de endereço. O mecanismo de retorno após login já existente preserva o pedido validado na sessão da aba e consome-o uma vez. Fallback manual mantido. A lógica segue a otimização de verificação sem digitação da [RFC 8628 §3.3.1](https://www.rfc-editor.org/rfc/rfc8628.html#section-3.3.1), sem alegar implementação integral dessa RFC.
 - Nenhuma aprovação automática, alteração de JWT/admin, nonce, TTL, revogação, token, segredo de posse, Supabase, Traefik ou MCP. A mesma validação server-side permanece obrigatória. O preview continua pairing-only, sem liberação de execução remota. Código de exemplo em testes fictício; não registrar código da sessão real.
 - Provas na Casa: CLI 8/8, Web 7/7, TypeScript e Vite build aprovados, `git diff --check` aprovado, push ao branch existente conferido. O primeiro comando de edição excedeu o limite de tamanho do shell; refeito por arquivo com SHA de origem e substituição exata. Wrangler 4.164.0 offline falhou por cache incompleto, instalação normal do mesmo pin e whoami aprovaram conta existente; não alteradas permissões.
@@ -250,9 +256,9 @@ O 405 confirma que a segunda leitura chegou à validação de método do Worker 
 
 **Intenção:** reproduzir a experiência do terminal do Desktop Commander original com identidade CentralDark e português, reaproveitando a arquitetura existente, sem substituir o executor ativo por uma variante não validada.
 
-- BOOT `5046b5f4794fed7df40a810397606c26a5bc7de2`, LEIA `3bfc1242697317fdce9f505dc0c62d4fde026df2`, Skill Mãe `0d712f5f8fbf1dfc5eaeac4ed1cabf580dafb4d2`. Checkout `F:\CentralDark-DesktopCommanderMCP-main`, branch `centraldark/remote-pairing-web`, HEAD `7d41836afcd6758c4c6b302699e4768563b5de02`, limpo.
+- BOOT `5046b5f4794fed7df40a810397606c26a5bc7de2`, LEIA `3bfc1242697317fdce9f505dc0c62d4fde026df2`, Skill Mãe `0d712f5f8fbf1dfc5eaeac4ed1cabf580dafb4d2`. Checkout `F:\CentralDark-DesktopCommanderMCP`, branch `centraldark/remote-pairing-web`, HEAD `7d41836afcd6758c4c6b302699e4768563b5de02`, limpo.
 - Runtime original v0.3.4 em `C:\Users\Administrador\AppData\Local\npm-cache\_npx\4b4c857f6efdfb61\node_modules\@wonderwhy-er\desktop-commander`. Cadeia observada: PowerShell PID 31652 → NPX Node 45072 → cmd 45600 → Node remote 43428 → motor stdio `dist/index.js` PID 38628. PIDs efêmeros. Fotos mostram sessão restaurada, canal inscrito e presença online do serviço original, não do nosso NPX.
-- Comparação direta de oito arquivos compilados original 0.3.4 × fork 0.3.3, normalizando apenas CRLF/LF: 7/8 iguais (`dist/index.js`, `dist/npm-scripts/remote.js`, `dist/remote-device/{device,device-authenticator,remote-utils,desktop-commander-integration}.js`, `dist/utils/terminal-timestamps.js`). `dist/remote-device/remote-channel.js` diverge (87.015 contra 85.444 bytes); não presumir paridade integral do canal nem substituir pelo cache NPM. 
+- Comparação direta de oito arquivos compilados original 0.3.4 × fork 0.3.3, normalizando apenas CRLF/LF: 7/8 iguais (`dist/index.js`, `dist/npm-scripts/remote.js`, `dist/remote-device/{device,device-authenticator,remote-utils,desktop-commander-integration}.js`, `dist/utils/terminal-timestamps.js`). `dist/remote-device/remote-channel.js` diverge (87.015 contra 85.444 bytes); não presumir paridade integral do canal nem substituir pelo cache NPM.
 - Owners fonte no fork: `src/npm-scripts/remote.ts` (banner, timestamps, opções e ciclo de execução, blob `876bcdeb7faf693fca45d588ded78e127b00ad59`); `src/remote-device/device.ts` (ciclo de vida, sessão, presença, status, blob `ebb5fab1d6cf32c0c9897b7e3fbaeda2ff64d8fa`); `device-authenticator.ts`, `remote-channel.ts`, `remote-utils.ts`, `desktop-commander-integration.ts` existentes. A entrada NPM efetiva do fork é `centraldark/cli.mjs`, blob `184ab398b7af8ca209c35992a10c2c9075daeac6`; ainda oferece apenas check/pair-test. O fluxo upstream mantém domínios, contexto Supabase, telemetria, sessão e protocolo remoto próprios do fornecedor: não é suficiente traduzir nem apontar o domínio. Reutilizar componentes e separar a identidade/sessão CentralDark, não carregar sessão upstream no nosso serviço.
 - Casa Commander porta 9101: health ok=true, engine_connected=true, processo Node PID 16256 em `%LOCALAPPDATA%\CentralDark\Casa-Commander\CentralDark-Casa-Agent.mjs`; filho cmd PID 27112 contém referência ao pacote original, não ao fork F:. A versão/entrypoint final do filho não foi medido neste delta; não atribuir health=true ao motor próprio. Preservada a conexão original utilizada para operar a Casa.
 - **Menor delta seguinte:** adaptar o ciclo de sessão persistente e o canal existente ao backend CentralDark com o contrato próprio de dispositivo; expor na entrada `centraldark/cli.mjs` os estados reais em português e banner CentralDark, reutilizando o motor stdio compilado, timestamps e ciclo de vida existentes. Não imprimir online antes de comprovar sessão, inscrição/canal e chamada autorizada. Antes da distribuição NPM, contraprovar reconexão, logout e leitura remota pelo próprio serviço. Sem cobrança.
@@ -531,3 +537,217 @@ Continuidade: PR [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), H
 
 `CLIENT_AUTH=APROVADO`; `TOOLS_LIST_REAL=APROVADO`; `TOOLS_CALL_REAL=APROVADO`; `REFRESH_REAL=APROVADO`; `RESTART_SESSION_REAL=APROVADO`; `FRONTEND_BUILD_DEPLOY=APROVADO`; `VISUAL_NEW_FLOW=PENDENTE`; `CHATGPT_RUNTIME=PENDENTE`; `REVOCATION_REAL_ISOLATED=PENDENTE`; `FIXED_POINT_OAUTH_DURABILITY=APROVADO`; `MISSION_FIXED_POINT=NO`. Preservar sessão atual; prova visual na próxima autorização real, não obrigar novo login apenas para abrir popup. Continuidade #2172 / #1977 / fork #1; migração integral das capacidades permanece em frente própria.
 <!-- /CENTRALDARK_OAUTH_DURABLE_E2E_20261128 -->
+
+<!-- CENTRALDARK_HERMEX_IPHONE_DETERMINISTIC_RECIPE_20261205 -->
+## Receita comprovada — Hermex no iPhone via API Contabo (05/12/2026, Bahia)
+
+**Escopo e resultado:** o CHEFE confirmou login no Hermex no iPhone e recebimento de resposta atribuída ao Hermes às 23h04 (imagem da conversa: "Estamos alinhados, CHEFE."). A prova anterior da Casa mediu HTTP 200 JSON em `https://api.centralldark.com/api/status`; a confirmação do cliente comprova um round-trip humano nesta instalação, não disponibilidade 24/7, acesso de todos os perfis ou testes de todos os bots. `FIXED_POINT_HERMEX_IPHONE_SINGLE_ROUNDTRIP=APROVADO_POR_TESTE_HUMANO`; `CONTINUOUS_RELIABILITY=NAO_TESTADA`.
+
+### Identidade da rota que funcionou
+
+- **VPS:** Contabo `144.91.114.42`, Hermes já existente (porta interna relatada `9119`); não criar segundo motor.
+- **Entrada pública correta, sem barra adicional nem .br:** `https://api.centralldark.com`; host DNS tem **dois L em centralldark**, TLD `.com`. No Hermex, informar essa raiz no campo Endereço do servidor.
+- **Reverse proxy vivo:** Traefik EasyPanel, configuração `/etc/easypanel/traefik/config/centraldark-api.yaml`; roteamento seletivo dos endpoints Hermes, preservando prioridade das rotas MCP e bloqueio dos caminhos não aprovados. O histórico da missão relata backup, aplicação sem reiniciar Hermes e readback da main, commit `69cf9823` (hash curto relatado; não inferir SHA completo nem que esta documentação seja o próprio deploy).
+- **Autenticação:** usuário `admin`, senha **própria do dashboard Hermes** (não presumir ser a da VPS/EasyPanel). Hash scrypt armazenado no runtime, nunca registrar senha/token. A API preserva a autenticação própria: a disponibilidade de `/api/status` não autoriza login anônimo.
+- **Cloudflare:** o host antigo `gateway.centralldark.com` respondeu com redirecionamento HTTP 302/Access no teste; não voltar a usá-lo no Hermex. Não criar token, política ou cabeçalhos Cloudflare novos; o token de serviço já existente da VPS não deve ser copiado para o iPhone.
+
+### Sequência determinística — executar apenas cláusula ainda não aprovada
+
+1. **Recuperar a instalação, sem provisionar novamente.** Confirmar VPS Contabo, Hermes em execução, Traefik existente, `centraldark-api.yaml` e backup aplicado; não tocar no gateway nem em outro runtime da Casa. Usar Casa/PowerShell e SSH já autorizados apenas como ponte, não como servidor do Hermes.
+2. **Conferir domínio sem confundir resultados.** Testar `GET https://api.centralldark.com/api/status` e exigir HTTP 200 com JSON válido. Sondar a preservação da barreira de autenticação MCP sem credencial e não confundir esse teste negativo com falha da API. Na rodada, a API registrou HTTP 200 e o MCP permaneceu protegido. O domínio `https://api.centralldark.com.br` **não funciona** (sondagem de 05/12 retornou erro de rede); jamais sugerir `.com.br`.
+3. **Verificar a rota viva e seus efeitos, não redeployar por hábito.** O relato de observabilidade registrou entre 22h42–22h44 Bahia 156 requisições HTTP 200 no Traefik e `/api/profiles` com 200. Os 401 de `/auth/password-login` chegaram ao Hermes, portanto naquele estágio eram rejeição de credenciais, não 404/DNS/Traefik.
+4. **Primeiro login.** No Hermex do iPhone: servidor `https://api.centralldark.com`, usuário `admin`, senha do dashboard. Sem Tailscale, cabeçalhos manuais ou token Cloudflare.
+5. **Somente se 401 por senha inválida se repetir:** diferenciar login do dashboard de senha VPS/EasyPanel. No incidente houve 11 tentativas 401; a senha anterior não era recuperável por estar em hash scrypt. Não executar redefinição se login já funciona.
+6. **Redefinição segura que funcionou nesta rodada, se estritamente necessária:** abrir terminal **visível/interativo** na Casa, respeitar aprovação Desktop Commander quando solicitada; SSH para `root@144.91.114.42` e invocar o helper já preparado na Contabo `python3 /root/.centraldark/hermex-password-reset.py`, **somente após confirmar que o arquivo ainda é o helper correto e inspecionar seu efeito**. CHEFE digita e confirma nova senha na janela do terminal com eco oculto; nunca enviar senha em chat, argumento de comando, log, GitHub ou captura. O fluxo anterior com janela PowerShell sem comando SSH ativo foi falso progresso; a janela `cmd.exe /k` que efetivamente gerou `ssh.exe` ativo permitiu executar o helper. Não gerar segunda janela se o processo anterior estiver ativo; examinar processo/retorno primeiro.
+7. **Backup e efeito comprovados na mesma instalação:** na Contabo, dois arquivos existiam no volume do contêiner Hermes: `/opt/data/config.yaml.before-hermex-password-20261206T020126Z` e `/opt/data/dashboard-hash.before-hermex-password-20261206T020126Z` (timestamp UTC). Readback seguro reportou `backup_exists=true`, `hash_changed=true`, `current_hash_present=true`, `password_hash_is_scrypt=true`, `config_modified_after_backup=true`; também havia confirmação anterior de igualdade entre hash da configuração e variável de ambiente. Isso comprova alteração de hash, **não isoladamente login**. Não divulgar hashes, segredo de sessão nem backup.
+8. **Contraprova no cliente real.** CHEFE confirmou que entrou no Hermex após corrigir o host. Depois relatou mensagem enviada e resposta visível ("Estamos alinhados, CHEFE.") às 23h04, atribuída ao Hermes. O registro da imagem não contém um recibo técnico de correlação por ID de mensagem; conservar exatamente esse limite de evidência. Evitar pedir novo teste do login bem-sucedido sem delta material.
+9. **Encerramento e reuso:** preservar a rota e a senha atuais. Resultado `LOGIN=APROVADO_POR_USUARIO`, `ROUNDTRIP=APROVADO_POR_USUARIO_E_IMAGEM`, `ROUTE_HTTP=200_VERIFICADO`, `MCP_ANONYMOUS_GUARD=PRESERVADO_NA_RODADA`, `STABILITY_24H=UNKNOWN`. Próximo diagnóstico somente se houver regressão real, sempre começando pela camada que falhou.
+
+### Anti-receita — não repetir tentativas que geraram atrito
+
+- **NÃO** usar `api.centralldark.com.br`: variante pronunciada incorretamente na conversa, teste de rede negativo.
+- **NÃO** usar `gateway.centralldark.com` como endereço do Hermex: redirecionamento Cloudflare Access HTTP 302 na rodada.
+- **NÃO** propor token novo, política Cloudflare nova, Tailscale ou cópia de credenciais de serviço para o telefone.
+- **NÃO** diagnosticar todo 401 como falha de rede; `/auth/password-login` 401 com requisição recebida indica rejeição no dashboard.
+- **NÃO** prometer que janela aberta equivale a prompt de senha ativo. Exigir subprocesso `ssh.exe` e confirmação de execução, além de recibo do servidor.
+- **NÃO** recuperar hash/senha, pedir senha no chat, repetir reset depois de login confirmado ou reiniciar bots/perfis por rotina.
+- **NÃO** confundir o processo local Windows (`127.0.0.1`) com loopback da VPS ou um container isolado.
+- **NÃO** declarar disponibilidade total, sincronização de todos os clientes ou conformidade de 100% com base em um único round-trip.
+
+### Diagnóstico mínimo e reversão
+
+Se uma regressão aparecer: (a) comparar exatamente o hostname com `.com`; (b) medir `/api/status` por HTTPS e corpo JSON; (c) identificar no Traefik HTTP 200/302/401/404/5xx e roteador efetivo; (d) distinguir login 401 do dashboard de Cloudflare e verificar qual configuração/hash o processo realmente carregou, **sem ler o segredo**; (e) somente após diagnóstico, aplicar menor correção com backup e contraprova iPhone. Para eventual rollback da senha/rota, inventariar backups e versões atuais, evitar restaurar uma senha antiga sem autorização explícita e sem plano de sessões; preservar sempre o MCP e as configurações alheias. Não executar reversão apenas por haver uma receita.
+
+**Proveniência:** transcrição da missão de 05/12/2026 (Casa, VPS Contabo, Hermex iPhone); relato do commit `69cf9823`; inspeção read-only da Casa/Contabo em 05/12 23h02 Bahia; confirmação verbal do CHEFE e captura do diálogo às 23h04. `DOCUMENTED != EXECUTED` para consumidores futuros. Este registro não cria outro endpoint, token, política, script, processo nem agendamento.
+<!-- /CENTRALDARK_HERMEX_IPHONE_DETERMINISTIC_RECIPE_20261205 -->
+
+<!-- CENTRALDARK_HERMEX_FEATURES_418_RECONCILIATION_20261205 -->
+### Complemento de implantação — Hermex: 418 em Kanban, tarefas, memória e cron (05/12/2026, 23h08 Bahia)
+
+**Causa confirmada em source + runtime:** o Traefik da Contabo tinha `cd-api-hermex` limitado a status/auth/perfis/sessões; `cd-api-unmapped` (prioridade 200) absorvia rotas restantes com HTTP 418. A configuração ativa foi lida da própria Contabo e coincidiu com a regra seletiva em `infra/easypanel/traefik/centraldark-api.yaml`. No código oficial, a API do Kanban é montada sob `/api/plugins/kanban/` (inclui `/board` e `/tasks`), a memória usa `/api/memory` e agendamentos usam `/api/cron/`.
+
+**Teste público antes da mudança (Casa, sem senha):** `/api/status=200`; `/api/plugins/kanban/board=418`; `/api/plugins/kanban/tasks=418`; `/api/memory=418`; `/api/cron/jobs=418`; `/api/config=418`; `/api/dashboard/plugins=418`; `/api/mcp=401`.
+
+**Delta aplicado no arquivo vivo:** apenas quatro cláusulas OR acrescentadas ao `cd-api-hermex`, preservando serviço, middleware, prioridade e todos os outros routers: `PathPrefix(\`/api/plugins/kanban/\`)`, `Path(\`/api/memory\`)`, `PathPrefix(\`/api/memory/\`)`, `PathPrefix(\`/api/cron/\`)`. Backup byte-identical anterior: `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-features-20261206T020847Z`; SHA256 anterior `ec8907c31f0258b5fcc97d39b052d57ee1ec76af1492a5fef74939e47badd1c9`, novo `1539d602c863e305028c9639a7c8df206b50d75d367c022a60cdac2e3c3a2ab7`. Sem reiniciar Hermes, sem trocar domínio, senha, DNS ou configuração do MCP.
+
+**Contraprova pública posterior (Casa, sem senha):** `/api/status=200`, `/api/plugins/kanban/board=401`, `/api/plugins/kanban/tasks=401`, `/api/memory=401`, `/api/cron/jobs=401`, `/api/mcp=401`. O 418 deixou de ocorrer nas famílias promovidas; o 401 sem credencial é barreira de autenticação, **não** prova de leitura autenticada dos dados. `/api/config=418` permaneceu fora do delta; demais endpoints do dashboard devem ser inventariados por uso real antes de publicar. Não substituir o deny geral por `PathPrefix(/api/)` sem avaliar exposição administrativa. Configuração fonte sincronizada na `main` no commit `151a0f9d8b0e76f415c14df72b106caca31e38ed` com readback. **Próximo cursor:** teste no Hermex com sessão legítima das telas Kanban/tarefas/memória/cron; diagnosticar as demais páginas com o par pathname+método+status. `E2E_IPHONE_FEATURES=PENDENTE`, `PUBLIC_ROUTING_418_FIXED_FOR_FOUR_FAMILIES=APROVADO`.
+<!-- /CENTRALDARK_HERMEX_FEATURES_418_RECONCILIATION_20261205 -->
+
+<!-- CENTRALDARK_HERMEX_INSIGHTS_WORKSPACES_20261205 -->
+### Continuidade — Hermex Uso/Workspaces, HTTP 418 resolvido na borda (05/12/2026, Bahia)
+
+**Entrada real:** aplicativo Hermex 2.3 (1), iOS 26.1, Hermes remoto na Contabo. Teste de conexão informado pelo aplicativo: Passed em conexão, login, identidade, autorização ao vivo e handshake. Kanban/tarefas funcionavam após ajuste anterior; Uso 418 e Projetos/Workspaces ausentes.
+
+**Origem da rota:** no código do Hermex, `HermesMobile/Networking/Hermes/HermesInsightsClient.swift` solicita `analyticsUsage` e `analyticsModels`; `HermesREST.swift` monta `/api/analytics/usage` e `/api/analytics/models`. O código Hermes/desktop `web/src/lib/api.ts` usa também `/api/chat/workspaces`, candidato ao problema de Projetos, não confirmação de mapeamento dessa tela específica do Hermex. O playbook Hermex `.github/triage/PLAYBOOK.md` foi lido na origem `uzairansaruzi/hermex@master` e orientou diagnóstico específico sem reset do login.
+
+**Contraprova pública antes:** `/api/status=200`, `/api/analytics/usage?days=30=418`, `/api/analytics/models?days=30=418`, `/api/chat/workspaces=418`, `/api/memory=401`, `/api/plugins/kanban/board=401`.
+
+**Delta executado na Contabo:** acrescentadas somente `Path(\`/api/analytics/usage\`)`, `Path(\`/api/analytics/models\`)` e `Path(\`/api/chat/workspaces\`)` à regra autenticada `cd-api-hermex` já existente; todos os demais routers, serviço, middleware, prioridades, regra deny e MCP preservados. Backup íntegro no host: `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-insights-20261206T021158Z`. Hash SHA-256 antes `1539d602c863e305028c9639a7c8df206b50d75d367c022a60cdac2e3c3a2ab7`, depois `4288be2381f5eaa7551107b8bfe21f50d2e8c2bdef2df06a4d98a8a917bf4014`. Nenhum restart, troca de senha, novo token ou mudança de domínio.
+
+**Contraprova pública depois (sem credencial):** `/api/status=200`, as duas rotas `/api/analytics/*=401`, `/api/chat/workspaces=401`, `/api/plugins/kanban/board=401`, `/api/memory=401`, `/api/mcp=401`; `/api/config=418` permaneceu restrito. `418->401` demonstra a rota chegando ao backend com autenticação exigida, não leitura autenticada dos dados. Fonte sincronizada na main, commit `72ccb0c6c5f8e43f348d2dd5bf6d313298d747e4`.
+
+**Ponto de continuidade:** validar na sessão já autenticada do Hermex as telas Uso e Projetos, sem exigir novo login. Se Projetos continuar ausente, identificar o endpoint específico do cliente antes de qualquer outro roteamento. `ROUTING_PUBLIC=APROVADO`; `AUTHENTICATED_UI_USAGE=UNKNOWN`; `AUTHENTICATED_UI_PROJECTS=UNKNOWN`; `FIXED_POINT_FULL_APP=PENDENTE`. Evitar replay de resets e da configuração MCP.
+<!-- /CENTRALDARK_HERMEX_INSIGHTS_WORKSPACES_20261205 -->
+
+<!-- CENTRALDARK_HERMEX_READ_ENDPOINTS_20261205 -->
+### Continuidade — leitura autenticada das telas Hermex (05/12/2026, Bahia)
+
+**Fonte:** issues upstream Hermex #1052 (projetos do Hermes são pastas), #1678 (analytics), #1756 (eventos/refresh), #395 (paridade); commits CentralDark `69cf9823`, `151a0f9d`, `72ccb0c6`; cliente Hermex `HermesMobile/Networking/Hermes/HermesREST.swift` e handlers `hermes_cli/web_routers`.
+
+**Problema medido:** embora status/chat/kanban/memória/analytics já tivessem rotas, as leituras `/api/dashboard/plugins`, `/api/dashboard/plugins/catalog`, `/api/model/info`, `/api/skills`, `/api/messaging/platforms`, `/api/config`, `/api/tools/toolsets`, `/api/system/stats`, `/api/plugins/hermex-push/capabilities` retornavam HTTP 418 público. O Traefik enviava caminhos não mapeados ao `cd-api-unmapped`.
+
+**Delta aplicado no runtime da Contabo:** adicionar somente essas nove rotas à regra `cd-api-hermex`, **condicionadas a GET/HEAD** para não abrir escrita por acidente; preservar prioridades, serviço, middlewares, API MCP e roteador de bloqueio geral. Não reiniciar Hermes, não trocar URL nem senha. Backup byte-idêntico `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-read-routes-20261206T022248Z`; SHA-256 anterior `4288be2381f5eaa7551107b8bfe21f50d2e8c2bdef2df06a4d98a8a917bf4014`, posterior `64646ad4d5121765041f1cf93daa45a26edb3f678344808debfee60e6e1aabf6`.
+
+**Contraprova da Casa sem credenciais:** `/api/status=200`, `/api/dashboard/plugins=200`, `/api/dashboard/plugins/catalog=401`, `/api/model/info=200`, `/api/skills=401`, `/api/messaging/platforms=401`, `/api/config=401`, `/api/tools/toolsets=401`, `/api/system/stats=401`, `/api/plugins/hermex-push/capabilities=401`, `/api/mcp=401`, `/api/workspaces=418` (legado intencionalmente não promovido). O backend permite acesso anônimo apenas aos endpoints que ele já define públicos (`/api/dashboard/plugins`, `/api/model/info`); os demais seguem autenticados. HTTP 401 sem sessão prova que o proxy encaminha e o backend exige autenticação, não que a tela autenticada tenha carregado.
+
+**GitHub:** source `infra/easypanel/traefik/centraldark-api.yaml` atualizado na `main` pelo commit `7093ffb927e4816dab8c3c08758f4b38ec80f1e5`. `FIXED_POINT_EDGE_9_READ_ENDPOINTS=APROVADO`; `FIXED_POINT_HERMEX_ALL_FEATURES=PENDENTE`, pois ainda faltam contraprova de sessões autenticadas do iPhone e inventário de outras rotas/escritas por tela. Não ativar `PathPrefix(/api/)` global nem reexecutar resets da senha.
+
+**Delegação Hermes VPS:** `hermes --version` no contêiner mostrou `vunknown (2026.9.24)`, `hermes status` confirmou gateway funcionando; a chamada de diagnóstico como usuário errado encontrou `unsafe_control_path`, e a chamada com UID 10000 expirou sem veredito. Não alterar proprietário de volume ou reiniciar gateway para contornar sem diagnóstico específico.
+<!-- /CENTRALDARK_HERMEX_READ_ENDPOINTS_20261205 -->
+
+<!-- HERMEX_ENDPOINT_INVENTORY_20261205 -->
+## Inventário estático Hermex × Hermes × Traefik (05/12/2026)
+
+Fontes lidas diretamente: `uzairansaruzi/hermex@master` arquivos `HermesMobile/Networking/Hermes/HermesREST.swift` (blob `77e48d071b6a2f101455eff5cf6be17d8231b8e4`), `HermesMobile/Networking/Endpoints.swift` (`4d6c7f2690b67ebb952c414fa8984f0b0266deac`), `HermesMobile/Networking/Hermes/HermesCall.swift` (`def14bd6b0319565ae57d32f263ae04477fd379b`); `ServerVpss/CentralDark@main` `CentralDark-Core/infra/easypanel/traefik/centraldark-api.yaml` (`79d2cc187e76d95287e60ca0a8557504f701ad51`). Extração de **caminhos HTTP literais únicos** desses dois arquivos de requests e **nomes RPC em cláusulas return** do terceiro, comparados ao Traefik. É exaustivo para esses padrões/arquivos, **não** para URLs construídas dinamicamente, chamadas em outros módulos ou o binário instalado do iPhone.
+
+**Contagem:** cliente Hermes 71 caminhos HTTP literais; cliente WebUI legado 119; gateway Hermes 86 métodos RPC extraídos. Legenda: `EXACT` caminho literal com `Path` no roteador Hermex; `PREFIX` prefixo correspondente; `FORA` sem regra correspondente neste roteador. A legenda **não interpreta verbos** (algumas cláusulas são GET/HEAD) e não inclui regras OAuth/MCP em outros roteadores. Endpoints dinâmicos dependem dos parâmetros reais. Não inferir que `FORA` significa indisponível no servidor; significa apenas não listado nessa regra.
+
+### Hermes REST — 71 caminhos
+- **/api/actions**: `/api/actions/hermes-update/status` [FORA]
+- **/api/analytics**: `/api/analytics` [FORA]
+- **/api/audio**: `/api/audio/speak` [FORA], `/api/audio/transcribe` [FORA]
+- **/api/auth**: `/api/auth/me` [EXACT], `/api/auth/ws-ticket` [EXACT]
+- **/api/chat**: `/api/chat/image-upload` [FORA]
+- **/api/config**: `/api/config` [EXACT]
+- **/api/cron**: `/api/cron/delivery-targets` [PREFIX], `/api/cron/jobs` [PREFIX], `/api/cron/jobs/` [PREFIX]
+- **/api/dashboard**: `/api/dashboard/agent-plugins` [FORA], `/api/dashboard/agent-plugins/install` [FORA], `/api/dashboard/plugins/catalog` [EXACT], `/api/dashboard/plugins/hub` [FORA]
+- **/api/display**: `/api/display/ws` [FORA]
+- **/api/env**: `/api/env` [FORA]
+- **/api/files**: `/api/files/read` [EXACT], `/api/files/upload` [FORA]
+- **/api/fs**: `/api/fs/download` [FORA], `/api/fs/git-root` [FORA], `/api/fs/list` [FORA], `/api/fs/read-text` [FORA]
+- **/api/gateway**: `/api/gateway/migrate` [FORA], `/api/gateway/migrate/plan` [FORA], `/api/gateway/restart` [FORA]
+- **/api/git**: `/api/git/branch/switch` [FORA], `/api/git/branches` [FORA], `/api/git/file-diff` [FORA], `/api/git/review/commit` [FORA], `/api/git/review/commit-context` [FORA], `/api/git/review/create-pr` [FORA], `/api/git/review/diff` [FORA], `/api/git/review/list` [FORA], `/api/git/review/push` [FORA], `/api/git/review/rev-parse` [FORA], `/api/git/review/revert` [FORA], `/api/git/review/ship-info` [FORA], `/api/git/review/stage` [FORA], `/api/git/review/unstage` [FORA], `/api/git/status` [FORA]
+- **/api/health**: `/api/health` [EXACT]
+- **/api/hermes**: `/api/hermes/update` [FORA], `/api/hermes/update/check` [FORA], `/api/hermes/update/receipt` [FORA]
+- **/api/memory**: `/api/memory` [EXACT]
+- **/api/messaging**: `/api/messaging/platforms` [EXACT]
+- **/api/plugins**: `/api/plugins/` [FORA], `/api/plugins/hermex-push/capabilities` [EXACT], `/api/plugins/hermex-push/git` [FORA], `/api/plugins/hermex-push/pairing` [FORA], `/api/plugins/hermex-push/provider-quota` [FORA], `/api/plugins/hermex-push/restart` [FORA], `/api/plugins/kanban` [FORA], `/api/plugins/kanban/events` [PREFIX]
+- **/api/profiles**: `/api/profiles` [EXACT], `/api/profiles/` [PREFIX], `/api/profiles/active` [PREFIX]
+- **/api/sessions**: `/api/sessions` [EXACT], `/api/sessions/` [PREFIX], `/api/sessions/import` [PREFIX], `/api/sessions/search` [PREFIX]
+- **/api/skills**: `/api/skills` [EXACT], `/api/skills/content` [FORA], `/api/skills/toggle` [FORA]
+- **/api/status**: `/api/status` [EXACT]
+- **/api/webapp**: `/api/webapp/socket-ticket` [EXACT]
+- **/api/ws**: `/api/ws` [EXACT]
+- **/auth/native**: `/auth/native/refresh` [EXACT], `/auth/native/token` [EXACT]
+- **/auth/password-login**: `/auth/password-login` [EXACT]
+
+### WebUI legado REST — 119 caminhos
+- **/api/approval**: `/api/approval/pending` [FORA], `/api/approval/respond` [FORA], `/api/approval/stream` [FORA]
+- **/api/auth**: `/api/auth/login` [FORA], `/api/auth/logout` [FORA], `/api/auth/status` [FORA]
+- **/api/background**: `/api/background` [FORA], `/api/background/status` [FORA]
+- **/api/btw**: `/api/btw` [FORA]
+- **/api/chat**: `/api/chat/cancel` [FORA], `/api/chat/start` [FORA], `/api/chat/steer` [FORA], `/api/chat/stream` [FORA], `/api/chat/stream/status` [FORA]
+- **/api/clarify**: `/api/clarify/pending` [FORA], `/api/clarify/respond` [FORA], `/api/clarify/stream` [FORA]
+- **/api/commands**: `/api/commands` [FORA]
+- **/api/crons**: `/api/crons` [FORA], `/api/crons/create` [FORA], `/api/crons/delete` [FORA], `/api/crons/delivery-options` [FORA], `/api/crons/history` [FORA], `/api/crons/output` [FORA], `/api/crons/pause` [FORA], `/api/crons/recent` [FORA], `/api/crons/resume` [FORA], `/api/crons/run` [FORA], `/api/crons/status` [FORA], `/api/crons/update` [FORA]
+- **/api/default-model**: `/api/default-model` [FORA]
+- **/api/file**: `/api/file` [FORA], `/api/file/raw` [FORA]
+- **/api/git-info**: `/api/git-info` [FORA]
+- **/api/git**: `/api/git/branches` [FORA], `/api/git/checkout` [FORA], `/api/git/commit` [FORA], `/api/git/commit-message` [FORA], `/api/git/commit-message-selected` [FORA], `/api/git/commit-selected` [FORA], `/api/git/diff` [FORA], `/api/git/discard` [FORA], `/api/git/fetch` [FORA], `/api/git/pull` [FORA], `/api/git/push` [FORA], `/api/git/stage` [FORA], `/api/git/stash-checkout` [FORA], `/api/git/status` [FORA], `/api/git/unstage` [FORA]
+- **/api/goal**: `/api/goal` [FORA]
+- **/api/insights**: `/api/insights` [FORA]
+- **/api/kanban**: `/api/kanban/assignees` [FORA], `/api/kanban/board` [FORA], `/api/kanban/boards` [FORA], `/api/kanban/boards/` [FORA], `/api/kanban/config` [FORA], `/api/kanban/dispatch` [FORA], `/api/kanban/events` [FORA], `/api/kanban/events/stream` [FORA], `/api/kanban/links` [FORA], `/api/kanban/links/delete` [FORA], `/api/kanban/stats` [FORA], `/api/kanban/tasks` [FORA], `/api/kanban/tasks/` [FORA], `/api/kanban/tasks/bulk` [FORA]
+- **/api/list**: `/api/list` [FORA]
+- **/api/media**: `/api/media` [FORA]
+- **/api/memory**: `/api/memory` [EXACT], `/api/memory/write` [PREFIX]
+- **/api/models**: `/api/models` [FORA], `/api/models/live` [FORA]
+- **/api/personalities**: `/api/personalities` [FORA]
+- **/api/personality**: `/api/personality/set` [FORA]
+- **/api/profile**: `/api/profile/create` [FORA], `/api/profile/switch` [FORA]
+- **/api/profiles**: `/api/profiles` [EXACT]
+- **/api/projects**: `/api/projects` [FORA], `/api/projects/create` [FORA], `/api/projects/delete` [FORA], `/api/projects/rename` [FORA]
+- **/api/provider**: `/api/provider/quota` [FORA]
+- **/api/providers**: `/api/providers` [FORA]
+- **/api/reasoning**: `/api/reasoning` [FORA]
+- **/api/session**: `/api/session` [FORA], `/api/session/archive` [FORA], `/api/session/branch` [FORA], `/api/session/clear` [FORA], `/api/session/compress` [FORA], `/api/session/delete` [FORA], `/api/session/duplicate` [FORA], `/api/session/export` [FORA], `/api/session/import_cli` [FORA], `/api/session/move` [FORA], `/api/session/new` [FORA], `/api/session/pin` [FORA], `/api/session/rename` [FORA], `/api/session/retry` [FORA], `/api/session/status` [FORA], `/api/session/truncate` [FORA], `/api/session/undo` [FORA], `/api/session/update` [FORA], `/api/session/yolo` [FORA]
+- **/api/sessions**: `/api/sessions` [EXACT], `/api/sessions/search` [PREFIX]
+- **/api/settings**: `/api/settings` [FORA]
+- **/api/skills**: `/api/skills` [EXACT], `/api/skills/content` [FORA], `/api/skills/toggle` [FORA]
+- **/api/transcribe**: `/api/transcribe` [FORA]
+- **/api/tts**: `/api/tts` [FORA]
+- **/api/updates**: `/api/updates/apply` [FORA], `/api/updates/check` [FORA]
+- **/api/upload**: `/api/upload` [FORA]
+- **/api/workspaces**: `/api/workspaces` [FORA], `/api/workspaces/add` [FORA], `/api/workspaces/remove` [FORA], `/api/workspaces/rename` [FORA], `/api/workspaces/reorder` [FORA], `/api/workspaces/suggest` [FORA]
+
+### Hermes gateway RPC — 86 métodos
+- **approval**: `approval.pending`, `approval.respond`
+- **clarify**: `clarify.lock`, `clarify.respond`
+- **client**: `client.capabilities`
+- **command**: `command.dispatch`
+- **commands**: `commands.catalog`
+- **complete**: `complete.path`, `complete.slash`
+- **config**: `config.set`
+- **connection**: `connection.respond`
+- **connectors**: `connectors.accounts`, `connectors.accounts.remove`, `connectors.catalog`, `connectors.connect`, `connectors.list`, `connectors.operation.wake`
+- **display**: `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`
+- **file**: `file.attach`
+- **groups**: `groups.approve`, `groups.capabilities`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.log`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`
+- **insights**: `insights.get`
+- **llm**: `llm.oneshot`
+- **model**: `model.options`
+- **plugins**: `plugins.manage`
+- **profiles**: `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.list`, `profiles.set_asset`
+- **projects**: `projects.create`, `projects.delete`, `projects.tree`, `projects.update`
+- **prompt**: `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.resolve_unknown`, `prompt.submit`
+- **request**: `request.answer`
+- **rollback**: `rollback.diff`, `rollback.list`, `rollback.restore`
+- **session**: `session.active_list`, `session.branch`, `session.close`, `session.compress`, `session.control`, `session.control.read`, `session.create`, `session.cwd.set`, `session.delete`, `session.detach`, `session.events.since`, `session.interrupt`, `session.list`, `session.most_recent`, `session.mutate`, `session.redirect`, `session.resume`, `session.steer`, `session.title`, `session.undo`, `session.workspace.move`
+- **slash**: `slash.exec`
+- **subagent**: `subagent.interrupt`, `subagent.list`, `subagent.roster`, `subagent.steer`, `subagent.tail`
+
+### Casos de uso e contraprovas
+
+- **Bots:** autenticação e handshake do iPhone passaram segundo relatório Hermex; `/api/status=200`, `/api/profiles=401`, `/api/ws=401` sem credencial. O roster é RPC `profiles.list`; não criar `GET /api/bots`.
+- **Tarefas/Kanban:** CHEFE confirmou funcionamento no iPhone. `/api/cron/jobs=401` e `/api/plugins/kanban/board=401` sem credencial são respostas do backend protegido.
+- **Uso:** CHEFE confirmou funcionamento no iPhone. API `/api/analytics/usage` e `/api/analytics/models` já roteadas.
+- **Memória (causa do 418):** `HermesMemoryClient` em `HermesMobile/Networking/APIClient+Memory.swift` usa RPC `profiles.list`, GET `/api/config?profile=`, GET `/api/profiles/{name}/soul`, GET `/api/files/read?path=` para os arquivos `MEMORY.md` e `USER.md`. A rota `/api/memory` não cobre essa leitura. Antes `/api/files/read=418`; depois da alteração na VPS `/api/files/read=401` sem credencial. Backup confirmado `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-memory-read-20261206T022540Z`. A regra GET/HEAD foi sincronizada na main no commit `ca084e44fb6910ddba6255c14f30e8c6fda774c0`. `/api/files/upload=418` segue intencionalmente bloqueado (escrita).
+- **Projetos:** no Hermes os projetos são folder lanes via RPC `projects.tree` (#1052), diferentes do endpoint legado `/api/projects`; não desbloquear API legada sem provar uso.
+- **Outras leituras:** nove rotas GET/HEAD adicionadas no commit `7093ffb9` por sintomas 418, sem permitir escritas equivalentes. A API MCP mantém roteador próprio prioridade 300 e `/api/mcp=401` sem credencial. `cd-api-unmapped` permanece bloqueando requests não mapeados.
+- **Limites:** app Hermex 2.3 (1), iOS 26.1, servidor retornou `Hermes Agent vunknown (2026.9.24)`; o upstream testado pela equipe Hermex é 0.23.1. Uma mudança para 401 sem credencial não é prova de carregamento com login. O cliente pode construir rotas adicionais em outros arquivos; nenhuma escrita foi autorizada por este inventário.
+
+**HUD:** `STATIC_INVENTORY=APROVADO_NESTES_3_ARQUIVOS`; `MEMORY_READ_EDGE=APROVADO`; `MEMORY_UI_AUTH=PENDENTE`; `ALL_ROUTES_FUNCTIONAL=PENDENTE`. Usar as rotas reais por tela e método antes de qualquer delta adicional.
+<!-- /HERMEX_ENDPOINT_INVENTORY_20261205 -->
+
+<!-- HERMEX_SIX_READ_CAPABILITIES_20261205 -->
+### Complemento — seis GET/HEAD Hermex e contraprova (05/12/2026 Bahia)
+
+**Contexto:** CHEFE confirmou Uso funcionando no iPhone e havia Memória 418. O cliente Hermes em `uzairansaruzi/hermex@master` usa `GET /api/files/read` para My Notes/User Profile, previamente corrigido com `GET /api/files/read`: contraprova agora 401 sem sessão e `/api/files/upload` continua 418 (sem liberação de escrita). A documentação `nesquena/hermes-webui@master` usa Tailscale como transporte opcional, mas o Hermex pode conectar diretamente ao Hermes nativo pelo proxy HTTPS atual sem WebUI adicional e sem Tailscale.
+
+**Mapeamento confirmado no código do cliente e teste público anterior:** `/api/skills/content`, `/api/dashboard/plugins/hub`, `/api/plugins/hermex-push/pairing`, `/api/plugins/hermex-push/provider-quota`, `/api/hermes/update/check`, `/api/actions/hermes-update/status` retornaram todos 418 por falta de `Path` na regra `cd-api-hermex`. `/api/files/read=401`, `/api/status=200`, `/api/mcp=401` e `/api/files/upload=418` foram verificados na mesma rodada.
+
+**Delta efetivo Contabo:** só seis condições adicionais `Path(... ) && (Method(GET) || Method(HEAD))` no roteador existente `cd-api-hermex`, sem alterar outros routers, priorities, middleware, serviço, senha, DNS ou Hermes. Backup íntegro em `/etc/easypanel/traefik/config/centraldark-api.yaml.before-hermex-read-surfaces-20261206T022913Z`; SHA256 anterior `6b1f9e7233598f6c15b09c45bd813ebc7e77b1470ae87ee3991fbd775cbe0bcc`; após `e352a8018a281aa2822e926d617294c8c40264dc879b1c23fc198bc8d4cf0bf9`.
+
+**Contraprova Casa após deploy:** as seis rotas passaram a retornar 401 **sem autenticação**, comprovando encaminhamento ao backend e exigência de login, não necessariamente tela funcional no iPhone. `/api/status=200`; `/api/files/read=401`; `/api/analytics/usage?days=1=401`; `/api/mcp=401`; `/api/files/upload=418` (bloqueado). Fonte na `main` sincronizada commit `b270d454935ab68d216403684bc5ef6017864d54`.
+
+**Estado:** `PUBLIC_ROUTE_DELTA=APROVADO`; `AUTHENTICATED_IPHONE_READS=PENDENTE`; `WRITE_CAPABILITIES_NAO_ABERTAS`; `FIXED_POINT_INTEGRAL=PENDENTE`. Não abrir `PathPrefix(/api/)` global; manter separação entre o WebUI `nesquena/hermes-webui` e o dashboard nativo Hermes. Não repetir login/reset.
+<!-- /HERMEX_SIX_READ_CAPABILITIES_20261205 -->

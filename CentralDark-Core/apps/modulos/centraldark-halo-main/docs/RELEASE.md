@@ -407,6 +407,73 @@ testar o fluxo de envio compacto integrado ao mesmo Halo, sem renderer
 duplicado. Medir latencia real; nao extrapolar ganho percentual.
 <!-- /CENTRALDARK_HALO_CANONICAL_VISUAL_20261126 -->
 
+<!-- CENTRALDARK_RAGNAROK_CURSOR_MONITOR4_20261130 -->
+## Cursor Ragnarok real no Monitor 4 — opt-in local
+
+Owner de lifecycle: `centraldark-halo-main`, o mesmo processo Tauri já responsável pelos monitores. Não existe daemon adicional.
+
+Quando `%APPDATA%\CentralDark\assets\ragnarok-cursor\metadata.json` e `ragnarok-default-monitor4.ani` existem e são válidos, o Halo acompanha apenas a posição física do ponteiro. Ao entrar nos bounds locais do Monitor 4, aplica o ANI materializado aos IDs padrão do cursor do Windows; ao sair, chama `SPI_SETCURSORS` para restaurar o esquema configurado pelo usuário. Panic, ExitRequested e `quit_app` também restauram antes de encerrar. Falta de asset/bounds válidos falha fechado e não altera cursor.
+
+O repositório não contém SPR, ACT, PNG ou ANI do jogo. A materialização local observada na Casa deriva dos arquivos do próprio usuário; a integração somente referencia o asset. O processo ativo local em `C:\CentralDark-Harnes-projeto\CentralDark-RemoteDesktop-Comander\centraldark-halo-main` divergia da MAIN antes deste delta, portanto a prova runtime é feita em binário candidato separado e o executável anterior é preservado para rollback.
+
+**FIXED_POINT:** só promover após `cargo check/build`, entrada Monitor4, animação observável e restauração fora do Monitor4.
+<!-- /CENTRALDARK_RAGNAROK_CURSOR_MONITOR4_20261130 -->
+
+### Prova física final — 30/11/2026
+
+- Build isolado: `cargo check` e `cargo build` PASS; candidato `centraldark-halo-lite.exe` responsivo.
+- O primeiro boot com metadata escrito por PowerShell encontrou BOM UTF-8 e falhou fechado (`expected value at line 1 column 1`). O parser foi endurecido para aceitar metadata com ou sem BOM; o asset local também foi normalizado sem BOM.
+- Contraprova de Monitor 4 com o Ragnarok temporariamente minimizado: cursor nativo antes SHA256 `a6966be507853d529ebf7707d5e2887dbee5b39739adb21697e53f2f87a20d45`; no DISPLAY4 o ANI real expôs frame 0 SHA256 `2396cc8e3b4e1fe6aed2cd93a440a673d659997fcb71f71822433007df73b645` e frame 1 `7a18c1232cad31d9e202e8c0ad9c4bd7636ac4042a2007449d1039288947e20c`; ao sair para o monitor principal, o cursor nativo restaurou exatamente para `a6966be5...`.
+- O log do Halo registrou `Cursor Ragnarok real ativo no Monitor 4 em 0,-1080 1920x1080` e `Cursor do Windows restaurado fora do Monitor 4`.
+- A prova não exige modificar o jogo; a janela Ragnarok foi restaurada após o teste. O candidato permaneceu vivo/responsivo.
+- O asset proprietário continua local e fora do Git.
+
+**FIXED_POINT deste subescopo (cursor real + Monitor 4): APROVADO.** O FIXED_POINT global do instalador unificado permanece separado.
+
+### Cutover persistente na Casa — Monitor 4
+
+- Binário aprovado copiado para o caminho normal do Halo: `C:\CentralDark-Harnes-projeto\CentralDark-RemoteDesktop-Comander\centraldark-halo-main\src-tauri\target\debug\centraldark-halo-lite.exe`.
+- SHA256 do binário implantado: `93280f876f9cd99cb4a38ba6cd3eee26581d4eb184013e58c363b18c360535d7`; hash conferido igual ao candidato antes da troca.
+- Processo produtivo após cutover: PID `43992`, vivo e responsivo. O executável anterior permanece em `%APPDATA%\CentralDark\backups\halo-ragnarok-cursor\centraldark-halo-lite.before.exe`.
+- Contraprova determinística: cursor nativo antes `a6966be507853d529ebf7707d5e2887dbee5b39739adb21697e53f2f87a20d45`; DISPLAY4 expôs ANI frame0 `2396cc8e3b4e1fe6aed2cd93a440a673d659997fcb71f71822433007df73b645` e frame1 `7a18c1232cad31d9e202e8c0ad9c4bd7636ac4042a2007449d1039288947e20c`; fora do DISPLAY4 o cursor voltou exatamente ao hash nativo inicial.
+- Log pós-cutover registrou novamente `Cursor Ragnarok real ativo no Monitor 4 em 0,-1080 1920x1080` e `Cursor do Windows restaurado fora do Monitor 4`.
+- Ragnarok Offline foi apenas minimizado durante a prova e restaurado ao final. Nenhum clique de jogo ou mutação de estado foi executado.
+
+**FIXED_POINT_CURSOR_RAGNAROK_MONITOR4=APROVADO.**
+
+<!-- CENTRALDARK_RAGNAROK_CURSOR_ALL_MONITORS_20261130 -->
+### Correção da cobertura — quatro monitores da Casa (30/11/2026, 17:53 BRT)
+
+O CHEFE observou que o mesmo cursor não estava visível no monitor principal e em toda a esquerda. A restrição anterior ao DISPLAY4 era intencional no código e não atendia à nova abrangência. A prova anterior continua válida apenas para seu escopo histórico; não deve ser extrapolada.
+
+O mesmo owner Halo aceita `cursor_scope: "all_monitors"` em `%APPDATA%\CentralDark\assets\ragnarok-cursor\metadata.json`. Nesse modo aplica o ANI local original uma única vez aos cursores padrão do Windows na sessão, sem polling de coordenadas nem restauração ao cruzar monitores. A configuração legada sem esse campo mantém o modo Monitor4, com validação dos bounds. O fluxo existente de restauração no encerramento permanece. Nenhum daemon novo, nenhuma gravação do esquema no Registro, nenhum asset do jogo no Git.
+
+Prova da Casa:
+- Build isolado: `cargo check` PASS, 5,57 s; `cargo build` PASS, 33,33 s; saída 0.
+- Halo implantado no caminho produtivo existente, PID 32556 responsivo, SHA256 `99f06c409c75f06c676befbf61c1a2b1e6ac6fd3adcbddc230e508266296337a`; log às 20:53:26.045Z: `Cursor Ragnarok real ativo em todos os monitores (ALL_MONITORS)`.
+- Cursor visível medido via GetCursorInfo e DrawIconEx em DISPLAY1 direita (1930,-830; ChatGPT), DISPLAY2 esquerda (-1070,-830; Explorer), DISPLAY3 principal (25,68; Chrome), DISPLAY4 superior (294,-1003; Explorer). Todos os quatro: frame0 SHA256 `2396cc8e3b4e1fe6aed2cd93a440a673d659997fcb71f71822433007df73b645`, frame1 SHA256 `7a18c1232cad31d9e202e8c0ad9c4bd7636ac4042a2007449d1039288947e20c`, idênticos à referência ANI do Ragnarok. SYSTEM_AFTER_SCREEN_CROSSING=PASS.
+- Posição original do ponteiro restaurada após a prova; sem clique. Backup do binário, metadata e fontes anteriores preservado em `%APPDATA%\CentralDark\backups\halo-ragnarok-all-monitors`. O asset original e o instalador não foram alterados neste delta.
+
+**Cobertura física 4/4=PASS; aceite visual do CHEFE=PENDENTE.** A prova cobre cursores nativos nas quatro telas e nas superfícies amostradas. Aplicativos que desenham um cursor próprio podem substituir a imagem nativa; não se afirma cobertura de todos os controles/aplicativos. Reinício do Windows e restauração em encerramento neste novo modo não foram retestados neste delta. O checkout DEV ativo continua divergente da MAIN fora deste cone.
+<!-- /CENTRALDARK_RAGNAROK_CURSOR_ALL_MONITORS_20261130 -->
+
+<!-- CENTRALDARK_RAGNAROK_CLICK_ALL_MONITORS_20261130 -->
+### Cursor CLICK real — seta e mão em quatro telas (30/11/2026)
+
+O modo anterior aplicava o mesmo ANI da seta a todos os IDs do Windows; este delta preserva a seta em OCR_NORMAL (32512), usa o ANI CLICK original em OCR_HAND (32649), e deixa I-beam, espera, resize e outros tipos especiais no esquema nativo. Configuração `all_monitors` preservada; sem daemon adicional. O asset `ragnarok-click.ani` é local, 872 bytes, SHA256 `9c9feae9b7bd7ccdafe85dc2b2172fbbb4f531aadefefdda112be62e88e873a8`; sequência local 0,1,1 (folha 13,14,14), hotspot (0,0), 12 jiffies por slot, 600 ms por ciclo. Ausência do ANI CLICK mantém a mão nativa. Não distribuir os assets do jogo.
+
+Build `cargo check` e `cargo build` PASS, PID17832. Antes de cutover, a restauração do esquema original foi executada para retirar a substituição anterior de todos os tipos. O candidato foi implantado no caminho produtivo preexistente, PID28008 responsivo, SHA256 `b5933f1cca43108273d82f876674a9b296bb5e16095a433a2d521cf35ce40c5d`. Backup do binário e metadata em `%APPDATA%\CentralDark\backups\halo-ragnarok-hand`.
+
+Prova independente Windows PID31360, saída 0:
+- `WINDOWS_CURSOR_IDS=PASS; NATIVE_TEXT_WAIT=PASS` (comparação antes/depois dos tipos especiais).
+- Quadro 0 CLICK `b76e0aa3c50cf27750852e189e77e65fca74526a73a6869135ab50607013776f`; quadro 1 e 2 `136e5b272e12a51a98f146c6c98aa416eeef69ca08eb18e92b94273f1a89f05a`. Os dois quadros da seta mantêm os hashes 2396cc8e… e 7a18c123… da prova anterior.
+- `NATIVE_WM_SETCURSOR_ARROW_HAND_ARROW=PASS` para DISPLAY1, DISPLAY2, DISPLAY3, DISPLAY4, em janela de teste nativa com WM_SETCURSOR, usando identificadores reais do Windows. A amostra fixou temporariamente a posição do ponteiro por 200 ms, restaurando o limite e a posição inicial. Janela de prova fechada.
+- `HALO_PRODUCTION=PASS`. Readback PID28008 e DEV HTTP200 em PID29056.
+
+Contraprovas: WinForms Cursors.Hand usou cursor próprio e não reproduziu o ANI; uma segunda prova sofreu divergência do cursor e rollback; a prova nativa inicial teve colisão de nome C# e outra leitura registrou deslocamento físico do ponteiro. Todos os cutovers que falharam restauraram o Halo anterior. A prova final isolou a posição e observou WM_SETCURSOR. Não extrapolar para aplicativos que desenham ou fornecem cursor próprio; a integração no instalador foi testada à parte. Reboot, Tauri nativo visual e aceite humano continuam pendentes.
+
+**Subescopo:** mão no instalador DEV e IDs nativos nas quatro telas APROVADO. FIXED_POINT global do instalador unificado PENDENTE.
+<!-- /CENTRALDARK_RAGNAROK_CLICK_ALL_MONITORS_20261130 -->
 ## Cursor do Agente Remoto — 60 px, restrito ao agent-control
 
 - Owner: centraldark-halo-main; componente RagnarokCursor montado somente em AgentWindowChrome, sem cursor global ou sprite sobreposto a interface.

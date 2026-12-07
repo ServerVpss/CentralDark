@@ -41,15 +41,28 @@ def inspect_workflow_locations(root):
               'definition_count': 0, 'root_yaml_count': 0, 'core_only': [],
               'same_content': [], 'different_content': [], 'untracked_or_missing': [],
               'root_only': [], 'required_missing': [],
+              'scheduled_entrypoints': [], 'scheduled_entrypoints_ok': False,
+              'entrypoint_scope': 'GIT_INDEX_AND_WORKTREE_ONLY',
               'status': 'UNKNOWN', 'runtime_status': 'NOT_PROVEN'}
     try:
         git_root = Path(subprocess.check_output(
             ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
             text=True, stderr=subprocess.DEVNULL).strip()).resolve()
         core_rel = root.relative_to(git_root)
-        tracked = set(subprocess.check_output(
-            ['git', '-C', str(git_root), 'ls-files', '-z', '--', '.github/workflows'],
-            stderr=subprocess.DEVNULL).decode('utf-8').split('\0'))
+        index_entries = {}
+        raw_index = subprocess.check_output(
+            ['git', '-C', str(git_root), 'ls-files', '--stage', '-z', '--', '.github/workflows'],
+            stderr=subprocess.DEVNULL).decode('utf-8')
+        for record in raw_index.split('\0'):
+            if not record:
+                continue
+            meta, path = record.split('\t', 1)
+            mode, oid, stage = meta.split()
+            index_entries.setdefault(path, []).append((mode, oid, stage))
+        # A conflict stage or a symlink/gitlink is not a tracked regular entrypoint.
+        tracked = {path for path, entries in index_entries.items()
+                   if len(entries) == 1 and entries[0][0] in ('100644', '100755')
+                   and entries[0][2] == '0'}
         report.update(git_root=str(git_root), core_relative_to_git=core_rel.as_posix())
         core_dir = root / '.github/workflows'
         root_dir = git_root / '.github/workflows'
@@ -74,7 +87,38 @@ def inspect_workflow_locations(root):
                 report['different_content'].append(name)
         report['root_only'] = sorted(set(entrypoints) - set(definitions))
         registry = json.loads((root / 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json').read_text(encoding='utf-8'))
-        required = [b['workflow'] for b in registry['schedule_bindings']
+        # The logical registry can be healthy while the physical GitHub route is
+        # missing. Report each scheduled route; do not infer live CI or authority.
+        bindings = registry['schedule_bindings']
+        for binding in bindings:
+            logical = binding['workflow']
+            name = Path(logical).name
+            definition, entry = definitions.get(name), entrypoints.get(name)
+            if logical != '.github/workflows/' + name or not name.endswith(('.yml', '.yaml')):
+                physical = 'INVALID_PATH'
+            elif entry is None:
+                physical = 'MISSING'
+            elif logical not in index_entries:
+                physical = 'UNTRACKED'
+            elif logical not in tracked:
+                physical = 'INDEX_NOT_REGULAR'
+            else:
+                physical = 'MATERIALIZED_TRACKED'
+            comparison = ('ENTRYPOINT_NOT_MATERIALIZED' if entry is None
+                          else 'DEFINITION_NOT_MATERIALIZED' if definition is None
+                          else 'EXACT_BYTES' if entry.read_bytes() == definition.read_bytes()
+                          else 'DIFFERENT_BYTES')
+            report['scheduled_entrypoints'].append({
+                'capability': binding.get('capability'), 'workflow': logical,
+                'physical_state': physical, 'definition_comparison': comparison,
+                'runtime_status': 'NOT_PROVEN',
+            })
+        report['scheduled_entrypoints_ok'] = bool(bindings) and all(
+            item['physical_state'] == 'MATERIALIZED_TRACKED'
+            for item in report['scheduled_entrypoints'])
+        # Preserve the existing mandatory binding gate; the broader inventory
+        # is a location diagnostic, not a new promotion/authorization gate.
+        required = [b['workflow'] for b in bindings
                     if b.get('capability') == 'PR_UPDATE_BRANCH_DETERMINISTIC']
         if len(required) != 1 or required[0] != '.github/workflows/' + Path(required[0]).name:
             report['reason'] = 'UPDATE_BRANCH_BINDING_UNKNOWN'
@@ -84,6 +128,7 @@ def inspect_workflow_locations(root):
                 report['required_missing'].append(logical)
         report['status'] = ('RECONCILIATION_REQUIRED' if report['core_only'] or report['different_content']
                             or report['untracked_or_missing'] or report['required_missing']
+                            or not report['scheduled_entrypoints_ok']
                             else 'MATERIALIZED_NOT_RUNTIME_PROVEN')
         report['required_entrypoints_ok'] = not report['required_missing']
         return report
@@ -107,7 +152,8 @@ def self_test_locations():
             registry.parent.mkdir(parents=True)
             workflow = 'pr-update-branch-deterministic.yml'
             registry.write_text(json.dumps({'schedule_bindings': [
-                {'capability': 'PR_UPDATE_BRANCH_DETERMINISTIC', 'workflow': '.github/workflows/' + workflow}
+                {'capability': 'PR_UPDATE_BRANCH_DETERMINISTIC', 'workflow': '.github/workflows/' + workflow},
+                {'capability': 'AUTONOMIA_PROMOCAO', 'workflow': '.github/workflows/other.yml'}
             ]}), encoding='utf-8')
             (defs / workflow).write_text('name: definition', encoding='utf-8')
             (defs / 'other.yml').write_text('name: other', encoding='utf-8')
@@ -121,18 +167,46 @@ def self_test_locations():
                 assert before['definition_count'] == 2 and before['root_yaml_count'] == 0
                 assert before['required_missing'] == ['.github/workflows/' + workflow]
                 assert before['status'] == 'RECONCILIATION_REQUIRED'
+                assert not before['scheduled_entrypoints_ok']
+                assert [b['physical_state'] for b in before['scheduled_entrypoints']] == ['MISSING', 'MISSING']
                 entry = git_root / '.github/workflows'
                 entry.mkdir(parents=True)
                 (entry / workflow).write_text('name: definition', encoding='utf-8')
-                assert inspect_workflow_locations(core)['untracked_or_missing'] == [workflow]
+                untracked = inspect_workflow_locations(core)
+                assert untracked['untracked_or_missing'] == [workflow]
+                assert untracked['scheduled_entrypoints'][0]['physical_state'] == 'UNTRACKED'
                 subprocess.run(['git', '-C', str(git_root), 'add', '.github/workflows'], check=True, capture_output=True)
                 after = inspect_workflow_locations(core)
                 assert after['same_content'] == [workflow] and after['core_only'] == ['other.yml']
                 assert after['required_entrypoints_ok'] is True
+                assert after['scheduled_entrypoints_ok'] is False
+                assert after['scheduled_entrypoints'][0]['definition_comparison'] == 'EXACT_BYTES'
+                assert after['scheduled_entrypoints'][1]['physical_state'] == 'MISSING'
                 (entry / workflow).write_text('name: different', encoding='utf-8')
-                assert inspect_workflow_locations(core)['different_content'] == [workflow]
+                divergent = inspect_workflow_locations(core)
+                assert divergent['different_content'] == [workflow]
+                assert divergent['required_entrypoints_ok'] is True  # presence only
+                assert divergent['scheduled_entrypoints'][0]['definition_comparison'] == 'DIFFERENT_BYTES'
+                (entry / 'other.yml').write_text('name: other', encoding='utf-8')
+                subprocess.run(['git', '-C', str(git_root), 'add', '.github/workflows'], check=True, capture_output=True)
+                materialized = inspect_workflow_locations(core)
+                assert materialized['scheduled_entrypoints_ok'] is True
+                assert materialized['status'] == 'RECONCILIATION_REQUIRED'  # divergent bytes remain visible
+                assert materialized['runtime_status'] == 'NOT_PROVEN'
+                (entry / workflow).write_text('name: definition', encoding='utf-8')
+                assert inspect_workflow_locations(core)['status'] == 'MATERIALIZED_NOT_RUNTIME_PROVEN'
+                # Simulate a missing declared route on both surfaces, formerly
+                # invisible to the core-only comparison. No live workflow is run.
+                (defs / 'other.yml').unlink()
+                (entry / 'other.yml').unlink()
+                absent = inspect_workflow_locations(core)
+                assert absent['core_only'] == [] and absent['required_entrypoints_ok'] is True
+                assert absent['scheduled_entrypoints_ok'] is False
+                assert absent['status'] == 'RECONCILIATION_REQUIRED'
             else:
                 assert before['required_entrypoints_ok'] is True
+                assert before['scheduled_entrypoints_ok'] is True
+                assert all(b['physical_state'] == 'MATERIALIZED_TRACKED' for b in before['scheduled_entrypoints'])
                 assert before['status'] == 'MATERIALIZED_NOT_RUNTIME_PROVEN'
         missing = temp / 'invalid'
         missing.mkdir()
