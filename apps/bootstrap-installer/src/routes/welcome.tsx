@@ -18,8 +18,8 @@ import { fetchReleaseCatalog, selectLauncherNews, RELEASE_SOURCES, type ReleaseR
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
  */
 export default function Welcome({ onForja, onInstall, onCatalog, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; onCatalog?: () => void; installLabel?: string; embedded?: boolean }) {
-  if (onCatalog && !embedded) {
-    return <LauncherWelcome onCatalog={onCatalog} onForja={onForja} onInstall={onInstall} installLabel={installLabel} />
+  if (onCatalog) {
+    return <LauncherWelcome onCatalog={onCatalog} onForja={onForja} onInstall={onInstall} installLabel={installLabel} embedded={embedded} />
   }
   return (
     <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
@@ -47,7 +47,7 @@ export default function Welcome({ onForja, onInstall, onCatalog, installLabel = 
         </p>
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <HackeryButton className="centraldark-install-button" label={installLabel} onClick={onInstall} />
-          <HackeryButton className="centraldark-install-button" label="Inventário / Forja" onClick={onForja} />
+          <HackeryButton className="centraldark-install-button" label="Inventário / DEV CASA" onClick={onForja} />
         </div>
         {onCatalog && <HackeryButton className="centraldark-install-button mt-3 w-full justify-center" label="Central de releases" onClick={onCatalog} />}
       </div>
@@ -55,11 +55,12 @@ export default function Welcome({ onForja, onInstall, onCatalog, installLabel = 
   )
 }
 
-function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel }: {
+function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded }: {
   onForja: () => void
   onInstall: () => void
   onCatalog: () => void
   installLabel: string
+  embedded: boolean
 }) {
   const [rows, setRows] = useState<ReleaseResult[]>([])
   const [loading, setLoading] = useState(true)
@@ -87,9 +88,9 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel }: {
   return (
     <section className="centraldark-launcher" aria-label="Central de instalações">
       <div className="centraldark-launcher-grid">
-        <aside className="centraldark-launcher-news" aria-label="News e releases">
+        <aside className="centraldark-launcher-news" aria-label="Notícias / Releases">
           <header className="centraldark-launcher-news-head">
-            <span><Newspaper size={15} aria-hidden="true" /> NEWS / RELEASES</span>
+            <span><Newspaper size={15} aria-hidden="true" /> Notícias / Releases</span>
             <button type="button" aria-label="Consultar notícias" title="Consultar notícias" disabled={loading}
               onClick={() => {setLoading(true); setRefresh(value => value + 1)}}><RefreshCw size={15} /></button>
           </header>
@@ -118,22 +119,22 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel }: {
 
         <div className="centraldark-launcher-hero">
           <div className="centraldark-launcher-art" aria-hidden="true" />
-          <div className="centraldark-launcher-center">
+          <div className="centraldark-launcher-center centraldark-install-card">
             <BrandMark className="centraldark-launcher-mark" />
             <p className="centraldark-launcher-kicker">INSTALADOR UNIFICADO</p>
             <h1>CENTRALDARK-OS</h1>
             <p className="centraldark-launcher-subtitle">Um único ponto de entrada para instalar, inventariar e gerenciar seu ambiente.</p>
             <div className="centraldark-launcher-actions">
               <HackeryButton className="centraldark-launcher-primary" label={<><Download size={16} aria-hidden="true" /> {installLabel}</>}
-                disabled={!native && !simulated} onClick={onInstall} />
-              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / Forja</>} onClick={onForja} />
+                disabled={!embedded && !native && !simulated} onClick={onInstall} />
+              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / DEV CASA</>} onClick={onForja} />
               <HackeryButton label={<><Layers size={16} aria-hidden="true" /> Central de releases</>} onClick={onCatalog} />
             </div>
           </div>
         </div>
       </div>
       <footer className="centraldark-launcher-dock">
-        <div><span>AMBIENTE</span><strong>{native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
+        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / DEV CASA' : native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
         <div aria-live="polite"><span>PUBLICAÇÕES</span><strong>{loading ? 'Consultando...' : answered + '/' + RELEASE_SOURCES.length + ' fontes responderam'}</strong></div>
         <div><span>VERSÕES INSTALADAS</span><strong>Inventário a validar</strong></div>
       </footer>

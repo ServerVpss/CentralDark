@@ -1,12 +1,11 @@
 import path from 'node:path'
-import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { parseForjaObservations } from './src/lib/forja-observation'
-import { RELEASE_SOURCES, parseReleases } from '../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog'
+import { publicReleaseFeed } from './scripts/release-feed-dev'
 
 // Hermes Setup — Tauri-targeted Vite config.
 //
@@ -21,9 +20,9 @@ const host = process.env.TAURI_DEV_HOST
 
 // The same five public release sources, through the authorized local GitHub CLI.
 // DEV only: fixed reads, projected public metadata, never browser credentials.
-function publicReleaseFeed() {
+function forjaObservationFeed() {
   return {
-    name: 'centraldark-release-feed-dev',
+    name: 'centraldark-forja-observation-dev',
     apply: 'serve' as const,
     configureServer(server: import('vite').ViteDevServer) {
       if (server.config.base !== '/install/') return
@@ -42,46 +41,13 @@ function publicReleaseFeed() {
           res.end(JSON.stringify(parseForjaObservations(data)))
         } catch { res.statusCode = 503; res.end('{}') }
       })
-      const cache = new Map<string, { expires: number; pending: Promise<string> }>()
-      const gh = (args: string[]) => new Promise<string>((resolve, reject) => {
-        execFile('gh', args, { windowsHide: true, timeout: 6500, maxBuffer: 512 * 1024 },
-          (error, stdout) => error ? reject(new Error('Release source unavailable')) : resolve(stdout))
-      })
-      const load = (repo: string) => {
-        const cached = cache.get(repo)
-        if (cached && cached.expires > Date.now()) return cached.pending
-        const pending = (async () => {
-          // Preserve the original anonymous public-catalog boundary.
-          const visibility = await gh(['api', 'repos/' + repo, '--cache', '5m', '--jq', '.visibility'])
-          if (visibility.trim() !== 'public') throw new Error('Non-public release source')
-          const output = await gh(['api', 'repos/' + repo + '/releases?per_page=5', '--cache', '1m',
-            '--jq', '[.[] | select(.draft == false) | {draft, tag_name, prerelease, published_at, assets: [.assets[] | null]}]'])
-          parseReleases(JSON.parse(output))
-          return output
-        })()
-        cache.set(repo, { expires: Date.now() + 60000, pending })
-        return pending
-      }
-      server.middlewares.use(async (req, res, next) => {
-        const prefix = '/install/__release-feed/'
-        if (!req.url?.startsWith(prefix)) return next()
-        res.setHeader('Content-Type', 'application/json; charset=utf-8')
-        res.setHeader('Cache-Control', 'no-store')
-        if (req.method !== 'GET') { res.statusCode = 405; res.end('{}'); return }
-        const index = req.url.slice(prefix.length)
-        const source = /^[0-4]$/.test(index) ? RELEASE_SOURCES[Number(index)] : undefined
-        if (!source || !['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) {
-          res.statusCode = 404; res.end('{}'); return
-        }
-        try { res.end(await load(source.repo)) }
-        catch { res.statusCode = 503; res.end('{}') }
-      })
+
     }
   }
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), publicReleaseFeed(), {
+  plugins: [react(), tailwindcss(), forjaObservationFeed(), publicReleaseFeed(), {
     name: 'centraldark-local-cursor-dev',
     apply: 'serve',
     configureServer(server) {
