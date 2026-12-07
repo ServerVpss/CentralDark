@@ -96,6 +96,14 @@ mapa_visual_semantico_20261119:
     docs_review_only_touched_human_sections: true
     runtime_consumption_requires_test: true
   labels:
+    runtime_consumption_requires_test: true
+    machine_continuity_fields_are_not_human_labels: [NEXT_CURSOR, RECEIPT_SHA256, MISSION_ID, OWNER, CURRENT]
+    never_render_next_cursor_label_in_common_human_response: true
+    human_next_step_format: "VERBO + ALVO + ACAO IMEDIATA + FINALIDADE QUANDO UTIL"
+    separate_mission_thread_from_immediate_next_action: true
+    do_not_invent_next_action_when_scope_is_complete: true
+    preserve_machine_fields_in_receipts_logs_and_requested_technical_reports: true
+  labels:
     registro: "🧾 COMPROVANTE"
     inicio: "📍 PONTO DE PARTIDA"
     testes: "🧪 TESTES"
