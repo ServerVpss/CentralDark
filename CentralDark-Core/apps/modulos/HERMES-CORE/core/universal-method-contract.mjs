@@ -11,6 +11,7 @@ const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const FILES = {
   universal: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/UNIVERSAL-ENGINE-METHOD.yml',
   operationalMethod: '.agents/skills/centraldark-operational-method/SKILL.md',
+  operationalMethodLearning: '.agents/skills/centraldark-operational-method/references/CORPUS-01-NUCLEO-OPERACIONAL-20261030.md',
   cotReactLoop: '.agents/skills/cot-react-loop/SKILL.md',
   contract: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml',
   reconciliationContract: 'docs/CONSCIENCIA/CONTRATO-RECONCILIACAO-ANTES-DE-CRIAR.json',
@@ -272,7 +273,9 @@ export function validateUniversalMethod() {
     'next_cursor_machine_owned_unless_human_frontier: true',
   ], 'UNIVERSAL_CONTRACT');
 
-  requireTokens(operationalMethod, [
+  // The compact Skill entry links to the intact corpus; prove both the route and the actual content.
+  requireTokens(operationalMethod, ['references/CORPUS-01-NUCLEO-OPERACIONAL-20261030.md'], 'OPERATIONAL_METHOD_LEARNING_ROUTE');
+  requireTokens(read(FILES.operationalMethodLearning), [
     '## AURÉOLA DISCOVERY HARVEST — SOL + HERMES',
     'AUREOLA_MATERIAL_DISCOVERY',
     'SOL_AND_HERMES_SHARE_SAME_LEARNING_CONTRACT = true',
