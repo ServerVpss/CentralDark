@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type Ref } from 'react'
+
+import './pet-ambient-stars.css'
 
 /**
  * Canvas hatch celebration layered over a freshly revealed pet: a one-shot
@@ -238,4 +240,27 @@ export function PetStarShower() {
   }, [])
 
   return <canvas className="pointer-events-none absolute inset-0 z-10 h-full w-full" ref={canvasRef} />
+}
+
+
+/** Persistent, decorative sparkles for Segredo only. Separate from the sprite
+ * canvas so the overlay's alpha hit-testing continues to sample just the pet. */
+export function PetAmbientStars({ fieldRef }: { fieldRef: Ref<HTMLSpanElement> }) {
+
+  return (
+    <span aria-hidden="true" className="cd-pet-ambient-stars" data-pet-ambient-stars ref={fieldRef}>
+      {Array.from({ length: 10 }, (_, index) => (
+        <span
+          className="cd-pet-ambient-star"
+          data-pet-star={index}
+          key={index}
+          style={{
+            animationDelay: `-${index * 0.47}s, -${index * 0.73}s`,
+            animationDuration: `${2.1 + (index % 3) * 0.4}s, ${6.3 + (index % 4) * 0.8}s`,
+            width: `${2.2 + (index % 3) * 0.4}%`
+          }}
+        />
+      ))}
+    </span>
+  )
 }
