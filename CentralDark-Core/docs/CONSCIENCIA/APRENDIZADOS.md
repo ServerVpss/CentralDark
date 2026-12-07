@@ -1307,6 +1307,14 @@ O validador agora exige checksum externo, manifest único, metadados internos, c
 - **Sinal de sucesso:** uma fala do CHEFE gera hipóteses/caminhos úteis, o sistema elimina o que não se sustenta, incorpora o que se torna verdadeiro e o próximo executor começa desse ponto mais alto.
 
 
+<!-- CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
+**Complemento do aprendizado 115 — continuidade entre mensagens e prevenção de ressalva repetitiva (07/12/2026).**
+- **Caso real:** no fork OpenBot, o [PR #1 mergeado](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1) preservou as alterações de integração; MAIN `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`. Após provar que a worktree de reconciliação não tinha delta exclusivo rastreado, o agente a removeu. Ao atualizar o checkout principal, criou o stash `377683d204ce46ca8327d77a3be8335dadb31c93` antes da comparação semântica, apesar de já conhecer a integração publicada. O CHEFE precisou cobrar a limpeza. A comparação final confirmou a mesma finalidade e lógica de atualização e janela nativa nos dois stashes (`377683d204ce`, `4440fd142e9d`); ambos foram removidos, com readback `STASH_COUNT=0`, `TRACKED_DIRTY_COUNT=0`, MAIN local igual à remota e diretório de dados locais preservado.
+- **Causa:** precaução automática aplicada antes de recuperar a prova pertinente e discriminar a diferença real entre os checkouts. Verificar o novo checkout era legítimo; repetir a conclusão e criar uma pendência sem testar sua necessidade não era.
+- **Receita:** recuperar a conclusão e sua evidência no fio → conferir somente mudança material de alvo/SHA/condições → reutilizar o que continua válido → preservar apenas o conteúdo realmente exclusivo ou ainda desconhecido → executar → fechar resíduo autorizado → readback. Aplicar [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol), complemento `CENTRALDARK_CONTINUIDADE_PROVA_20261207`. Não transformar leitura obrigatória de governança em reinício de diagnóstico, nem memória em prova de estado vivo.
+- **Limite da prova:** sincronização do código e limpeza dos stashes foram observadas; build e funcionamento da versão 0.85.0 não foram certificados por essa operação. Registro da regra não prova consumo universal.
+<!-- /CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
+
 ### 116. Hermes local Casa vira corpo de controle da mesma CentralDark; VPS entra por capability provada, não por endpoint presumido
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L116`; `PREV_GLOBAL_UID=L115`; `NEXT_GLOBAL_UID=L117`; `LEGACY_LEARNING_NUMBER=116`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
 - **Categoria:** arquitetura-operacional-hermes-casa-vps-multicorpo
