@@ -844,3 +844,12 @@ NEXT_CURSOR=reconcile VPS to main without destructive reset -> prove PM2 via ins
 - CHECKPOINT: [rastro da missão](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7465455071) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7465455724), ambos relidos. Recibo anterior #7465276771 preservado.
 - APRENDIZADO / RECEITA: status ok sozinho não prova SET; comparar instalação, timestamp do SQLite, término do ciclo e hash instalado. Não repetir escrita nem disparar job concorrente. Prova limitada ao ciclo observado, sem alegar reconciliação integral ou disponibilidade futura.
 - CHECK-OUT / NEXT_CURSOR: NOTEPAD_AUTO_PERSISTENCE=PASS no ciclo 4251; FIXED_POINT_GLOBAL=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE. RECONCILIAR_PR_2235_COM_MAIN_CONFORME_GATES_E_PROVAR_CHECKLIST_MAIN_VAULT_AUTOMATICO. PR #2244 permanece com Dot; preservar #2243 e demais WIP.
+
+<!-- CENTRALDARK_DAILY_JOURNEY:CD-20261207-OPENBOT-UPSTREAM-FIRST -->
+### 2026-12-07 — OpenBot e fonte oficial primeiro
+
+- **CHECK-IN:** missão OPENBOT_UPSTREAM_RECONCILIATION, fork [PR #2](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2), HEAD observado `8641e3dba81052f1037e67e0b592d835c609b124`, main do fork `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`. Escopo da correção GitHub-only.
+- **JORNADA / APRENDIZADO:** "Qualquer problema que der conosco, você pega direto da fonte oficial, porque se a fonte oficial já passou por esse problema, a gente não precisa repetir esse problema." Complemento do [aprendizado 228](../../CONSCIENCIA/APRENDIZADOS.md#228-hermes-fork-delta-mínimo-teste-isolado-e-promoção-segura). Buscar e reutilizar a solução original antes de implementar uma nova; delta próprio somente para lacuna ou divergência específica do fork.
+- **CHECKLIST:** [x] fonte oficial OpenBot consultada; [x] correção Vue I18n v11.4.14 e ancestralidade na v11.4.26 conferidas na rodada anterior; [x] inconsistência do advisory identificada; [ ] OSV integral verde; [ ] runtime nativo compilado e pinado; [ ] merge do fork.
+- **CHECKPOINT:** [PR #2 e recibos](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2); [OSV da rodada atual](https://github.com/ServerVpss/Centraldark-OS-Bot/actions/runs/47745496467/job/146386231769). Sem novo gate, sem suprimir vulnerabilidade, sem tocar na Casa.
+- **CHECK-OUT / NEXT_CURSOR:** reconciliar alerta com fonte oficial; testar e promover correção no mesmo PR. FIXED_POINT_FORK=PENDENTE; CHECKLIST_MAIN_VAULT_SYNC=PENDENTE (Casa fora do escopo); consumo do ensinamento pelos agentes ainda não provado.
