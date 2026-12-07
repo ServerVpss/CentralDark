@@ -73,7 +73,14 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   detect:
     name: Detect affected areas
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # The production VPS executes only the trusted direct main push classifier.
+    # PRs, reusable release calls and dispatches retain their original runner.
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
     timeout-minutes: 3
     outputs:
       python: ${{ steps.gate-lanes.outputs.python }}
@@ -96,7 +103,29 @@ jobs:
       e2e_desktop_update: ${{ steps.gate-lanes.outputs.e2e_desktop_update }}
       event_name: ${{ github.event_name }}
     steps:
+      - name: Validate trusted Contabo route
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+      - name: Checkout trusted main on Contabo
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/detect-changes
+            scripts/ci/classify_changes.py
+            hermes_agent/__init__.py
+            hermes_agent/compat/
+          sparse-checkout-cone-mode: false
       - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+        if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
         with:
           ref: ${{ inputs.commit }}
           sparse-checkout: |
