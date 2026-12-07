@@ -145,6 +145,11 @@ export class AutoAtualizador {
   }
 
   private async atualizarAgora(versaoRemota: string) {
+    const folder = this.plugin.pluginAssetPath(".");
+    if (!folder) {
+      new Notice("Pasta do CentralDark Plugin indisponível. Atualização cancelada.");
+      return;
+    }
     const versaoAntiga = this.plugin.manifest.version;
     new Notice(`🚀 Atualizando: ${versaoAntiga} → ${versaoRemota}...`);
 
@@ -202,10 +207,11 @@ export class AutoAtualizador {
 
     // 4. Escreve os arquivos novos
     const adapter = this.plugin.app.vault.adapter;
-    const dir = this.plugin.manifest.dir!;
     try {
       for (const [nome, conteudo] of Object.entries(baixados)) {
-        await adapter.write(`${dir}/${nome}`, conteudo);
+        const target = this.plugin.pluginAssetPath(nome);
+        if (!target) throw new Error("PLUGIN_DIR_UNAVAILABLE");
+        await adapter.write(target, conteudo);
       }
     } catch (e) {
       console.error("[GrafoVivo] falha escrevendo arquivos:", e);
@@ -219,14 +225,10 @@ export class AutoAtualizador {
 
   // ---- Backup e rollback ----
 
-  private pastaBackup(): string {
-    return `${this.plugin.manifest.dir}/.backup`;
-  }
-
   private async fazerBackup(versaoAtual: string): Promise<boolean> {
     const adapter = this.plugin.app.vault.adapter;
-    const dir = this.plugin.manifest.dir!;
-    const backup = this.pastaBackup();
+    const backup = this.plugin.pluginAssetPath(".backup");
+    if (!backup) return false;
     try {
       // @ts-ignore — adapter tem mkdir
       if (!(await adapter.exists(backup))) await adapter.mkdir(backup);
@@ -237,7 +239,8 @@ export class AutoAtualizador {
         arquivos: [],
       };
       for (const nome of ARQUIVOS) {
-        const caminho = `${dir}/${nome}`;
+        const caminho = this.plugin.pluginAssetPath(nome);
+        if (!caminho) return false;
         if (await adapter.exists(caminho)) {
           const conteudo = await adapter.read(caminho);
           await adapter.write(`${backup}/${nome}`, conteudo);
@@ -255,7 +258,8 @@ export class AutoAtualizador {
   async temBackup(): Promise<{ versao: string } | null> {
     try {
       const adapter = this.plugin.app.vault.adapter;
-      const info = `${this.pastaBackup()}/backup-info.json`;
+      const info = this.plugin.pluginAssetPath(".backup/backup-info.json");
+      if (!info) return null;
       if (!(await adapter.exists(info))) return null;
       const txt = await adapter.read(info);
       const meta = JSON.parse(txt) as { versao: string };
@@ -272,15 +276,17 @@ export class AutoAtualizador {
       return;
     }
     const adapter = this.plugin.app.vault.adapter;
-    const dir = this.plugin.manifest.dir!;
-    const bkp = this.pastaBackup();
+    const bkp = this.plugin.pluginAssetPath(".backup");
+    if (!bkp) return;
     try {
       new Notice(`↩️ Restaurando versão ${backup.versao}...`);
       for (const nome of ARQUIVOS) {
         const orig = `${bkp}/${nome}`;
         if (await adapter.exists(orig)) {
           const conteudo = await adapter.read(orig);
-          await adapter.write(`${dir}/${nome}`, conteudo);
+          const target = this.plugin.pluginAssetPath(nome);
+          if (!target) throw new Error("PLUGIN_DIR_UNAVAILABLE");
+          await adapter.write(target, conteudo);
         }
       }
       new Notice(`✅ Rollback pra ${backup.versao} feito. Recarregando...`, 5000);
