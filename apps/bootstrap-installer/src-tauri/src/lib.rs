@@ -10,10 +10,12 @@
 
 mod bootstrap;
 mod events;
+mod forja;
 mod install_script;
 mod marker;
 mod powershell;
 mod paths;
+mod release_inventory;
 mod update;
 
 use std::sync::Arc;
@@ -97,6 +99,61 @@ impl AppState {
             mode,
         }
     }
+}
+
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RagnarokCursorAsset {
+    png: Vec<u8>,
+    frame_width: u32,
+    frame_height: u32,
+    sheet_width: u32,
+    frame_ms: u32,
+    sequence: Vec<u32>,
+}
+
+fn ragnarok_cursor_sheet_path(data_dir: &std::path::Path) -> std::path::PathBuf {
+    data_dir
+        .join("CentralDark")
+        .join("assets")
+        .join("ragnarok-cursor")
+        .join("cursors-runtime-sheet.png")
+}
+
+/// Read the exact cursor sheet materialized from the user's local Ragnarok
+/// installation. Proprietary game bytes are intentionally not embedded in the
+/// CentralDark repository or installer bundle.
+#[tauri::command]
+fn get_ragnarok_cursor_asset() -> Result<RagnarokCursorAsset, String> {
+    let data_dir = dirs::data_dir().ok_or_else(|| "Diretório de dados do usuário indisponível.".to_string())?;
+    let path = ragnarok_cursor_sheet_path(&data_dir);
+    let png = std::fs::read(&path)
+        .map_err(|_| "Cursor local do Ragnarok não foi materializado nesta máquina.".to_string())?;
+
+    if png.len() != 15_882 || png.get(0..8) != Some(&[137, 80, 78, 71, 13, 10, 26, 10]) {
+        return Err("Asset local do cursor não corresponde à folha materializada.".to_string());
+    }
+    let width = u32::from_be_bytes([png[16], png[17], png[18], png[19]]);
+    let height = u32::from_be_bytes([png[20], png[21], png[22], png[23]]);
+    if width != 2_200 || height != 50 {
+        return Err("Dimensões da folha local do cursor são inesperadas.".to_string());
+    }
+
+    Ok(RagnarokCursorAsset {
+        png,
+        frame_width: 50,
+        frame_height: 50,
+        sheet_width: 2200,
+        frame_ms: 100,
+        sequence: vec![0, 1, 2, 3, 4, 5, 0, 0, 0, 0, 0],
+    })
+}
+
+
+/// Fixed local evidence; no path or command comes from the renderer.
+#[tauri::command]
+fn get_release_inventory() -> Vec<release_inventory::InstalledComponent> {
+    release_inventory::probe()
 }
 
 /// Frontend → Rust: which flow should the UI render?
@@ -229,6 +286,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             // Mode (install vs update)
             get_mode,
+            get_ragnarok_cursor_asset,
+            forja::forja_info,
+            forja::run_forja_section,
             // Bootstrap lifecycle
             bootstrap::start_bootstrap,
             bootstrap::cancel_bootstrap,
@@ -240,6 +300,7 @@ pub fn run() {
             // Diagnostics
             paths::get_log_path,
             paths::get_hermes_home,
+            get_release_inventory,
             paths::open_log_dir,
         ])
         .run(tauri::generate_context!())

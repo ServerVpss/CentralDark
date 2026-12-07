@@ -4,9 +4,11 @@
  * que renderiza no Obsidian (Mermaid nativo): topologia focada + saúde + auditoria.
  *
  * O Mermaid é projeção derivada do estado observado, nunca fonte de verdade.
- * A nota só é regravada quando o fingerprint semântico muda.
+ * A nota só é regravada quando o fingerprint semântico ou o schema de apresentação muda.
  */
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { atomicWriteUtf8Sync } from '../memory-linker/fs-safe.mjs';
 import { formatBrasilia } from '../../central-horario/node.mjs';
@@ -17,7 +19,8 @@ import {
   statusDot,
 } from './mermaid-core.mjs';
 
-const ROOT = process.env.CENTRALDARK_ROOT || '/root/CentralDark';
+const ROOT = process.env.CENTRALDARK_ROOT || dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+const PROJECTION_SCHEMA = 'graph-snapshot-scope-v1';
 const GRAPH_RELATIVE = 'apps/modulos/status/graph-data.json';
 const GRAPH = `${ROOT}/${GRAPH_RELATIVE}`;
 const PRIMARY_NOTE = `${ROOT}/docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md`;
@@ -53,6 +56,15 @@ function buildAuditMarkdown(audit) {
     : '✅ Nenhum achado estrutural básico: sem aresta órfã, duplicada, self-loop, ciclo dirigido ou nó isolado.';
 }
 
+function snapshotSourceTime(graph) {
+  for (const value of [graph.updatedAt, graph.stats?.gerado_em]) {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)) continue;
+    const epoch = Date.parse(value);
+    if (Number.isFinite(epoch)) return new Date(epoch).toISOString();
+  }
+  return 'UNKNOWN';
+}
+
 function main() {
   const g = JSON.parse(readFileSync(GRAPH, 'utf8'));
   const projection = buildGraphProjection(g);
@@ -61,11 +73,12 @@ function main() {
     throw new Error(`MERMAID_STRUCTURAL_VALIDATION_FAILED:${projection.validation.errors.join(',')}`);
   }
 
-  const previousFingerprints = NOTE_TARGETS.map((path) => {
+  const previousProjections = NOTE_TARGETS.map((path) => {
     const previous = existsSync(path) ? readFileSync(path, 'utf8') : '';
-    return extractGraphFingerprint(previous);
+    return extractGraphFingerprint(previous) === projection.fingerprint
+      && previous.split(/\r?\n/).includes(`PROJECTION_SCHEMA=${PROJECTION_SCHEMA}`);
   });
-  if (previousFingerprints.every((fingerprint) => fingerprint === projection.fingerprint)) {
+  if (previousProjections.every(Boolean)) {
     console.log(`[obsidian-nota] NO_CHANGE · targets=${NOTE_TARGETS.length} · fingerprint=${projection.fingerprint.slice(0, 12)} · WRITE=UNCHANGED`);
     return;
   }
@@ -74,6 +87,7 @@ function main() {
   const monitorados = projection.monitored;
   const caidos = projection.down;
   const agoraBR = formatBrasilia();
+  const sourceTime = snapshotSourceTime(g);
 
   const tabela = monitorados.map((node) =>
     `| ${statusDot(node.status)} | ${cleanGraphLabel(node.label)} | \`${node.pm2 || '—'}\` | ${node.status} |`
@@ -81,7 +95,9 @@ function main() {
 
   const anomalias = caidos.length
     ? caidos.map((node) => `- 🔴 **${cleanGraphLabel(node.label)}** (\`${node.pm2 || '—'}\`) — status \`${node.status}\`.`).join('\n')
-    : '✅ Nenhuma anomalia de processo — todos os processos monitorados estão online.';
+    : monitorados.length
+      ? '✅ Nenhuma anomalia entre os processos PM2 reportados neste snapshot.'
+      : '⚪ Sem processos PM2 reportados; saúde de runtime UNKNOWN.';
 
   const fluxos = s.fluxos_criticos.map((flow) => `- ${flow}`).join('\n') || '_(sem fluxos registrados)_';
   const auditMd = buildAuditMarkdown(projection.audit);
@@ -94,6 +110,7 @@ tags: ["grafo", "arquitetura", "saude", "tempo-real", "mermaid", "sistema"]
 updated: ${new Date().toISOString().slice(0, 10)}
 source: "apps/modulos/status/graph-data.json"
 source_class: "RUNTIME_DERIVED"
+snapshot_source_time: "${sourceTime}"
 source_rule: "LIVE_GRAPH_DATA -> BRAIN_PROJECTION; GRAPH != AUTHORITY"
 owner: "scripts/grafo-vivo/obsidian-nota.mjs"
 writer: "CentralDark-GrafoVivo/cron-grafo-unificado"
@@ -106,10 +123,12 @@ legacy_compat_mirror: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"
 
 > Nota **gerada automaticamente** a partir de \`graph-data.json\`.
 > **Mermaid não é verdade:** é uma projeção visual derivada do estado observado. O desenho nunca sobrescreve o canônico.
+> **Snapshot representado (UTC):** ${sourceTime}. A data de geração da nota não é uma nova medição. Os estados e contagens abaixo pertencem à fonte registrada, especialmente ao overlay PM2; não comprovam Docker/EasyPanel, API autenticada ou deploy atual.
+> Para o mapa vigente, consultar [SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md) e [Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md).
 
 \`\`\`
 ┌────────────────────────────────────────────────────────┐
-│  🕸️ GRAFO VIVO · atualizado ${agoraBR.padEnd(24)}│
+│  🕸️ GRAFO VIVO · nota gerada ${agoraBR.padEnd(24)}│
 │  ${String(s.total_nodes ?? projection.nodes.length).padStart(3)} nós · ${String(s.total_edges ?? projection.edges.length).padStart(3)} arestas · ${String(s.online ?? 0).padStart(2)} 🟢 online · ${String(s.offline ?? 0).padStart(2)} 🔴 off       │
 │  ${String(s.processos_vivos ?? 0).padStart(2)} processos PM2 · ${String(s.gateway_req_15min ?? 0).padStart(3)} req ChatGPT/15min                │
 └────────────────────────────────────────────────────────┘
@@ -121,7 +140,7 @@ legacy_compat_mirror: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"
 ${projection.mermaid}
 \`\`\`
 
-> Vermelho = processo caído. O diagrama é derivado; divergência visual vira achado para investigação, não autoridade.
+> Cores = estados reportados no snapshot, não health atual. Divergência visual vira achado para investigação, não autoridade.
 
 ## 🔎 Auditoria visual das relações
 
@@ -148,6 +167,8 @@ PROJECTION_SOURCE=${GRAPH_RELATIVE}
 PRIMARY_PROJECTION=docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md
 LEGACY_COMPAT_MIRROR=docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md
 FRESHNESS_KEY=GRAPH_FINGERPRINT
+PROJECTION_SCHEMA=${PROJECTION_SCHEMA}
+SNAPSHOT_SOURCE_TIME=${sourceTime}
 GRAPH_FINGERPRINT=${projection.fingerprint}
 MERMAID_KIND=flowchart
 MERMAID_STRUCTURAL_VALIDATION=PASS

@@ -19,6 +19,7 @@ import { MenuContaCentralDark } from "@/components/central/MenuContaCentralDark"
 import { HermesOneWebLocal } from "@/components/central/HermesOneWebLocal";
 import { useModulosCockpit } from "@/lib/modulos-cockpit";
 import { CentralNotificacoes } from "@/components/central/CentralNotificacoes";
+import { CentralReleases } from "@/components/central/CentralReleases";
 import { SyncActionButton } from "@/components/central/SyncActionButton";
 import { SyncLoopIcon } from "@/components/central/SyncLoopIcon";
 import { PainelPR1873 } from "@/components/central/PainelPR1873";
@@ -709,6 +710,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
                 onSair={sair}
               />
             )}
+            {autenticado ? <CentralReleases /> : null}
             {autenticado ? (
               <span data-cd-header-bell="right-of-account" className="shrink-0 [&_button]:!size-9 [&_button]:rounded-md [&_button]:border [&_button]:border-border">
                 <CentralNotificacoes modo="sininho" abrirCentral={() => {

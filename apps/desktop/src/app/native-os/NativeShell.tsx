@@ -13,6 +13,7 @@ import data from "./native-data.json";
 import { CentralDarkEye } from "@/components/brand-mark";
 import { NativePage } from "./NativePages";
 import { AgentBridgeView } from "./AgentBridgeView";
+import { BrandMark } from "../../../../bootstrap-installer/src/components/brand-mark";
 import "./native-shell.css";
 
 const WIDTH_KEY = "centraldark-casa-sidebar-width";
@@ -27,7 +28,7 @@ const ICONS = {
   "forja-regras": ShieldCheck, "forja-inventario": ClipboardList,
   "gram-permissions": ShieldCheck, hermes: CentralDarkEye, goals: Target,
   "dream-reviewer": Clock3, genesis: Sparkles, obsidian: BookText,
-  pr1873: Code2, gram: MessageCircle, unigram: MessageCircle,
+  openbot: Bot, pr1873: Code2, gram: MessageCircle, unigram: MessageCircle,
   downloads: FileText, evidencias: ClipboardList
 };
 const GROUP_ICONS = {
@@ -58,7 +59,7 @@ function NavEntry({ id, label, active, collapsed, onNavigate, Icon = Grid2X2, pr
     title={collapsed ? label : undefined}
     aria-current={active ? "page" : undefined}
     aria-label={label} onClick={() => onNavigate(id)}>
-    <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
+    {Icon === CentralDarkEye ? <CentralDarkEye size={19} animated={id === "agent"} /> : <Icon size={19} strokeWidth={1.75} aria-hidden="true" />}
     <span className="cdos-nav-label">{label}</span>
   </button>;
 }
@@ -191,6 +192,10 @@ export function NativeShell({ children }) {
     ? (() => {
         const group = data.sections.find(item => item.label === flyout.key);
         const links = group?.items.filter(([id]) => !EXCLUDED.has(id)) || [];
+        if (import.meta.env.DEV) {
+          const hermesIndex = links.findIndex(([id]) => id === "hermes");
+          if (hermesIndex >= 0) links.splice(hermesIndex + 1, 0, ["openbot", "OpenBot"]);
+        }
         return flyout.key === "Acompanhar"
           ? [...links, ["evidencias", "Evidências"]]
           : links;
@@ -288,7 +293,7 @@ export function NativeShell({ children }) {
     <aside ref={sidebarRef} id="cdos-sidebar" className="cdos-sidebar" aria-label="Navegação CENTRALDARK · OS">
       <div className="cdos-sidebar-header">
         <div className="cdos-brand">
-          <span className="cdos-brand-box"><CentralDarkEye className="cdos-brand-mark" /></span>
+          <BrandMark className="cdos-brand-box" />
           <span className="cdos-brand-text"><strong>CentralDark</strong>
             <small>CENTRALDARK · OS</small></span>
         </div>
@@ -388,10 +393,13 @@ export function NativeShell({ children }) {
         {flyoutItems.map(([id, label]) => {
           const Icon = ICONS[id] || Grid2X2;
           const target = sectionDestination(id);
+          const pendingIntegration = id === "openbot";
           return <button type="button" role="menuitem" key={id}
+            disabled={pendingIntegration}
+            title={pendingIntegration ? "OpenBot ainda não integrado" : undefined}
             aria-current={page === target ? "page" : undefined}
-            onClick={() => { dismissFlyout(); navigate(target); }}>
-            <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+            onClick={pendingIntegration ? undefined : () => { dismissFlyout(); navigate(target); }}>
+            {Icon === CentralDarkEye ? <CentralDarkEye size={18} /> : <Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
             <span>{label}</span>
           </button>;
         })}
