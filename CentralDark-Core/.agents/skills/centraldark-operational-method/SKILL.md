@@ -31,7 +31,14 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 
 1. **Identificar o contêiner e o consumidor.** Texto Markdown dentro de uma string JavaScript continua sujeito à sintaxe JavaScript. YAML continua sujeito à estrutura YAML; um bloco de workflow também precisa respeitar o contrato do GitHub Actions.
 2. **YAML:** reutilizar a skill existente [yaml-validation-house-standard](../yaml-validation-house-standard/SKILL.md). Conferir parse, chaves duplicadas, estrutura e schema/consumidor aplicável. Parser que sobrescreve chave repetida não prova `DUPLICATE_KEYS=PASS`.
-3. **JavaScript com template literal:** se o texto inserido contém crase literal, escapar como `\\``; se contém a sequência literal `${`, impedir interpolação com `\\${`. Não aplicar escapes indiscriminadamente: conferir o texto pretendido e a sintaxe resultante.
+3. **JavaScript com template literal:** se o texto inserido contém crase literal ou `${` literal, proteger esses caracteres para que não fechem a string nem iniciem interpolação. A representação exata fica visível neste exemplo:
+
+```text
+crase literal: \`
+interpolação literal: \${
+```
+
+Não aplicar escapes indiscriminadamente: conferir o texto pretendido e a sintaxe resultante.
 4. **Validar o arquivo inteiro no mesmo candidato:** reutilizar `node --check <arquivo>`, compilação e testes já existentes conforme o consumidor. Quando a falha for de escape, acrescentar contraprova negativa que remova o escape e confirme que o parser rejeita o fixture; o caso correto também deve passar.
 5. **Fechar o ciclo:** readback do mesmo SHA, teste positivo, teste negativo quando pertinente e contraprova do consumidor. Se o parser ou runtime necessário não estiver disponível, registrar PENDENTE; leitura visual ou texto bem formatado não é prova de compilação.
 
