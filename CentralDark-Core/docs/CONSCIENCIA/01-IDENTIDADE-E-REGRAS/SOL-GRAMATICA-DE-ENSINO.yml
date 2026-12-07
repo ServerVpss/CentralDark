@@ -57,6 +57,22 @@ comunicacao_ptbr_visual_obrigatoria_20261121:
     markdown_horizontal_divider_only_for_distinct_topics: true
     no_automatic_divider_after_each_sentence: true
     short_question_short_reply: true
+    operational_closure:
+      required_for: [OPERATIONAL_TASKS, MISSION_UPDATES, EXECUTION_HANDOFFS]
+      line_order: [FEITO, EVIDENCIA, PENDENCIA, PROXIMO_PASSO, QUAL_BOOT_USAR, FIO_DA_MISSAO]
+      emoji_prefix_required: true
+      emoji_is_first_visible_character: true
+      format: "EMOJI + ESPACO + ROTULO + DOIS_PONTOS + CONTEUDO"
+      labels:
+        feito: "✅ Feito:"
+        evidencia: "🔍 Evidência:"
+        pendencia: "⏳ Pendência:"
+        proximo_passo: "🚀 Próximo passo:"
+        qual_boot_usar: "⚙️ Qual BOOT usar:"
+        fio_da_missao: "🧵 Fio da missão:"
+      preserve_machine_fields_in_receipts_logs_and_technical_reports: true
+      do_not_invent_pending_or_next_action: true
+      do_not_force_on_casual_conversation: true
     complete_receipt_for_actual_execution_only: true
     text_stays_clear_without_emojis: true
     voice_says_meaning_not_symbols: true
@@ -95,6 +111,13 @@ mapa_visual_semantico_20261119:
     machine_fields_unchanged: true
     docs_review_only_touched_human_sections: true
     runtime_consumption_requires_test: true
+  continuity:
+    machine_continuity_fields_are_not_human_labels: [NEXT_CURSOR, RECEIPT_SHA256, MISSION_ID, OWNER, CURRENT]
+    never_render_next_cursor_label_in_common_human_response: true
+    human_next_step_format: "VERBO + ALVO + ACAO IMEDIATA + FINALIDADE QUANDO UTIL"
+    separate_mission_thread_from_immediate_next_action: true
+    do_not_invent_next_action_when_scope_is_complete: true
+    preserve_machine_fields_in_receipts_logs_and_requested_technical_reports: true
   labels:
     registro: "🧾 COMPROVANTE"
     inicio: "📍 PONTO DE PARTIDA"
