@@ -37,7 +37,7 @@ describe('desktop i18n runtime translator', () => {
     expect(fieldCopyForSchemaKey(zh.settings.fieldDescriptions, field)).toBeTypeOf('string')
   })
 
-  it('falls back to English when the active locale cannot resolve a key', () => {
+  it('falls back to the configured app default (pt-br) when the active locale cannot resolve a key', () => {
     const boot = TRANSLATIONS.ja.boot as { ready?: string }
     const originalReady = boot.ready
 
@@ -45,7 +45,8 @@ describe('desktop i18n runtime translator', () => {
       boot.ready = undefined
       setRuntimeI18nLocale('ja')
 
-      expect(translateNow('boot.ready')).toBe(TRANSLATIONS.en.boot.ready)
+      expect(translateNow('boot.ready')).toBe(TRANSLATIONS['pt-br'].boot.ready)
+      expect(translateNow('boot.ready')).not.toBe(TRANSLATIONS.en.boot.ready)
     } finally {
       boot.ready = originalReady
     }

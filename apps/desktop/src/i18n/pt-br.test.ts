@@ -23,11 +23,20 @@ describe('Português (Brasil) integrado ao Desktop', () => {
   })
 
   it('cobre todas as chaves textuais do catálogo inglês; elementos estruturados ficam tipados', () => {
+    const pt = TRANSLATIONS['pt-br']
+    expect(pt.settings.backup.replaces).toContain('Mem\u00f3ria')
+    expect(pt.settings.backup.keeps).toContain('Modelo e provedor')
+    expect(pt.settings.backup.replaces).toHaveLength(en.settings.backup.replaces.length)
+    expect(pt.settings.backup.keeps).toHaveLength(en.settings.backup.keeps.length)
+    expect(pt.settings.backup.replaces).not.toEqual(en.settings.backup.replaces)
+    expect(pt.settings.backup.keeps).not.toEqual(en.settings.backup.keeps)
     const missing = flattenMessageKeys(en).filter(key => !(key in messages))
     expect(missing.sort()).toEqual([
       'composer.followUpPlaceholders',
       'composer.newSessionPlaceholders',
       'intro.custom',
+      'settings.backup.keeps',
+      'settings.backup.replaces',
       'sidebar.projects.branchOff'
     ])
   })
