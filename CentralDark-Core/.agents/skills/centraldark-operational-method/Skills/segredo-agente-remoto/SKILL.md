@@ -1,6 +1,6 @@
 ---
 name: segredo-agente-remoto
-description: Operar o Segredo Agente Remoto na Casa CentralDark. Usar ao pedir Halo/Hallo, Cua ou mouse virtual, reconhecimento de monitores e aplicativos, campos de digitacao, escrever, digitar, enviar, delegar ou retornar entre agentes via Remote Desktop Commander. Em operacao de interface, coordenar Halo no destino + cursor virtual Cua no controle real + input autorizado + readback; SOMENTE HALO permanece isolado. Reutilizar owners existentes, preservar rascunhos e respeitar autorizacao e bloqueios reais.
+description: Operar o Segredo Agente Remoto na Casa CentralDark. Usar ao pedir Halo/Hallo, Cua ou mouse virtual, reconhecimento de monitores e aplicativos, campos de digitacao, escrever, digitar, enviar, delegar ou retornar entre agentes via Remote Desktop Commander. Em operacao de interface, coordenar Halo no destino + cursor virtual Cua no controle real + input autorizado + readback; SOMENTE HALO permanece isolado. Reutilizar owners existentes, preservar rascunhos e respeitar autorizacao e bloqueios reais. Para Piper/Paperclip, carregar o setor local paperclip/ para listar, localizar e operar controles autorizados em lote.
 ---
 
 # SEGREDO AGENTE REMOTO
@@ -11,17 +11,17 @@ Adaptador de entrada, nao um novo owner, renderer ou motor de automacao.
 
 - Ler `CentralDark-Core/CENTRALDARK_AI_BOOT.yaml` e `CentralDark-Core/LEIA-ME-IA.md` em `ServerVpss/CentralDark@main`, depois a Skill Mae e a receita visual vigente. Usar os Aprendizados e Lembrancas apontados pelo BOOT. Consultar [owners-e-recibo.md](references/owners-e-recibo.md) para caminhos e provas.
 - Interpretar "Halo", "Hallo", "acende o Halo" como o renderer nativo do aplicativo Segredo Agente Remoto. `blink_cursor.py` e Visual Blink do Hermes/Cua, NAO o Halo. Nao executar Cua nem mover o mouse quando o pedido for somente Halo.
-- Reutilizar a rota autorizada da Casa e o processo `centraldark-halo-lite` ja em execucao. Nao reiniciar, instalar, criar daemon, copiar scripts, editar o renderer ou fazer deploy para um teste visual.
+- Reutilizar a rota autorizada da Casa e o aplicativo **Segredo Agente Remoto**, imagem Windows `SegredoAgenteRemoto.exe` (processo `SegredoAgenteRemoto`), ja em execucao. Desde a v0.1.8 o Halo integra o mesmo aplicativo; `centraldark-halo-lite.exe` e `CentralDarkHalo.exe` sao nomes historicos, nao pre-requisitos nem motivos para restaurar um segundo renderer. Em outra instalacao, reconhecer o executavel vivo e provar seu vinculo ao owner; se houver mais de um candidato, resolver o escritor/renderer real antes de agir. Nao reiniciar, instalar, criar daemon, copiar scripts, editar o renderer ou fazer deploy para um teste visual.
 
 ## 2. Resolver alvo e estado
 
 - Reusar `Identify-CentralDarkMonitors.ps1 -ListWindows` e UI Automation somente leitura quando a identidade mudar. Na Casa, a numeracao humana e 1=direita, 2=superior, 3=esquerda, 4=centro inferior; reconfirmar geometria atual e hardware quando necessario. HWND distingue janelas que compartilham PID. Nao fixar PID, HWND, coordenadas ou DISPLAYn historicos.
-- Resolver o diretorio do executavel em execucao e o script `scripts/windows/Test-State.ps1` no mesmo checkout. Confirmar o processo unico, o arquivo de estado selecionado pelo owner (`.centraldark-halo/state.json`, fallback `.codex-halo/state.json`) e o estado idle. Preservar atividade real ou outro escritor.
-- Distinguir as janelas auxiliares de 16x16 e a janela de controle das janelas de overlay. Conferir somente os overlays visiveis do PID do Halo, com retangulo compativel com o alvo; nao confundir janela auxiliar com atividade.
+- Resolver separadamente (1) a imagem instalada pelo processo vivo, seu PID, ProductName e versao; (2) o helper `scripts/windows/Test-State.ps1` no owner canonico `CentralDark-Core/apps/modulos/centraldark-halo-main/`. O diretorio de instalacao do Agente Remoto nao e o checkout do helper. O identificador persistente `com.centraldark.halo`, a pasta do owner e o contrato `.centraldark-halo/state.json` (fallback `.codex-halo/state.json`) permanecem validos; nao renomear esses caminhos por causa do nome do EXE. Confirmar processo unico, estado idle e consumo real do evento; preservar atividade ou escritor alheio.
+- Distinguir as janelas auxiliares de 16x16 e a janela de controle das janelas de overlay, mesmo quando todas pertencem ao PID do SegredoAgenteRemoto e compartilham o titulo Segredo Agente Remoto. Conferir delta de janelas visiveis do renderer antes/durante/depois, retangulo do alvo, estado e limpeza; nome do processo ou JSON escrito isoladamente nao provam renderizacao.
 
 ## 3. Acionar o Halo nativo
 
-Executar o script existente no checkout do aplicativo ativo. Exemplo para o monitor humano 4:
+Executar o helper existente do owner canonico, separado do diretorio de instalacao do aplicativo, depois de confirmar seu contrato com o renderer vivo. Exemplo para o monitor humano 4:
 
 ```powershell
 & $haloScript -State working -Monitor 4
@@ -107,7 +107,7 @@ Ao receber "agentes a postos", "ja estao no local", "calibre as telas", "reconhe
 
 ### Executor de digitacao e delegacao autorizadas (Casa)
 
-**Ferramentas coordenadas, nao alternativas:** a rota existente e `Remote Desktop Commander` -> Windows Casa. O Halo nativo (`centraldark-halo-lite` + `Test-State.ps1`) marca ONDE o agente esta trabalhando; o cursor virtual pertence ao owner `centraldark-hermes-visual-computer-use` e usa o `cua-driver` para apontar o controle real; `System.Windows.Automation` (UIA) resolve alvo/estado e executa `ValuePattern.SetValue`/`InvokePattern` quando autorizados. Em operacao de interface, coordenar os tres componentes no mesmo PID/HWND/monitor/controle; nao escolher um deles arbitrariamente, nao criar servico/daemon/renderer/input paralelo e nao fixar IDs/coordenadas historicos.
+**Ferramentas coordenadas, nao alternativas:** a rota existente e `Remote Desktop Commander` -> Windows Casa. O Halo nativo (aplicativo `SegredoAgenteRemoto.exe` + helper `Test-State.ps1` do owner `centraldark-halo-main`) marca ONDE o agente esta trabalhando; o cursor virtual pertence ao owner `centraldark-hermes-visual-computer-use` e usa o `cua-driver` para apontar o controle real; `System.Windows.Automation` (UIA) resolve alvo/estado e executa `ValuePattern.SetValue`/`InvokePattern` quando autorizados. Em operacao de interface, coordenar os tres componentes no mesmo PID/HWND/monitor/controle; nao escolher um deles arbitrariamente, nao criar servico/daemon/renderer/input paralelo e nao fixar IDs/coordenadas historicos.
 
 **Interpretacao obrigatoria da intencao:**
 - `DIGITAR` / `ESCREVER`: Halo working + cursor Cua no campo real + classificacao do compositor + input + readback + Halo completed + idle/cleanup. `SEND=0`.
@@ -138,6 +138,10 @@ Ao receber "agentes a postos", "ja estao no local", "calibre as telas", "reconhe
 
 **Ciclo de produto (Core):** usar este adaptador como bancada de cristalizacao. Provar localmente -> obter aceite humano aplicavel -> atualizar a mesma skill e seu recibo -> empacotar -> testar o consumo pelo loader/IA API dentro do Segredo Agente Remoto ja existente, com input bloqueado ate nova autorizacao -> conferir efeito e contraprova -> incorporar a receita no owner canonico do Core/MAIN pelo fluxo Git vigente. Nao copiar HWID, HWND, coordenadas, dados de conversas ou segredos da Casa para o pacote de clientes. Preservar limites do cliente, sessoes e permissao. Pacote validado nao significa loader integrado, implantado ou consumido; testar o runtime do aplicativo separadamente. Sem criar outro renderer, dispatcher, scheduler ou motor de input.
 
+
+## 6.1 Setor Paperclip / Piper — automacao local de interface
+
+Para uma intencao Paperclip, reutilizar [paperclip/README.md](paperclip/README.md), o [catalogo](paperclip/catalog.json) e o executor `paperclip/Invoke-Paperclip.ps1`. Este setor e um adaptador temporario da skill, nao outro MCP, fila ou servidor. Preferir API/conector Piper quando a capacidade existir; usar UI local autorizada para a lacuna real. Carregar o catalogo de rotas e a lista viva de controles do documento, planejar somente operacoes declaradas e executar em um lote, com uma sessao Halo/Cua, alvo semantico dinamico, readback por etapa e cleanup. **FAST_FILTER_50MS e o padrao obrigatorio de Run:** filtrar nativamente os tipos de controle da acao, consultar somente guardas/pos-condicoes necessarias, polling de 50 ms ate readback e medir cada etapa; manter List integral sob demanda. Nao confundir polling com latencia de clique. Usar `settings.back` para retornar ao menu principal quando a rota estiver em Settings. Nao fixar coordenadas, nao clicar em todos os botoes por inventario, nao reler a interface inteira por ritual e nao confundir fonte upstream com versao instalada. Login, consentimento, segredos e operacoes sensiveis permanecem na fronteira humana. Se mudar a interface, recalibrar apenas o setor afetado; atualizar o mesmo catalogo/receita com prova, nao criar outro executor. `CATALOGO != RUNTIME != EFEITO`; offline significa que o mapa e o executor sao locais, nao que o SaaS dispense rede.
 
 ## 7. Contrato obrigatorio de evolucao (!EVOLVE) - fechamento integral
 
