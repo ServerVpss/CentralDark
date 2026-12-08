@@ -1,8 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-
 import { RealtimeClient } from "@supabase/realtime-js";
+
 const BridgePanel = lazy(() => import("./BridgePanel"));
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import "./RemoteAgentLogin.css";
 import { recordDiagnostic, observeDiagnostic } from "../agentDiagnostics";
 
@@ -118,8 +118,6 @@ export function RemoteAgentLogin() {
 
   useEffect(() => () => realtimeStop.current?.(), []);
 
-
-
   useEffect(() => {
     if (!isTauri()) return;
     let active = true;
@@ -231,6 +229,7 @@ export function RemoteAgentLogin() {
     }
   }, [signedIn]);
 
+  // Same private Broadcast topic/event used by the existing Commander.
   // The native session owner remains responsible for login and token renewal.
   // This subscription receives notifications only; it does not grant tool access.
   const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void): (() => void) => {
@@ -332,12 +331,11 @@ export function RemoteAgentLogin() {
     const centralDark = {
       isNative: native,
       canPair: native && remember,
-      canStartBridge: false,
       getAuthStatus: async () => ({
         authenticated: true, checking: false, sessionStartedAt, user: { email },
       }),
-      getStatus: async () => {
-        const health = native
+      getStatus: async (streamConnected = false) => {
+        const health = native && !streamConnected
           ? await observeDiagnostic("bridge-ipc", invoke<Record<string, unknown>>("local_bridge_health")).catch(() => ({
               reachable: false, engineConnected: false, remoteVendor: false,
             }))
@@ -367,7 +365,9 @@ export function RemoteAgentLogin() {
         ? invoke("approve_remote_pairing", { traceId })
         : Promise.reject(new Error("AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO")),
       recordDiagnostic,
-      startBridge: () => Promise.reject(new Error("MOTOR_REMOTO_AINDA_NAO_VINCULADO")),
+      getLiveLogs: () => native
+        ? invoke<string[]>("recent_remote_bridge_logs")
+        : Promise.resolve([]),
       openCockpit: async () => {
         if (native) {
           // URL fixa; Explorer abre no navegador padrao, sem segundo WebView.
@@ -376,13 +376,37 @@ export function RemoteAgentLogin() {
           window.open("https://admin.centralldark.com", "_blank", "noopener,noreferrer");
         }
       },
-      onPairingStatus: (callback: (value: unknown) => void) => {
-        if (!native || !remember) return () => {};
-        const interval = window.setInterval(() => {
-          void observeDiagnostic("pairing-ipc", invoke("remote_pairing_status")).then(callback).catch(() => {});
-        }, 5000);
-        return () => window.clearInterval(interval);
-      },
+      subscribeLocalHealth: native ? (report: (event: { state: string; observedAt?: number; health?: Record<string, unknown> }) => void) => {
+        let active = true;
+        let retry: number | undefined;
+        let streamId: number | undefined;
+        const connect = async () => {
+          if (!active) return;
+          const channel = new Channel<{ state: string; observedAt?: number; health?: Record<string, unknown> }>();
+          const retryLater = () => {
+            if (!active || retry !== undefined) return;
+            retry = window.setTimeout(() => { retry = undefined; void connect(); }, 2500);
+          };
+          channel.onmessage = (event) => {
+            if (!active) return;
+            report(event);
+            if (event.state === "DISCONNECTED") retryLater();
+          };
+          try {
+            const id = await invoke<number>("start_local_health_stream", { onEvent: channel });
+            if (!active) await invoke("stop_local_health_stream", { streamId: id });
+            else streamId = id;
+          } catch {
+            if (active) { report({ state: "DISCONNECTED" }); retryLater(); }
+          }
+        };
+        void connect();
+        return () => {
+          active = false;
+          if (retry !== undefined) window.clearTimeout(retry);
+          if (streamId !== undefined) void invoke("stop_local_health_stream", { streamId }).catch(() => {});
+        };
+      } : undefined,
       subscribeRealtime: native && remember ? subscribeRealtime : undefined,
       logout: async () => {
         realtimeStop.current?.();
