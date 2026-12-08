@@ -5,19 +5,19 @@ Objetivo: evoluir a Skill existente, sem duplicar arquitetura, com receitas test
 | Marco | Escopo | Critérios | Entrega / gate de saída | Estado inicial |
 |---|---|---|---|---|
 | M01 | Recuperar arquitetura | A01-A04, G04-G06, F02 | Owner vigente, baseline, seis receitas, identidade e checkpoint preservados | PARCIAL: fontes localizadas; teste de preservação desta alteração a verificar |
-| M02 | Mapear executores | B01-B06 | Inventário por GUID e rotas reais; testes mínimos; seleção por alvo; nenhuma duplicação de build | PARCIAL: 14 registros e 12 nomes distintos observados; reconciliação/testes pendentes |
+| M02 | Mapear executores | B01-B06 | Inventário por GUID e rotas reais; testes mínimos; seleção por alvo; nenhuma duplicação de build | PARCIAL: inventário histórico 14 registros/12 nomes; preflight x64 comprovado em 08/12; GUIDs, seleção automática e demais rotas pendentes |
 | M03 | Diagnóstico e pesquisa | C01-C06 | Incidentes rastreáveis, causa, antirreceita, fonte oficial/upstream, EVOLVE | PARCIAL: levantamento inicial; cobertura e prova pendentes |
 | M04 | Implementar Developer | D01-D07, F01 | Índice, resolvedor, receitas especializadas e comandos reproduzíveis; preservar as seis receitas | PENDENTE |
-| M05 | Integrar superfícies | D05-D08, B06, E07 | Visual Studio, Forja, Desktop, Hermes, GitHub e Mini TUI existentes, com readback pertinente | PENDENTE |
+| M05 | Integrar superfícies | D05-D08, B06, E07 | Visual Studio, Forja, Desktop, Hermes, GitHub e Mini TUI existentes, com readback pertinente | PARCIAL: loader Hermes comprovado no baseline; execução integrada e Mini TUI pendentes |
 | M06 | Testar equivalência e regressão | A05, E01-E04, E06-E07 | Testes mínimos positivos/negativos, mesmos alvos, logs, exit, hashes e contraprovas | PENDENTE |
 | M07 | Cristalizar | E05, C05-C06, G02-G03, G06, G08-G10 | Cada receita aprovada com teste, evidência, anti-receita, limites e próximo cursor dentro da Skill | PENDENTE |
-| M08 | Aceitar e preparar instalação | F03-F06, E08, G01, G07 | 100% aplicável comprovado, FIXED_POINT conforme gate canônico; empacotar somente por autorização expressa; provar consumo no ChatGPT após instalação | BLOQUEIO DE AUTORIZAÇÃO: empacotamento suspenso |
+| M08 | Aceitar e preparar instalação | F03-F06, E08, G01, G07, G10 | 100% aplicável comprovado, FIXED_POINT conforme gate canônico; em cada evolução material desta Skill, confirmar MAIN, Casa/Hermes N/N, backup e reempacotar integralmente; provar consumo no ChatGPT após instalação autorizada | PENDENTE: aceite global e consumo ChatGPT; não bloqueia o reempacotamento obrigatório |
 
 ## Fluxo de continuidade
 
-M01 → M02 → M03 → M04 → M05 → M06 → M07 → M08. Reutilizar evidências ainda válidas; não repetir fases aprovadas. Leituras independentes podem ser paralelas; uma escrita por escopo. Em falha, voltar ao menor cone causal, aplicar !SELF-CORRECTION e !EVOLVE, retestar e registrar no mesmo owner. Não iniciar operações de empacotamento, instalação ou publicação automaticamente.
+M01 → M02 → M03 → M04 → M05 → M06 → M07 → M08. Reutilizar evidências ainda válidas; não repetir fases aprovadas. Leituras independentes podem ser paralelas; uma escrita por escopo. Em falha, voltar ao menor cone causal, aplicar !SELF-CORRECTION e !EVOLVE, retestar e registrar no mesmo owner. Reempacotar a `centraldark-visual-studio-build` completa a cada evolução material, conforme [contrato exclusivo](../SKILL.md#contrato-obrigatório-de-evolução--paridade-main-casa-e-hermes), inclusive como candidato quando houver bloqueio. Não estender a outras Skills nem confundir a obrigação de empacotar com autorização de instalar/publicar.
 
-NEXT_CURSOR: reconciliar inventário dos perfis e validar resolvedor de executores; implementar referências e testes no owner existente. Este roadmap não altera o estado vivo de build, runtime ou CI.
+NEXT_CURSOR: preservar preflight e loader comprovados no [checklist](CHECKLIST.md#evidência-focal--08122026); reconciliar inventário dos perfis por GUID e validar o resolvedor de executores existente; localizar o owner real de eventos do Mini TUI antes de integrar ou testar D08. Este roadmap não altera o estado vivo de build, runtime ou CI.
 
 ## Continuacao apos cada uso
 

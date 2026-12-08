@@ -57,7 +57,7 @@ Total: 49 critérios. Estado inicial: não marcado; evidência anterior só cont
 - [ ] F03 — Validar 100% dos critérios aplicáveis com provas; registrar justificativa de N/A, sem excluir falhas.
 - [ ] F04 — Resolver pendências críticas, sem manipular testes ou inventar evidências.
 - [ ] F05 — Comprovar FIXED_POINT conforme owner e régua Michelin vigentes.
-- [ ] F06 — Manter empacotamento suspenso até autorização expressa do CHEFE.
+- [ ] F06 — Reempacotar a Skill completa em `skill.zip` após cada evolução material, preservar receitas e recursos, validar N/N e SHA-256; se houver bloqueio, identificar o pacote como candidato, sem dispensar a entrega.
 
 ## Método operacional
 
@@ -71,10 +71,18 @@ Total: 49 critérios. Estado inicial: não marcado; evidência anterior só cont
 
 - [ ] G08 — Revisar os quatro documentos e receitas afetadas em cada uso real; atualizar com prova ou registrar NOOP_JUSTIFIED/BLOCKED no rastro existente.
 - [ ] G09 — Reconciliar melhorias comprovadas com o owner da Skill Mae e indice; validar caminhos relativos e raiz Git resolvida.
-- [ ] G10 — Confirmar sincronizacao de checkout, MAIN e consumidor quando aplicavel; nao presumir atualizacao de pacote instalado.
+- [ ] G10 — Em toda evolução material desta Skill, exigir MAIN confirmada, Casa e Hermes N/N arquivos canônicos, backup e pacote integral verificados; registrar carregamento separadamente. Sem delta, NOOP_JUSTIFIED. Não estender este ciclo a outras Skills.
 
 ## Registro de prova por critério
 
 `ID | estado (PASS/FAIL/PENDING/NOT_RUN/N/A) | ambiente | owner | revisão | comando | exit | evidência/hash | contraprova | próximo cursor`
 
-Não marcar aprovação geral por quantidade de arquivos escritos, instalação de dependências ou HTTP 200 isolado. O denominador é o conjunto de critérios aplicáveis, com N/A justificado e registrado separadamente. A autorização de empacotamento e a instalação no ChatGPT são fronteiras distintas.
+Não marcar aprovação geral por quantidade de arquivos escritos, instalação de dependências ou HTTP 200 isolado. O denominador é o conjunto de critérios aplicáveis, com N/A justificado e registrado separadamente. O reempacotamento integral é obrigatório neste escopo e não autoriza instalação no ChatGPT, publicação ou bypass de gates.
+
+## Evidência focal — 08/12/2026
+
+Baseline MAIN `5d008dfc48ffa39602be6505bc883dc25206c762`, SKILL.md blob `2ba192e9090d46e4878b04e1087a44f69c3731cb`; Casa/Hermes 7/7 arquivos canônicos. Provas deste baseline, não aceite global dos critérios:
+
+- B02/B04 (parcial): `vswhere -products * -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json` retornou uma instância completa e launchable (Community 18.11.12328.437). A receita existente `Launch-VsDevShell.ps1 -Arch amd64 -HostArch amd64 -SkipAutomaticLocation` ativou o processo PID 52356; `Get-Command MSBuild.exe,cl.exe,link.exe` encontrou os binários x64, MSVC 14.51.36231 e SDK 10.0.26100.0. `MSBuild.exe -version -nologo` retornou 18.11.1.51303, exit 0; `dotnet --list-sdks` exit 0. Sem compilação, linkedição ou teste Developer CMD. [Fonte oficial](https://learn.microsoft.com/pt-br/visualstudio/ide/reference/command-prompt-powershell) consultada em 08/12/2026.
+- E07 (parcial): no Python do Hermes instalado, `tools.skills_tool.skill_view("centraldark-visual-studio-build", preprocess=False)` retornou success=true, readiness=available, diretório da filha correto e conteúdo idêntico ao SKILL.md instalado (SHA-256 `de61df4347ebebd40bc79f8f2546dd57c74a523791299cbd8329fd7552aaa62c`); catálogo encontrou uma identidade, exit 0. Não comprova uso por um modelo, build ou instalação no ChatGPT.
+- B01/B03/D08: perfis por GUID, seleção automática de executores e integração de eventos do Mini TUI permanecem PENDENTES. Preservar os owners existentes; descoberta de comandos e presença da janela não provam execução integrada.
