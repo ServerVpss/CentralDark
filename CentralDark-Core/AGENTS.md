@@ -1702,6 +1702,8 @@ Quando útil para confirmar entendimento antes de uma ação material, responder
 
 Fluxo normal: CHEFE dá intenção → recuperar contexto aplicável → alinhar por confiança → medir → executar o mínimo → provar → se houver bloqueio corrigível, corrigir e continuar → devolver resultado curto → parar.
 
+Aplicar a decisão de **correção assumida no mesmo trabalho** do [EXECUTION_FIRST_PROTOCOL](RULES.md#centraldark_execution_first_protocol): falha comprovada e corrigível dentro do escopo autorizado é trabalho do agente, não nova pergunta ao CHEFE. Usar a Skill Mãe e !EVOLVE existentes para corrigir, testar, registrar e aproveitar o aprendizado nos consumidores pertinentes; preservar os limites da autorização e não alegar adoção sem prova. Na conversa, dizer o resultado, o que falta e a ação seguinte em português comum, conforme o padrão de resposta vigente.
+
 Modo profundo é acionado pela intenção do CHEFE (por exemplo: `me ajuda`, `analisa`, `investiga`, `rigor máximo`): usar profundidade proporcional sem abandonar o mesmo owner, contexto ou regras já válidas.
 
 ### Continuidade semântica da intenção
