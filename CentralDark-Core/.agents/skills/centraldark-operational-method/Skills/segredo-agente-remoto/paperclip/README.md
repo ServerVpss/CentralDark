@@ -25,6 +25,10 @@ Se o alvo já estiver na etapa desejada, remova as etapas anteriores. Não reabr
 
 ## Método rápido e verificável
 
+**Padrão `FAST_FILTER_50MS` (sempre em `Run`):** pesquisa nativa de UIA por tipo de controle e por nome exato nas guardas/pós-condições, com verificação por prefixo quando necessária; intervalo de polling de 50 ms. `List` continua integral. Retornar de Settings via `settings.back` antes de acionar o menu principal. Medir `elapsed_ms` por etapa e o total; 50 ms é intervalo de consulta, não duração garantida de um clique. Manter revalidação do alvo após mover o cursor, despacho único, readback e cleanup; parar em alvo ausente sem repetição cega.
+
+Referência de implementação: [Microsoft UI Automation FindAll](https://learn.microsoft.com/en-us/dotnet/api/system.windows.automation.automationelement.findall).
+
 1. Fonte upstream → catálogo local → inventário vivo uma vez por página, incluindo controles offscreen, role, nome acessível, visibilidade, enabled e AutomationId. Listagem não lê valores de editores; nunca registra URL com query de OAuth. Se houver nomes privados, manter a saída somente no ambiente autorizado. A árvore UIA representa controles expostos, não todos os estados possíveis; abrir setores adicionais somente com navegação autorizada.
 2. Planejar a sequência semântica: ação por ID, estado de origem, controle único e resultado esperado. Reutilizar o catálogo; resolver a posição viva no momento do input. Se houver ambiguidade, campo ocupado, janela encoberta, rota ou workspace divergente, parar com cursor explícito. Não clicar em tudo para mapear.
 3. Rodar um lote limitado a 12 etapas. Uma sessão Cua, um Halo nativo, um escritor. Revalidar o alvo e hit-test pelo controle e janela, mover apenas o cursor virtual e fazer exatamente um clique em background ou um SetValue; aguardar o readback necessário. Se o SetValue já estiver comprovado, não repetir. Se o driver rejeitar o clique, não trocar para input físico nem reexecutar cegamente.

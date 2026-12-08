@@ -338,6 +338,22 @@
       "evidence": "upstream"
     },
     {
+      "id": "settings.back",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Back to app"
+      ],
+      "path": "^/company/settings(/|$)",
+      "post": {
+        "route": "^/(?!company/settings(?:/|$)).*",
+        "control": "Tasks"
+      },
+      "evidence": "live-20261208-demo"
+    },
+    {
       "id": "connectors.search",
       "kind": "fill",
       "roles": [

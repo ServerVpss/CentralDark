@@ -27,4 +27,19 @@ class Catalog(unittest.TestCase):
             self.assertFalse(set(x)&{'x','y','pid','hwnd','window_id'})
     def test_inventory_sections(self):
         self.assertTrue({'tasks','agents','projects','connectors','settings','skills'} <= C['sections'].keys())
+    def test_fast50_default(self):
+        script=(ROOT / 'Invoke-Paperclip.ps1').read_text(encoding='utf-8')
+        self.assertIn("$profile='FAST_FILTER_50MS';$pollMs=50",script)
+        self.assertEqual(script.count('Start-Sleep -Milliseconds $pollMs'),2)
+        self.assertIn('ActionNodes $page.doc $a.roles',script)
+        self.assertIn("if($Mode -eq 'List'){$nodes=@(Desc $docs[0])}",script)
+    def test_supported_native_roles(self):
+        for action in A:
+            self.assertTrue(set(action['roles']) <= {'Button','Hyperlink','Edit'})
+    def test_settings_return(self):
+        a=next(a for a in A if a['id']=='settings.back')
+        self.assertTrue(re.match(a['path'],'/company/settings/instance/environments'))
+        self.assertFalse(re.match(a['post']['route'],'/company/settings'))
+        self.assertTrue(re.match(a['post']['route'],'/apps'))
+        self.assertEqual(a['post']['control'],'Tasks')
 if __name__ == '__main__': unittest.main()

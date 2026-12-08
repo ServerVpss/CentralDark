@@ -7,6 +7,7 @@ param(
     [switch]$AllowConnectionCheck, [ValidateRange(1,5000)][int]$Limit=2000
 )
 $ErrorActionPreference='Stop'
+$profile='FAST_FILTER_50MS';$pollMs=50
 $catalog=Get-Content -LiteralPath (Join-Path $PSScriptRoot 'catalog.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 function OutputJson($o){$o | ConvertTo-Json -Depth 12 -Compress}
 function Plan {
@@ -51,8 +52,27 @@ public static class PaperclipUIA {
 $ae=[System.Windows.Automation.AutomationElement];$scope=[System.Windows.Automation.TreeScope]::Descendants;$trueCondition=[System.Windows.Automation.Condition]::TrueCondition
 function Role($e){$e.Current.ControlType.ProgrammaticName.Replace('ControlType.','')}
 function Desc($e){$e.FindAll($scope,$trueCondition)}
+# Native UIA conditions avoid enumerating the whole document on every action.
+function ByRole($element,$type){
+    $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,$type)
+    $element.FindAll($scope,$cond)
+}
+function ActionNodes($element,$roles){
+    $conditions=[System.Windows.Automation.Condition[]]@(foreach($role in $roles){
+        $type=switch($role){
+            'Hyperlink' {[System.Windows.Automation.ControlType]::Hyperlink}
+            'Button' {[System.Windows.Automation.ControlType]::Button}
+            'Edit' {[System.Windows.Automation.ControlType]::Edit}
+            default {throw ('UNSUPPORTED_CATALOG_ROLE_'+$role)}
+        }
+        [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,$type)
+    })
+    if($conditions.Count -eq 1){$element.FindAll($scope,$conditions[0])}
+    elseif($conditions.Count -gt 1){$element.FindAll($scope,[System.Windows.Automation.OrCondition]::new($conditions))}
+    else{throw 'EMPTY_CATALOG_ROLES'}
+}
 function Address($root){
-    $a=@(Desc $root | Where-Object {(Role $_) -eq 'Edit' -and !$_.Current.IsPassword -and ($_.Current.ClassName -eq 'OmniboxViewViews' -or $_.Current.Name -match 'address (and search )?bar|barra de endere')})
+    $a=@(ByRole $root ([System.Windows.Automation.ControlType]::Edit) | Where-Object {(Role $_) -eq 'Edit' -and !$_.Current.IsPassword -and ($_.Current.ClassName -eq 'OmniboxViewViews' -or $_.Current.Name -match 'address (and search )?bar|barra de endere')})
     if($a.Count -ne 1){throw 'ADDRESS_BAR_NOT_UNIQUE'}
     $raw=$a[0].GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
     if($raw -notmatch '^https?://'){$raw='https://'+$raw};$u=$null
@@ -69,9 +89,10 @@ function Page {
     if(![PaperclipUIA]::IsWindowVisible($hwnd) -or [PaperclipUIA]::IsIconic($hwnd)){throw 'WINDOW_NOT_VISIBLE'}
     $root=$ae::FromHandle($hwnd);if($root.Current.ProcessId -ne $pidTarget){throw 'WINDOW_ID_CHANGED'}
     $path=Address $root
-    $docs=@(Desc $root | Where-Object {(Role $_) -eq 'Document' -and !$_.Current.IsOffscreen -and $_.Current.Name -match 'Paperclip'})
+    $docs=@(ByRole $root ([System.Windows.Automation.ControlType]::Document) | Where-Object {(Role $_) -eq 'Document' -and !$_.Current.IsOffscreen -and $_.Current.Name -match 'Paperclip'})
     if($docs.Count -ne 1){throw 'PAPERCLIP_DOCUMENT_NOT_UNIQUE'}
-    [pscustomobject]@{root=$root;doc=$docs[0];path=$path;nodes=@(Desc $docs[0])}
+    $nodes=@();if($Mode -eq 'List'){$nodes=@(Desc $docs[0])}
+    [pscustomobject]@{root=$root;doc=$docs[0];path=$path;nodes=$nodes}
 }
 function Visible($e){!$e.Current.IsOffscreen -and $e.Current.IsEnabled}
 function ParentMatch($e,$prefix){
@@ -79,12 +100,17 @@ function ParentMatch($e,$prefix){
     for($i=0;$i -lt 12;$i++){$e=$walker.GetParent($e);if(!$e){break};if($e.Current.Name.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)){return $true}};return $false
 }
 function Named($page,$name,$prefix){
-    @($page.nodes|Where-Object {!$_.Current.IsOffscreen -and (($name -and $_.Current.Name -eq $name) -or ($prefix -and $_.Current.Name.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)))})
+    # Prefix checks must still consider every exposed role, including static text.
+    $nodes=if($prefix){Desc $page.doc}elseif($name){
+        $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,[string]$name,[System.Windows.Automation.PropertyConditionFlags]::IgnoreCase)
+        $page.doc.FindAll($scope,$cond)
+    }
+    @($nodes|Where-Object {!$_.Current.IsOffscreen -and (($name -and $_.Current.Name -eq $name) -or ($prefix -and $_.Current.Name.StartsWith($prefix,[StringComparison]::OrdinalIgnoreCase)))})
 }
 function Resolve($page,$a){
     if($page.path -notmatch $a.path){throw ('UNEXPECTED_ROUTE_'+$a.id)}
     if($a.guard -and !(Named $page $a.guard '').Count){throw ('MISSING_CONTEXT_'+$a.id)}
-    $m=@($page.nodes|Where-Object {(Role $_) -in $a.roles -and (Visible $_) -and !$_.Current.IsPassword -and (($_.Current.Name -in $a.names) -or ($a.name_prefix -and $_.Current.Name.StartsWith($a.name_prefix,[StringComparison]::OrdinalIgnoreCase))) -and (ParentMatch $_ $a.ancestor_prefix)})
+    $m=@(ActionNodes $page.doc $a.roles | Where-Object {(Role $_) -in $a.roles -and (Visible $_) -and !$_.Current.IsPassword -and (($_.Current.Name -in $a.names) -or ($a.name_prefix -and $_.Current.Name.StartsWith($a.name_prefix,[StringComparison]::OrdinalIgnoreCase))) -and (ParentMatch $_ $a.ancestor_prefix)})
     if($m.Count -ne 1){throw ('CONTROL_MISSING_OR_AMBIGUOUS_'+$a.id+'_COUNT_'+$m.Count)};return $m[0]
 }
 function ContextName($e){
@@ -133,7 +159,7 @@ function Anchor($e){
 function CheckPost($a,$s){
     $clock=[Diagnostics.Stopwatch]::StartNew()
     do{
-        try{$p=Page}catch{if($_.Exception.Message -match 'ORIGIN_CHANGED|WORKSPACE_CHANGED'){if($a.terminal){return 'AUTH_OR_NAVIGATION_FRONTIER'};throw};if($_.Exception.Message -match 'PAPERCLIP_DOCUMENT_NOT_UNIQUE'){Start-Sleep -Milliseconds 200;continue};throw}
+        try{$p=Page}catch{if($_.Exception.Message -match 'ORIGIN_CHANGED|WORKSPACE_CHANGED'){if($a.terminal){return 'AUTH_OR_NAVIGATION_FRONTIER'};throw};if($_.Exception.Message -match 'PAPERCLIP_DOCUMENT_NOT_UNIQUE'){Start-Sleep -Milliseconds $pollMs;continue};throw}
         if($a.post.value){try{$e=Resolve $p $a;if($e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value -ceq $s.value){return 'VALUE_READBACK'}}catch{}}
         elseif($a.terminal){
             if((Named $p "Paperclip couldn't connect" '').Count -or (Named $p '' 'Paperclip is temporarily unavailable').Count){return 'CONNECTION_CHECK_FAILED'}
@@ -145,7 +171,7 @@ function CheckPost($a,$s){
             if($a.post.control_prefix -and !(Named $p '' $a.post.control_prefix).Count){$ok=$false}
             if($ok){return 'POSTCONDITION_READBACK'}
         }
-        Start-Sleep -Milliseconds 200
+        Start-Sleep -Milliseconds $pollMs
     }while($clock.ElapsedMilliseconds -lt 4500)
     if($a.terminal){return 'CHECK_DISPATCHED_RESULT_UNKNOWN'};throw ('POSTCONDITION_TIMEOUT_'+$a.id)
 }
@@ -154,10 +180,10 @@ try{
     $first=Page;$null=Resolve $first $plan[0].action
     Halo 'working';$null=Cua 'start_session' @{};$started=$true;$null=Cua 'set_agent_cursor_enabled' @{enabled=$true}
     foreach($entry in $plan){
-        $a=$entry.action;$s=$entry.step;$p=Page;$e=Resolve $p $a
+        $stepClock=[Diagnostics.Stopwatch]::StartNew();$a=$entry.action;$s=$entry.step;$p=Page;$e=Resolve $p $a
         if($a.kind -eq 'fill'){
             $v=$e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern);$before=$v.Current.Value
-            if($before -ceq $s.value){$results.Add(@{id=$a.id;effect='ALREADY_EXACT';dispatch=0});continue}
+            if($before -ceq $s.value){$results.Add(@{id=$a.id;effect='ALREADY_EXACT';dispatch=0;elapsed_ms=$stepClock.ElapsedMilliseconds});continue}
             if($before -and ($null -eq $s.previous -or $before -cne $s.previous)){throw 'PRESERVE_EXISTING_FIELD'}
             if($v.Current.IsReadOnly){throw 'FIELD_READ_ONLY'}
         }
@@ -169,7 +195,7 @@ try{
             $wr=New-Object PaperclipUIA+RECT;if(![PaperclipUIA]::GetWindowRect($hwnd,[ref]$wr)){throw 'WINDOW_RECT_INVALID'}
             $null=Cua 'click' @{scope='window';pid=$pidTarget;window_id=$hwnd.ToInt64();x=($point.x-$wr.Left);y=($point.y-$wr.Top);delivery_mode='background'}
         }
-        $result=CheckPost $a $s;$results.Add(@{id=$a.id;dispatch=1;effect=$result})
+        $result=CheckPost $a $s;$results.Add(@{id=$a.id;dispatch=1;effect=$result;elapsed_ms=$stepClock.ElapsedMilliseconds});Write-Host ("STEP "+$a.id+" "+$stepClock.ElapsedMilliseconds+"ms "+$result)
         if($a.terminal){break}
     }
     if(!($results|Where-Object {$_.effect -match 'FAILED|UNKNOWN|FRONTIER'})){Halo 'completed'}
@@ -180,5 +206,5 @@ try{
     $cleanup=if($cuaClean -and $haloClean){'OWN_SESSION_AND_HALO_STATE_CLEAN'}else{'CLEANUP_UNVERIFIED'}
 }
 $status=if($failure){'BLOCKED_WITH_CURSOR'}elseif($results|Where-Object {$_.effect -match 'FAILED|UNKNOWN|FRONTIER'}){'CHECK_FRONTIER'}else{'READBACK_OK'}
-OutputJson @{status=$status;results=@($results.ToArray());error=$failure;cleanup=$cleanup;elapsed_ms=$clock.ElapsedMilliseconds;next_cursor=if($failure){'READ_CURRENT_BEFORE_RETRY'}else{'REUSE_CURRENT_STATE'}}
+OutputJson @{status=$status;profile=$profile;poll_ms=$pollMs;results=@($results.ToArray());error=$failure;cleanup=$cleanup;elapsed_ms=$clock.ElapsedMilliseconds;next_cursor=if($failure){'READ_CURRENT_BEFORE_RETRY'}else{'REUSE_CURRENT_STATE'}}
 if($failure -or $cleanup -eq 'CLEANUP_UNVERIFIED'){exit 1}
