@@ -1,0 +1,65 @@
+# Owners e recibo de replay
+
+## Fonte canonica
+
+Repositorio `ServerVpss/CentralDark@main`. Caminhos relativos a `CentralDark-Core/`:
+
+| Recurso | Caminho |
+| --- | --- |
+| Skill Mae | `.agents/skills/centraldark-operational-method/SKILL.md` |
+| Receita Halo | `.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/SKILL.md` (secoes 26/11 e 29/11) |
+| Mapa de monitores | `.agents/skills/centraldark-operational-method/scripts/Identify-CentralDarkMonitors.ps1` |
+| Continuidade de janelas | `.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md` |
+| Renderer e emissor | `apps/modulos/centraldark-halo-main/` (scripts/windows/Test-State.ps1, src-tauri/src/lib.rs, watcher.rs, halo_focus.rs) |
+| Aprendizados | `docs/CONSCIENCIA/APRENDIZADOS.md` |
+| Lembrancas | `docs/CONSCIENCIA/LEMBRANCAS/README.md` |
+
+Na Casa, o checkout ativo observado em 08/12/2026 foi:
+
+`C:\CentralDark-Harnes-projeto\CentralDark-RemoteDesktop-Comander\centraldark-halo-main`
+
+O executavel ativo estava em `src-tauri\target\debug\centraldark-halo-lite.exe`. O checkout F: e a fonte C: podem divergir; confirmar o owner ativo antes de agir. Nao sincronizar, substituir ou compilar automaticamente. O caminho acima e uma pista historica, nao uma constante universal.
+
+## Matriz de escolha
+
+| Pedido | Owner | Acao |
+| --- | --- | --- |
+| Acender Halo, azul/amarelo/verde | Halo Test-State.ps1 | Estado do renderer nativo |
+| Piscar moldura Hermes / mouse virtual | Hermes Visual / blink_cursor.py | Cua + overlay Hermes |
+| Identificar telas | Identify-CentralDarkMonitors.ps1 | Inventario read-only |
+| Enviar ordem e receber ACK | RASTRO/PR e receita multijanelas | Transporte autorizado e readback |
+
+Nao substituir a primeira linha pela segunda. Nao sobrepor os dois overlays.
+
+## Recibo 2026-12-08 - replay Halo nativo
+
+BOOT blob `1685142f42fe41ae5371f1f7ee62da75089a427e`; LEIA blob `3b5ec5ebe78dc219317755d4d4db1f72fd5d00f4`; Skill Mae `4ff2e3d61a5fc86bf81edba24a878ec0fa40e4c8`; receita visual `f193a2c01d8a3f3ecd8e08668a61b96fd1d7bd55`.
+
+- O primeiro replay errado executou Cua Visual Blink nos quatro monitores, terminou RC=0 e cleanup=completed. O CHEFE rejeitou a substituicao: "NAO E ESSE O HALLO ESSE AI E CUA DRIVE VISUAL BLINKL".
+- A receita correta foi recuperada nas secoes Halo de 26/11 e 29/11 do owner visual. Estado inicial idle; nenhuma outra moldura operacional observada. Uma primeira checagem bloqueou janelas auxiliares de 16x16 como se fossem overlays. A leitura de classe e geometria distinguiu as auxiliares da moldura real; nao houve escrita nesse primeiro bloqueio.
+- Replay nativo pelo script Test-State.ps1, evento ManualTest, sem BlinkCursor. Monitor 4: working -> attention -> completed, retangulo (0,0,1920,1080), uma janela do renderer por estado; idle -> zero overlays. Monitor 3: mesma sequencia, retangulo (-1080,-840,1080,1920), uma janela do renderer por estado; idle -> zero overlays.
+- Final: FINAL_STATE=idle; FINAL_VISIBLE_EXTRA_HALO_WINDOWS=0; NATIVE_HALO_TEST_FINISHED; CUA=NOT_REQUESTED; exit code 0; runtime 32,48 s. Nao houve alteracao de codigo, restart ou deploy.
+- Resposta do CHEFE: "AGORA SIM"; confirma que o metodo correto foi reconhecido. Nao extrapolar para verificacao independente de cada pixel/cor, nem para automatizacao permanente do ping-pong.
+
+## Rastro e continuidade
+
+O transporte documental foi comprovado na PR #2252: [PING](https://github.com/ServerVpss/CentralDark/pull/2252#issuecomment-7509123912), [ACK](https://github.com/ServerVpss/CentralDark/pull/2252#issuecomment-7509236450), [novo PING](https://github.com/ServerVpss/CentralDark/pull/2252#issuecomment-7509273383). O segundo PONG e o acoplamento automatico Halo/transporte nao foram comprovados pelo replay visual. A PR tecnica permanece bloqueada; nao misturar com o aceite deste teste.
+
+## Recibo 2026-12-08 - delegacao visual sequencial (delta)
+
+Fonte de continuidade: receita multijanelas, blob `cc309caa109b2028a1696e81dba4fe64391559bf`, linhas 100-145; receita Halo, blob `f193a2c01d8a3f3ecd8e08668a61b96fd1d7bd55`, secoes 26/11 e 29/11. A primeira rodada documental da PR #2252 ja possui ACK; nao confundir esse ACK com o segundo PING.
+
+- Consulta direta da PR encontrou quatro comentarios. `CD-2252-VISUAL-01`, [PING #7509273383](https://github.com/ServerVpss/CentralDark/pull/2252#issuecomment-7509273383), seguia sem PONG na leitura. Nenhuma nova ordem foi despachada.
+- Na Casa, janela de destino `Auditoria da PR 2252` confirmada por UIA/HWND no monitor humano 3, DISPLAY2. Renderer Halo ativo; estado inicial idle; sem overlay operacional concorrente observado. Nao ler o conteudo bloqueado do chat nem contornar a restricao.
+- Chamada nativa `Test-State.ps1 -State attention -Monitor 3`, evento ManualTest, sem Cua. Readback: um overlay no retangulo (-1080,-840,1080,1920), correlacionado localmente ao PING existente. Final `idle`, zero overlays, exit 0, 10,92 s. Nenhum reenvio, restart, alteracao de codigo do renderer ou publicacao.
+- `HALO_TARGET_PROOF=PASS`; `HALO_PENDING_CORRELATION=PASS` (orquestracao manual); `HUMAN_VISUAL_THIS_REPLAY=PENDING`; `NEW_SEND=0`; `ACK_VISUAL_01=PENDING`; `SEQUENTIAL_HANDOFF_END_TO_END=PENDING`. O resultado prova apenas a marcacao da pendencia real no destino e o cleanup, nao automatizacao, ACK novo ou conclusao da PR tecnica.
+- NEXT_CURSOR: receber/reler PONG do PING vigente; confirmar o ACK no mesmo fio; aplicar o sinal correspondente; depois testar retorno autorizado sem duplicar a missao.
+
+## Recibo 2026-12-08 - calibracao integral e ancora de compositor
+
+Fonte: BOOT blob `1685142f42fe41ae5371f1f7ee62da75089a427e`, LEIA `3b5ec5ebe78dc219317755d4d4db1f72fd5d00f4`, Skill Mae `4ff2e3d61a5fc86bf81edba24a878ec0fa40e4c8`, mapa multijanelas `cc309caa109b2028a1696e81dba4fe64391559bf`, resolvedor `Identify-CentralDarkMonitors.ps1` `805d5a8c44ad9f64f646d5c0a184fe96d32c5a4c` (blob normalizado conferido na Casa). Pesquisa oficial: [UIA BoundingRectangle](https://learn.microsoft.com/en-us/dotnet/api/system.windows.automation.automationelement.boundingrectangleproperty?view=windowsdesktop-11.0), [UIA IsOffscreen e propriedades](https://learn.microsoft.com/en-us/windows/win32/winauto/uiauto-automation-element-propids), [Playwright Locator](https://playwright.dev/docs/api/class-locator). UIA bounding rectangle nao garante clique; IsOffscreen nao detecta toda oclusao.
+
+- Casa: 4/4 dispositivos ativos reconhecidos; 20/20 pontos na leitura inicial; 8/8 etapas do Halo nativo na ordem 4,3,2,1,1,2,3,4; 72/72 amostras geometricas (9 por etapa). Cada etapa conferiu um unico overlay no retangulo esperado e encerrou em idle. Runtime 44,12 s; exit 0; estado final idle, zero overlays, CUA=NOT_REQUESTED, INPUT=0. Geometria e readback de janela comprovados; aceite humano da sequencia atual PENDENTE. Nao houve clique, digitacao, envio, reinicio ou deploy.
+- ChatGPT Chrome em M3 e M4: `Pergunte ao ChatGPT`/ProseMirror identificado; 3/3 pontos internos de cada composer retornaram o HWND correspondente na segunda leitura. M4 estava ocluido inicialmente por outra janela; a releitura mostrou desobstrucao, sem acao de layout da coordenacao. Nao ler valores do editor; DRAFT_FREE e input nao testados.
+- M1: ChatGPT desktop maximizado em configuracoes (IDs `settings-search`, `plugins-page-manage-search`), sem composer identificado. Outro Chrome for Testing possui `Pergunte ao ChatGPT`, mas o hit-test no centro falhou: OCLUIDA. M2: janela do Agente Remoto Tauri, um Edit inferior, 3/3 hit-tests da janela; fonte local `src/components/NativeConversation.jsx` linha 262 declara placeholder `Escreva uma mensagem...`; o Edit nao expunha nome semantico reconhecido, portanto CANDIDATA, nao pronta para input. M3: Harness Electron com `Mensagem` identificado, 0/3 hit-tests no HWND do Harness devido ao Chrome na frente: OCLUIDA. Roles dos agentes novos nao atribuidos. IDs efemeros/retangulos especificos nao sao constantes do produto.
+- `MAP_4_OF_4=PASS`; `HALO_ROUNDTRIP_8_OF_8=PASS`; `GEOMETRY_72_OF_72=PASS`; `CHATGPT_CHROME_ANCHORS_2=PASS_READONLY`; `M1_READY=NO`; `M2_SEMANTIC_ANCHOR=PENDING`; `HARNESS_OCCLUDED=YES`; `HUMAN_VISUAL=PENDING`; `SEND_TEST=NOT_RUN`; `APP_LOADER=NOT_TESTED`; `CORE_MAIN=NOT_PUBLISHED`. NEXT_CURSOR: aceite humano da calibracao; trazer somente chats escolhidos para primeiro plano; validar rotulo semantico do composer Tauri; provar rodada de input/ACK autorizada e consumo do pacote no app existente.
