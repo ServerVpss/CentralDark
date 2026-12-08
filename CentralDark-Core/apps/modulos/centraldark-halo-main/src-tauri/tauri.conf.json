@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "CentralDark Halo",
+  "productName": "Segredo Agente Remoto",
   "version": "0.1.8",
   "identifier": "com.centraldark.halo",
   "build": {
@@ -17,6 +17,7 @@
     }
   },
   "bundle": {
+    "resources": ["resources/hermes-chat.json"],
     "active": true,
     "targets": "all",
     "windows": { "nsis": { "installMode": "both" } },

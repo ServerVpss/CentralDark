@@ -708,6 +708,7 @@ fn valid_support_trace(value: &str) -> bool {
     value.len() == 32 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
+// No free-form text, session identifiers, topic or payload crosses the log boundary.
 fn broadcast_diagnostic(action: &str, state: &str, code: &str) -> Option<(&'static str, &'static str, &'static str)> {
     match (action, state, code) {
         ("realtime", "pending", "CONNECTING") => Some(("realtime", "pending", "CONNECTING")),
@@ -879,6 +880,72 @@ pub(crate) async fn approve_remote_pairing(window: tauri::WebviewWindow, trace_i
 /// !RASTRO: leitura do endpoint local de saude do Casa Agent (sem escrita).
 /// POR_QUE: engine_connected e tool receipt sao independentes do HTTP 200.
 /// INVARIANTE: retornar somente campos filtrados para a interface do cliente.
+// The existing Casa owner publishes snapshots on the same loopback socket.
+// A Channel carries sanitized health only, with no authorization or tools.
+static LOCAL_HEALTH_STREAM: PairMutex<Option<(u64, tauri::async_runtime::JoinHandle<()>)>> = PairMutex::new(None);
+static LOCAL_HEALTH_STREAM_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[tauri::command]
+pub(crate) fn stop_local_health_stream(window: tauri::WebviewWindow, stream_id: u64) -> Result<(), String> {
+    require_control_window(&window)?;
+    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
+    if slot.as_ref().is_some_and(|(id, _)| *id == stream_id) {
+        if let Some((_, task)) = slot.take() { task.abort(); }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) fn start_local_health_stream(window: tauri::WebviewWindow, on_event: tauri::ipc::Channel<Value>) -> Result<u64, String> {
+    require_control_window(&window)?;
+    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
+    if let Some((_, task)) = slot.take() { task.abort(); }
+    let id = LOCAL_HEALTH_STREAM_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    let task = tauri::async_runtime::spawn(async move {
+        let result = async {
+            let client = reqwest::Client::builder()
+                .connect_timeout(Duration::from_secs(3))
+                .read_timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::none())
+                .build().map_err(|_| ())?;
+            let mut response = client.get("http://127.0.0.1:9101/health/events")
+                .header("accept", "text/event-stream").send().await.map_err(|_| ())?;
+            if !response.status().is_success() || !response.headers().get("content-type")
+                .and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("text/event-stream")) { return Err(()); }
+            let mut buffer: Vec<u8> = Vec::new();
+            while let Some(chunk) = response.chunk().await.map_err(|_| ())? {
+                buffer.extend_from_slice(&chunk);
+                if buffer.len() > 65536 { return Err(()); }
+                while let Some(end) = buffer.windows(2).position(|w| w == b"\n\n") {
+                    let frame: Vec<u8> = buffer.drain(..end+2).collect();
+                    if let Some(data) = frame.strip_prefix(b"data: ") {
+                        let raw: Value = serde_json::from_slice(data).map_err(|_| ())?;
+                        if raw.get("reachable").and_then(Value::as_bool) != Some(true) { return Err(()); }
+                        let health = json!({
+                            "reachable": true,
+                            "engineConnected": raw.get("engineConnected").and_then(Value::as_bool).unwrap_or(false),
+                            "remoteVendor": false,
+                            "receipt": raw.get("receipt").and_then(Value::as_bool).unwrap_or(false),
+                            "mqtt": {
+                                "enabled": raw.pointer("/mqtt/enabled").and_then(Value::as_bool).unwrap_or(false),
+                                "connected": raw.pointer("/mqtt/connected").and_then(Value::as_bool).unwrap_or(false),
+                                "state": raw.pointer("/mqtt/state").and_then(Value::as_str).filter(|s| s.len() <= 64).unwrap_or("UNKNOWN")
+                            }
+                        });
+                        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                            .map(|d| d.as_millis() as u64).unwrap_or(0);
+                        on_event.send(json!({"state":"CONNECTED","health":health,"observedAt":at})).map_err(|_| ())?;
+                    }
+                }
+            }
+            Err::<(), ()>(())
+        }.await;
+        if result.is_err() { let _ = on_event.send(json!({"state":"DISCONNECTED"})); }
+    });
+    *slot = Some((id, task));
+    Ok(id)
+}
+
 #[tauri::command]
 pub(crate) async fn local_bridge_health(window: tauri::WebviewWindow) -> Result<Value, String> {
     require_control_window(&window)?;
