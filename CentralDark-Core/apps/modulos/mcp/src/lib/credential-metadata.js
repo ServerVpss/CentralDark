@@ -15,7 +15,7 @@ export const CREDENTIAL_ENV_MAP = Object.freeze({
   },
   tailscale: { TAILSCALE_API_KEY: ["TAILSCALE_API_KEY", "TS_API_KEY"] },
   buildkite: { BUILDKITE_API_TOKEN: ["BUILDKITE_API_TOKEN", "BUILDKITE_TOKEN"] },
-  easypanel: { EASYPANEL_API_KEY: ["EASYPANEL_API_KEY"] },
+  easypanel: { EASYPANEL_API_KEY: ["EASYPANEL_API_KEY"], EASYPANEL_DEV_API_KEY: ["EASYPANEL_DEV_API_KEY"] },
 });
 
 // Abaixo deste tamanho o hash curto seria atacavel por forca bruta: fingerprint omitido.

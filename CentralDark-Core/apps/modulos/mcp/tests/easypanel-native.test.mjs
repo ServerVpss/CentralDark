@@ -18,3 +18,18 @@ test('source and runtime copy contain identical helper bytes',async()=>{
   const [src,dist]=await Promise.all(['src','dist'].map(layer=>readFile(new URL('../'+layer+'/modes/admin/tools/easypanel-native.js',import.meta.url),'utf8')));
   assert.equal(src,dist);
 });
+
+test('Casa DEV requires explicit local binding and never reads external credentials',async()=>{
+  const reads=[];const f=fixture();
+  const r=await discoverEasyPanel(admin,{target:'casa_dev'},name=>{reads.push(name);return name==='EASYPANEL_DEV_API_KEY'?secret:''},f.connect);
+  assert.equal(r.status,'EASYPANEL_DEV_BINDING_REQUIRED');assert.deepEqual(reads,['EASYPANEL_DEV_ENDPOINT']);assert.equal(f.calls.length,0);
+});
+test('Casa DEV has fixed endpoint, separate credential, and no external Access headers',async()=>{
+  const reads=[];let captured;const f=fixture();
+  const r=await discoverEasyPanel(admin,{target:'casa_dev'},name=>{reads.push(name);if(name==='EASYPANEL_DEV_ENDPOINT')return 'http://easypanel:3000/api/mcp';if(name==='EASYPANEL_DEV_API_KEY')return 'dev-fixture-not-a-real-key';throw Error('external credential read')},async(headers,endpoint)=>{captured={headers,endpoint};return f.connect(headers)});
+  assert.equal(r.ok,true);assert.equal(r.target,'casa_dev');assert.equal(captured.endpoint,'http://easypanel:3000/api/mcp');assert.deepEqual(captured.headers,{Authorization:'Bearer dev-fixture-not-a-real-key'});assert.deepEqual(reads,['EASYPANEL_DEV_ENDPOINT','EASYPANEL_DEV_API_KEY']);assert.equal(JSON.stringify(r).includes('dev-fixture-not-a-real-key'),false);
+});
+test('rejects arbitrary targets and never falls back to external key',async()=>{
+  const f=fixture();assert.equal((await discoverEasyPanel(admin,{target:'http://other/api/mcp'},()=>{throw Error('credential read')},f.connect)).status,'EASYPANEL_TARGET_INVALID');
+  assert.equal((await discoverEasyPanel(admin,{target:'casa_dev'},n=>n==='EASYPANEL_DEV_ENDPOINT'?'http://easypanel:3000/api/mcp':n==='EASYPANEL_API_KEY'?secret:'',f.connect)).status,'EASYPANEL_CREDENTIAL_MISSING');assert.equal(f.calls.length,0);
+});

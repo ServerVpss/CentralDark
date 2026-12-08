@@ -1,5 +1,5 @@
 // Native EasyPanel MCP discovery. No service mutations or secret reads.
-const ENDPOINT = "https://easypanel.centralldark.com/api/mcp";
+const ENDPOINTS = Object.freeze({ external: "https://easypanel.centralldark.com/api/mcp", casa_dev: "http://easypanel:3000/api/mcp" });
 const TOOLS = Object.freeze({
   search_procedures: "DISCOVERY",
   execute_query: "READ_PENDING_ALLOWLIST",
@@ -27,14 +27,15 @@ function sanitizeMetadata(value, secrets, depth = 0) {
   return value;
 }
 
-async function connectNative(headers) {
+async function connectNative(headers, endpoint) {
+  if (!Object.values(ENDPOINTS).includes(endpoint)) throw new Error("EASYPANEL_DESTINATION_REJECTED");
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { StreamableHTTPClientTransport } = await import("@modelcontextprotocol/sdk/client/streamableHttp.js");
-  const transport = new StreamableHTTPClientTransport(new URL(ENDPOINT), {
+  const transport = new StreamableHTTPClientTransport(new URL(endpoint), {
     requestInit: { headers, redirect: "error" },
     fetch: async (input, init = {}) => {
       const target = new URL(input instanceof Request ? input.url : String(input));
-      if (target.href !== ENDPOINT) throw new Error("EASYPANEL_DESTINATION_REJECTED");
+      if (target.href !== endpoint) throw new Error("EASYPANEL_DESTINATION_REJECTED");
       const signal = AbortSignal.any([AbortSignal.timeout(15000), ...(init.signal ? [init.signal] : [])]);
       return fetch(input, { ...init, redirect: "error", signal });
     },
@@ -52,17 +53,21 @@ async function connectNative(headers) {
 export async function discoverEasyPanel(ctx, input, readCredential, connect = connectNative) {
   const fail = status => ({ ok: false, provider: "easypanel", status });
   if (!verifiedAdmin(ctx)) return fail("EASYPANEL_VERIFIED_ADMIN_REQUIRED");
+  const target = input.target ?? "external";
+  if (!Object.hasOwn(ENDPOINTS, target)) return fail("EASYPANEL_TARGET_INVALID");
+  const dev = target === "casa_dev";
   let client;
   try {
-    const key = String(readCredential("EASYPANEL_API_KEY") || "").trim();
-    const accessId = String(readCredential("EASYPANEL_CF_ACCESS_CLIENT_ID") || "").trim();
-    const accessSecret = String(readCredential("EASYPANEL_CF_ACCESS_CLIENT_SECRET") || "").trim();
+    if (dev && String(readCredential("EASYPANEL_DEV_ENDPOINT") || "").trim() !== ENDPOINTS.casa_dev) return fail("EASYPANEL_DEV_BINDING_REQUIRED");
+    const key = String(readCredential(dev ? "EASYPANEL_DEV_API_KEY" : "EASYPANEL_API_KEY") || "").trim();
+    const accessId = dev ? "" : String(readCredential("EASYPANEL_CF_ACCESS_CLIENT_ID") || "").trim();
+    const accessSecret = dev ? "" : String(readCredential("EASYPANEL_CF_ACCESS_CLIENT_SECRET") || "").trim();
     if (!key) return fail("EASYPANEL_CREDENTIAL_MISSING");
     if (Boolean(accessId) !== Boolean(accessSecret)) return fail("EASYPANEL_ACCESS_PAIR_INCOMPLETE");
     if ([key, accessId, accessSecret].some(value => /\s/.test(value))) return fail("EASYPANEL_CREDENTIAL_INVALID");
     const headers = { Authorization: `Bearer ${key}` };
     if (accessId) Object.assign(headers, { "CF-Access-Client-Id": accessId, "CF-Access-Client-Secret": accessSecret });
-    client = await connect(headers);
+    client = await connect(headers, ENDPOINTS[target]);
     const catalog = new Map();
     let cursor;
     for (let page = 0; page < 8; page++) {
@@ -78,7 +83,7 @@ export async function discoverEasyPanel(ctx, input, readCredential, connect = co
       name: tool.name, description: sanitizeMetadata(tool.description || "", secrets),
       inputSchema: sanitizeMetadata(tool.inputSchema, secrets), execution: TOOLS[tool.name],
     }));
-    const output = { ok: true, provider: "easypanel", status: items.length === 4 ? "NATIVE_CATALOG_MEASURED" : "NATIVE_CATALOG_PARTIAL", items, observedAt: new Date().toISOString(), mutationPolicy: "BLOCKED", evidenceBoundary: "NATIVE_DISCOVERY_ONLY" };
+    const output = { ok: true, provider: "easypanel", target, status: items.length === 4 ? "NATIVE_CATALOG_MEASURED" : "NATIVE_CATALOG_PARTIAL", items, observedAt: new Date().toISOString(), mutationPolicy: "BLOCKED", evidenceBoundary: "NATIVE_DISCOVERY_ONLY" };
     const search = String(input.search || "").trim();
     if (!search) return output;
     if (search.length > 160) return fail("EASYPANEL_SEARCH_TOO_LONG");

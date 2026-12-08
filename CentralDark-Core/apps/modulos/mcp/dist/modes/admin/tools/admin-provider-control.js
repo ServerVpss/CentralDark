@@ -1026,11 +1026,12 @@ export const adminProviderControlTools = [
     ...tailscaleTools,
     {
         name: "provider_capabilities",
-        description: "Matriz de providers e descoberta read-only do MCP nativo EasyPanel (provider=easypanel, view=native, search opcional). Não executa procedimentos nem mutações.",
+        description: "Matriz de providers e descoberta read-only do MCP nativo EasyPanel (provider=easypanel, view=native, target=external ou casa_dev, search opcional). Não executa procedimentos nem mutações.",
         annotations: { ...READ, title: "Providers — matriz de capacidades" },
         inputSchema: z.object({
             provider: z.enum(["cloudflare", "contabo", "tailscale", "buildkite", "easypanel"]).optional(),
             view: z.enum(["curated", "openapi", "native"]).optional(),
+            target: z.enum(["external", "casa_dev"]).optional(),
             method: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]).optional(),
             tag: z.string().max(160).optional(),
             search: z.string().max(160).optional(),

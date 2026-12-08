@@ -84,7 +84,7 @@ test("status de credencial nunca devolve valor", () => {
     },
     tailscale: { TAILSCALE_API_KEY: "CONFIGURED" },
     buildkite: { BUILDKITE_API_TOKEN: "CONFIGURED" },
-    easypanel: { EASYPANEL_API_KEY: "CONFIGURED" },
+    easypanel: { EASYPANEL_API_KEY: "CONFIGURED", EASYPANEL_DEV_API_KEY: "MISSING" },
   });
   const serialized = JSON.stringify(status);
   for (const value of Object.values(env)) assert.equal(serialized.includes(value), false);
