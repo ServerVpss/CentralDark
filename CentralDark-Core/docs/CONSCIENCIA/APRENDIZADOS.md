@@ -15,6 +15,8 @@ updated: 2026-08-27
 
 **Prova e limite:** [correção de linguagem na MAIN](https://github.com/ServerVpss/CentralDark/commit/e0f8c7063bab24d7cc8d58eae78c9ebd7483f7b9), dois arquivos conferidos e BOOT parseado após corrigir a primeira tentativa de validação. O aceite humano consta na conversa de 07/12/2026. A aplicação observada ocorreu nesta sessão; não há prova de adoção universal pelos demais agentes, nem medição comparável de economia de tempo.
 
+**Contraprova nos consumidores (07/12/2026):** [ensaio real Casa/Contabo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7503725196) mediu cópias embarcadas antigas nos dois Hermes e falha de leitura no MCP próprio. Com trechos da regra vigente fornecidos explicitamente, Contabo respondeu corretamente aos dois casos fictícios; Casa respondeu após reutilizar fornecedor já cadastrado, mas omitiu guardar aprendizado e continuar. Ambos exit 0 na inferência concluída; isso prova apenas resposta ao ensaio, não adoção espontânea nem execução da correção. Recuperar fonte viva pelo mecanismo existente e repetir sem fornecer a resposta. Não copiar credenciais, não instalar outro motor, não sobrescrever trabalho local. FIXED_POINT=PENDENTE.
+
 <!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
 ## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
 
