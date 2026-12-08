@@ -7,6 +7,14 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+## Aprendizado — corrigir o erro encontrado sem devolver o trabalho ao CHEFE (07/12/2026)
+
+**Caso observado:** nesta conversa, o CHEFE identificou repetição de termos técnicos. A SOL encontrou uma permissão contraditória no padrão de resposta, corrigiu esse arquivo e o BOOT existentes, conferiu os dois arquivos e publicou diretamente na MAIN. O CHEFE aprovou expressamente a iniciativa de encontrar, corrigir e conferir sem pedir outra autorização. A causa documental observada foi a permissão para conteúdo altamente técnico apesar da regra de clareza; houve também falha de aplicação pelo próprio agente. Não atribuir o comportamento a alteração do treinamento do modelo.
+
+**Aprendizado reutilizável:** uma falha material dentro da intenção já autorizada deve ser resolvida no mesmo trabalho: localizar o responsável e a causa, corrigir somente o necessário, testar, conferir a publicação, registrar a lição e continuar. Pergunta isolada não autoriza mudança, nem a correção autoriza novos escopos ou remove limites humanos. O responsável da decisão continua sendo [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol); AGENTS orienta os executores e a receita EVOLVE existente preserva a continuidade. BOOT e LEIA já encaminham esses consumidores ao mesmo contrato; evitar cópias ou regras concorrentes. Atualizar somente referências ou instruções comprovadamente divergentes.
+
+**Prova e limite:** [correção de linguagem na MAIN](https://github.com/ServerVpss/CentralDark/commit/e0f8c7063bab24d7cc8d58eae78c9ebd7483f7b9), dois arquivos conferidos e BOOT parseado após corrigir a primeira tentativa de validação. O aceite humano consta na conversa de 07/12/2026. A aplicação observada ocorreu nesta sessão; não há prova de adoção universal pelos demais agentes, nem medição comparável de economia de tempo.
+
 <!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
 ## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
 
