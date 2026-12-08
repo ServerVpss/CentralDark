@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "upstream": {
+    "repository": "paperclipai/paperclip",
+    "ref": "bdef58f0548a82df14df9543e71ac69041707f4d",
+    "files": {
+      "ui/src/App.tsx": "89d48bd18ceb4388d14570724ca88c878d4e20e7",
+      "ui/src/components/Sidebar.tsx": "21a96601216db14e8d78c65a317ac90502b81f8c",
+      "ui/src/pages/apps/Browse.tsx": "2a60da9a5860f0590dee7746943e27024f64b7c7",
+      "ui/src/pages/apps/AppsConnect.tsx": "ccaf398eaa6448aa5dcb99fc61816c3a351fbf61"
+    }
+  },
+  "sections": {
+    "home": [
+      "dashboard",
+      "dashboard/live",
+      "responsibilities",
+      "timeline"
+    ],
+    "tasks": [
+      "issues",
+      "issues/all",
+      "issues/active",
+      "issues/backlog",
+      "issues/done",
+      "issues/recent",
+      "issues/:issueId",
+      "tasks",
+      "search"
+    ],
+    "chat": [
+      "chats",
+      "chats/:agentRef"
+    ],
+    "agents": [
+      "agents",
+      "agents/all",
+      "agents/new",
+      "agents/:agentId",
+      "agents/:agentId/:tab",
+      "agents/:agentId/runs/:runId",
+      "org"
+    ],
+    "projects": [
+      "projects",
+      "projects/:projectId",
+      "projects/:projectId/overview",
+      "projects/:projectId/issues",
+      "projects/:projectId/workspaces",
+      "projects/:projectId/configuration",
+      "projects/:projectId/budget",
+      "workspaces"
+    ],
+    "connectors": [
+      "apps",
+      "apps/review",
+      "apps/byo",
+      "apps/connect",
+      "apps/connect/:appKey/:stage",
+      "apps/assistant-connection",
+      "apps/:connectionId/:tab",
+      "apps/gateways",
+      "apps/advanced",
+      "apps/advanced/profiles/new"
+    ],
+    "skills": [
+      "skills",
+      "skills/sources",
+      "skills/studio",
+      "skills/studio/new",
+      "skills/studio/:skillId"
+    ],
+    "settings": [
+      "company/settings",
+      "company/settings/connections",
+      "company/settings/members",
+      "company/settings/access",
+      "company/settings/secrets",
+      "company/settings/instance/profile",
+      "company/settings/instance/environments",
+      "company/settings/instance/access",
+      "company/settings/instance/experimental",
+      "company/settings/instance/plugins",
+      "company/settings/instance/adapters",
+      "company/export",
+      "company/import"
+    ],
+    "operations": [
+      "routines",
+      "artifacts",
+      "activity",
+      "activity/commentary",
+      "costs",
+      "goals",
+      "cases",
+      "status",
+      "board-chat"
+    ]
+  },
+  "actions": [
+    {
+      "id": "nav.tasks",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Tasks",
+        "Tarefas"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/(issues|tasks)(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.chat",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Chat"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/chats(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.projects",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Projects",
+        "Projetos"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/projects(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.agents",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Agents",
+        "Agentes"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/agents(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.connectors",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Connectors",
+        "Conectores",
+        "Plugins"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/apps(/|$)",
+        "control": "Search connectors"
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "nav.skills",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Skills"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/skills(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.settings",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Settings",
+        "Configurações"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/company/settings(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.routines",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Routines",
+        "Rotinas"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/routines(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.artifacts",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Artifacts",
+        "Artefatos"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/artifacts(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.org",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Org"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/org(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.activity",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Audit",
+        "Activity",
+        "Atividade"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/activity(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "nav.costs",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Costs",
+        "Custos"
+      ],
+      "path": ".*",
+      "post": {
+        "route": "^/costs(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "settings.adapters",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Adapters",
+        "Adaptadores"
+      ],
+      "path": "^/company/settings(/|$)",
+      "post": {
+        "route": "^/company/settings/instance/adapters$"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "settings.plugins",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Plugins"
+      ],
+      "path": "^/company/settings(/|$)",
+      "post": {
+        "route": "^/company/settings/instance/plugins$"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "settings.environments",
+      "kind": "click",
+      "roles": [
+        "Hyperlink"
+      ],
+      "names": [
+        "Environments",
+        "Ambientes"
+      ],
+      "path": "^/company/settings(/|$)",
+      "post": {
+        "route": "^/company/settings/instance/environments(/|$)"
+      },
+      "evidence": "upstream"
+    },
+    {
+      "id": "connectors.search",
+      "kind": "fill",
+      "roles": [
+        "Edit"
+      ],
+      "names": [
+        "Search connectors"
+      ],
+      "path": "^/apps(/|$)",
+      "value_type": "search",
+      "post": {
+        "value": true
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "connectors.custom.open",
+      "kind": "click",
+      "roles": [
+        "Button"
+      ],
+      "names": [
+        "Connect"
+      ],
+      "ancestor_prefix": "Connect your own tool",
+      "path": "^/apps(/|$)",
+      "post": {
+        "control_prefix": "Connect your own MCP server"
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "connectors.custom.mcp",
+      "kind": "click",
+      "roles": [
+        "Button",
+        "Hyperlink"
+      ],
+      "name_prefix": "Connect your own MCP server",
+      "path": "^/apps(/|$)",
+      "post": {
+        "control": "MCP server URL"
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "connectors.mcp.url",
+      "kind": "fill",
+      "roles": [
+        "Edit"
+      ],
+      "names": [
+        "MCP server URL"
+      ],
+      "path": "^/apps(/|$)",
+      "value_type": "https_url",
+      "post": {
+        "value": true
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "connectors.mcp.continue",
+      "kind": "click",
+      "roles": [
+        "Button"
+      ],
+      "names": [
+        "Continue"
+      ],
+      "path": "^/apps(/|$)",
+      "guard": "MCP server URL",
+      "post": {
+        "control": "Check link"
+      },
+      "evidence": "live-20261208"
+    },
+    {
+      "id": "connectors.mcp.back",
+      "kind": "click",
+      "roles": [
+        "Button"
+      ],
+      "names": [
+        "Back"
+      ],
+      "path": "^/apps(/|$)",
+      "guard": "Check link",
+      "post": {
+        "control": "MCP server URL"
+      },
+      "evidence": "live-control-20261208"
+    },
+    {
+      "id": "connectors.mcp.check",
+      "kind": "click",
+      "roles": [
+        "Button"
+      ],
+      "names": [
+        "Check link"
+      ],
+      "path": "^/apps(/|$)",
+      "guard": "Advanced authentication",
+      "requires": "explicit_connection_check",
+      "terminal": true,
+      "post": {
+        "terminal": true
+      },
+      "evidence": "live-20261208-error"
+    }
+  ],
+  "inspect_only": [
+    "New task",
+    "Create",
+    "Save changes",
+    "Delete",
+    "Remove",
+    "Revoke",
+    "Approve",
+    "Reject",
+    "Hire",
+    "Install",
+    "Install Adapter",
+    "Install Plugin",
+    "Connect Copilot",
+    "Add account",
+    "Add key",
+    "Advanced authentication",
+    "Change",
+    "Authorization",
+    "Sign in",
+    "Login",
+    "Secrets",
+    "Permissions",
+    "Budget",
+    "Full auto"
+  ],
+  "notes": "Source routes are candidates, not grants. List resolves the complete currently exposed accessibility tree, including offscreen controls; hidden/unmounted routes require separate authorized navigation. Unknown and sensitive operations are inventory-only. No automatic consent or secret entry."
+}
