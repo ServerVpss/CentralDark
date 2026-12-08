@@ -11,7 +11,7 @@ Owner: **segredo-agente-remoto**. Este diretório concentra a automação visual
 
 ## Uso operacional na Casa
 
-Use Remote Desktop Commander no dispositivo autorizado. Resolva origem HTTPS e workspace da instalação, janela ativa Paperclip e paths reais dos owners existentes `Test-State.ps1` e `cua-driver.exe`. Não inicie daemon nem instale dependências. Para leitura, não é preciso acender Halo. `Catalog` e `Validate` não acessam rede ou UI.
+Use Remote Desktop Commander no dispositivo autorizado. Resolva origem HTTPS e workspace da instalação, janela ativa Paperclip e paths reais dos owners existentes `Test-State.ps1` e `cua-driver.exe`. Na Casa, reconhecer `SegredoAgenteRemoto.exe` (produto Segredo Agente Remoto) como aplicativo que incorpora o Halo; não exigir `centraldark-halo-lite.exe` nem restaurar o executável histórico. Localizar o helper no owner `CentralDark-Core/apps/modulos/centraldark-halo-main/scripts/windows/`, independentemente do diretório instalado, e provar consumo do evento pelo renderer vivo conforme a seção 2 da skill. Não inicie daemon nem instale dependências. Para leitura, não é preciso acender Halo. `Catalog` e `Validate` não acessam rede ou UI.
 
 ```powershell
 & $tool -Mode Catalog
