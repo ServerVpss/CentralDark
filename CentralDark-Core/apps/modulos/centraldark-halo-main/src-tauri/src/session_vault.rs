@@ -695,6 +695,9 @@ pub(crate) fn record_remote_diagnostic(
 ) -> Result<Option<String>, String> {
     require_control_window(&window)?;
     let safe_code = write_remote_diagnostic(action, state, code)?;
+    if (action, state, code) == ("realtime-probe", "ok", "EVENT_RECEIVED") {
+        crate::notify(tauri::Manager::app_handle(&window), "Notificação de teste recebida. Nenhum atendimento foi iniciado.");
+    }
     if let (Some(trace), Some(error_code)) = (trace_id.as_deref().filter(|id| valid_support_trace(id)), safe_code.as_deref()) {
         log::warn!("AGENT_DIAG component=agente-remoto stage=ui_action action={action} state=error code={error_code} trace_id={trace} reference=CD-{trace}");
     }
@@ -705,7 +708,36 @@ fn valid_support_trace(value: &str) -> bool {
     value.len() == 32 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
+fn broadcast_diagnostic(action: &str, state: &str, code: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    match (action, state, code) {
+        ("realtime", "pending", "CONNECTING") => Some(("realtime", "pending", "CONNECTING")),
+        ("realtime", "ok", "SUBSCRIBED") => Some(("realtime", "ok", "SUBSCRIBED")),
+        ("realtime", "error", "CHANNEL_ERROR") => Some(("realtime", "error", "CHANNEL_ERROR")),
+        ("realtime", "error", "TIMED_OUT") => Some(("realtime", "error", "TIMED_OUT")),
+        ("realtime", "pending", "CLOSED") => Some(("realtime", "pending", "CLOSED")),
+        ("realtime", "error", "CONFIG_UNAVAILABLE") => Some(("realtime", "error", "CONFIG_UNAVAILABLE")),
+        ("realtime", "error", "SESSION_UNAVAILABLE") => Some(("realtime", "error", "SESSION_UNAVAILABLE")),
+        ("realtime", "error", "CHANNEL_UNAVAILABLE") => Some(("realtime", "error", "CHANNEL_UNAVAILABLE")),
+        ("realtime-broadcast", "ok", "EVENT_RECEIVED") => Some(("realtime_broadcast", "ok", "EVENT_RECEIVED")),
+        ("realtime-probe", "ok", "EVENT_RECEIVED") => Some(("realtime_probe", "ok", "EVENT_RECEIVED")),
+        _ => None,
+    }
+}
+
+
 fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Option<String>, String> {
+    if matches!(action, "realtime" | "realtime-broadcast" | "realtime-probe") {
+        let (stage, safe_state, safe_code) = broadcast_diagnostic(action, state, code)
+            .ok_or("ACTION_DIAGNOSTIC_UNKNOWN")?;
+        if stage == "realtime" {
+            crate::logging::diag_transition(stage, safe_state, safe_code);
+        } else {
+            crate::logging::diag(stage, safe_state, safe_code);
+        }
+        // Never associate Broadcast diagnostics with user-supplied trace text.
+        return Ok(None);
+    }
+
     let stage = match action {
         "pair" => "pairing_start",
         "confirmar-codigo" => "pairing_approval",

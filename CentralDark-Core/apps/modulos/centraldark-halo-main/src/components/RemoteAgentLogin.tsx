@@ -1,11 +1,23 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 
+import { RealtimeClient } from "@supabase/realtime-js";
 const BridgePanel = lazy(() => import("./BridgePanel"));
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import "./RemoteAgentLogin.css";
 import { recordDiagnostic, observeDiagnostic } from "../agentDiagnostics";
 
 type AuthConfig = { url: string; publishableKey: string };
+type AgentRealtimeSession = { access_token?: string; refresh_token?: string; user?: { id?: string } };
+type RealtimeStateListener = (state: string) => void;
+const REALTIME_ORIGIN = "https://lyoigsqluyktoclwdaft.supabase.co";
+
+function accessExpiry(token: string): number {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const body = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, "=")));
+    return Number(body.exp) * 1000;
+  } catch { return 0; }
+}
 type Mode = "login" | "signup";
 type LoginStatus = "idle" | "pending" | "success";
 const AUTH_CONFIG_PATH = "/centraldark-auth-public.json";
@@ -101,6 +113,12 @@ export function RemoteAgentLogin() {
   const [message, setMessage] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [sessionStartedAt] = useState(() => Date.now());
+  const realtimeStop = useRef<(() => void) | null>(null);
+  const realtimeRenewal = useRef<Promise<AgentRealtimeSession> | null>(null);
+
+  useEffect(() => () => realtimeStop.current?.(), []);
+
+
 
   useEffect(() => {
     if (!isTauri()) return;
@@ -213,6 +231,102 @@ export function RemoteAgentLogin() {
     }
   }, [signedIn]);
 
+  // The native session owner remains responsible for login and token renewal.
+  // This subscription receives notifications only; it does not grant tool access.
+  const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void): (() => void) => {
+    realtimeStop.current?.();
+    let active = true;
+    let client: RealtimeClient | null = null;
+    let ownerId: string | undefined;
+    let lastState = "";
+    let lastProbeId = "";
+    const emit = (state: string) => {
+      if (!active || lastState === state) return;
+      lastState = state;
+      report(state);
+      const outcome =
+        state === "SUBSCRIBED" ? "ok" :
+        state === "CONNECTING" || state === "CLOSED" ? "pending" : "error";
+      void recordDiagnostic("realtime", outcome, state);
+    };
+    const getSession = async (): Promise<AgentRealtimeSession> => {
+      if (!active) throw new Error("REALTIME_STOPPED");
+      if (realtimeRenewal.current) return realtimeRenewal.current;
+      const task = (async () => {
+        const saved = await invoke<AgentRealtimeSession | null>("load_agent_session");
+        const identity = saved?.user?.id;
+        if (!identity || !saved?.access_token || (ownerId && identity !== ownerId))
+          throw new Error("REALTIME_SESSION_REQUIRED");
+        if (accessExpiry(saved.access_token) > Date.now() + 90000) return saved;
+        if (!saved.refresh_token) throw new Error("REALTIME_SESSION_EXPIRED");
+        const renewed: AgentRealtimeSession = await authRequest("token?grant_type=refresh_token", {
+          refresh_token: saved.refresh_token,
+        });
+        if (renewed.user?.id !== identity || !renewed.access_token || !renewed.refresh_token || !active)
+          throw new Error("REALTIME_SESSION_INVALID");
+        await invoke("save_agent_session", { session: renewed });
+        return renewed;
+      })();
+      realtimeRenewal.current = task;
+      try { return await task; }
+      finally { if (realtimeRenewal.current === task) realtimeRenewal.current = null; }
+    };
+    const stop = () => {
+      active = false;
+      client?.disconnect();
+      client = null;
+      if (realtimeStop.current === stop) realtimeStop.current = null;
+    };
+    realtimeStop.current = stop;
+    emit("CONNECTING");
+    let failureStage = "CONFIG_UNAVAILABLE";
+    void (async () => {
+      try {
+        const config = await publicConfig();
+        failureStage = "SESSION_UNAVAILABLE";
+        if (config.url !== REALTIME_ORIGIN) throw new Error("REALTIME_ORIGIN_INVALID");
+        const session = await getSession();
+        ownerId = session.user?.id;
+        if (!active) return;
+        if (!ownerId) throw new Error("REALTIME_SESSION_OWNER_MISSING");
+        failureStage = "CHANNEL_UNAVAILABLE";
+        client = new RealtimeClient(REALTIME_ORIGIN.replace(/^https:/, "wss:") + "/realtime/v1", {
+          params: { apikey: config.publishableKey },
+          accessToken: async () => {
+            try {
+              const current = await getSession();
+              return active && current.user?.id === ownerId ? current.access_token || null : null;
+            } catch {
+              emit("SESSION_UNAVAILABLE");
+              return null;
+            }
+          },
+        });
+        await client.setAuth();
+        if (!active || !client) return;
+        client.channel("user:" + ownerId, { config: { private: true } })
+          .on("broadcast", { event: "new_call" }, ({ payload }) => {
+            if (active && payload?.device_id === deviceId && typeof payload?.call_id === "string")
+              void recordDiagnostic("realtime-broadcast", "ok", "EVENT_RECEIVED");
+          })
+          .on("broadcast", { event: "diagnostic_probe" }, ({ payload }) => {
+            if (active && lastState === "SUBSCRIBED" && payload?.device_id === deviceId &&
+                typeof payload?.probe_id === "string" && /^[0-9a-f]{32}$/.test(payload.probe_id)) {
+              if (lastProbeId === payload.probe_id) return;
+              lastProbeId = payload.probe_id;
+              onProbe?.();
+              void recordDiagnostic("realtime-probe", "ok", "EVENT_RECEIVED");
+            }
+          })
+          .subscribe((state) => emit(state));
+      } catch {
+        emit(failureStage);
+        client?.disconnect();
+      }
+    })();
+    return stop;
+  }, []);
+
   if (signedIn) {
     const native = isTauri();
     const centralDark = {
@@ -269,7 +383,10 @@ export function RemoteAgentLogin() {
         }, 5000);
         return () => window.clearInterval(interval);
       },
+      subscribeRealtime: native && remember ? subscribeRealtime : undefined,
       logout: async () => {
+        realtimeStop.current?.();
+        await realtimeRenewal.current?.catch(() => undefined);
         if (native) await invoke("clear_agent_session");
         setSignedIn(false); setRemember(false); setEmail(""); setPassword("");
         setStatus("idle"); setMessage("");
