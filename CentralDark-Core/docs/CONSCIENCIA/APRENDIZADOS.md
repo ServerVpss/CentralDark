@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+## Aprendizado — CHEFE decide a próxima evolução; oportunidade não é pendência (08/12/2026)
+
+**Correção expressa do CHEFE:** no teste de mensagens entre SOL e Dot, o assistente acrescentou investigação de autoria automatizada e conteúdo do relatório como se fossem condições para concluir o PING/PONG, apesar de o CHEFE ter apresentado as capturas e definido a intenção de comunicação. A falha observada foi **ampliar unilateralmente o critério de aceite e chamar melhoria opcional de pendência**, não a ausência comprovada de comunicação.
+
+**Lição aplicável:** quando o resultado escolhido pelo CHEFE foi demonstrado pelas evidências proporcionais e os gates aplicáveis foram satisfeitos, anunciar APROVADO no escopo e preservar a prova. O agente deve continuar pensando, identificar oportunidades, **opinar sobre um benefício específico e perguntar se o CHEFE quer evoluir mais**. Somente uma nova decisão amplia critérios, testes opcionais ou escopo de evolução. O aprendizado técnico comprovado continua a ser cristalizado no owner existente pelo !EVOLVE, sem pedir nova permissão para documentar uma correção já autorizada. Separar OPORTUNIDADE_OPCIONAL de PENDENTE material; não esconder falha ou requisito realmente obrigatório.
+
+**Owner e alcance:** regra no [RULES.md — EVOLVE](../../RULES.md#evolve), apresentação no [padrão de resposta ao CHEFE](PADRAO-RESPOSTA-SEGREDO-CHEFE.md) e implementação por referência existente de AGENTS/Skill Mãe. As capturas e correção nesta conversa são evidência da decisão humana, **não** benchmark de ganho, prova de carregamento em todos os agentes ou autorização de novas mutações de runtime. Não criar gate, memória, skill ou protocolo paralelo.
+<!-- /CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+
 ## Aprendizado — corrigir o erro encontrado sem devolver o trabalho ao CHEFE (07/12/2026)
 
 **Caso observado:** nesta conversa, o CHEFE identificou repetição de termos técnicos. A SOL encontrou uma permissão contraditória no padrão de resposta, corrigiu esse arquivo e o BOOT existentes, conferiu os dois arquivos e publicou diretamente na MAIN. O CHEFE aprovou expressamente a iniciativa de encontrar, corrigir e conferir sem pedir outra autorização. A causa documental observada foi a permissão para conteúdo altamente técnico apesar da regra de clareza; houve também falha de aplicação pelo próprio agente. Não atribuir o comportamento a alteração do treinamento do modelo.
