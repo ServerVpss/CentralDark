@@ -114,7 +114,7 @@ Toda receita operacional da CentralDark, inclusive a integracao visual Hermes, r
 - [centraldark-oracle-surface](Skills/centraldark-oracle-surface/SKILL.md)
 - [centraldark-reuse-runtime](Skills/centraldark-reuse-runtime/SKILL.md)
 - [centraldark-unified-surface-parity](Skills/centraldark-unified-surface-parity/SKILL.md)
-- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE.
+- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE. Revisao pos-uso obrigatoria: [criterios](Skills/centraldark-visual-studio-build/criterios/README.md), [checklist](Skills/centraldark-visual-studio-build/criterios/CHECKLIST.md), [roadmap e integracao do funil](Skills/centraldark-visual-studio-build/criterios/ROADMAP.md). Aplicar !EVOLVE no owner; UPDATED, NOOP_JUSTIFIED ou BLOCKED com prova e cursor. Preservar gates e separar sincronizacao de consumo.
 - [centraldark-vscode-log-bridge](Skills/centraldark-vscode-log-bridge/SKILL.md)
 - [michelin-3-estrelas](Skills/michelin-3-estrelas/SKILL.md)
 - [reconciliacao-diaria-centraldark](Skills/reconciliacao-diaria-centraldark/SKILL.md)

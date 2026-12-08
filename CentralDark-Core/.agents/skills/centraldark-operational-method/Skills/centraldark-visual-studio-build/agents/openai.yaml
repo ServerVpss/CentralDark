@@ -1,3 +1,12 @@
 interface:
-  display_name: "CentralDark · Visual Studio Build"
-  short_description: "Usar Visual Studio para localizar, testar, compilar e depurar."
+  display_name: CentralDark · Visual Studio Build
+  short_description: Usar Visual Studio para localizar, testar, compilar e depurar.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
