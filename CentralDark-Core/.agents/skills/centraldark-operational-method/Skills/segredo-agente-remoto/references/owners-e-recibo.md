@@ -27,6 +27,7 @@ O executavel ativo estava em `src-tauri\target\debug\centraldark-halo-lite.exe`.
 | Acender Halo, azul/amarelo/verde | Halo Test-State.ps1 | Estado do renderer nativo |
 | Piscar moldura Hermes / mouse virtual | Hermes Visual / blink_cursor.py | Cua + overlay Hermes |
 | Identificar telas | Identify-CentralDarkMonitors.ps1 | Inventario read-only |
+| Reconhecer app, digitar e enviar | Remote Desktop Commander -> PowerShell -> Windows UI Automation | Input somente no alvo autorizado, envio unico e readback |
 | Enviar ordem e receber ACK | RASTRO/PR e receita multijanelas | Transporte autorizado e readback |
 
 Nao substituir a primeira linha pela segunda. Nao sobrepor os dois overlays.
@@ -71,3 +72,11 @@ Fonte: BOOT blob `1685142f42fe41ae5371f1f7ee62da75089a427e`, LEIA `3b5ec5ebe78dc
 - M4: mesma receita com `-Monitor 4`, 16 amostras; log 08:26:08.101Z confirmou 3 piscadas e sessao limpa; 20,825 s. Final idle, zero overlays, 2/2 etapas, exit 0, runtime 42,54 s. Sem clique, digitacao, movimento do mouse fisico solicitado, alteracao do renderer ou deploy.
 - Pergunta de contraprova durante a execucao; aceite explicito do CHEFE: "FUNCINOU SALA O METODO ! ATUALZA SKIL!". `HUMAN_VISUAL=PASS` para a demonstracao combinada solicitada. `HALO_TARGET_PROOF=PASS`; `CUA_NATIVE_COMPLETION=PASS`; `VISUAL_ROUNDTRIP=2/2`; `BROWSER_SEND=0`; `PING_PONG_ACK=NOT_TESTED`. O helper aceita BlinkCursor somente em working. O log comprova conclusao da sessao; o aceite confirma o efeito observado, nao latencia exata de sincronismo ou cada pixel/posicao do cursor.
 - Acesso automatizado aos chats ChatGPT bloqueado pela rota do navegador. Nao contornar a restricao. NEXT_CURSOR: prova de PING/PONG real pelo transporte permitido, correlacionando o sinal de cada destino ao envio e ao ACK correspondente; preservar os verdes visuais e nao reenviar uma missao pendente.
+
+## Recibo 2026-12-08 - lacuna do executor da digitacao
+
+- Fonte de governanca relida: BOOT blob `1685142f42fe41ae5371f1f7ee62da75089a427e`; LEIA blob `3b5ec5ebe78dc219317755d4d4db1f72fd5d00f4`; Skill Mae blob `4ff2e3d61a5fc86bf81edba24a878ec0fa40e4c8`.
+- Falha de instrucao identificada: a receita visual definia o processo `centraldark-halo-lite` para Halo, mas a skill nao nomeava o executor de digitacao; UIA era descrita apenas no modo de calibracao read-only. O CHEFE determinou que a skill reconheca aplicativo/monitor/campo informado e reutilize o metodo de entrada existente, sem novo motor.
+- Prova no historico do Remote Desktop Commander da Casa em 07/12/2026, conversa Dot-Guardiao da Memoria: 20:56:14 `DRAFT_INSERTED` via `ValuePattern.SetValue`; 20:56:27 `MATCH_CHARS=1637` e `SEND_INVOKED_ONCE` via `InvokePattern.Invoke`; 20:56:36 `dotDocument=1`, `editorClear=true`, `historyFound=true`, `markerCount=1` e `ack` lido. Segunda rodada repetiu insercao/envio/readback as 21:01:06, 21:01:18 e 21:01:27. Estes sao recibos historicos: nao representam novo envio no chat atual.
+- Ajuste: documentar Remote Desktop Commander -> processo `powershell.exe` -> Windows UI Automation, reconhecimento por sessao/monitor/PID+HWND, campo semantico, separacao entre `digitar` e `enviar`, readback e ACK correlacionado, mantendo os bloqueios por politica aplicaveis ao destino. O runner do Halo permanece separado.
+- NEXT_CURSOR: provar novo input na superficie explicitamente autorizada, conferir campo correto, rascunho e recibo; se Browser Use negar `chatgpt.com`, preservar o bloqueio sem desvio. `CURRENT_CHAT_SEND=NOT_TESTED`; `CURRENT_PING_PONG=NOT_TESTED`; `HUMAN_VISUAL_NEW_INPUT=PENDING`. A prova documental e o pacote nao equivalem a execucao da nova rodada.
