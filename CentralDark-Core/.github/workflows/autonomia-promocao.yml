@@ -8,6 +8,13 @@ on:
   workflow_run:
     workflows:
       - ⚙️ porta-de-entrada
+      - ⚙️ CentralDark Valida — determinístico
+      - ⚙️ lupa-conformance
+      - ⚙️ Lupa Drift Guard
+      - 🧠 Trigger Fabric Full Package — pacote e contraprova
+      - ⚙️ PR Title Contract
+      - ⚙️ PR auto-review CentralDark — checklist determinístico
+      - ⚙️ Pipeline — Telegram + Painel
     types: [completed]
   repository_dispatch:
     types: [centraldark_autonomia_recheck, centraldark_post_merge]
