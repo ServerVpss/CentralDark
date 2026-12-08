@@ -64,6 +64,32 @@ Ao delegar ou devolver uma tarefa entre agentes, usar a mesma receita de handoff
 
 **Gate de teste:** executar uma rodada finita no transporte permitido, comprovar o Halo no destino antes do envio, envio unico e ACK correlacionado, retorno no monitor de origem e idle/zero overlays; pedir aceite humano da aparencia quando pertinente. Uma marca de pendencia ligada a PING existente testa a correlacao visual, mas nao prova envio/retorno integrado. Nao fabricar PONG para concluir.
 
+### Receita de delegacao com retorno ao chat de origem (SOL -> DOT -> SOL)
+
+**Intencao:** "delegue", "pede ao Dot", "traga a resposta de volta", "responda neste chat". A resposta no chat do executor nao encerra a delegacao. O destinatario deve manter seu resultado no proprio fio e devolver pessoalmente uma mensagem PONG ao chat exato de origem, quando a rota autorizada permitir. Nao substituir esse retorno por leitura/copia feita pela SOL. Nao confundir o ACK de recebimento com o PONG que carrega o resultado.
+
+1. Antes do PING, resolver as duas conversas abertas, papel, identidade semantica, monitor humano, PID/HWND quando aplicaveis e URL/ID da conversa de origem por ferramenta autorizada. `Browser.list_tabs` pode fornecer o titulo e URL da aba de origem; confirmar o match sem criar aba nova. A conversa destino pode estar no aplicativo ChatGPT Desktop, com `ControlType.Document`/`RootWebArea` nomeando o agente. Usar o mapa vivo e o owner da secao 6; nunca fixar URL, PID, HWND ou coordenadas de um recibo historico.
+2. Formular uma ordem unica com `ROUND_ID`, `ORIGEM`, `DESTINO`, objetivo, escopo, criterios de aceite, e instrucao explicita de ACK, preservacao do resultado no fio do executor e retorno PONG na conversa de origem identificada. Informar titulo/URL/ID somente ao destinatario autorizado; nao incluir identificadores privados no Git ou no pacote. Exemplo de escopo: consulta somente leitura das pendencias de hoje, separar concluido com evidencia, pendente, bloqueado com causa, responsavel, prioridade e proximo passo; nao executar alteracoes por implicacao.
+3. Para UIA do Desktop, identificar um unico `ControlType.Edit` chamado `Mensagem` cujo `ClassName` comeca com `ProseMirror`; a classe pode adquirir `ProseMirror-focused` durante o foco. Selecionar o unico botao `Enviar` da mesma janela. Verificar hit-test de ambos com `WindowFromPoint` + `GetAncestor(GA_ROOT)`. O `ValuePattern` pode expor o placeholder como texto nao vazio; tratar como editor livre somente se houver placeholder conhecido ou whitespace E botao Enviar desabilitado. Preservar rascunho real, bloqueio, oclusao ou geracao em andamento. Nao imprimir o valor de um rascunho alheio.
+4. Confirmar que nao existe PING com o mesmo round no historico. Acender o Halo nativo `working` no destino, provar estado e um overlay no retangulo real. Revalidar identidade/estado, usar `ValuePattern.SetValue`, conferir igualdade do texto inserido, `Enviar` habilitado e alvo correto; `InvokePattern.Invoke()` exatamente uma vez. Registrar `SEND_ATTEMPT`, `SEND_INVOKED_ONCE`, `DELIVERY_READBACK` separadamente. Readback exige mensagem real correlacionada no historico e editor sem o marcador enviado. Nunca reenviar por timeout ou retorno incerto.
+5. Ler ACK em um elemento de resposta independente (nao a propria ordem que solicita ACK), exigindo o mesmo `ROUND_ID` e agente/conversa de destino. Somente entao sinalizar `completed` verde no destino e conferir cleanup `idle`/zero overlays; se ainda nao houver ACK, preservar PENDENTE e encerrar apenas o Halo proprio. Nao manter moldura durante toda a execucao.
+6. O executor produz seu resultado no proprio fio e envia um PONG unico para a conversa exata de origem usando a rota autorizada existente, com `ROUND_ID` da ida, `ORIGEM=EXECUTOR`, `DESTINO=COORDENADOR`, ACK, resultado, evidencias, bloqueios e `NEXT_CURSOR`. O executor deve confirmar a entrega por readback na origem. Se o pedido inicial omitiu o retorno ou o CHEFE corrigir o destino, enviar apenas um DELTA de retorno correlacionado ao round pai, sem reenviar o PING nem refazer a tarefa. Nao abrir novo chat, nao colar por conta da SOL e nao contornar uma restricao de plataforma. Sem rota permitida, emitir `BLOCKED_WITH_CURSOR` no proprio fio.
+7. Na origem, correlacionar PONG com a delegacao ativa, conferir origem/destino, ID, ausencia de duplicidade e resultado material. Responder com recibo de recebimento; preservar os detalhes como alegacoes do executor ate a contraprova independente. Sinalizar Halo de retorno somente se a origem fisica e o evento real forem comprovados. Um texto recebido com ID correto prova o retorno da mensagem; a autoria automatizada, mecanismo de envio, Halo de retorno e fatos tecnicos exigem provas proprias. Nao declarar autonomia continua ou entrega futura; retomar nos turnos autorizados.
+
+**Envelope reutilizavel (valores resolvidos em runtime):**
+
+```text
+PING | ROUND_ID=<id> | ORIGEM=<coordenador> | DESTINO=<executor>
+OBJETIVO=<tarefa autorizada> | ACEITE=<provas esperadas>
+ORIGEM_CHAT=<identidade exata da conversa aberta>
+RETORNO=mesmo fio do executor + PONG unico na origem
+ACK | ROUND_ID=<id> | ORIGEM=<executor> | DESTINO=<coordenador>
+PONG | ROUND_ID=<id> | ORIGEM=<executor> | DESTINO=<coordenador> | ACK=<estado>
+RESULTADO=<resultado real> | EVIDENCIAS=<referencias> | BLOQUEIOS=<causas> | NEXT_CURSOR=<passo>
+```
+
+**Gates independentes:** `PING_DELIVERY`, `ACK_READBACK`, `PONG_ORIGIN_RECEIPT`, `ROUND_CORRELATION`, `PONG_SENDER_PROOF`, `RETURN_HALO`, `TASK_EFFECT`, `HUMAN_VISUAL`, `CLEANUP`. Fechar comunicacao textual somente com PING/ACK/PONG correlacionados; fechar ida e volta visual/autoria automatizada somente com provas adicionais; nunca promover o relatorio tecnico a PASS por causa do transporte. Manter recibo no owner existente. Ver o replay de 08/12/2026 em [owners-e-recibo.md](references/owners-e-recibo.md).
+
 ## 6. Calibracao de monitores e ancoragem de chats
 
 Ao receber "agentes a postos", "ja estao no local", "calibre as telas", "reconheca os chats" ou pedido equivalente, primeiro reconhecer, sem escrever nem enviar. Tratar o monitor como uma superficie de um agente, nao como a identidade do agente.
