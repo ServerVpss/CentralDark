@@ -47,6 +47,7 @@ workflows:
         - 'useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8'
     '.github/workflows/ci.yaml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         - 'useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8'
     '.github/workflows/dependabot-auto-merge.yml':
@@ -69,6 +70,7 @@ workflows:
         - 'useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8'
     '.github/workflows/docker.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
         - 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
@@ -83,6 +85,7 @@ workflows:
     '.github/workflows/docs-site-checks.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8'
+    '.github/workflows/dot-runner-proof.yml': []
     '.github/workflows/e2e-desktop-core.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
@@ -136,6 +139,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     '.github/workflows/nix.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342'
         - 'nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569'
         - 'useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8'

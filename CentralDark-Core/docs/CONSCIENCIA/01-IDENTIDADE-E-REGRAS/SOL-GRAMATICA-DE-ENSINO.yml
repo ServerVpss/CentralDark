@@ -44,6 +44,8 @@ comunicacao_ptbr_visual_obrigatoria_20261121:
     pt_br_natural_first: true
     result_first_and_no_forced_audit: true
     everyday_titles_and_labels: true
+    # Exceção de orientação de interface existente: aplicar o item 5 do MODO CLAREZA no response_owner.
+    existing_ui_guidance: PRESERVE_OBSERVED_LABELS_AND_RELEVANT_ORDER_PER_RESPONSE_OWNER
     each_distinct_subject_title_starts_with_context_emoji: true
     menu_style_telegram_for_multi_subject_messages: true
     markdown_divider_between_distinct_subjects: "---"

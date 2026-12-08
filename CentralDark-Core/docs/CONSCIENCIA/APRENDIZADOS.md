@@ -7,6 +7,26 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+## Aprendizado — CHEFE decide a próxima evolução; oportunidade não é pendência (08/12/2026)
+
+**Correção expressa do CHEFE:** no teste de mensagens entre SOL e Dot, o assistente acrescentou investigação de autoria automatizada e conteúdo do relatório como se fossem condições para concluir o PING/PONG, apesar de o CHEFE ter apresentado as capturas e definido a intenção de comunicação. A falha observada foi **ampliar unilateralmente o critério de aceite e chamar melhoria opcional de pendência**, não a ausência comprovada de comunicação.
+
+**Lição aplicável:** quando o resultado escolhido pelo CHEFE foi demonstrado pelas evidências proporcionais e os gates aplicáveis foram satisfeitos, anunciar APROVADO no escopo e preservar a prova. O agente deve continuar pensando, identificar oportunidades, **opinar sobre um benefício específico e perguntar se o CHEFE quer evoluir mais**. Somente uma nova decisão amplia critérios, testes opcionais ou escopo de evolução. O aprendizado técnico comprovado continua a ser cristalizado no owner existente pelo !EVOLVE, sem pedir nova permissão para documentar uma correção já autorizada. Separar OPORTUNIDADE_OPCIONAL de PENDENTE material; não esconder falha ou requisito realmente obrigatório.
+
+**Owner e alcance:** regra no [RULES.md — EVOLVE](../../RULES.md#evolve), apresentação no [padrão de resposta ao CHEFE](PADRAO-RESPOSTA-SEGREDO-CHEFE.md) e implementação por referência existente de AGENTS/Skill Mãe. As capturas e correção nesta conversa são evidência da decisão humana, **não** benchmark de ganho, prova de carregamento em todos os agentes ou autorização de novas mutações de runtime. Não criar gate, memória, skill ou protocolo paralelo.
+<!-- /CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+
+## Aprendizado — corrigir o erro encontrado sem devolver o trabalho ao CHEFE (07/12/2026)
+
+**Caso observado:** nesta conversa, o CHEFE identificou repetição de termos técnicos. A SOL encontrou uma permissão contraditória no padrão de resposta, corrigiu esse arquivo e o BOOT existentes, conferiu os dois arquivos e publicou diretamente na MAIN. O CHEFE aprovou expressamente a iniciativa de encontrar, corrigir e conferir sem pedir outra autorização. A causa documental observada foi a permissão para conteúdo altamente técnico apesar da regra de clareza; houve também falha de aplicação pelo próprio agente. Não atribuir o comportamento a alteração do treinamento do modelo.
+
+**Aprendizado reutilizável:** uma falha material dentro da intenção já autorizada deve ser resolvida no mesmo trabalho: localizar o responsável e a causa, corrigir somente o necessário, testar, conferir a publicação, registrar a lição e continuar. Pergunta isolada não autoriza mudança, nem a correção autoriza novos escopos ou remove limites humanos. O responsável da decisão continua sendo [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol); AGENTS orienta os executores e a receita EVOLVE existente preserva a continuidade. BOOT e LEIA já encaminham esses consumidores ao mesmo contrato; evitar cópias ou regras concorrentes. Atualizar somente referências ou instruções comprovadamente divergentes.
+
+**Prova e limite:** [correção de linguagem na MAIN](https://github.com/ServerVpss/CentralDark/commit/e0f8c7063bab24d7cc8d58eae78c9ebd7483f7b9), dois arquivos conferidos e BOOT parseado após corrigir a primeira tentativa de validação. O aceite humano consta na conversa de 07/12/2026. A aplicação observada ocorreu nesta sessão; não há prova de adoção universal pelos demais agentes, nem medição comparável de economia de tempo.
+
+**Contraprova nos consumidores (07/12/2026):** [ensaio real Casa/Contabo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7503725196) mediu cópias embarcadas antigas nos dois Hermes e falha de leitura no MCP próprio. Com trechos da regra vigente fornecidos explicitamente, Contabo respondeu corretamente aos dois casos fictícios; Casa respondeu após reutilizar fornecedor já cadastrado, mas omitiu guardar aprendizado e continuar. Ambos exit 0 na inferência concluída; isso prova apenas resposta ao ensaio, não adoção espontânea nem execução da correção. Recuperar fonte viva pelo mecanismo existente e repetir sem fornecer a resposta. Não copiar credenciais, não instalar outro motor, não sobrescrever trabalho local. FIXED_POINT=PENDENTE.
+
 <!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
 ## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
 
