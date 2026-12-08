@@ -25,31 +25,7 @@
  * :root.dark block at the end of this file.
  */
 @import '../../desktop/src/styles.css';
-
-/* Installer-only additions: a fade-in animation and a warm radial glow
-   for the welcome screen. Everything else inherits from the desktop. */
-@keyframes hermes-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hermes-fade-in {
-  animation: hermes-fade-in 0.45s ease-out both;
-}
-
-.hermes-glow {
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in srgb, var(--ui-warm) 18%, transparent) 0%,
-    transparent 60%
-  );
-}
+@import './forja-shared.css';
 
 /*
  * Dark appearance — Nous dark seeds.
@@ -86,115 +62,7 @@
   --dt-destructive-foreground: #fef2f2;
 }
 
-/* CentralDark · OS — mesma paleta visual do Segredo Agente Remoto.
- * Reusa os tokens existentes do desktop; nao copia CSS, motor ou componentes.
- * Vale para a aparencia clara/escura do sistema, pois esta pele e sempre escura.
- */
-:root,
-:root.dark {
-  --theme-foreground: #f4f4f5;
-  --theme-primary: #d4a339;
-  --theme-secondary: #382d1d;
-  --theme-accent-soft: #292215;
-  --theme-midground: #d4a339;
-  --theme-warm: #cfaa53;
-  --theme-background-seed: #080b10;
-  --theme-sidebar-seed: #0b0e13;
-  --theme-card-seed: #10141b;
-  --theme-elevated-seed: #171d27;
-  --theme-bubble-seed: #171d27;
-  --theme-neutral-chrome: #080b10;
-  --theme-neutral-sidebar: #0b0e13;
-  --theme-neutral-card: #10141b;
-  --theme-mix-chrome: 100%;
-  --theme-mix-sidebar: 100%;
-  --theme-mix-card: 100%;
-  --theme-mix-elevated: 100%;
-  --theme-mix-bubble: 100%;
-  --ui-bg-input: #0b0e13;
-  --dt-primary-foreground: #080b10;
-  --dt-primary-solid-foreground: #080b10;
-  --stroke-nous: rgba(212, 163, 57, 0.25);
-}
-
 /* Aparencia da abertura: mesma superficie, borda e brilho do Agente Remoto. */
-.centraldark-install-screen {
-  background:
-    radial-gradient(circle at 50% 10%, rgba(212, 163, 57, 0.09), transparent 44%),
-    radial-gradient(circle at 80% 80%, rgba(85, 170, 105, 0.045), transparent 35%),
-    #080b10;
-  padding: clamp(16px, 4vw, 40px);
-}
-
-.centraldark-install-card {
-  border: 1px solid #27313b;
-  border-radius: 22px;
-  padding: clamp(22px, 5vw, 54px);
-  background:
-    linear-gradient(145deg, rgba(212, 163, 57, 0.045), transparent 45%),
-    #10141b;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.53);
-}
-
-/* Copia fiel do CSS ATIVO na pagina E:/CentralDark/.../ROV-CentralDark-Templates-2026-11-02/index.html:
- * .mark {width:38px;height:38px;border:1px solid #7e643b;border-radius:11px;
- *        display:grid;place-items:center;background:#221c14;color:var(--gold)}
- * .mark svg {width:26px;height:26px}; --gold:#e6bd75.
- * Nao usar o CSS .mark de dentro de outro template embutido.
- */
-.centraldark-rov-mark {
-  box-sizing: border-box;
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
-  max-width: 38px;
-  max-height: 38px;
-  flex: 0 0 38px;
-  aspect-ratio: 1 / 1;
-  border: 1px solid #7e643b;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  background: #221c14;
-  color: #e6bd75;
-  box-shadow: none;
-}
-.centraldark-rov-eye {
-  width: 26px;
-  height: 26px;
-  flex: none;
-}
-.centraldark-install-mark {
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-}
-
-.centraldark-install-title {
-  color: #e6bd75;
-  text-shadow: 0 0 28px rgba(212, 163, 57, 0.18);
-}
-
-.centraldark-install-button {
-  min-height: 46px;
-  padding-inline: 26px;
-  border-color: #856929;
-  border-radius: 10px;
-  color: #e6bd75;
-  background: rgba(212, 163, 57, 0.08);
-}
-
-.centraldark-install-button:hover {
-  border-color: #d4a339;
-  background: rgba(212, 163, 57, 0.16);
-}
-
-.centraldark-install-button:focus-visible {
-  outline: 2px solid #e6bd75;
-  outline-offset: 3px;
-}
-
 /* Moldura reutilizada do Agente Remoto: somente UI do instalador. */
 .centraldark-native-shell {
   position: relative;

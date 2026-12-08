@@ -4,8 +4,11 @@
 // alimenta tanto persistência quanto recuperação contextual do decisor.
 import { readFileSync, existsSync, appendFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 
-const APRENDIZADOS_PATH = '/root/CentralDark/docs/CONSCIENCIA/ARSENAL/APRENDIZADOS.md';
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || fileURLToPath(new URL('../../../../../', import.meta.url));
+const APRENDIZADOS_PATH = join(CORE_ROOT, 'docs/CONSCIENCIA/ARSENAL/APRENDIZADOS.md');
 
 function linhasLedger() {
   if (!existsSync(APRENDIZADOS_PATH)) return [];

@@ -74,3 +74,36 @@ UNKNOWN != PASS
 - componentes: `apps/modulos/hub/src/components/connectors/`
 - servicos: `apps/modulos/hub/src/services/`
 - receipts: `MODULES/HUB/receipts/`
+
+## Recuperacao de credenciais de provedor — evidência por campo
+
+Reutilizar o controlador do provedor e o cofre/owner existentes. Resolver a
+intenção, o destino e o binding autorizado antes de testar. Não criar cofre,
+dispatcher ou login paralelo. Não pedir valores de segredos no chat.
+
+Contabo: o owner `scripts/vps/contabo-control.py` usa
+`CONTABO_CLIENT_ID`, `CONTABO_CLIENT_SECRET`, `CONTABO_API_USER`,
+`CONTABO_API_PASSWORD` e `CONTABO_AUTH_URL` para autenticação;
+`CONTABO_API_BASE` é exigido separadamente para chamadas de API.
+O nome legado `CLIENTSECRETCONTABO` não substitui o binding canônico
+`CONTABO_CLIENT_SECRET`; resolver a equivalência no owner autorizado,
+sem copiar ou expor o valor. Não assumir que um alias já está configurado.
+
+- Reutilizar presença/binding comprovados; distinguir o campo ausente de
+  autenticação rejeitada, token ausente ou chamada de API ainda não testada.
+- Usar a saída sanitizada `MISSING_ENV` para isolar somente os campos que
+  faltam. Pode haver mais de um campo; `password` não é universalmente
+  o único bloqueio. Não variar credenciais por tentativa e erro.
+- Quando a intervenção humana for indispensável, usar o gate seguro
+  existente, sem solicitar ou registrar o segredo no chat. Manter
+  aprovação de plataforma e autorização efetiva do alvo.
+- `auth` real pode fazer chamada de rede; só executar com autorização
+  e destino verificados. Seu PASS não prova a feature/API solicitada.
+
+Contraprova Ômega, 03/12/2026: funções `env`, `die`, `get_token` e
+`api_get` extraídas por AST do blob
+`aa963a8a686344879792b291dc8d7f903b1da2a2`, executadas na Contabo com
+ambiente sintético e sem rede/credenciais reais: todos os campos ausentes,
+somente password ausente e API base ausente, 3/3 PASS. Esta prova delimita
+a classificação do bloqueio, não autenticação real, persistência de
+credencial ou efeito no provedor.

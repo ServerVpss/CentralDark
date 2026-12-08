@@ -34,6 +34,12 @@ PIVETE/HERMES = executor, preservação e continuidade
 
 ## Onde recuperar contexto atual
 
+<!-- CENTRALDARK_COMMANDER_CONTINUIDADE_20261206 -->
+### Lembrança de continuidade — CentralDark Desktop Commander (06/12/2026)
+
+CHEFE determinou localizar cada peça e ajustar o que já existe, sem arquitetura paralela. Recuperar o [aprendizado canônico](../APRENDIZADOS.md#aprendizado--centraldark-desktop-commander-próprio-casa-e-contabo-06122026), publicado em [854ebb92f829](https://github.com/ServerVpss/CentralDark/commit/854ebb92f8298d7b9929bf96e55dedd6b744633d), e os [recibos do PR #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451713524) e [autostart](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451732549). Mapa e provas ficam no aprendizado e owners existentes, não duplicados aqui. Estado histórico: motor próprio e leitura Contabo→Casa comprovados; pós-login, retirada do fallback e transporte direto pendentes. Revalidar CURRENT somente no cone afetado. NEXT_CURSOR=PR2236_FALLBACK_POST_LOGON. Esta lembrança é ponte de recuperação, não estado vivo nem nova autoridade.
+<!-- /CENTRALDARK_COMMANDER_CONTINUIDADE_20261206 -->
+
 **Sessão de 13/10 — Casa forja, main cristaliza, VPS executa, K/F, Olho, faxina, parceria sem ilusão:** docs/CONSCIENCIA/RECEIPTS/2026-10-13-sessao-forja-cristal-vps-olho-arquivos-e-parceria.md. Este é um receipt histórico com fronteiras de prova e NEXT_CURSOR=K_F_JUNCTION_MIGRATION_PREFLIGHT; não substitui regras vigentes, estado vivo ou a carta integral #189.
 
 ```text
@@ -1686,3 +1692,7 @@ Conteúdo: Receita canônica: inspecionar a interface já aberta pelo Browser e 
 <!-- /CENTRALDARK_LEMBRANCA_CRIACAO_INCLUSIVA_HANDOFF_RAG_20261130 -->
 
 <!-- /CENTRALDARK_LEMBRANCA_UNIVERSO_RECEITAS_20261130 -->
+
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+- **06/12/2026 — preferência operacional do CHEFE:** edição viva no CentralDark Harness OS: editar, visualizar, corrigir e testar em DEV; publicar o delta aprovado na MAIN e convergir pelo atualizador existente. O aviso de atualização pode incluir o próprio trabalho já visualizado e contribuições de outras frentes; sozinho não é prova de falha, de divergência funcional ou de aplicação concluída. Não interromper o ciclo vivo a cada commit. Recuperar a regra vigente no [Live Editing Fabric](../MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md) e o [aprendizado](../APRENDIZADOS.md), com proveniência no [PR #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Esta lembrança é ponteiro histórico; a autoridade operacional permanece no owner canônico.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->

@@ -3,15 +3,21 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import {
-  Activity, BookOpen, BookText, Bot, Boxes, Cable, ChevronDown, ChevronRight,
-  ClipboardList, Clock3, Code2, Columns2, Compass, ExternalLink, FileText,
+  Activity, BookOpen, BookText, Bot, Boxes, Cable, ChevronDown, ChevronRight, Circle,
+  ClipboardList, Clock3, Code2, Columns2, Compass, FileText,
   FolderKanban, Grid2X2, Layers3, LayoutGrid, ListChecks, MessageCircle,
   Monitor, PanelLeftClose, PanelLeftOpen, PenSquare, Radar, ScrollText, Settings,
   ShieldCheck, Sparkles, Target, Wrench
 } from "lucide-react";
 import data from "./native-data.json";
+import { CentralDarkEye } from "@/components/brand-mark";
 import { NativePage } from "./NativePages";
+import { GramHostView } from "./GramHostView";
 import { AgentBridgeView } from "./AgentBridgeView";
+import { retainInfrastructureTelemetry } from "./infrastructure-telemetry-store";
+import { BrandMark } from "../../../../bootstrap-installer/src/components/brand-mark";
+import { useClientVersionItem } from "@/app/shell/hooks/use-statusbar-items";
+import { StatusbarItemView } from "@/app/shell/statusbar-controls";
 import "./native-shell.css";
 
 const WIDTH_KEY = "centraldark-casa-sidebar-width";
@@ -24,17 +30,20 @@ const ICONS = {
   centraldarkbot: Bot, design: Sparkles, arquitetura: FolderKanban,
   "agent-mode": Bot, "html-consolidation": FileText, forja: Wrench,
   "forja-regras": ShieldCheck, "forja-inventario": ClipboardList,
-  "gram-permissions": ShieldCheck, hermes: Bot, goals: Target,
+  "gram-permissions": ShieldCheck, hermes: CentralDarkEye, goals: Target,
   "dream-reviewer": Clock3, genesis: Sparkles, obsidian: BookText,
-  pr1873: Code2, gram: MessageCircle, unigram: MessageCircle,
-  downloads: FileText, evidencias: ClipboardList
+  openbot: Bot, pr1873: Code2, gram: MessageCircle, unigram: MessageCircle,
+  downloads: FileText, "centraldark-halo": CentralDarkEye, evidencias: ClipboardList
 };
 const GROUP_ICONS = {
   "Começar aqui": Compass, "Acompanhar": Target,
   "Criar e montar": Grid2X2, "Forja (ferramentas)": Wrench,
   "Assistentes e ideias": Bot, "Mensagens e arquivos": MessageCircle
 };
-const EXCLUDED = new Set(["geral", "visao", "biblioteca", "pendencias"]);
+// Expose the original Cockpit Geral/Resumo beside the preserved native quick links.
+const EXCLUDED = new Set(["biblioteca", "pendencias"]);
+// Hermes is the original renderer, not a separate NativePage.
+const sectionDestination = id => id === "hermes" ? "hermes" : "cd:" + id;
 const clamp = value => Math.min(420, Math.max(160, Math.round(value)));
 const readWidth = () => {
   try {
@@ -47,15 +56,6 @@ const readCollapsed = () => {
   catch { return false; }
 };
 
-function BrandMark() {
-  return <svg className="cdos-brand-mark" viewBox="0 0 32 32" fill="none"
-    stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
-    <circle cx="16" cy="16" r="12" />
-    <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
-    <circle cx="16" cy="16" r="3.7" />
-    <path d="M16 1v4m0 22v4M1 16h4m22 0h4" />
-  </svg>;
-}
 
 function NavEntry({ id, label, active, collapsed, onNavigate, Icon = Grid2X2, prominent = false }) {
   return <button type="button" translate="no" className={[
@@ -64,18 +64,39 @@ function NavEntry({ id, label, active, collapsed, onNavigate, Icon = Grid2X2, pr
     title={collapsed ? label : undefined}
     aria-current={active ? "page" : undefined}
     aria-label={label} onClick={() => onNavigate(id)}>
-    <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
+    {Icon === CentralDarkEye ? <CentralDarkEye size={19} animated={id === "agent"} /> : <Icon size={19} strokeWidth={1.75} aria-hidden="true" />}
     <span className="cdos-nav-label">{label}</span>
   </button>;
 }
 
+/** Reuse the native statusbar version item and its existing update overlay action. */
+function SidebarVersion() {
+  const item = useClientVersionItem();
+  const navigate = useNavigate();
+  if (item.hidden) return null;
+  return <div className="cdos-sidebar-footer" data-slot="cdos-sidebar-version">
+    <StatusbarItemView item={item} navigate={navigate} />
+  </div>;
+}
+
 export function NativeShell({ children }) {
+  useEffect(() => retainInfrastructureTelemetry(), []);
   const routerNavigate = useNavigate();
   // Direct links to existing Hermes sessions keep their original route.
   const [page, setPage] = useState(() => {
     const pathname = window.location.hash.split("?")[0].replace(/^#/, "");
     return pathname && pathname !== "/" && pathname !== "/cdos" ? "hermes" : "agent";
   });
+  const [accent, setAccent] = useState(() => { try { const saved = localStorage.getItem("centraldark.cockpit.pele"); return saved && ["default","ouro","ops","esmeralda"].includes(saved) ? saved : "default"; } catch { return "default"; } });
+  useEffect(() => { try { localStorage.setItem("centraldark.cockpit.pele", accent); } catch {} }, [accent]);
+  // Mirror the existing skin selection to the root for portaled controls and xterm.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-cdos-pele", accent);
+    return () => {
+      if (root.getAttribute("data-cdos-pele") === accent) root.removeAttribute("data-cdos-pele");
+    };
+  }, [accent]);
   const [width, setWidth] = useState(readWidth);
   const [collapsed, setCollapsed] = useState(readCollapsed);
   const [flyout, setFlyout] = useState(null);
@@ -189,7 +210,7 @@ export function NativeShell({ children }) {
     }
     setFlyout({ key, pinned: true });
     if (firstId && key !== "library") {
-      navigate("cd:" + firstId, { keepFlyout: true });
+      navigate(sectionDestination(firstId), { keepFlyout: true });
     }
   };
 
@@ -197,6 +218,10 @@ export function NativeShell({ children }) {
     ? (() => {
         const group = data.sections.find(item => item.label === flyout.key);
         const links = group?.items.filter(([id]) => !EXCLUDED.has(id)) || [];
+        if (import.meta.env.DEV) {
+          const hermesIndex = links.findIndex(([id]) => id === "hermes");
+          if (hermesIndex >= 0) links.splice(hermesIndex + 1, 0, ["openbot", "OpenBot"]);
+        }
         return flyout.key === "Acompanhar"
           ? [...links, ["evidencias", "Evidências"]]
           : links;
@@ -289,14 +314,14 @@ export function NativeShell({ children }) {
   }, []);
 
   return <div className={["cdos-shell", collapsed && "cdos-collapsed", dragging && "cdos-resizing"]
-    .filter(Boolean).join(" ")} data-cdos-view={page === "hermes" ? "hermes" : "native"}
+    .filter(Boolean).join(" ")} data-cdos-view={page === "hermes" ? "hermes" : "native"} data-pele-cockpit={accent}
     style={{ "--cdos-menu-width": actualWidth + "px" }}>
     <aside ref={sidebarRef} id="cdos-sidebar" className="cdos-sidebar" aria-label="Navegação CENTRALDARK · OS">
       <div className="cdos-sidebar-header">
         <div className="cdos-brand">
-          <span className="cdos-brand-box"><BrandMark /></span>
+          <BrandMark className="cdos-brand-box" />
           <span className="cdos-brand-text"><strong>CentralDark</strong>
-            <small>CENTRALDARK · OS</small></span>
+            <small>HARNES · OS</small></span>
         </div>
         <button className="cdos-toggle" type="button"
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
@@ -309,7 +334,7 @@ export function NativeShell({ children }) {
       <div className="cdos-sidebar-scroll">
         <NavEntry id="chat" label="Novo chat" Icon={PenSquare}
           active={page === "chat"} collapsed={collapsed} onNavigate={navigate} prominent />
-        <NavEntry id="agent" label="CENTRALDARK AGENTE" Icon={ShieldCheck}
+        <NavEntry id="agent" label="CENTRALDARK AGENTE" Icon={CentralDarkEye}
           active={page === "agent"} collapsed={collapsed} onNavigate={navigate} prominent />
         <div className="cdos-heading">ACOMPANHAMENTO</div>
         <nav className="cdos-navigation" aria-label="Páginas do sistema">
@@ -328,7 +353,7 @@ export function NativeShell({ children }) {
             title={collapsed ? "Biblioteca" : undefined}
             onClick={() => navigate("rov")}>
             <BookOpen size={19} /><span className="cdos-nav-label">Biblioteca</span>
-            <span className="cdos-library-pulse" aria-hidden="true" />
+            <Circle size={6} strokeWidth={0} fill="currentColor" className="cdos-library-pulse" aria-hidden="true" />
             <ChevronRight className="cdos-chevron" size={17} />
           </button>
         </div>
@@ -339,7 +364,7 @@ export function NativeShell({ children }) {
           if (!links.length) return null;
           const GroupIcon = GROUP_ICONS[group.label] || Layers3;
           const open = flyout?.key === group.label;
-          const selected = links.some(([id]) => page === "cd:" + id);
+          const selected = links.some(([id]) => page === sectionDestination(id));
           return <div key={group.label} className="cdos-section cdos-flyout-anchor"
             onPointerEnter={event => hoverGroup(group.label, event)}
             onPointerLeave={leaveGroup}>
@@ -360,10 +385,16 @@ export function NativeShell({ children }) {
           </div>;
         })}
       </div>
-      <a className="cdos-sidebar-footer" href="https://github.com/ServerVpss/CentralDark/tree/main"
-        target="_blank" rel="noreferrer" title="Ver projeto no GitHub">
-        <ExternalLink size={15} /><span className="cdos-nav-label">Ver projeto no GitHub</span>
-      </a>
+      <button type="button" className="cdos-sidebar-settings"
+        aria-label="Abrir configurações do CentralDark Harnes OS"
+        title={collapsed ? "Configurações" : undefined}
+        onClick={() => { setPage("hermes"); routerNavigate("/settings"); dismissFlyout(); }}>
+        <span className="cdos-brand-box"><CentralDarkEye className="cdos-brand-mark" /></span>
+        <span className="cdos-brand-text"><strong>CentralDark</strong>
+          <small>HARNES · OS</small></span>
+        <Settings size={20} className="cdos-sidebar-settings-icon" aria-hidden="true" />
+      </button>
+      <SidebarVersion />
     </aside>
     <div role="separator" tabIndex={0} className="cdos-resize" aria-label="Largura do menu lateral"
       title="Arraste para ajustar a largura" aria-controls="cdos-sidebar"
@@ -375,8 +406,10 @@ export function NativeShell({ children }) {
       {page === "hermes"
         ? <div className="cdos-hermes-page">{children}</div>
         : page === "agent"
-          ? <AgentBridgeView onOpenOs={() => navigate("os")} />
-          : <NativePage page={page} onNavigate={navigate}
+          ? <AgentBridgeView onOpenOs={() => navigate("hermes")} onNavigate={navigate} />
+          : page === "cd:gram" || page === "cd:unigram"
+            ? <GramHostView />
+            : <NativePage page={page} onNavigate={navigate} accent={accent} setAccent={setAccent}
               openDesktop={() => { navigate("os"); return { ready: true }; }} />}
     </div>
     {flyout && createPortal(
@@ -393,11 +426,14 @@ export function NativeShell({ children }) {
         onPointerLeave={leaveGroup}>
         {flyoutItems.map(([id, label]) => {
           const Icon = ICONS[id] || Grid2X2;
-          const target = "cd:" + id;
+          const target = sectionDestination(id);
+          const pendingIntegration = id === "openbot";
           return <button type="button" role="menuitem" key={id}
+            disabled={pendingIntegration}
+            title={pendingIntegration ? "OpenBot ainda não integrado" : undefined}
             aria-current={page === target ? "page" : undefined}
-            onClick={() => { dismissFlyout(); navigate(target); }}>
-            <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+            onClick={pendingIntegration ? undefined : () => { dismissFlyout(); navigate(target); }}>
+            {Icon === CentralDarkEye ? <CentralDarkEye size={18} /> : <Icon size={18} strokeWidth={1.75} aria-hidden="true" />}
             <span>{label}</span>
           </button>;
         })}

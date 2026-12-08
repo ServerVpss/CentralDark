@@ -4,7 +4,7 @@ export const CONNECTION_SEARCH_THRESHOLD = 8
 
 /** Translate only the local display label; preserve the saved registry and connection ID. */
 export function connectionLabelForDisplay(
-  connection: Pick<DesktopRegistryConnection, 'kind' | 'label'>,
+  connection: Pick<DesktopRegistryConnection, 'label'> & { kind?: string },
   thisComputer: string
 ): string {
   return connection.kind === 'local' && connection.label === 'This device' ? thisComputer : connection.label

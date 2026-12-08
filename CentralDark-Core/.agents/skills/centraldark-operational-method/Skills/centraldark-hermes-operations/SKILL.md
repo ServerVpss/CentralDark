@@ -19,6 +19,10 @@ oracle_review_on_change: true
 
 Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Hermes on the VPS, prove SSH/port access for CentralDark infrastructure, or pastes Hermes Desktop/backend logs such as `completing source-update dependencies`, `Timed out waiting for Hermes backend port announcement`, `Desktop boot failed`, `refreshProfiles failed`, `bootstrap reset`, or `ssh connection closed (no-mux tunnels killed)`. Keep responses short and natural in PT-BR: answer SIM/NAO or explain the operational result first, followed by a plain-language account of the evidence. Keep exact machine fields and receipts in technical artifacts, not as mandatory conversational labels.
 
+## Recuperação de login do Dashboard Hermes (Contabo)
+
+Se CHEFE pedir senha, redefinição, ou relatar HTTP 401 após reset, consultar primeiro a [receita canônica comprovada de recuperação](../../../../../docs/DOMINIOS/API-CENTRALDARK.md#recuperacao-da-senha-do-dashboard-hermes-na-contabo). O ambiente S6 pode sobrescrever o hash do config.yaml; não propor alteração isolada do YAML, reset improvisado, restart geral nem comando upstream sem verificar a versão. Reutilizar o helper existente e o terminal interativo autorizado; nenhum segredo no chat. A Skill encaminha ao owner da receita, não mantém cópia paralela.
+
 ## Paired operational skill
 
 This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
@@ -300,6 +304,115 @@ FIXED_POINT=
 UNKNOWN=
 ```
 
+## Inventário local Hermes para migração (somente leitura)
+
+Use antes de planejar uma migração quando o escopo autorizar apenas inspeção local. Não acesse outros hosts, não copie dados e não altere o runtime.
+
+1. Confirme o `HERMES_HOME` efetivo lendo somente essa variável em `/proc/<pid>/environ` do processo Hermes relevante. Correlacione o processo pelo executável; não despeje ambiente ou linha de comando.
+2. Para os caminhos autorizados, registre `realpath` e montagem. Não presuma que o diretório de dados, o runtime e o checkout sejam o mesmo volume.
+3. Conte arquivos e bytes por classe de dados. Não liste nomes de sessões, conteúdo privado nem valores de configuração ou autenticação; informe configurações e credenciais somente como caminhos.
+4. Conte jobs sem exibir payloads. Use consultas somente leitura para metadados de banco quando autorizadas; não leia conteúdo de conversas, memórias ou sessões para obter métricas.
+5. Separe estado persistente de código. Use somente revisão Git local se o escopo vedar fetch. Runtime sem metadados Git não tem revisão comprovada; checkout vizinho não prova o código carregado.
+6. Emita recibo com alvo, mounts, métricas, revisão comprovada, lacunas e próximo delta. Não execute o delta sem autorização própria.
+
+Pitfall: varredura recursiva irrestrita pode expor nomes privados. Prefira totais e metadados suficientes para o objetivo.
+
+## Reconciliação somente leitura de serviço Swarm, candidato e staging
+
+Use para comparar a especificação de um serviço Swarm, um contêiner candidato e arquivos de staging antes de qualquer promoção.
+
+1. Reutilize somente uma rota SSH já autorizada e sua confiança de host existente. Use modo não interativo, verificação estrita de host, sem TTY ou encaminhamento. Não compartilhe chaves com subagentes; sem rota independente autorizada, o coordenador executa as leituras em sequência.
+2. Separe plano e runtime. Leia campos selecionados da spec do serviço, tarefas recentes e inspeção do candidato: imagem/digest, estado, redes/aliases, mounts, política de atualização/reversão e healthcheck. Não imprima ambiente, argumentos integrais, headers ou labels que exponham rotas administrativas.
+3. Não infira vínculo ao serviço pelo nome do contêiner. Correlacione task ID, labels Swarm e estado desejado/atual. Um contêiner `running` sem tarefa atual comprovada não prova que o serviço está atendendo.
+4. Leia somente `HERMES_HOME` do processo Gateway e compare o volume declarado no serviço com os mounts reais do candidato. Volumes distintos são owners distintos até prova contrária.
+5. Para staging e bancos, use apenas metadados como tipo, tamanho, mtime, dispositivo, inode, caminho real e montagem. Não abra banco ou arquivo de backup, não calcule hash nem rode verificações internas quando o escopo pedir metadados.
+6. Correlacione as redes efetivas do proxy e do upstream. Leia apenas labels de backend necessárias, sem regras, caminhos administrativos ou logs brutos. No máximo uma leitura benigna de health pela rede já compartilhada, usando ferramenta já existente e sem expor loopback. Sem rede ou ferramenta disponível, pare essa subfrente; não instale nem crie recursos.
+7. Resuma logs pertinentes em categorias de causa e contagens. Sem mensagem causal, classifique o erro como `UNKNOWN`; não infira causa apenas pelo código HTTP.
+8. Cruze serviço, candidato, volumes e staging. Preserve um único writer. Não promova, compartilhe banco, altere tráfego ou execute rollback durante o inventário.
+9. Proponha correção e reversão sem executá-las. Exija owner/volume confirmados, imagem por digest, tarefa ativa única, rede/upstream comprovados e health seguro. Reversão só está pronta quando a spec e o volume anteriores forem conhecidos.
+10. Valide localmente qualquer script antes de enviá-lo por SSH, mantendo comando remoto e corpo separados. Isso evita usar acesso autorizado para descobrir erros de sintaxe.
+
+Pitfalls:
+- Spec, tarefa, contêiner e volume são fontes distintas; não use uma para provar outra.
+- Réplica desejada sem tarefa ativa continua `0/1`, mesmo com outro contêiner `running`.
+- Um volume nomeado na spec pode diferir do volume do candidato; confira source e mountpoint.
+- Log com 502 sem causa específica não identifica a falha.
+
 ## Hermes: Diálogo Reflexivo da Intenção (2026-11-04)
 
 Em conversas CentralDark, carregar a [skill de diálogo reflexivo](../centraldark-dialogo-reflexivo-da-intencao/SKILL.md) com a Skill Mãe e preservar INTENT_PARENT/NEXT_CURSOR. Não converter observação em novo Goal. Kimetsu Remix e Michelin 3 Estrelas entram de modo proporcional ao trabalho. O Hermes original segue executor único. MARCADOR_RID_HERMES=TRUE.
+
+## Backup e restauracao com retencao explicita
+
+Resolver HERMES_HOME e versao do consumidor real; conferir o help da CLI.
+Para backup completo autorizado que deve preservar todas as copias,
+usar o comando nativo hermes backup --keep 0, com destino privado e espaco
+medido. --quick e snapshot de estado critico, nao substitui backup completo.
+A CLI medida usa retencao padrao de tres arquivos de nome padrao; o
+chamador de backup completo ignora a poda quando keep=0 e nao gira copias
+validas por arquivo incompleto. Nao chamar o helper interno de poda como
+se tivesse a mesma semantica. Verificar integridade, tamanho, manifesto e
+exclusoes sem expor conteudo. Nunca publicar o ZIP em HTTP ou Git.
+
+Restauracao: verificar a interface hermes import da versao instalada;
+--keep-host substitui o agente, preserva ajustes do host e cria ponto de
+retorno; --messaging-off desliga os bots importados nesse modo. Testar em
+perfil/volume isolado antes de tocar no volume ativo; preservar o undo.
+Nao presumir comando hermes export, caminho Hostinger, tamanho fixo ou
+equivalencia entre backup e restauracao. Sem prova de restore, manter
+RESTORE=UNKNOWN.
+
+Prova 03/12/2026: mesma imagem Docker, hash do modulo backup.py igual,
+sem rede/volume de producao: run_backup keep=0 preservou 5 arquivos de
+nome padrao; keep=3 preservou 3; arquivo customizado intacto. A fixture
+do helper isolado falhou e foi corrigida no nivel da API publica.
+[Recibo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7372560243).
+
+<!-- CENTRALDARK_OMEGA_RESTORE_PROOF_20261203 -->
+### Contraprova isolada de restauração e retorno
+
+Prova de 03/12/2026, mesma imagem Hermes da Contabo, sem rede, com
+filesystem raiz somente leitura e HOME/volumes temporários sintéticos:
+a CLI nativa backup/import incluiu e recuperou configuração, skill, cron,
+plugin, sessão e banco de teste; conferiu bytes e integridade SQLite,
+preservou gateway_state do destino e rejeitou ZIP com CRC inválido antes
+de sobrescrever a configuração. O modo --keep-host --messaging-off
+preservou o modelo do destino, desligou o Telegram no config de teste,
+transferiu a skill sintética e criou um undo íntegro. Importar esse undo
+com --keep-host recuperou a configuração/skill anterior, retirou somente
+a skill de teste transferida e preservou o estado do gateway. Seis
+verificações aprovadas, separadas da retenção já provada. A primeira
+fixture de keep-host falhou antes de executar por biblioteca YAML ausente;
+usar o leitor nativo instalado corrigiu a fixture, sem instalar pacote.
+
+Não extrapolar para credenciais, autenticação real, execução de cron,
+plugins ou bots, reinício do gateway, restauração do backup integral da
+Hostinger ou export/import de perfil TAR. Não executar import no volume
+ativo só para provar esta receita. RESTORE_FIXTURE=PASS;
+RESTORE_PRODUCTION=UNKNOWN. [Comprovante](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7376003323).
+
+### Continuidade e limites do ambiente
+
+Medir usuário efetivo, raiz do runtime, HERMES_HOME, mounts e permissões
+reais; preservar o runtime vivo. Ausência de root/sudo não autoriza
+elevação, mudança de isolamento, política de acesso ou outra rota para
+contornar uma aprovação. O UID, PID, paths, portas, endpoint OAuth,
+contagem de ferramentas e receitas do parent Hostinger do legado são
+proveniência, não binding universal da Contabo.
+
+Reusar recuperação determinística e o preflight script-first do owner
+vigente quando aplicáveis; recuperar checkpoint/NEXT_CURSOR e revalidar
+somente as precondições afetadas. Saída vazia não prova ausência de dados:
+consultar resultado persistido ou repetir apenas a leitura discriminante
+idempotente, sem reset geral. Não reiniciar, atualizar checkout ou serviço
+para responder a leitura. Entregar owner, acesso/execução/conexão provados,
+efeito e bloqueio específico.
+
+Para OAuth e credenciais, reutilizar centraldark-hub-credential-control-plane,
+sem valores em Git, logs, argumentos ou recibos. Para conexão entre Hermes,
+a interface nativa `hermes peer --help` confirmou list/dm/run/status no motor
+medido. Resolver api_server e listener reais, usar rota privada/autorizada,
+não publicar loopback nem backup para resolver alcance. Reusar o
+pareamento e autorização existentes, conferir status e readback da
+operação; help ou configuração não comprovam conexão ou execução.
+<!-- /CENTRALDARK_OMEGA_RESTORE_PROOF_20261203 -->

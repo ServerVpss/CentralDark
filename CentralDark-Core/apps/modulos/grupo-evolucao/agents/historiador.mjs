@@ -1,6 +1,10 @@
 // 📚 Historiador — cruza com CONSCIENCIA + veredito final
 import { chamar } from '../core/gateway.mjs';
 import fs from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || fileURLToPath(new URL('../../../../', import.meta.url));
 
 const SISTEMA = `Você é o HISTORIADOR do Grupo da Evolução da CentralDark.
 1) Ver se a proposta já foi tentada (histórico anexo).
@@ -9,8 +13,8 @@ JSON {ja_tentada, referencias, veredito, resumo_1_linha, proximo_passo}. PT-BR.`
 
 async function lerHistorico() {
   const paths = [
-    '/root/CentralDark/docs/CONSCIENCIA/08-HISTORICO-DECISOES.md',
-    '/root/CentralDark/docs/CONSCIENCIA/APRENDIZADOS.md',
+    path.join(CORE_ROOT, 'docs/CONSCIENCIA/08-HISTORICO-DECISOES.md'),
+    path.join(CORE_ROOT, 'docs/CONSCIENCIA/APRENDIZADOS.md'),
   ];
   let out = '';
   for (const p of paths) {

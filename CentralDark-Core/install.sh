@@ -755,7 +755,7 @@ install_fallback_shortcuts() {
   # Cria atalhos globais pros scripts de fallback Lovable↔GitHub.
   local bin="/usr/local/bin"
   local base
-  base="$(cd "$(dirname "$0")" && pwd)/CentralDark/scripts/deploy"
+  base="${SCRIPT_DIR}/scripts/deploy"
   [ -d "$base" ] || { warn "scripts de deploy não encontrados em $base"; return 0; }
   chmod +x "$base"/lovable-*.sh 2>/dev/null || true
   for cmd in check sync-fallback report; do
@@ -1023,8 +1023,8 @@ wizard() {
 }
 
 
-CF_WIZARD="${SCRIPT_DIR}/CentralDark/scripts/installer/cloudflare-wizard.sh"
-INSTALL_CONNECT="${SCRIPT_DIR}/CentralDark/scripts/installer/install-connect.sh"
+CF_WIZARD="${SCRIPT_DIR}/scripts/installer/cloudflare-wizard.sh"
+INSTALL_CONNECT="${SCRIPT_DIR}/scripts/installer/install-connect.sh"
 
 run_cf_wizard() {
   if [ -x "$CF_WIZARD" ] || [ -f "$CF_WIZARD" ]; then
@@ -1044,7 +1044,7 @@ run_install_connect() {
 }
 
 
-WW_WIZARD="${SCRIPT_DIR}/CentralDark/scripts/installer/wildcard-dns-wizard.sh"
+WW_WIZARD="${SCRIPT_DIR}/scripts/installer/wildcard-dns-wizard.sh"
 
 run_wildcard_wizard() {
   [ -f "$WW_WIZARD" ] || { err "Wildcard wizard ausente: $WW_WIZARD"; return 2; }
@@ -1055,7 +1055,11 @@ run_wildcard_wizard() {
 run_online_check_only() {
   local zone="${1:-}"
   [ -z "$zone" ] && zone="$(cf_env_get CF_ZONE_NAME 2>/dev/null || echo centralldark.com)"
-  local lib="${SCRIPT_DIR}/CentralDark/scripts/installer/lib"
+  local lib="${SCRIPT_DIR}/scripts/installer/lib"
+  [ -f "${lib}/ui.sh" ] && [ -f "${lib}/caddy-auto.sh" ] && [ -f "${lib}/online-check.sh" ] || {
+    warn "Biblioteca do checker online indisponível em ${lib}; nenhum check foi executado."
+    return 2
+  }
   # shellcheck disable=SC1091
   . "${lib}/ui.sh"; . "${lib}/caddy-auto.sh"; . "${lib}/online-check.sh"
   oc_check_all "$zone"
@@ -1177,6 +1181,9 @@ Modos:
   --scan                Varredura de scripts e duplicatas via owner existente
   --diff                Reconciliar diferenças via owner existente
   --inventory-menu      Menu openKylin/Forja do mesmo owner
+  --inventory-section N [--confirm]  Executa uma seção do mesmo menu
+  --forja-deps-check|--forja-deps-plan|--forja-deps-apply  Toolchain incremental da Forja
+  --forja-deps-path      Caminhos da toolchain local
   --pulse-plan          Planejar pulso de SHA sem microdeploy
   --desktop-check       Verificar fonte híbrida e hashes dos pacotes Linux se existirem
   --desktop-build       Build pelo MESMO builder (não instala, não faz deploy)
@@ -1599,6 +1606,13 @@ main() {
 # launchers, migracao de shell ou logging em disco antes dessas opcoes.
 case "${1:-}" in
   --help|-h) usage; exit 0 ;;
+  --forja-deps-check|--forja-deps-plan|--forja-deps-apply|--forja-deps-path)
+    exec bash "$SCRIPT_DIR/scripts/installer/centraldark-installer-deterministic-beta1.sh" "$@" ;;
+  --inventory-section)
+    shift
+    run_reconciler --section "$@" 2>&1 | sanitize
+    exit $?
+    ;;
   --runner-linux-check) runner_linux_phase check; exit $? ;;
   --runner-linux-install)
     if [ "${2:-}" = "--dry-run" ]; then runner_linux_phase install --dry-run; exit $?; fi

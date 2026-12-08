@@ -237,7 +237,7 @@ export function UpdatesOverlay() {
         // The error box grows (output, inline report notice): let the body
         // scroll there so short windows still reach Upload.
         bodyClassName={cn('p-0 gap-0', phase !== 'error' && 'overflow-hidden')}
-        className="max-w-sm"
+        className="max-w-sm cdos-update-dialog"
         onOpenAutoFocus={preventCloseButtonAutoFocus}
         showCloseButton={phase !== 'applying'}
       >

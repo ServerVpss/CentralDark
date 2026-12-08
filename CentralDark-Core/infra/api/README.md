@@ -8,7 +8,7 @@ Domínio oficial: `https://api.centralldark.com`. A API do cliente MCP também u
 | [oauth](oauth/README.md) | Router positivo; escopo administrativo da sessão do conector pendente |
 | [device](device/README.md) | Router positivo seletivo; pareamento não implica execução remota |
 | [hermes](hermes/README.md) | Motor interno; integração HTTP declarada |
-| [webhook](webhook/README.md) | Receptor interno; publicação e assinatura pendentes |
+| [webhooks](webhooks/README.md) | Receptor interno; publicação e assinatura pendentes |
 | [gateway](gateway/README.md) | Candidato de consolidação |
 | [hub](hub/README.md) | Candidato de consolidação |
 | [memoria](memoria/README.md) | Contrato documentado; publicação não comprovada |

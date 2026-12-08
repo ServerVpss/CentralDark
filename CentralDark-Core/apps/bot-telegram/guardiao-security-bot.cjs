@@ -18,6 +18,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { execSync, execFile, execFileSync, spawn } = require('child_process');
 const btnHub = require('./guardiao-button-hub.cjs');
+const CORE_ROOT = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../..');
+const SECRETS_DIR = path.join(CORE_ROOT, 'secrets');
 
 function loadEnv(p) {
   try {
@@ -43,8 +45,8 @@ function resolveEnv() {
   }
 }
 
-loadEnv('/root/CentralDark/secrets/telegram-alerts.env');
-loadEnv('/root/CentralDark/secrets/.env');
+loadEnv(path.join(SECRETS_DIR, 'telegram-alerts.env'));
+loadEnv(path.join(SECRETS_DIR, '.env'));
 loadEnv(path.join(__dirname, '.env'));
 resolveEnv();
 
@@ -96,7 +98,7 @@ const BRAIN_PROMPTS = {
 
 // Claude Code CLI (terminal real na VPS) — as "duas funções" do canal Claude
 const CLAUDE_BIN = process.env.CLAUDE_BIN || '/usr/bin/claude';
-const CLAUDE_CWD = process.env.CLAUDE_CODE_CWD || '/root/CentralDark';
+const CLAUDE_CWD = process.env.CLAUDE_CODE_CWD || CORE_ROOT;
 const CLAUDE_TIMEOUT = Number(process.env.CLAUDE_CODE_TIMEOUT_MS || 170000);
 
 // Grok CLI + Hermes xai-oauth pool (mesmo fluxo de várias contas do Codex)
@@ -113,12 +115,12 @@ const AUDIO_STT_URL = process.env.AUDIO_STT_URL || '';
 const AUDIO_STT_KEY = process.env.AUDIO_STT_KEY || process.env.TOKENROUTER_API_KEY || '';
 const AUDIO_STT_MODEL = process.env.AUDIO_STT_MODEL || 'whisper-1';
 
-const ALLOW_PATH = '/root/CentralDark/secrets/guardiao-allowlist.json';
-const AUTH_PATH  = '/root/CentralDark/secrets/guardiao-auth-session.json';
+const ALLOW_PATH = path.join(SECRETS_DIR, 'guardiao-allowlist.json');
+const AUTH_PATH  = path.join(SECRETS_DIR, 'guardiao-auth-session.json');
 const LOG_PATH   = '/var/log/centraldark-guarda/liberar.log';
 const JAIL_LOCAL = '/etc/fail2ban/jail.local';
-const JAIL_REPO  = '/root/CentralDark/infra/fail2ban/jail.local';
-const BRIDGE_DIR = '/root/CentralDark/secrets/guardiao-bridge';
+const JAIL_REPO  = path.join(CORE_ROOT, 'infra', 'fail2ban', 'jail.local');
+const BRIDGE_DIR = path.join(SECRETS_DIR, 'guardiao-bridge');
 const BRIDGE_IN  = path.join(BRIDGE_DIR, 'inbox.jsonl');
 const BRIDGE_OUT = path.join(BRIDGE_DIR, 'outbox.jsonl');
 const BRIDGE_ST  = path.join(BRIDGE_DIR, 'status.json');
@@ -982,7 +984,7 @@ function buildCentralSeg() {
 // ─────────────────────────────────────────────────────────────────────
 // 🧰 SKILLS — inventário organizado + instalar do GitHub pelo terminal Grok
 // ─────────────────────────────────────────────────────────────────────
-const SKILLS_CFG = '/root/CentralDark/apps/bot-telegram/skills/config/skills.json';
+const SKILLS_CFG = path.join(__dirname, 'skills', 'config', 'skills.json');
 
 function listSkillsHtml() {
   const cfg = loadJson(SKILLS_CFG, {});

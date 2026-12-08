@@ -2,10 +2,14 @@
 name: centraldark-ops
 description: "Operate CentralDark across Casa, GitHub, VPS, Hermes."
 related_skills: [centraldark-hermes-operations, reconciliacao-diaria-centraldark, github-actions-runner-diagnostics, skill-synchronization]
-centraldark_autosync: true
+centraldark_autosync: false
+# Auto-sync owner: CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-ops/SKILL.md
+# Retained source procedure/adapter; no automatic second runtime installation.
 centraldark_autosync_policy: main-runtime-lock
 oracle_review_on_change: true
 ---
+
+> **Compatibilidade histórica — 06/12/2026:** esta cópia tem autosync desabilitado e não é owner operacional. Ler [centraldark-ops da Skill Mãe](../../centraldark-operational-method/Skills/centraldark-ops/SKILL.md) e [mapa SSH CURRENT](../../../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) antes de executar. O alias `segredo-vpss`, Git SSH, PM2/Caddy, `/root/CentralDark` e caminhos K: abaixo são referências históricas, não defaults atuais da Contabo ou Forja. Para Contabo usar `ssh.exe contabo` no Windows, não dentro do WSL. Não instalar uma segunda Skill nem executar o procedimento legado como receita ativa.
 
 # CentralDark ops (CASA · GitHub · VPS)
 
@@ -71,8 +75,7 @@ Para MCP com variáveis ausentes/duplicadas, conferir a precedência/Environment
 
 Quando CHEFE pedir apenas **puxar a main para a VPS**, reutilize
 `scripts/vps/auto-sync-main.sh` (cron atual */5; mesma trava flock).
-Via Casa já provada: `C:\Program Files\Git\usr\bin\ssh.exe` + alias
-`Segredo-VPS`. Comando manual:
+Binding vigente: resolver o checkout de promoção real antes de executar `scripts/vps/auto-sync-main.sh` dentro do Core. Contabo e Forja/Casa são ambientes distintos; o comando de `Segredo-VPS` abaixo é histórico, não default da Contabo. Comando manual histórico:
 ```powershell
 & 'C:\Program Files\Git\usr\bin\ssh.exe' Segredo-VPS 'bash /root/CentralDark/scripts/vps/auto-sync-main.sh && bash /root/CentralDark/scripts/vps/auto-sync-main.sh --manual'
 ```
@@ -226,7 +229,7 @@ LOCAL_CONFIG_SEALED → VPS_IS_CONSEQUENCE → REPLAY_WHEN_ROUTE_RETURNS
    - `git -C K:/ status -sb` and `rev-parse HEAD`
    - Record dirty/behind. Do not fetch-reset unless ordered.
    - Session binding: see `references/hermes-desktop-binding.md`.
-3. **VPS** via SSH host `segredo-vpss` (config in `~/.ssh/config`, user root).
+3. **VPS — receita histórica (não executar como default):** o binding abaixo se refere ao servidor legado `segredo-vpss`. Para Contabo, seguir exclusivamente o owner centraldark-ops da Skill Mãe.
    - Measure in one ssh: `/root/CentralDark` HEAD, `/var/lib/centraldark/canonical-main` HEAD, `origin/main`, branch, dirty porcelain, PM2 with `PM2_HOME=/root/.pm2`, Caddy live import, `:9400`, public health.
    - Canonical-main is the source of truth for already-promoted files. `/root/CentralDark` checkout may lag; do not reset the whole tree to "fix" two files.
    - Classify every dirty path before any sync (`GENERATED` / `RUNTIME_STATE` / `CASA_KNOWLEDGE` / `CANONICAL_CODE` / `SECRET` / `UNKNOWN`). Never stash, reset, or force-clean unclassified dirty.
@@ -248,7 +251,7 @@ Required move:
 
 1. Load this skill and `references/hermes-desktop-communication-style.md`.
 2. Measure the local Hermes install (`hermes --version`, `hermes doctor` or targeted status, running Hermes/Python processes, recent logs under `%LOCALAPPDATA%\\hermes\\logs`).
-3. If local Desktop/backend is down but SSH `segredo-vpss` works, use the VPS as alternate body for CentralDark operations: prove `ssh segredo-vpss`, `hermes --version`, `hermes cron list`, ports/firewall, and CentralDark workdir state before declaring blocked.
+3. If local Desktop/backend is down, follow the current canonical centraldark-ops owner; `segredo-vpss` is a historical alias, not the Contabo fallback. Resolve the actual authorized SSH client, Docker service and workdir before declaring blocked.
 4. Do not claim CentralDark is down because one surface failed. Surface failure means `SURFACE=DOWN|DEGRADED`; organism status depends on alternate channel proof.
 5. For update-related boot hangs, check whether the install is finishing dependency sync before killing processes. Prefer `hermes pm install`/`hermes update --yes --keep-stash --no-gateway-restart` only when safe and measured; do not use `--force-venv` unless CHEFE explicitly authorizes.
 6. Receipt must separate: `LOCAL_DESKTOP`, `LOCAL_BACKEND`, `LOCAL_CLI`, `VPS_SSH`, `VPS_HERMES`, `CENTRALDARK_OPS_ROUTE`, `BLOCKER_EXACT`.
@@ -373,7 +376,7 @@ Never implement blanket `Accept Both` as green. `ACCEPT_BOTH_EVERYTHING != PASS`
 
 ## Hermes VPS cron — PR reconcile (Dependabot owner, not Rabbit)
 
-Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Cron on VPS:
+Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Historical cron on VPS (not an installation instruction). The script path below is absent from the checked MAIN; recover the current workflow owner and actual runtime binding before any schedule change. Do not recreate this cron or infer a replacement path:
 
 ```text
 */5 * * * * flock -n /tmp/centraldark-hermes-pr-reconcile.lock /root/CentralDark/scripts/vps/hermes-pr-reconcile-cron.sh

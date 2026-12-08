@@ -30,6 +30,8 @@ const fs               = require('fs');
 const path             = require('path');
 const crypto            = require('crypto');
 const { execSync, spawn } = require('child_process');
+const CORE_ROOT        = process.env.CENTRALDARK_REPO_ROOT || path.resolve(__dirname, '../..');
+const SECRETS_DIR      = path.join(CORE_ROOT, 'secrets');
 const {
   DEFAULT_LOCAL_AI_BASE_URL,
   classifyLocalAiFailure,
@@ -50,10 +52,10 @@ function loadEnv(p) {
   } catch { /* arquivo ausente — ok */ }
 }
 
-loadEnv('/root/CentralDark/secrets/telegram-alerts.env');
-loadEnv('/root/CentralDark/secrets/anthropic.env');
-loadEnv('/root/CentralDark/secrets/agent.env');
-loadEnv('/root/CentralDark/secrets/.env');
+loadEnv(path.join(SECRETS_DIR, 'telegram-alerts.env'));
+loadEnv(path.join(SECRETS_DIR, 'anthropic.env'));
+loadEnv(path.join(SECRETS_DIR, 'agent.env'));
+loadEnv(path.join(SECRETS_DIR, '.env'));
 loadEnv(path.join(__dirname, '.env'));
 
 // ── Configuração ───────────────────────────────────────────────────────────
@@ -225,7 +227,7 @@ async function callHermesExecutor(history, systemPrompt, motivo = 'fallback') {
       resolve(value);
     };
 
-    const child = spawn(hermesBin, ['--in', '/root/CentralDark', '-z', prompt], {
+    const child = spawn(hermesBin, ['--in', CORE_ROOT, '-z', prompt], {
       env,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -647,7 +649,7 @@ const BOT_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        path: { type: 'string', description: 'Caminho absoluto do arquivo (ex: /root/CentralDark/docs/CLAUDE.md)' },
+        path: { type: 'string', description: 'Caminho absoluto do arquivo no checkout CentralDark.' },
       },
       required: ['path'],
     },
@@ -1127,9 +1129,9 @@ async function getWebhookInfo() {
 // ── Pendências ─────────────────────────────────────────────────────────────
 async function getPendencias() {
   const candidates = [
-    '/root/CentralDark/docs/CONSCIENCIA/06-PENDENCIAS-E-HORARIO.md',
-    '/root/CentralDark/docs/CONSCIENCIA/PENDENCIAS-E-HORARIO.md',
-    '/root/CentralDark/docs/CONSCIENCIA/PENDENCIAS.md',
+    path.join(CORE_ROOT, 'docs', 'CONSCIENCIA', '06-PENDENCIAS-E-HORARIO.md'),
+    path.join(CORE_ROOT, 'docs', 'CONSCIENCIA', 'PENDENCIAS-E-HORARIO.md'),
+    path.join(CORE_ROOT, 'docs', 'CONSCIENCIA', 'PENDENCIAS.md'),
   ];
   let content = '  ⚠️  Arquivo de pendências não encontrado';
   for (const p of candidates) {
@@ -1912,7 +1914,7 @@ async function handleMessage(msg) {
       return send(chatId,
         '👋 Olá! Sou o Hub CentralDark.\n\n' +
         'Para ativar o painel ADM, adicione em\n' +
-        '<code>/root/CentralDark/secrets/telegram-alerts.env</code>:\n\n' +
+        `<code>${path.join(SECRETS_DIR, 'telegram-alerts.env')}</code>:\n\n` +
         `<code>ADMIN_CHAT_ID=${chatId}</code>\n\n` +
         'Depois: <code>pm2 restart CentralDark-HubBot</code>',
       );

@@ -24,6 +24,16 @@ updated: 2026-09-28
 **Entrada por intenção, não por senha:** referências naturais ao projeto principal, ao nosso método ou à missão CentralDark ativam a consulta pertinente, mesmo sem `!CENTRALDARK`. Quando houver acesso GitHub, ler BOOT e LEIA na ordem e recuperar RULES e Skill Mãe conforme a intenção. O padrão vigente é `EXECUCAO_DIRETA`; auditoria adicional é sob demanda do usuário, preservados limites obrigatórios. Memória é índice, não prova de leitura nem substituto da main. Sem acesso, responder pelo contexto disponível marcado como não revalidado. Esta obrigação do consumidor não instala um gatilho automático em novos chats.
 
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — melhoria a cada execução material:** seguir [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Recuperar só cristais pertinentes, comparar com a realidade atual, guardar ganho comprovado sem esperar FIXED_POINT global e preservar último verde. Não duplicar método no BOOT nem reler memória em massa.
+
+**Entrada universal e reproduzível:** por GitHub, MCP CentralDark, checkout local, Hermes CLI, Desktop, Web ou VPS, recuperar BOOT → LEIA no mesmo ref canônico; depois RULES, Skill Mãe e receita !EVOLVE pelos caminhos do BOOT, com SHA e leitura efetivos. Usar aprendizado, lembrança e último checkpoint pertinentes, não memória em massa. Reconhecimento do resolvedor não prova que a superfície o executou. Em erro de limite por despacho, seguir [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros), reconciliar objetos/ref antes de repetir e respeitar cota e Retry-After.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Especificação antes do enxame:** no ciclo existente, aplicar [RULES.md — especificação antes da delegação](RULES.md#especificação-antes-da-delegação) e herança de critérios TLC23. Registrar aceite pequeno, verificável, antes de delegar/editar; testes automatizados antes de merge, sem alterar o objetivo. Não manipular valores de segredos, executar migração em produção ou excluir operacionalmente sem revisão/aprovação humana do alvo. !EVOLVE revisa a qualidade do aceite e o retrabalho. Nenhuma nova porta de entrada.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
 
 <!-- CENTRALDARK_SKILL_MAE_SINGLE_OWNER_20261102 -->
 ## 🪬 Capacidade operacional única — Skill Mãe
@@ -33,8 +43,16 @@ A execução de toda intenção segue o owner existente [centraldark-operational
 Este bloco é apenas um ponteiro: identidade permanece na SOUL, gates no `RULES.md`, instruções de agentes no `AGENTS.md` e receitas na Skill Mãe. Não criar biblioteca paralela nem afirmar que a migração física ou o carregamento pelo Hermes já foram comprovados.
 <!-- /CENTRALDARK_SKILL_MAE_SINGLE_OWNER_20261102 -->
 
+
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+**🎨 Porta de entrada — herança visual para qualquer projeto:** antes de criar ou alterar janelas, splash, instaladores, atualizadores, logins, painéis ou componentes UI, consumir **o único owner visual** `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e a receita `.agents/skills/visual-design-method/SKILL.md`. Herdar o tema/pele ativo e tokens/componentes do owner da aplicação (desktop: `apps/desktop/DESIGN.md`); não impor uma paleta global sobre todas as skins, não clonar apps. Para interfaces separadas como `scripts/desktop-update/ui.html`, exigir paridade visual com o OS sem alterar o mecanismo de atualização. O README apresenta o produto; não é segundo owner do Design System. Prova exige build, render e comportamento testados.
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
 <!-- CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
 **🗣️ Porta de entrada de comunicação:** antes de responder a pessoas, aplicar a Gramática SOL (`docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`) e o dono de apresentação (`docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`) pela Skill Mãe existente. **Obrigatório para qualquer agente que consumir esta entrada:** português brasileiro natural, resultado primeiro, rótulos humanos em português, emojis pertinentes ao tema sem paleta fechada, espaçamento legível, `---` só entre assuntos diferentes e resposta curta para pergunta curta. Preservar todos os campos técnicos e provas. Registro na `main` não demonstra consumo no runtime.
+
+**Fechamento de tarefas operacionais:** quando concluir uma tarefa, atualizar uma missão ou fazer handoff, usar as seis linhas definidas no BOOT e no owner de resposta, na ordem canônica. Cada linha começa pelo emoji, que deve ser o primeiro caractere visível, seguido do rótulo em português e do conteúdo. Não mostrar nomes de campos internos na conversa. Perguntas simples e conversa casual não recebem um rodapé artificial.
 <!-- /CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
 
 <!-- FIX_POINT_7_CANONICAL_REFS_V1 -->
@@ -119,7 +137,7 @@ Quando o CHEFE disser **\`!CENTRALDARK\`** (incluindo \`!Centraldark\`, independ
 **Roteamento pelo owner e runtime medido, sem endereço legado obrigatório:**
 
 1. **Casa, Hostinger, VPS ou outro runtime:** identificar checkout/root Git válido e usar o mesmo owner `scripts/hermes/centraldark-entry.py --status` instalado no ambiente atual, com Python, permissões e estado do usuário executor. Conferir arquivo, identidade Git, host e recibo antes de executar. `/root/.hermes/centraldark/bin/centraldark-entry.py` é **rota de compatibilidade histórica da VPS somente onde comprovada**, não caminho universal.
-2. **Forja = VPS Local = VPS da Casa = Casa:** no contexto de servidor, resolver openKylin WSL2 atual (rota direta `wsl.exe -d openKylin --exec` ou SSH comprovado via `config_openkylin`, alias `openkylin`). **VPS externa Contabo:** usar `ssh contabo` somente para o alvo externo. Para checkpoint remoto, validar owner, usuário e caminho real antes de reutilizar `scripts/casa/centraldark-entry.ps1`; seu binding legado `Segredo-VPS` requer reconciliação específica antes de uso na Contabo. Não substituir checkpoint local pelo remoto, nem presumir estado compartilhado. [Nomenclatura vigente](RULES.md#-nomenclatura-obrigatória--vps-da-casa-decisão-2026-11-09) e rota detalhada na Skill Mãe.
+2. **DEV CASA (DEV / Forja / VPS Local / VPS da Casa / Casa no contexto de servidor):** nome preferencial DEV CASA; preservar aliases executáveis e históricos; resolver openKylin WSL2 atual (rota direta `wsl.exe -d openKylin --exec` ou SSH comprovado via `config_openkylin`, alias `openkylin`). **PROD CONTABO — VPS externa (CURRENT 06/12/2026):** a partir da Casa Windows SEGREDO, usar `ssh.exe contabo` no PowerShell nativo, não dentro do openKylin nem o alias legado `Segredo-VPS`. A sonda BatchMode retornou `vmi3790535 / root / /root`, exit 0 sem prompt; reutilizar a receita do [mapa SSH CURRENT](docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e a [topologia EasyPanel](infra/easypanel/README.md#snapshot-current--06122026) antes de comandos de infraestrutura. Para checkpoint remoto, validar owner, usuário e caminho real antes de reutilizar `scripts/casa/centraldark-entry.ps1`; seu binding legado `Segredo-VPS` requer reconciliação específica antes de uso na Contabo. Não substituir checkpoint local pelo remoto, nem presumir estado compartilhado. [Nomenclatura vigente](RULES.md#-nomenclatura-obrigatória--vps-da-casa-decisão-2026-11-09) e rota detalhada na Skill Mãe.
 3. **GitHub, Codex, Claude, ChatGPT e outras superfícies sem shell:** utilizar conectores/receipts realmente acessíveis para a missão. Sem acesso ao estado vivo, marcar `UNKNOWN`; publicação de código não sincroniza automaticamente checkpoints entre máquinas.
 4. **Cockpit:** reutilizar o comando autenticado de continuidade existente somente quando comprovado. Identificar qual host, processo e owner alimentam a sessão; não presumir que ele esteja na VPS.
 5. **Nova conversa/modelo:** recuperar `INTENCAO | MISSAO | ULTIMO_PASS | NEXT_CURSOR | RECEIPT_SHA256` apenas do mesmo contexto/mission_id e com prova. Não escolher o estado mais recente de outro runtime por conveniência; preservar green state e evitar replay de etapas já concluídas.
@@ -1278,6 +1296,9 @@ RASTRO_FISCAL_BEFORE_CURRENT_LEDGER_RETURN=true
 ```
 
 Vale para qualquer motor (Claude, ChatGPT, Codex, Gemini, Grok, Hermes, CI). Disse que gravou → mostra ID, caminho, link e prova de leitura de volta. Sem isso, não aconteceu.
+
+**Decisão CHEFE 06/12/2026 — memória persistente da jornada:** toda missão material, inclusive inacabada, passa pelo [CHECK-LIST-DIARIO existente](docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md) e pelo [contrato de jornada do !RASTRO](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md#jornada-operacional-obrigatoria): CHECK-IN, JORNADA, CHECKLIST, CHECKPOINT, CHECK-OUT, NEXT_CURSOR, aprendizados e receitas. Antes do retorno/handoff, gravar e reler no repositório e na nota do vault Casa quando acessível. O job incremental existente recupera omissões, sem novo scheduler. WIP preservado não é PASS nem promoção para main. Se faltar acesso, autorização, owner ou prova, preservar o restante autorizado e declarar pendência com cursor. Nenhum consumidor é considerado integrado por mera leitura da regra.
+
 
 
 ## 🔥🪬 Estado atual herdado — intenção contínua + META-GRILL + FIO VERDE

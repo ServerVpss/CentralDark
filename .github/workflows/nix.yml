@@ -57,12 +57,37 @@ jobs:
   # flake turns main red after the merge.
   detect:
     name: Detect affected areas
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Direct trusted main pushes share the single Contabo micro runner.
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    env:
+      CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
     timeout-minutes: 10
     outputs:
       nix: ${{ steps.classify.outputs.nix }}
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+      - name: Validate trusted Contabo route
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+      - name: Checkout trusted main on Contabo
+        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/detect-changes
+            scripts/ci/classify_changes.py
+            hermes_agent/__init__.py
+            hermes_agent/compat/
+          sparse-checkout-cone-mode: false
+      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+        if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
         with:
           # A stable run passes the claim commit. Every other event tests its own head SHA.
           ref: ${{ inputs.commit || github.sha }}
@@ -80,7 +105,7 @@ jobs:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 20
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
         with:
           ref: ${{ inputs.commit || github.sha }}
 
@@ -114,7 +139,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout code
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
         with:
           # A stable run passes the claim commit. Every other event tests its own head SHA.
           ref: ${{ inputs.commit || github.sha }}

@@ -47,3 +47,12 @@ Separacao de estado: codigo-fonte != runtime implantado != log/receipt. O nome d
 ## Git e execucao
 
 As alteracoes locais nao foram commitadas, enviadas, mescladas nem implantadas. O worktree de revisao em K:\_worktrees\centraldark-remote-name-migration-20261024\repo permanece separado; nao transformar esse checkout de desenvolvimento em link da fonte local. O runtime instalado em %LOCALAPPDATA%\CentralDark\Casa-Commander permanece uma materializacao do pacote e nao um link vivo.
+
+
+## Portabilidade dos aliases versionados — 2026-12-07T14:11:19.676Z
+
+@owner: scripts/remote-bridge/canonical/; @code_ref: scripts/CentralDark-Casa-OneShot.ps1, scripts/remote-bridge/CENTRALDARK-REMOTE-BRIDGE.config.json, scripts/remote-bridge/CentralDark-Casa-Agent.mjs e scripts/remote-bridge/CentralDark-Casa-Agent.test.mjs (relativos ao Core).
+
+A referencia historica K: acima descreve o checkout de outubro, nao um destino valido para os symlinks Git atuais. Na MAIN 5f4f972f2fd61845ec351e969696fb7b43510f88, quatro entradas mode 120000 apontavam para K:/scripts/remote-bridge/canonical/ e estavam quebradas no Linux. O setup do job COSTURA [146626218050](https://github.com/ServerVpss/CentralDark/actions/runs/47818365459/job/146626218050) falhou ao preparar CentralDark-Core/scripts/CentralDark-Casa-OneShot.ps1 no staging do action. Preservar os aliases e o modo 120000; o OneShot referencia remote-bridge/canonical/CentralDark-Casa-OneShot.ps1 e os tres aliases do diretorio remote-bridge referenciam canonical/<mesmo-nome>. Os quatro arquivos canonicos permanecem byte a byte intactos. Nao copiar fontes nem configurar unidade K: no runner.
+
+Contraprova em checkout Linux isolado da MAIN: 4/4 links antigos sem destino, os quatro candidatos relativos resolveram e cmp confirmou conteudo canonico; tar com dereference falhou no alias antigo e passou nos quatro candidatos, com extracao e cmp PASS. Este teste nao prova o staging do GitHub Actions; exigir novo recibo real apos merge. Sem alterar instalacao, credenciais, tarefas agendadas, workflows, lockfile ou runtime Casa/Contabo.

@@ -28,6 +28,10 @@ Esta skill não cria outro sistema: consulta e alimenta o que já existe.
 
 ## Gatilho semântico de resposta — reconvocar a intenção (pré-saída)
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE:** alias semântico explícito da revisão incremental do mesmo Kaizen; não é um novo loop. Aplicar [RULES.md — EVOLVE](../../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve), preservando Goal/Loop/owner e o último verde. Cada execução material aprende com o delta provado e continua, mesmo com outros escopos pendentes. Sem prova de ganho, não substituir o método aprovado.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 **Aplicação:** antes de qualquer resposta **material** elaborada com esta skill, inclusive ao retomar um Goal, interpretar print, receber Oracle/Claude/Hermes ou propor código. É um gate semântico no owner existente, **não** um novo agente, hook global, roteador ou autorização. Perguntas triviais mantêm resposta breve; não repetir preâmbulos sem valor.
 
 **Fonte da intenção:** recuperar primeiro a última intenção explícita do CHEFE e o Goal vigente. Reusar o OWNER raiz `docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md`, o satélite Kaizen/Crystal e o último receipt válido só quando materialmente pertinentes. A fala nova é `DELTA` da mesma intenção por padrão; `OVERRIDE` ou novo objetivo só quando o CHEFE realmente mudar de direção. Histórico não pode prevalecer contra intenção atual nem realidade medida.
@@ -192,3 +196,16 @@ UNKNOWN não é PASS · ação não é prova · reuso antes de criar · um write
 
 ## Selo
 👑 CHEFE (intenção) · 🪬 INSTINTO SUPERIOR (execução e continuidade) · 🧿 CONTRAPROVA (realidade julga). Não é um coração que nunca erra; é um coração que aprende a cada batida.
+
+## Checkpoint verificavel existente
+
+Para selar uma etapa local, reutilizar scripts/hermes/verified-checkpoint.py
+quando aplicavel, com missao, etapa, expectativa, proximo cursor e comando
+de verificacao conforme o schema vivo. VERIFIED_100 exige o resultado do
+verificador; nao substitui o aprendizado canonico, readback da main ou
+prova do consumidor. Nao criar outro ledger nem inferir sucesso pelo nome
+do checkpoint.
+
+### Comando executável e contraprova do checkpoint
+
+No `run` de `scripts/hermes/verified-checkpoint.py`, informar `--mission`, `--step` e `--next`, e passar depois de `--` o comando real a executar. Exigir `--expect` **ou** `--verify-command` (ou ambos); o verificador separado só roda após a execução inicial sair com código zero e a expectativa, se houver, passar. `--verify-command` é analisado por `shlex.split`, sem shell implícito. O selo `VERIFIED_100` comprova a etapa e a contraprova informadas, não a publicação, o deploy ou o efeito de outro consumidor. Resolver caminho, perfil e diretório de execução no ambiente real, sem fixar valores históricos.

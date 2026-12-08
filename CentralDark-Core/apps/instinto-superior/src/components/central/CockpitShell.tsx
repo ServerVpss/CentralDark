@@ -19,6 +19,7 @@ import { MenuContaCentralDark } from "@/components/central/MenuContaCentralDark"
 import { HermesOneWebLocal } from "@/components/central/HermesOneWebLocal";
 import { useModulosCockpit } from "@/lib/modulos-cockpit";
 import { CentralNotificacoes } from "@/components/central/CentralNotificacoes";
+import { CentralReleases } from "@/components/central/CentralReleases";
 import { SyncActionButton } from "@/components/central/SyncActionButton";
 import { SyncLoopIcon } from "@/components/central/SyncLoopIcon";
 import { PainelPR1873 } from "@/components/central/PainelPR1873";
@@ -49,7 +50,7 @@ import {
   GitPullRequest,
   Download,
   ExternalLink,
-  Github,
+  GitFork,
   Mail,
   PackageCheck,
   Radar,
@@ -709,6 +710,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
                 onSair={sair}
               />
             )}
+            {autenticado ? <CentralReleases /> : null}
             {autenticado ? (
               <span data-cd-header-bell="right-of-account" className="shrink-0 [&_button]:!size-9 [&_button]:rounded-md [&_button]:border [&_button]:border-border">
                 <CentralNotificacoes modo="sininho" abrirCentral={() => {
@@ -961,7 +963,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
               }
               codigo={dado?.sha?.slice(0, 12) ?? "Aguardando medição"}
               detalhe="Medição via CentralDark; OAuth externo não bloqueia."
-              icone={<Github className="size-5" />}
+              icone={<GitFork className="size-5" />}
             />
             <BlocoEstado
               titulo="Build local"
@@ -1274,7 +1276,7 @@ export function CockpitShell({ autenticado = false }: { autenticado?: boolean })
                   <Button type="button" asChild>
                     <a href="https://github.com/ServerVpss/CentralDarkBot"
                       target="_blank" rel="noopener noreferrer">
-                      <Github className="size-4" /> Código-fonte CentralDarkBot
+                      <GitFork className="size-4" /> Código-fonte CentralDarkBot
                     </a>
                   </Button>
                   <Button type="button" variant="outline" asChild>

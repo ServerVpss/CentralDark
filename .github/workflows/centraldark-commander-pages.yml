@@ -1,0 +1,59 @@
+name: CentralDark Commander Web - Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/web/**'
+      - '.github/workflows/centraldark-commander-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: centraldark-mcp-pages-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/web
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - name: Build with public Supabase configuration
+        env:
+          VITE_SUPABASE_URL: https://lyoigsqluyktoclwdaft.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.CENTRALDARK_COMMANDER_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node -e 'const e=process.env; if(e.VITE_SUPABASE_URL!=="https://lyoigsqluyktoclwdaft.supabase.co" || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(e.VITE_SUPABASE_PUBLISHABLE_KEY||"")) throw Error("Invalid public configuration")'
+          npm run build
+          node -e 'const fs=require("node:fs"); const js=fs.readdirSync("dist/assets").filter(f=>f.endsWith(".js")).map(f=>fs.readFileSync("dist/assets/"+f,"utf8")).join("\n"); if(!js.includes(process.env.VITE_SUPABASE_PUBLISHABLE_KEY)||/sb_secret_[A-Za-z0-9_-]{12,}/.test(js)) throw Error("Invalid build"); for(const f of ["openai","hermesagent","claude-color","codex-color","mcp"]) if(!fs.existsSync("dist/icons/clients/"+f+".svg")) throw Error("Missing SVG")'
+      - name: Publish existing Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$CLOUDFLARE_ACCOUNT_ID" = "07710ec11bbd46fad5c16513e45ccbd9"
+          deploy_output="$(npx --yes wrangler@4.164.0 pages deploy dist --project-name centraldark-mcp --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=false 2>&1)"
+          printf '%s\n' "$deploy_output"
+          deploy_url="$(printf '%s\n' "$deploy_output" | sed -n 's/.*Take a peek over at \(https:\/\/[^[:space:]]*\).*/\1/p' | tail -n 1)"
+          test -n "$deploy_url"
+          echo "CENTRALDARK_DEPLOY_URL=$deploy_url" >> "$GITHUB_ENV"
+      - name: Verify public site and assets
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$CENTRALDARK_DEPLOY_URL/conta" -o /tmp/centraldark-account.html &&
+              node -e 'const fs=require("node:fs");const a=fs.readFileSync("dist/index.html","utf8").match(/\/assets\/[^" ]+\.js/);if(!a||!fs.readFileSync("/tmp/centraldark-account.html","utf8").includes(a[0]))process.exit(1)' &&
+              curl -fsS "$CENTRALDARK_DEPLOY_URL/icons/clients/openai.svg" -o /tmp/centraldark-openai.svg &&
+              cmp dist/icons/clients/openai.svg /tmp/centraldark-openai.svg; then exit 0; fi
+            sleep 5
+          done
+          exit 1

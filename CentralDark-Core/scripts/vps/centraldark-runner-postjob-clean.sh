@@ -6,7 +6,8 @@
 # codigo, artefatos e recibos ANTES de terminar. Nada e sincronizado daqui.
 #
 # Gatilho: ACTIONS_RUNNER_HOOK_JOB_COMPLETED, apos steps e post-steps do job.
-# Escopo: SOMENTE _work/CentralDark/CentralDark dos runners VPS 1..4.
+# Escopo: SOMENTE _work/CentralDark/CentralDark dos runners VPS 1..4
+# e centraldark-runner-contabo-1 (container, tmpfs privado).
 # NUNCA toca /root/CentralDark, /root/.hermes, configuracao .runner,
 # _actions, _tool, outros repositorios, snapshots ou secrets.
 #
@@ -32,6 +33,7 @@ fi
 
 # Lista explicita: sem paths dinamicos, variaveis arbitrarias ou glob destrutivo.
 case "$workspace" in
+  /home/runner/_work/CentralDark/CentralDark|\
   /root/actions-runners/centraldark-vps-1/_work/CentralDark/CentralDark|\
   /root/actions-runners/centraldark-vps-2/_work/CentralDark/CentralDark|\
   /root/actions-runners/centraldark-vps-3/_work/CentralDark/CentralDark|\
@@ -40,7 +42,21 @@ case "$workspace" in
 esac
 
 runner_home="${workspace%/_work/CentralDark/CentralDark}"
-runner_name="$(basename "$runner_home")"
+if [[ "$runner_home" == /home/runner ]]; then
+  runner_name=centraldark-runner-contabo-1
+  protected_parent=/home
+  lock_file="$runner_home/_work/.centraldark-runner-postjob-clean.lock"
+  [[ "$(id -u)" == 1001 ]] || fail "container uid mismatch"
+  [[ "${RUNNER_NAME:-}" == "$runner_name" ]] || fail "container runner identity required"
+  [[ "${GITHUB_REPOSITORY:-}" == ServerVpss/CentralDark ]] || fail "container repository mismatch"
+  [[ "$mode" != --offline-clean ]] || fail "container offline cleanup requires host owner"
+  [[ "$(findmnt -n -o TARGET -T "$runner_home/_work")" == "$runner_home/_work" ]] || fail "container work mount mismatch"
+  [[ "$(findmnt -n -o FSTYPE -T "$runner_home/_work")" == tmpfs ]] || fail "container work is not tmpfs"
+else
+  runner_name="$(basename "$runner_home")"
+  protected_parent=/root/actions-runners
+  lock_file=/run/centraldark-runner-postjob-clean.lock
+fi
 service="actions.runner.ServerVpss-CentralDark.$runner_name.service"
 
 if [[ "$mode" == "--hook" && "${GITHUB_ACTIONS:-}" != "true" ]]; then
@@ -50,16 +66,18 @@ if [[ -n "${RUNNER_NAME:-}" && "$RUNNER_NAME" != "$runner_name" ]]; then
   fail "runner identity mismatch"
 fi
 
-# Impede concorrencia entre limpeza manual e hook de um mesmo host.
-exec 9>/run/centraldark-runner-postjob-clean.lock
-flock -w 15 9 || fail "cleanup lock busy"
-
 if [[ ! -f "$runner_home/.runner" || ! -f "$runner_home/bin/Runner.Listener" ]]; then
   fail "runner installation is not valid"
 fi
-for dir in /root/actions-runners "$runner_home" "$runner_home/_work" "$runner_home/_work/CentralDark" "$workspace"; do
+for dir in "$protected_parent" "$runner_home" "$runner_home/_work" "$runner_home/_work/CentralDark" "$workspace"; do
   [[ ! -L "$dir" ]] || fail "symlink in protected path"
 done
+# Impede concorrencia entre limpeza manual e hook de um mesmo host.
+[[ ! -L "$lock_file" ]] || fail "symlink lock"
+[[ ! -e "$lock_file" || -f "$lock_file" ]] || fail "invalid lock"
+exec 9>>"$lock_file"
+flock -w 15 9 || fail "cleanup lock busy"
+
 if [[ ! -e "$workspace" ]]; then
   log "OK: no workspace to clean ($runner_name)"
   exit 0
@@ -75,9 +93,10 @@ if [[ "$mode" == "--offline-clean" ]]; then
 fi
 
 # Nao atravessar volumes montados no checkout, inclusive bind mounts.
+mounts="$(findmnt -rn -o TARGET)" || fail "mount inventory unavailable"
 while IFS= read -r mount; do
   case "$mount" in "$workspace"|"$workspace"/*) fail "nested mount detected";; esac
-done < <(findmnt -rn -o TARGET)
+done <<<"$mounts"
 
 shopt -s dotglob nullglob
 entries=("$workspace"/*)

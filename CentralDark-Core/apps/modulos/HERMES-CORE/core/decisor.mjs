@@ -215,7 +215,7 @@ function salvarCache(k, valor) {
 const FERRAMENTAS = `
 Você tem estas ferramentas disponíveis (escolha UMA por etapa):
 
-1. "shell" — executa comando bash na VPS dentro de /root/CentralDark
+1. "shell" — executa comando bash na VPS dentro do Core resolvido pelo runtime
    args: { "comando": "ls -la" }
 
 2. "darkai" — consulta outra IA pra pensar/analisar/gerar texto
@@ -224,10 +224,10 @@ Você tem estas ferramentas disponíveis (escolha UMA por etapa):
 3. "git" — operações git (commit, push, status, diff)
    args: { "acao": "commit_push", "mensagem": "...", "paths": ["apps/modulos/hub"] }  |  { "acao": "status" }\n   REGRA: paths é OBRIGATÓRIO no commit_push — só os caminhos que a missão tocou.
 
-4. "escrever_arquivo" — cria ou sobrescreve arquivo dentro de /root/CentralDark
+4. "escrever_arquivo" — cria ou sobrescreve arquivo dentro do Core resolvido pelo runtime
    args: { "path": "docs/foo.md", "conteudo": "..." }
 
-5. "ler_arquivo" — lê arquivo dentro de /root/CentralDark
+5. "ler_arquivo" — lê arquivo dentro do Core resolvido pelo runtime
    args: { "path": "docs/foo.md" }
 
 6. "notificar_progresso" — só posta no Telegram (informativo, sem executar nada)
@@ -482,7 +482,7 @@ function montarPrompt(missao, historico, erros_anteriores = [], memoria = '', co
 
   const esc = detectarEscritaSemValidacao(historico);
   const bloco_escrita = esc
-    ? `\n\n🚨 ESCRITA SEM VALIDAÇÃO: você escreveu ${esc.count}x em ${esc.path} sem validar entre as escritas. Reescrever no escuro NÃO converge. AÇÃO OBRIGATÓRIA AGORA (única aceita): ferramenta shell com \`cd /root/CentralDark/apps/modulos/hub && npx tsc --noEmit -p tsconfig.app.json && echo TSC_OK\` — o erro (ou o TSC_OK) decide o próximo passo. 🚨`
+    ? `\n\n🚨 ESCRITA SEM VALIDAÇÃO: você escreveu ${esc.count}x em ${esc.path} sem validar entre as escritas. Reescrever no escuro NÃO converge. AÇÃO OBRIGATÓRIA AGORA (única aceita): ferramenta shell no diretório apps/modulos/hub do Core resolvido, seguida de \`npx tsc --noEmit -p tsconfig.app.json && echo TSC_OK\` — o erro (ou o TSC_OK) decide o próximo passo. 🚨`
     : '';
 
   const estado = JSON.stringify(contextoPersistido(continuityState)).slice(0, 2400);

@@ -382,25 +382,71 @@ function config() {
   return { repository, trustedAuthors, sweepDir };
 }
 
-async function normalizeDraftSweep() {
+// A targeted invocation restricts the existing normalizer; it is not a new
+// authorization source and never enters draft normalization or promotion.
+function normalizeTarget(args) {
+  if (args.length === 0) return null;
+  if (args.length !== 4 || args[0] !== "--pr" || args[2] !== "--head"
+      || !/^[1-9][0-9]*$/.test(args[1]) || !/^[0-9a-f]{40}$/.test(args[3])) {
+    throw new Error("NORMALIZER_TARGET_INVALID");
+  }
+  const number = Number(args[1]);
+  if (!Number.isSafeInteger(number)) throw new Error("NORMALIZER_TARGET_INVALID");
+  return { number, head: args[3] };
+}
+
+function assertNormalizeTarget(pr, target, repository, trustedAuthors) {
+  if (pr?.number !== target.number || pr?.head?.sha !== target.head
+      || pr?.base?.repo?.full_name !== repository) {
+    throw new Error("NORMALIZER_TARGET_CHANGED");
+  }
+  if (!persistentAuthorityEligible(pr, repository, trustedAuthors)
+      || !promotionSealReceipt(pr).valid) {
+    throw new Error("NORMALIZER_TARGET_AUTHORITY_NOT_PROVEN");
+  }
+  const labels = labelNames(pr);
+  if (["keep-draft", "do-not-merge", "hold", "autonomia-bloqueada"].some((label) => labels.has(label))
+      || /(?:^|\n)\s*KEEP_DRAFT\s*[:=]\s*(?:true|1|yes)\s*$/im.test(String(pr?.body || ""))) {
+    throw new Error("NORMALIZER_TARGET_HELD");
+  }
+  return pr;
+}
+
+async function normalizeDraftSweep(target = null) {
   const { repository, trustedAuthors } = config();
   const token = process.env.NORMALIZER_TOKEN || process.env.GITHUB_TOKEN || "";
   if (!token) throw new Error("NORMALIZER_TOKEN_MISSING");
 
-  const pulls = await api(token, "GET", `/repos/${repository}/pulls?state=open&per_page=100`);
+  const readTarget = async () => assertNormalizeTarget(
+    await api(token, "GET", `/repos/${repository}/pulls/${target.number}`),
+    target, repository, trustedAuthors,
+  );
+  const pulls = target ? [await readTarget()]
+    : await api(token, "GET", `/repos/${repository}/pulls?state=open&per_page=100`);
   const persistentAuthorized = [];
   for (const pr of pulls) {
     if (!persistentAuthorityEligible(pr, repository, trustedAuthors)) continue;
-    const labels = labelNames(pr);
+    const current = target ? await readTarget() : pr;
+    const labels = labelNames(current);
     if (labels.has(CANONICAL_AUTHORITY_LABEL.toLocaleLowerCase("pt-BR"))) continue;
     const applied = await api(token, "POST", `/repos/${repository}/issues/${pr.number}/labels`, {
       labels: [CANONICAL_AUTHORITY_LABEL],
     });
     pr.labels = Array.isArray(applied) ? applied : pr.labels;
+    if (target) {
+      const after = await readTarget();
+      if (!labelNames(after).has(CANONICAL_AUTHORITY_LABEL.toLocaleLowerCase("pt-BR"))) {
+        throw new Error("NORMALIZER_TARGET_LABEL_READBACK_FAILED");
+      }
+    }
     persistentAuthorized.push(pr.number);
     console.log(`PR=${pr.number} PERSISTENT_AUTHORITY_LABEL=${CANONICAL_AUTHORITY_LABEL}`);
   }
   console.log(`AUTONOMIA_PERSISTENT_AUTHORITY=${persistentAuthorized.join(",") || "none"}`);
+  if (target) {
+    console.log(`NORMALIZER_TARGET=${target.number} HEAD=${target.head} AUTHORITY_TRACE_ONLY=true`);
+    return;
+  }
   const decisions = pulls
     .map((pr) => ({ pr, decision: draftReadyDecision(pr, repository, trustedAuthors) }))
     .filter(({ decision }) => decision.action !== "NONE");
@@ -660,6 +706,7 @@ async function auditMainPush(env = process.env) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
+  if (argv[0] === "normalize" && argv.length > 1) return normalizeDraftSweep(normalizeTarget(argv.slice(1)));
   const mode = argv[0] || "";
   if (mode === "audit-main-push") return auditMainPush();
   if (mode === "normalize") return normalizeDraftSweep();

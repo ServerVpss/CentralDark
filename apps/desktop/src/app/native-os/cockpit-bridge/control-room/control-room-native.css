@@ -1,0 +1,52 @@
+.cdos-cockpit-native-control,
+.cdos-cockpit-native-connections { display:grid; gap:12px; min-width:0; }
+.cdos-cockpit-visual-label {
+  padding:9px 12px; margin:0; background:var(--cdos-inset);
+  border:1px solid var(--cdos-border); border-radius:8px;
+  color:var(--cdos-muted); font:11px/1.5 ui-monospace,Consolas,monospace;
+}
+.cdos-cockpit-native-control .cr-root,
+.cdos-cockpit-native-connections .connections-section { min-width:0; }
+.cdos-cockpit-native-search {
+  position:fixed; z-index:60; inset:42px 0 0; background:#05070bc9;
+  display:flex; align-items:flex-start; justify-content:center; padding:55px 20px;
+}
+.cdos-cockpit-native-searchbox {
+  background:var(--cdos-panel); color:var(--cdos-ink); padding:12px;
+  border:1px solid var(--cdos-border); border-radius:14px;
+  width:min(620px,100%); box-shadow:0 20px 65px #0008;
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px;
+}
+.cdos-cockpit-native-searchbox label {
+  display:flex; flex-direction:row; align-items:center; gap:9px;
+  color:var(--cdos-gold); font-size:13px;
+}
+.cdos-cockpit-native-searchbox input {
+  width:100%; padding:11px; background:var(--cdos-inset); color:var(--cdos-ink);
+  border:1px solid var(--cdos-border); border-radius:8px;
+}
+.cdos-cockpit-native-searchbox > button {
+  color:var(--cdos-muted); border:0; background:transparent;
+}
+.cdos-cockpit-native-results {
+  grid-column:1/-1; max-height:330px; overflow:auto; display:grid; gap:5px;
+}
+.cdos-cockpit-native-results button {
+  border:1px solid var(--cdos-border); background:var(--cdos-inset);
+  color:var(--cdos-ink); text-align:left; padding:10px 12px;
+  border-radius:8px; font-size:12px; display:grid; gap:2px;
+}
+.cdos-cockpit-native-results button:hover {border-color:var(--cdos-gold);}
+.cdos-cockpit-native-results small {font-size:10px;color:var(--cdos-muted);}
+.cdos-cockpit-native-connections .connection-drawer button {cursor:pointer;}
+.cdos-cockpit-native-connections .connection-drawer a {color:var(--cdos-gold);}
+
+/* Native connectors reuse Cockpit material tokens, without another renderer or state. */
+.cdos-runtime-connectors { --ui-bg-elevated:var(--card); --ui-stroke-quaternary:var(--border); --ui-text-primary:var(--foreground); --ui-text-secondary:var(--muted-foreground); --ui-text-tertiary:var(--muted-foreground); --theme-primary:var(--primary); --ui-row-active-background:color-mix(in oklab,var(--primary) 11%,var(--surface)); --chrome-action-hover:var(--surface); }
+.cdos-runtime-connectors .capabilities-page { max-width:none; padding-inline:0; height:auto; }
+.cdos-runtime-connectors .capabilities-sections { overflow:visible; flex:none; }
+.cdos-runtime-connectors .capabilities-sections > section > div.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); }
+.cdos-runtime-connectors [data-slot="connector-row-card"] { border-radius:var(--radius-xl); min-width:0; }
+.cdos-runtime-provider-links { color:var(--muted-foreground); border:1px solid var(--border); border-radius:var(--radius-lg); padding:12px; }
+.cdos-runtime-provider-links summary { cursor:pointer; font-size:12px; }
+.cdos-runtime-provider-links .connection-grid { margin-top:12px; }
