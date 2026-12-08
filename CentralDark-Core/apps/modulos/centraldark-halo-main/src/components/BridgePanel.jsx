@@ -182,6 +182,8 @@ export default function BridgePanel({ centralDark }) {
   const [status, setStatus] = useState(initialState);
   const [auth, setAuth] = useState({ authenticated: false, checking: true });
   const [loading, setLoading] = useState(true);
+  const [realtimeState, setRealtimeState] = useState("PENDING");
+  const [probeNotice, setProbeNotice] = useState(false);
   const [action, setAction] = useState(null);
   const [clockNow, setClockNow] = useState(0);
   const [audioSettingsOpen, setAudioSettingsOpen] = useState(false);
@@ -311,6 +313,14 @@ export default function BridgePanel({ centralDark }) {
   const tailscaleState =
     tailscale.available && tailscale.state === "Running" ? "pass" : "pending";
   const pairingVerified = status.pairing?.state === "PAIRED_VERIFIED";
+  const deviceId = status.pairing?.deviceId;
+  const subscribeRealtime = centralDark.subscribeRealtime;
+  useEffect(() => {
+    if (!auth.authenticated || !pairingVerified || !deviceId || !subscribeRealtime) return;
+    return subscribeRealtime(deviceId, setRealtimeState, () => setProbeNotice(true));
+  }, [auth.authenticated, pairingVerified, deviceId, subscribeRealtime]);
+  const broadcastLabel = auth.authenticated && pairingVerified && realtimeState === "SUBSCRIBED"
+    ? "Notificações conectadas" : "Notificações aguardando conexão";
   const observedAt = status.observedAt ? Date.parse(status.observedAt) : NaN;
   const monitoringActive = Number.isFinite(observedAt) &&
     clockNow - observedAt >= 0 && clockNow - observedAt < 25000;
@@ -322,6 +332,12 @@ export default function BridgePanel({ centralDark }) {
 
   return (
     <main className="app-shell">
+      {auth.authenticated && pairingVerified && probeNotice && (
+        <div className="action-receipt pairing-success" role="status">
+          <strong>Notificação de teste recebida.</strong>
+          <button type="button" onClick={() => setProbeNotice(false)}>Fechar</button>
+        </div>
+      )}
       {!centralDark.isNative && <div className="action-receipt pending" role="status">
         Visualização no navegador: para vincular o dispositivo e iniciar o atendimento, use o aplicativo instalado.
       </div>}
@@ -520,6 +536,8 @@ export default function BridgePanel({ centralDark }) {
           {loading ? "Verificando conexões…" : monitoringActive ? "Monitoramento ativo" : "Aguardando verificação"}
           <span className="status-footer-separator" aria-hidden="true">·</span>
           A cada 10 segundos
+          <span className="status-footer-separator" aria-hidden="true">·</span>
+          {broadcastLabel}
         </span>
       </footer>
     </main>
