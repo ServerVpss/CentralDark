@@ -139,13 +139,35 @@ Fonte: `ServerVpss/CentralDark-gram@edd56be627d732dd358aa86d88d944b8d34034ae`, `
 
 ## Criterios de aceite e continuidade
 
-Antes de ampliar esta Skill ou declarar aceite, consultar [criterios/README.md](criterios/README.md), [checklist](criterios/CHECKLIST.md), [roadmap](criterios/ROADMAP.md) e [regua de aceite](criterios/ACEITE.md). Preservar criterios e receipts; nao marcar PASS sem prova nem empacotar sem autorizacao expressa.
+Antes de ampliar esta Skill ou declarar aceite, consultar [criterios/README.md](criterios/README.md), [checklist](criterios/CHECKLIST.md), [roadmap](criterios/ROADMAP.md) e [regua de aceite](criterios/ACEITE.md). Preservar criterios, receipts e todas as receitas existentes; nao marcar PASS sem prova. Cumprir o contrato obrigatorio de evolucao abaixo, incluindo o reempacotamento integral.
 
 ## Pós-uso obrigatório e sincronização com a Skill Mãe
 
 Aplicar em cada utilização desta Skill por ChatGPT, Hermes, Codex, Claude Code ou qualquer agente autorizado, inclusive consultas e falhas. Antes de encerrar, revisar os quatro documentos em [criterios/README.md](criterios/README.md), [CHECKLIST](criterios/CHECKLIST.md), [ROADMAP](criterios/ROADMAP.md), [ACEITE](criterios/ACEITE.md), a receita utilizada e seus testes. Atualizar os documentos afetados com prova real; corrigir defeito comprovado e cristalizar o teste reproduzível no mesmo owner. Sem delta material, registrar NOOP_JUSTIFIED e motivo no rastro existente, sem reescrever por ritual; sem permissão/acesso, registrar BLOCKED com caminho e NEXT_CURSOR. Não inventar atualização automática do pacote instalado.
 
 Aplicar !EVOLVE conforme [receita da Mãe](../../references/AUTO-MELHORIA-COM-PROVA.md#evolve): baseline, menor delta, Busca na Web para informação técnica e versão pertinentes, prova, contraprova, classificação MELHOR/IGUAL/PIOR/UNKNOWN, registro e readback. Preservar último verde, expectativas dos testes, um escritor por escopo e gates canônicos. No recibo existente registrar ID, ambiente, revisão, comando, exit, evidência/hash, contraprova, classificação, NEXT_CURSOR e estado de sincronização. Toda melhoria material deve retornar ao owner canônico; nenhum catálogo, sincronizador ou loop paralelo.
+
+### Contrato obrigatório de evolução — paridade MAIN, Casa e Hermes
+
+A cada uso, melhoria, correção ou atualização desta mesma Skill, aplicar o pós-uso e o !EVOLVE acima. Toda evolução material exige execução do ciclo abaixo, não apenas recomendação, alteração do ZIP ou promessa de sincronização. A revisão pós-uso é obrigatória; quando não houver melhoria comprovada, registrar `NOOP_JUSTIFIED` no rastro existente, sem alteração artificial.
+
+1. **Fonte e proteção:** reler BOOT, LEIA e os owners pertinentes na MAIN oficial `ServerVpss/CentralDark`. Fixar repo/ref/SHA, caminhos, escritor e inventário integral dos arquivos da filha. Comparar o conteúdo e os hashes da MAIN, Casa e Hermes. Identificar divergências e alterações locais antes de escrever. Preservar a versão anterior em backup verificável, incluindo recursos exclusivos do runtime; conferir inventário e hashes do backup antes de substituir qualquer arquivo. Reutilizar backup, lock e trilha de sincronização existentes, sem criar outro owner.
+2. **Evolução com prova:** alterar somente o cone necessário no owner desta Skill; o agente deve preservar integralmente as seis receitas existentes, os critérios, checklist, roadmap, metadados, ícone e demais recursos válidos. Não substituir, omitir ou simplificar receita já aprovada para incorporar uma melhoria; só corrigir seu cone comprovadamente afetado, com teste e preservação da versão anterior. Executar os testes pertinentes e a contraprova do delta. Registrar aprendizagem, classificação e evidências no mesmo owner/rastro. Não declarar melhoria por simples edição de texto, nem sobrescrever divergências locais cegamente.
+3. **MAIN:** registrar o delta específico no GitHub pelo fluxo canônico autorizado (commit/PR e gates aplicáveis). Reler a MAIN efetiva e conferir o SHA e os blobs publicados. Se a publicação não estiver autorizada, se houver colisão de escritor ou gate bloqueado, preservar o candidato e marcar `MAIN_SYNC=PENDENTE/BLOCKED`. Um commit local, PR aberto ou ZIP atualizado não prova MAIN atualizada.
+4. **Casa primeiro:** reconciliar exclusivamente os arquivos desta Skill com a versão confirmada da MAIN. Conferir o inventário, o conteúdo e o hash de cada arquivo. Preservar checkout divergente, arquivos locais e o trabalho de outros owners. Não declarar o checkout inteiro sincronizado apenas por provar a paridade desta Skill.
+5. **Hermes depois:** instalar/atualizar a mesma versão no diretório efetivamente consumido pelo Hermes, usando o mecanismo autorizado existente. Preservar referências e diferenças locais legítimas; não apagar, criar duplicatas de identidade nem alterar outras Skills. Confirmar o destino, inventário e hashes de todos os arquivos canônicos após a gravação. Verificar separadamente o carregamento e a utilização pelo Hermes, quando aplicável e autorizado; instalação física não equivale a carregamento ou execução funcional.
+6. **Recibo e pacote:** conferir novamente MAIN, Casa, Hermes e backup contra o mesmo conjunto canônico. Atualizar o recibo existente com SHA da MAIN, caminho absoluto por ambiente, inventário, hashes antes/depois, backup e seu readback, testes, divergências, `NEXT_CURSOR` e classificação. O agente que evoluir esta Skill deve obrigatoriamente reempacotar a Skill completa como `skill.zip`, com todas as receitas existentes e todos os recursos do inventário canônico, nunca apenas o delta ou o SKILL.md. Validar o pacote, reabrir o ZIP, conferir N/N arquivos e seus hashes contra a mesma MAIN, registrar o SHA-256 do ZIP e entregar a versão exata. Não apresentar o ZIP como instalado automaticamente no GPT. Se a MAIN ou uma sincronização estiver bloqueada, identificar o pacote como candidato e manter a evolução PENDENTE, sem dispensar o reempacotamento.
+
+**HUD obrigatório de fechamento para cada evolução material** (preencher com evidência atual, nunca copiar o verde do exemplo):
+
+| Ambiente | Resultado exigido para 🟢 APROVADO |
+| --- | --- |
+| GitHub MAIN | Fonte e revisão da evolução confirmadas por readback do SHA e blobs |
+| Casa | N/N arquivos canônicos idênticos à MAIN confirmada |
+| Hermes | N/N arquivos canônicos instalados e conferidos contra a mesma MAIN |
+| Backup da versão anterior | Preservado integralmente, caminho e hashes conferidos |
+
+`N` é o total real do inventário canônico da versão evoluída (na versão anterior de referência, 7/7). Arquivos locais adicionais preservados devem ser identificados à parte; não contar como canônicos. Registrar `CARREGAMENTO_HERMES` e `PACOTE_GPT` separadamente; para toda evolução material, exigir pacote completo validado e readback N/N. Usar 🟡 PENDENTE para prova ausente ou dependência bloqueada, 🔴 FALHOU para erro comprovado e 🟢 APROVADO somente após verificação real. Sem os quatro verdes da tabela, o `PACOTE_GPT` completo validado e os gates/testes aplicáveis, não declarar `EVOLUCAO_CONCLUIDA` nem `FIXED_POINT`. Nunca contornar autorização, autenticação ou gates para produzir verde. Corrigir o menor delta causal, preservar o último verde e continuar pelo próximo cursor comprovado.
 
 ### Resolução portátil de caminhos
 
@@ -161,7 +183,7 @@ Aplicar !EVOLVE conforme [receita da Mãe](../../references/AUTO-MELHORIA-COM-PR
 
 - Reutilizar `../../scripts/atualizar-catalogo-self-healing.ps1` e índice existente conforme a Mãe, sem importar outra cópia da filha. Não regenerar catálogo global sobre checkout divergente sem reconciliar. MAIN, checkout, pacote instalado e loader Hermes são provas distintas.
 
-Empacotamento suspenso até autorização expressa do CHEFE.
+Reempacotamento integral obrigatório em toda evolução material desta Skill. Esta obrigação não concede autoridade adicional para publicar, instalar em outros destinos, promover ou contornar gates.
 
 ## !EVOLVE — reconciliacao isolada e integracao pelo funil
 
