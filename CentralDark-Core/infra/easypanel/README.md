@@ -1,5 +1,9 @@
 # EasyPanel — Contabo
 
+## Atualização 07/12/2026 — recuperação do login Hermes
+
+O Dashboard produtivo ativo está no próprio contêiner do Hermes, serviço S6 `/run/service/dashboard`, porta 9119, alias interno `centraldark-hermes-active` observado. Para redefinição necessária da senha basic, seguir [a receita canônica verificada na Contabo](../../docs/DOMINIOS/API-CENTRALDARK.md#recuperacao-da-senha-do-dashboard-hermes-na-contabo). O hash no ambiente S6 tem precedência sobre o YAML; não iniciar o contêiner de Dashboard separado, não reiniciar o Gateway inteiro nem recriar o contêiner para reset. O CHEFE confirmou o método funcionando em 07/12. O snapshot de 06/12 abaixo permanece histórico daquela medição.
+
 ## Snapshot CURRENT — 06/12/2026
 
 ### DEV CASA / PROD CONTABO — equivalência funcional e baseline preservada (06/12/2026)

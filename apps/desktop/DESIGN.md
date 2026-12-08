@@ -482,6 +482,17 @@ from their root base tokens; do not multiply the global tokens or nest CSS zoom.
   It replaced scattered Sparkles glyphs in updates / onboarding / about. Use it
   for hero/brand moments; don't reintroduce decorative star/sparkle icons.
 
+<!-- CENTRALDARK_ROV_SKIN_CONSUMERS -->
+### CentralDark identity and portal inheritance
+
+- src/components/brand-mark.tsx#CentralDarkEye owns the official ROV SVG geometry (viewBox 0 0 32 32, stroke=currentColor). CentralDarkBrandMark composes it; do not redraw or embed a second SVG. BrandMark retains the original Hermes identity for unrelated upstream surfaces.
+- The existing native-shell.css frame consumes the original Cockpit .brand-mark/.icon-frame material from cockpit-live.css: --gold, --background, --border, --radius-md. Sizes may follow the named existing layout; no literal colors in the brand component.
+- NativeShell owns the existing centraldark.cockpit.pele state and exposes data-pele-cockpit; NativePage, the sidebar, and the portal of UpdatesOverlay consume that selection. The four Cockpit skins remain independent of the three global desktop themes. The existing cockpit-bridge.css token declarations are the only Cockpit token source; add consumers to the existing selector lists, never duplicate the palette. Unrelated Hermes dialogs retain their own native theme.
+- UpdatesOverlay reuses the native Dialog, Button, CentralDarkBrandMark, version/status stores and existing update engine. The portal must inherit the same semantic material (popover, foreground, primary, border, radius, typography) even when the native Cockpit page is not mounted. No new updater, polling, theme store or dialog implementation.
+- Administration / Contas shares the native ConnectorsTab and CapabilityScopeSelector, the same ProfileScope and gateway, query cache and OAuth actions. The Cockpit header and scoped material aliases consume the existing semantic tokens; provider reference links are not live connection state. Never duplicate the connector inventory, credentials, RPC, persistence or authentication. Different profile/gateway scopes remain isolated; preserve the native route and callback behavior.
+- Regression gate: compare live SVG geometry, frame/background/button computed tokens across default, ouro, ops, esmeralda; restore the selected skin; open/dismiss the existing update dialog without applying an update. Test existing update behavior independently. Do not declare external installer/updater parity from the in-app dialog.
+<!-- /CENTRALDARK_ROV_SKIN_CONSUMERS -->
+
 ## Motion
 
 - Visible windows keep animating when another app takes focus. Hidden/minimized
