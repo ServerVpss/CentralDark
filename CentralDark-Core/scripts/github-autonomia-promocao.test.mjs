@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
 
 import {
+  DEFAULT_REQUIRED_WORKFLOWS,
   DEFAULT_WAIT_TIMEOUT_MS,
   FAST_MERGE_POLICY,
   CANONICAL_MAP_PATH,
@@ -568,15 +571,52 @@ test("Dependabot workflow_run não faz fan-out em main ou PR humano", async () =
 });
 
 
-test("Trigger Fabric obrigatório dispara em todo PR para main", async () => {
+test("Trigger Fabric preserva opt-in pesado e prova no HEAD da PR", async () => {
   const workflow = await readFile(
     new URL("../.github/workflows/trigger-fabric-package.yml", import.meta.url),
     "utf8",
   );
-  const pullBlock = workflow.match(/\r?\n  pull_request:\r?\n([\s\S]*?)\r?\n  push:\r?\n/);
+  const pullBlock = workflow.match(/\r?\n  pull_request:\r?\n((?:    [^\r\n]*\r?\n)+)/);
   assert.ok(pullBlock, "pull_request block ausente");
-  assert.match(pullBlock[1], /branches:\s*\[main\]/);
+  assert.match(pullBlock[1], /branches:\s*\[main(?:,|\])/);
+  assert.match(pullBlock[1], /synchronize/);
+  assert.match(pullBlock[1], /labeled/);
   assert.doesNotMatch(pullBlock[1], /\bpaths:/);
+  assert.match(workflow, /\n  workflow_dispatch:/);
+  assert.match(workflow, /HEAVY_OPT_IN:.*contains\(github\.event\.pull_request\.labels\.\*\.name, 'run-e2e'\)/);
+  assert.match(workflow, /test "\$HEAVY_OPT_IN" = true \|\| \{ echo 'HEAVY_GATE_DEFERRED_EXPLICIT_OPT_IN_REQUIRED'; exit 1; \}/);
+  assert.match(workflow, /test "\$HEAD_REPO" = "\$BASE_REPO".*exit 1/);
+  assert.match(workflow, /test "\$actual" = "\$EXPECTED_HEAD"/);
+});
+
+test("o promotor e os oito gates mantem os nomes canonicos nas entradas GitHub", async () => {
+  // Resolve the Git root when available; an exported standalone Core keeps its own paths.
+  const core = new URL("../", import.meta.url);
+  let gitRoot = core;
+  try {
+    const top = execFileSync("git", ["-C", fileURLToPath(core), "rev-parse", "--show-toplevel"], {
+      encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+    gitRoot = pathToFileURL(top.replace(/[/\\]+$/, "") + "/");
+  } catch {
+    // Package tests may run outside a checkout.
+  }
+  const workflowFiles = [
+    "porta-de-entrada.yml", "centraldark-validate.yml", "lupa-conformance.yml",
+    "lupa-drift-guard.yml", "trigger-fabric-package.yml", "pr-title-contract.yml",
+    "pr-auto-review.yml", "pipeline-notify.yml",
+  ];
+  assert.deepEqual(DEFAULT_REQUIRED_WORKFLOWS, GREEN_REQUIRED_WORKFLOWS);
+  for (const base of [core, gitRoot]) {
+    const promoter = await readFile(new URL(".github/workflows/autonomia-promocao.yml", base), "utf8");
+    const names = promoter.match(/^  BOT_REQUIRED_WORKFLOWS:\s*(.+)$/m);
+    assert.ok(names, "required workflows missing");
+    assert.deepEqual(names[1].split(",").map((name) => name.trim()), DEFAULT_REQUIRED_WORKFLOWS);
+    for (const [index, file] of workflowFiles.entries()) {
+      const text = await readFile(new URL(".github/workflows/" + file, base), "utf8");
+      assert.equal(text.match(/^name:\s*(.+)$/m)?.[1], DEFAULT_REQUIRED_WORKFLOWS[index], file);
+    }
+  }
 });
 
 
