@@ -4,19 +4,49 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "CentralDark/infra/caddy/**"
-      - "CentralDark/apps/bot-server/**"
-      - "scripts/checker/cors-validator.mjs"
+      - "CentralDark-Core/infra/caddy/**"
+      - "CentralDark-Core/apps/bot-server/**"
+      - "CentralDark-Core/scripts/checker/cors-validator.mjs"
       - ".github/workflows/cors-validator.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: CentralDark-Core
 
 jobs:
   validate:
-    runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/cors-validator.yml@refs/heads/main'
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
+    timeout-minutes: 5
     steps:
+      - name: 📥 Provar runner Contabo confiavel antes do checkout
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+          echo CENTRALDARK_CONTABO_RUNNER=PASS
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          persist-credentials: false
+          sparse-checkout: |
+            CentralDark-Core/scripts/checker/cors-validator.mjs
+            CentralDark-Core/.github/actions/setup-node24-selfhosted/detect-node24.sh
+          sparse-checkout-cone-mode: false
+          submodules: false
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
       - name: 🔹 Rodar validador de CORS
         env:
           API_BASE: https://api.centralldark.com

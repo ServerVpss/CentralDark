@@ -57,13 +57,13 @@ jobs:
     runs-on: [self-hosted, Linux]
     timeout-minutes: 5
     steps:
-      - name: Checkout da fonte confiavel, nunca do payload
+      - name: 📥 Checkout da fonte confiavel, nunca do payload
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
           fetch-depth: 1
-      - name: Provar repositorio e fonte
+      - name: 🧪 Provar repositorio e fonte
         shell: bash
         run: |
           set -euo pipefail
@@ -72,7 +72,7 @@ jobs:
           node --check scripts/ci/centraldark-red-intake.mjs
           node --check scripts/ci/centraldark-red-publish.mjs
           node --test scripts/ci/centraldark-red-intake.test.mjs
-      - name: Persistir RED no mesmo PR e projetar no Supabase
+      - name: 🚀 Persistir RED no mesmo PR e projetar no Supabase
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -81,7 +81,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/ci/centraldark-red-publish.mjs
-      - name: Receipt de falha sem falso verde
+      - name: 🧾 Receipt de falha sem falso verde
         if: failure()
         shell: bash
         run: |

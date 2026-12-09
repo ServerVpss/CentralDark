@@ -1,14 +1,51 @@
 @import './forja-shared.css';
 
-.cdos-page-body:has(> .centraldark-embedded-forja) { padding:0; min-height:0; overflow:hidden; }
-.centraldark-embedded-forja {height:100%; min-height:0; overflow:auto; color:#e6dcd0; background:#080b10; --stroke-nous:rgba(212,163,57,.25); }
-.centraldark-embedded-forja button:not(:disabled) {cursor:pointer;}
-.centraldark-embedded-forja .centraldark-install-screen {min-height:100%;}
-.centraldark-embedded-forja .centraldark-install-title { font-family:Collapse,Georgia,serif; }
-.centraldark-embedded-forja .centraldark-install-card { max-width:42rem; }
-.centraldark-embedded-forja .centraldark-install-button {justify-content:center;}
-.cdos-page .centraldark-embedded-forja .centraldark-install-title {color:#e6bd75;font-family:'Collapse',serif;font-weight:700;line-height:.9;margin:0 auto 1rem;text-shadow:0 0 28px rgba(212,163,57,.18);}
-.cdos-page .centraldark-embedded-forja .centraldark-install-card > p:not(.centraldark-install-title) {margin:0;line-height:1.5;color:#a9a9ad;}
-.cdos-page .centraldark-embedded-forja .centraldark-install-button {font-family:'JetBrains Mono',monospace;font-weight:700;}
-.cdos-page .centraldark-embedded-forja .centraldark-install-button {font-size:12px;line-height:1.25;min-height:46px;padding:10px 16px;gap:6px;white-space:nowrap;}
-.cdos-page .centraldark-embedded-forja .centraldark-install-button span {white-space:nowrap;font-size:inherit;}
+/* Keep the host navigation, but use the installer body and its own tokens. */
+.cdos-page-body:has(> .centraldark-embedded-forja) { padding: 0; min-height: 0; overflow: hidden; }
+.centraldark-embedded-forja {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: #0c1017;
+  color: #e8ebef;
+  color-scheme: dark;
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  --dt-destructive: #c0473a;
+  --dt-destructive-foreground: #fef2f2;
+}
+
+/* The host's generic page chrome is unlayered. Restore the shared
+   installer utilities for the embedded views, without touching other pages. */
+.cdos-shell .centraldark-embedded-forja button:not(:where(.centraldark-launcher *)),
+.cdos-shell .centraldark-embedded-forja :is(select, textarea) {
+  font: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja :is(h1, h2, h3):not(:where(.centraldark-launcher *)) {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  margin: revert-layer;
+  line-height: revert-layer;
+  letter-spacing: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja p:not(:where(.centraldark-launcher *)) {
+  margin: revert-layer;
+  color: revert-layer;
+  line-height: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja small:not(:where(.centraldark-launcher *)) {
+  font-size: revert-layer;
+  color: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja :is(select, input, textarea) {
+  border: revert-layer;
+  border-radius: revert-layer;
+  background: revert-layer;
+  color: revert-layer;
+  padding: revert-layer;
+}
+.cdos-shell .centraldark-embedded-forja button {
+  font: revert-layer;
+}
+.cdos-shell .centraldark-embedded-forja button:disabled {
+  opacity: revert-layer;
+}

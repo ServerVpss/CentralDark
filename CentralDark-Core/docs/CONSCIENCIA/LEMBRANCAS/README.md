@@ -7,6 +7,18 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+### Lembranca util — o ultimo verde vira base da proxima cristalizacao (08/12/2026)
+
+O CHEFE confirmou nas dez rodadas SOL/DOT que a evolucao precisa herdar a receita aprovada, nao redescobrir o metodo. Em falha de foco, recuperar a ultima receita antes de pedir intervencao; papel pelo monitor designado, chat vivo confirmado, lista vazia nao prova ausencia. Retomar checklist/NEXT_CURSOR, eliminar verificacoes e avisos redundantes, manter envio unico, guardas essenciais, readback e cleanup. R01-R10: 10/10 retornos textuais; 50 ms nominal nao e latencia total (71,52 ms de intervalo medio observado na R10). Consulte [Aprendizados](../APRENDIZADOS.md#aprendizado--cada-cristalizacao-herda-o-ultimo-metodo-aprovado-08122026), [skill](../../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md), [receita executavel](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194). Ponte de memoria, nao prova de consumo universal ou autonomia continua.
+
+
+**Ponte de recuperacao:** lembrar dos quatro destinos da evolucao de Segredo Agente Remoto, inclusive a entrada instalada @SEGREDO AGENTE REMOTO no ChatGPT. Antes de fechar, executar o guardrail da secao 7; pacote preparado nao comprova instalacao. Ausencia ou divergencia => PENDENTE.
+
+
+**Ponte do verificador para !EVOLVE:** recuperar finding_id e ultimo verde; toda falha material detectada exige tratamento, teste e aprendizado no owner existente. Nao fechar achado antigo por um PASS novo. Bloqueio real conserva cursor, sem ampliar permissoes.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+
 <!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
 ### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (06/12/2026)
 

@@ -218,33 +218,6 @@ mod mcp_pair_consent_tests {
 const PAIR_CLIENT: &str = "centraldark.remote-bridge";
 const DEVICE_REPAIR_REQUIRED: &str = "DEVICE_REPAIR_REQUIRED";
 
-// A device credential proves possession, not account ownership. Only a
-// server-side binding match can promote a local session to paired.
-fn device_owner_binding_error(route: &str, status: u16, body: &Value) -> Option<&'static str> {
-    if route != "/heartbeat" || body.get("ok").and_then(Value::as_bool) != Some(false) {
-        return None;
-    }
-    match (status, body.get("error").and_then(Value::as_str)) {
-        (409, Some("device_owner_unbound")) => Some(DEVICE_REPAIR_REQUIRED),
-        (403, Some("device_owner_mismatch")) => Some("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"),
-        _ => None,
-    }
-}
-
-fn validate_native_heartbeat(auth: &Value, result: &Value) -> Result<(), &'static str> {
-    let id = auth.get("device_id").and_then(Value::as_str)
-        .filter(|id| !id.is_empty()).ok_or("DEVICE_HEARTBEAT_UNVERIFIED")?;
-    if result.get("ok").and_then(Value::as_bool) != Some(true)
-        || result.get("device_id").and_then(Value::as_str) != Some(id)
-    {
-        return Err("DEVICE_HEARTBEAT_UNVERIFIED");
-    }
-    if result.get("owner_binding").and_then(Value::as_str) != Some("matched") {
-        return Err("DEVICE_OWNER_PROOF_UNAVAILABLE");
-    }
-    Ok(())
-}
-
 fn is_invalid_device_refresh(route: &str, status: u16, body: &Value) -> bool {
     route == "/token/refresh" && status == 401
         && body.get("ok").and_then(Value::as_bool) == Some(false)
@@ -447,13 +420,7 @@ async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result
             _ => "HTTP_REJECTED",
         };
         crate::logging::diag_transition(stage, "error", code);
-        if route == "/heartbeat" && matches!(status.as_u16(), 403 | 409) {
-            if let Ok(body) = res.json::<Value>().await {
-                if let Some(error) = device_owner_binding_error(route, status.as_u16(), &body) {
-                    return Err(error.into());
-                }
-            }
-        } else if route == "/token/refresh" && status.as_u16() == 401 {
+        if route == "/token/refresh" && status.as_u16() == 401 {
             if let Ok(body) = res.json::<Value>().await {
                 if is_invalid_device_refresh(route, status.as_u16(), &body) {
                     return Err(DEVICE_REPAIR_REQUIRED.into());
@@ -485,9 +452,7 @@ fn native_owner(window: &tauri::WebviewWindow) -> Result<Value, String> {
 /// INVARIANTE: conferir device_id antes de gravar refresh; motor ainda pendente.
 async fn verify_native_device(mut auth: Value) -> Result<Value, String> {
     let token = auth.get("token").and_then(Value::as_str).ok_or("DEVICE_TOKEN_MISSING")?;
-    let expected_owner = auth.get("owner_user_id").and_then(Value::as_str)
-        .filter(|id| !id.is_empty()).ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
-    let body = json!({"expected_owner_user_id": expected_owner, "capabilities": {
+    let body = json!({"capabilities": {
         "runtime": "tauri-rust",
         "halo_glow": true,
         "remote_execution": "not_verified"
@@ -511,7 +476,10 @@ async fn verify_native_device(mut auth: Value) -> Result<Value, String> {
         }
         Err(error) => return Err(error),
     };
-    validate_native_heartbeat(&auth, &result)?;
+    if result.get("ok").and_then(Value::as_bool) != Some(true)
+        || result.get("device_id").and_then(Value::as_str)
+            != auth.get("device_id").and_then(Value::as_str)
+    { return Err("DEVICE_HEARTBEAT_UNVERIFIED".into()); }
     Ok(json!({"state":"PAIRED_VERIFIED","deviceId":auth["device_id"],"engine":"PENDING_EXECUTION_PROOF"}))
 }
 
@@ -571,9 +539,6 @@ async fn remote_pairing_status_impl(window: tauri::WebviewWindow) -> Result<Valu
                     *PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")? = None;
                     return match verify_native_device(auth).await {
                         Ok(value) => Ok(value),
-                        Err(err) if err == DEVICE_REPAIR_REQUIRED =>
-                            Ok(json!({"state":DEVICE_REPAIR_REQUIRED,"engine":"PENDING"})),
-                        Err(err) if err == "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT" => Err(err),
                         Err(_) => Ok(json!({"state":"TOKEN_SAVED_HEARTBEAT_PENDING",
                             "engine":"PENDING"})),
                     };
@@ -614,7 +579,13 @@ async fn verify_owned_device(auth: Value, owner_id: Option<&str>) -> Result<Valu
 pub(crate) async fn start_remote_pairing(window: tauri::WebviewWindow) -> Result<Value, String> {
     crate::logging::diag("pairing_start", "start", "REQUESTED");
     require_control_window(&window)?;
-    let _pairing_guard = PAIRING_FLOW_LOCK.lock().await;
+    let pairing_guard = PAIRING_FLOW_LOCK.lock().await;
+    let _ = native_owner(&window)?;
+    if load_device_auth()?.is_some() {
+        // O status adquire a mesma trava e rele o estado atual.
+        drop(pairing_guard);
+        return remote_pairing_status(window).await;
+    }
     let owner = native_owner(&window)?;
     let owner_id = owner.pointer("/user/id").and_then(Value::as_str);
     // Serializar cliques: nunca abrir dois desafios para o mesmo dispositivo.
@@ -683,8 +654,7 @@ fn safe_action_failure(code: &str) -> &str {
         | "PAIRING_CHALLENGE_ID_MISMATCH" | "PAIRING_OWNER_APPROVAL_UNAVAILABLE"
         | "PAIRING_APPROVAL_REDIRECT_MISSING" | "PAIRING_APPROVAL_REDIRECT_INVALID"
         | "PAIRING_OWNER_APPROVAL_UNVERIFIED" | "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"
-        | "DEVICE_HEARTBEAT_UNVERIFIED" | "DEVICE_OWNER_PROOF_UNAVAILABLE"
-        | "DEVICE_REPAIR_REQUIRED" | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
+        | "DEVICE_HEARTBEAT_UNVERIFIED" | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
         | "AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO" | "MOTOR_REMOTO_AINDA_NAO_VINCULADO"
         | "INVALID_REFRESH_SESSION" | "MISSING_SESSION" | "VAULT_NOT_READY"
         | "SIGNUP_NAME_INVALID" | "SIGNUP_PASSWORD_TOO_SHORT"
@@ -725,6 +695,9 @@ pub(crate) fn record_remote_diagnostic(
 ) -> Result<Option<String>, String> {
     require_control_window(&window)?;
     let safe_code = write_remote_diagnostic(action, state, code)?;
+    if (action, state, code) == ("realtime-probe", "ok", "EVENT_RECEIVED") {
+        crate::notify(tauri::Manager::app_handle(&window), "Notificação de teste recebida. Nenhum atendimento foi iniciado.");
+    }
     if let (Some(trace), Some(error_code)) = (trace_id.as_deref().filter(|id| valid_support_trace(id)), safe_code.as_deref()) {
         log::warn!("AGENT_DIAG component=agente-remoto stage=ui_action action={action} state=error code={error_code} trace_id={trace} reference=CD-{trace}");
     }
@@ -735,7 +708,37 @@ fn valid_support_trace(value: &str) -> bool {
     value.len() == 32 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
+// No free-form text, session identifiers, topic or payload crosses the log boundary.
+fn broadcast_diagnostic(action: &str, state: &str, code: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    match (action, state, code) {
+        ("realtime", "pending", "CONNECTING") => Some(("realtime", "pending", "CONNECTING")),
+        ("realtime", "ok", "SUBSCRIBED") => Some(("realtime", "ok", "SUBSCRIBED")),
+        ("realtime", "error", "CHANNEL_ERROR") => Some(("realtime", "error", "CHANNEL_ERROR")),
+        ("realtime", "error", "TIMED_OUT") => Some(("realtime", "error", "TIMED_OUT")),
+        ("realtime", "pending", "CLOSED") => Some(("realtime", "pending", "CLOSED")),
+        ("realtime", "error", "CONFIG_UNAVAILABLE") => Some(("realtime", "error", "CONFIG_UNAVAILABLE")),
+        ("realtime", "error", "SESSION_UNAVAILABLE") => Some(("realtime", "error", "SESSION_UNAVAILABLE")),
+        ("realtime", "error", "CHANNEL_UNAVAILABLE") => Some(("realtime", "error", "CHANNEL_UNAVAILABLE")),
+        ("realtime-broadcast", "ok", "EVENT_RECEIVED") => Some(("realtime_broadcast", "ok", "EVENT_RECEIVED")),
+        ("realtime-probe", "ok", "EVENT_RECEIVED") => Some(("realtime_probe", "ok", "EVENT_RECEIVED")),
+        _ => None,
+    }
+}
+
+
 fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Option<String>, String> {
+    if matches!(action, "realtime" | "realtime-broadcast" | "realtime-probe") {
+        let (stage, safe_state, safe_code) = broadcast_diagnostic(action, state, code)
+            .ok_or("ACTION_DIAGNOSTIC_UNKNOWN")?;
+        if stage == "realtime" {
+            crate::logging::diag_transition(stage, safe_state, safe_code);
+        } else {
+            crate::logging::diag(stage, safe_state, safe_code);
+        }
+        // Never associate Broadcast diagnostics with user-supplied trace text.
+        return Ok(None);
+    }
+
     let stage = match action {
         "pair" => "pairing_start",
         "confirmar-codigo" => "pairing_approval",
@@ -877,6 +880,72 @@ pub(crate) async fn approve_remote_pairing(window: tauri::WebviewWindow, trace_i
 /// !RASTRO: leitura do endpoint local de saude do Casa Agent (sem escrita).
 /// POR_QUE: engine_connected e tool receipt sao independentes do HTTP 200.
 /// INVARIANTE: retornar somente campos filtrados para a interface do cliente.
+// The existing Casa owner publishes snapshots on the same loopback socket.
+// A Channel carries sanitized health only, with no authorization or tools.
+static LOCAL_HEALTH_STREAM: PairMutex<Option<(u64, tauri::async_runtime::JoinHandle<()>)>> = PairMutex::new(None);
+static LOCAL_HEALTH_STREAM_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+#[tauri::command]
+pub(crate) fn stop_local_health_stream(window: tauri::WebviewWindow, stream_id: u64) -> Result<(), String> {
+    require_control_window(&window)?;
+    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
+    if slot.as_ref().is_some_and(|(id, _)| *id == stream_id) {
+        if let Some((_, task)) = slot.take() { task.abort(); }
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) fn start_local_health_stream(window: tauri::WebviewWindow, on_event: tauri::ipc::Channel<Value>) -> Result<u64, String> {
+    require_control_window(&window)?;
+    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
+    if let Some((_, task)) = slot.take() { task.abort(); }
+    let id = LOCAL_HEALTH_STREAM_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    let task = tauri::async_runtime::spawn(async move {
+        let result = async {
+            let client = reqwest::Client::builder()
+                .connect_timeout(Duration::from_secs(3))
+                .read_timeout(Duration::from_secs(25))
+                .redirect(reqwest::redirect::Policy::none())
+                .build().map_err(|_| ())?;
+            let mut response = client.get("http://127.0.0.1:9101/health/events")
+                .header("accept", "text/event-stream").send().await.map_err(|_| ())?;
+            if !response.status().is_success() || !response.headers().get("content-type")
+                .and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("text/event-stream")) { return Err(()); }
+            let mut buffer: Vec<u8> = Vec::new();
+            while let Some(chunk) = response.chunk().await.map_err(|_| ())? {
+                buffer.extend_from_slice(&chunk);
+                if buffer.len() > 65536 { return Err(()); }
+                while let Some(end) = buffer.windows(2).position(|w| w == b"\n\n") {
+                    let frame: Vec<u8> = buffer.drain(..end+2).collect();
+                    if let Some(data) = frame.strip_prefix(b"data: ") {
+                        let raw: Value = serde_json::from_slice(data).map_err(|_| ())?;
+                        if raw.get("reachable").and_then(Value::as_bool) != Some(true) { return Err(()); }
+                        let health = json!({
+                            "reachable": true,
+                            "engineConnected": raw.get("engineConnected").and_then(Value::as_bool).unwrap_or(false),
+                            "remoteVendor": false,
+                            "receipt": raw.get("receipt").and_then(Value::as_bool).unwrap_or(false),
+                            "mqtt": {
+                                "enabled": raw.pointer("/mqtt/enabled").and_then(Value::as_bool).unwrap_or(false),
+                                "connected": raw.pointer("/mqtt/connected").and_then(Value::as_bool).unwrap_or(false),
+                                "state": raw.pointer("/mqtt/state").and_then(Value::as_str).filter(|s| s.len() <= 64).unwrap_or("UNKNOWN")
+                            }
+                        });
+                        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+                            .map(|d| d.as_millis() as u64).unwrap_or(0);
+                        on_event.send(json!({"state":"CONNECTED","health":health,"observedAt":at})).map_err(|_| ())?;
+                    }
+                }
+            }
+            Err::<(), ()>(())
+        }.await;
+        if result.is_err() { let _ = on_event.send(json!({"state":"DISCONNECTED"})); }
+    });
+    *slot = Some((id, task));
+    Ok(id)
+}
+
 #[tauri::command]
 pub(crate) async fn local_bridge_health(window: tauri::WebviewWindow) -> Result<Value, String> {
     require_control_window(&window)?;

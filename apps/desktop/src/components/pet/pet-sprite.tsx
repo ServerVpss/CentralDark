@@ -1,5 +1,8 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
+import { PetAmbientStars } from './pet-star-shower'
+import { petContourStarPositions, type PetStarPoint } from './pet-star-geometry'
+
 import { createRendererLoopPauseController } from '@/lib/renderer-loop-pause'
 import { $petState, type PetInfo, type PetState } from '@/store/pet'
 
@@ -160,6 +163,8 @@ interface PetSpriteProps {
  */
 function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUnfocused = false }: PetSpriteProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const starFieldRef = useRef<HTMLSpanElement | null>(null)
+  const hasAmbientStars = info.slug === 'gojo-neon-segredo-candidato'
   const stateRef = useRef<PetState>($petState.get())
   const overrideRef = useRef<PetState | undefined>(stateOverride)
   const rowOverrideRef = useRef<string | undefined>(rowOverride)
@@ -233,6 +238,38 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
     let activeRow = -1
     let activeCount = -1
     let pauseController: ReturnType<typeof createRendererLoopPauseController> | null = null
+
+    const starPositions = new Map<string, PetStarPoint[]>()
+    const geometryCanvas = hasAmbientStars ? document.createElement('canvas') : null
+    if (geometryCanvas) {
+      geometryCanvas.width = frameW
+      geometryCanvas.height = frameH
+    }
+    const geometryContext = geometryCanvas?.getContext('2d', { willReadFrequently: true })
+    const updateStarGeometry = (row: number, frame: number) => {
+      const field = starFieldRef.current
+      if (!field || !geometryContext) return
+      const key = row + ':' + frame
+      let points = starPositions.get(key)
+      if (!points) {
+        try {
+          geometryContext.clearRect(0, 0, frameW, frameH)
+          geometryContext.drawImage(image, frame * frameW, row * frameH, frameW, frameH, 0, 0, frameW, frameH)
+          points = petContourStarPositions(geometryContext.getImageData(0, 0, frameW, frameH).data, frameW, frameH)
+        } catch {
+          points = []
+        }
+        starPositions.set(key, points)
+      }
+      field.style.visibility = points.length === 10 ? 'visible' : 'hidden'
+      for (let i = 0; i < points.length; i++) {
+        const star = field.children[i] as HTMLElement | undefined
+        if (star) {
+          star.style.left = (100 * points[i].x / frameW) + '%'
+          star.style.top = (100 * points[i].y / frameH) + '%'
+        }
+      }
+    }
 
     const rendererPaused = () => pauseController?.isPaused() ?? document.visibilityState === 'hidden'
 
@@ -309,13 +346,15 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
     // with no real frames (ragged sheet, empty row) falls back to idle rather
     // than flashing blank padding.
     const resolve = (s: PetState): { row: number; count: number } => {
-      const real = framesByState?.[s] ?? frames
+      const row = rowIndexForState(s)
+      const real = framesByRow?.[rows[row]] ?? framesByState?.[s] ?? frames
 
       if (real > 0) {
-        return { row: rowIndexForState(s), count: real }
+        return { row, count: real }
       }
 
-      return { row: rowIndexForState('idle'), count: Math.max(1, framesByState?.idle ?? frames) }
+      const idleRow = rowIndexForState('idle')
+      return { row: idleRow, count: Math.max(1, framesByRow?.[rows[idleRow]] ?? framesByState?.idle ?? frames) }
     }
 
     const resolveRow = (rowName: string): { row: number; count: number } => {
@@ -350,7 +389,7 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
 
       // Per-state step keeps every state's loop ~loopMs even when frame counts
       // differ; counts vary per row so derive the cadence here, not once.
-      const stepMs = loopMs / count
+      const stepMs = loopMs / Math.min(count, frames)
 
       if (now - lastStep >= stepMs) {
         frame += 1
@@ -376,6 +415,7 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
         ctx.drawImage(image, sx, sy, frameW, frameH, 0, 0, backingW, backingH)
         drawnFrame = frame
         drawnRow = row
+        if (hasAmbientStars) updateStarGeometry(row, frame)
       }
 
       scheduleFrame(Math.max(0, stepMs - (now - lastStep)))
@@ -400,9 +440,9 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
       pauseController?.dispose()
       unsubState()
     }
-  }, [image, frameW, frameH, frames, framesByState, framesByRow, loopMs, backingW, backingH, rows, pauseWhenUnfocused])
+  }, [image, frameW, frameH, frames, framesByState, framesByRow, loopMs, backingW, backingH, rows, pauseWhenUnfocused, hasAmbientStars])
 
-  return (
+  const sprite = (
     <canvas
       aria-label={info.displayName ? `${info.displayName} pet` : 'pet'}
       height={backingH}
@@ -410,6 +450,17 @@ function PetSpriteImpl({ info, zoom = 1, stateOverride, rowOverride, pauseWhenUn
       style={{ height: drawH, width: drawW }}
       width={backingW}
     />
+  )
+
+  if (!hasAmbientStars) {
+    return sprite
+  }
+
+  return (
+    <span style={{ display: 'inline-flex', position: 'relative' }}>
+      {sprite}
+      <PetAmbientStars fieldRef={starFieldRef} />
+    </span>
   )
 }
 

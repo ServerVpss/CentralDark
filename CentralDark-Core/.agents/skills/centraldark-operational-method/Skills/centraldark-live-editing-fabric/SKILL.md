@@ -18,6 +18,10 @@ Use por padrão quando a intenção for construir, ajustar, refinar, publicar no
 
 Não trate como emergência. `main-pinned-runtime-fast-path` é o mecanismo de execução runtime do modo vivo quando houver delta rastreável para promover; deploy canônico profundo fica como guarda/esteira maior ou prensa quando o CHEFE mandar.
 
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+**Edição viva do Desktop (CHEFE, 06/12/2026):** usar o [owner do Live Editing Fabric](../../../../../docs/CONSCIENCIA/MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), seção “Edição viva do Desktop e convergência DEV → MAIN → atualização”. Editar → visualizar no DEV/HMR → identificar erro → corrigir/testar o cone causal → publicar delta aprovado na MAIN → convergir pelo atualizador nativo no momento adequado. O popup de atualização pode refletir o próprio delta recém-publicado ou commits de outras frentes; não é diagnóstico de falha ou divergência funcional. Não interromper trabalho vivo para atualizar a cada commit. Distinguir WIP, HEAD local, MAIN, revisão oferecida e processo instalado; preservar alterações locais, sessões, último verde e gates obrigatórios. Aplicar readback/prova no mesmo alvo, sem segundo atualizador ou novo protocolo.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+
 ## Fluxo
 
 ```text
