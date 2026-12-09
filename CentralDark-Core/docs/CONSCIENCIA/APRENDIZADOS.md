@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
+## Aprendizado — localizar cofres por âncoras relativas e observações verificadas (09/12/2026)
+
+**Falha real:** o reinício MCP PM2 usava `/root/CentralDark/secrets/.env`, a hidratação usava `/etc/centraldark/secrets` e o inventário varria raízes fixas. Na Contabo atual, esses cofres não existem, mas o EasyPanel consome três arquivos em `/etc/easypanel/`. Caminho histórico ou documentação de symlink não substituem readback.
+
+**Cristal reutilizável:** resolver Core pelo script (ou override explícito), depois HOME, XDG e raiz do sistema; consultar somente candidatos autorizados e observados, usar override para novos locais e reavaliar a cada execução sem cache cego. Separar descoberta read-only, seleção de cofre para escrita, hidratação e runtime. Cofre vazio não deve superar cofre populado; duas raízes populadas distintas exigem escolha explícita. Não criar outro cofre nem executar `source` de `.env` descoberto por fallback.
+
+**Prova:** owner `scripts/vps/centraldark-vault-bootstrap-inventory.sh` + helper `scripts/vps/resolve-vault-paths.py`, consumidores MCP/hydrate, 27/27 testes isolados, 2/2 mutações intencionais detectadas e sonda read-only na Contabo com três env_file localizados; token GitHub e cofre geral não localizados. Detalhes, critérios e limites em [EasyPanel — descoberta portável](../../infra/easypanel/README.md#descoberta-portável-de-cofres--observação-real-de-09122026). Código versionado não equivale a runtime implantado; não houve reinício, alteração de credencial ou criação de cofre na Contabo.
+<!-- /CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
+
 <!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 ## Aprendizado — cada cristalizacao herda o ultimo metodo aprovado (08/12/2026)
 
