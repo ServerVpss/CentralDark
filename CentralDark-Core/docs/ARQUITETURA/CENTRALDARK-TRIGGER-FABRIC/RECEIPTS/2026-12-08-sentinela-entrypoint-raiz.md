@@ -1,0 +1,15 @@
+# Recibo — reconciliacao da entrada do Sentinela na raiz do GitHub
+
+- Data: 2026-12-08; repositorio: ServerVpss/CentralDark@main
+- Intencao autorizada pelo CHEFE: materializar o workflow existente do Sentinela na raiz, com caminhos de execucao e artifacts corretos, sem segundo scheduler ou segundo motor.
+- Base MAIN medida: `060a197e5ca0b6038316d8c94ecf21990383e624`.
+- Definicao anterior: `CentralDark-Core/.github/workflows/sentinela-divergencias.yml` (blob `4a8efef921bce581dde5f10dcb612e8a611464d1`).
+- Definicao reconciliada e entrypoint identicos: `CentralDark-Core/.github/workflows/sentinela-divergencias.yml` e `.github/workflows/sentinela-divergencias.yml` (blob Git `bfc5c662bee63d1b1f5325024833d879ee5cdc34`).
+- Delta funcional minimo: `defaults.run.working-directory: CentralDark-Core` para steps `run:`, mais prefixo `CentralDark-Core/` nas duas rotas de artifact, cujas paths em `actions/upload-artifact` sao resolvidas desde o workspace do Git root.
+- Preservado: `workflow_dispatch`, `repository_dispatch: centraldark_sentinel_route`, `runs-on: [self-hosted, Linux]`, permissoes existentes, timeout, dry_run, hash/dedupe, motor `system_sentinel.py`, executor `run.mjs`, contrato `SYSTEM-SENTINEL.yml`, secrets por referencia e agendamento externo `MANUAL_PAUSED_BY_CHEFE`. Nenhum `schedule:` novo.
+- Provas pre-publicacao: 11/11 invariantes e reversibilidade exata da transformacao na fonte. Ainda nao sao prova de runtime.
+- Contraprova: root nao existia em `060a197e5ca0b6038316d8c94ecf21990383e624`; o GitHub Actions marcava o workflow antigo como `deleted`. Modelo pago, credenciais, OIDC e VPS nao foram alterados.
+- OIDC/OpenCode: NAO_APLICAVEL_NESTE_DELTA, porque nao existe etapa de IA no workflow deterministico atual. Nao conceder `id-token: write` sem consumidor validado.
+- Runner/secret/GitHub Actions runtime: PENDENTE ate execucao manual em `dry_run=true` e readback de job, labels e artifacts. A rota MCP CentralDark para Actions Write retornou HTTP 401, sem dispatch autorizado por esse canal.
+- NEXT_CURSOR: conferir materializacao na MAIN e estado ativo pelo GitHub; exercitar o verificador `scripts/trigger-fabric/verify_repo_contract.py --locations`; despachar prova read-only so por canal autorizado; reconciliar elegibilidade de runner caso o job fique na fila.
+- FIXED_POINT: SOURCE_ENTRYPOINT_ONLY; nao declarar runtime completo sem run comprovado.

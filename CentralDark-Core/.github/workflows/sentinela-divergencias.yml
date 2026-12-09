@@ -23,6 +23,10 @@ concurrency:
   group: sentinela-divergencias
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: CentralDark-Core
+
 jobs:
   varredura:
     runs-on: [self-hosted, Linux]
@@ -79,8 +83,8 @@ jobs:
         with:
           name: sentinela-snapshot-${{ github.run_id }}
           path: |
-            docs/sentinela/last-snapshot.json
-            docs/sentinela/last-report.md
+            CentralDark-Core/docs/sentinela/last-snapshot.json
+            CentralDark-Core/docs/sentinela/last-report.md
           if-no-files-found: error
           retention-days: 30
 
