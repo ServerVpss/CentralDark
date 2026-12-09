@@ -162,6 +162,22 @@ Decisao do CHEFE: cada falha real detectada pelo verificador deve alimentar obri
 O lote original M01–M12 está na receita [MUTACAO da Skill Mãe](../../references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Baseline 13/13, 5/12 detectados; sete testes de regressão adicionais, 20/20 e mesmo lote 12/12 detectados em bancada isolada. Lógica produtiva preservada; symlink de árvore reproduzido por fixture de API sem depender de privilégios Windows. Não é cobertura global, prova de instalação ou autorização de mudança de runtime. Reusar RASTRO original, fechar a sincronização pelos quatro destinos da seção 7. Fonte: https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194
 
 
+<!-- CENTRALDARK_HALO_CONTEXT_SCOPE_FASTPATH_20261209 -->
+## Halo Context Scope — REUSE BEFORE VERIFICATION (09/12/2026)
+
+**Decisao do CHEFE:** ao entrar na Casa, confirmar primeiro que o dispositivo autorizado `SEGREDO` responde. Se o mesmo fingerprint de monitor/app/janela/conversa/controle continuar valido, nao repetir descoberta que ja foi comprovada. Acender o Halo no alvo conhecido; usar o retangulo do Halo como dominio de percepcao; ler o cone por UIA/`ValuePattern`/`TextPattern`; usar Cua somente quando houver interacao. A primeira descoberta de alvo novo pode ser mais cara; as chamadas seguintes reaproveitam mapa/receipt e revalidam somente o que mudou.
+
+**Prova visual 1 — Halo + Cua de monitor:** M1 reutilizado sem nova varredura. `Test-State.ps1 -State working -Monitor 1 -BlinkCursor` retornou `working`, `blinkCursor=true`, alvo monitor e cleanup `idle`; CHEFE confirmou visualmente: "perfeito funcionou junto". Em repeticao posterior de Halo M1 por 6 s, sem remapeamento, CHEFE confirmou a rapidez e visibilidade. Esta prova confirma indicador de monitor; `-BlinkCursor` nao e ancora de compositor.
+
+**Prova tecnica 2 — contexto halo-first:** `CASA_ACCESS=PASS`, `DEVICE=SEGREDO`; M1/Dot e janela ja comprovados foram reutilizados. Halo `working` produziu o retangulo de escopo; a janela cacheada permaneceu dentro dele. Sem Cua, `ValuePattern` leu o compositor e `TextPattern` leu o documento Dot: 25.865 caracteres, 982 linhas, editor habilitado, valor acessivel de 19 caracteres. Tempos medidos: Halo 239,46 ms; contexto 324,88 ms; cleanup 25,23 ms; total 640,60 ms; exit 0. Resultado: `HALO_SCOPE_CONTEXT=PASS`.
+
+**Prova tecnica 3 — delegacao fast-path:** na mesma sessao M1/Dot, um DELTA foi inserido e enviado por `SetValue -> SetFocus -> 50 ms -> Enter`, com `DELIVERY_READBACK=True`, Cua encerrado e Halo `idle`, exit 0. Nao houve nova varredura de monitor/chat. O total de ~30,71 s daquela rodada refletiu varias inicializacoes Cua separadas; por isso a leitura pura foi desacoplada do Cua e passou a usar Halo + UIA primeiro.
+
+**Falhas que viraram anti-padrao:** (1) tentar reconstruir wrapper manual do `cua-driver` causou erro de quoting/JSON antes de qualquer input; nao repetir quando o owner Cua ja existe. (2) classificar literalmente um placeholder desconhecido como rascunho repetiu diagnostico ja resolvido; em fingerprint valido, reutilizar a classificacao previamente provada e checar somente o estado material que pode ter mudado. (3) remapear monitor/janela/controle antes de cada DELTA aumenta latencia sem adicionar prova.
+
+**Contrato de replay:** `SEGREDO_RESPONDE -> REUSE_FINGERPRINT -> HALO_CONTEXT_SCOPE -> UIA_CONTEXT -> [Cua se ACT] -> efeito unico -> readback -> cleanup`. `GENERATION_ACTIVE` sozinho nao invalida o mapa. Nova ordem explicita do CHEFE e DELTA da intencao vigente; se a superficie aceitar input e nao houver rascunho real a preservar, nao esperar a geracao apenas para redescobrir o alvo. PID/HWND/coordenadas continuam efemeros e nao entram como constantes no Git. Contrato legivel por maquina: `references/halo-context-fastpath.yaml`.
+<!-- /CENTRALDARK_HALO_CONTEXT_SCOPE_FASTPATH_20261209 -->
+
 <!-- CENTRALDARK_SMART_ACK_20261208 -->
 ## SMART_ACK - contrato executavel do mesmo handoff (08/12/2026)
 
