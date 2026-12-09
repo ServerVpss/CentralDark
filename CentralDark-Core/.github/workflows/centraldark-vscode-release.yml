@@ -1,4 +1,4 @@
-name: CentralDark VS Code Release
+name: 🚀 CentralDark VS Code Release
 on:
   push:
     branches: [main]
@@ -24,26 +24,26 @@ jobs:
         working-directory: skills/vs-code-restore
 
     steps:
-      - name: Checkout exact source commit
+      - name: 📥 Checkout exact source commit
         uses: actions/checkout@v4
 
-      - name: Prepare pinned Node.js
+      - name: 🔧 Prepare pinned Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: skills/vs-code-restore/package-lock.json
 
-      - name: Install locked dependencies
+      - name: 🔧 Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Compile
+      - name: 📦 Compile
         run: npm run compile
 
-      - name: Run extension regression tests
+      - name: 🧪 Run extension regression tests
         run: node --test test/*.test.cjs
 
-      - name: Package exact extension version
+      - name: 📦 Package exact extension version
         id: package
         run: |
           set -euo pipefail
@@ -59,7 +59,7 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "asset=$FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Publish only new version to existing GitHub Releases channel
+      - name: 🚀 Publish only new version to existing GitHub Releases channel
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

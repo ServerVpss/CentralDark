@@ -35,7 +35,7 @@ jobs:
       labels: micro
     timeout-minutes: 10
     steps:
-      - name: Provar runner Contabo confiavel antes do checkout
+      - name: 📥 Provar runner Contabo confiavel antes do checkout
         shell: bash
         working-directory: .
         run: |
@@ -49,9 +49,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
         with:
-          node-version: '24'
+          node-only: 'true'
 
       - name: 🔹 Rodar testes determinísticos do drift GitHub<->VPS
         run: node --test scripts/sentinela/drift.test.mjs
@@ -68,6 +68,14 @@ jobs:
             echo "::error::CENTRALDARK_ROOT ausente — drift GitHub<->VPS falhando fechado, sem adivinhar caminho"
             exit 1
           }
+
+      - name: 🧪 Provar dependencias da rota Sentinela
+        env:
+          VPS_REPO_PATH: ${{ secrets.CENTRALDARK_ROOT }}
+        run: |
+          set -euo pipefail
+          command -v gh >/dev/null || { echo '::error::GitHub CLI ausente no runner isolado'; exit 1; }
+          test -d "$VPS_REPO_PATH/.git" || { echo '::error::Repositorio VPS indisponivel no runner isolado'; exit 1; }
 
       - name: 🔹 Rodar sentinela
         id: run

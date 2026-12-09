@@ -114,3 +114,29 @@ Aprendizado: incluir o destino de retorno no PING inicial; tratar ACK e PONG com
 - Fonte: `CentralDark-Core/apps/modulos/centraldark-halo-main/src-tauri/tauri.conf.json` blob `395ce823bd95de00c3011ba31e81cf02e87db91c` (produto e identificador `com.centraldark.halo` preservados); `src-tauri/src/lib.rs` blob `b49bf15d38d24e81026e81e14b0f7d8b451cc514` (setup cria overlays e inicia watcher do mesmo processo); `apps/bootstrap-installer/profiles/segredo/native/remote_setup.rs` blob `5339d37e42bcafa2765631658f961dfed07388bd` (imagem Windows).
 - Prova viva via Remote Desktop Commander: unico processo atual confirmado por imagem e VersionInfo. Helper existente `CentralDark-Core/apps/modulos/centraldark-halo-main/scripts/windows/Test-State.ps1` SHA256 `6b8c0e39ca69706d98cd3b7a0ee93616b5b583f49ed9abcc4326380b8fdd8087`; destino Paperclip Chrome resolvido por PID/HWND reais. Baseline idle; `working` ManualTest com alvo window correto; UIA mostrou uma janela adicional visivel do PID do aplicativo com retangulo identico ao alvo (-8;-8;1936;1048); `idle` no finally, janela adicional desapareceu, zero overlays ativos, exit 0 em 3,44 s. Nenhum restart, instalacao, clique ou input; nenhuma mudanca no renderer, registro de autostart ou credenciais. A prova e tecnica, nao aceite humano de cor/pixels; Cua e rotina Paperclip nao foram exercitados neste teste.
 - Receita reutilizavel: preferir o produto atual; localizar helper no owner canonico, nao no diretorio instalado; provar o evento consumido pela janela real e cleanup. Preservar nomes historicos apenas como contexto ou candidatos de instalacoes realmente legadas. O setor paperclip da PR #2266 ainda era candidato na medicao; ausencia desse setor na Casa/Hermes e independente da saude do Halo. NEXT_CURSOR=validar pacote completo, promover pelo gate da PR existente, sincronizar somente esta skill e retomar a rotina do Sentinela.
+
+
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+## Recibo de cristalizacao - SOL / DOT, 10 rodadas (08/12/2026)
+
+Fonte: [RASTRO #2266 - checklist e consolidado](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194), [correcao causal R02](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7534383976), [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7534009613). O CHEFE aprovou a comunicacao visual observada e a cristalizacao cumulativa. Sequencia finita R01-R10: PING/PONG textuais correlacionados 10/10; nao executar R11. Evidencia de autoria automatizada, overlay/cleanup de retorno e autonomia entre turnos permanece distinta; nao elevar oportunidade opcional a gate da missao textual.
+
+| Rodada | Poll nominal (ms) | Ida SOL (ms) | Retorno DOT sem espera (ms, relatado) |
+| --- | ---: | ---: | ---: |
+| R01 | 500 | 8992 | nao comparavel |
+| R02 | 400 | 8026 | 7952 |
+| R03 | 300 | 8828 | 7851 |
+| R04 | 250 | 8701 | 8928 |
+| R05 | 200 | 7545 | 7272 |
+| R06 | 150 | 7622 | 6784 |
+| R07 | 125 | 7501 | 6681 |
+| R08 | 100 | 7442 | 6816 |
+| R09 | 75 | 7512 | 7943 |
+| R10 | 50 | 7899 | 7097 |
+
+- Reconhecimento de duas ancoras em bancada (sem input): 177,85 -> 9,39 ms na ultima amostra, 20/20 ancoras; nao e velocidade de transporte.
+- Ida real R01 -> R10: 8992 -> 7899 ms (-12,16%); reconhecimento 780 -> 454 ms (-41,79%). Melhor ida R08, 7442 ms; melhor retorno completo sem espera relatado R07, 6681 ms. A serie nao foi monotonicamente mais rapida. R10: Cua 4485 ms + cleanup 2123 ms (83,66% da ida); espera DOT 25318 ms, retorno total relatado 32415 ms. R01 nao separou cleanup do retorno, logo nao comparar seu subtotal com os totais posteriores.
+- R10 nominal 50 ms; oito intervalos de readback SOL: media 71,52 ms, min 61,74 ms, max 77,13 ms. Bancada DOT sem trafego reportou 62,43 ms; retorno nao mediu intervalo efetivo. Cadencia efetiva de 50 ms e latencia integral de 50 ms nao demonstradas. Nao repetir envio so para obter medicao.
+- R02: falso bloqueio de foco corrigido ao recuperar `SetFocus()` da receita anterior. R05: lista vazia de janelas contrariada pela observacao direta do chat aberto no monitor designado; causa exata do enumerador nao medida. Correcao: REUSE_BEFORE_CREATION, remapeamento apenas da ancora afetada, filtros nativos e agrupamento de chamadas do owner. Nao fixar handles, coordenadas ou dados privados dos recibos.
+- Reuso: consultar a receita multijanelas da Skill Mae, FAST_FILTER_50MS e gates desta skill. Preservar os testes locais e o transporte como estados distintos. Sem novo motor, watcher, scheduler ou alteracao do executor Paperclip neste delta.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
