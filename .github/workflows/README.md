@@ -57,6 +57,12 @@ Stable Release completed (failed) → stable-release-publication.yml (rerun fail
 
 ---
 
+## CentralDark autonomy promotion binding
+
+`autonomia-promocao.yml` is the root GitHub entry point of the existing `CentralDark-Core/.github/workflows/autonomia-promocao.yml` definition. It uses the same Core scripts and requires the same workflow names, authority receipt, judge, same-HEAD guard and normal squash. The root binding explicitly sets the Core working directory and local action path and limits normalization to the canonical repository/main and same-repository pull requests. The nested definition is not a second active workflow. Its existence is not proof of a registered or successful run.
+
+The eight required gate definitions have root bindings on this candidate: `porta-de-entrada.yml`, `centraldark-validate.yml`, `lupa-conformance.yml`, `lupa-drift-guard.yml`, `trigger-fabric-package.yml`, `pr-title-contract.yml`, `pr-auto-review.yml`, and `pipeline-notify.yml`. The review name now matches the engine. The heavy package retains manual dispatch and requires the existing `run-e2e` label for PR-bound execution; without opt-in it fails closed. A manual run alone is not a same-PR proof. Runner availability and successful execution of all eight still require evidence. The inherited gate list must not be replaced by generic CI success; absence, pending checks and startup failure stay blocking. The existing Core location verifier reports the physical binding independently of execution.
+
 ## Things to know first
 
 ### Entry points vs reusable workflows

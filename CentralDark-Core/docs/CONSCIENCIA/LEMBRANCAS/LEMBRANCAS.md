@@ -1692,3 +1692,7 @@ Conteúdo: Receita canônica: inspecionar a interface já aberta pelo Browser e 
 <!-- /CENTRALDARK_LEMBRANCA_CRIACAO_INCLUSIVA_HANDOFF_RAG_20261130 -->
 
 <!-- /CENTRALDARK_LEMBRANCA_UNIVERSO_RECEITAS_20261130 -->
+
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+- **06/12/2026 — preferência operacional do CHEFE:** edição viva no CentralDark Harness OS: editar, visualizar, corrigir e testar em DEV; publicar o delta aprovado na MAIN e convergir pelo atualizador existente. O aviso de atualização pode incluir o próprio trabalho já visualizado e contribuições de outras frentes; sozinho não é prova de falha, de divergência funcional ou de aplicação concluída. Não interromper o ciclo vivo a cada commit. Recuperar a regra vigente no [Live Editing Fabric](../MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md) e o [aprendizado](../APRENDIZADOS.md), com proveniência no [PR #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Esta lembrança é ponteiro histórico; a autoridade operacional permanece no owner canônico.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->

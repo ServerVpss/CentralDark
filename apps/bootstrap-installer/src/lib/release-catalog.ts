@@ -3,10 +3,12 @@ export * from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/relea
 
 import { fetchReleaseCatalog as sharedFetch, RELEASE_SOURCES } from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts'
 
-// Reuse the shared parser and sources. Only this protected DEV preview uses the
-// local, read-only release feed. Native and other surfaces keep their transport.
+// Reuse the shared parser and sources. The loopback DEV surfaces and protected
+// /install/ preview use the existing authenticated, public-only release feed.
 export function fetchReleaseCatalog(request: typeof fetch = fetch, signal?: AbortSignal) {
-  if (request !== fetch || !import.meta.env?.DEV || import.meta.env.BASE_URL !== '/install/' || '__TAURI_INTERNALS__' in window) {
+  const protectedPreview = import.meta.env?.BASE_URL === '/install/'
+  const localDev = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname)
+  if (request !== fetch || !import.meta.env?.DEV || (!protectedPreview && !localDev)) {
     return sharedFetch(request, signal)
   }
   const devRequest: typeof fetch = (input, init) => {
@@ -14,7 +16,8 @@ export function fetchReleaseCatalog(request: typeof fetch = fetch, signal?: Abor
     if (index < 0) return Promise.reject(new Error('Unknown release source'))
     // This URL is same-origin and protected by Cloudflare Access. The shared
     // public GitHub request omits cookies; only this local feed needs the session.
-    return fetch(import.meta.env.BASE_URL + '__release-feed/' + index, { ...init, credentials: 'same-origin' })
+    const base = protectedPreview ? '/install/' : '/'
+    return fetch(base + '__release-feed/' + index, { ...init, credentials: 'same-origin' })
   }
   return sharedFetch(devRequest, signal)
 }

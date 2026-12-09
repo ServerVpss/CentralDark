@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { I18nProvider, useI18n } from './context'
 import { createPluginI18n, registerPluginLocales, translatePlugin, usePluginI18n } from './plugin-i18n'
 import { setRuntimeI18nLocale } from './runtime'
+import { BOTS_LOCALES } from '@/plugins/hermes-bots/i18n'
 
 const noopTrack = (dispose: () => void) => dispose
 
@@ -13,6 +14,39 @@ afterEach(() => {
 })
 
 describe('plugin locale registry', () => {
+  it('covers every roster, section and bot action key in the real pt-br bundle', () => {
+    const dispose = registerPluginLocales('roster-coverage', BOTS_LOCALES)
+    try {
+      const en = BOTS_LOCALES.en!
+      const pt = BOTS_LOCALES['pt-br']!
+      for (const scope of ['roster', 'sections', 'bot']) {
+        const english = en[scope] as Record<string, unknown>
+        const portuguese = pt[scope] as Record<string, unknown>
+        expect(Object.keys(portuguese).sort()).toEqual(Object.keys(english).sort())
+        for (const key of Object.keys(english)) {
+          expect(typeof portuguese[key]).toBe(typeof english[key])
+          const path = scope + '.' + key
+          const text = translatePlugin('roster-coverage', 'pt-br', path, ['Teste', 2, 'Casa'])
+          expect(text.trim(), path).not.toBe('')
+          expect(text, path).not.toBe(path)
+        }
+      }
+      expect(translatePlugin('roster-coverage', 'pt-br', 'roster.title', [])).toBe('Agentes')
+      expect(translatePlugin('roster-coverage', 'pt-br', 'roster.searchPlaceholder', [])).toBe('Buscar agentes e grupos\u2026')
+      expect(translatePlugin('roster-coverage', 'pt-br', 'roster.ready', [])).toBe('Dispon\u00edvel')
+      expect(translatePlugin('roster-coverage', 'pt-br', 'bot.thisDevice', [])).toBe('Este dispositivo')
+    } finally { dispose() }
+  })
+
+  it('does not leak English-only plugin keys when the OS default is pt-br', () => {
+    const dispose = registerPluginLocales('default-fallback', { en: { panel: { title: 'Panel' } }, 'pt-br': { panel: { search: 'Buscar' } } })
+    try {
+      expect(translatePlugin('default-fallback', 'pt-br', 'panel.search', [])).toBe('Buscar')
+      expect(translatePlugin('default-fallback', 'pt-br', 'panel.title', [])).toBe('Panel')
+      expect(translatePlugin('default-fallback', 'ja', 'panel.title', [])).toBe('Panel')
+    } finally { dispose() }
+  })
+
   it('resolves the active locale, falling back to English then the raw key', () => {
     const dispose = registerPluginLocales('cost', {
       en: { panel: { title: 'Cost' }, spent: (n: number) => `$${n} spent` },

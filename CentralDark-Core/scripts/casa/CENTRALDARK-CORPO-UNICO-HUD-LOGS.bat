@@ -292,7 +292,28 @@ $script:ABHudOwner = if ($env:CENTRALDARK_ROOT) { Join-Path $env:CENTRALDARK_ROO
 $script:ABFeedFile = Join-Path $script:LogRoot 'CENTRALDARK-AFTERBURNER-LIVE.js'
 $script:ABLastStatus = 'UNKNOWN'
 $script:ABLastLog = [datetime]::MinValue
+# Native Radeon projection; same HUD mutex and existing 10s cycle.
+$script:RadeonFeedFile = Join-Path $script:LogRoot 'CENTRALDARK-RADEON-LIVE.json'
+$script:RadeonLastStatus = 'UNKNOWN'
+function Poll-Radeon {
+  $tmp=$script:RadeonFeedFile+'.tmp'
+  try {
+    . (Join-Path $script:ScriptRoot 'CentralDark-RadeonTelemetry.ps1')
+    $sample=Get-CentralDarkRadeonSnapshot
+    $json=ConvertTo-Json -InputObject $sample -Depth 6 -Compress
+    [IO.File]::WriteAllText($tmp,$json,(New-Object System.Text.UTF8Encoding($false)))
+    if([IO.File]::Exists($script:RadeonFeedFile)){
+      [IO.File]::Replace($tmp,$script:RadeonFeedFile,$script:RadeonFeedFile+'.previous')
+    }else{[IO.File]::Move($tmp,$script:RadeonFeedFile)}
+    if($script:RadeonLastStatus -ne 'LIVE'){Add-Log 'RUNTIME' 'PASS' 'Radeon ADL read-only: LIVE'}
+    $script:RadeonLastStatus='LIVE'
+  }catch{
+    if($script:RadeonLastStatus -ne 'UNKNOWN'){Add-Log 'RUNTIME' 'UNKNOWN' 'Radeon ADL indisponivel; amostra anterior nao renovada'}
+    $script:RadeonLastStatus='UNKNOWN'
+  }
+}
 function Poll-Afterburner {
+  Poll-Radeon
   $mapHandle=[IntPtr]::Zero
   $mapView=[IntPtr]::Zero
   try {
@@ -781,7 +802,7 @@ $timer.Add_Tick({
 $form.Add_Shown({
   if($script:SensorOnly) {
     $form.Hide()
-    Add-Log 'RUNTIME' 'INFO' 'SENSOR_ONLY: MMF Afterburner local; sem GUI, SSH, Screenpipe ou servico novo'
+    Add-Log 'RUNTIME' 'INFO' 'SENSOR_ONLY: Radeon ADL + MMF Afterburner local; sem GUI, SSH, Screenpipe ou servico novo'
     try{Poll-Afterburner}catch{Add-Log 'RUNTIME' 'UNKNOWN' $_.Exception.Message}
     $timer.Start()
     return
@@ -799,6 +820,7 @@ $form.Add_FormClosing({
     return
   }
   $timer.Stop()
+  try{if('CentralDarkRadeonNative' -as [type]){[CentralDarkRadeonNative]::Close()}}catch{}
   if($script:RemoteJob){Stop-Job $script:RemoteJob -ErrorAction SilentlyContinue;Remove-Job $script:RemoteJob -Force -ErrorAction SilentlyContinue}
   if($script:AccountProbeJob){Stop-Job $script:AccountProbeJob -ErrorAction SilentlyContinue;Remove-Job $script:AccountProbeJob -Force -ErrorAction SilentlyContinue}
   try{$script:CorpoUnicoTray.Visible=$false;$script:CorpoUnicoTray.Dispose();$script:CorpoUnicoMenu.Dispose()}catch{}
