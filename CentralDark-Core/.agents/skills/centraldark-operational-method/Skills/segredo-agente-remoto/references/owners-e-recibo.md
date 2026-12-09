@@ -149,3 +149,10 @@ CHEFE identificou a lacuna do metodo de fechamento: MAIN, Casa e Hermes foram co
 
 Fonte: [RASTRO original e fechamento](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194). Registrar o recibo de publicacao e as leituras dos quatro destinos no mesmo fio; nao declarar a biblioteca atualizada por causa do commit.
 <!-- /CENTRALDARK_SEGREDO_FOUR_SURFACE_GUARD_20261208 -->
+
+
+<!-- CENTRALDARK_SEGREDO_GUARD_EVOLVE_FEEDBACK_20261208 -->
+## Aprendizado - verificador dentro do ciclo de cristalizacao (08/12/2026)
+
+Decisao do CHEFE: cada falha real detectada pelo verificador deve alimentar obrigatoriamente a melhoria continua da propria skill. Baseline: o verificador retornava apenas estado, divergencias e motivo; faltavam identificador estavel e encaminhamento obrigatorio ao !EVOLVE. O mesmo script agora emite `evolution.status` e `findings` com ID estavel, codigo, superficie, arquivo e acao; nao deduz causa nem altera arquivos. Reutilizar o recibo existente pelo ID; guardar a leitura anterior mesmo depois de um PASS, comprovar causa, menor delta, regressao e readback antes de cristalizar. Falha externa ou acesso bloqueado preserva cursor; nao exige mudanca artificial do codigo nem nova biblioteca. Os oito testes anteriores foram preservados e cinco casos de regressao acrescentados: omissao, cada delta por arquivo, ID repetivel, recheck sem autoaprovacao e alias/pacote invalido. Evidencia de execucao, SHA e pacote ficam no RASTRO existente; o self-test e a leitura de conteudo nao provam sozinhos aprendizado consumido nem autonomia.
+<!-- /CENTRALDARK_SEGREDO_GUARD_EVOLVE_FEEDBACK_20261208 -->

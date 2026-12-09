@@ -61,12 +61,15 @@ def check(paths):
     base = None
     for surface in REQUIRED:
         source = paths.get(surface)
+        reason_code = "READBACK_INVALID"
         try:
             if not source:
+                reason_code = "READBACK_MISSING"
                 raise ValueError("no live readback supplied")
             p = Path(source)
             identity = p.resolve(strict=True)
             if identity in seen:
+                reason_code = "READBACK_ALIAS"
                 raise ValueError("same readback as " + seen[identity])
             seen[identity] = surface
             if surface == "package" and not p.is_file():
@@ -75,6 +78,7 @@ def check(paths):
             if surface == "main":
                 base = files
             if base is None:
+                reason_code = "CANONICAL_UNAVAILABLE"
                 raise ValueError("canonical readback unavailable")
             missing = sorted(base.keys() - files.keys())
             extra = sorted(files.keys() - base.keys())
@@ -84,10 +88,42 @@ def check(paths):
                              "expected": len(base), "missing": missing, "extra": extra,
                              "changed": changed, "manifest_sha256": digest(json.dumps(files, sort_keys=True).encode())}
         except (OSError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
-            rows[surface] = {"status": "PENDING", "reason": str(exc)}
+            rows[surface] = {"status": "PENDING", "reason": str(exc), "reason_code": reason_code}
     ok = all(row["status"] == "PASS" for row in rows.values())
     return {"content_gate": "PASS" if ok else "PENDING", "surfaces": rows,
+            "evolution": evolution_findings(rows),
             "limit": "Content equality only. Provenance, backup, tests and runtime gates remain required."}
+
+
+def evolution_findings(rows):
+    """Stable findings for the existing !EVOLVE receipt; no writes or self-approval."""
+    actions = {
+        "READBACK_MISSING": "Obter leitura autorizada ou registrar fronteira e cursor.",
+        "READBACK_ALIAS": "Obter leitura independente do destino real.",
+        "READBACK_INVALID": "Reproduzir erro e corrigir somente leitura ou pacote afetado.",
+        "CANONICAL_UNAVAILABLE": "Recuperar fonte MAIN autenticada antes de comparar.",
+        "FILE_MISSING": "Restaurar arquivo canonico pelo owner e conferir inventario.",
+        "FILE_EXTRA": "Classificar delta local; preservar ate reconciliacao autorizada.",
+        "FILE_CHANGED": "Comparar baseline e delta; reconciliar pelo owner sem sobrescrever trabalho alheio.",
+    }
+    findings = []
+    for surface in REQUIRED:
+        row = rows[surface]
+        if row["status"] == "PASS":
+            continue
+        items = [(code, path) for key, code in (("missing", "FILE_MISSING"),
+                 ("extra", "FILE_EXTRA"), ("changed", "FILE_CHANGED"))
+                 for path in row.get(key, [])]
+        if not items:
+            items = [(row.get("reason_code", "READBACK_INVALID"), "")]
+        for code, path in items:
+            key = json.dumps([SKILL, surface, code, path], ensure_ascii=True, separators=(",", ":"))
+            findings.append({"finding_id": digest(key.encode())[:24], "surface": surface,
+                             "code": code, "relative_path": path, "action": actions[code],
+                             "disposition": "EVOLVE_REQUIRED", "cause": "TO_BE_PROVED"})
+    return {"status": "REQUIRED" if findings else "NO_NEW_FINDINGS",
+            "owner": SKILL, "findings": findings,
+            "closure": "Existing RASTRO: recover finding_id, prove cause, correct or record real boundary, regression test, recheck, crystallize verified learning. No automatic edits or approval."}
 
 
 class Regression(unittest.TestCase):
@@ -137,6 +173,53 @@ class Regression(unittest.TestCase):
     def test_corrupt_package(self):
         self.paths["package"].write_bytes(b"not zip")
         self.assertEqual(check(self.paths)["content_gate"], "PENDING")
+
+    def test_evolve_each_missing_surface(self):
+        for name in REQUIRED:
+            with self.subTest(surface=name):
+                r = check({k: v for k, v in self.paths.items() if k != name})
+                self.assertEqual(r["evolution"]["status"], "REQUIRED")
+                self.assertTrue(any(f["surface"] == name and f["code"] == "READBACK_MISSING"
+                                    for f in r["evolution"]["findings"]))
+
+    def test_evolve_each_file_delta(self):
+        target = self.paths["chatgpt"]
+        (target / "SKILL.md").write_text("old", encoding="utf-8")
+        (target / "extra.txt").write_text("extra", encoding="utf-8")
+        (self.paths["main"] / "new.txt").write_text("new", encoding="utf-8")
+        r = check(self.paths)
+        fs = [f for f in r["evolution"]["findings"] if f["surface"] == "chatgpt"]
+        self.assertEqual({(f["code"], f["relative_path"]) for f in fs},
+                         {("FILE_CHANGED", "SKILL.md"), ("FILE_EXTRA", "extra.txt"), ("FILE_MISSING", "new.txt")})
+        self.assertEqual(len({f["finding_id"] for f in fs}), len(fs))
+        self.assertTrue(all(f["disposition"] == "EVOLVE_REQUIRED" for f in fs))
+
+    def test_evolve_same_failure_stable_id(self):
+        target = self.paths["chatgpt"] / "SKILL.md"
+        target.write_text("old", encoding="utf-8")
+        first = check(self.paths)["evolution"]["findings"]
+        target.write_text("different old", encoding="utf-8")
+        second = check(self.paths)["evolution"]["findings"]
+        self.assertEqual(first, second)
+
+    def test_evolve_recheck_does_not_approve_learning(self):
+        target = self.paths["chatgpt"] / "SKILL.md"
+        target.write_text("old", encoding="utf-8")
+        prior = check(self.paths)
+        self.assertEqual(prior["evolution"]["status"], "REQUIRED")
+        target.write_bytes((self.paths["main"] / "SKILL.md").read_bytes())
+        after = check(self.paths)
+        self.assertEqual(after["content_gate"], "PASS")
+        self.assertEqual(after["evolution"]["status"], "NO_NEW_FINDINGS")
+        self.assertEqual(after["evolution"]["findings"], [])
+        self.assertIn("No automatic edits or approval", after["evolution"]["closure"])
+
+    def test_evolve_alias_and_corrupt_package(self):
+        self.paths["chatgpt"] = self.paths["main"]
+        self.paths["package"].write_bytes(b"bad zip")
+        fs = check(self.paths)["evolution"]["findings"]
+        self.assertEqual({(f["surface"], f["code"]) for f in fs},
+                         {("chatgpt", "READBACK_ALIAS"), ("package", "READBACK_INVALID")})
 
     def test_other_surface_drift(self):
         for surface in ("casa", "hermes"):
