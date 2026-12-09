@@ -47,11 +47,14 @@ jobs:
           test "$(id -u)" = 1001
           test ! -S /var/run/docker.sock
           echo CENTRALDARK_CONTABO_RUNNER=PASS
-      - name: 🔹 Checkout completo (histórico inteiro)
+      - name: 🔹 Checkout esparso (histórico inteiro, sem blobs desnecessários)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+          sparse-checkout: CentralDark-Core/CENTRALDARK_AI_BOOT.yaml
+          sparse-checkout-cone-mode: false
+          submodules: false
 
       - name: 🔹 Medir cada branch contra a main
         shell: bash

@@ -37,9 +37,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
-        with:
-          node-only: 'true'
+          sparse-checkout: |
+            CentralDark-Core/scripts/checker/cors-validator.mjs
+            CentralDark-Core/.github/actions/setup-node24-selfhosted/detect-node24.sh
+          sparse-checkout-cone-mode: false
+          submodules: false
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
       - name: 🔹 Rodar validador de CORS
         env:
           API_BASE: https://api.centralldark.com
