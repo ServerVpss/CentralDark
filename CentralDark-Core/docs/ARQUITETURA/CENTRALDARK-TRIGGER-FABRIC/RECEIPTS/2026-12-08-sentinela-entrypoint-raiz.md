@@ -13,3 +13,24 @@
 - Runner/secret/GitHub Actions runtime: PENDENTE ate execucao manual em `dry_run=true` e readback de job, labels e artifacts. A rota MCP CentralDark para Actions Write retornou HTTP 401, sem dispatch autorizado por esse canal.
 - NEXT_CURSOR: conferir materializacao na MAIN e estado ativo pelo GitHub; exercitar o verificador `scripts/trigger-fabric/verify_repo_contract.py --locations`; despachar prova read-only so por canal autorizado; reconciliar elegibilidade de runner caso o job fique na fila.
 - FIXED_POINT: SOURCE_ENTRYPOINT_ONLY; nao declarar runtime completo sem run comprovado.
+
+## Delta adicional — vinculo do runner existente
+- Prova 08/12/2026: runners de repo `centraldark-casa-1` e `centraldark-hostinger-1` offline; runner org `centraldark-runner-contabo-1` online e ocioso, labels `centraldark,contabo,micro`.
+- Grupo da organizacao `centraldark-contabo-trusted` ID 3: visibilidade `selected`; repositorio `ServerVpss/CentralDark` autorizado; `restricted_to_workflows=true`. Antes do delta, apenas `ci.yaml`, `docker.yml`, `dot-runner-proof.yml` e `nix.yml` autorizados, todos na `main`.
+- Entrada e definicao do Sentinela devem permanecer byte-identicas, usando `runs-on.group: centraldark-contabo-trusted`, `labels: micro`, guarda no proprio job da identidade Main e runner confiavel (nome, UID, ausencia de Docker socket), antes do checkout.
+- Novo blob de workflow: `de47b2683cc3a34e94537d2dc10d9c83594cb39a`.
+- ACL do grupo deve incorporar somente `ServerVpss/CentralDark/.github/workflows/sentinela-divergencias.yml@refs/heads/main`, preservando as quatro entradas e controles anteriores. ACL e validacao runtime exigem readback independente; nao declarar aprovadas antes da prova.
+- OIDC OpenCode continua NAO_APLICAVEL: nenhuma chamada de IA no Sentinela deterministico.
+- NEXT_CURSOR: conferir commit MAIN, ACL do grupo, job `workflow_dispatch(dry_run=true)`, logs e artifact; se falha, corrigir somente a causa verificada.
+
+## Reconciliacao em lote — 08/12/2026
+- Base: 8f2dc718c65a9bcfa529a21e687d085aa502d4ae; inventario integral: 62 workflows raiz, 74 Core, 63 sem entrada raiz; nove workflows raiz ainda referenciam self-hosted/Linux.
+- Primeiro lote de mesma classe, com jobs de leitura: cors-validator.yml, workflow-dedupe-radar.yml, varredura-branches-orfas.yml. Mesmos eventos, comandos e actions; guard main confiavel, grupo Contabo/micro, working-directory Core e paths de trigger/artifact ajustados. Sem novo cron ou permissao de IA.
+- Contraprova local: parse YAML, identidade de jobs e comandos, permissions contents:read, self-test do verificador de localizacao, self-test radar e sintaxe Node do CORS. Fixture de localizacao reconstruida de blobs GitHub: {"antes": {"status": "RECONCILIATION_REQUIRED", "core_only": 63, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 16}, "depois": {"status": "RECONCILIATION_REQUIRED", "core_only": 60, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 13}}.
+- Demais rotas: nao materializar automaticamente jobs legados desativados, deploy, SSH, escrita, releases, Windows ou PR nao confiavel no runner de producao. Reconciliar cada owner e runner antes de ativar. O gate obrigatorio PR_UPDATE_BRANCH_DETERMINISTIC ainda requer analise da rota que atualiza todos os PRs automaticamente.
+- NEXT_CURSOR: readback MAIN, allowlist restrita e prova real do runner; continuar por familia com o mesmo verificador. FIXED_POINT_GLOBAL=NO.
+
+## Contraprova de workspace limpo e ACL
+- ACL do grupo Contabo conferida: 4 -> 8 entradas, quatro anteriores preservadas; restricao por workflow e visibilidade selected mantidas. Sentinela, CORS, Radar e Varredura reconhecidos como active.
+- Corrigida a etapa de identidade anterior ao checkout: `working-directory: .` explicitamente, pois o default Core ainda nao existe em workspace limpo. Os demais steps `run` continuam em CentralDark-Core.
+- Dry-run do Sentinela agora grava state/events apenas no runner.temp, sem tocar no estado persistente da rota. Execucao real e artefatos continuam sujeitos a prova.
