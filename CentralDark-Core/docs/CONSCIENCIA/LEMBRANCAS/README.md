@@ -19,6 +19,8 @@ O CHEFE confirmou nas dez rodadas SOL/DOT que a evolucao precisa herdar a receit
 **Ponte do verificador para !EVOLVE:** recuperar finding_id e ultimo verde; toda falha material detectada exige tratamento, teste e aprendizado no owner existente. Nao fechar achado antigo por um PASS novo. Bloqueio real conserva cursor, sem ampliar permissoes.
 
 **Ponte de recuperação:** !MUTAÇÃO e #MUTAÇÃO entram no !CENTRALDARK; [receita e bancada da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Usar teste isolado de eficácia da suite, baseline, mutante por execução, causa, regressão e !EVOLVE. Primeiro cristal: 5/12 detectados; sete lacunas a tratar, não aprovação inventada.
+
+**Ponte !MULTIBÚSSOLA:** antes de !MUTAÇÃO, recuperar o último verde e medir MAIN/Casa/WSL/VPS/CI/logs pelo owner real; comparar identidade e caminho relativo ao root correto. Falso verde SHA ausente nunca sincronizado. Reusar classificador e replay 12/12 dirigido, não varredura genérica ou reset. Consulte a receita MUTACAO.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
 <!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
