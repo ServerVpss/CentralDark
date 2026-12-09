@@ -81,6 +81,7 @@ CENTRALDARK_AI_BOOT:
       evolve_recipe: "CentralDark-Core/.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md"
       aprendizados: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"
       lembrancas_entry: "CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md"
+      architecture_intent_priority_ref: "CentralDark-Core/docs/PENDENCIAS.md#CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209"
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
