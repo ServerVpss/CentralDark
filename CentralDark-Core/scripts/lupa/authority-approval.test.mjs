@@ -176,3 +176,66 @@ test("autorização persistente não atravessa fork nem autor não confiável", 
   }), { repository: REPO });
   assert.equal(intruso.viaPersistent, false);
 });
+
+test("gate protegido META-LUPA distingue autoridade geral de autorização específica", async () => {
+  const { mkdtemp, mkdir, copyFile, writeFile, rm } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawnSync } = await import("node:child_process");
+  const root = await mkdtemp(join(tmpdir(), "cd-metalupa-authority-fixture-"));
+  try {
+    const dir = join(root, "scripts", "lupa");
+    await mkdir(dir, { recursive: true });
+    for (const name of ["authority-approval.mjs", "validar_autolupa_hash.py"]) {
+      await copyFile(new URL(name, import.meta.url), join(dir, name));
+    }
+    const repository = "Fixture/Repository";
+    const trustedAuthors = ["fixture-author"];
+    const pr = {
+      number: 1,
+      labels: [],
+      body: "",
+      user: { login: trustedAuthors[0] },
+      head: { repo: { full_name: repository }, sha: "1".repeat(40) },
+      base: { ref: "main", repo: { full_name: repository } },
+    };
+    const body = [
+      "Intent-Authorized: SEGREDO/CHEFE",
+      "Merge-Policy: AUTO_SQUASH_IF_CLEAN",
+      "Intent-Scope: FIXTURE_SCOPE",
+      "Writer: FIXTURE",
+      "Writer-Scope: fixture.txt",
+    ].join("\n");
+    const cases = [
+      ["ausência", {}, false, false],
+      ["persistente genérica", { pull_request: pr }, true, false],
+      ["recibo genérico", { pull_request: { ...pr, body } }, true, false],
+      ["autor não confiável", { pull_request: { ...pr, body, user: { login: "fixture-other" } } }, false, false],
+      ["label canônica (somente fixture)", { pull_request: { ...pr, labels: [{ name: CANONICAL_AUTHORITY_LABEL }] } }, true, true],
+    ];
+    const eventPath = join(root, "event.json");
+    const python = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
+    const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
+      !/^(GITHUB_|BOT_TRUSTED_|GIT_|PYTHONPATH$|PYTHONHOME$)/i.test(key)));
+    Object.assign(env, {
+      GITHUB_EVENT_PATH: eventPath,
+      GITHUB_REPOSITORY: repository,
+      BOT_TRUSTED_AUTHORS: trustedAuthors.join(","),
+      PYTHONDONTWRITEBYTECODE: "1",
+    });
+    for (const [name, event, engineExpected, guardExpected] of cases) {
+      await writeFile(eventPath, JSON.stringify(event), "utf8");
+      assert.equal(authorityApprovalForEvent(event, { repository, trustedAuthors }).approved, engineExpected, name);
+      const probe = spawnSync(python, [
+        "-c",
+        "import runpy,sys; m=runpy.run_path(sys.argv[1]); print(m['canonical_authority_approved']()[0])",
+        join(dir, "validar_autolupa_hash.py"),
+      ], { cwd: root, env, encoding: "utf8", timeout: 10000 });
+      assert.ifError(probe.error);
+      assert.equal(probe.status, 0, probe.stderr);
+      assert.equal(probe.stdout.trim(), guardExpected ? "True" : "False", name);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

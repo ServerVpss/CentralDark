@@ -31,6 +31,7 @@ afterEach(async () => {
   root.className = originalClass
   delete root.dataset.hermesMode
   delete root.dataset.hermesTheme
+  delete root.dataset.cdosPele
   window.document.getElementById('hermes-desktop-custom-css')?.remove()
   await flush()
 })
@@ -119,6 +120,19 @@ describe('theme repaint subscriptions', () => {
       await flush()
       expect(repaint).toHaveBeenCalledTimes(i + 1)
     }
+  })
+
+  it('repaints existing consumers when the CentralDark shell changes or releases its skin', async () => {
+    const repaint = vi.fn()
+    disposers.push(onThemeRepaint(repaint))
+    for (const [i, skin] of ['default', 'ouro', 'ops', 'esmeralda'].entries()) {
+      root.dataset.cdosPele = skin
+      await flush()
+      expect(repaint).toHaveBeenCalledTimes(i + 1)
+    }
+    delete root.dataset.cdosPele
+    await flush()
+    expect(repaint).toHaveBeenCalledTimes(5)
   })
 
   it('keeps geometry-driven authored CSS observable without changing its consumers', async () => {

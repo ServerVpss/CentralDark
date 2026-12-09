@@ -83,7 +83,7 @@ CENTRALDARK_AI_BOOT:
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     naming_rules_owner: "CentralDark-Core/RULES.md"
-    on_human_response: "APLICAR_NOMENCLATURA_EXATA_DO_LEIA_E_MODO_CLAREZA_DAS_RULES; MESMO_NOME_PARA_MESMO_CONCEITO; NOME_REAL_ANTES_DA_CATEGORIA; DISTINGUIR_COMPONENTES_REAIS_QUANDO_NECESSARIO; PRESERVAR_IDS_TECNICOS"
+    on_human_response: "APLICAR_NOMENCLATURA_EXATA_DO_LEIA_E_MODO_CLAREZA_DAS_RULES; MESMO_NOME_PARA_MESMO_CONCEITO; NOME_REAL_ANTES_DA_CATEGORIA; DISTINGUIR_COMPONENTES_REAIS_QUANDO_NECESSARIO; PRESERVAR_IDS_TECNICOS; EM_ORIENTACAO_DE_INTERFACE_APLICAR_ROTULOS_LITERAIS_E_ORDEM_CONFORME_RULES; CONVERSA_COMUM_RESULTADO_CAUSA_NECESSARIA_PROXIMA_ACAO_EM_PORTUGUES_COMUM; OMITIR_E_NAO_REPETIR_TERMOS_TECNICOS_DISPENSAVEIS_CONFORME_OWNER_DE_RESPOSTA"
     on_404_relative_core_path: "RESOLVER_COM_CORE_ROOT_E_REPETIR_UMA_VEZ; NAO_PEDIR_PATH_JA_MAPEADO"
     canonical_context_triggers: ["PROJETO_PRINCIPAL_DO_USUARIO","NOSSO_METODO_PADRAO","ORDEM_OPERACIONAL_CENTRALDARK","CONTINUIDADE_DA_MISSAO_CENTRALDARK"]
     explicit_keyword_required: false
@@ -93,6 +93,7 @@ CENTRALDARK_AI_BOOT:
     active_execution_method: "EXECUCAO_DIRETA"
     active_execution_owner_path: "CentralDark-Core/RULES.md"
     active_execution_owner_marker: "CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+    before_git_branch_or_pr_creation: "APLICAR_AGENTS_MODO_ATUAL_DE_EVOLUCAO_E_MASTER_CYCLE_CURRENT_DELIVERY_POLICY_ANTES_DA_CHAMADA; REUTILIZAR_FILHO_COMPATIVEL_OU_MAIN_DIRETA_AUTORIZADA; BRANCH_NOVA_SOMENTE_COM_CAUSA_MATERIAL"
     optional_security_audit: "SOB_DEMANDA_DO_USUARIO"
     prior_method_is_not_current_if_conflicting: true
     canonical_paths_are_not_new_loader_or_native_chat_trigger: true
@@ -983,6 +984,18 @@ CENTRALDARK_AI_BOOT:
       resolver_phase_marker: "CRISTALIZAR"
       runtime_trigger_consumption: "REQUIRES_CONSUMER_READBACK_AND_RUNTIME_PROOF"
       applies_on_any_surface: true
+      new_authority: false
+    mutation_testing:
+      aliases: ["!MUTAÇÃO", "#MUTAÇÃO"]
+      parent_trigger: "!CENTRALDARK"
+      resolver: "scripts/trigger-fabric/centraldark_master_cycle.py"
+      master_method: MUTACAO
+      receipt_path: "master_funnel.mutation_testing"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao"
+      followup: ["!CONTRAPROVA", "!EVOLVE", "!RASTRO"]
+      isolated_tests_only: true
+      default_routing: false
+      execution_proof: false
       new_authority: false
     connector_batch_recovery:
       owner: "RULES.md#retomada-em-lotes-seguros"

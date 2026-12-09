@@ -114,7 +114,7 @@ Toda receita operacional da CentralDark, inclusive a integracao visual Hermes, r
 - [centraldark-oracle-surface](Skills/centraldark-oracle-surface/SKILL.md)
 - [centraldark-reuse-runtime](Skills/centraldark-reuse-runtime/SKILL.md)
 - [centraldark-unified-surface-parity](Skills/centraldark-unified-surface-parity/SKILL.md)
-- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE.
+- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE. Revisao pos-uso obrigatoria: [criterios](Skills/centraldark-visual-studio-build/criterios/README.md), [checklist](Skills/centraldark-visual-studio-build/criterios/CHECKLIST.md), [roadmap e integracao do funil](Skills/centraldark-visual-studio-build/criterios/ROADMAP.md). Aplicar !EVOLVE no owner; UPDATED, NOOP_JUSTIFIED ou BLOCKED com prova e cursor. Preservar gates e separar sincronizacao de consumo.
 - [centraldark-vscode-log-bridge](Skills/centraldark-vscode-log-bridge/SKILL.md)
 - [michelin-3-estrelas](Skills/michelin-3-estrelas/SKILL.md)
 - [reconciliacao-diaria-centraldark](Skills/reconciliacao-diaria-centraldark/SKILL.md)
@@ -1035,6 +1035,7 @@ Para identificar monitores dinamicamente, capturar um monitor com borda nativa e
 - Intenção do CHEFE é o ponto de partida. Reutilizar owner e receitas existentes; não criar caminhos, Skills ou executores paralelos.
 - Executar diretamente quando autorizado, sem confirmações repetidas, micro-passos ou explicações antecipadas desnecessárias. Comunicar apenas achados materiais, impedimentos reais e decisões que dependam do CHEFE.
 - Após a execução, testar tecnicamente, observar o resultado e apresentar prova concreta. O CHEFE faz a contraprova humana da experiência real e informa se funcionou e se ficou satisfatório.
+- Quando o CHEFE aprovar um incremento para integrar o produto no DEV, executar a [regra de aceite DEV e promoção contínua](../../../RULES.md#aceite-do-chefe-no-dev--preservação-e-promoção-contínua): preservar antes da atualização, vincular à PR equivalente, usar o recibo de intenção existente, reconciliar e testar no mesmo HEAD, promover sem segunda autorização do mesmo escopo e comprovar a revisão entregue pelo atualizador. Não confundir checkpoint, merge e instalação; preservar gates e fronteiras humanas.
 - Aprovação humana não substitui testes técnicos; testes técnicos não substituem a aprovação humana quando esta for exigida. Registrar recibo, aprendizado e SHA/readback no owner existente após a confirmação.
 - Travas de segurança, permissões, proteção de dados e gates canônicos continuam válidos; eliminar burocracia redundante não significa contorná-los.
 - Critério de FIXED_POINT: intenção atendida + owner alinhado + prova técnica + contraprova independente + sem regressão + registro verificado + aceite do CHEFE quando exigido. UNKNOWN nunca vira PASS.
@@ -1048,6 +1049,20 @@ Ao continuar uma execução já diagnosticada ou recuperar o método aprovado na
 
 Os bindings e a prova histórica ficam no [owner da API](../../../docs/DOMINIOS/API-CENTRALDARK.md), commit `a5f152abb9c70807382ae07fb4d4dfa73224fbec`. FIXED_POINT do transporte HTTPS e da barreira sem credencial não comprova OAuth, `tools/list`, pareamento, replay integral em outro ambiente nem consumo automático do método. Preservar o histórico e aplicar o menor delta autorizado; não duplicar receita, executor ou gate.
 <!-- /CENTRALDARK_EXECUTION_FIRST_HTTPS_RECIPE_20261128 -->
+
+<!-- CENTRALDARK_COSTURA_OPERACAO_DIRETA_20261203 -->
+### COSTURA no navegador — ação direta e comprovação
+
+No mesmo relógio, visitar todos os PRs abertos, inclusive novos. Para cada alvo: **Update branch** quando aplicável → **Resolve conflicts** → **Accept both changes** para blocos compatíveis, corrigindo a composição quando necessário → **Mark as resolved** → **Commit merge** na branch do PR → verificar novo HEAD e estado → próximo PR. Nunca confundir com **Merge pull request** ou interpretar marcadores removidos como validação do conteúdo.
+
+Identificar alvo, pré-condições e escritor uma vez por revisão. Com controle disponível e requisitos atendidos, executar sem esperar CI comum. Coordenar apenas disputa real de escrita, preservando a COSTURA e suas travas. Se bloqueado, preservar a resolução, registrar o cursor, avançar e retomar no mesmo relógio quando o estado mudar; não repetir a mesma verificação sem mudança material. Em **This page is out of date**, preservar arquivos validados, usar **Start over** com descarte autorizado somente da prévia própria, conferir o que mudou, reaplicar e verificar o resultado. Sem novo relógio, resolvedor ou permissão.
+
+Prova e limite: [HUD de triagem e validação](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7370992035). A leitura 45/45 e os dois arquivos validados no editor do #2190 não provam commit ou execução automática integral.
+<!-- /CENTRALDARK_COSTURA_OPERACAO_DIRETA_20261203 -->
+
+<!-- CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
+**Contraprova humana e controle proporcional (03/12/2026).** O CHEFE concluiu o [#2190](https://github.com/ServerVpss/CentralDark/commit/d3c26e7741df88a550bd681f9e07f1d497af456e) com **Commit merge** na branch, não na main; novo HEAD, estado sem conflito e os dois hashes dos arquivos foram conferidos. A demora anterior do Dot foi repetir verificações depois de os arquivos já estarem validados. Com alvo, resolução e escritor válidos, clicar e tratar o retorno. Se o GitHub indicar página desatualizada, preservar os arquivos, reconstruir a sessão e revalidar somente as premissas que mudaram. Ver a [COSTURA canônica](../git-conflict-resolve-house-standard/SKILL.md) e o [recibo vivo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7370992035). A demonstração humana não comprova a conclusão automática de todos os PRs. A [referência arquivada de Matt Pocock](https://github.com/mattpocock/skills/blob/main/docs/engineering/resolving-merge-conflicts.md) é apoio documental, não executor ou regra nova.
+<!-- /CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
 
 ### 🍒+1 Verificação por código, sem acionar Hermes por rotina (CHEFE, 02/11/2026)
 
