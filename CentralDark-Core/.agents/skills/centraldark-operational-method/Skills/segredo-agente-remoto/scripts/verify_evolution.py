@@ -221,6 +221,60 @@ class Regression(unittest.TestCase):
         self.assertEqual({(f["surface"], f["code"]) for f in fs},
                          {("chatgpt", "READBACK_ALIAS"), ("package", "READBACK_INVALID")})
 
+    def test_extra_file_blocks_gate(self):
+        (self.paths["chatgpt"] / "unexpected.txt").write_text("extra", encoding="utf-8")
+        result = check(self.paths)
+        self.assertEqual(result["surfaces"]["chatgpt"]["status"], "PENDING")
+        self.assertEqual(result["content_gate"], "PENDING")
+
+    def test_nonmandatory_missing_file_blocks_surface(self):
+        (self.paths["main"] / "receipt.md").write_text("required by manifest", encoding="utf-8")
+        result = check(self.paths)
+        self.assertEqual(result["surfaces"]["chatgpt"]["missing"], ["receipt.md"])
+        self.assertEqual(result["surfaces"]["chatgpt"]["status"], "PENDING")
+
+    def test_duplicate_zip_member_rejected(self):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            with zipfile.ZipFile(self.paths["package"], "a") as archive:
+                archive.writestr(SKILL + "/SKILL.md", "current")
+        self.assertEqual(check(self.paths)["surfaces"]["package"]["status"], "PENDING")
+
+    def test_zip_symlink_rejected(self):
+        info = zipfile.ZipInfo(SKILL + "/link.txt")
+        info.create_system = 3
+        info.external_attr = 0o120777 << 16
+        with zipfile.ZipFile(self.paths["package"], "a") as archive:
+            archive.writestr(info, "SKILL.md")
+        with self.assertRaisesRegex(ValueError, "duplicate or invalid package file"):
+            manifest(self.paths["package"])
+
+    def test_tree_symlink_rejected(self):
+        from unittest.mock import patch
+        root = self.paths["chatgpt"]
+        target = root / "SKILL.md"
+        real = Path.is_symlink
+        # Deterministic fixture, even on Windows without symlink privilege.
+        with patch.object(Path, "is_symlink", lambda p: p == target or real(p)):
+            with self.assertRaisesRegex(ValueError, "symlink in readback"):
+                manifest(root)
+
+    def test_required_metadata_rejected_at_manifest(self):
+        (self.paths["main"] / "agents/openai.yaml").unlink()
+        with self.assertRaisesRegex(ValueError, "incomplete skill"):
+            manifest(self.paths["main"])
+
+    def test_cli_pending_exit_is_nonzero(self):
+        import subprocess
+        command = [sys.executable, "-B", __file__]
+        for name in REQUIRED:
+            if name != "chatgpt":
+                command.extend(["--" + name, str(self.paths[name])])
+        proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=15)
+        self.assertEqual(json.loads(proc.stdout)["content_gate"], "PENDING")
+        self.assertEqual(proc.returncode, 2)
+
     def test_other_surface_drift(self):
         for surface in ("casa", "hermes"):
             with self.subTest(surface=surface):
