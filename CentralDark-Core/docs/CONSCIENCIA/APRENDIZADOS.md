@@ -18,6 +18,9 @@ updated: 2026-08-27
 
 
 **Correcao do metodo de fechamento (CHEFE, 08/12):** os tres destinos antigos nao incluiam a skill instalada no ChatGPT. O guardrail agora exige quatro superficies e verifica a igualdade de arquivos e SHA-256 pelo script read-only da propria skill. Teste real detectou tres divergencias no ChatGPT; ausencia de readback ou arquivo divergente bloqueia aprovacao. Ver secao 7 e o recibo do owner. A atualizacao integral da biblioteca continua PENDENTE enquanto nao for relida; nao confundir pacote pronto com instalacao. 
+
+
+**Retroalimentacao do verificador (!EVOLVE, CHEFE, 08/12):** cada achado real recebe finding_id estavel, exige causa comprovada, menor delta autorizado, regressao, contraprova e cristalizacao no mesmo owner. JSON/exit code e recibo anterior preservados; PASS atual nao encerra aprendizado anterior. Sem autoedicao, novo ledger ou novo scheduler. O verificador de Segredo Agente Remoto emite EVOLVE_REQUIRED e a secao 7 exige o ciclo completo.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
 <!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->

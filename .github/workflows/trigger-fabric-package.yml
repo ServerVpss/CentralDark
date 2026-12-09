@@ -6,6 +6,11 @@ name: 🧠 Trigger Fabric Full Package — pacote e contraprova
 # Preserva acionamento manual; a PR vinculada so executa o pacote pesado com run-e2e.
 on:
   workflow_dispatch:
+    inputs:
+      clock_verify:
+        description: 'Provar o relogio sem disparar capabilities'
+        type: boolean
+        default: false
   pull_request:
     branches: [main, program/centraldark-convergencia-omniroute-722]
     types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
-    if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, Linux]
     timeout-minutes: 15
     steps:
@@ -313,8 +318,10 @@ jobs:
 
   clock-dispatch:
     name: ⏰ 1 CLOCK → Trigger Fabric → famílias → capabilities
-    if: github.repository == 'ServerVpss/CentralDark' && github.event_name == 'schedule'
-    runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.clock_verify == true))
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
     timeout-minutes: 8
     permissions:
       contents: read
@@ -323,12 +330,24 @@ jobs:
       - name: 📥 Checkout da main canônica
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
+          sparse-checkout: |
+            CentralDark-Core/.github/workflows
+            CentralDark-Core/.github/actions/setup-node24-selfhosted/detect-node24.sh
+            CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.mjs
+            CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.test.mjs
+            CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json
+          sparse-checkout-cone-mode: false
+          submodules: false
 
-      - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        working-directory: CentralDark-Core
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
 
       - name: 🧪 Provar compressão 71 → 7 → 1 CLOCK → 1 DISPATCHER
         working-directory: CentralDark-Core
@@ -338,6 +357,7 @@ jobs:
           node scripts/trigger-fabric/workflow-family-dispatcher.mjs --verify
 
       - name: ⏰ Despachar capabilities vencidas pelo cron atual
+        if: github.event_name == 'schedule'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -351,6 +371,7 @@ jobs:
         if: always()
         env:
           CLOCK_CRON: ${{ github.event.schedule }}
+          CLOCK_EVENT: ${{ github.event_name }}
           JOB_STATUS: ${{ job.status }}
         working-directory: CentralDark-Core
         run: |
@@ -359,5 +380,7 @@ jobs:
           echo "ONE_DISPATCHER=scripts/trigger-fabric/workflow-family-dispatcher.mjs"
           echo "FAMILY_COUNT=7"
           echo "CLOCK_CRON=${CLOCK_CRON}"
+          echo "CLOCK_EVENT=$CLOCK_EVENT"
+          if [ "$CLOCK_EVENT" = workflow_dispatch ]; then echo "CLOCK_MODE=VERIFY_ONLY_NO_DISPATCH"; fi
           echo "JOB_STATUS=${JOB_STATUS}"
 
