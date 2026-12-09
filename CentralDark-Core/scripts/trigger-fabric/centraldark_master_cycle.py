@@ -872,6 +872,7 @@ def resolve(
                 "method_owner": ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao" if mutation_testing_active else None,
                 "followup": ["CONTRAPROVA", "EVOLVE", "RASTRO"] if mutation_testing_active else [],
                 "isolated_tests_only": True,
+                "deviation_detector": "scripts/trigger-fabric/verify_repo_contract.py --classify-deviations" if mutation_testing_active else None,
                 "mutation_authority": False,
                 "execution_proof": False,
             },
@@ -1233,6 +1234,7 @@ def self_test():
             and r["expanded_chain"] == EXPANDED_CHAIN and m["active"]
             and m["method_owner"].endswith("#mutacao")
             and m["followup"] == ["CONTRAPROVA", "EVOLVE", "RASTRO"]
+            and m["deviation_detector"] == "scripts/trigger-fabric/verify_repo_contract.py --classify-deviations"
             and m["isolated_tests_only"] and not m["mutation_authority"]
             and not m["execution_proof"])
     r = resolve("!CENTRALDARK !MUTAÇÃO #MUTAÇÃO !EVOLVE", chefe_source=True, master_active=True)
