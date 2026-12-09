@@ -47,3 +47,6 @@
 ## Node 24 no runner isolado: correcao do ENOSPC
 - Run CORS 48194238622: checkout e prova runner PASS, setup-node falhou ENOSPC. SSH read-only: disco host 132G livres; tmpfs _work 2G chegou a 100%, noexec, cache incompleto; Node 24.22.1 do proprio runner executa fora do tmpfs. GH CLI ausente e repo host nao montado.
 - Reuso opt-in node-only do composite setup-node24-selfhosted, limitado ao runner Contabo comprovado; CORS e Sentinela sem npm. Demais consumidores preservados. Sentinela testa explicitamente gh e repo antes de operar. Nao alterar mounts, memoria, container, credenciais ou seguranca. Lockfile oficial regenerado e verificado; runtime ainda pendente.
+
+## Varredura: checkout esparso com historico integral
+- Run 48194475849: checkout integral falhou por Out of diskspace, exit 128. Owner actions/checkout pin 3d3c42e5aac5ba805825da76410c181273ba90b1, src/git-source-provider.ts L184-188, usa filter blob:none automaticamente com sparse-checkout e fetch-depth 0 continua trazendo historico completo. Materializar somente BOOT para preservar working-directory Core. Comandos, triggers, permissoes, refs e lockfile preservados. Contraprova fixture Git full vs sparse: 5/5 consultas identicas. Runtime novo pendente.
