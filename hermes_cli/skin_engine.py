@@ -376,7 +376,9 @@ def _skins_dir() -> Path:
 
 def _bundled_skins_dir() -> Path:
     """Return skins shipped with this source tree, when present."""
-    return Path(__file__).resolve().parent.parent / "skins"
+    from hermes_cli._startup_fast import project_root_str
+
+    return Path(project_root_str()) / "skins"
 
 
 def _load_skin_from_yaml(path: Path) -> Optional[dict[str, Any]]:
