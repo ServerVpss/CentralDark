@@ -17,6 +17,10 @@ on:
         description: Commit to test. Empty keeps the triggering commit.
         type: string
         default: ''
+      public_pr_hosted:
+        description: Use the standard GitHub-hosted runner for the approved public PR route.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,10 +32,19 @@ concurrency:
 jobs:
   catalog-tests:
     name: Catalog tests
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    # Keep the original route for MAIN, release calls, and non-public repositories.
+    runs-on: ${{ inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && 'ubuntu-24.04' || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: 15
     steps:
+      - name: Checkout public PR on GitHub-hosted Ubuntu
+        if: inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == ''
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
+          persist-credentials: false
+
       - name: Checkout code
+        if: ${{ !(inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '') }}
         uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
         with:
           ref: ${{ inputs.commit }}

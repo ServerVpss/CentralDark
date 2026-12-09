@@ -260,6 +260,7 @@ jobs:
     uses: ./.github/workflows/catalog-tests.yml
     with:
       commit: ${{ inputs.commit }}
+      public_pr_hosted: ${{ github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs.release != true }}
 
   remote-backends:
     name: Remote terminal backends
