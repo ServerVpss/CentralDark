@@ -697,3 +697,16 @@ externa, Windows, VPS, sessão ou runtime já o herdou fisicamente.
 - [[00-LEIA-PRIMEIRO]] — portão de entrada
 - [[MAPA-DO-CEREBRO]] — visão geral
 - [[CONSCIENCIA]] — documento mestre
+
+
+<!-- CENTRALDARK_SMART_ACK_20261208 -->
+### SMART_ACK — costura recíproca no PR equivalente
+
+Decisão CHEFE: os agentes podem trabalhar em paralelo em frentes independentes e conversar normalmente no PR equivalente e no RASTRO existente. A missão converge para integração na MAIN, não para uma sequência infinita de pareceres. Reutilizar LOOP ÚNICO e EXECUTION_FIRST_PROTOCOL; funções de execução, orientação, crítica e julgamento são distribuídas pelo escopo, não grants de acesso. Cada agente recupera intenção, último verde, receitas, aprendizados, lembranças e pesquisa técnica pertinente; executa menor delta autorizado, publica teste, SHA, contraprova, limitações, próximo cursor e libera/transfere o escopo comprovadamente.
+
+Antes de cada delta material, transferência ou integração, consultar o HEAD/MAIN reais, comentários/reviews do PR equivalente e rastros/PRs pertinentes; registrar caminhos relativos do owner, writer/sessão e recibo. Reconciliar escopos por arquivo/pasta, dependências e locks reais. Silêncio, ausência de ACK, claim textual e comentário GitHub não provam lease livre nem aquisição atômica. Escopo sobreposto ou desconhecido mantém somente leitura nesse setor; não impede outra frente comprovadamente disjunta. Reler o lock e HEAD imediatamente antes de escrever/publicar. Não compartilhar credenciais nem identificadores privados de sessão em comentários; usar identificadores operacionais sanitizados.
+
+Reutilizar o [SMART_ACK do Segredo Agente Remoto](../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/references/owners-e-recibo.md#smart_ack---contrato-executavel-do-mesmo-handoff-08122026) para classificar observações reais. Correlacionar intenção + round + delta + recibo pai + origem/destino. PONG comprovado pode confirmar recebimento sem fabricar ACK explícito; resultado duplicado não é novo trabalho. ACK pendente bloqueia somente dependências; não reenviar sob incerteza. Usar comentários/reviews para combinar tarefas, críticas, correções e contraprovas; não confundir texto, ACK, consentimento humano, review formal, teste e efeito.
+
+Consolidar correções no PR técnico existente quando compatível; serializar integração de ref, verificar conflitos e testes/reviews/gates aplicáveis ao HEAD correto, promover apenas pela rota legítima e reler MAIN. Comentários não substituem CODEOWNERS nem CI; [status checks GitHub](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks) exigem a revisão pertinente. Sem novo scheduler, transporte, bot, fila, loop de mensagens, bypass ou execução contínua presumida. Cada retorno efetivo e turno autorizado recupera o cursor; FIXED_POINT quando escopo e provas estiverem completos.
+<!-- /CENTRALDARK_SMART_ACK_20261208 -->
