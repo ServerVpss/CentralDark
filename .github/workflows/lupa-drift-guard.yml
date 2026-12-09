@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   drift-guard:
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -149,9 +149,9 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "JOB_STATUS=${JOB_STATUS}"
           if [ "${UPLOAD_OUTCOME:-}" = "success" ]; then echo "ARTIFACT_MIRROR=PASS"; elif [ "${UPLOAD_OUTCOME:-}" = "failure" ]; then echo "ARTIFACT_MIRROR=DEGRADED"; else echo "ARTIFACT_MIRROR=UNKNOWN"; fi
           if [ "${FORK_BLOCKED:-}" = "true" ]; then

@@ -27,7 +27,7 @@ jobs:
   triage:
     name: 🧩 Gates determinísticos em runner self-hosted
     if: github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -119,7 +119,7 @@ jobs:
               '### Gates determinísticos',
               `- [${secretOk ? 'x' : ' '}] Scanner de paths e valores sensíveis`,
               '- [x] `git diff --check`',
-              '- [x] Scanner no self-hosted sobre o diff; nenhum script do PR foi executado na VPS por este passo',
+              '- [x] Scanner no GitHub-hosted sobre o diff; nenhum script do PR foi executado na VPS por este passo',
               `- [x] Classificação de path operacional: ${touchedSensitive ? 'TOCADO' : 'não tocado'}`,
               '- [ ] Revisão final CentralDark visível',
               '',
@@ -156,11 +156,11 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
           echo "ADVISORY_PRIMARY=vps-state-machine-local"
           echo "ADVISORY_FALLBACK=centraldark-api-fallback,darkai-provider-fallback"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "JOB_STATUS=${JOB_STATUS}"
           if [ "${FORK_BLOCKED:-}" = "true" ]; then
             echo "RESULTADO=BLOCKED"

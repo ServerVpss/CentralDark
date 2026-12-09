@@ -33,7 +33,7 @@ jobs:
   catalog-tests:
     name: Catalog tests
     # Keep the original route for MAIN, release calls, and non-public repositories.
-    runs-on: ${{ inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && 'ubuntu-24.04' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && 'ubuntu-24.04' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     steps:
       - name: Checkout public PR on GitHub-hosted Ubuntu
@@ -45,7 +45,7 @@ jobs:
 
       - name: Checkout code
         if: ${{ !(inputs.public_pr_hosted == true && github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '') }}
-        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.commit }}
           persist-credentials: false

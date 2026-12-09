@@ -27,7 +27,7 @@ jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
     if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
