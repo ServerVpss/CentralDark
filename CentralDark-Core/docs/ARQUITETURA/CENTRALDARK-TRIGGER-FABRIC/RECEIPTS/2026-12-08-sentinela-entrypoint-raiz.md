@@ -53,3 +53,9 @@
 
 ## Contraprova de setup do job: evitar download do proprio monorepo
 - Run CORS 48195210794 falhou antes do checkout: $/ action local pinada baixa e duplica todo o monorepo no tmpfs. Reutilizar o mesmo owner setup-node24-selfhosted, extrair o detect existente para detect-node24.sh e chamar via bash apos checkout; composite continua chamando a mesma logica. CORS checkout esparso de dois arquivos. Prova real read-only do script exato no container: NODE_HIT=runner-bundled v24, exit 0. Lockfile oficial validado. Radar run 48195385168 success no Contabo; Varredura checkout esparso passou, inventario em curso na ultima leitura. Sem mudar runner, mounts, ACL ou segredos.
+
+## Prova real e correcao do resumo CORS
+- Radar 48195385168 e Varredura 48195453539: success no runner centraldark-runner-contabo-1; Varredura checkout esparso, inventario e artifact aprovados.
+- Detector Node24 extraido: prova read-only no container NODE_HIT=runner-bundled v24.22.1, exit 0. MAIN 78c201f073db73345e73446e4d1ef6ce2abc9be9, lockfile 65/65 valido.
+- Execucao independente do blob CORS c148b03b1736c7a96c8763494ef35c68c9a486cf no runner: 5/5 endpoints opcionais responderam 418 sem ACAO, exit 0 conforme politica anterior. Resumo incorreto 5/5 OK corrigido para contagem real e CORS_STATUS=DEGRADED; politica de falha obrigatoria preservada. Fixture 3/3 PASS/DEGRADED/FAIL. Nenhuma alteracao de API, WAF ou producao.
+- Nove workflows raiz ainda dependem de self-hosted/Linux; jobs PR e promocao nao devem ser movidos cegamente ao grupo main-only. Sentinela depende de GH CLI e repo VPS ausentes no runner isolado. FIXED_POINT_GLOBAL=NO.
