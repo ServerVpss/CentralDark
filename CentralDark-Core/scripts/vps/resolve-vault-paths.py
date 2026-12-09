@@ -15,8 +15,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+from http.client import HTTPConnection, HTTPSConnection, HTTPException
 from pathlib import Path
+from urllib.parse import urlsplit
 
 _override = os.environ.get("CENTRALDARK_CORE_ROOT", "").strip()
 if _override:
@@ -181,6 +184,87 @@ def existing_provider_root():
     return provider_root_state()[0]
 
 
+
+# Consulta somente metadados do Dashboard Hermes ja autorizado. Nao revela
+# credenciais, nao enumera perfis, nao transfere chaves a outros consumidores.
+def hermes_env_status(names):
+    status = {
+        "source": "HERMES_DASHBOARD_ENV",
+        "scope": "BOUND_DASHBOARD_PROFILE",
+        "status": "UNCONFIGURED",
+        "credentials": {name: "UNKNOWN" for name in names},
+        "provider_authentication": "NOT_TESTED",
+    }
+    raw = os.environ.get("CENTRALDARK_HERMES_DASHBOARD_URL", "").strip()
+    if not raw:
+        return status
+    try:
+        url = urlsplit(raw)
+        port = url.port
+        loopback = url.hostname in {"127.0.0.1", "::1"}
+        canonical = url.hostname == "gateway.centralldark.com"
+        valid = (
+            url.username is None and url.password is None
+            and url.path in {"", "/"} and not url.query and not url.fragment
+            and ((loopback and url.scheme in {"http", "https"})
+                 or (canonical and url.scheme == "https" and port in {None, 443}))
+        )
+    except ValueError:
+        valid = False
+    if not valid:
+        status["status"] = "INVALID_ORIGIN"
+        return status
+    # Binding explicito do consumidor ao mecanismo de autenticacao do
+    # Dashboard existente. Nunca usar a chave da API de Runs nesta rota.
+    bearer = os.environ.get("CENTRALDARK_HERMES_DASHBOARD_BEARER", "")
+    if not bearer or bearer.startswith("file:") or any(
+        not (33 <= ord(char) <= 126) for char in bearer
+    ):
+        status["status"] = "AUTH_BINDING_MISSING"
+        return status
+    cls = HTTPSConnection if url.scheme == "https" else HTTPConnection
+    connection = cls(url.hostname, port=port, timeout=3)
+    try:
+        # http.client nao segue redirects nem usa proxy do ambiente.
+        connection.request("GET", "/api/env", headers={
+            "Authorization": "Bearer " + bearer,
+            "Accept": "application/json",
+        })
+        response = connection.getresponse()
+        if response.status in {401, 403}:
+            status["status"] = "AUTH_REQUIRED"
+            return status
+        if response.status != 200:
+            status["status"] = "ROUTE_UNAVAILABLE"
+            return status
+        if response.headers.get_content_type() != "application/json":
+            status["status"] = "INVALID_RESPONSE"
+            return status
+        payload = response.read(1048577)
+        if len(payload) > 1048576:
+            status["status"] = "INVALID_RESPONSE"
+            return status
+        data = json.loads(payload)
+        if not isinstance(data, dict):
+            status["status"] = "INVALID_RESPONSE"
+            return status
+        for name in names:
+            if name not in data:
+                status["credentials"][name] = "NOT_LISTED"
+                continue
+            row = data[name]
+            if isinstance(row, dict) and type(row.get("is_set")) is bool:
+                status["credentials"][name] = (
+                    "CONFIGURED" if row["is_set"] else "NOT_CONFIGURED"
+                )
+        status["status"] = "METADATA_READ"
+    except (OSError, HTTPException, UnicodeError, ValueError):
+        status["status"] = "UNAVAILABLE"
+    finally:
+        connection.close()
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -189,7 +273,17 @@ def main():
     group.add_argument("--planned-root", action="store_true")
     group.add_argument("--roots", action="store_true")
     group.add_argument("--status", action="store_true")
+    group.add_argument("--hermes-status", action="store_true")
+    parser.add_argument("--credential-name", action="append", default=[])
     args = parser.parse_args()
+    names = list(dict.fromkeys(args.credential_name or ["GH_TOKEN", "GITHUB_TOKEN"]))
+    if args.credential_name and not (args.status or args.hermes_status):
+        parser.error("--credential-name requires --status or --hermes-status")
+    if len(names) > 32 or any(not re.fullmatch(r"[A-Z][A-Z0-9_]{1,100}", name) for name in names):
+        parser.error("invalid credential name or too many names")
+    if args.hermes_status:
+        print(json.dumps(hermes_env_status(names), sort_keys=True))
+        return 0
     if args.file:
         path = existing_file(args.file)
         if path is None:
@@ -210,11 +304,13 @@ def main():
             if path.is_dir() and os.access(path, os.R_OK | os.X_OK):
                 print(path)
     else:
+        native = hermes_env_status(names)
         root, status = provider_root_state()
         files = {kind: existing_file(kind) for kind in ("mcp", "github", "pairing", "validator")}
         print(json.dumps({
             "schema": "centraldark.vault-location",
             "mode": "READ_ONLY",
+            "hermes": native,
             "provider_root": {"status": status, "path": str(root) if root else None},
             "files": {kind: {"status": "FOUND" if p else "MISSING", "path": str(p) if p else None,
                               "candidates": len(file_candidates(kind))}
