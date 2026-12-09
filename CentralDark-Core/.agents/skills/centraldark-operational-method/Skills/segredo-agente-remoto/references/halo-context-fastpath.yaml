@@ -1,0 +1,124 @@
+schema: centraldark.segredo.halo-context-fastpath/v1
+owner: segredo-agente-remoto
+updated: "2026-12-09"
+status:
+  recipe: PROVED_CASA_M1
+  native_runtime_loader: NOT_PROVEN
+  note: "Contrato legivel por maquina para o adaptador; YAML por si so nao executa input."
+
+entry:
+  sequence:
+    - CASA_ACCESS
+    - DEVICE_SEGREDO_RESPONDS
+    - REUSE_LAST_VERIFIED_FINGERPRINT
+    - HALO_CONTEXT_SCOPE
+    - READ_OR_ACT
+  do_not_repeat_when_fingerprint_valid:
+    - full_monitor_inventory
+    - full_window_inventory
+    - conversation_rediscovery
+    - control_rediscovery
+    - skill_rediscovery
+
+first_binding:
+  required_when:
+    - no_prior_receipt
+    - fingerprint_missing
+    - material_target_change
+  actions:
+    - resolve_authorized_device
+    - resolve_monitor_and_role
+    - resolve_app_window_conversation
+    - resolve_control_and_rectangle
+    - prove_halo_target
+    - prove_uia_patterns
+    - persist_runtime_fingerprint_and_receipt
+
+read:
+  halo_first: true
+  halo_state: working
+  scope: halo_target_bounds
+  reuse_cached_root_only_if_inside_scope: true
+  patterns:
+    - ValuePattern
+    - TextPattern
+  cua_required: false
+  cleanup: idle
+  rule: "Ler somente o cone necessario dentro do alvo Halo."
+
+act:
+  prerequisites:
+    - authorized_action
+    - cached_target_still_valid
+    - control_enabled
+    - no_real_draft_to_preserve
+    - no_uncertain_previous_delivery
+  cua_required: true
+  cua_anchor: cached_verified_control
+  poll_ms: 50
+  chatgpt_desktop_send_when_previously_proven:
+    sequence:
+      - SetValue
+      - SetFocus
+      - Sleep50ms
+      - Enter
+      - DeliveryReadback
+    no_redundant_check_between_setvalue_and_enter: true
+  generation_active:
+    invalidates_map: false
+    chefe_delta_rule: "Nova ordem explicita do CHEFE continua a intencao vigente se a superficie aceitar input sem sobrescrever rascunho real."
+
+fingerprint:
+  reusable_fields:
+    - device_alias
+    - monitor_role
+    - app_identity
+    - window_identity
+    - conversation_identity
+    - control_identity
+    - rectangle_layout_dpi
+    - permission_scope
+    - last_verified_receipt
+  runtime_ephemeral_not_git:
+    - pid
+    - hwnd
+    - absolute_coordinates
+
+invalidate_on:
+  - monitor_or_topology_changed
+  - app_or_window_changed
+  - conversation_changed
+  - control_or_rectangle_changed
+  - layout_or_dpi_changed
+  - relevant_occlusion
+  - authorization_changed
+  - unexpected_real_draft
+  - contradictory_identity
+  - uncertain_previous_effect
+
+proof:
+  casa_m1_dot_2026_12_09:
+    monitor_rescan: 0
+    halo_ms: 239.46
+    context_ms: 324.88
+    cleanup_ms: 25.23
+    total_ms: 640.60
+    textpattern_chars: 25865
+    textpattern_lines: 982
+    editor_enabled: true
+    valuepattern_length: 19
+    exit_code: 0
+    technical_result: PASS
+  visual:
+    halo_m1: PASS_BY_CHEFE
+    halo_plus_blinkcursor_m1: PASS_BY_CHEFE
+    note: "BlinkCursor demonstra monitor; ancora de interacao real continua Cua/UIA."
+
+invariants:
+  - REUSE_BEFORE_VERIFICATION
+  - ONE_WRITER_PER_SCOPE
+  - UNKNOWN_NE_PASS
+  - SEND_ONCE
+  - READBACK_AFTER_EFFECT
+  - PRESERVE_REAL_DRAFT
+  - REVALIDATE_AFFECTED_CONE_ONLY
