@@ -32,7 +32,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field as dataclass_field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -762,7 +762,7 @@ class MutationDecision:
     allowed: bool
     code: str
     message: str
-    detail: dict = field(default_factory=dict)
+    detail: dict = dataclass_field(default_factory=dict)
 
     @property
     def denied(self) -> bool:
@@ -1449,24 +1449,35 @@ def _git_value(repo_root: str, *git_args: str) -> str:
 
 def canonical_identity(repo_root: str, canonical_ref: str = "") -> dict:
     """Return the canonical tree and SKILL hash from a Git target/ref."""
-    root = os.path.abspath(repo_root)
-    skill_path = os.path.join(root, GATE_CANONICAL_PATH, "SKILL.md")
+    owner = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..',
+                         'scripts', 'trigger-fabric', 'verify_repo_contract.py')
+    proof = subprocess.run(
+        [sys.executable, owner, '--git-core-identity', os.path.abspath(repo_root)],
+        check=False, capture_output=True, text=True, encoding='utf-8',
+    )
+    if proof.returncode != 0:
+        raise ValueError("GIT_PROOF_UNAVAILABLE")
+    identity = json.loads(proof.stdout)
+    root = identity["git_root"]
+    prefix = identity["core_prefix"]
+    tree_path = f"{prefix}/{GATE_CANONICAL_PATH}" if prefix else GATE_CANONICAL_PATH
+    skill_path = os.path.join(root, *tree_path.split("/"), "SKILL.md")
     if canonical_ref:
         result = subprocess.run(
-            ["git", "-C", root, "show", f"{canonical_ref}:{GATE_CANONICAL_PATH}/SKILL.md"],
+            ["git", "-C", root, "show", f"{canonical_ref}:{tree_path}/SKILL.md"],
             check=False,
             capture_output=True,
         )
         if result.returncode != 0 or not result.stdout:
             raise ValueError("META_LUPA_CANONICAL_MISSING")
         skill_bytes = result.stdout
-        tree_sha = _git_value(root, "rev-parse", f"{canonical_ref}:{GATE_CANONICAL_PATH}")
+        tree_sha = _git_value(root, "rev-parse", f"{canonical_ref}:{tree_path}")
     else:
         if not os.path.isfile(skill_path):
             raise ValueError("META_LUPA_CANONICAL_MISSING")
         with open(skill_path, "rb") as handle:
             skill_bytes = handle.read()
-        tree_sha = _git_value(root, "rev-parse", "HEAD:" + GATE_CANONICAL_PATH)
+        tree_sha = _git_value(root, "rev-parse", "HEAD:" + tree_path)
     skill_sha256 = hashlib.sha256(skill_bytes).hexdigest()
     head_sha = _git_value(root, "rev-parse", "HEAD")
     return {
