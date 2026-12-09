@@ -446,7 +446,19 @@ RUN mkdir -p /opt/hermes/bin && \
 # checkout) and /opt/data (the mutable HERMES_HOME volume).  Its `revision`
 # is read from the install stamp; the fallback stamp's all-zero commit maps
 # to null.
+# Easypanel supplies the repository revision as a Docker build argument.
+# Keep CI's existing stamp authoritative; refuse inconsistent identities.
+ARG GIT_SHA
 RUN set -eu; \
+    if [ -n "${GIT_SHA:-}" ]; then \
+        case "$GIT_SHA" in *[!0-9a-f]*|0000000000000000000000000000000000000000) echo "Invalid GIT_SHA" >&2; exit 1;; esac; \
+        [ "${#GIT_SHA}" -eq 40 ] || { echo "GIT_SHA must be a full commit SHA" >&2; exit 1; }; \
+        if [ -f /opt/hermes/install-stamp.json ]; then \
+            python3 -c 'import json, sys; from pathlib import Path; stamp = json.loads(Path("/opt/hermes/install-stamp.json").read_text()); sys.exit(0 if stamp.get("commit") == sys.argv[1] else "Install stamp and GIT_SHA differ")' "$GIT_SHA"; \
+        else \
+            /opt/hermes/.venv/bin/python scripts/write_install_stamp.py --output /opt/hermes/install-stamp.json --commit "$GIT_SHA" --source docker --distribution docker --update-mechanism external; \
+        fi; \
+    fi; \
     if [ ! -f /opt/hermes/install-stamp.json ]; then \
         printf '{"schemaVersion":2,"commit":"0000000000000000000000000000000000000000","distribution":"docker","source":"fallback","updateMechanism":"external"}\n' \
             > /opt/hermes/install-stamp.json; \
