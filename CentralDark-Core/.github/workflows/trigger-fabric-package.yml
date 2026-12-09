@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
-      - name: Require existing run-e2e opt-in and same repository
+      - name: 🧪 Require existing run-e2e opt-in and same repository
         if: github.event_name == 'pull_request'
         shell: bash
         env:

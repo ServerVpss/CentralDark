@@ -34,3 +34,19 @@
 - ACL do grupo Contabo conferida: 4 -> 8 entradas, quatro anteriores preservadas; restricao por workflow e visibilidade selected mantidas. Sentinela, CORS, Radar e Varredura reconhecidos como active.
 - Corrigida a etapa de identidade anterior ao checkout: `working-directory: .` explicitamente, pois o default Core ainda nao existe em workspace limpo. Os demais steps `run` continuam em CentralDark-Core.
 - Dry-run do Sentinela agora grava state/events apenas no runner.temp, sem tocar no estado persistente da rota. Execucao real e artefatos continuam sujeitos a prova.
+
+## Reconciliacao do lockfile oficial Actions
+- Execucoes 48193741228 (Sentinela), 48193746211 (CORS), 48193722250 (Radar) em 268a7ec60b2457df9da3504d3f5a0af7a1b58d27 falharam antes de atribuir job (startup_failure, jobs=0). PR #2259 documenta a mesma classe de falha por workflow ausente no actions.lock.
+- Cobertura anterior: 61 entradas para 65 workflows raiz; ausentes: .github/workflows/cors-validator.yml, .github/workflows/sentinela-divergencias.yml, .github/workflows/varredura-branches-orfas.yml, .github/workflows/workflow-dedupe-radar.yml.
+- Regerado pelo owner oficial gh actions-lock v0.5.1, --no-interactive --no-narrow; verify-local aprovado; todos os bytes dos workflows preservados exceto migracao pontual do mesmo owner setup-node24-selfhosted de ./ para $/ em autonomia-promocao, porta-de-entrada e trigger-fabric-package, conforme PR #2259, cobertura 65/65. Sem relaxar protecoes, sem relock de refs existentes.
+- NEXT_CURSOR: novo dispatch controlado e leitura do job no runner. FIXED_POINT_RUNTIME=NO ate prova real.
+
+## Radar: contraprova visual de todo o Core
+- Run 48194190788 iniciou no runner Contabo, checkout e self-test passaram; falhou no gate visual (21 nomes sem emoji, exit 5). Corrigidos exclusivamente nomes de exibicao no Core e steps equivalentes na raiz, sem renomear checks ativos, alterar triggers, actions, jobs, comandos ou permissoes. Prova: parse YAML com comparacao sem campos name; radar integral 21 -> 0, exit 0. Runtime novo ainda exige run.
+
+## Node 24 no runner isolado: correcao do ENOSPC
+- Run CORS 48194238622: checkout e prova runner PASS, setup-node falhou ENOSPC. SSH read-only: disco host 132G livres; tmpfs _work 2G chegou a 100%, noexec, cache incompleto; Node 24.22.1 do proprio runner executa fora do tmpfs. GH CLI ausente e repo host nao montado.
+- Reuso opt-in node-only do composite setup-node24-selfhosted, limitado ao runner Contabo comprovado; CORS e Sentinela sem npm. Demais consumidores preservados. Sentinela testa explicitamente gh e repo antes de operar. Nao alterar mounts, memoria, container, credenciais ou seguranca. Lockfile oficial regenerado e verificado; runtime ainda pendente.
+
+## Varredura: checkout esparso com historico integral
+- Run 48194475849: checkout integral falhou por Out of diskspace, exit 128. Owner actions/checkout pin 3d3c42e5aac5ba805825da76410c181273ba90b1, src/git-source-provider.ts L184-188, usa filter blob:none automaticamente com sparse-checkout e fetch-depth 0 continua trazendo historico completo. Materializar somente BOOT para preservar working-directory Core. Comandos, triggers, permissoes, refs e lockfile preservados. Contraprova fixture Git full vs sparse: 5/5 consultas identicas. Runtime novo pendente.

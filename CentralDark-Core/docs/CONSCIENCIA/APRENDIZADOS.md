@@ -7,6 +7,16 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+## Aprendizado — cada cristalizacao herda o ultimo metodo aprovado (08/12/2026)
+
+**Correcao do CHEFE:** na R02, a dificuldade de foco levou a pedido de clique humano, mesmo com R01 funcional. Recuperar a receita anterior (UIA SetFocus quando necessario) resolveu o retorno. Mais tarde uma lista vazia foi confundida com ausencia da janela, contrariada pela observacao direta no monitor designado. A repeticao de inventarios, leituras do PR/HUD e avisos intermedios aumentou a friccao sem mudar a decisao. A solucao e cumulativa: recuperar ultimo verde, herdar o metodo, alterar somente o delta, medir, registrar, continuar no checklist unico. O papel vem do monitor explicitamente designado, com identidade viva do chat/controle; nao do titulo historico nem de um chat arbitrario.
+
+**Evidencia:** [dez rodadas e comparativo](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194), [causa R02](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7534383976). Comunicacao textual 10/10; ida R01-R10 8992->7899 ms (-12,16%), reconhecimento de ida 780->454 ms. Polling nominal 500->50 ms; intervalo real medio R10 71,52 ms (oito intervalos). A serie nao foi monotonica; Cua+cleanup representaram 83,66% da ida R10. Bancada nao equivale a transporte; os tempos do DOT sao relatados. Nao afirmar 50 ms de latencia integral, autonomia entre turnos ou contraprovas nao medidas.
+
+**Cristal reutilizavel:** REUSE_BEFORE_CREATION + FIXED_POINT + KAIZEN: preservar ultimo verde, revalidar somente mudanca material, manter guardas essenciais e envio unico, readback e cleanup. Etapas independentes de um lote finito continuam no turno disponivel; dependencias de handoff exigem recibo correlacionado. Evitar microordens e avisos redundantes, nao inventar disparos ou ampliar permissao. Em falha recuperar receita anterior antes de pedir intervencao humana; em restricao real preservar cursor. Nao transformar melhoria opcional em pendencia do aceite ja demonstrado. Owner existente: [Segredo Agente Remoto](../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md), [receita multijanelas](../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e seu recibo. Sem nova regra, motor ou biblioteca.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+
 <!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
 ## Aprendizado — CHEFE decide a próxima evolução; oportunidade não é pendência (08/12/2026)
 
