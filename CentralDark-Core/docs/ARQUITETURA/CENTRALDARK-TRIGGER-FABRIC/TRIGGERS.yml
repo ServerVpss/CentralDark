@@ -224,6 +224,17 @@ semantic_trigger_resolution:
       mutation_authority: false
       execution_proof: false
       creates_new_pipeline: false
+    mutation_testing:
+      aliases: ["!MUTAÇÃO", "#MUTAÇÃO"]
+      parent_trigger: "!CENTRALDARK"
+      method_id: MUTACAO
+      case_and_accent_insensitive: true
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao"
+      receipt_path: "master_funnel.mutation_testing"
+      followup: [CONTRAPROVA, EVOLVE, RASTRO]
+      mutation_authority: false
+      execution_proof: false
+      creates_new_pipeline: false
   failure_discriminant:
     owner: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml#failure_discriminant"
     source_learning: "docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml#conversational_counterproof"

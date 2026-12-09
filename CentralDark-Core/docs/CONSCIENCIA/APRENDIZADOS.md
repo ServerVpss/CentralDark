@@ -21,6 +21,8 @@ updated: 2026-08-27
 
 
 **Retroalimentacao do verificador (!EVOLVE, CHEFE, 08/12):** cada achado real recebe finding_id estavel, exige causa comprovada, menor delta autorizado, regressao, contraprova e cristalizacao no mesmo owner. JSON/exit code e recibo anterior preservados; PASS atual nao encerra aprendizado anterior. Sem autoedicao, novo ledger ou novo scheduler. O verificador de Segredo Agente Remoto emite EVOLVE_REQUIRED e a secao 7 exige o ciclo completo.
+
+**!MUTAÇÃO / #MUTAÇÃO (CHEFE, 08/12/2026):** método de contraprova dos testes no ciclo !CENTRALDARK, com pesquisa internacional e replay isolado no verificador Segredo Agente Remoto: 13/13 baseline, 5/12 mutantes detectados, 7 sobreviventes (lacunas da suite, não defeitos provados no original). Receita, tabela, fontes, limites e ciclo !EVOLVE no [owner da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Preservar o mesmo lote, causa, regressão, contraprova e RASTRO; não injetar falhas no runtime vivo.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
 <!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->

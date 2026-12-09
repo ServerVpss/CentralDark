@@ -985,6 +985,18 @@ CENTRALDARK_AI_BOOT:
       runtime_trigger_consumption: "REQUIRES_CONSUMER_READBACK_AND_RUNTIME_PROOF"
       applies_on_any_surface: true
       new_authority: false
+    mutation_testing:
+      aliases: ["!MUTAÇÃO", "#MUTAÇÃO"]
+      parent_trigger: "!CENTRALDARK"
+      resolver: "scripts/trigger-fabric/centraldark_master_cycle.py"
+      master_method: MUTACAO
+      receipt_path: "master_funnel.mutation_testing"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao"
+      followup: ["!CONTRAPROVA", "!EVOLVE", "!RASTRO"]
+      isolated_tests_only: true
+      default_routing: false
+      execution_proof: false
+      new_authority: false
     connector_batch_recovery:
       owner: "RULES.md#retomada-em-lotes-seguros"
       recipe: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros"
