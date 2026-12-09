@@ -23,13 +23,30 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: CentralDark-Core
+
 jobs:
   inventario:
     name: 🧩 Inventário de branches não convergidas
-    runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/varredura-branches-orfas.yml@refs/heads/main'
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
     timeout-minutes: 10
 
     steps:
+      - name: Provar runner Contabo confiavel antes do checkout
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          test "$RUNNER_NAME" = centraldark-runner-contabo-1
+          test "$RUNNER_ENVIRONMENT" = self-hosted
+          test "$(id -u)" = 1001
+          test ! -S /var/run/docker.sock
+          echo CENTRALDARK_CONTABO_RUNNER=PASS
       - name: 🔹 Checkout completo (histórico inteiro)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -145,7 +162,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: inventario-branches-${{ github.run_id }}
-          path: relatorio/
+          path: CentralDark-Core/relatorio/
           if-no-files-found: warn
           retention-days: 30
 
