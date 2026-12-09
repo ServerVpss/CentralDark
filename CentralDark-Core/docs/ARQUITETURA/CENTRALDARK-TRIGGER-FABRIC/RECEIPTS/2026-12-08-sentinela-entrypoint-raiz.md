@@ -50,3 +50,6 @@
 
 ## Varredura: checkout esparso com historico integral
 - Run 48194475849: checkout integral falhou por Out of diskspace, exit 128. Owner actions/checkout pin 3d3c42e5aac5ba805825da76410c181273ba90b1, src/git-source-provider.ts L184-188, usa filter blob:none automaticamente com sparse-checkout e fetch-depth 0 continua trazendo historico completo. Materializar somente BOOT para preservar working-directory Core. Comandos, triggers, permissoes, refs e lockfile preservados. Contraprova fixture Git full vs sparse: 5/5 consultas identicas. Runtime novo pendente.
+
+## Contraprova de setup do job: evitar download do proprio monorepo
+- Run CORS 48195210794 falhou antes do checkout: $/ action local pinada baixa e duplica todo o monorepo no tmpfs. Reutilizar o mesmo owner setup-node24-selfhosted, extrair o detect existente para detect-node24.sh e chamar via bash apos checkout; composite continua chamando a mesma logica. CORS checkout esparso de dois arquivos. Prova real read-only do script exato no container: NODE_HIT=runner-bundled v24, exit 0. Lockfile oficial validado. Radar run 48195385168 success no Contabo; Varredura checkout esparso passou, inventario em curso na ultima leitura. Sem mudar runner, mounts, ACL ou segredos.
