@@ -1,6 +1,6 @@
 ---
 name: segredo-agente-remoto
-description: Operar o Segredo Agente Remoto na Casa CentralDark. Usar ao pedir Halo/Hallo, Cua ou mouse virtual, reconhecimento de monitores e aplicativos, campos de digitacao, escrever, digitar, enviar, delegar ou retornar entre agentes via Remote Desktop Commander. Em operacao de interface, coordenar Halo no destino + cursor virtual Cua no controle real + input autorizado + readback; SOMENTE HALO permanece isolado. Reutilizar owners existentes, preservar rascunhos e respeitar autorizacao e bloqueios reais. Para Piper/Paperclip, carregar o setor local paperclip/ para listar, localizar e operar controles autorizados em lote.
+description: Operar o Segredo Agente Remoto na Casa CentralDark. Usar ao pedir Halo/Hallo, Cua ou mouse virtual, reconhecimento de monitores e aplicativos, campos de digitacao, escrever, digitar, enviar, delegar ou retornar entre agentes via Remote Desktop Commander. Em operacao de interface, coordenar Halo no destino + cursor virtual Cua no controle real + input autorizado + readback; SOMENTE HALO permanece isolado. Reutilizar owners existentes, preservar rascunhos e respeitar autorizacao e bloqueios reais. Para Piper/Paperclip, carregar o setor local paperclip/ para listar, localizar e operar controles autorizados em lote. Para !COCKPIT ou operacao do Cockpit, carregar o vinculo sob demanda da secao 6.2.
 ---
 
 # SEGREDO AGENTE REMOTO
@@ -155,6 +155,18 @@ Ao receber "agentes a postos", "ja estao no local", "calibre as telas", "reconhe
 ## 6.1 Setor Paperclip / Piper — automacao local de interface
 
 Para uma intencao Paperclip, reutilizar [paperclip/README.md](paperclip/README.md), o [catalogo](paperclip/catalog.json) e o executor `paperclip/Invoke-Paperclip.ps1`. Este setor e um adaptador temporario da skill, nao outro MCP, fila ou servidor. Preferir API/conector Piper quando a capacidade existir; usar UI local autorizada para a lacuna real. Carregar o catalogo de rotas e a lista viva de controles do documento, planejar somente operacoes declaradas e executar em um lote, com uma sessao Halo/Cua, alvo semantico dinamico, readback por etapa e cleanup. **FAST_FILTER_50MS e o padrao obrigatorio de Run:** filtrar nativamente os tipos de controle da acao, consultar somente guardas/pos-condicoes necessarias, polling de 50 ms ate readback e medir cada etapa; manter List integral sob demanda. Nao confundir polling com latencia de clique. Usar `settings.back` para retornar ao menu principal quando a rota estiver em Settings. Nao fixar coordenadas, nao clicar em todos os botoes por inventario, nao reler a interface inteira por ritual e nao confundir fonte upstream com versao instalada. Login, consentimento, segredos e operacoes sensiveis permanecem na fronteira humana. Se mudar a interface, recalibrar apenas o setor afetado; atualizar o mesmo catalogo/receita com prova, nao criar outro executor. `CATALOGO != RUNTIME != EFEITO`; offline significa que o mapa e o executor sao locais, nao que o SaaS dispense rede.
+
+## 6.2 Setor Cockpit - vinculo sob demanda (!COCKPIT)
+
+Usar `!COCKPIT` ou intencao equivalente de operar o Cockpit como entrada semantica deste adaptador existente, nao como novo comando executavel global. Sem acao especifica, consultar somente estado e proximo cursor. Resolver intencao e owner atual; para selecao ambigua ou composta, reutilizar o [Capability Contract Router](../../../capability-contract-router/SKILL.md). Carregar somente a receita pertinente:
+
+- Interface: aplicar secoes 2-6 desta skill (Halo + Cua ancorado + UIA/RDC + readback); nao disparar input em consulta tecnica somente leitura.
+- Edicao DEV: [Live Editing Fabric](../centraldark-live-editing-fabric/SKILL.md), owner existente, menor delta, HMR quando aplicavel e contraprova. [Visual Design Method](../../../visual-design-method/SKILL.md) somente para delta visual.
+- Integracao/verificacao: [Integration Verification](../centraldark-integration-verification/SKILL.md) e [Cockpit Build Pattern](../centraldark-integration-verification/references/cockpit-cerebro-build-pattern.md) quando construir secoes de documentos. Reconciliar exemplos historicos de caminhos/deploy com BOOT e owner vigentes; nao reproduzir comandos legados automaticamente.
+
+Resolver links relativos a partir da pasta canonica desta skill, validando identidade/ref do checkout; em instalacao isolada, resolver o mesmo caminho no `ServerVpss/CentralDark@main` apos BOOT/LEIA, sem copiar skills irmas ou fixar unidade, host ou porta. Fonte necessaria indisponivel: `BLOCKED_WITH_CURSOR`, sem inventar substituto.
+
+Reutilizar Cockpit DEV CASA e navegador integrado do Harness quando comprovadamente ativos. Medir ambiente, owner, rota e processo; iniciar somente o servico necessario quando autorizado e comprovadamente ausente. Preservar sessoes e motores; nao iniciar motor adicional, trocar para PROD, alterar autenticacao, promover ou fazer deploy por efeito do atalho. Testar a mesma superficie e estado tecnico pertinente; distinguir DOCUMENTED, LOADED, ROUTED e EFFECT_PROVEN. Registrar no RASTRO existente e aplicar !EVOLVE apenas ao owner afetado. Sem novo adaptador, daemon, catalogo, skill ou duplicacao de receita.
 
 ## 7. Contrato obrigatorio de evolucao (!EVOLVE) - fechamento integral
 
