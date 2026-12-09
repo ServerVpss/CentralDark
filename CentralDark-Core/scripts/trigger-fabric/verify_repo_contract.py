@@ -218,7 +218,353 @@ def self_test_locations():
             raise AssertionError('invalid root accepted')
     print('PORTABLE_WORKFLOW_LOCATIONS_SELF_TEST=PASS')
 
+
+# !MUTACAO: reuse this verifier; classify static bindings and measured evidence
+# separately. No writes, automatic repairs, live fault injection or new gate.
+def classify_declared_path(value, kind, entries, core_prefix):
+    from pathlib import PureWindowsPath, PurePosixPath
+    if not isinstance(value, str) or not value.strip():
+        return 'FAIL', 'EMPTY_PATH'
+    value = value.strip()
+    if kind == 'reusable_workflow' and value.startswith('$/'):
+        value = './' + value[2:]
+    if any(token in value for token in ('${{', '$', '%', '*', '?', '~')):
+        return 'UNKNOWN', 'DYNAMIC_OR_GLOB'
+    win = PureWindowsPath(value)
+    if win.drive and not win.root:
+        return 'FAIL', 'WINDOWS_DRIVE_RELATIVE'
+    if win.is_absolute() or PurePosixPath(value).is_absolute() or win.root:
+        return 'REVIEW', 'ABSOLUTE_ENV_BINDING'
+    if '\\' in value:
+        return 'REVIEW', 'NONPORTABLE_SEPARATOR'
+    pieces = []
+    parent = False
+    for piece in value.split('/'):
+        if piece in ('', '.'):
+            continue
+        if piece == '..':
+            parent = True
+            if not pieces:
+                return 'FAIL', 'WORKSPACE_ESCAPE'
+            pieces.pop()
+        else:
+            pieces.append(piece)
+    if parent:
+        return 'REVIEW', 'PARENT_SEGMENT'
+    path = '/'.join(pieces) or '.'
+    for n in range(1, len(pieces) + 1):
+        mode = entries.get('/'.join(pieces[:n]), ('', ''))[0]
+        if mode in ('120000', '160000'):
+            return 'UNKNOWN', 'LINK_OR_GITLINK_BOUNDARY'
+    mode = entries.get(path, ('', ''))[0]
+    if path != '.' and not mode:
+        case_matches = [p for p in entries if p.casefold() == path.casefold()]
+        if case_matches:
+            return 'REVIEW', 'PATH_CASE_MISMATCH'
+    if kind in ('reusable_workflow', 'scheduled_entrypoint'):
+        prefix = 'SCHEDULE_ENTRYPOINT' if kind == 'scheduled_entrypoint' else 'REUSABLE_WORKFLOW'
+        if not re.fullmatch(r'\.github/workflows/[^/]+\.(?:yml|yaml)', path):
+            return 'FAIL', prefix + '_WRONG_ROOT'
+        return ('PASS', 'TRACKED_STATIC_BINDING') if mode in ('100644', '100755') else ('FAIL', prefix + '_MISSING')
+    if kind == 'checkout_path':
+        return ('FAIL', 'DIRECTORY_IS_FILE') if mode in ('100644', '100755') else ('PASS', 'LEXICAL_CHECKOUT_BINDING')
+    if kind == 'local_action':
+        if any(entries.get(path + '/' + meta, ('', ''))[0] in ('100644', '100755') for meta in ('action.yml', 'action.yaml')):
+            return 'PASS', 'TRACKED_STATIC_BINDING'
+        return 'UNKNOWN', 'LOCAL_ACTION_GENERATED_OR_MISSING'
+    if kind == 'artifact_path':
+        return 'UNKNOWN', 'ARTIFACT_RUNTIME_OUTPUT'
+    if path == '.' or mode == '040000':
+        return 'PASS', 'TRACKED_STATIC_BINDING'
+    if mode:
+        return 'FAIL', 'DIRECTORY_IS_FILE'
+    alternative = (path[len(core_prefix) + 1:] if path.startswith(core_prefix + '/') else core_prefix + '/' + path)
+    if core_prefix != '.' and entries.get(alternative, ('', ''))[0] == '040000':
+        return 'REVIEW', 'CORE_GIT_ROOT_MISMATCH_CANDIDATE'
+    return 'UNKNOWN', 'DIRECTORY_GENERATED_OR_MISSING'
+
+
+def classify_observation(item):
+    """Classify supplied sanitized receipts, not authenticate their origin."""
+    if not isinstance(item, dict) or not item.get('evidence_ref'):
+        return 'UNKNOWN', 'EVIDENCE_MISSING'
+    kind = item.get('kind')
+    def valid_sha(value):
+        return isinstance(value, str) and bool(re.fullmatch(r'[0-9a-fA-F]{40}', value)) and value != '0'*40
+    if kind in ('source_sync', 'deploy_status'):
+        expected, observed = item.get('expected_sha'), item.get('observed_sha')
+        valid = valid_sha(expected) and valid_sha(observed)
+        equal = valid and expected.lower() == observed.lower()
+        if item.get('claimed_synced') is True and not equal:
+            return 'FAIL', 'FALSE_GREEN_SYNC'
+        if not valid:
+            return 'UNKNOWN', 'SHA_PROOF_MISSING'
+        return ('PASS', 'EXACT_SOURCE_SHA') if equal else ('REVIEW', 'SOURCE_DRIFT')
+    if kind == 'worktree':
+        count = item.get('dirty_count')
+        if type(count) is not int or count < 0:
+            return 'UNKNOWN', 'WORKTREE_UNMEASURED'
+        return ('REVIEW', 'LOCAL_CHANGES_PRESERVE') if count else ('PASS', 'NO_LOCAL_CHANGES_OBSERVED')
+    if kind == 'logs_ingest':
+        if item.get('tracked_sources', 0) == 0 or item.get('last_ingest') == 'NEVER_RUN':
+            return 'UNKNOWN', 'LOG_COVERAGE_UNPROVEN'
+        return 'UNKNOWN', 'LOG_COVERAGE_REQUIRES_PROBE'
+    if kind == 'ci_run':
+        if item.get('status') != 'completed':
+            return 'UNKNOWN', 'CI_NOT_COMPLETED'
+        if item.get('conclusion') == 'failure':
+            return 'FAIL', 'CI_FAILURE'
+        if item.get('conclusion') == 'success':
+            return 'PASS', 'OBSERVED_CI_SUCCESS_ONLY'
+        return 'UNKNOWN', 'CI_NO_SUCCESS_PROOF'
+    if kind == 'runner':
+        if item.get('state') == 'inactive':
+            return 'REVIEW', 'NAMED_RUNNER_INACTIVE'
+        return 'UNKNOWN', 'RUNNER_JOB_EXECUTION_UNPROVEN'
+    return 'UNKNOWN', 'UNSUPPORTED_RECEIPT'
+
+
+def inspect_ref_deviations(root, ref, observations=()):
+    import hashlib
+    from collections import Counter
+    from pathlib import PurePosixPath
+    if not re.fullmatch(r'[0-9a-f]{40}', ref):
+        raise ValueError('PINNED_FULL_COMMIT_REQUIRED')
+    git_root = Path(subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
+                                          text=True).strip()).resolve()
+    # Discover the Core identity in the pinned tree, not by the dirty checkout.
+    def git(*args):
+        return subprocess.check_output(['git', '-C', str(git_root), *args], timeout=60)
+    if git('rev-parse', ref + '^{commit}').decode().strip() != ref:
+        raise ValueError('PINNED_COMMIT_NOT_RESOLVED')
+    entries = {}
+    for line in git('ls-tree', '-r', '-t', '--full-tree', '-z', ref).decode('utf-8').split('\0'):
+        if line:
+            meta, path = line.split('\t', 1)
+            mode, _, sha = meta.split()
+            entries[path] = (mode, sha)
+    roots_with_identity = []
+    for path, (mode, _) in sorted(entries.items()):
+        if mode not in ('100644', '100755') or not path.endswith('CENTRALDARK_AI_BOOT.yaml'):
+            continue
+        prefix = path[:-len('CENTRALDARK_AI_BOOT.yaml')]
+        if prefix and not prefix.endswith('/'):
+            continue
+        if entries.get(prefix + 'LEIA-ME-IA.md', ('', ''))[0] in ('100644', '100755') and entries.get(prefix + '.agents', ('', ''))[0] == '040000':
+            roots_with_identity.append(prefix.rstrip('/') or '.')
+    if len(roots_with_identity) != 1:
+        raise ValueError('PINNED_CORE_IDENTITY_MISSING_OR_AMBIGUOUS')
+    core = roots_with_identity[0]
+    core_dir = '.github/workflows/' if core == '.' else core + '/.github/workflows/'
+    git_dir = '.github/workflows/'
+    def workflows(prefix):
+        return {p[len(prefix):]: (p, v) for p, v in entries.items()
+                if p.startswith(prefix) and '/' not in p[len(prefix):]
+                and p.endswith(('.yml', '.yaml')) and v[0] in ('100644', '100755')}
+    defs, roots = workflows(core_dir), workflows(git_dir)
+    rows = []
+    def record(surface, file, field, status, code, line=None, column=None, evidence=None):
+        key = json.dumps([surface, file, field, code], ensure_ascii=True)
+        rows.append({'finding_id': hashlib.sha256(key.encode()).hexdigest()[:24],
+                     'surface': surface, 'file': file, 'field': field, 'line': line,
+                     'column': column, 'status': status, 'code': code,
+                     'evidence_ref': evidence or ref, 'triage_required': status != 'PASS',
+                     'evolve_required': status == 'FAIL',
+                     'runtime_proof': False})
+    for name in sorted(set(defs) | set(roots)):
+        if name not in roots:
+            record('MAIN', defs[name][0], 'workflow_mirror', 'REVIEW', 'DEFINITION_WITHOUT_ROOT_ENTRY')
+        elif name not in defs:
+            record('MAIN', roots[name][0], 'workflow_mirror', 'REVIEW', 'ROOT_ONLY_WORKFLOW')
+        elif defs[name][1][1] != roots[name][1][1]:
+            record('MAIN', roots[name][0], 'workflow_mirror', 'REVIEW', 'MIRROR_CONTENT_DRIFT')
+        else:
+            record('MAIN', roots[name][0], 'workflow_mirror', 'PASS', 'MIRROR_EXACT_BLOB')
+    registry = ('' if core == '.' else core + '/') + 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json'
+    try:
+        config = json.loads(git('show', ref + ':' + registry))
+        bindings = config['schedule_bindings']
+        if not isinstance(bindings, list) or not bindings:
+            raise ValueError('SCHEDULE_BINDINGS_EMPTY')
+        for binding in bindings:
+            path = binding['workflow']
+            status, code = classify_declared_path(path, 'scheduled_entrypoint', entries, core)
+            identity = 'schedule_bindings:' + str(binding.get('capability', 'UNKNOWN')) + ':' + path
+            record('MAIN', registry, identity, status, code)
+    except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError):
+        record('MAIN', registry, 'schedule_bindings', 'UNKNOWN', 'SCHEDULE_REGISTRY_UNREADABLE')
+    # Read only committed workflow YAML, never run its scripts. Optional parser
+    # absent => explicit UNKNOWN; no installation or regex-based guess.
+    try:
+        import yaml
+        from yaml.nodes import MappingNode, ScalarNode, SequenceNode
+    except ImportError:
+        record('MAIN', '.github/workflows', 'yaml_fields', 'UNKNOWN', 'YAML_PARSER_UNAVAILABLE')
+    else:
+        def get(node, key):
+            if not isinstance(node, MappingNode):
+                return None
+            matches = [v for k, v in node.value if isinstance(k, ScalarNode) and k.value == key]
+            if len(matches) > 1:
+                raise ValueError('DUPLICATE_YAML_KEY')
+            return matches[0] if matches else None
+        def field(file, node, kind, location, custom=False):
+            if node is None:
+                return
+            if not isinstance(node, ScalarNode):
+                status, code = 'UNKNOWN', 'NONSCALAR_PATH'
+            else:
+                status, code = classify_declared_path(node.value, kind, entries, core)
+                if custom and kind not in ('reusable_workflow', 'checkout_path') and code in (
+                        'TRACKED_STATIC_BINDING', 'DIRECTORY_IS_FILE', 'CORE_GIT_ROOT_MISMATCH_CANDIDATE',
+                        'DIRECTORY_GENERATED_OR_MISSING', 'LOCAL_ACTION_GENERATED_OR_MISSING', 'ARTIFACT_RUNTIME_OUTPUT',
+                        'LINK_OR_GITLINK_BOUNDARY', 'PATH_CASE_MISMATCH'):
+                    status, code = 'UNKNOWN', 'CUSTOM_CHECKOUT_BINDING'
+            record('MAIN', file, location, status, code, node.start_mark.line + 1, node.start_mark.column + 1)
+        for name, (file, _) in sorted(roots.items()):
+            try:
+                doc = yaml.compose(git('show', ref + ':' + file).decode('utf-8'), Loader=yaml.SafeLoader)
+                if not isinstance(doc, MappingNode):
+                    raise ValueError('WORKFLOW_NOT_MAPPING')
+                jobs = get(doc, 'jobs')
+                if not isinstance(jobs, MappingNode):
+                    raise ValueError('JOBS_NOT_MAPPING')
+                seen_jobs = set()
+                for key, job in jobs.value:
+                    if not isinstance(key, ScalarNode) or not isinstance(job, MappingNode):
+                        raise ValueError('JOB_NOT_MAPPING')
+                    if key.value in seen_jobs:
+                        raise ValueError('DUPLICATE_JOB_ID')
+                    seen_jobs.add(key.value)
+                    jid = 'jobs.' + key.value
+                    use = get(job, 'uses')
+                    if isinstance(use, ScalarNode) and use.value.startswith(('./', '$/')):
+                        field(file, use, 'reusable_workflow', jid + '.uses')
+                    steps_node = get(job, 'steps')
+                    steps = steps_node.value if isinstance(steps_node, SequenceNode) else []
+                    custom = False
+                    checkout_count = 0
+                    for step in steps:
+                        action = get(step, 'uses')
+                        if isinstance(action, ScalarNode) and action.value.startswith('actions/checkout@'):
+                            checkout_count += 1
+                            opts = get(step, 'with')
+                            if any(get(opts, k) is not None for k in ('path', 'repository', 'ref', 'sparse-checkout')):
+                                custom = True
+                    custom = custom or checkout_count > 1
+                    # Effective working directory: step > job > workflow.
+                    global_wd = get(get(get(doc, 'defaults'), 'run'), 'working-directory')
+                    job_wd = get(get(get(job, 'defaults'), 'run'), 'working-directory')
+                    for i, step in enumerate(steps):
+                        loc = jid + '.steps[' + str(i) + ']'
+                        action = get(step, 'uses')
+                        if get(step, 'run') is not None:
+                            wd = get(step, 'working-directory') or job_wd or global_wd
+                            field(file, wd, 'working_directory', loc + '.effective_working_directory', custom)
+                        if isinstance(action, ScalarNode):
+                            if action.value.startswith('./'):
+                                field(file, action, 'local_action', loc + '.uses', custom)
+                            elif action.value.startswith('actions/checkout@'):
+                                field(file, get(get(step, 'with'), 'path'), 'checkout_path', loc + '.with.path')
+                            elif action.value.startswith('actions/upload-artifact@'):
+                                field(file, get(get(step, 'with'), 'path'), 'artifact_path', loc + '.with.path', custom)
+            except (ValueError, TypeError, AttributeError, yaml.YAMLError, OSError, subprocess.SubprocessError):
+                record('MAIN', file, 'yaml_fields', 'UNKNOWN', 'WORKFLOW_PARSE_OR_READ_ERROR')
+    for index, item in enumerate(observations):
+        status, code = classify_observation(item)
+        obj = item if isinstance(item, dict) else {}
+        record(str(obj.get('surface', 'UNKNOWN')), str(obj.get('owner', 'UNKNOWN')),
+               str(obj.get('kind', 'UNKNOWN')) + ':' + str(obj.get('identity', index)),
+               status, code, evidence=obj.get('evidence_ref') or 'NOT_SUPPLIED')
+    counts = Counter(row['status'] for row in rows)
+    return {'ref': ref, 'core_relative_to_git': core, 'definition_count': len(defs), 'root_workflow_count': len(roots),
+            'observations': len(observations), 'counts': dict(sorted(counts.items())), 'findings': rows,
+            'scope': 'PINNED_GIT_TREE_AND_SUPPLIED_SANITIZED_RECEIPTS_ONLY',
+            'runtime_status': 'NOT_PROVEN', 'automatic_repair': False,
+            'status': 'REVIEW_REQUIRED' if any(row['status'] != 'PASS' for row in rows) else 'STATIC_SCOPE_PASS'}
+
+
+def self_test_deviations():
+    import unittest
+    class Cases(unittest.TestCase):
+        def test_paths(self):
+            entries = {'CentralDark-Core': ('040000', ''), 'CentralDark-Core/scripts': ('040000', ''),
+                       'file': ('100644', ''), 'link': ('120000', ''), 'submodule': ('160000', ''),
+                       '.github/workflows/a.yml': ('100644', ''), 'action/action.yml': ('100644', '')}
+            cases = [
+                ('CentralDark-Core/scripts', 'working_directory', 'PASS', 'TRACKED_STATIC_BINDING'),
+                ('scripts', 'working_directory', 'REVIEW', 'CORE_GIT_ROOT_MISMATCH_CANDIDATE'),
+                ('centraldark-core/scripts', 'working_directory', 'REVIEW', 'PATH_CASE_MISMATCH'),
+                ('F:/CentralDark', 'working_directory', 'REVIEW', 'ABSOLUTE_ENV_BINDING'),
+                ('/srv/centraldark/source', 'working_directory', 'REVIEW', 'ABSOLUTE_ENV_BINDING'),
+                ('//server/share', 'working_directory', 'REVIEW', 'ABSOLUTE_ENV_BINDING'),
+                ('F:CentralDark', 'working_directory', 'FAIL', 'WINDOWS_DRIVE_RELATIVE'),
+                ('../outside', 'checkout_path', 'FAIL', 'WORKSPACE_ESCAPE'),
+                ('a/../b', 'checkout_path', 'REVIEW', 'PARENT_SEGMENT'),
+                ('link/child', 'checkout_path', 'UNKNOWN', 'LINK_OR_GITLINK_BOUNDARY'),
+                ('submodule/child', 'working_directory', 'UNKNOWN', 'LINK_OR_GITLINK_BOUNDARY'),
+                ('file', 'working_directory', 'FAIL', 'DIRECTORY_IS_FILE'),
+                ('./.github/workflows/a.yml', 'reusable_workflow', 'PASS', 'TRACKED_STATIC_BINDING'),
+                ('$/.github/workflows/a.yml', 'reusable_workflow', 'PASS', 'TRACKED_STATIC_BINDING'),
+                ('./CentralDark-Core/.github/workflows/a.yml', 'reusable_workflow', 'FAIL', 'REUSABLE_WORKFLOW_WRONG_ROOT'),
+                ('./.github/workflows/missing.yml', 'reusable_workflow', 'FAIL', 'REUSABLE_WORKFLOW_MISSING'),
+                ('.github/workflows/missing.yml', 'scheduled_entrypoint', 'FAIL', 'SCHEDULE_ENTRYPOINT_MISSING'),
+                ('.github/workflows/a.yml', 'scheduled_entrypoint', 'PASS', 'TRACKED_STATIC_BINDING'),
+                ('./action', 'local_action', 'PASS', 'TRACKED_STATIC_BINDING'),
+                ('./generated', 'local_action', 'UNKNOWN', 'LOCAL_ACTION_GENERATED_OR_MISSING'),
+                ('generated', 'working_directory', 'UNKNOWN', 'DIRECTORY_GENERATED_OR_MISSING'),
+                ('out', 'artifact_path', 'UNKNOWN', 'ARTIFACT_RUNTIME_OUTPUT'),
+                ('new-folder', 'checkout_path', 'PASS', 'LEXICAL_CHECKOUT_BINDING'),
+                ('${{ matrix.dir }}', 'working_directory', 'UNKNOWN', 'DYNAMIC_OR_GLOB'),
+            ]
+            for value, kind, status, code in cases:
+                with self.subTest(value=value, kind=kind):
+                    self.assertEqual(classify_declared_path(value, kind, entries, 'CentralDark-Core'), (status, code))
+        def test_evidence(self):
+            base = {'evidence_ref': 'fixture', 'expected_sha': 'a'*40, 'observed_sha': 'b'*40}
+            cases = [
+                ({'kind': 'source_sync', **base}, ('REVIEW', 'SOURCE_DRIFT')),
+                ({'kind': 'deploy_status', **base, 'claimed_synced': True}, ('FAIL', 'FALSE_GREEN_SYNC')),
+                ({'kind': 'deploy_status', **base, 'observed_sha': '0', 'claimed_synced': True}, ('FAIL', 'FALSE_GREEN_SYNC')),
+                ({'kind': 'source_sync', **base, 'observed_sha': '0'}, ('UNKNOWN', 'SHA_PROOF_MISSING')),
+                ({'kind': 'source_sync', **base, 'observed_sha': 'a'*40}, ('PASS', 'EXACT_SOURCE_SHA')),
+                ({'kind': 'worktree', 'dirty_count': 187, **base}, ('REVIEW', 'LOCAL_CHANGES_PRESERVE')),
+                ({'kind': 'logs_ingest', 'tracked_sources': 0, 'last_ingest': 'NEVER_RUN', **base}, ('UNKNOWN', 'LOG_COVERAGE_UNPROVEN')),
+                ({'kind': 'ci_run', 'status': 'queued', **base}, ('UNKNOWN', 'CI_NOT_COMPLETED')),
+                ({'kind': 'ci_run', 'status': 'completed', 'conclusion': 'failure', **base}, ('FAIL', 'CI_FAILURE')),
+                ({'kind': 'runner', 'state': 'inactive', **base}, ('REVIEW', 'NAMED_RUNNER_INACTIVE')),
+                ({'kind': 'source_sync'}, ('UNKNOWN', 'EVIDENCE_MISSING')),
+            ]
+            for item, expected in cases:
+                with self.subTest(item=item):
+                    self.assertEqual(classify_observation(item), expected)
+    result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(Cases))
+    if not result.wasSuccessful():
+        raise SystemExit(1)
+    print('DEVIATION_CLASSIFIER_SELF_TEST=PASS cases=35')
+
+
 args = sys.argv[1:]
+if args == ['--self-test-deviations']:
+    self_test_deviations()
+    sys.exit(0)
+if args and args[0] == '--classify-deviations':
+    import argparse
+    parser = argparse.ArgumentParser(description='Read-only !MUTACAO path and evidence classification')
+    parser.add_argument('--ref', required=True)
+    parser.add_argument('--observations', type=Path)
+    parser.add_argument('root', nargs='?')
+    opts = parser.parse_args(args[1:])
+    try:
+        observed = json.loads(opts.observations.read_text(encoding='utf-8-sig')) if opts.observations else []
+        if not isinstance(observed, list):
+            raise ValueError('OBSERVATIONS_NOT_LIST')
+        report = inspect_ref_deviations(resolve_contract_root(opts.root), opts.ref, observed)
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+        print(json.dumps({'status': 'UNKNOWN', 'reason': type(exc).__name__, 'runtime_status': 'NOT_PROVEN'}))
+        sys.exit(2)
+    print(json.dumps(report, ensure_ascii=True, indent=2))
+    sys.exit(0 if report['status'] == 'STATIC_SCOPE_PASS' else 2)
 if args == ['--self-test-locations']:
     self_test_locations()
     sys.exit(0)
