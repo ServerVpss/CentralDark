@@ -140,3 +140,12 @@ Fonte: [RASTRO #2266 - checklist e consolidado](https://github.com/ServerVpss/Ce
 - R02: falso bloqueio de foco corrigido ao recuperar `SetFocus()` da receita anterior. R05: lista vazia de janelas contrariada pela observacao direta do chat aberto no monitor designado; causa exata do enumerador nao medida. Correcao: REUSE_BEFORE_CREATION, remapeamento apenas da ancora afetada, filtros nativos e agrupamento de chamadas do owner. Nao fixar handles, coordenadas ou dados privados dos recibos.
 - Reuso: consultar a receita multijanelas da Skill Mae, FAST_FILTER_50MS e gates desta skill. Preservar os testes locais e o transporte como estados distintos. Sem novo motor, watcher, scheduler ou alteracao do executor Paperclip neste delta.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+
+
+<!-- CENTRALDARK_SEGREDO_FOUR_SURFACE_GUARD_20261208 -->
+## Aprendizado e contraprova - quarto destino obrigatorio (08/12/2026)
+
+CHEFE identificou a lacuna do metodo de fechamento: MAIN, Casa e Hermes foram conferidos, mas a propria entrada @SEGREDO AGENTE REMOTO no ChatGPT ficou antiga. A leitura real da skill instalada, confrontada com a MAIN que continha a cristalizacao das dez rodadas, encontrou divergencia em SKILL.md, references/owners-e-recibo.md e assets/icon.svg (9 arquivos em ambos). Nao era falta de responsabilidade individual: a lista de destinos da secao 7 estava incompleta. A correcao preserva o owner, torna explicita a quarta superficie e exige o verificador read-only `scripts/verify_evolution.py` antes de fechamento. Contraprova local: oito testes automatizados (todos os destinos presentes, omissao de cada destino, ChatGPT antigo/parcial/com extra, alias de candidato, ZIP corrompido, divergencia Casa/Hermes); na leitura real antiga retornou PENDING. Conteudo igual nao autentica a origem do readback nem comprova instalacao ou uso. Sem acesso de escrita da biblioteca, entregar o ZIP completo para atualizar a mesma entrada, manter PENDENTE ate readback real e preservar o ultimo verde. Nenhum novo protocolo, segunda skill ou nova rodada de comunicacao.
+
+Fonte: [RASTRO original e fechamento](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194). Registrar o recibo de publicacao e as leituras dos quatro destinos no mesmo fio; nao declarar a biblioteca atualizada por causa do commit.
+<!-- /CENTRALDARK_SEGREDO_FOUR_SURFACE_GUARD_20261208 -->
