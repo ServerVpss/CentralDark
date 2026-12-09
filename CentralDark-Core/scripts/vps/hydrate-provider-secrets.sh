@@ -10,11 +10,12 @@ umask 077
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 RESOLVER="$SCRIPT_DIR/resolve-vault-paths.py"
 
-if [[ "${1:-}" == "--locate-only" ]]; then
-  exec python3 "$RESOLVER" --status
-fi
+case "${1:-}" in
+  --locate-only) shift; exec python3 "$RESOLVER" --status "$@" ;;
+  --hermes-status) shift; exec python3 "$RESOLVER" --hermes-status "$@" ;;
+esac
 if [[ "$#" -ne 0 ]]; then
-  echo "USO: $0 [--locate-only]" >&2
+  echo "USO: $0 [--locate-only|--hermes-status]" >&2
   exit 64
 fi
 

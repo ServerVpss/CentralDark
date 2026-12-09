@@ -365,3 +365,8 @@ Ledger: PR-mãe `#1562`.
 - [[00-LEIA-PRIMEIRO]] — portão de entrada
 - [[MAPA-DO-CEREBRO]] — visão geral
 - [[CONSCIENCIA]] — documento mestre
+
+
+## Aplicação ao Gateway Hermes: credenciais e capacidades
+
+Quando a intenção exigir credencial ou ferramenta, localizar a capacidade nativa no perfil autorizado antes de procurar caminhos legados. A descoberta de metadados reutiliza o resolvedor `scripts/vps/resolve-vault-paths.py` e o contrato [EasyPanel — descoberta portável](../../infra/easypanel/README.md). No Gateway, preferir ferramentas nativas e o escopo de credencial do próprio perfil; skills declaram apenas os requisitos necessários permitidos pelo Hermes; plugins usam o contrato de `agent.secret_scope`. Não universalizar passthrough, não transferir credenciais de um perfil a outro, não usar o endpoint de reveal para descoberta, não substituir autenticação por presença de variável. Expandir somente o consumidor cuja lacuna foi medida; preservar os fallbacks existentes até contraprova de equivalência. A existência deste contrato não prova adoção ou instalação por todas as skills/plugins.
