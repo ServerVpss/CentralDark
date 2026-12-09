@@ -29,6 +29,9 @@ updated: 2026-09-28
 
 **Entrada universal e reproduzível:** por GitHub, MCP CentralDark, checkout local, Hermes CLI, Desktop, Web ou VPS, recuperar BOOT → LEIA no mesmo ref canônico; depois RULES, Skill Mãe e receita !EVOLVE pelos caminhos do BOOT, com SHA e leitura efetivos. Usar aprendizado, lembrança e último checkpoint pertinentes, não memória em massa. Reconhecimento do resolvedor não prova que a superfície o executou. Em erro de limite por despacho, seguir [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros), reconciliar objetos/ref antes de repetir e respeitar cota e Retry-After.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
+**!MUTAÇÃO / #MUTAÇÃO — testar os próprios testes:** subgatilho do `!CENTRALDARK`, reconhecido no resolvedor do ciclo mestre. Abrir a [receita MUTACAO da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao) com fontes pesquisadas, bancada Segredo Agente Remoto, operadores, resultados e próximo passo. Aplicar em cópia isolada, com suite congelada, contraprova, !EVOLVE e !RASTRO; não amplia permissões nem comprova execução do consumidor por reconhecimento.
+<!-- /CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
 <!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 **Especificação antes do enxame:** no ciclo existente, aplicar [RULES.md — especificação antes da delegação](RULES.md#especificação-antes-da-delegação) e herança de critérios TLC23. Registrar aceite pequeno, verificável, antes de delegar/editar; testes automatizados antes de merge, sem alterar o objetivo. Não manipular valores de segredos, executar migração em produção ou excluir operacionalmente sem revisão/aprovação humana do alvo. !EVOLVE revisa a qualidade do aceite e o retrabalho. Nenhuma nova porta de entrada.
 <!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->

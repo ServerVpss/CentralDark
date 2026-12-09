@@ -425,6 +425,19 @@ failure_discriminant:
   no_new_architecture: true
 
 supporting_methods:
+  MUTACAO:
+    meaning: MUTATION_TESTING_OF_EXISTING_TEST_EFFECTIVENESS
+    aliases: ["!MUTAÇÃO", "#MUTAÇÃO"]
+    owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao"
+    ontology: METHOD_NOT_AGENT_OR_ROUTER
+    mode: ISOLATED_CONTROLLED_COUNTERPROOF
+    default_routing: false
+    may_write_canonical: false
+    grants_authority: false
+    followup: [CONTRAPROVA, EVOLVE, RASTRO]
+    baseline_and_same_mutant_batch: REQUIRED
+    no_live_fault_injection: true
+    execution_proof_required: true
   FABLE_LOOP:
     meaning: READ_ONLY_CALIBRATION_AND_STABILIZATION
     owner: .agents/skills/fable-loop/SKILL.md

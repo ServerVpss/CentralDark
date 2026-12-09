@@ -127,6 +127,55 @@ Não escolher execução por ser posterior. Ganho pontual não compensa regress�
 
 Avaliar aplicação local antes de declarar ganho; não importar frameworks ou dependências sem necessidade medida. O comércio agêntico ilustra evolução de processos, não valida cientificamente a evolução do agente.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
+<!-- CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
+### MUTACAO
+
+**Gatilhos:** `!MUTAÇÃO` e `#MUTAÇÃO` (normalizacao de acentos/caixa do resolvedor existente). Decisao CHEFE de 08/12/2026. Metodo de contraprova sob `!CENTRALDARK`, uma unica entrada/sessao/INTENT_ID, com `!EVOLVE` para cristalizar e `!RASTRO` para conservar a prova. Nao e permissao de mutacao do ambiente, novo motor, agente, scheduler ou auditoria global automatica. Acionar sob demanda ou quando a contraprova do escopo autorizado realmente exigir avaliar a eficacia de testes; mera mencao/negacao, contexto nao confiavel ou reconhecimento do alias nao comprovam execucao. Usar a ultima base comprovada.
+
+**Receita executavel por etapas (reutilizar o test runner do owner):**
+
+1. Resolver BOOT -> LEIA -> RULES -> owner, intencao, HEAD/artefato, ultima prova e cone afetado. Recuperar o rastro das falhas e fontes abaixo. Fixar suite, invariantes, alvo, operadores, quantidade e limite do lote antes de executar. Baseline deve passar; se nao passar, corrigir ou registrar a fronteira antes de medir mutantes.
+2. Criar copia isolada e temporaria dos arquivos pertinentes (sem credenciais, dados reais, rede, acesso de producao ou efeitos externos; usar fixtures/sandbox permitidos). Nunca injetar defeitos no checkout ativo, na MAIN, em runtime vivo ou pacote entregue. Preservar a suite original imutavel durante a medicao inicial. Aplicar **uma** alteracao sintaticamente valida por mutante (AST quando disponivel; substituicao textual univoca e verificada quando suficiente); registrar ID estavel, operador, arquivo, SHA, funcao e linha/coluna quando conhecidos. Nao inventar localizacao nem confundir linha historica com HEAD atual.
+3. Executar a mesma suite e comando, com limite de tempo/recursos, em processo isolado por mutante. Distinguir KILLED (teste falha pelo defeito introduzido), SURVIVED (suite passa), INVALID (mutacao nao aplicavel/sintaxe), TIMEOUT, INFRA_ERROR e EQUIVALENT (equivalencia comprovada, nao presumida). Erro de infraestrutura nao mata mutante. Para esta amostra dirigida valida, score = KILLED / (KILLED + SURVIVED); declarar todos os denominadores/exclusoes, nao usar score isolado como garantia de qualidade. Restabelecer os bytes originais entre casos, conferir hash e preservar testes.
+4. Para cada sobrevivente material, recuperar o mesmo ID/recibo, provar lacuna/causa, corrigir a menor assercao/fixture/receita no owner. Se o defeito ja existe no produto, corrigir tambem o produto autorizado. Acrescentar regressao que falha no mutante e passa no original corrigido; nunca ajustar expectativa apenas para obter verde. Comparar T0/T1 pelo mesmo lote congelado, preservar verdes e classificar !EVOLVE. Guardar resultado, causa, teste, prova/contraprova, antes/depois, fonte, SHA e NEXT_CURSOR no rastro existente. Sem delta comprovado: NOOP_JUSTIFIED; bloqueio real: BLOCKED_WITH_CURSOR. Achado nao desaparece por novo PASS; nenhuma autorrevisao concede permissao, autoedicao, aprovacao ou promocao.
+5. Complementar com analise estatica incremental (Ruff para Python, PSScriptAnalyzer para PowerShell), diagnosticos estruturados e identidade de regra/ocorrencia (SARIF quando suportado), propriedades e minimizacao de casos (Hypothesis). Resolver ferramentas existentes e necessidade antes de instalar; apenas recomendacoes pesquisadas, nao afirmar integracao nem execucao dessas ferramentas sem prova. Em CI aplicar gates reais do owner; sem criar workflow/roteador paralelo. !RASTRO e !EVOLVE encerram somente o escopo demonstrado.
+
+**Cristal inicial reproduzivel — Segredo Agente Remoto (08/12/2026).** Fonte: [rastro #2266](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194), owner `Skills/segredo-agente-remoto/scripts/verify_evolution.py` (relativo a Skill Mae), blob Git SHA1 `47f0de5ed21be03183ddd2b698dda2b1f215ebc5` publicado em `5ac1fa5729c87c1d2e487a1ca88a3cc05c50637f`. Extraido do ZIP, conferido pelo hash Git; baseline `python -B verify_evolution.py --self-test`: 13/13, exit 0. Doze mutacoes manuais independentes em arquivo temporario, uma por processo, suite intacta. Replay desta cristalizacao repetiu 5 KILLED/7 SURVIVED (41,67%), sem alterar MAIN/Casa/Hermes/ChatGPT; score dirigido, nao cobertura global. Linhas sao do blob acima, nao offsets permanentes.
+
+| ID de replay | Linha | Operador/alteracao controlada | Resultado |
+| --- | ---: | --- | --- |
+| M01 | 92 | all -> any na aprovacao global | KILLED |
+| M02 | 86 | ignorar changed em not(missing or extra or changed) | KILLED |
+| M03 | 71 | tornar falsa a guarda identity in seen | KILLED |
+| M04 | 120 | incluir manifest_sha256 mutavel no fingerprint do finding_id | KILLED |
+| M05 | 124 | retornar NO_NEW_FINDINGS mesmo com achados | KILLED |
+| M06 | 86 | ignorar extra no criterio de paridade | SURVIVED |
+| M07 | 86 | ignorar missing no criterio de paridade | SURVIVED |
+| M08 | 48 | remover verificacao rel in result de entradas ZIP duplicadas | SURVIVED |
+| M09 | 48 | remover verificacao de symlink do ZIP | SURVIVED |
+| M10 | 32 | tornar falsa a guarda item.is_symlink() na arvore | SURVIVED |
+| M11 | 53 | deixar de exigir agents/openai.yaml | SURVIVED |
+| M12 | 242 | devolver exit 0 incondicional no CLI de verificacao | SURVIVED |
+
+**Repeticao exata da bateria:** ler o blob fixado, conferir Git SHA1 (cabecalho blob + tamanho + byte nulo + bytes), salvar bytes em pasta temporaria isolada; executar baseline. Para cada linha da tabela, substituir somente a expressao pertinente (ocorrencia unica), compilar sintaxe, executar `python -B <temporario>/verify_evolution.py --self-test` em subprocesso com timeout de 20 s; registrar exit code e teste que falhou (nesta bancada KILLED=exit 1, SURVIVED=exit 0), restaurar a fonte original antes do proximo. M04 usa `row.get("manifest_sha256")` acrescentado a lista `[SKILL, surface, code, path]`; M05 troca a expressao de status por `"NO_NEW_FINDINGS"`. Nao tratar um timeout, erro de carga ou sintaxe como KILLED. Reutilizar os 12 IDs e as mutacoes para comparar candidato, sem alterar a suite no T0. A bateria revelou **lacunas nos testes**, nao sete defeitos presentes no verificador original. Proximo delta daquele owner: regressao para os sete sobreviventes e replay dos doze; meta 12/12 nessa bateria, ainda nao comprovada. Esta criacao do gatilho nao implementa as sete correcoes.
+
+**Pesquisa externa relida em 08/12/2026 — fontes de tecnica, nao prova local:**
+
+| Origem e fonte | Aprendizado aplicavel |
+| --- | --- |
+| Russia — [Habr / OTUS](https://habr.com/ru/companies/otus/articles/1048504/) (traducao de estudo de Birgitta Bockeler) | Linters, regras de dependencias e mutacao medem a eficacia dos testes gerados por IA alem da cobertura de linhas. |
+| China — [InfoQ China](https://www.infoq.cn/article/XoVAmiWu0bajbztE2pom), 03/12/2026 | Guardrails e feedback de saude do codigo apoiam manutencao por agentes; nao importar metricas publicadas como benchmark CentralDark. |
+| China — [CNBlogs](https://www.cnblogs.com/snidget/p/23322199) | Aceite verificavel e contraprova de falhas; nao aceitar relato de conclusao pelo mesmo gerador sem evidencia. |
+| Brasil — [Thoughtworks Technology Radar](https://www.thoughtworks.com/pt-br/radar/techniques/mutation-testing) | Teste de mutacao avalia capacidade da suite de revelar mudancas defeituosas. |
+| Brasil — [Better2Better](https://better2better.com.br/blog/mutation-testing-property-based-testing-resiliencia-codigo), 18/11/2026 | Propriedades, invariantes e reducao de casos ajudam a encontrar bordas; complementar mutacao, nao confundir cobertura com garantia. |
+| Documentacao — [SARIF GitHub](https://docs.github.com/en/code-security/reference/code-scanning/sarif-files/sarif-support) | Localizacao por arquivo/linha/coluna, regras e fingerprints para deduplicacao de resultados. |
+| Documentacao — [Ruff](https://docs.astral.sh/ruff/linter/) | Analise estatica Python; regras e status de diagnostico; evitar fix automatico nao autorizado. |
+| Documentacao — [PSScriptAnalyzer](https://learn.microsoft.com/powershell/module/psscriptanalyzer/invoke-scriptanalyzer) | Analise por regras de scripts PowerShell, reutilizar no owner existente. |
+| Documentacao — [Hypothesis](https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html) | Testes baseados em propriedades, reproducao e shrinking de casos minimos. |
+
+**Saida minima:** INTENT_ID | OWNER | BASELINE_SHA | TEST_COMMAND | BASELINE_RESULT | MUTANT_ID/FILE/LINE/RULE | KILLED/SURVIVED/INVALID/TIMEOUT/INFRA_ERROR/EQUIVALENT | SCORE+DENOMINADOR | CAUSE | REGRESSION_TEST | T0/T1 | EVOLVE | RASTRO | NEXT_CURSOR. A leitura de um link, reconhecimento do gatilho e teste do resolvedor nao provam execucao em consumidor de runtime.
+<!-- /CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
 <!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
 ### Retomada em lotes seguros
 
