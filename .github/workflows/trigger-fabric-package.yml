@@ -328,7 +328,7 @@ jobs:
           persist-credentials: false
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🧪 Provar compressão 71 → 7 → 1 CLOCK → 1 DISPATCHER
         working-directory: CentralDark-Core
