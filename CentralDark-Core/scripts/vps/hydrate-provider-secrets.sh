@@ -1,15 +1,53 @@
 #!/usr/bin/env bash
-# GitHub Actions credentials → cofre canônico /etc/centraldark/secrets/. Nunca echo de valor.
-# O legado /root/CentralDark/secrets é link para o mesmo cofre na VPS; não criar cópias.
+# Reidrata providers no cofre EXISTENTE encontrado pelo inventario portavel.
+# #OBSERVACOES#
+# @owner: scripts/vps/hydrate-provider-secrets.sh
+# @doc_ref: infra/easypanel/README.md
+# @last_updated: 2026-12-09T00:00:00Z
+# @implementado: resolver local real antes de escrever, sem criar cofre paralelo
 set -euo pipefail
 umask 077
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+RESOLVER="$SCRIPT_DIR/resolve-vault-paths.py"
+
+case "${1:-}" in
+  --locate-only) shift; exec python3 "$RESOLVER" --status "$@" ;;
+  --hermes-status) shift; exec python3 "$RESOLVER" --hermes-status "$@" ;;
+esac
+if [[ "$#" -ne 0 ]]; then
+  echo "USO: $0 [--locate-only|--hermes-status]" >&2
+  exit 64
+fi
+
+ROOT=""
+ROOT_RC=0
+ROOT="$(python3 "$RESOLVER" --root provider 2>/dev/null)" || ROOT_RC=$?
+if [[ "$ROOT_RC" -eq 3 ]]; then
+  echo "HYDRATE_BLOCKED=AMBIGUOUS_PROVIDER_VAULT" >&2
+  exit 3
+fi
+if [[ -z "$ROOT" ]]; then
+  if [[ "${CENTRALDARK_VAULT_CREATE:-0}" != "1" ]]; then
+    echo "HYDRATE_BLOCKED=NO_EXISTING_PROVIDER_VAULT" >&2
+    exit 2
+  fi
+  ROOT="$(python3 "$RESOLVER" --planned-root)"
+  mkdir -p -m 700 "$ROOT"
+fi
+# Compatibilidade: nao escrever no env_file do Docker/EasyPanel por inferencia.
+MCP_ENV="$(python3 "$RESOLVER" --file legacy-mcp 2>/dev/null || true)"
+export CENTRALDARK_RESOLVED_VAULT_ROOT="$ROOT"
+export CENTRALDARK_RESOLVED_MCP_LEGACY_ENV="$MCP_ENV"
+
 python3 - <<'PY'
 import os
 from pathlib import Path
 
-root = Path("/etc/centraldark/secrets")
-root.mkdir(mode=0o700, exist_ok=True)
-mcp_env = Path("/root/CentralDark/apps/modulos/mcp/.env")
+root = Path(os.environ["CENTRALDARK_RESOLVED_VAULT_ROOT"])
+if not root.is_dir():
+    raise SystemExit("HYDRATE_BLOCKED=VAULT_ROOT_NOT_DIRECTORY")
+legacy_env = os.environ.get("CENTRALDARK_RESOLVED_MCP_LEGACY_ENV", "")
+mcp_env = Path(legacy_env) if legacy_env else None
 
 
 def first(*keys: str) -> tuple[str, str]:
@@ -47,7 +85,7 @@ def upsert_secret_file(filename: str, canonical_key: str, *alts: str) -> None:
 
 def upsert_mcp_env(canonical_key: str, *alts: str) -> None:
     key, val = first(canonical_key, *alts)
-    if not val or not mcp_env.exists():
+    if not val or mcp_env is None or not mcp_env.is_file():
         return
     lines = [ln for ln in mcp_env.read_text().splitlines() if not ln.startswith(canonical_key + "=") and not any(ln.startswith(a + "=") for a in alts)]
     lines.append(f"{canonical_key}={val}")

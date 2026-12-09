@@ -1,0 +1,13 @@
+/* Product profile: uses the canonical CentralDark shell; no separate frontend. */
+.remote-setup { width: min(100% - 3rem, 610px); margin: clamp(24px, 7vh, 68px) auto; color: #e8ebef; font: 16px/1.55 "Segoe UI", sans-serif; }
+.remote-setup h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 6px 0 12px; }
+.remote-setup-eye { display: block; width: 52px; height: 52px; color: #e6bd75; margin-bottom: 18px; }
+.remote-setup-eye svg { width: 100%; height: 100%; }
+.remote-eyebrow { color: #e6bd75; font-size: 12px; font-weight: 700; letter-spacing: .13em; }
+.remote-destination { display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #151b23; border: 1px solid #655334; border-radius: 12px; padding: 16px; margin: 24px 0 14px; }
+.remote-destination > span { overflow-wrap: anywhere; }
+.remote-setup button { font: inherit; padding: 8px 15px; color: inherit; border: 1px solid #c29744; border-radius: 8px; white-space: nowrap; }
+.remote-setup button.remote-primary { display: block; background: #e6bd75; color: #0c1017; font-weight: 700; margin-top: 16px; }
+.remote-setup button:disabled { opacity: .55; }
+.remote-setup button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.remote-setup progress { accent-color: #e6bd75; width: 100%; }

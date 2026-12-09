@@ -6,6 +6,26 @@ updated: 2026-08-21
 ---
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
+ 
+**Intenção prioritária do CHEFE — Core privado e Hermes nativo (09/12/2026):** recuperar sempre que pertinente a [visão do item 62](../../PENDENCIAS.md#62-centraldark--os--distribuição-adaptativa-desktop-integrado-e-infraestrutura-comercial-futura---futuro-30112026) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`): um produto, Hermes nativo, scripts e skills nos owners corretos, Core exclusivo no GitHub privado e acesso externo por API/MCP autorizada como direção futura. Trazer essa intenção à conversa antes de sugerir arquitetura, aprendizado ou distribuição; não confundir desejo com implantação comprovada.
+
+**Ponte de recuperação — restart MCP (08/12/2026 BRT):** recuperar o [aprendizado de cofres](../APRENDIZADOS.md#aprendizado--localizar-cofres-por-âncoras-relativas-e-observações-verificadas-09122026) e o [mapa EasyPanel](../../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt). Próximo cursor: integrar o resolvedor ao consumidor Docker/EasyPanel real, não ao PM2 legado. Fio [PR #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
+
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+### Lembranca util — o ultimo verde vira base da proxima cristalizacao (08/12/2026)
+
+O CHEFE confirmou nas dez rodadas SOL/DOT que a evolucao precisa herdar a receita aprovada, nao redescobrir o metodo. Em falha de foco, recuperar a ultima receita antes de pedir intervencao; papel pelo monitor designado, chat vivo confirmado, lista vazia nao prova ausencia. Retomar checklist/NEXT_CURSOR, eliminar verificacoes e avisos redundantes, manter envio unico, guardas essenciais, readback e cleanup. R01-R10: 10/10 retornos textuais; 50 ms nominal nao e latencia total (71,52 ms de intervalo medio observado na R10). Consulte [Aprendizados](../APRENDIZADOS.md#aprendizado--cada-cristalizacao-herda-o-ultimo-metodo-aprovado-08122026), [skill](../../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md), [receita executavel](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194). Ponte de memoria, nao prova de consumo universal ou autonomia continua.
+
+
+**Ponte de recuperacao:** lembrar dos quatro destinos da evolucao de Segredo Agente Remoto, inclusive a entrada instalada @SEGREDO AGENTE REMOTO no ChatGPT. Antes de fechar, executar o guardrail da secao 7; pacote preparado nao comprova instalacao. Ausencia ou divergencia => PENDENTE.
+
+
+**Ponte do verificador para !EVOLVE:** recuperar finding_id e ultimo verde; toda falha material detectada exige tratamento, teste e aprendizado no owner existente. Nao fechar achado antigo por um PASS novo. Bloqueio real conserva cursor, sem ampliar permissoes.
+
+**Ponte de recuperação:** !MUTAÇÃO e #MUTAÇÃO entram no !CENTRALDARK; [receita e bancada da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Usar teste isolado de eficácia da suite, baseline, mutante por execução, causa, regressão e !EVOLVE. Primeiro cristal: 5/12 detectados; sete lacunas a tratar, não aprovação inventada.
+
+**Ponte !MULTIBÚSSOLA:** antes de !MUTAÇÃO, recuperar o último verde e medir MAIN/Casa/WSL/VPS/CI/logs pelo owner real; comparar identidade e caminho relativo ao root correto. Falso verde SHA ausente nunca sincronizado. Reusar classificador e replay 12/12 dirigido, não varredura genérica ou reset. Consulte a receita MUTACAO.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
 <!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
 ### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (06/12/2026)

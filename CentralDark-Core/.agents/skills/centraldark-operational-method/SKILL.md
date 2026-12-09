@@ -132,7 +132,7 @@ Toda receita operacional da CentralDark, inclusive a integracao visual Hermes, r
 - [centraldark-oracle-surface](Skills/centraldark-oracle-surface/SKILL.md)
 - [centraldark-reuse-runtime](Skills/centraldark-reuse-runtime/SKILL.md)
 - [centraldark-unified-surface-parity](Skills/centraldark-unified-surface-parity/SKILL.md)
-- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE.
+- [centraldark-visual-studio-build](Skills/centraldark-visual-studio-build/SKILL.md) — localizar funções e referências, listar erros, depurar, testar e compilar com o Visual Studio da Casa; reutiliza as ferramentas existentes. Carregamento real pelo Hermes ainda PENDENTE. Revisao pos-uso obrigatoria: [criterios](Skills/centraldark-visual-studio-build/criterios/README.md), [checklist](Skills/centraldark-visual-studio-build/criterios/CHECKLIST.md), [roadmap e integracao do funil](Skills/centraldark-visual-studio-build/criterios/ROADMAP.md). Aplicar !EVOLVE no owner; UPDATED, NOOP_JUSTIFIED ou BLOCKED com prova e cursor. Preservar gates e separar sincronizacao de consumo.
 - [centraldark-vscode-log-bridge](Skills/centraldark-vscode-log-bridge/SKILL.md)
 - [michelin-3-estrelas](Skills/michelin-3-estrelas/SKILL.md)
 - [reconciliacao-diaria-centraldark](Skills/reconciliacao-diaria-centraldark/SKILL.md)
@@ -1057,6 +1057,7 @@ Para identificar monitores dinamicamente, capturar um monitor com borda nativa e
 - Intenção do CHEFE é o ponto de partida. Reutilizar owner e receitas existentes; não criar caminhos, Skills ou executores paralelos.
 - Executar diretamente quando autorizado, sem confirmações repetidas, micro-passos ou explicações antecipadas desnecessárias. Comunicar apenas achados materiais, impedimentos reais e decisões que dependam do CHEFE.
 - Após a execução, testar tecnicamente, observar o resultado e apresentar prova concreta. O CHEFE faz a contraprova humana da experiência real e informa se funcionou e se ficou satisfatório.
+- Quando o CHEFE aprovar um incremento para integrar o produto no DEV, executar a [regra de aceite DEV e promoção contínua](../../../RULES.md#aceite-do-chefe-no-dev--preservação-e-promoção-contínua): preservar antes da atualização, vincular à PR equivalente, usar o recibo de intenção existente, reconciliar e testar no mesmo HEAD, promover sem segunda autorização do mesmo escopo e comprovar a revisão entregue pelo atualizador. Não confundir checkpoint, merge e instalação; preservar gates e fronteiras humanas.
 - Aprovação humana não substitui testes técnicos; testes técnicos não substituem a aprovação humana quando esta for exigida. Registrar recibo, aprendizado e SHA/readback no owner existente após a confirmação.
 - Travas de segurança, permissões, proteção de dados e gates canônicos continuam válidos; eliminar burocracia redundante não significa contorná-los.
 - Critério de FIXED_POINT: intenção atendida + owner alinhado + prova técnica + contraprova independente + sem regressão + registro verificado + aceite do CHEFE quando exigido. UNKNOWN nunca vira PASS.

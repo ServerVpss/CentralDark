@@ -16,6 +16,13 @@ on:
   workflow_run:
     workflows:
       - ⚙️ porta-de-entrada
+      - ⚙️ CentralDark Valida — determinístico
+      - ⚙️ lupa-conformance
+      - ⚙️ Lupa Drift Guard
+      - 🧠 Trigger Fabric Full Package — pacote e contraprova
+      - ⚙️ PR Title Contract
+      - ⚙️ PR auto-review CentralDark — checklist determinístico
+      - ⚙️ Pipeline — Telegram + Painel
     types: [completed]
   repository_dispatch:
     types: [centraldark_autonomia_recheck, centraldark_post_merge]
@@ -34,7 +41,9 @@ env:
 jobs:
   normalize:
     name: 🧩 Normalizador — intenção autorizada não estaciona em Draft
-    runs-on: [self-hosted, Linux]
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
     timeout-minutes: 10
     permissions:
       contents: read
@@ -49,8 +58,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./.github/actions/setup-node24-selfhosted
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
 
       - name: 🔹 Provar política Draft → Ready antes da mutação
         run: node --test scripts/github-autonomia-varredura.test.mjs
@@ -80,7 +92,9 @@ jobs:
   judge:
     name: 🧩 Juiz determinístico — intenção + estado + segurança
     needs: normalize
-    runs-on: [self-hosted, Linux]
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
     timeout-minutes: 10
     permissions:
       contents: read
@@ -97,8 +111,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./.github/actions/setup-node24-selfhosted
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
 
       - name: 🔹 Provar presença de canais opcionais sem mostrar valor
         shell: bash
@@ -198,7 +215,9 @@ jobs:
   promote:
     name: 🧩 Promotor — revalidar e squash main
     needs: judge
-    runs-on: [self-hosted, Linux]
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
     timeout-minutes: 10
     permissions:
       contents: write
@@ -215,8 +234,11 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./.github/actions/setup-node24-selfhosted
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
 
       - name: 🔹 Baixar recibos produzidos pelo juiz
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
