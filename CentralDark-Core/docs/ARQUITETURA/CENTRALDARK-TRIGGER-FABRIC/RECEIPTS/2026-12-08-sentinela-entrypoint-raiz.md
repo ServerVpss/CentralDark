@@ -43,3 +43,7 @@
 
 ## Radar: contraprova visual de todo o Core
 - Run 48194190788 iniciou no runner Contabo, checkout e self-test passaram; falhou no gate visual (21 nomes sem emoji, exit 5). Corrigidos exclusivamente nomes de exibicao no Core e steps equivalentes na raiz, sem renomear checks ativos, alterar triggers, actions, jobs, comandos ou permissoes. Prova: parse YAML com comparacao sem campos name; radar integral 21 -> 0, exit 0. Runtime novo ainda exige run.
+
+## Node 24 no runner isolado: correcao do ENOSPC
+- Run CORS 48194238622: checkout e prova runner PASS, setup-node falhou ENOSPC. SSH read-only: disco host 132G livres; tmpfs _work 2G chegou a 100%, noexec, cache incompleto; Node 24.22.1 do proprio runner executa fora do tmpfs. GH CLI ausente e repo host nao montado.
+- Reuso opt-in node-only do composite setup-node24-selfhosted, limitado ao runner Contabo comprovado; CORS e Sentinela sem npm. Demais consumidores preservados. Sentinela testa explicitamente gh e repo antes de operar. Nao alterar mounts, memoria, container, credenciais ou seguranca. Lockfile oficial regenerado e verificado; runtime ainda pendente.

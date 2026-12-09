@@ -37,9 +37,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
         with:
-          node-version: "24"
+          node-only: 'true'
       - name: 🔹 Rodar validador de CORS
         env:
           API_BASE: https://api.centralldark.com
