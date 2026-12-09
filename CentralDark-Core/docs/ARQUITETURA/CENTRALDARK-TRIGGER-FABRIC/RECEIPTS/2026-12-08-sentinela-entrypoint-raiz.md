@@ -50,3 +50,20 @@
 
 ## Varredura: checkout esparso com historico integral
 - Run 48194475849: checkout integral falhou por Out of diskspace, exit 128. Owner actions/checkout pin 3d3c42e5aac5ba805825da76410c181273ba90b1, src/git-source-provider.ts L184-188, usa filter blob:none automaticamente com sparse-checkout e fetch-depth 0 continua trazendo historico completo. Materializar somente BOOT para preservar working-directory Core. Comandos, triggers, permissoes, refs e lockfile preservados. Contraprova fixture Git full vs sparse: 5/5 consultas identicas. Runtime novo pendente.
+
+## Contraprova de setup do job: evitar download do proprio monorepo
+- Run CORS 48195210794 falhou antes do checkout: $/ action local pinada baixa e duplica todo o monorepo no tmpfs. Reutilizar o mesmo owner setup-node24-selfhosted, extrair o detect existente para detect-node24.sh e chamar via bash apos checkout; composite continua chamando a mesma logica. CORS checkout esparso de dois arquivos. Prova real read-only do script exato no container: NODE_HIT=runner-bundled v24, exit 0. Lockfile oficial validado. Radar run 48195385168 success no Contabo; Varredura checkout esparso passou, inventario em curso na ultima leitura. Sem mudar runner, mounts, ACL ou segredos.
+
+## Prova real e correcao do resumo CORS
+- Radar 48195385168 e Varredura 48195453539: success no runner centraldark-runner-contabo-1; Varredura checkout esparso, inventario e artifact aprovados.
+- Detector Node24 extraido: prova read-only no container NODE_HIT=runner-bundled v24.22.1, exit 0. MAIN 78c201f073db73345e73446e4d1ef6ce2abc9be9, lockfile 65/65 valido.
+- Execucao independente do blob CORS c148b03b1736c7a96c8763494ef35c68c9a486cf no runner: 5/5 endpoints opcionais responderam 418 sem ACAO, exit 0 conforme politica anterior. Resumo incorreto 5/5 OK corrigido para contagem real e CORS_STATUS=DEGRADED; politica de falha obrigatoria preservada. Fixture 3/3 PASS/DEGRADED/FAIL. Nenhuma alteracao de API, WAF ou producao.
+- Nove workflows raiz ainda dependem de self-hosted/Linux; jobs PR e promocao nao devem ser movidos cegamente ao grupo main-only. Sentinela depende de GH CLI e repo VPS ausentes no runner isolado. FIXED_POINT_GLOBAL=NO.
+
+## Readback de execucao real — 08/12/2026
+- RADAR=PASS: run 48195942141 (HEAD 78c201f073db73345e73446e4d1ef6ce2abc9be9), runner Contabo, self-test e gate visual completos.
+- VARREDURA=PASS: run 48195453539 (HEAD 7d56e67df902ca87f702da4730bce5f45531430d), checkout esparso, inventario, artifact e finalizacao completos.
+- CORS_WORKFLOW=PASS: run 48196290184 (HEAD 1a299a5b57fb5a8eb89f2ce3a97e13cf926521cb), runner Contabo, Node bundled v24.22.1, checkout esparso e script executados. CORS_SERVICE=DEGRADED: 0/5 OK, 5 avisos opcionais, 0 falhas obrigatorias, HTTP 418 sem ACAO. Nao confundir exit 0 com saude da API.
+- SENTINELA=BLOCKED: run 48196009519 (HEAD 78c201f073db73345e73446e4d1ef6ce2abc9be9), setup, checkout, Node, testes drift, kernel TIK-TAK e presenca da referencia CENTRALDARK_ROOT passaram. Preflight de dependencia falhou com GitHub CLI ausente no runner isolado; execucao do Sentinela e artifact foram pulados. Host repo nao montado; nao copiar credenciais nem montar producao por inferencia.
+- ACL Contabo permanece 8 refs main-only, visibilidade selected, restricted_to_workflows=true. Runner org online; runner Hostinger offline. Nove workflows raiz ainda pedem self-hosted/Linux, com PR/promotion/permissions diferentes. Sessenta definicoes Core sem entrada raiz nao equivalem a 60 workflows que devem ser ativados.
+- RASTRO: manter fonte e provas acima; NEXT_CURSOR=resolver owner/runtime autorizado do Sentinela e runner elegivel para PRs sem relaxar isolamento; investigar HTTP 418 separadamente. FIXED_POINT_GLOBAL=NO. Temporarios de fixture descartados pelo contexto; scripts/inventario desta missao em F:/.tmp/cd-workflow-reconcile-20261208-* preservados para revisao de faxina, sem exclusao ampla.
