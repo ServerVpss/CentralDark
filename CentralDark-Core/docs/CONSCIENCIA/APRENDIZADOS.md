@@ -7,6 +7,8 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+**Referência de continuidade arquitetural (09/12/2026):** antes de propor carregador, plugin, distribuição ou acesso ao Core, recuperar a intenção prioritária do CHEFE no [item 62 de PENDENCIAS](../PENDENCIAS.md) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`). Descoberta nesta conversa: `agent/prompt_builder.py`, `agent/skill_utils.py` e `centraldark-runtime-guard` já oferecem contexto, skills e hooks; integração automática específica e isolamento externo do Core ainda não comprovados. Reusar os owners existentes, não cristalizar hipótese como prova.
+
 <!-- CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
 ## Aprendizado — localizar cofres por âncoras relativas e observações verificadas (09/12/2026)
 
