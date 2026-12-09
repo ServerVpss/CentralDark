@@ -21,7 +21,7 @@ from scripts.meta_lupa import (  # noqa: E402
     calculate_evolution, evolution_fingerprint, level_from_xp,
     tier_for_level, xp_next,
     LedgerMutationDenied, append_record_atomic, guarded_destructive_operation,
-    ledger_integrity, canonical_identity, _gate_digest,
+    ledger_integrity, canonical_identity, _gate_digest, _git_target_exists,
 )
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -164,6 +164,25 @@ def test_gate_canonical_tree_resolves_from_core_and_git_root():
     assert canonical_identity(REPO_ROOT)["tree_sha"] == core["tree_sha"]
 
 
+def test_operation_receipt_target_is_bound_to_explicit_git_or_core_root():
+    git_root = subprocess.check_output(
+        ["git", "-C", REPO_ROOT, "rev-parse", "--show-toplevel"], text=True
+    ).strip()
+    logical = ".agents/skills/meta-lupa/SKILL.md"
+    from pathlib import Path
+    prefix = Path(REPO_ROOT).resolve().relative_to(Path(git_root).resolve()).as_posix()
+    tree_path = logical if prefix == "." else f"{prefix}/{logical}"
+    assert _git_target_exists(REPO_ROOT, logical)
+    assert _git_target_exists(git_root, tree_path)
+    if prefix != ".":
+        assert not _git_target_exists(REPO_ROOT, tree_path)
+    assert not _git_target_exists(REPO_ROOT, "../" + logical)
+    assert not _git_target_exists(REPO_ROOT, "/" + logical)
+    assert not _git_target_exists(REPO_ROOT, "C:/" + logical)
+    assert not _git_target_exists(REPO_ROOT, logical + ".missing")
+    assert not _git_target_exists(REPO_ROOT, logical, "refs/heads/missing")
+
+
 def test_gate_canonical_tree_accepts_windows_aliases():
     if os.name != "nt":
         return
@@ -197,6 +216,8 @@ def test_gate_canonical_tree_accepts_windows_aliases():
                 assert os.path.samefile(alias, long)
                 assert canonical_identity(alias, "HEAD") == expected
                 assert canonical_identity(alias)["tree_sha"] == expected["tree_sha"]
+                assert _git_target_exists(alias, ".agents/skills/meta-lupa/SKILL.md")
+                assert not _git_target_exists(alias, "../.agents/skills/meta-lupa/SKILL.md")
             try:
                 canonical_identity(long, "refs/heads/missing")
             except ValueError as exc:

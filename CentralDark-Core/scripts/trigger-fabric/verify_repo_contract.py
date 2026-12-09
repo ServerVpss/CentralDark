@@ -37,8 +37,8 @@ def resolve_contract_root(explicit=None):
         return children[0]
     raise RuntimeError('CENTRALDARK_REPO_ROOT_AMBIGUOUS' if children else 'CENTRALDARK_REPO_ROOT_NOT_FOUND')
 
-def git_core_identity(root):
-    """Return the physical Git root and its native path to the canonical Core."""
+def git_worktree_identity(root):
+    """Return the physical Git root and native prefix of a worktree directory."""
     git = ['git', '-C', str(root), 'rev-parse']
     git_root = Path(subprocess.check_output(
         [*git, '--show-toplevel'], encoding='utf-8').rstrip('\r\n')).resolve()
@@ -63,7 +63,7 @@ def inspect_workflow_locations(root):
               'entrypoint_scope': 'GIT_INDEX_AND_WORKTREE_ONLY',
               'status': 'UNKNOWN', 'runtime_status': 'NOT_PROVEN'}
     try:
-        git_root, core_prefix = git_core_identity(root)
+        git_root, core_prefix = git_worktree_identity(root)
         index_entries = {}
         raw_index = subprocess.check_output(
             ['git', '-C', str(git_root), 'ls-files', '--stage', '-z', '--', '.github/workflows'],
@@ -559,9 +559,10 @@ def self_test_deviations():
 
 
 args = sys.argv[1:]
-if len(args) == 2 and args[0] == '--git-core-identity':
+if len(args) == 2 and args[0] in ('--git-core-identity', '--git-path-identity'):
     try:
-        git_root, prefix = git_core_identity(resolve_contract_root(args[1]))
+        root = resolve_contract_root(args[1]) if args[0] == '--git-core-identity' else Path(args[1]).resolve()
+        git_root, prefix = git_worktree_identity(root)
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
         print(json.dumps({'status': 'UNKNOWN', 'reason': type(exc).__name__}))
         sys.exit(2)
