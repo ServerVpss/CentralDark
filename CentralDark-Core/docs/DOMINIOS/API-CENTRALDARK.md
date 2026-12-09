@@ -424,6 +424,8 @@ https://api.centralldark.com/v1/whatsapp/ws
 ```
 
 ## Arquitetura setorial da API — referências e intenção (13/10/2026)
+ 
+**Direção futura do CHEFE (09/12/2026):** consultar [PENDENCIAS item 62](../PENDENCIAS.md) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`) para a fronteira Core privado / Hermes nativo / consumidores externos autorizados. Preservar rotas, autenticação, permissões e owners existentes; nenhuma exposição ou migração autorizada por esta referência.
 
 A CentralDark adota **Domain-Oriented API Design** (organização de rotas por domínio/capacidade), combinado com **Vertical Slice Architecture** (cada capacidade concentra suas responsabilidades no owner semântico) e **Modular Monolith** como **disciplina de fronteiras e integração única**, quando aplicável ao mesmo deploy. A CentralDark real possui processos heterogêneos: estes conceitos **não autorizam** afirmar que tudo roda em um único processo nem criar novo backend.
 
