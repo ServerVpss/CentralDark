@@ -436,6 +436,9 @@ supporting_methods:
     grants_authority: false
     followup: [CONTRAPROVA, EVOLVE, RASTRO]
     baseline_and_same_mutant_batch: REQUIRED
+    deviation_detector: "scripts/trigger-fabric/verify_repo_contract.py --classify-deviations"
+    evidence_bearings: [MAIN_PINNED, CASA_WSL, VPS_RUNTIME, CI_RUNNER, HISTORY_RASTRO, LOG_COVERAGE]
+    static_result_is_not_runtime_proof: true
     no_live_fault_injection: true
     execution_proof_required: true
   FABLE_LOOP:
