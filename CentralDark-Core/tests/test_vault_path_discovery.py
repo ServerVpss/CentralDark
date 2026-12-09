@@ -9,7 +9,9 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 CORE = Path(__file__).resolve().parents[1]
 RESOLVER = CORE / "scripts/vps/resolve-vault-paths.py"
@@ -34,6 +36,7 @@ class VaultDiscoveryTest(unittest.TestCase):
             "CENTRALDARK_MCP_ENV_FILE", "CENTRALDARK_MCP_PAIRING_ENV_FILE",
             "CENTRALDARK_MCP_VALIDATOR_ENV_FILE", "CENTRALDARK_MCP_LEGACY_ENV_FILE",
             "CENTRALDARK_VAULT_CREATE", "GH_TOKEN", "GITHUB_TOKEN",
+            "CENTRALDARK_HERMES_DASHBOARD_URL", "CENTRALDARK_HERMES_DASHBOARD_BEARER",
             "CLOUDFLARE_API_TOKEN", "BUILDKITE_API_TOKEN",
         ):
             self.env.pop(key, None)
@@ -335,6 +338,107 @@ class VaultDiscoveryTest(unittest.TestCase):
         result = self.run_tool(RESOLVER, "--file", "github")
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
+
+
+    def fake_dashboard(self, payload=None, status=200, redirect=None):
+        calls = []
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                calls.append((self.path, self.headers.get("Authorization")))
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                if redirect:
+                    self.send_header("Location", redirect)
+                self.end_headers()
+                self.wfile.write(json.dumps(payload or {}).encode())
+            def log_message(self, *_args):
+                pass
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        env = {**self.env,
+               "CENTRALDARK_HERMES_DASHBOARD_URL": "http://127.0.0.1:" + str(server.server_port),
+               "CENTRALDARK_HERMES_DASHBOARD_BEARER": "TEST_DASHBOARD_AUTH"}
+        return env, calls
+
+    def test_hermes_not_configured_is_not_absent_credential(self):
+        result = self.run_tool(RESOLVER, "--hermes-status")
+        state = json.loads(result.stdout)
+        self.assertEqual(state["status"], "UNCONFIGURED")
+        self.assertEqual(state["credentials"]["GH_TOKEN"], "UNKNOWN")
+
+    def test_native_gateway_status_is_read_only_and_preserves_local_fallback(self):
+        env, calls = self.fake_dashboard({
+            "GITHUB_TOKEN": {"is_set": True, "redacted_value": SENTINEL},
+            "GH_TOKEN": {"is_set": False},
+            "OTHER_SECRET": {"is_set": True, "redacted_value": SENTINEL},
+        })
+        result = self.run_tool(RESOLVER, "--status", env=env)
+        self.assertEqual(result.returncode, 0)
+        state = json.loads(result.stdout)
+        self.assertEqual(state["hermes"]["status"], "METADATA_READ")
+        self.assertEqual(state["hermes"]["credentials"]["GITHUB_TOKEN"], "CONFIGURED")
+        self.assertEqual(state["hermes"]["credentials"]["GH_TOKEN"], "NOT_CONFIGURED")
+        self.assertEqual(state["hermes"]["provider_authentication"], "NOT_TESTED")
+        self.assertEqual(state["files"]["github"]["status"], "MISSING")
+        self.assertNotIn("OTHER_SECRET", result.stdout)
+        self.assertNotIn(SENTINEL, result.stdout + result.stderr)
+        self.assertNotIn("TEST_DASHBOARD_AUTH", result.stdout + result.stderr)
+        self.assertEqual(calls, [("/api/env", "Bearer TEST_DASHBOARD_AUTH")])
+        legacy = self.run_tool(RESOLVER, "--file", "github", env=env)
+        self.assertEqual(legacy.returncode, 2)
+        self.assertEqual(len(calls), 1)
+
+    def test_all_three_consumers_share_native_status(self):
+        env, calls = self.fake_dashboard({"CLOUDFLARE_API_TOKEN": {"is_set": True}})
+        for script, args in (
+            (INVENTORY, ["--locate", "--hermes-status"]),
+            (HYDRATE, ["--hermes-status"]),
+            (MCP, ["--hermes-status"]),
+        ):
+            result = self.run_tool(script, *args, "--credential-name", "CLOUDFLARE_API_TOKEN", env=env)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["credentials"]["CLOUDFLARE_API_TOKEN"],
+                             "CONFIGURED")
+        self.assertEqual(len(calls), 3)
+        self.assertFalse((self.system / "etc/centraldark/secrets").exists())
+
+    def test_hermes_auth_failure_stays_unknown(self):
+        env, calls = self.fake_dashboard(status=401)
+        result = self.run_tool(RESOLVER, "--hermes-status", env=env)
+        state = json.loads(result.stdout)
+        self.assertEqual(state["status"], "AUTH_REQUIRED")
+        self.assertEqual(state["credentials"]["GITHUB_TOKEN"], "UNKNOWN")
+        self.assertEqual(len(calls), 1)
+
+    def test_hermes_redirect_is_not_followed(self):
+        env, calls = self.fake_dashboard(status=302, redirect="/other")
+        result = self.run_tool(RESOLVER, "--hermes-status", env=env)
+        self.assertEqual(json.loads(result.stdout)["status"], "ROUTE_UNAVAILABLE")
+        self.assertEqual(len(calls), 1)
+
+    def test_hermes_invalid_origin_is_rejected_before_network(self):
+        env = {**self.env, "CENTRALDARK_HERMES_DASHBOARD_URL": "http://example.invalid",
+               "CENTRALDARK_HERMES_DASHBOARD_BEARER": SENTINEL}
+        result = self.run_tool(RESOLVER, "--hermes-status", env=env)
+        self.assertEqual(json.loads(result.stdout)["status"], "INVALID_ORIGIN")
+        self.assertNotIn(SENTINEL, result.stdout + result.stderr)
+
+    def test_hermes_missing_binding_does_not_make_request(self):
+        env, calls = self.fake_dashboard()
+        env.pop("CENTRALDARK_HERMES_DASHBOARD_BEARER")
+        result = self.run_tool(RESOLVER, "--hermes-status", env=env)
+        self.assertEqual(json.loads(result.stdout)["status"], "AUTH_BINDING_MISSING")
+        self.assertEqual(calls, [])
+
+    def test_hermes_unlisted_and_malformed_metadata_are_distinct(self):
+        env, _ = self.fake_dashboard({"GH_TOKEN": {"is_set": "true"}})
+        result = self.run_tool(RESOLVER, "--hermes-status", env=env)
+        state = json.loads(result.stdout)
+        self.assertEqual(state["credentials"]["GH_TOKEN"], "UNKNOWN")
+        self.assertEqual(state["credentials"]["GITHUB_TOKEN"], "NOT_LISTED")
 
 
 if __name__ == "__main__":
