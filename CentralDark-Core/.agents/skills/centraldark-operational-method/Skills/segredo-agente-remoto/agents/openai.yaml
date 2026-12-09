@@ -1,6 +1,6 @@
 interface:
   display_name: SEGREDO AGENTE REMOTO
-  short_description: Halo, monitores, reconhecimento e input autorizado na Casa
+  short_description: Halo, contexto rapido, monitores e input autorizado na Casa
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
