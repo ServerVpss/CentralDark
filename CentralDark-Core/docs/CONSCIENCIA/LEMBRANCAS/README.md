@@ -6,6 +6,8 @@ updated: 2026-08-21
 ---
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
+ 
+**Intenção prioritária do CHEFE — Core privado e Hermes nativo (09/12/2026):** recuperar sempre que pertinente a [visão do item 62](../../PENDENCIAS.md#62-centraldark--os--distribuição-adaptativa-desktop-integrado-e-infraestrutura-comercial-futura---futuro-30112026) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`): um produto, Hermes nativo, scripts e skills nos owners corretos, Core exclusivo no GitHub privado e acesso externo por API/MCP autorizada como direção futura. Trazer essa intenção à conversa antes de sugerir arquitetura, aprendizado ou distribuição; não confundir desejo com implantação comprovada.
 
 **Ponte de recuperação — restart MCP (08/12/2026 BRT):** recuperar o [aprendizado de cofres](../APRENDIZADOS.md#aprendizado--localizar-cofres-por-âncoras-relativas-e-observações-verificadas-09122026) e o [mapa EasyPanel](../../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt). Próximo cursor: integrar o resolvedor ao consumidor Docker/EasyPanel real, não ao PM2 legado. Fio [PR #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
 
