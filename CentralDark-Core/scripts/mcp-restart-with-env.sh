@@ -14,9 +14,9 @@ RESOLVER="$SCRIPT_DIR/vps/resolve-vault-paths.py"
 
 case "${1:-}" in
   --locate-only) exec python3 "$RESOLVER" --file github ;;
-  --status) exec python3 "$RESOLVER" --status ;;
+  --status|--hermes-status) MODE="$1"; shift; exec python3 "$RESOLVER" "$MODE" "$@" ;;
   "") ;;
-  *) echo "USO: $0 [--locate-only|--status]" >&2; exit 64 ;;
+  *) echo "USO: $0 [--locate-only|--status|--hermes-status]" >&2; exit 64 ;;
 esac
 
 ENV_FILE="$(python3 "$RESOLVER" --file github)" || {
