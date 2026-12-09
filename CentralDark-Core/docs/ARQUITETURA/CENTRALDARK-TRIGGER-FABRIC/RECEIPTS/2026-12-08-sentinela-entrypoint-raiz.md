@@ -71,3 +71,8 @@
 ## Roteamento do relogio — 09/12/2026
 - Foto/PR #2232: Trigger Fabric run 48197767585 aguardando self-hosted/Linux. Inventario vivo: 813 runs queued, runner Hostinger offline, Contabo online micro com ACL main-only; repo publico. Nao atribuir labels legados em massa nem liberar refs PR no grupo confiavel.
 - Clock no mesmo owner trigger-fabric-package: group centraldark-contabo-trusted/micro, checkout esparso, Node24 bundled, input clock_verify para contraprova manual sem dispatch e sem pacote pesado. Pausa automatica preservada (MANUAL_PAUSED_BY_CHEFE), nenhuma nova agenda. Testes do dispatcher e lock oficial aprovados; runtime a medir. PR package pesado e demais rotas legadas exigem runner separado com isolamento e capacidade adequada.
+
+## Clock e rota de autonomia — 09/12/2026
+- Clock 48198300239 success no Contabo, 14/14 testes, 74 workflows Core/7 familias/20 capabilities; pacote pesado e dispatch de capabilities skipped conforme modo verify. MAIN 588c6f53583adfbbf14660526d93d6ad7205ed01; ACL 8->9 refs main-only.
+- Autonomia: normalizador, juiz e promotor passam a usar grupo main-only/micro e Node24 bundled, checkout esparso Core (527 MiB de blobs na arvore), preservados triggers, permissions, guards, jobs, dependencias e todos os comandos de negocio. Testes do motor sem mutacao real e lock oficial aprovados. Nao redisparar backlog antigo nem forcar promocao.
+- PR #2232: ref refs/pull/2232/merge rejeitado pela API de runner group (HTTP 400 exige branch/tag); nenhuma liberacao PR no grupo confiavel. Pacote pesado atual nao tem label run-e2e. Proxima rota: runner PR isolado e descartavel ou runner hospedado autorizado; nao confundir fila antiga com HEAD atual.
