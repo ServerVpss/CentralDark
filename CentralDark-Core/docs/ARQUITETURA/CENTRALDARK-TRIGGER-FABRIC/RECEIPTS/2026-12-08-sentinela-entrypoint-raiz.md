@@ -40,3 +40,6 @@
 - Cobertura anterior: 61 entradas para 65 workflows raiz; ausentes: .github/workflows/cors-validator.yml, .github/workflows/sentinela-divergencias.yml, .github/workflows/varredura-branches-orfas.yml, .github/workflows/workflow-dedupe-radar.yml.
 - Regerado pelo owner oficial gh actions-lock v0.5.1, --no-interactive --no-narrow; verify-local aprovado; todos os bytes dos workflows preservados exceto migracao pontual do mesmo owner setup-node24-selfhosted de ./ para $/ em autonomia-promocao, porta-de-entrada e trigger-fabric-package, conforme PR #2259, cobertura 65/65. Sem relaxar protecoes, sem relock de refs existentes.
 - NEXT_CURSOR: novo dispatch controlado e leitura do job no runner. FIXED_POINT_RUNTIME=NO ate prova real.
+
+## Radar: contraprova visual de todo o Core
+- Run 48194190788 iniciou no runner Contabo, checkout e self-test passaram; falhou no gate visual (21 nomes sem emoji, exit 5). Corrigidos exclusivamente nomes de exibicao no Core e steps equivalentes na raiz, sem renomear checks ativos, alterar triggers, actions, jobs, comandos ou permissoes. Prova: parse YAML com comparacao sem campos name; radar integral 21 -> 0, exit 0. Runtime novo ainda exige run.

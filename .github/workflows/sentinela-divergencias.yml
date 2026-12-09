@@ -35,7 +35,7 @@ jobs:
       labels: micro
     timeout-minutes: 10
     steps:
-      - name: Provar runner Contabo confiavel antes do checkout
+      - name: 📥 Provar runner Contabo confiavel antes do checkout
         shell: bash
         working-directory: .
         run: |
