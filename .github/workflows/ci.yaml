@@ -337,6 +337,7 @@ jobs:
     uses: ./.github/workflows/docs-site-checks.yml
     with:
       commit: ${{ inputs.commit }}
+      public_pr_hosted: ${{ github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs.release != true }}
 
   # Every cheap repository guard (infographics, profile archives, case collisions, large blobs,
   # lazy_deps imports, stale icons, unrelated histories, contributor attribution, uv.lock,
