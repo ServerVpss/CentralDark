@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   guard:
-    runs-on: [self-hosted, Linux]
+    runs-on: ${{ fromJSON(github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && '["ubuntu-24.04"]' || '["self-hosted","Linux"]') }}
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -391,7 +391,7 @@ jobs:
   canonical-visual-posters:
     name: 🧩 Cartazes canônicos — hashes e elos semânticos
     if: github.repository == 'ServerVpss/CentralDark' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Linux]
+    runs-on: ${{ fromJSON(github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && '["ubuntu-24.04"]' || '["self-hosted","Linux"]') }}
     timeout-minutes: 5
     permissions:
       contents: read

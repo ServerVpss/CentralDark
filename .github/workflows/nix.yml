@@ -58,7 +58,7 @@ jobs:
   detect:
     name: Detect affected areas
     # Direct trusted main pushes share the single Contabo micro runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || (github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs.release != true && 'ubuntu-24.04') || 'blacksmith-4vcpu-ubuntu-2404' }}
     env:
       CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
     timeout-minutes: 10
@@ -86,8 +86,15 @@ jobs:
             hermes_agent/__init__.py
             hermes_agent/compat/
           sparse-checkout-cone-mode: false
+      - name: Checkout public PR on GitHub-hosted Ubuntu
+        if: github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs.release != true
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          persist-credentials: false
+          # A stable run passes the claim commit. Every other event tests its own head SHA.
+          ref: ${{ inputs.commit || github.sha }}
       - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
-        if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
+        if: env.CENTRALDARK_TRUSTED_MAIN != 'true' && !(github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs.release != true)
         with:
           # A stable run passes the claim commit. Every other event tests its own head SHA.
           ref: ${{ inputs.commit || github.sha }}

@@ -84,7 +84,7 @@ jobs:
   mode:
     name: Resolve release phase and affected areas
     # Direct trusted main pushes share the single Contabo micro runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/docker.yml@refs/heads/main' && inputs.commit == '' && inputs['release-phase'] == '' && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/docker.yml@refs/heads/main' && inputs.commit == '' && inputs['release-phase'] == '' && 'micro' || (github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs['release-phase'] == '' && 'ubuntu-24.04') || 'blacksmith-4vcpu-ubuntu-2404' }}
     env:
       CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/docker.yml@refs/heads/main' && inputs.commit == '' && inputs['release-phase'] == '' }}
     timeout-minutes: 10
@@ -127,8 +127,14 @@ jobs:
             hermes_agent/__init__.py
             hermes_agent/compat/
           sparse-checkout-cone-mode: false
+      - name: Checkout public PR on GitHub-hosted Ubuntu
+        if: github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs['release-phase'] == ''
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.commit }}
       - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
-        if: env.CENTRALDARK_TRUSTED_MAIN != 'true' && steps.resolve.outputs.release != 'true'
+        if: env.CENTRALDARK_TRUSTED_MAIN != 'true' && steps.resolve.outputs.release != 'true' && !(github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && inputs.commit == '' && inputs['release-phase'] == '')
         with:
           ref: ${{ inputs.commit }}
 
