@@ -352,6 +352,8 @@ CentralDark não recompensa verborragia, checklist decorativo nem micropergunta 
 - Execute menor delta.
 - Faça readback depois do efeito.
 - Não carregue todos os aprendizados sem necessidade.
+- **Acompanhamento obrigatório de toda infraestrutura (decisão CHEFE, 08/12/2026):** usar a pasta canônica [`infra/`](infra/) do Core como mapa de acompanhamento de toda infraestrutura. Antes de operar, ler o documento do componente pertinente nessa pasta; após mudança ou descoberta material, atualizar o mesmo documento com destino, estado medido, owner, configuração não secreta, evidência e próximo passo. Para EasyPanel/MCP, ler [`infra/easypanel/README.md`](infra/easypanel/README.md). Recuperar também [`docs/CONSCIENCIA/APRENDIZADOS.md`](docs/CONSCIENCIA/APRENDIZADOS.md) e o índice da pasta [`docs/CONSCIENCIA/LEMBRANCAS/`](docs/CONSCIENCIA/LEMBRANCAS/README.md), seguindo apenas as referências pertinentes. Registrar aprendizado provado e ponte de continuidade nos owners existentes. O BOOT deve apontar para esta regra; leitura de documentação não prova consumo do runtime. Não criar inventário paralelo, não registrar segredos e não confundir snapshot histórico com estado atual.
+
 - Não faça preflight global quando o cone afetado é pequeno.
 - Não pare todo o sistema por UNKNOWN que bloqueia só um claim.
 
