@@ -22,3 +22,10 @@
 - ACL do grupo deve incorporar somente `ServerVpss/CentralDark/.github/workflows/sentinela-divergencias.yml@refs/heads/main`, preservando as quatro entradas e controles anteriores. ACL e validacao runtime exigem readback independente; nao declarar aprovadas antes da prova.
 - OIDC OpenCode continua NAO_APLICAVEL: nenhuma chamada de IA no Sentinela deterministico.
 - NEXT_CURSOR: conferir commit MAIN, ACL do grupo, job `workflow_dispatch(dry_run=true)`, logs e artifact; se falha, corrigir somente a causa verificada.
+
+## Reconciliacao em lote — 08/12/2026
+- Base: 8f2dc718c65a9bcfa529a21e687d085aa502d4ae; inventario integral: 62 workflows raiz, 74 Core, 63 sem entrada raiz; nove workflows raiz ainda referenciam self-hosted/Linux.
+- Primeiro lote de mesma classe, com jobs de leitura: cors-validator.yml, workflow-dedupe-radar.yml, varredura-branches-orfas.yml. Mesmos eventos, comandos e actions; guard main confiavel, grupo Contabo/micro, working-directory Core e paths de trigger/artifact ajustados. Sem novo cron ou permissao de IA.
+- Contraprova local: parse YAML, identidade de jobs e comandos, permissions contents:read, self-test do verificador de localizacao, self-test radar e sintaxe Node do CORS. Fixture de localizacao reconstruida de blobs GitHub: {"antes": {"status": "RECONCILIATION_REQUIRED", "core_only": 63, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 16}, "depois": {"status": "RECONCILIATION_REQUIRED", "core_only": 60, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 13}}.
+- Demais rotas: nao materializar automaticamente jobs legados desativados, deploy, SSH, escrita, releases, Windows ou PR nao confiavel no runner de producao. Reconciliar cada owner e runner antes de ativar. O gate obrigatorio PR_UPDATE_BRANCH_DETERMINISTIC ainda requer analise da rota que atualiza todos os PRs automaticamente.
+- NEXT_CURSOR: readback MAIN, allowlist restrita e prova real do runner; continuar por familia com o mesmo verificador. FIXED_POINT_GLOBAL=NO.
