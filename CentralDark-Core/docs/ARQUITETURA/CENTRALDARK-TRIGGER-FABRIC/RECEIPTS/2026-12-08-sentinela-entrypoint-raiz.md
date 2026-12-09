@@ -29,3 +29,8 @@
 - Contraprova local: parse YAML, identidade de jobs e comandos, permissions contents:read, self-test do verificador de localizacao, self-test radar e sintaxe Node do CORS. Fixture de localizacao reconstruida de blobs GitHub: {"antes": {"status": "RECONCILIATION_REQUIRED", "core_only": 63, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 16}, "depois": {"status": "RECONCILIATION_REQUIRED", "core_only": 60, "required_missing": [".github/workflows/pr-update-branch-deterministic.yml"], "scheduled_missing": 13}}.
 - Demais rotas: nao materializar automaticamente jobs legados desativados, deploy, SSH, escrita, releases, Windows ou PR nao confiavel no runner de producao. Reconciliar cada owner e runner antes de ativar. O gate obrigatorio PR_UPDATE_BRANCH_DETERMINISTIC ainda requer analise da rota que atualiza todos os PRs automaticamente.
 - NEXT_CURSOR: readback MAIN, allowlist restrita e prova real do runner; continuar por familia com o mesmo verificador. FIXED_POINT_GLOBAL=NO.
+
+## Contraprova de workspace limpo e ACL
+- ACL do grupo Contabo conferida: 4 -> 8 entradas, quatro anteriores preservadas; restricao por workflow e visibilidade selected mantidas. Sentinela, CORS, Radar e Varredura reconhecidos como active.
+- Corrigida a etapa de identidade anterior ao checkout: `working-directory: .` explicitamente, pois o default Core ainda nao existe em workspace limpo. Os demais steps `run` continuam em CentralDark-Core.
+- Dry-run do Sentinela agora grava state/events apenas no runner.temp, sem tocar no estado persistente da rota. Execucao real e artefatos continuam sujeitos a prova.

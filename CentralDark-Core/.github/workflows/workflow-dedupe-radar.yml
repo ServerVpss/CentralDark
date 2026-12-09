@@ -32,6 +32,7 @@ jobs:
     steps:
       - name: Provar runner Contabo confiavel antes do checkout
         shell: bash
+        working-directory: .
         run: |
           set -euo pipefail
           test "$RUNNER_NAME" = centraldark-runner-contabo-1
