@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildFixedPointExecutionHeader, FIXED_POINT_TEN_CRITERIA } from '../lupa/horn-reuse-fixed-point.mjs';
 
 import { buildDreamReviewWithPatterns, routePatternAutonomy } from './dream-review-run.mjs';
 
@@ -55,6 +56,33 @@ function event(index, overrides = {}) {
   };
 }
 
+function executionHeader() {
+  const measuredAt = new Date().toISOString();
+  // Synthetic attempts only: no runtime sensor is asserted PASS by this fixture.
+  const result = buildFixedPointExecutionHeader({
+    agent_id: 'SOL',
+    mission_id: 'memory-pattern-autonomy',
+    intent_id: 'test:dream-intent',
+    goal_fingerprint: 'test:dream-goal',
+    observed_head: HEAD,
+    evaluation_ref: 'test:dream-evaluation',
+    execution_ref: 'test:dream-review-run',
+    criteria: FIXED_POINT_TEN_CRITERIA.map(({ id }) => ({
+      id,
+      evaluated: true,
+      status: 'UNKNOWN',
+      source: 'test:fixture:' + id,
+      attempt_ref: 'test:attempt:' + id,
+      evaluated_at: measuredAt,
+      measured_at: measuredAt,
+      reason: 'No runtime sensor asserted by this unit fixture',
+    })),
+  }, { nowMs: Date.parse(measuredAt) });
+  assert.equal(result.accepted, true);
+  assert.equal(result.verdict, 'NEXT_DELTA');
+  return result.header;
+}
+
 function jarvisState(overrides = {}) {
   return {
     mission_id: 'memory-pattern-autonomy',
@@ -70,6 +98,7 @@ function jarvisState(overrides = {}) {
       contract_schema: 6,
       phase: 'ENTRY',
       observed_head: HEAD,
+      fixed_point_execution_header: executionHeader(),
       trace_id: 'dream-contract-entry',
       child_contract: CHILD_CONTRACT,
       tlc23_horn_gate: TLC23_HORN_PASS,
@@ -109,9 +138,10 @@ test('fonte externa recorrente continua fora da fila autonoma', () => {
 });
 
 test('fila elegivel vira CALL aceito pelo writer canonico sem executar transporte', () => {
+  const state = jarvisState();
   const proposal = buildDreamReviewWithPatterns([event(1), event(2)], {
     headSha: HEAD,
-    jarvisState: jarvisState(),
+    jarvisState: state,
   });
   assert.equal(proposal.autonomy_routing.mode, 'CANONICAL_AGENT_CALL_ROUTING');
   assert.equal(proposal.autonomy_routing.protocol, 'CENTRALDARK_AGENT_CALL_V1');
@@ -121,6 +151,8 @@ test('fila elegivel vira CALL aceito pelo writer canonico sem executar transport
   assert.equal(proposal.autonomy_routing.explicit_allowed_scope_required, true);
   assert.equal(proposal.autonomy_routing.transport_execution, false);
   assert.equal(proposal.autonomy_routing.routed[0].call.to, 'hermes-pivete');
+  assert.deepEqual(proposal.autonomy_routing.routed[0].call.fixed_point_execution_header, state.global_contract_entry.fixed_point_execution_header);
+  assert.equal(proposal.autonomy_routing.routed[0].receipt.fixed_point_header_usage, 'USED_WITH_GAPS');
   assert.equal(proposal.autonomy_routing.routed[0].receipt.accepted, true);
   assert.equal(proposal.autonomy_routing.routed[0].receipt.write_authorized, true);
 });
@@ -150,4 +182,38 @@ test('roteamento bloqueia escopo vazio mesmo que agent-call isolado aceitasse li
   assert.equal(routing.blocked_call_count, 1);
   assert.equal(routing.routed[0].receipt.accepted, false);
   assert.equal(routing.routed[0].receipt.status, 'BLOCKED_AUTHORIZED_SCOPE_UNPROVEN');
+});
+
+for (const [name, mutate, expected] of [
+  ['missing header', () => undefined, 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING'],
+  ['wrong agent', (h) => ({ ...h, agent_id: 'OTHER' }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_AGENT_MISMATCH'],
+  ['wrong mission', (h) => ({ ...h, mission_id: 'OTHER' }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSION_MISMATCH'],
+  ['wrong head', (h) => ({ ...h, observed_head: 'b'.repeat(40) }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_HEAD_MISMATCH'],
+  ['stale header', (h) => ({ ...h, measured_at: '2000-01-01T00:00:00Z' }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_STALE'],
+  ['invalid schema', (h) => ({ ...h, schema: 'invalid' }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_SCHEMA_OR_OWNER'],
+  ['missing attempt', (h) => ({ ...h, criteria: h.criteria.map((r, i) => i === 0 ? { ...r, attempt_ref: '' } : r) }), 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_CRITERION_NOT_ACTUALLY_MEASURED'],
+]) {
+  test('roteamento bloqueia ' + name, () => {
+    const proposal = buildDreamReviewWithPatterns([event(1), event(2)], { headSha: HEAD });
+    const state = jarvisState();
+    state.global_contract_entry.fixed_point_execution_header = mutate(state.global_contract_entry.fixed_point_execution_header);
+    const routing = routePatternAutonomy(proposal, state);
+    assert.equal(routing.accepted_call_count, 0);
+    assert.equal(routing.blocked_call_count, 1);
+    assert.equal(routing.routed[0].receipt.accepted, false);
+    assert.equal(routing.routed[0].receipt.write_authorized, false);
+    assert.equal(routing.routed[0].receipt.status, expected);
+    if (name === 'missing header') assert.equal(Object.hasOwn(routing.routed[0].call, 'fixed_point_execution_header'), false);
+    assert.equal(routing.transport_execution, false);
+  });
+}
+
+test('cabecalho valido nao substitui prova global de preflight', () => {
+  const proposal = buildDreamReviewWithPatterns([event(1), event(2)], { headSha: HEAD });
+  const state = jarvisState();
+  delete state.global_contract_entry.preflight;
+  const routing = routePatternAutonomy(proposal, state);
+  assert.equal(routing.accepted_call_count, 0);
+  assert.equal(routing.routed[0].receipt.status, 'BLOCKED_GLOBAL_CONTRACT_PREFLIGHT');
+  assert.equal(routing.routed[0].receipt.write_authorized, false);
 });

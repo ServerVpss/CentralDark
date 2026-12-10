@@ -66,6 +66,10 @@ export function routePatternAutonomy(proposal, state) {
       writer_handoff_required: false,
       pattern_id: item.pattern_id,
       evidence_candidate_ids: item.member_candidate_ids,
+      // Reuse the actual measured header from the existing entry gate; never fabricate PASS.
+      ...(state?.global_contract_entry?.fixed_point_execution_header
+        ? { fixed_point_execution_header: state.global_contract_entry.fixed_point_execution_header }
+        : {}),
       ...(routeId ? { trail_id: routeId } : {}),
     };
 
