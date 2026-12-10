@@ -142,9 +142,9 @@ test('complete Docker snapshot flows through RPC to four Dke states while Swarm 
   const expected = [
     ['healthy', 'healthy', 'green', 'running', 'healthy', 'available'],
     ['stopped', 'stopped', 'red', 'stopped', 'unknown', 'unavailable'],
-    ['degraded', 'degraded', 'yellow', 'running', 'unhealthy', 'degraded'],
-    ['unknown', 'unknown', 'gray', 'running', 'unknown', 'unknown'],
-    ['missing-container-evidence', 'unknown', 'gray', 'unknown', 'unknown', 'unknown'],
+    ['degraded', 'degraded', 'yellow', 'running', 'unhealthy', 'available'],
+    ['unknown', 'unknown', 'gray', 'running', 'unknown', 'available'],
+    ['missing-container-evidence', 'unknown', 'gray', 'unknown', 'unknown', 'unavailable'],
   ];
   for (const [service, state, color, runtime, health, availability] of expected) {
     const composeState = rpc.compose[`bench/${service}`];
@@ -153,6 +153,7 @@ test('complete Docker snapshot flows through RPC to four Dke states while Swarm 
     assert.equal(composeState.runtime, runtime);
     assert.equal(composeState.health, health);
     assert.equal(composeState.availability, availability);
+    assert.equal(composeState.availabilityRatio, service === 'missing-container-evidence' ? 0 : service === 'unknown' ? 1 : service === 'stopped' ? 0 : 1);
     assert.equal(indicator.color, color);
     assert.equal(indicator.label.toLowerCase(), state);
     assert.match(indicator.tooltip, new RegExp(`runtime=${runtime}.*health=${health}.*availability=${availability}`));
