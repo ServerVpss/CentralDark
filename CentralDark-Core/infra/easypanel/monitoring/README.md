@@ -46,3 +46,15 @@ templates, CLI, instalador e compose, enquanto `easypanel/easypanel` é a
 imagem oficial publicada no Docker Hub. Isso confirma a procedência do
 artefato, mas não fornece o código-fonte versionável de `backend.js` ou do
 frontend; origem da imagem não é owner fonte do bundle.
+
+## Contrato oficial de monitoramento
+
+A documentação pública do EasyPanel define `getDockerTaskStats` como contagem
+de tarefas desejadas/em execução, e `getMonitorTableData`/`getDockerContainers`
+como dados de contêineres em execução. `getComposeDockerServices` lista os
+nomes definidos no Compose e `inspectComposeService` entrega configuração e
+detalhes de deployment. Nenhum desses contratos documenta, sozinho, um
+snapshot completo de todos os contêineres Compose com estado parado e saúde.
+Por isso o candidato não converte a saída running-only em `stopped` ou
+`healthy`: a integração deve combinar a configuração Compose com inspeção
+Docker autorizada e então aplicar `compose-health-rpc.mjs`.
