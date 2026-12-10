@@ -29,6 +29,15 @@ contêiner não prova parada. O retorno preserva `swarm` e expõe `compose` para
 adaptador Dke. O owner live `/app/backend.js` ainda precisa fornecer essa
 consulta antes de qualquer promoção.
 
+`compose-monitor-rpc.mjs` é o candidato de handler que liga essa fronteira ao
+contrato existente: chama `listContainers({all:true})`, faz `inspect` por ID,
+usa a receita Compose para `expectedCount`, preserva as linhas legadas de
+estatísticas somente para contêineres ativos e devolve o envelope Compose em
+namespace separado. Ele falha fechado quando a enumeração ou a quantidade
+esperada não é completa; não converte Compose em tarefas Swarm. O teste
+`compose-monitor-rpc.test.mjs` contraprova PROD saudável, DEV sem healthcheck e
+um contêiner parado na mesma resposta.
+
 ## Fonte real Docker e normalização
 
 `docker-compose-snapshot.mjs` é o adaptador de entrada do RPC: recebe os
