@@ -28,3 +28,23 @@ owners existentes. O runner continua sob
 `centraldark-runner-contabo-1.service`; cloudflared, Cockpit e Instinto
 Superior continuam sob seus supervisores Docker atuais; `stupefied_boyd`
 continua temporário e sem promoção.
+
+## Matriz observada de dependências
+
+| Owner | Imagem | Portas | Redes | Mounts relevantes | Restart |
+|---|---|---|---|---|---|
+| `centraldark-panel-edge` | `node:22.23.5-bookworm-slim` | host | `host` | `/etc/centraldark/panel-edge` → `/edge`, somente leitura | `unless-stopped` |
+| MCP PROD | `centraldark/mcp:1cdb8f8-owner-binding` | `127.0.0.1:9100→9100` | Compose + `easypanel` | volume `centraldark-mcp-stage-data` → `/data/mcp` | `unless-stopped` |
+| MCP DEV | `centraldark/mcp:dev-corepath-c436df97` | `127.0.0.1:9102→9100` | Compose + `easypanel` | volume `centraldark-mcp-dev-data`; source MCP somente leitura; candidato `centraldark-capabilities.js` somente leitura | `unless-stopped` |
+| cloudflared PROD | digest `55c7e3e8d89d...` | host, sem publicação | `host` | `/etc/easypanel/centraldark-private/mcp-cloudflared.token` → `/run/mcp-tunnel-token`, somente leitura | `unless-stopped` |
+| cloudflared DEV | digest `55c7e3e8d89d` | host, sem publicação | `host` | `/root/.centraldark-mcp-dev-tunnel-token` → `/run/token`, somente leitura | `unless-stopped` |
+| Instinto Superior | digest `be979e5523c7...` | sem publicação | `easypanel` | release `.output` → `/app`, somente leitura | `unless-stopped` |
+| Cockpit DEV | `centraldark/cockpit-gh-candidate:be979e5523c7` | `127.0.0.1:18080→8080` | `bridge` | `/srv/centraldark/cockpit-dev/CentralDark-Core/apps/instinto-superior` → `/workspace` | `no` |
+| Runner Contabo | `ghcr.io/actions/actions-runner@sha256:6d0b2d80d80f...` | nenhuma | `centraldark-runner-net` | nenhum | `no`; supervisor systemd ativo |
+| `stupefied_boyd` | `centraldark/mcp:1cdb8f8-owner-binding` | nenhuma | `none` | nenhum | `no` |
+
+Os valores acima são readback do runtime e não autorização de migração. Não
+exportar tokens, conteúdo de volumes, certificados ou credenciais. Cockpit e
+Runner não devem ser convertidos em serviços EasyPanel apenas porque a
+política Docker deles é `restart=no`: seus owners externos continuam sendo a
+fonte de reversão.
