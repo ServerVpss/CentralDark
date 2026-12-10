@@ -187,6 +187,22 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 
 <!-- /CENTRALDARK_SOL_DOT_HANDOFF_VERIFIED_20261201 -->
 
+<!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+### Uso comprovado no ChatGPT Desktop — coordenação viva SOL ↔ DOT (09/12/2026)
+
+Aplicar como variante do handoff existente quando a superfície, a conversa, o compositor e o envio por Enter estiverem comprovados; para outras superfícies, preservar a receita específica já validada. Não substituir genericamente InvokePattern.
+
+1. SOL recupera BOOT/LEIA, intenção/HEAD, RASTRO, último verde e writer. Confronta retorno do executor com fonte e CI, separa hipóteses e fatos; registra menor delta autorizado, critério de prova, parent receipt e NEXT_CURSOR no PR equivalente.
+2. Com fingerprint válido, acionar Test-State.ps1 -State working -Monitor <monitor designado> (ou seletor de janela válido); confirmar scope/consumo pelo renderer. Ler apenas contexto pertinente por UIA/ValuePattern/TextPattern. Leitura pura: sem Cua.
+3. Para ação, verificar identidade, autorização, editor livre, deduplicação e âncora/hit-test atuais; usar owner blink_cursor.py::call e move_cursor(scope=window). Cua e Halo no mesmo destino.
+4. ChatGPT Desktop com Enter comprovado: ValuePattern.SetValue(texto autorizado) → editor.SetFocus() → Start-Sleep -Milliseconds 50 → SendKeys.SendWait('{ENTER}') uma única vez → readback de entrega pelo marcador/estado do compositor. Não inserir uma comparação exata redundante entre SetValue e Enter. Se o texto correto já está no campo e CHEFE autoriza apenas Enter, preservar o texto; não reinserir. Não enviar nem reenviar sob dúvida de identidade, rascunho ou efeito.
+5. Registrar SEND_ONCE e DELIVERY_READBACK separados de ACK; encerrar Cua próprio e Halo idle após entrega. Na leitura posterior autorizada, recuperar o mesmo fio; só emitir completed após ACK literal/PONG correlacionado conforme SMART_ACK e encerrar idle próprio. Verificar OVERLAY_DELTA=0. Não criar timer, watcher ou novo transporte.
+6. DOT executa no writer acordado e devolve RASTRO/evidência/NEXT_CURSOR; SOL confronta o resultado com a prova real, preserva escopos e verdes, só delega novo delta material autorizado. Sem ACK, não reenviar; continuar somente frentes independentes autorizadas.
+
+**Prova de uso real:** [ciclo integral](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572562122) e [recibo vivo](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572528292): SEND=True, DELIVERY=True, ACK posterior literal, exit 0, 14,57 s no envio, CUA_CLEANUP=True, HALO_FINAL=idle, OVERLAY_DELTA=0. Não alegar latência integral de 50 ms, aprovação do CI, instalação da receita ou autonomia entre turnos. O método foi comprovado no Monitor 1 da Casa SEGREDO; PID/HWND/coordenadas são efêmeros.
+<!-- /CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+
+
 ## Fast-path bidirecional e fila nativa Cloudroom (2026-11-01)
 
 **Intencao:** encurtar SOL ↔ Hermes sem alterar runtime, ferramenta, configuracao de discos, processo de boot, owner ou conversa. Metodo canônico: Skill Mãe + Kimetsu + [RSI recipe transfer](rsi-loop-method.md). Categoria `SPIKE/BOUNDED`; Concentração (alvo) + Som (sinal de estado) + Trovão (envio mínimo) + Lua (readback) + Regeneração Monotônica (guardar ganho). Fonte de prova: observações independentes da mesma sessão Windows nas **duas telas**, com captura temporária somente leitura em 01/11/2026. `OBSERVED/TESTED` para fila e retorno; `PROVEN` por mensagem de destino/efeito de cada trecho; **ganho em segundos/tokens ainda UNKNOWN**.

@@ -48,6 +48,17 @@ updated: 2026-08-27
 **!MUTAÇÃO + !MULTIBÚSSOLA (CHEFE):** distinguir raiz Git/Core, paths relativos e absolutos por contexto, vínculo unilateral, drift de SHA e falso verde do sensor. Em bancada, 7 testes adicionais elevaram a amostra dirigida de 5/12 para 12/12 mutantes detectados (20/20 testes). O owner verify_repo_contract.py classifica árvore Git pinada e recibos sanitizados; PASS estático não prova runtime; preservar checkout dirty e separar CI pendente, ingestão ausente e estado de runner. Receita e fontes em AUTO-MELHORIA-COM-PROVA.md#mutacao; resultados no RASTRO.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
+<!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+### Complemento comprovado — SOL coordena, DOT executa e RASTRO preserva o método (09/12/2026)
+
+**Causa e aprendizado:** no handoff real da missão Olympus/Guard, a comparação textual intermediária após SetValue interrompeu um envio apesar da mensagem já estar no compositor. A confirmação do CHEFE permitiu pressionar apenas Enter; o readback confirmou envio único. Na próxima rodada, o fast-path vigente foi aplicado sem a comparação redundante: Halo delimitou o destino, contexto UIA recuperou a conversa real, Cua ancorou o compositor, SetValue → SetFocus → 50 ms → Enter → readback. A SOL registrou a hipótese antes de delegar, conferiu entrega e posteriormente o ACK literal; encerrou o sinal visual próprio. Reutilizar o último fingerprint compatível e o mesmo RASTRO, sem nova sessão, repetição de provas ou nova arquitetura.
+
+**Prova:** [cristalização integral](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572562122), [ordem e hipótese](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572507139), [recibo vivo](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572528292). SEND=True, DELIVERY=True, exit 0, 14,57 s na execução de envio; ACK correlacionado posterior; CUA_CLEANUP=True, HALO_FINAL=idle, OVERLAY_DELTA=0. 50 ms nominal não é latência total. Halo não é transporte; ACK não é prova de correção técnica. A divisão de escopo foi reconhecida: DOT #2275, SOL #2271, sem disputar escritor. O lote UTC e Memory Linker ainda aguardavam prova técnica. O ganho comprovado é o ciclo de coordenação e entrega, não aprovação do CI integral.
+
+**Uso:** SOL recupera intenção, checkpoint, HEAD, receipts e writer; interpreta a resposta do executor, distingue hipótese/prova, propõe menor delta com critério verificável, registra no PR equivalente e delega uma vez ao destino vivo. DOT executa e devolve evidência/NEXT_CURSOR. SOL contraprova, preserva verdes e continua somente com necessidade material. Consultar a [receita multijanelas](../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e a skill Segredo Agente Remoto. A prova histórica não concede permissão futura nem comprova carregamento automático, sincronização de superfícies ou autonomia contínua.
+<!-- /CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+
+
 <!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
 ## Aprendizado — CHEFE decide a próxima evolução; oportunidade não é pendência (08/12/2026)
 
