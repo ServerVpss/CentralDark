@@ -96,6 +96,33 @@ CENTRALDARK_AI_BOOT:
     active_execution_method: "EXECUCAO_DIRETA"
     active_execution_owner_path: "CentralDark-Core/RULES.md"
     active_execution_owner_marker: "CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+    file_change_preflight:
+      owner: "CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade"
+      scope: "ANY_FILE_CREATE_EDIT_MOVE_RENAME_DELETE"
+      before_write: [PIN_MAIN, RESOLVE_EXISTING_OWNER, COMPLETE_OPEN_PR_PATH_LIST, COMPARE_MERGE_BASE_MAIN_PR_HEAD, RECONCILE_REAL_CONFLICTS, ONE_WRITER]
+      large_listing: "PINNED_READ_ONLY_BATCHES_CURSOR_COUNT_DEDUP_END_PROOF; USE_NATIVE_GIT_CASA_FORJA_DEV_IF_TOTAL_CAP"
+      reuse_verified_scope: true
+      before_publish: [APPLICABLE_TESTS, COUNTERPROOF, RECHECK_CHANGED_REFS_AND_WRITER, RESPECT_REQUIRED_GATES]
+      after_publish: [MAIN_COMMIT_AND_FILE_READBACK, UPDATE_SAME_CHECKPOINT_RASTRO_AND_LEARNING]
+      module_checkpoint:
+        required_for_affected_module: true
+        read_on: [ENTRY, RESUME, BEFORE_WRITE]
+        core_relative_root: "apps/modulos/checkpoint/"
+        git_relative_root: "CentralDark-Core/apps/modulos/checkpoint/"
+        exact_files_relative_to_root:
+          centraldark-halo-main: "segredo-agente-remoto.md"
+          segredo-agente-remoto: "segredo-agente-remoto.md"
+          mcp: "mcp.md"
+          obsidian-plugin-grafo-vivo: "obsidian-plugin-grafo-vivo.md"
+          HERMES-CORE: "HERMES-CORE.md"
+          fixed-point-fabric: "fixed-point-fabric.md"
+        other_module: "RESOLVE_EXISTING_CANONICAL_OWNER_MD; CREATE_ONLY_IF_NEEDED_AND_AUTHORIZED"
+        outside_module: "REUSE_EXISTING_OWNER_CHECKPOINT_AND_RASTRO"
+        one_file_per_module: true
+        complete_before_reuse: "ROADMAP_AND_CHECKLIST_CONCLUIDOS_FIXED_POINT_MAIN_READBACK_SHA"
+        next_mission: "KEEP_FINAL_GIT_SNAPSHOT_AND_REPLACE_ONLY_ACTIVE_MISSION_BLOCK_IN_SAME_FILE"
+        preserve_history_and_recipes: true
+        no_parallel_architecture: true
     before_git_branch_or_pr_creation: "APLICAR_AGENTS_MODO_ATUAL_DE_EVOLUCAO_E_MASTER_CYCLE_CURRENT_DELIVERY_POLICY_ANTES_DA_CHAMADA; REUTILIZAR_FILHO_COMPATIVEL_OU_MAIN_DIRETA_AUTORIZADA; BRANCH_NOVA_SOMENTE_COM_CAUSA_MATERIAL"
     optional_security_audit: "SOB_DEMANDA_DO_USUARIO"
     prior_method_is_not_current_if_conflicting: true
@@ -124,9 +151,12 @@ CENTRALDARK_AI_BOOT:
       - "RECOVER_PERTINENT_LEMBRANCAS_APRENDIZADOS_AND_LAST_VERIFIED_CHECKPOINT"
       - "WHEN_INFRASTRUCTURE_INTENT_READ_PERTINENT_INFRA_MAP_AND_UPDATE_SAME_OWNER_AFTER_MATERIAL_EFFECT"
       - "MEASURE_GITHUB_MAIN_AND_CURRENT_WITH_EXISTING_HUD_ENTRY_GATE"
+      - "READ_AFFECTED_MODULE_CHECKPOINT_AND_RESOLVE_EXISTING_OWNER"
+      - "RECONCILE_MAIN_AND_OPEN_PR_FILE_DELTAS_BEFORE_ANY_WRITE"
       - "REUSE_OWNER_AND_EXECUTE_ONLY_AUTHORIZED_DELTA"
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
+      - "VERIFY_PUBLISHED_MAIN_COMMIT_AND_UPDATE_SAME_CHECKPOINT"
       - "REVIEW_PERTINENT_CRYSTALS_AND_PERSIST_PROVEN_DELTA_WITHOUT_WAITING_GLOBAL_FIXED_POINT"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
       - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
