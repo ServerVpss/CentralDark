@@ -27,6 +27,11 @@ O CHEFE confirmou nas dez rodadas SOL/DOT que a evolucao precisa herdar a receit
 **Ponte !MULTIBÚSSOLA:** antes de !MUTAÇÃO, recuperar o último verde e medir MAIN/Casa/WSL/VPS/CI/logs pelo owner real; comparar identidade e caminho relativo ao root correto. Falso verde SHA ausente nunca sincronizado. Reusar classificador e replay 12/12 dirigido, não varredura genérica ou reset. Consulte a receita MUTACAO.
 <!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
 
+<!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+**Lembrança de recuperação — coordenação SOL ↔ DOT comprovada (09/12/2026):** quando o CHEFE pedir coordenação, delegação viva, verificação de agente ou continuidade CentralDark, recuperar o [cristal comprovado](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572562122) e a [receita existente](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md). SOL investiga e propõe o menor delta; RASTRO conserva evidências/owner/parent receipt; Halo delimita contexto; Cua aponta o compositor real; SetValue → SetFocus → 50 ms → Enter uma vez → readback → ACK correlacionado → cleanup. DOT executa e devolve provas; SOL contraprova e retoma NEXT_CURSOR. Leitura pura não exige Cua. Reusar fingerprint e verdes enquanto válidos; não pedir ao CHEFE microcomandos nem repetir uma entrega incerta. ACK de 09/12 confirmou DOT no lote UTC #2275 e SOL no Memory Linker #2271; não confundir aceite de comunicação com conclusão técnica. Esta lembrança aponta para o aprendizado e a receita, não cria outro método ou prova de consumo.
+<!-- /CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+
+
 <!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
 ### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (06/12/2026)
 
