@@ -25,6 +25,7 @@ jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
     if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event_name == 'pull_request' || github.ref != 'refs/heads/main')
+    # PR_ISOLATED_EXECUTOR_AUTHORIZED: hosted runner only for same-repository, run-e2e opt-in PRs.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps: &counterproof_package_steps
