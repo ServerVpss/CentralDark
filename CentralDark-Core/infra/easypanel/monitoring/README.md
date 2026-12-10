@@ -21,3 +21,10 @@ falso verde ou falso parado.
 `state` explícito e produz cor/tooltip sem reinterpretar `unknown`; para Swarm
 mantém exatamente a regra legada `actual/desired`. A aplicação no bundle
 `index-gO1gc34r.js` continua protegida por hash, backup e rollback.
+
+`compose-health-rpc.mjs` é a fronteira do RPC/backend candidato. Ela só aceita
+um snapshot Docker Compose que contenha todos os estados dos contêineres; a
+saída running-only de `getMonitorTableData` é recusada, pois a ausência de um
+contêiner não prova parada. O retorno preserva `swarm` e expõe `compose` para o
+adaptador Dke. O owner live `/app/backend.js` ainda precisa fornecer essa
+consulta antes de qualquer promoção.
