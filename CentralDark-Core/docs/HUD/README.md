@@ -58,6 +58,10 @@ NEXT_CURSOR: uma acao concreta
 - O Cockpit utiliza `apps/instinto-superior/src/lib/sync.functions.ts#lerHudVigente` e `apps/instinto-superior/src/components/central/HudDeterministico.tsx` para **projetar** o recibo autenticado/permitido, nunca para escrever GitHub por um navegador nem iniciar Hermes. `MAIN_CODE=COMMITTED` nao prova `UI_DEPLOYED` nem `HUD_CONSUMED`.
 - O metodo operativo consultado em `C:\Users\Administrador\Downloads\PROMPT_METODO_PIVETE.md` orienta ler, validar, minimo delta, contraprova, registro e retomada; a autoridade no GitHub continua neste contrato e em `AGENTS.md`.
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**!COMPACTAR na continuidade do HUD:** seguir [RULES — COMPACTAR](../../RULES.md#compactar). Projetar a síntese do mesmo MISSION_ID com intenção, último PASS, estados/evidências, PR/commit, bloqueios, checkpoint, NEXT_CURSOR e FIXED_POINT; nunca omitir um estado material para encurtar o quadro. Links apontam ao RASTRO/owner e permitem expansão. HUD não é autoridade, checkpoint privado ou segundo ledger. Novo chat reconcilia CURRENT antes de declarar progresso.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
 ### Direct Main — rastro é parte do write
 
 Quando houver escrita material direta na `main`, o HUD/funil não é “documentação posterior”. Ele é o **fechamento rastreável da escrita**.

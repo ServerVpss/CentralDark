@@ -748,6 +748,11 @@ Branch remota não é estacionamento de intenção. Trabalho ainda não pronto p
 
 **Antes de alterar qualquer arquivo:** aplicar a [regra geral de RULES](RULES.md#alterar-arquivos-sem-perder-continuidade), não apenas antes de criar PR. Comparar MAIN, base comum e PRs no caminho afetado; resolver conflito real e escritor, completar listagens limitadas em lotes, ler o [checkpoint único do módulo](apps/modulos/checkpoint/) pelo mapa do BOOT. Aplicar o menor delta nos arquivos, testar, contraprovar e conferir a MAIN. Atualizar o mesmo arquivo de checkpoint; preservar o snapshot concluído antes de renovar a missão. Nenhuma segunda arquitetura, roadmap, checklist ou caneta.
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**Continuidade entre chats, agentes e superfícies:** consumir [RULES — COMPACTAR](RULES.md#compactar) quando o CHEFE solicitar `!COMPACTAR`, ao retomar ou ao transferir missão. Reduzir redundância, preservar intenção e critérios, evidências, último PASS, owner e NEXT_CURSOR. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os checkpoints vigentes pelo BOOT; RASTRO mantém histórico e HUD projeta CURRENT. Revalidar só o delta afetado; não reiniciar investigação, duplicar memória ou simular execução. Persistência exige autorização e readback no owner existente.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 
 **Aprendizado comprovado:** na correção dos rótulos da interface A2A, foi criada a branch `fix/clareza-rotulos-interface` por hábito, embora a entrega direta estivesse disponível. A comparação mostrou zero commits exclusivos; o CHEFE autorizou a exclusão, e a leitura posterior retornou HTTP 404. A alteração foi integrada em um único commit direto `5d6042b39fa7d6ea69f34aa7ceac2ef62dd9b7e7`, com quatro arquivos conferidos. Evitar esse retrabalho decidindo a rota antes da chamada, sem novo gate narrativo ou novo owner. PR autônomo com intenção já autorizada nasce `draft=false`; se uma superfície o criar como Draft sem causa explícita, o normalizador canônico o promove a Ready. `KEEP_DRAFT` explícito continua soberano para rascunho humano/material real.
 

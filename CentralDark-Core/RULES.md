@@ -879,6 +879,19 @@ A memória sustenta a identidade.
 
 Resumo não é realidade. Compactação não é armazenamento. Documento não é execução.
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+### COMPACTAR
+
+**Princípio do CHEFE (10/12/2026): “Compactai o texto, mas preservai a intenção.”** `!COMPACTAR` produz uma síntese cumulativa e transferível da missão, reduzindo redundância sem descartar contexto material. Aplicar na troca de chat, agente, superfície ou sessão, por solicitação explícita ou diante de limite de contexto; não depende de reiniciar o BOOT, investigação ou plano. Não confundir síntese com armazenamento, execução, promoção, encerramento ou alteração da intenção.
+
+**Conteúdo mínimo recuperável:** intenção/GOAL e critérios obrigatórios do CHEFE (preservar a formulação literal quando alterar o sentido); INTENT_ID/MISSION_ID; escopo, restrições, autorização e owner/escritor; ambiente, fonte/ref/SHA/PR e timestamp da observação; decisões, dependências, checklist e estado por item; último PASS e checkpoint, evidências/recibos verificáveis e seus links; falhas e hipóteses ainda não confirmadas, bloqueios, tentativas e correções materiais; aprendizados/receitas nos owners; NEXT_CURSOR executável e FIXED_POINT real. Separar CURRENT medido, histórico, WIP, UNKNOWN e hipótese. Se um detalhe não couber, conservar referência exata ao registro autorizado e expandi-lo sob demanda. Não incluir segredos ou raciocínio interno. Não inventar prova, alterar critério ou promover WIP.
+
+**Papéis complementares:** [RASTRO](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md) preserva a jornada e proveniência; [HUD](docs/HUD/README.md) projeta o estado atual, sem virar fonte de autoridade; [checkpoint único do módulo](apps/modulos/checkpoint/) (ou owner existente fora de módulos) guarda o ponto de retomada, sem sobrescrever último PASS ou snapshot final; [Aprendizados](docs/CONSCIENCIA/APRENDIZADOS.md) preservam lições comprovadas e [Lembranças](docs/CONSCIENCIA/LEMBRANCAS/README.md) apontam ao contexto pertinente. `!CHECKPOINT` e `!CHECKPOINTS` consultam o mesmo mecanismo existente (singular: alvo vigente; plural: checkpoints pertinentes), não criam armazenamento concorrente. `!RASTRO` e `!HUD` mantêm seus contratos, com referências ao mesmo fio e cursor.
+
+**Retomada:** em chat novo, carregar BOOT → LEIA e resolver a missão pelo identificador/owner, não por recência de PR. Recuperar resumo, fonte e recibos; medir somente estado vivo ou fingerprint que mudou; reusar prova válida; continuar o primeiro passo causal pendente. Não exigir que o CHEFE repita contexto disponível, nem reexecutar tarefa concluída. Persistir o resumo no checkpoint/RASTRO existente somente quando registro estiver autorizado; guardar os detalhes materiais em lembrança/owner com backlink se necessário. A compactação não autoriza escrita por si só, não implica memória automática entre chats nem garante consumo nativo. Provar publicação e consumo separadamente. Um sistema, um owner por função, um checkpoint ativo por módulo, zero perda material.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 ```text
 CHEFE_INTENT
 → CORE_DIRECTIVE
