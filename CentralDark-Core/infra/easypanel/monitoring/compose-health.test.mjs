@@ -4,4 +4,9 @@ assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'ru
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'exited', health: 'none'}]}).status, 'stopped');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'running', health: 'unhealthy'}]}).status, 'degraded');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'running', health: 'none'}]}).status, 'unknown');
+assert.equal(getComposeServiceHealth({expectedCount: 0, containers: []}).status, 'unknown');
+assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'unknown', health: 'none'}]}).status, 'unknown');
+const mixed = getComposeServiceHealth({expectedCount: 3, containers: [{state: 'running', health: 'unhealthy'}, {state: 'running', health: 'healthy'}, {state: 'exited', health: 'none'}]});
+assert.equal(mixed.status, 'degraded');
+assert.deepEqual({active: mixed.active, healthy: mixed.healthy, unhealthy: mixed.unhealthy, stopped: mixed.stopped}, {active: 2, healthy: 1, unhealthy: 1, stopped: 1});
 console.log('compose-health: healthy/stopped/degraded/unknown PASS');
