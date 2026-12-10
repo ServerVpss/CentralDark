@@ -13,9 +13,10 @@ const contract = buildSidebarHealthContract({
 assert.deepEqual(contract.swarm, swarm);
 assert.equal(contract.compose['centraldark/mcp'].state, 'unknown');
 assert.equal(contract.compose['centraldark/mcp'].runtime, 'running');
-assert.equal(contract.compose['centraldark/mcp'].availability, 'available');
+assert.equal(contract.compose['centraldark/mcp'].availability, 'unknown');
+assert.equal(contract.compose['centraldark/mcp'].health, 'unknown');
 assert.equal(contract.compose['centraldark/partial'].state, 'degraded');
-assert.equal(contract.compose['centraldark/partial'].availability, 'partial');
+assert.equal(contract.compose['centraldark/partial'].availability, 'degraded');
 assert.equal(contract.compose['centraldark/unknown'].state, 'unknown');
-assert.equal(contract.compose['centraldark/unknown'].availability, 'unavailable');
+assert.equal(contract.compose['centraldark/unknown'].availability, 'unknown');
 console.log('sidebar-health-contract: legacy Swarm preserved and Compose states explicit PASS');

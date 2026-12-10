@@ -9,10 +9,11 @@ const cases = [
   [{...base, containers: [{state: 'running', health: 'unknown'}]}, 'unknown', 'gray'],
 ];
 for (const [service, state] of cases) {
-  const response = buildComposeHealthRpcResponse({swarmStats: {legacy: {actual: 1, desired: 1}}, composeSnapshot: [service]});
+  const response = buildComposeHealthRpcResponse({swarmStats: {legacy: {actual: 1, desired: 1}}, composeSnapshot: [service], snapshotComplete: true});
   assert.equal(response.compose['centraldark/mcp'].state, state);
   assert.equal(response.swarm.legacy.desired, 1);
 }
-assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, runningOnly: true, containers: []}]}), /running-only/);
-assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: [{}]}]}), /state/);
+assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: []}]}), /complete all-state/);
+assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, runningOnly: true, containers: []}], snapshotComplete: true}), /running-only/);
+assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: [{}]}], snapshotComplete: true}), /state/);
 console.log('compose-health-rpc: complete Docker snapshot required and Swarm preserved PASS');

@@ -55,10 +55,17 @@ o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O
 manifest base original do DEV foi recuperado e bate byte-a-byte com o arquivo
 versionado (`SHA-256 985695ef336216f95d8212d2d213e9b100061e589c7c2bebdf1c6c5e7aa97802`) em `/srv/centraldark/source` e no checkout
 Hermes. O caminho EasyPanel referenciado pelo label continua ausente; o
-override externo permanece separado. A combinação completa não foi validada
-por `docker compose config` porque o env file referenciado está ausente e o
-override usa a tag Compose `!override`; isso é um gate de recuperação, não
-autorização para criar um substituto.
+override externo permanece separado. A combinação foi validada
+estruturalmente, sem resolver valores de ambiente nem interpolar segredos, com:
+`docker compose -f /srv/centraldark/source/CentralDark-Core/infra/easypanel/mcp/docker-compose.yml -f /srv/centraldark/mcp-dev.override.yml config --no-env-resolution --no-interpolate --quiet`
+e retorno `0`. Essa prova confirma imagem, porta `9102→9100`, rede
+`easypanel`, volume `centraldark-mcp-dev-data`, binds RO e
+`restart: unless-stopped`, sem expor valores. A validação operacional completa
+continua pendente porque o env file referenciado
+`/etc/easypanel/projects/centraldark/mcp/code/.mcp-session-validator.env` não
+existe no host; o `docker compose config` normal falha nesse ponto. O override
+usa a tag Compose `!override`. Isso é um gate de recuperação, não autorização
+para criar um substituto ou copiar uma fixture temporária.
 
 
 ## Restart do MCP produtivo — medição histórica de 08/12/2026 (BRT)
