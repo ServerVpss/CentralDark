@@ -35,6 +35,13 @@ Provas da rodada: health HTTP PROD/DEV 200, sintaxe do Panel Edge, supervisor
 do Runner e `docker inspect` dos nove owners. Nenhum restart, deploy, criação,
 remoção ou alteração de configuração ocorreu.
 
+No cofre autorizado foram encontrados somente `mcp.env` (688 bytes, mode
+600, root:root, SHA `c0c35b4f49cd4423ef93ab415454f0a5b1e8d5eb77b735a7d417bb334559f29c`)
+e `mcp-pairing-public.env` (134 bytes, mode 600, root:root, SHA
+`c6db0f37d99713c987a76bfc5e6d92924aa4e7d96c0ad703cbd8ec0e2cba89aa`). O
+`.mcp-session-validator.env` referenciado pelo manifest base não foi encontrado;
+valores não foram lidos.
+
 O projeto histórico `centraldark_mcp` aparece `exited(1)` com compose de
 recovery em `/srv/centraldark/mcp-recovery-20261210-101256/compose.json`; não é
 o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O

@@ -55,3 +55,9 @@ com o arquivo versionado (`SHA-256 985695ef336216f95d8212d2d213e9b100061e589c7c2
 continua pendente porque o env file referenciado pelo path antigo está ausente
 e o override externo usa a tag `!override`; não criar um Compose substituto
 para preencher o painel.
+
+O inventário de cofres localizou `mcp.env` e `mcp-pairing-public.env` sob
+`/etc/easypanel/centraldark-private`, ambos `mode 600` e `root:root`, mas não
+localizou `.mcp-session-validator.env`. Os valores dos arquivos não foram
+lidos; seus hashes estão registrados no README CURRENT apenas para
+reconciliação/rollback.
