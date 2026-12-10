@@ -130,7 +130,7 @@ test('complete Docker snapshot flows through RPC to four Dke states while Swarm 
     {projectName: 'bench', serviceName: 'unknown', expectedCount: 1, containers: [{state: 'running', health: 'none'}]},
     {projectName: 'bench', serviceName: 'missing-container-evidence', expectedCount: 1, containers: []},
   ];
-  assert.throws(() => buildComposeHealthRpcResponse({swarmStats, composeSnapshot: snapshot}), /complete all-state/);
+  assert.throws(() => buildComposeHealthRpcResponse({swarmStats, composeSnapshot: snapshot}), /snapshotComplete/);
   assert.throws(() => buildComposeHealthRpcResponse({
     swarmStats,
     composeSnapshot: [{...snapshot[0], runningOnly: true}],

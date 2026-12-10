@@ -22,4 +22,13 @@ assert.equal(contract.compose['centraldark/partial'].availabilityRatio, 0.5);
 assert.equal(contract.compose['centraldark/unknown'].state, 'unknown');
 assert.equal(contract.compose['centraldark/unknown'].availability, 'unknown');
 assert.equal(contract.compose['centraldark/unknown'].availabilityRatio, null);
+const incomplete = buildSidebarHealthContract({
+  swarmStats: swarm,
+  composeServices: [{projectName: 'centraldark', serviceName: 'unknown-count', expectedCount: null, containers: [{state: 'running', health: 'none'}]}],
+  snapshotComplete: false,
+});
+assert.equal(incomplete.compose['centraldark/unknown-count'].state, 'unknown');
+assert.equal(incomplete.compose['centraldark/unknown-count'].runtime, 'running');
+assert.equal(incomplete.compose['centraldark/unknown-count'].availability, 'unknown');
+assert.equal(incomplete.compose['centraldark/unknown-count'].availabilityRatio, null);
 console.log('sidebar-health-contract: legacy Swarm preserved and Compose states explicit PASS');

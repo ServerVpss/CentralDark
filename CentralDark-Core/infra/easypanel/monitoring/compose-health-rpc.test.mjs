@@ -13,7 +13,13 @@ for (const [service, state] of cases) {
   assert.equal(response.compose['centraldark/mcp'].state, state);
   assert.equal(response.swarm.legacy.desired, 1);
 }
-assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: []}]}), /complete all-state/);
+const incomplete = buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{projectName: 'centraldark', serviceName: 'unknown-count', expectedCount: null, containers: [{state: 'running', health: 'none'}]}], snapshotComplete: false});
+assert.equal(incomplete.snapshotComplete, false);
+assert.equal(incomplete.compose['centraldark/unknown-count'].state, 'unknown');
+assert.equal(incomplete.compose['centraldark/unknown-count'].runtime, 'running');
+assert.equal(incomplete.compose['centraldark/unknown-count'].availability, 'unknown');
+assert.equal(incomplete.compose['centraldark/unknown-count'].counts.expected, null);
 assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, runningOnly: true, containers: []}], snapshotComplete: true}), /running-only/);
 assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: [{}]}], snapshotComplete: true}), /state/);
-console.log('compose-health-rpc: complete Docker snapshot required and Swarm preserved PASS');
+assert.throws(() => buildComposeHealthRpcResponse({swarmStats: {}, composeSnapshot: [{...base, containers: []}]}), /snapshotComplete/);
+console.log('compose-health-rpc: incomplete snapshot is explicit unknown and Swarm preserved PASS');
