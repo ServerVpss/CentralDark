@@ -25,9 +25,7 @@ jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
     if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true)
-    runs-on:
-      group: centraldark-contabo-trusted
-      labels: micro
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
