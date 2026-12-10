@@ -197,6 +197,26 @@ human_triggers:
     behavior: [RESPONSE_WITHOUT_TRACE_INVALID, EVERY_WRITE_CLAIM_TO_CHEFE_CARRIES_COMMIT_SHA_PATH_LINK_READBACK, EVERY_MEMORY_CLAIM_NAMES_WHERE, ACTIVE_LEDGER_RECEIPT_SAME_CYCLE_AS_DIRECT_MAIN, DIRECT_MAIN_COMMIT_CHAIN_ENUMERATED, LEDGER_READBACK_BEFORE_RETURN, APPLIES_TO_ALL_ENGINES, PRESERVE_INCOMPLETE_MISSION_JOURNEY, CHECKLIST_DAILY_READBACK, VERIFY_JOURNEY_RECEIPT]
     authority_expansion: false
 
+  # CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210: entrada semântica documental; resolver executável ainda não vinculado.
+  - id: COMPACTAR
+    token: "!COMPACTAR"
+    emoji: "🧠"
+    aliases: ["!COMPACTAR"]
+    owner: "RULES.md#compactar"
+    behavior: [PRESERVE_CHEFE_INTENT, PRESERVE_ACCEPTANCE_EVIDENCE_LAST_PASS, REUSE_EXISTING_CHECKPOINT_RASTRO_HUD, KEEP_NEXT_CURSOR, EXPAND_BY_REFERENCE]
+    semantic_chat_entry: true
+    native_runtime_binding_proven: false
+    authority_expansion: false
+  - id: CHECKPOINT
+    token: "!CHECKPOINT"
+    emoji: "📍"
+    aliases: ["!CHECKPOINTS"]
+    owner: "RULES.md#compactar"
+    behavior: [RESOLVE_EXISTING_CHECKPOINT_OWNER, RECOVER_LAST_PROVEN_CURSOR, NO_PARALLEL_CHECKPOINT]
+    semantic_chat_entry: true
+    native_runtime_binding_proven: false
+    authority_expansion: false
+
   - id: BOOT
     token: "!BOOT"
     emoji: "🚀"
