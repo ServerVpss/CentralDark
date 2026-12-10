@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
-import { classifyFindings, isActionableCodePath, scanText } from './no-silent-error-scan.mjs';
+import { changedPaths, classifyFindings, isActionableCodePath, scanText, trackedCodePaths } from './no-silent-error-scan.mjs';
 
 test('bloqueia catch JS vazio', () => {
   const code = ['try { work(); }', 'catch ', '{', '}'].join('');
@@ -130,5 +133,42 @@ test('grafo canônico de proteção humana referencia owners reais e falha fecha
         `HUMAN_PROTECTION_ARTIFACT_DRIFT:${artifact.role}:${artifact.path}:${marker}`,
       );
     }
+  }
+});
+
+test('Git inventory and changed paths preserve the complete output above 1 MiB', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cd-silent-scan-'));
+  const git = (args, input) => execFileSync('git', args, {
+    cwd: root, encoding: 'utf8', input, maxBuffer: 16 * 1024 * 1024,
+  });
+  try {
+    git(['init', '--quiet']);
+    const emptyTree = git(['write-tree']).trim();
+    const commit = (tree, parent = []) => git([
+      '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+      'commit-tree', tree, ...parent, '-m', 'fixture',
+    ]).trim();
+    const base = commit(emptyTree);
+    const blob = git(['hash-object', '-w', '--stdin'], 'fixture\n').trim();
+    const paths = Array.from({ length: 6400 }, (_, i) =>
+      'src/' + 'a'.repeat(180) + '/item-' + String(i).padStart(5, '0') + '.mjs',
+    );
+    const excluded = 'docs/example.js';
+    const allPaths = [...paths, excluded];
+    git(['update-index', '-z', '--index-info'], allPaths.map(
+      (path) => '100644 ' + blob + '\t' + path + '\0',
+    ).join(''));
+    const head = commit(git(['write-tree']).trim(), ['-p', base]);
+    git(['update-ref', 'HEAD', head]);
+    const raw = git(['ls-files', '-z']);
+    assert.ok(Buffer.byteLength(raw) > 1024 * 1024);
+    assert.deepEqual(trackedCodePaths(root), paths);
+    assert.deepEqual([...changedPaths(root, base)].sort(), allPaths.sort());
+    assert.deepEqual(classifyFindings(
+      [{ id: 'EMPTY_CATCH_BLOCK', path: paths.at(-1), line: 1 }],
+      changedPaths(root, base),
+    ).changed.map((finding) => finding.path), [paths.at(-1)]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });
