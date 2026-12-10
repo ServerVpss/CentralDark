@@ -5,6 +5,7 @@ assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'ex
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'running', health: 'unhealthy'}]}).status, 'degraded');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'running', health: 'none'}]}).status, 'unknown');
 assert.equal(getComposeServiceHealth({expectedCount: 0, containers: []}).status, 'unknown');
+assert.equal(getComposeServiceHealth({expectedCount: null, containers: [{state: 'running', health: 'none'}]}).status, 'unknown');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'unknown', health: 'none'}]}).status, 'unknown');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'restarting', health: 'none'}]}).status, 'degraded');
 assert.equal(getComposeServiceHealth({expectedCount: 1, containers: [{state: 'created', health: 'none'}]}).status, 'degraded');

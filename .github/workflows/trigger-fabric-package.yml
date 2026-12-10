@@ -26,10 +26,10 @@ concurrency:
 jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
-    if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
+    if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event_name == 'pull_request' || github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps:
+    steps: &counterproof_package_steps
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
       - name: 🧪 Require existing run-e2e opt-in and same repository
         if: github.event_name == 'pull_request'
@@ -315,6 +315,15 @@ jobs:
           path: CentralDark-Core/.artifacts/trigger-fabric/CENTRALDARK_TRIGGER_FABRIC_FULL_PACKAGE.zip
           if-no-files-found: error
           retention-days: 30
+
+  build-counterproof-package-trusted-main:
+    name: 🧪 Provar pacote confiável na MAIN
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.clock_verify != true
+    runs-on:
+      group: centraldark-contabo-trusted
+      labels: micro
+    timeout-minutes: 15
+    steps: *counterproof_package_steps
 
   clock-dispatch:
     name: ⏰ 1 CLOCK → Trigger Fabric → famílias → capabilities
