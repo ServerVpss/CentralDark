@@ -154,6 +154,11 @@ Quando o CHEFE disser **\`!CENTRALDARK\`** (incluindo \`!Centraldark\`, independ
 **Preferência humana:** CHEFE só diz \`!CENTRALDARK\` ou clica no botão; toda a leitura de arquivos, histórico, documentação, próxima execução e provas pertence aos executores e ao cockpit. Manual técnico fica disponível no próprio cockpit/owner, não é tarefa manual para o CHEFE.
 <!-- /CENTRALDARK_AUTOREHYDRATE_LATEST_CHECKPOINT_20261018 -->
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**🧠 !COMPACTAR — princípio do CHEFE:** compactai o texto, mas preservai a intenção. Na entrada de novo chat, handoff ou limite de contexto, recuperar a [regra canônica](RULES.md#compactar), o [checkpoint único](apps/modulos/checkpoint/) do módulo ou owner vigente, RASTRO, HUD e lembranças/aprendizados pertinentes. Reconciliar intenção, critérios, provas, último PASS e NEXT_CURSOR com CURRENT; continuar sem reiniciar a investigação válida. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os mesmos checkpoints, sem criar outro ledger. O resumo portátil não é prova de persistência ou consumo automático; manter links e autorização para registro.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 
 <!-- CENTRALDARK_MULTI_WINDOW_CONTINUITY_V1 -->
 ### 🪬 Continuidade entre todas as janelas e contas

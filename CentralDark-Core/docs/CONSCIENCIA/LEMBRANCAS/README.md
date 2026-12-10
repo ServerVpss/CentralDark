@@ -11,6 +11,9 @@ updated: 2026-08-21
 
 **Lembrança de continuidade — qualquer alteração de arquivo (09/12/2026):** recuperar a [regra em RULES](../../../RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Conferir MAIN, PRs, conflitos reais e escritor; completar listagens em lotes com cursor e Git nativo Casa/Forja DEV quando preciso. Ler o [checkpoint do módulo](../../../apps/modulos/checkpoint/), atualizar o mesmo arquivo e preservar o último estado CONCLUÍDO na MAIN antes de renovar o bloco ativo. Reusar receitas funcionais e aprendizado comprovado, sem arquitetura ou memória paralela.
 
+**Lembrança prioritária de continuidade (10/12/2026):** o CHEFE formulou “Compactai o texto, mas preservai a intenção.” Recuperar a [regra !COMPACTAR](../../../RULES.md#compactar) e o aprendizado [compactar preservando intenção](../APRENDIZADOS.md#aprendizado--compactar-preservando-a-intenção-10122026) ao trocar chat/agente, atingir limite de contexto ou retomar missão. Resolver checkpoint do módulo, RASTRO e HUD pelo BOOT; recuperar o mesmo objetivo, provas, critérios, último PASS e NEXT_CURSOR. Não presumir persistência automática do chat ou estado atual por memória histórica. <!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 
 **Ponte de recuperação — restart MCP (08/12/2026 BRT):** recuperar o [aprendizado de cofres](../APRENDIZADOS.md#aprendizado--localizar-cofres-por-âncoras-relativas-e-observações-verificadas-09122026) e o [mapa EasyPanel](../../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt). Próximo cursor: integrar o resolvedor ao consumidor Docker/EasyPanel real, não ao PM2 legado. Fio [PR #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
 
