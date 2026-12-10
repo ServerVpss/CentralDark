@@ -42,6 +42,13 @@ e `mcp-pairing-public.env` (134 bytes, mode 600, root:root, SHA
 `.mcp-session-validator.env` referenciado pelo manifest base não foi encontrado;
 valores não foram lidos.
 
+Como contraprova segura, `docker inspect` do contêiner DEV listou somente os
+nomes das variáveis efetivamente carregadas e confirmou
+`CENTRALDARK_MCP_SESSION_VALIDATOR_KEY`, `CENTRALDARK_DESKTOP_PAIRING_ENABLED`,
+`CENTRALDARK_DEVICE_REGISTRY_PATH` e as chaves `MCP_*`. Isso prova que o
+runtime possui o contrato carregado, mas não prova a origem física da chave;
+não usar essa evidência para reconstruir ou copiar o env file.
+
 O projeto histórico `centraldark_mcp` aparece `exited(1)` com compose de
 recovery em `/srv/centraldark/mcp-recovery-20261210-101256/compose.json`; não é
 o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O
