@@ -109,3 +109,30 @@ snapshot completo de todos os contêineres Compose com estado parado e saúde.
 Por isso o candidato não converte a saída running-only em `stopped` ou
 `healthy`: a integração deve combinar a configuração Compose com inspeção
 Docker autorizada e então aplicar `compose-health-rpc.mjs`.
+
+## Contraprova da rota oficial no runtime 10/12/2026
+
+O bundle live `/app/backend.js` foi extraído somente para identificar os
+handlers, sem alteração no contêiner EasyPanel 2.41.2. A extração confirmou:
+
+| RPC | O que realmente entrega | Serve como snapshot Compose completo? |
+| --- | --- | --- |
+| `getComposeDockerServices` | nomes declarados por `docker compose config --services` | não; não contém estado Docker |
+| `inspectComposeService` | registro/configuração do serviço e deployment URL | não; não contém `State.Status` por contêiner |
+| `getDockerContainers` | `listContainers()` filtrado para `State === "running"` | não; ausência não prova parada |
+| `getMonitorTableData` | `listContainers()` filtrado para contêineres running, com stats | não; é a mesma limitação |
+| `getDockerTaskStats` | `listServices`/`listTasks` do Swarm | não para Compose; contrato legado preservado |
+
+Assim, consumir apenas esses RPCs no bundle permitiria, no máximo, pintar
+execução ativa. Não permitiria distinguir parada, transição e ausência de
+evidência sem falso positivo. O candidato só pode ser ligado a um consumidor
+real quando o owner que possui `/var/run/docker.sock` fornecer uma consulta
+equivalente a `docker ps -a` + `docker inspect`, com `snapshotComplete` e a
+quantidade esperada derivada da receita Compose.
+
+O EasyPanel live monta o socket somente no próprio contêiner EasyPanel; o
+Panel Edge e o MCP DEV não o montam. Portanto, adicionar o coletor em um
+desses componentes criaria um novo owner/privilégio e não é uma integração
+equivalente. Até existir um hook oficial ou autorização explícita para alterar
+o processo EasyPanel, a integração visual permanece `UNKNOWN`; os testes de
+bancada Docker/RPC/Dke não devem ser promovidos como prova de UI live.
