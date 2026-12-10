@@ -28,3 +28,14 @@ saída running-only de `getMonitorTableData` é recusada, pois a ausência de um
 contêiner não prova parada. O retorno preserva `swarm` e expõe `compose` para o
 adaptador Dke. O owner live `/app/backend.js` ainda precisa fornecer essa
 consulta antes de qualquer promoção.
+
+## Reconciliação do artefato live
+
+Leitura somente no host `vmi3790535`: o serviço EasyPanel executa
+`easypanel/easypanel:latest`, versão `2.41.2`, digest
+`sha256:f4c3c4f2900404cd78590c707e2d8e3a6ce8880da3b5dccd58fece8438012ad9`.
+O contêiner monta apenas `/etc/easypanel` e `/var/run/docker.sock`; a imagem
+não expõe label de repositório/commit e não contém source map para
+`backend.js` ou para o bundle frontend. Assim, o artefato confirma o owner
+runtime, mas não fornece um owner fonte versionável. O candidato permanece no
+PR até a origem ser recuperada por rota autorizada.
