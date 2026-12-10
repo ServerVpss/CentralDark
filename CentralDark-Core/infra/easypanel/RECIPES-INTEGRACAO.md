@@ -21,3 +21,10 @@ Ordem dependente, sem duplicação de contêineres:
 Cada integração exige: origem, arquivo/linha, owner, dependências, destino,
 teste de comportamento, readback e rollback. O inventário não autoriza criação
 de duplicatas nem alteração produtiva automática.
+
+Os nomes `runtime` das receitas são os nomes observados no host `vmi3790535`.
+Eles não são nomes de novos serviços: servem apenas para readback preciso dos
+owners existentes. O runner continua sob
+`centraldark-runner-contabo-1.service`; cloudflared, Cockpit e Instinto
+Superior continuam sob seus supervisores Docker atuais; `stupefied_boyd`
+continua temporário e sem promoção.
