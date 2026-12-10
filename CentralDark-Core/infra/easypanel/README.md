@@ -23,8 +23,8 @@ permanecem históricos e não devem ser usados como comando de migração.
 | Owner | Estado | Imagem / binding | Rede / persistência |
 | --- | --- | --- | --- |
 | Panel Edge | running | `node:22.23.5-bookworm-slim`; `/etc/centraldark/panel-edge` → `/edge` RO | `host`; `unless-stopped` |
-| MCP PROD | running/healthy | `centraldark/mcp:1cdb8f8-owner-binding`; `127.0.0.1:9100→9100` | Compose + `easypanel`; volume `centraldark-mcp-stage-data` |
-| MCP DEV | running | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | Compose + `easypanel`; volume `centraldark-mcp-dev-data` + binds RO |
+| MCP PROD | running/healthy; projeto `centraldark_centraldark-mcp-commander` | `centraldark/mcp:1cdb8f8-owner-binding`; `127.0.0.1:9100→9100` | Compose atual em `/etc/easypanel/projects/centraldark/centraldark-mcp-commander/code`; volume `centraldark-mcp-stage-data` |
+| MCP DEV | running; projeto `centraldark_mcp_dev` | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | label referencia `/etc/easypanel/projects/centraldark/mcp/code` + `/srv/centraldark/mcp-dev.override.yml`; base/override antigos não foram encontrados no readback; volume `centraldark-mcp-dev-data` + binds RO |
 | cloudflared PROD/DEV | running | digest observado `55c7e3e8d89d...` | `host`; tokens RO |
 | Instinto Superior | running | digest observado `be979e5523c7...`; release `.output` RO | `easypanel` |
 | Cockpit DEV | running | `centraldark/cockpit-gh-candidate:be979e5523c7`; `127.0.0.1:18080→8080` | `bridge`; `/workspace` RW; `restart=no` |
@@ -34,6 +34,12 @@ permanecem históricos e não devem ser usados como comando de migração.
 Provas da rodada: health HTTP PROD/DEV 200, sintaxe do Panel Edge, supervisor
 do Runner e `docker inspect` dos nove owners. Nenhum restart, deploy, criação,
 remoção ou alteração de configuração ocorreu.
+
+O projeto histórico `centraldark_mcp` aparece `exited(1)` com compose de
+recovery em `/srv/centraldark/mcp-recovery-20261210-101256/compose.json`; não é
+o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O
+manifest base ausente do DEV é um drift de receita a recuperar pelo owner
+original, não autorização para criar um compose substituto.
 
 
 ## Restart do MCP produtivo — medição histórica de 08/12/2026 (BRT)

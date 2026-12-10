@@ -34,8 +34,8 @@ continua temporário e sem promoção.
 | Owner | Imagem | Portas | Redes | Mounts relevantes | Restart |
 |---|---|---|---|---|---|
 | `centraldark-panel-edge` | `node:22.23.5-bookworm-slim` | host | `host` | `/etc/centraldark/panel-edge` → `/edge`, somente leitura | `unless-stopped` |
-| MCP PROD | `centraldark/mcp:1cdb8f8-owner-binding` | `127.0.0.1:9100→9100` | Compose + `easypanel` | volume `centraldark-mcp-stage-data` → `/data/mcp` | `unless-stopped` |
-| MCP DEV | `centraldark/mcp:dev-corepath-c436df97` | `127.0.0.1:9102→9100` | Compose + `easypanel` | volume `centraldark-mcp-dev-data`; source MCP somente leitura; candidato `centraldark-capabilities.js` somente leitura | `unless-stopped` |
+| MCP PROD (`centraldark_centraldark-mcp-commander`) | `centraldark/mcp:1cdb8f8-owner-binding` | `127.0.0.1:9100→9100` | Compose + `easypanel` | volume `centraldark-mcp-stage-data` → `/data/mcp`; compose atual em `/etc/easypanel/projects/centraldark/centraldark-mcp-commander/code` | `unless-stopped` |
+| MCP DEV (`centraldark_mcp_dev`) | `centraldark/mcp:dev-corepath-c436df97` | `127.0.0.1:9102→9100` | Compose + `easypanel` | volume `centraldark-mcp-dev-data`; source MCP somente leitura; candidato `centraldark-capabilities.js` somente leitura; base referenciada ausente no readback | `unless-stopped` |
 | cloudflared PROD | digest `55c7e3e8d89d...` | host, sem publicação | `host` | `/etc/easypanel/centraldark-private/mcp-cloudflared.token` → `/run/mcp-tunnel-token`, somente leitura | `unless-stopped` |
 | cloudflared DEV | digest `55c7e3e8d89d` | host, sem publicação | `host` | `/root/.centraldark-mcp-dev-tunnel-token` → `/run/token`, somente leitura | `unless-stopped` |
 | Instinto Superior | digest `be979e5523c7...` | sem publicação | `easypanel` | release `.output` → `/app`, somente leitura | `unless-stopped` |
@@ -48,3 +48,7 @@ exportar tokens, conteúdo de volumes, certificados ou credenciais. Cockpit e
 Runner não devem ser convertidos em serviços EasyPanel apenas porque a
 política Docker deles é `restart=no`: seus owners externos continuam sendo a
 fonte de reversão.
+
+`centraldark_mcp` em `exited(1)` é um projeto de recovery histórico e não o
+MCP PROD atual. O manifest base ausente do DEV deve ser recuperado do owner
+original; não criar um Compose substituto para preencher o painel.
