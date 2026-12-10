@@ -83,6 +83,15 @@ updated: 2026-08-27
 
 **Aprendizado — alteração de arquivos e listagem por lotes (09/12/2026):** o CHEFE determinou conferir conflitos reais entre MAIN e PRs antes de qualquer alteração, reutilizar o responsável e incorporar o menor delta nos arquivos. Na primeira varredura de 50 PRs, quatro tinham caminhos em comum; a comparação em três vias na MAIN `ceba1ed004f9` confirmou dez deltas sem conflito de conteúdo. A lista da API da #2275 parou em 3.000 arquivos. A Forja DEV Linux enumerou com Git nativo a diferença entre a base comum `514e2cbda616` e o HEAD `2e0157dd9307`: 11.940 caminhos únicos, 24 lotes de até 500, zero interseções com os nove caminhos-alvo e a pasta de checkpoints; exit 0, 3,26 s (recibo RDC 35352). A CLI autenticada no Linux confirmou a MAIN. Nenhuma alteração no checkout Olympus. Reutilizar os resultados enquanto os fingerprints forem iguais e conferir apenas o delta. O [owner em RULES](../../RULES.md#alterar-arquivos-sem-perder-continuidade) e o BOOT apontam os [checkpoints únicos](../../apps/modulos/checkpoint/) integrados pela [PR #2278](https://github.com/ServerVpss/CentralDark/pull/2278). Um arquivo por módulo, missão renovável e snapshot final no Git; recuperar as receitas nos responsáveis existentes. A prova de listagem e comparação não comprova adoção por todos os agentes.
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+## Aprendizado — compactar preservando a intenção (10/12/2026)
+
+**Origem observada:** durante a missão Paperclip/Enxame Ômega, o CHEFE invocou `!COMPACTAR` para obter uma síntese cumulativa portátil. A resposta da SOL preservou objetivo, nove agentes, tarefas CEN, configurações, evidências, erros, último checkpoint e NEXT_CURSOR; distinguiu CEN-25 recolocada na fila de execução iniciada. O CHEFE explicitou o princípio: **“Compactai o texto, mas preservai a intenção.”** A compactação textual ocorreu no chat; persistência automática, retomada em outro chat e recuperação do Enxame não foram comprovadas por esse evento.
+
+**Cristalização:** [RULES — COMPACTAR](../../RULES.md#compactar) é o owner único; BOOT/LEIA recuperam a regra, [RASTRO](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md) preserva proveniência, [HUD](../HUD/README.md) projeta estado, [checkpoints únicos](../../apps/modulos/checkpoint/) guardam a continuidade de cada módulo e [Lembranças](LEMBRANCAS/README.md) apontam para esses registros. Eliminar repetição, não critérios, provas ou pendências. Preservar último PASS, dono, cursor e referências para expandir detalhes. Não criar segundo mecanismo nem promover WIP. Próxima contraprova de consumo: abrir nova sessão autorizada, recuperar o mesmo fio/owner e avançar só o próximo delta; não declarar runtime automático com base nesta documentação.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 
 <!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
 ## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
