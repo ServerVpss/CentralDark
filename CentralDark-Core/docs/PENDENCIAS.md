@@ -1148,6 +1148,23 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 
 #### Foco empresarial e reinvestimento progressivo (decisão do CHEFE, 30/11/2026)
 
+<!-- CENTRALDARK_DIVISAO_EMPRESARIAL_20261210 -->
+**Decisão empresarial do CHEFE (10/12/2026) — base privada e produtos comerciais independentes:** a CentralDark · OS é, na prioridade atual, o organismo privado de inteligência, desenvolvimento, administração e operação do CHEFE. Preservar a arquitetura funcional, o Hermes nativo, `CentralDark-Core`, Cockpit, Harness e Forja/DEV CASA. O Core, seus métodos, conhecimentos, scripts, skills e aprendizados são patrimônio intelectual de uso interno, compartilhado entre as capacidades e produtos autorizados; não constituem uma oferta comercial obrigatória.
+
+| Frente | Finalidade e prioridade |
+| --- | --- |
+| CentralDark · OS | Infraestrutura privada e painel administrativo do CHEFE; continuar evoluindo o sistema atual, sem obrigação de distribuí-lo ou vendê-lo. |
+| CentralDark-Core | Núcleo proprietário interno; manter a organização e o empacotamento privado atuais. Quando necessário, conceder somente acesso autorizado a capacidades por API/MCP existentes, sem entregar o Core integral a terceiros. |
+| OpenBot | Frente comercial distinta, reaproveitando o fork existente informado pelo CHEFE; desenvolver e distribuir conforme seus próprios requisitos. |
+| CentralDark (agente independente, futuro) | Possível produto derivado do Hermes modificado pela equipe, com identidade, nomes, interface e funcionalidades próprias. Definir a oferta e a distribuição somente na etapa comercial correspondente, preservando as licenças aplicáveis. Não confundir esse aplicativo com a obrigação de comercializar o OS privado completo. |
+
+**Estratégia:** desenvolver uma base tecnológica privada reutilizável e originar produtos quando existir finalidade comercial concreta. Não criar agora novos contêineres, portas, gateways, carregadores, repositórios ou versões concorrentes para uma distribuição futura. A Forja continua sendo a bancada de desenvolvimento, testes e contraprovas. Reutilizar os adaptadores API/MCP e as interfaces nativas existentes quando houver necessidade efetiva de integração.
+
+**Antecipação e empacotamento:** a bancada de 10/12 confirmou a presença de `CentralDark-Core` na imagem privada do Hermes, e um filtro candidato de `.dockerignore` foi testado isoladamente. A decisão atual é **não aplicar essa exclusão ao build privado**, não mover o Core nem alterar o empacotamento funcional apenas para antecipar uma venda inexistente. Se houver distribuição a terceiros, definir então o recorte do produto, o build/atualização distribuível e a separação das capacidades privadas; testar que o artefato externo não inclui a inteligência proprietária e que acesso remoto não concede acesso aos arquivos internos. A exclusão do Core é uma opção futura, não uma pendência bloqueante da operação privada.
+
+**Estado:** decisão empresarial registrada; arquitetura privada preservada; OpenBot é a frente comercial identificada pelo CHEFE; aplicativo independente derivado do Hermes e eventual distribuição do OS são possibilidades futuras, não projetos adicionais iniciados por este registro. Esta decisão complementa e esclarece a intenção `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`: separar acesso e distribuição quando necessário, não separar fisicamente o sistema privado agora. Preservar os trabalhos, PRs, testes e decisões válidos. Nenhuma mudança de runtime, compra, publicação comercial ou autorização de deploy é decorrente deste registro.
+<!-- /CENTRALDARK_DIVISAO_EMPRESARIAL_20261210 -->
+
 - [ ] **Curto prazo:** concluir o produto atual (#2199 e provas existentes); selecionar oferta inicial comercializável, validar demanda com clientes, medir custo por atendimento, tempo economizado e margem; registrar receita efetivamente recebida. Sem meta financeira inventada.
 - [ ] **Curto prazo, condicionado a orçamento:** verificar preço e compatibilidade de um DDR4 UDIMM 32 GiB na B460M-PLUS/i5-10400F; preservar 16+8 GiB a 2400 inicialmente (56 GiB). Testar estabilidade, canais, paginação e desempenho sob mesma carga; não comprar automaticamente.
 - [ ] **Médio prazo:** substituir módulos antigos por segundo 32 GiB do mesmo modelo, atingir 64 GiB; testar 2666 quando suportado; vender antigos somente após validação. Organizar oferta, atendimento, cobrança e receita recorrente com owners existentes.
