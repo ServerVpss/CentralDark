@@ -14,8 +14,29 @@
 
 **Expansão de domínio — descoberta nativa Hermes:** o resolvedor compartilhado consulta primeiro os metadados do Dashboard Hermes (`GET /api/env`, owner `hermes_cli/web_routers/config_env.py`) quando o consumidor possui um vínculo explícito autorizado: `CENTRALDARK_HERMES_DASHBOARD_URL` (loopback ou origem HTTPS canônica) e `CENTRALDARK_HERMES_DASHBOARD_BEARER` (credencial de sessão provisionada pelo owner da autenticação do Dashboard; não criar nem copiar uma chave por inferência). A consulta não segue redirects, não enumera perfis e retorna exclusivamente o estado dos nomes solicitados (por padrão `GH_TOKEN` e `GITHUB_TOKEN`). `--hermes-status --credential-name NOME` oferece consulta isolada; `--status` mantém o mapa físico existente e acrescenta `hermes`. Inventário: `--locate --hermes-status`; hidratação e PM2: `--hermes-status`. `CONFIGURED` significa somente que a API nativa declarou a variável configurada naquele perfil; não prova valor utilizável, autenticação no provedor, origem externa de segredo nem presença de arquivo local. Os modos de escrita/restart e `--file` continuam independentes. Nenhuma chamada de reveal, exportação de segredo, descoberta de perfis ou envio de chave de API de Runs ao Dashboard. Para consumo nativo, usar a capacidade já autorizada do Hermes no perfil próprio e o [contrato oficial de secrets](https://hermes-agent.nousresearch.com/docs/user-guide/secrets); plugins mantêm o escopo de `agent.secret_scope`, skills declaram somente requisitos próprios permitidos. A adoção viva exige teste no destino; não alterar o Compose ou o serviço produtivo por este delta.
 
+## CURRENT — reconciliação de owners e dependências em 10/12/2026
 
-## Restart do MCP produtivo — medição de 08/12/2026 (BRT)
+Readback somente leitura no host `vmi3790535`. Este bloco substitui os nomes
+dinâmicos dos snapshots anteriores para validações atuais; os snapshots abaixo
+permanecem históricos e não devem ser usados como comando de migração.
+
+| Owner | Estado | Imagem / binding | Rede / persistência |
+| --- | --- | --- | --- |
+| Panel Edge | running | `node:22.23.5-bookworm-slim`; `/etc/centraldark/panel-edge` → `/edge` RO | `host`; `unless-stopped` |
+| MCP PROD | running/healthy | `centraldark/mcp:1cdb8f8-owner-binding`; `127.0.0.1:9100→9100` | Compose + `easypanel`; volume `centraldark-mcp-stage-data` |
+| MCP DEV | running | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | Compose + `easypanel`; volume `centraldark-mcp-dev-data` + binds RO |
+| cloudflared PROD/DEV | running | digest observado `55c7e3e8d89d...` | `host`; tokens RO |
+| Instinto Superior | running | digest observado `be979e5523c7...`; release `.output` RO | `easypanel` |
+| Cockpit DEV | running | `centraldark/cockpit-gh-candidate:be979e5523c7`; `127.0.0.1:18080→8080` | `bridge`; `/workspace` RW; `restart=no` |
+| Runner Contabo | running | `ghcr.io/actions/actions-runner@sha256:6d0b2d80d80f...` | `centraldark-runner-net`; systemd ativo; `restart=no` |
+| `stupefied_boyd` | running | `centraldark/mcp:1cdb8f8-owner-binding` | `none`; temporário; `restart=no` |
+
+Provas da rodada: health HTTP PROD/DEV 200, sintaxe do Panel Edge, supervisor
+do Runner e `docker inspect` dos nove owners. Nenhum restart, deploy, criação,
+remoção ou alteração de configuração ocorreu.
+
+
+## Restart do MCP produtivo — medição histórica de 08/12/2026 (BRT)
 
 O MCP produtivo é gerenciado pelo EasyPanel; o restart automático é controlado pelo Docker. Medição somente leitura via Casa SEGREDO → SSH nativo Windows (`contabo`) → host `vmi3790535`: contêiner `centraldark_mcp-mcp-1`, `State.Status=running`, `HostConfig.RestartPolicy.Name=unless-stopped`, `RestartCount=0`. EasyPanel ativo; `docker compose ls` confirmou `centraldark_mcp` em `running(1)` com os dois manifests existentes em `/etc/easypanel/projects/centraldark/mcp/code/`. O projeto `centraldark_mcp_dev` também apareceu em `running(1)`, com override DEV adicional; não confundir os destinos.
 
