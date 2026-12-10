@@ -459,6 +459,26 @@ CENTRALDARK_AI_BOOT:
       expansion_must_backlink_canonical_record: true
       same_owner_must_be_evolved: true
       no_v1_v2_v3_channel_fallback: true
+      # CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210: regra única em RULES; ligação sem segundo loader.
+      compactar:
+        principle: "Compactai o texto, mas preservai a intenção."
+        owner: "RULES.md#compactar"
+        semantic_chat_triggers: ["!COMPACTAR", "!CHECKPOINT", "!CHECKPOINTS"]
+        recover_on: [NEW_CHAT, HANDOFF, CONTEXT_LIMIT, RESUME, EXPLICIT_REQUEST]
+        required_context: [CHEFE_INTENT, GOAL, ACCEPTANCE, INTENT_ID, MISSION_ID, OWNER, WRITER_SCOPE, AUTHORITY, ENVIRONMENT, SOURCE_REF_SHA_PR, OBSERVED_AT, DECISIONS, DEPENDENCIES, CHECKLIST_STATE, LAST_PASS, EVIDENCE_LINKS, BLOCKERS, LEARNING_REFS, NEXT_CURSOR, FIXED_POINT]
+        rastro: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
+        hud: "docs/HUD/README.md"
+        module_checkpoint: "apps/modulos/checkpoint/"
+        runtime_checkpoint_owner: "scripts/hermes/verified-checkpoint.py"
+        remembrance: "docs/CONSCIENCIA/LEMBRANCAS/README.md"
+        learning: "docs/CONSCIENCIA/APRENDIZADOS.md"
+        reuse_existing_owner: true
+        preserve_last_pass_and_history: true
+        revalidate_only_changed_state: true
+        implicit_mutation_authority: false
+        native_runtime_binding_proven: false
+        persistence: "AUTHORIZED_EXISTING_CHECKPOINT_RASTRO; EXPAND_MATERIAL_DETAIL_WITH_BACKLINK"
+
     routing:
       flow: "INTENT_DELTA -> CANON/CURRENT -> SELF_GRILL -> SECTOR -> OWNER -> RECIPE/FINGERPRINT -> MINIMUM_COMPLETE_DELTA -> EFFECT -> PROOF/COUNTERPROOF -> FIXED_POINT -> RECEIPT -> NEXT_CURSOR"
       one_path_failure_is_not_system_failure: true
