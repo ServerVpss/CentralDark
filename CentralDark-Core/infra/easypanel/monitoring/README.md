@@ -16,3 +16,8 @@ separando `runtime`, `health`, `availability`, `state` e contagens. O envelope
 não deve ser ligado ao bundle até que o consumidor lateral seja alterado para
 ler `compose`; passar contagens Compose diretamente ao antigo `Dke` produziria
 falso verde ou falso parado.
+
+`dke-sidebar-adapter.mjs` é o candidato de consumidor: para Compose ele lê o
+`state` explícito e produz cor/tooltip sem reinterpretar `unknown`; para Swarm
+mantém exatamente a regra legada `actual/desired`. A aplicação no bundle
+`index-gO1gc34r.js` continua protegida por hash, backup e rollback.
