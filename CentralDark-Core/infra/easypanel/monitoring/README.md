@@ -39,3 +39,10 @@ não expõe label de repositório/commit e não contém source map para
 `backend.js` ou para o bundle frontend. Assim, o artefato confirma o owner
 runtime, mas não fornece um owner fonte versionável. O candidato permanece no
 PR até a origem ser recuperada por rota autorizada.
+
+A pesquisa da origem oficial também separa produto de fonte: a organização
+verificada `easypanel-io` publica os repositórios públicos de comunidade,
+templates, CLI, instalador e compose, enquanto `easypanel/easypanel` é a
+imagem oficial publicada no Docker Hub. Isso confirma a procedência do
+artefato, mas não fornece o código-fonte versionável de `backend.js` ou do
+frontend; origem da imagem não é owner fonte do bundle.
