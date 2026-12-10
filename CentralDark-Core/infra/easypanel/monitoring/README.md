@@ -29,6 +29,26 @@ contêiner não prova parada. O retorno preserva `swarm` e expõe `compose` para
 adaptador Dke. O owner live `/app/backend.js` ainda precisa fornecer essa
 consulta antes de qualquer promoção.
 
+## Fonte real Docker e normalização
+
+`docker-compose-snapshot.mjs` é o adaptador de entrada do RPC: recebe os
+registros completos produzidos por `docker ps -a` + `docker inspect`, agrupa por
+`com.docker.compose.project`/`com.docker.compose.service` e preserva
+`State.Status` e `State.Health.Status`. O `expectedCount` vem da declaração
+Compose (`expectedByService`); nunca é inferido da quantidade de contêineres
+encontrada. Sem enumeração completa ou sem quantidade esperada conhecida,
+`snapshotComplete` fica `false` e o RPC rejeita a promoção do snapshot.
+
+Contraprova live somente leitura em `vmi3790535`, 10/12/2026: o projeto
+`centraldark_centraldark-mcp-commander`, serviço `mcp`, foi enumerado pelo
+Compose com `-p` explícito e o Docker reportou o contêiner
+`centraldark_centraldark-mcp-commander-mcp-1` como `running (healthy)`. A
+passagem do registro real normalizado pelo RPC produziu `running=1/1`,
+`availability=available`, `health=healthy`, `state=healthy` e indicador Dke
+verde. Essa é uma prova de caminho Docker → normalizador → RPC → Dke para um
+serviço; não é autorização para alterar o bundle EasyPanel nem prova de todos
+os projetos/serviços.
+
 ## Reconciliação do artefato live
 
 Leitura somente no host `vmi3790535`: o serviço EasyPanel executa

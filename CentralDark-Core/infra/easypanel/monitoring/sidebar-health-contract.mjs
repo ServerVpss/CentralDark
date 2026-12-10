@@ -15,9 +15,9 @@ export function buildSidebarHealthContract({swarmStats, composeServices}) {
         : state.transitional > 0 ? 'transitioning' : 'unknown';
     const health = state.healthy === state.expectedCount && state.expectedCount > 0 ? 'healthy'
       : state.unhealthy > 0 ? 'unhealthy' : 'unknown';
-    const availability = state.expectedCount > 0 && state.active === state.expectedCount ? 'available'
+    const availability = Number.isInteger(state.expectedCount) && state.expectedCount > 0 && state.active === state.expectedCount ? 'available'
       : state.active > 0 ? 'partial'
-        : state.expectedCount > 0 ? 'unavailable' : 'unknown';
+        : Number.isInteger(state.expectedCount) && state.expectedCount > 0 ? 'unavailable' : 'unknown';
     compose[key] = {
       projectName: service.projectName,
       serviceName: service.serviceName,
