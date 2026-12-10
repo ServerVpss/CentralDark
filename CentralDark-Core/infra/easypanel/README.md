@@ -24,7 +24,7 @@ permanecem históricos e não devem ser usados como comando de migração.
 | --- | --- | --- | --- |
 | Panel Edge | running | `node:22.23.5-bookworm-slim`; `/etc/centraldark/panel-edge` → `/edge` RO | `host`; `unless-stopped` |
 | MCP PROD | running/healthy; projeto `centraldark_centraldark-mcp-commander` | `centraldark/mcp:1cdb8f8-owner-binding`; `127.0.0.1:9100→9100` | Compose atual em `/etc/easypanel/projects/centraldark/centraldark-mcp-commander/code`; volume `centraldark-mcp-stage-data` |
-| MCP DEV | running; projeto `centraldark_mcp_dev` | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | label referencia `/etc/easypanel/projects/centraldark/mcp/code` + `/srv/centraldark/mcp-dev.override.yml`; base/override antigos não foram encontrados no readback; volume `centraldark-mcp-dev-data` + binds RO |
+| MCP DEV | running; projeto `centraldark_mcp_dev` | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | label referencia `/etc/easypanel/projects/centraldark/mcp/code` + `/srv/centraldark/mcp-dev.override.yml`; base original recuperada no checkout fonte, SHA `985695ef336216f95d8212d2d213e9b100061e589c7c2bebdf1c6c5e7aa97802`; volume `centraldark-mcp-dev-data` + binds RO |
 | cloudflared PROD/DEV | running | digest observado `55c7e3e8d89d...` | `host`; tokens RO |
 | Instinto Superior | running | digest observado `be979e5523c7...`; release `.output` RO | `easypanel` |
 | Cockpit DEV | running | `centraldark/cockpit-gh-candidate:be979e5523c7`; `127.0.0.1:18080→8080` | `bridge`; `/workspace` RW; `restart=no` |
@@ -38,8 +38,13 @@ remoção ou alteração de configuração ocorreu.
 O projeto histórico `centraldark_mcp` aparece `exited(1)` com compose de
 recovery em `/srv/centraldark/mcp-recovery-20261210-101256/compose.json`; não é
 o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O
-manifest base ausente do DEV é um drift de receita a recuperar pelo owner
-original, não autorização para criar um compose substituto.
+manifest base original do DEV foi recuperado e bate byte-a-byte com o arquivo
+versionado (`SHA-256 985695ef336216f95d8212d2d213e9b100061e589c7c2bebdf1c6c5e7aa97802`) em `/srv/centraldark/source` e no checkout
+Hermes. O caminho EasyPanel referenciado pelo label continua ausente; o
+override externo permanece separado. A combinação completa não foi validada
+por `docker compose config` porque o env file referenciado está ausente e o
+override usa a tag Compose `!override`; isso é um gate de recuperação, não
+autorização para criar um substituto.
 
 
 ## Restart do MCP produtivo — medição histórica de 08/12/2026 (BRT)
