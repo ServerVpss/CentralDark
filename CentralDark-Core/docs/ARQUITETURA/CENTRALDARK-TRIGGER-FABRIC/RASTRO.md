@@ -80,6 +80,11 @@ O JSON de recibo usa schema centraldark.rastro-journey.v1 e campos journey_id, m
 O fiscal existente compara main medida, hash da nota na main, bytes locais, PRs e comentários exatos, funil dinâmico e existência do commit WIP declarado. PASS significa registro estrutural e readback conferidos, não aprovação da missão, prova semântica de todos os itens, sync futuro ou FIXED_POINT. Ausência local fica UNKNOWN; divergência fica FAIL. O fiscal não escreve nem cria outro runtime. A invocação real em cada consumidor deve ser comprovada.
 <!-- /CENTRALDARK_DAILY_JOURNEY_20261206 -->
 
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**!COMPACTAR no mesmo fio:** aplicar [RULES — COMPACTAR](../../../RULES.md#compactar). O resumo cumulativo preserva MISSION_ID/INTENT_ID, critérios do CHEFE, owner, decisões, último PASS, checkpoint, provas, pendências, links e NEXT_CURSOR; a jornada detalhada permanece recuperável por referência exata. Não apagar recibos, transformar histórico em CURRENT, mover último PASS, promover WIP ou criar outro ledger. Quando houver registro autorizado, atualizar e reler o mesmo RASTRO/checkpoint; uma síntese em chat não comprova persistência. Handoff recupera o primeiro passo causal pendente.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
 ## Fiscal executável
 
 `TRACE_PRESENT != TRACE_VALID`.
