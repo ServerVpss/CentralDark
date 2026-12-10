@@ -59,6 +59,18 @@ conjunto dos registros Docker produziu PROD `running=1/1`, `health=healthy`,
 `centraldark_mcp` foi observado como `exited(1)` usando compose de recovery e
 permanece explicitamente fora do owner atual; não é promovido por inferência.
 
+## Fronteira de execução
+
+O readback de mounts confirma que `centraldark_mcp_dev-mcp-1` não possui
+`/var/run/docker.sock`; ele só monta o volume de dados e os binds de código
+DEV. O contêiner EasyPanel, por outro lado, monta `/var/run/docker.sock` junto
+com `/etc/easypanel`. Portanto, o MCP DEV não pode ser promovido a coletor do
+Docker host por uma alteração apenas no seu código. Fazer isso exigiria ampliar
+privilégios/montagens e criaria um owner de segurança novo. O próximo ponto de
+integração legítimo é o processo EasyPanel ou uma extensão oficial que execute
+o coletor junto ao owner que já possui o socket; o normalizador versionado não
+abre socket nem inventa uma segunda fonte de monitoramento.
+
 ## Reconciliação do artefato live
 
 Leitura somente no host `vmi3790535`: o serviço EasyPanel executa
