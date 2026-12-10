@@ -49,6 +49,16 @@ verde. Essa é uma prova de caminho Docker → normalizador → RPC → Dke para
 serviço; não é autorização para alterar o bundle EasyPanel nem prova de todos
 os projetos/serviços.
 
+Na mesma leitura live, `docker compose ls --all` enumerou os projetos atuais
+`centraldark_centraldark-mcp-commander` e `centraldark_mcp_dev`, ambos
+`running(1)`, cada um com o serviço `mcp` e `expected=1` confirmado por
+`config --format json --no-interpolate --no-env-resolution`. O processamento
+conjunto dos registros Docker produziu PROD `running=1/1`, `health=healthy`,
+`availability=available`, `state=healthy`/verde; DEV `running=1/1`,
+`health=unknown`, `availability=available`, `state=unknown`/cinza. O projeto
+`centraldark_mcp` foi observado como `exited(1)` usando compose de recovery e
+permanece explicitamente fora do owner atual; não é promovido por inferência.
+
 ## Reconciliação do artefato live
 
 Leitura somente no host `vmi3790535`: o serviço EasyPanel executa
