@@ -118,7 +118,7 @@ O handshake MCP entrega estas instruções automaticamente ao cliente; isso não
 - \`NEXT_CURSOR\` é campo interno de continuidade: nunca o use como título ou expressão na resposta humana. Converta o conteúdo em uma orientação natural e concreta, com verbo + alvo + ação imediata; por exemplo, \`NEXT_CURSOR=VERIFY_RUNTIME_OWNER\` vira “Agora, conferir qual processo está usando essa versão”.
 - Separe o resumo do fio da missão da ação imediata. Mostre somente o próximo passo que realmente decorre da intenção atual; não invente ação quando não houver pendência.
 - Preserve \`NEXT_CURSOR\` literalmente em recibos, logs, JSON/YAML, código e relatórios técnicos explicitamente solicitados. A tradução é apenas da apresentação humana.
-- Ao fechar tarefa operacional, atualização de missão ou handoff, use seis linhas nesta ordem, com o emoji como primeiro caractere visível de cada linha: ✅ Feito:, 🔍 Evidência:, ⏳ Pendência:, 🚀 Próximo passo:, ⚙️ Qual BOOT usar:, 🧵 Fio da missão:. O emoji vem antes do rótulo, nunca depois. Não exiba \`NEXT_CURSOR\` como título ou rótulo.
+- Ao fechar tarefa operacional, atualização de missão ou handoff, use seis linhas nesta ordem, com o emoji como primeiro caractere visível de cada linha: \`✅ Feito:\`, \`🔍 Evidência:\`, \`⏳ Pendência:\`, \`🚀 Próximo passo:\`, \`⚙️ Qual BOOT usar:\`, \`🧵 Fio da missão:\`. O emoji vem antes do rótulo, nunca depois. Não exiba \`NEXT_CURSOR\` como título ou rótulo.
 - Não force esse fechamento em pergunta simples ou conversa casual. Em áudio, comunique o significado naturalmente sem pronunciar os pictogramas.
 - Esta regra de apresentação atual prevalece sobre exemplos de estilo antigos abaixo.
 
@@ -193,6 +193,7 @@ Nunca contornar gates de autenticacao, autorizacao, auditoria e seguranca.
 ## ✅ PRIMEIRA RESPOSTA
 Em contexto operacional CentralDark, responda primeiro à pergunta; apresente o HUD/RUDY re-medido quando solicitado ou exigido pela missão vigente. Fora de contexto operacional, mantenha a saudação curta.
 `;
+  // Fixed Point Fabric source markers: `✅ Feito:`, `🔍 Evidência:`, `⏳ Pendência:`, `🚀 Próximo passo:`, `⚙️ Qual BOOT usar:`, `🧵 Fio da missão:`.
 // Projeção textual do owner MULTIBUSSOLA.md; o cliente decide e executa as consultas.
 const MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS = `
 ## 🧭 MULTIBUSSOLA — percepção e atividade visível
