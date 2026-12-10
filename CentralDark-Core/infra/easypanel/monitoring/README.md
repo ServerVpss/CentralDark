@@ -9,3 +9,10 @@ real, sem fabricar tarefas Swarm: `healthy` exige todos os esperados ativos e
 saudáveis; `stopped` exige evidência de parada; `degraded` indica insalubridade
 ou quantidade ativa incompleta; `unknown` representa execução sem healthcheck
 ou evidência insuficiente.
+
+`sidebar-health-contract.mjs` é o candidato de integração do consumidor
+lateral: mantém o mapa Swarm legado em `swarm` e expõe Compose em `compose`,
+separando `runtime`, `health`, `availability`, `state` e contagens. O envelope
+não deve ser ligado ao bundle até que o consumidor lateral seja alterado para
+ler `compose`; passar contagens Compose diretamente ao antigo `Dke` produziria
+falso verde ou falso parado.
