@@ -693,6 +693,20 @@ As estrelas dependem das evidências reais de cada etapa. Para software e deploy
 **Vínculo operacional:** [Michelin 3 Estrelas existente](.agents/skills/centraldark-operational-method/Skills/michelin-3-estrelas/SKILL.md), [AGENTS — régua de qualidade](AGENTS.md) e [receita real Contabo HTTPS](docs/CONSCIENCIA/APRENDIZADOS/2026-11-28-execution-first-contabo-https-registro-integral.md). A presente regra complementa o método vigente; não cria outra skill, identidade, workflow, executor ou método de integração.
 <!-- /CENTRALDARK_LITERAL_GRADUAL_DELIBERATE_MICHELIN_20261128 -->
 
+<!-- CENTRALDARK_FILE_CHANGE_PREFLIGHT_20261209 -->
+#### Alterar arquivos sem perder continuidade
+
+**Regra geral do CHEFE (09/12/2026):** antes de criar, editar, mover, renomear ou excluir qualquer arquivo da CentralDark, recuperar o último estado comprovado, ler a MAIN vigente e localizar o responsável existente. Conferir as PRs abertas que alteram os caminhos afetados, incluindo renomeações e exclusões. Comparar base comum, MAIN e HEADs para distinguir arquivo em comum de conflito real. Reutilizar o escritor e a PR compatível quando houver; resolver a sobreposição antes de escrever. Não substituir trabalho alheio nem integrar uma PR de outra missão para liberar o próprio escopo.
+
+**Listagens grandes:** dividir a leitura em subtarefas por página, intervalo ou subárvore, com revisão fixada, cursor, contagem, deduplicação e confirmação do fim. Quando houver limite total da API, reutilizar Git nativo da Casa ou da Forja DEV Linux e a CLI autenticada, se autorizados, para enumerar os caminhos entre a base comum e o HEAD em lotes verificáveis. Não concluir ausência de conflito a partir de uma lista truncada. Reutilizar resultados enquanto as revisões e o escopo não mudarem; revalidar apenas os deltas. Subtarefas de leitura não recebem outra caneta.
+
+**Checkpoint único por módulo:** ler, na entrada e retomada da missão e antes da alteração, o arquivo Markdown do módulo afetado em [apps/modulos/checkpoint/](apps/modulos/checkpoint/). Caminho na raiz Git: `CentralDark-Core/apps/modulos/checkpoint/`. Usar o mapa do BOOT para resolver o nome exato, inclusive `centraldark-halo-main` e `segredo-agente-remoto`, que compartilham `segredo-agente-remoto.md`. Para outro módulo, localizar primeiro o arquivo do responsável canônico; criar somente o único arquivo necessário e autorizado. Fora de módulos, reutilizar o checkpoint e o RASTRO do responsável existente. Não substituir o HUD ou a nota diária de proveniência.
+
+Atualizar o mesmo arquivo com arquitetura, roadmap, checklist, provas e próximo passo após cada delta material. Ao concluir, marcar ROADMAP e CHECKLIST como CONCLUÍDOS, comprovar o FIXED_POINT e preservar o snapshot final na MAIN com SHA e readback. Somente na missão seguinte, depois dessa preservação, substituir o bloco ativo do mesmo arquivo e manter a referência ao SHA final anterior. Recuperar e evoluir as receitas funcionais nos responsáveis existentes. Não apagar histórico, dados, provas, código ou receitas. Não criar arquiteturas, roadmaps, checklists ou Markdown concorrentes por data, fase, agente ou versão.
+
+**Fechamento:** incorporar o menor delta autorizado nos próprios arquivos; testar, contraprovar, conferir novamente as revisões e a caneta, publicar pelo fluxo vigente e reler o commit e arquivos da MAIN. Atualizar o mesmo checkpoint e o RASTRO/Aprendizados pertinentes. Um comentário não substitui a alteração; um documento publicado não comprova consumo no runtime. Preservar gates, autorização e último verde; se houver conflito material ainda não resolvido, manter o cursor e continuar o trabalho independente autorizado. Usar português natural, termos consistentes e Modo Clareza (ASD-STE100 adaptado a 80%).
+<!-- /CENTRALDARK_FILE_CHANGE_PREFLIGHT_20261209 -->
+
 <!-- /CENTRALDARK_EXECUTION_FIRST_PROTOCOL -->
 
 ---
