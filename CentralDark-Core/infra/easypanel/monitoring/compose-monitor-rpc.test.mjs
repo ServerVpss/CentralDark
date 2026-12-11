@@ -49,3 +49,35 @@ test('handler candidate preserves legacy rows and adds real Compose health', asy
 });
 
 console.log('compose-monitor-rpc: legacy rows plus Docker inspect health envelope PASS');
+
+for (const scenario of ['duplicate', 'mismatched inspect ID', 'missing inspect ID', 'removed during inspect']) {
+  test(`incomplete Docker enumeration stays unknown: ${scenario}`, async () => {
+    const listed = {Id: 'one', Names: ['/one'], Labels: {
+      'com.docker.compose.project': 'example',
+      'com.docker.compose.service': 'web',
+    }};
+    const dockerClient = {
+      async listContainers() { return scenario === 'duplicate' ? [listed, listed] : [listed]; },
+      getContainer() {
+        return {async inspect() {
+          if (scenario === 'removed during inspect') throw Object.assign(new Error('not found'), {statusCode: 404});
+          return {...listed, Id: scenario === 'mismatched inspect ID' ? 'other'
+            : scenario === 'missing inspect ID' ? undefined : 'one',
+          State: {Status: 'running', Health: {Status: 'healthy'}}};
+        }};
+      },
+    };
+    const swarmStats = {legacy: {actual: 1, desired: 1}};
+    const response = await buildComposeMonitorRpcResponse({
+      dockerClient,
+      composeServices: [{projectName: 'example', serviceName: 'web', expectedCount: 1}],
+      statsReader: async () => ({}),
+      swarmStats,
+    });
+    assert.equal(response.snapshotComplete, false);
+    assert.equal(response.compose['example/web'].state, 'unknown');
+    assert.equal(response.compose['example/web'].health, 'unknown');
+    assert.equal(response.compose['example/web'].availability, 'unknown');
+    assert.deepEqual(response.swarm, swarmStats);
+  });
+}

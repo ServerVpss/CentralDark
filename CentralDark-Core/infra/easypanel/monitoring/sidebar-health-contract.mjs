@@ -26,7 +26,7 @@ export function buildSidebarHealthContract({swarmStats, composeServices, snapsho
       health,
       availability,
       availabilityRatio: state.expectedCount > 0 ? state.active / state.expectedCount : null,
-      state: state.status,
+      state: snapshotComplete ? state.status : 'unknown',
       counts: {expected: state.expectedCount, active: state.active, healthy: state.healthy, unhealthy: state.unhealthy, unknown: state.unknown, stopped: state.stopped, transitional: state.transitional},
     };
   }

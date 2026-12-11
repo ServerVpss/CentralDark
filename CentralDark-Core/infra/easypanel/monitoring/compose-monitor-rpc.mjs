@@ -22,11 +22,31 @@ function expectedByServiceFor(composeServices, projectName) {
 }
 
 async function inspectAll(dockerClient, records) {
-  return Promise.all(records.map(async (record) => {
+  let complete = true;
+  const seen = new Set();
+  const inspected = await Promise.all(records.map(async (record) => {
     const id = record.Id ?? record.id;
     if (typeof id !== 'string' || id.length === 0) throw new TypeError('Docker container ID is required');
-    return dockerClient.getContainer(id).inspect();
+    if (seen.has(id)) {
+      complete = false;
+      return null;
+    }
+    seen.add(id);
+    let detail;
+    try {
+      detail = await dockerClient.getContainer(id).inspect();
+    } catch (error) {
+      if (error?.statusCode !== 404) throw error;
+      complete = false;
+      return null;
+    }
+    if (!detail || (detail.Id ?? detail.id) !== id) {
+      complete = false;
+      return null;
+    }
+    return detail;
   }));
+  return {records: inspected.filter(Boolean), complete};
 }
 
 function legacyRow(record, stats) {
@@ -60,7 +80,7 @@ export async function buildComposeMonitorRpcResponse({
 
   const listed = await dockerClient.listContainers({all: true});
   if (!Array.isArray(listed)) throw new TypeError('Docker listContainers must return an array');
-  const inspected = await inspectAll(dockerClient, listed);
+  const {records: inspected, complete: enumerationComplete} = await inspectAll(dockerClient, listed);
   const projectNames = [...new Set(composeServices.map((service) => service.projectName))];
   const snapshots = [];
   let snapshotComplete = true;
@@ -70,7 +90,7 @@ export async function buildComposeMonitorRpcResponse({
       declaredServices: serviceNamesFor(composeServices, projectName),
       expectedByService: expectedByServiceFor(composeServices, projectName),
       projectName,
-      enumerationComplete: true,
+      enumerationComplete,
     });
     snapshots.push(...result.composeSnapshot);
     snapshotComplete &&= result.snapshotComplete;
