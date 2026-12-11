@@ -158,6 +158,11 @@ Quando o CHEFE disser **\`!CENTRALDARK\`** (incluindo \`!Centraldark\`, independ
 **🧠 !COMPACTAR — princípio do CHEFE:** compactai o texto, mas preservai a intenção. Na entrada de novo chat, handoff ou limite de contexto, recuperar a [regra canônica](RULES.md#compactar), o [checkpoint único](apps/modulos/checkpoint/) do módulo ou owner vigente, RASTRO, HUD e lembranças/aprendizados pertinentes. Reconciliar intenção, critérios, provas, último PASS e NEXT_CURSOR com CURRENT; continuar sem reiniciar a investigação válida. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os mesmos checkpoints, sem criar outro ledger. O resumo portátil não é prova de persistência ou consumo automático; manter links e autorização para registro.
 <!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**!HUD VISUAL DA MISSAO ATUAL / !RASTRO:** ao carregar a missão ou responder à supervisão/delegação, seguir o [formato visual canônico](docs/HUD/README.md#hud-visual-da-missao-atual), com Cnn estáveis, semáforo, prova, causa/owner/ação dos amarelos e vermelhos, último PASS, NEXT_CURSOR e FIXED_POINT. Toda consulta agregada ou por célula/agente/módulo recupera as mesmas identidades/checkpoints sem fundir missões ou mudar ponteiro ativo. A ordem explícita do CHEFE deve produzir o próximo delta autorizado e comprovável; consulta de estado não autoriza input ou mutação. Recuperar o ACK/PONG e o rastro antes de delegar por necessidade; preservar atividades vivas e bloqueios de segurança. Documento carregado não prova integração nativa.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 
 <!-- CENTRALDARK_MULTI_WINDOW_CONTINUITY_V1 -->
