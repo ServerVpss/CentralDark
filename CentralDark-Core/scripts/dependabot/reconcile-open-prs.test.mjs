@@ -169,3 +169,17 @@ test('root COSTURA fails closed for unproven ancestry and preserves protected sc
     assert.equal(result.children.length, 0);
   }
 });
+
+// Root entry point: the same COSTURA engine, local trusted action and no promotion.
+test('root workflow binds existing COSTURA and valid local token action', async () => {
+  const workflow = await readFile(new URL('../../../.github/workflows/dependabot-auto-merge.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: \.\/\.github\/actions\/get-app-token(?:\s|$)/);
+  assert.doesNotMatch(workflow, /uses:\s*\$\//);
+  await readFile(new URL('../../../.github/actions/get-app-token/action.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /COSTURA_RECONCILIATION_ONLY: '1'/);
+  assert.match(workflow, /run: node CentralDark-Core\/scripts\/dependabot\/reconcile-open-prs\.mjs/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /PROTECTED_PRS: '1562,1757,1977'/);
+  assert.match(workflow, /group: centraldark-costura-reconciliation/);
+  assert.doesNotMatch(workflow, /gh pr merge|enablePullRequestAutoMerge|\/pulls\/.*\/merge/);
+});
