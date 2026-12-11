@@ -78,6 +78,11 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 Toda Skill operacional da CentralDark, incluindo Hermes, Cockpit e demais funcionalidades, deve ser integrada em `centraldark-operational-method/Skills/` sem perda de conteúdo. Reconciliar antes de consolidar: nenhuma biblioteca paralela ou pasta de links como arquitetura final. SOL coordena, Hermes executa; Kimetsu orienta o método, Michelin exige contraprova. Esta regra define o destino canônico; a migração só é concluída quando os arquivos e o runtime forem verificados.
 
 <!-- CENTRALDARK_CONTINUIDADE_MULTIAGENTE_UNIVERSAL_20261127 -->
+
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**HUD visual por missao, grupo e celula (CHEFE, 10/12/2026):** aplicar o [owner do HUD](../../../docs/HUD/README.md#hud-visual-da-missao-atual) em !HUD/!RASTRO e retorno de execucao/delegacao. Mostrar Cnn estaveis por MISSION_ID, semaforo, prova ou motivo, responsavel, acao, ultimo PASS, NEXT_CURSOR e FIXED_POINT. Toda visao consolidada e projecao, nao outra missao ou ledger. Na supervisao autorizada, reutilizar alvo/fingerprint, reconciliar ACK/PONG, decidir CONTINUE/WAIT/UNBLOCK/DELEGATE/DONE por necessidade; manter trabalho vivo e caneta unica, preservar rascunhos, nao reenviar nem contornar bloqueios. CHEFE PEDIU nao e efeito provado. Executar o menor delta autorizado e atualizar o mesmo quadro/RASTRO. Consulta de status nao autoriza mutacao; sem novo scheduler.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
 ## Continuidade universal — uma missão, DELTAs e handoff entre PRs (27/11/2026)
 
 **Aplicação obrigatória a todo consumidor autorizado desta Skill Mãe, não somente SOL, Hermes ou Dot:** carregar e aplicar o [contrato existente de orquestração, escritor único e DELTA](../../../docs/ARQUITETURA/JARVIS-ORQUESTRACAO-DELTA-E-ESCRITOR-UNICO.md#53-um-escritor-por-escopo). O agente, modelo, interface e transporte são substituíveis; a continuidade pertence ao projeto. Usar o `!RASTRO`/`!HUD` ou ledger equivalente vigente e o PR da missão resolvidos pelo owner atual, sem fixar números históricos.

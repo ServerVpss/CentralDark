@@ -665,6 +665,13 @@ NEXT_CURSOR=RECOVER_HANDOFF_IN_EXISTING_HERMES_AND_BIND_NATIVE_CONTABO_SCHEDULER
 
 A repetição futura deve comprovar o consumo pelo destinatário sem reconstruir o contexto. A aprovação deste método de preservação não autoriza promover nenhum PR, executar comandos não autorizados ou transformar o HUD em executor automático.
 
+
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+### HUD de handoff por necessidade
+
+Usar o [HUD visual canônico](../HUD/README.md#hud-visual-da-missao-atual) com os checkpoints existentes por MISSION_ID. Reconciliar o recibo pai, ACK/PONG e owner, recuperar somente o cone material da janela/agente autorizado e decidir CONTINUE/WAIT/UNBLOCK/DELEGATE/DONE. Delegar uma vez o próximo delta útil com critério e NEXT_CURSOR; não reenviar entrega incerta ou entregue, interromper trabalho vivo ou contornar recusa de segurança. Missões independentes podem ser organizadas por células, uma de cada vez ou em grupos com caneta única por escopo; cada retorno traz Cnn, semáforo, prova ou causa, responsável e ação dos itens não verdes. Atualizar o mesmo RASTRO/checkpoint, preservar o último PASS, distinguir CHEFE PEDIU de execução e ACK de efeito. Nenhum scheduler ou transporte novo.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
 ## 10. Relações canônicas
 
 - `LEIA-ME-IA.md` — boot e estado vivo.
@@ -697,3 +704,16 @@ externa, Windows, VPS, sessão ou runtime já o herdou fisicamente.
 - [[00-LEIA-PRIMEIRO]] — portão de entrada
 - [[MAPA-DO-CEREBRO]] — visão geral
 - [[CONSCIENCIA]] — documento mestre
+
+
+<!-- CENTRALDARK_SMART_ACK_20261208 -->
+### SMART_ACK — costura recíproca no PR equivalente
+
+Decisão CHEFE: os agentes podem trabalhar em paralelo em frentes independentes e conversar normalmente no PR equivalente e no RASTRO existente. A missão converge para integração na MAIN, não para uma sequência infinita de pareceres. Reutilizar LOOP ÚNICO e EXECUTION_FIRST_PROTOCOL; funções de execução, orientação, crítica e julgamento são distribuídas pelo escopo, não grants de acesso. Cada agente recupera intenção, último verde, receitas, aprendizados, lembranças e pesquisa técnica pertinente; executa menor delta autorizado, publica teste, SHA, contraprova, limitações, próximo cursor e libera/transfere o escopo comprovadamente.
+
+Antes de cada delta material, transferência ou integração, consultar o HEAD/MAIN reais, comentários/reviews do PR equivalente e rastros/PRs pertinentes; registrar caminhos relativos do owner, writer/sessão e recibo. Reconciliar escopos por arquivo/pasta, dependências e locks reais. Silêncio, ausência de ACK, claim textual e comentário GitHub não provam lease livre nem aquisição atômica. Escopo sobreposto ou desconhecido mantém somente leitura nesse setor; não impede outra frente comprovadamente disjunta. Reler o lock e HEAD imediatamente antes de escrever/publicar. Não compartilhar credenciais nem identificadores privados de sessão em comentários; usar identificadores operacionais sanitizados.
+
+Reutilizar o [SMART_ACK do Segredo Agente Remoto](../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/references/owners-e-recibo.md#smart_ack---contrato-executavel-do-mesmo-handoff-08122026) para classificar observações reais. Correlacionar intenção + round + delta + recibo pai + origem/destino. PONG comprovado pode confirmar recebimento sem fabricar ACK explícito; resultado duplicado não é novo trabalho. ACK pendente bloqueia somente dependências; não reenviar sob incerteza. Usar comentários/reviews para combinar tarefas, críticas, correções e contraprovas; não confundir texto, ACK, consentimento humano, review formal, teste e efeito.
+
+Consolidar correções no PR técnico existente quando compatível; serializar integração de ref, verificar conflitos e testes/reviews/gates aplicáveis ao HEAD correto, promover apenas pela rota legítima e reler MAIN. Comentários não substituem CODEOWNERS nem CI; [status checks GitHub](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks) exigem a revisão pertinente. Sem novo scheduler, transporte, bot, fila, loop de mensagens, bypass ou execução contínua presumida. Cada retorno efetivo e turno autorizado recupera o cursor; FIXED_POINT quando escopo e provas estiverem completos.
+<!-- /CENTRALDARK_SMART_ACK_20261208 -->
