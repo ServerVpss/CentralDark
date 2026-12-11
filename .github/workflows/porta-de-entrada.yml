@@ -45,7 +45,7 @@ jobs:
           submodules: false
 
       - name: 🔹 Setup Node 24 (owner já existente)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Provar mesmo HEAD antes da imagem
         env:
@@ -138,7 +138,7 @@ jobs:
           }
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Testar fonte autenticada de autorização
         working-directory: CentralDark-Core
