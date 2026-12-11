@@ -36,6 +36,8 @@ Only skills with centraldark_autosync: true are in automatic scope. This avoids 
 
 **Fechamento integral transversal (CHEFE, 11/12/2026):** herdar a política comum da [Skill Mãe](../centraldark-operational-method/SKILL.md). O escopo de `--check|--apply|--seal` documentado acima continua restrito aos opt-ins existentes; não afirmar cobertura de scripts, assets ou subpastas pelo sync Markdown. Para cada skill/setor materialmente afetado, identificar os destinos autorizados e usar a receita de pacote integral existente do respectivo owner, backup, lock, inventário pinado e readback de todos os arquivos. Reconciliar os owners interdependentes na mesma missão; não habilitar opt-ins por efeito colateral nem criar novo motor. Bytes iguais não provam carregamento. Executar as etapas autorizadas disponíveis e registrar exclusivamente fronteiras reais ainda não resolvidas. A ampliação executável do sincronizador exige seu próprio teste de regressão e contraprova, não é presumida por este texto.
 
+**Pacote integral explicitamente escopado:** para `segredo-agente-remoto`, após confirmar o SHA atual e admitido da MAIN, usar `CENTRALDARK_SKILL_SYNC_REF=<sha-completo> bash CentralDark-Core/scripts/skill-sync-check.sh --check --package segredo-agente-remoto`. Reconciliar desvios antes de usar `--apply --package segredo-agente-remoto`. Esse modo só seleciona a skill nomeada e usa o mesmo lock, backup e comparação por SHA-256. `PACKAGE_FULL=PASS` cobre os destinos de arquivo do sincronizador; não vale como selo global, pacote da biblioteca ChatGPT nem prova de consumo.
+
 ## Receita SSH visual — consumo e sync
 
 A receita `CASA_EXISTING_SSH_TERMINAL_TO_LINUX` permanece dona da Skill Mãe/Visual/Ops; este owner **somente sincroniza bytes canônicos** das skills opt-in.
