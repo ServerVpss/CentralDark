@@ -89,9 +89,13 @@ reconciliação/rollback.
   navegador. A leitura integral desse corpo mostrou zero referências
   `/files/inter-(latin|latin-ext)-wght-normal` e duas URLs válidas de cada
   família sob `/assets/`. A interface EasyPanel 2.41.2 carregou no mesmo
-  navegador; a aba foi devolvida a `/actions` e a página respondeu. Isso
-  fecha a entrega do CSS no consumidor real. O efeito visual específico da
-  fonte e o Upgrade WebSocket com sessão autorizada seguem `UNKNOWN`.
+  navegador; a aba foi devolvida a `/actions` e a página respondeu. Em novo
+  carregamento com cache temporariamente desativado no DevTools, a própria
+  página requisitou `index-BJOzb6jm.css` com HTTP 200 e, iniciada por esse
+  CSS, `inter-latin-wght-normal-Dx4kXJAl.woff2` com HTTP 200. O controle de
+  cache foi restaurado ao estado anterior. A entrega do CSS e da fonte usada
+  no consumidor real está comprovada; comparação visual de glifos e Upgrade
+  WebSocket com sessão autorizada seguem `UNKNOWN`.
 - **Rollback:** confirmar o SHA do backup acima, copiar esse backup sobre
   `/etc/centraldark/panel-edge/proxy.mjs`, reiniciar somente
   `centraldark-panel-edge` e reler hash, HTTP e WebSocket. O rollback da
@@ -103,7 +107,13 @@ reconciliação/rollback.
   confirmou `/app/backend.js`, mas não localizou source map ou hook versionável
   para o snapshot `listContainers({all:true})` + `inspect`. O candidato RPC/Dke
   passou nos testes; integração do consumidor real permanece bloqueada nesse
-  gate, sem edição do bundle instalado nem expansão de mounts.
+  gate, sem edição do bundle instalado nem expansão de mounts. A API oficial
+  consultada documenta [contêineres em execução](https://easypanel.io/docs/api/projects/getDockerContainers),
+  [estatísticas em execução](https://easypanel.io/docs/api/legacy-monitoring/getMonitorTableData)
+  e [nomes Compose](https://easypanel.io/docs/api/services/compose/getComposeDockerServices),
+  sem endpoint de extensão de backend identificado no
+  [índice consultado](https://easypanel.io/docs/api/endpoints); isso limita a
+  fonte examinada, não prova ausência universal de hook privado.
 - **CI:** `pairing` falhou por drift de arquivos `dist` não alterados pelo PR.
   O gate de pacote falhou em quatro contratos fora do cone EasyPanel (linhagem
   global, duas verificações de paridade de superfícies e âncoras SOUL). Esses
@@ -111,8 +121,8 @@ reconciliação/rollback.
   não há execução desses workflows na `main` no SHA exato observado, então
   o resultado do gate na `main` permanece `UNKNOWN`. Jobs ainda em fila são
   `UNKNOWN`, não PASS.
-- **NEXT_CURSOR:** provar o efeito visual específico da fonte e o WebSocket
-  autenticado se houver rota acionada pelo EasyPanel; tratar os contratos
+- **NEXT_CURSOR:** provar o WebSocket autenticado se houver rota acionada pelo
+  EasyPanel; tratar os contratos
   globais de CI nos respectivos owners ou executar os gates na `main` exata;
   obter hook ou fonte versionável oficial do EasyPanel antes de promover o
   monitor Compose.
