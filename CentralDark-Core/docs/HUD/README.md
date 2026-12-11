@@ -62,6 +62,32 @@ NEXT_CURSOR: uma acao concreta
 **!COMPACTAR na continuidade do HUD:** seguir [RULES — COMPACTAR](../../RULES.md#compactar). Projetar a síntese do mesmo MISSION_ID com intenção, último PASS, estados/evidências, PR/commit, bloqueios, checkpoint, NEXT_CURSOR e FIXED_POINT; nunca omitir um estado material para encurtar o quadro. Links apontam ao RASTRO/owner e permitem expansão. HUD não é autoridade, checkpoint privado ou segundo ledger. Novo chat reconcilia CURRENT antes de declarar progresso.
 <!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+## HUD VISUAL DA MISSAO ATUAL
+
+**Decisão do CHEFE (10/12/2026): CHEFE PEDIU!** O agente deve tornar visível a execução e sua continuidade no mesmo checklist: APROVADO, PENDENTE, FALHOU e FUTURO. O pedido explícito de execução autoriza somente o escopo material concedido e deve produzir ação verificável; um pedido de HUD/RASTRO apenas informativo não autoriza escrita, envio, merge ou deploy. Pedido recebido, despacho, ACK, execução, prova e FIXED_POINT são estados distintos. Não apresentar intenção como efeito.
+
+**Um HUD, várias projeções:** `!HUD VISUAL DA MISSAO ATUAL` (também com acentos), `!HUD` e `!RASTRO` exibem o quadro da missão identificada quando o CHEFE pedir status/continuidade; `!HUD TODAS AS MISSOES` reúne as missões vigentes autorizadas; pedidos por missão, grupo, módulo, agente ou célula filtram o mesmo inventário. Não criar outro gatilho executável, estado, ledger, scheduler ou checkpoint. Não trocar o ponteiro da missão ativa para consultar outras. Se a identidade estiver ambígua, mostrar candidatos/UNKNOWN sem despachar nem adotar o mais recente por data. Em retorno de execução material, supervisão ou handoff, mostrar o quadro atualizado mesmo sem repetir o gatilho; conversa simples fora da execução continua natural e curta. Esta apresentação visual específica prevalece sobre o formato monoespaçado geral: cartões/grade/tabela quando disponíveis, Markdown equivalente na CLI/voz ou superfície sem cards.
+
+**Identidade e agrupamento:** recuperar MISSION_ID/INTENT_ID, intenção literal, owner/escritor, célula/frente, ambiente, PR/ref/SHA, fonte e data, último PASS, checklist e NEXT_CURSOR do checkpoint/RASTRO existentes. Cada missão preserva os próprios C01...Cn e critérios; não fixar 12 etapas, renumerar, apagar ou misturar linhas entre missões. A chave de deduplicação é MISSION_ID + CHECKPOINT_ID. Grupos/células são projeções das mesmas linhas com responsáveis, dependências e limites de escrita; agrupar por trabalho independente, não por modelo ou monitor isoladamente. Dependência compartilhada conserva uma prova e referências, sem inflar contagem. Exibir cobertura e progresso APROVADO/total apenas com denominador comprovado; mostrar cobertura parcial/UNKNOWN quando inventário incompleto. Não confundir 100% de um teste ou lote com FIXED_POINT da missão. Uma célula pode seguir enquanto outra aguarda uma dependência real.
+
+**Formato obrigatório em HUD/RASTRO operacional:**
+
+| Quesito estável | Estado | Prova ou motivo | Responsável | Próxima ação/dependência |
+| --- | --- | --- | --- | --- |
+| C01 · critério existente | 🟢 APROVADO | Evidência verificável e escopo/revisão | Owner real | Preservar, não repetir |
+| C02 · critério existente | 🟡 PENDENTE | Prova ausente, UNKNOWN, trabalho em curso ou impedimento | Responsável real ou NÃO IDENTIFICADO | Como obter prova ou resolver a causa |
+| C03 · critério existente | 🔴 FALHOU | Falha realmente observada, erro/retorno e revisão | Owner real | Correção causal e contraprova |
+| C04 · critério existente | ⚪ FUTURO | Etapa planejada não iniciada | Owner previsto, se comprovado | Pré-requisito e ordem |
+
+As linhas acima são molde, não estado real. Usar os IDs/itens do checklist vigente e preservar o semáforo histórico: verde=APROVADO/PROVADO, amarelo=PENDENTE, vermelho=FALHOU/QUEBRADO, branco=FUTURO. Para cada amarelo/vermelho, explicar motivo concreto, responsável e ação; falta de informação nunca é falha comprovada. O quadro tem intenção, fio/PR/HEAD, executor e ambiente, contagem confiável quando disponível, evidência/contraprova, último ponto comprovado, próximo passo/NEXT_CURSOR e FIXED_POINT por missão. Apresentar novas evidências, não relatar toda a investigação novamente. !COMPACTAR preserva o mesmo mapa e referências.
+
+**Coordenação por necessidade:** reaproveitar a [receita de handoff](../CONSCIENCIA/02-PROTOCOLO-HANDOFF-IA.md) e a Skill Mãe. Ao supervisionar agentes autorizados, localizar dinamicamente as conversas, alvos e owners, reutilizar fingerprint válido; observar apenas a missão pertinente, ACK/PONG, último recibo e campo de input. Classificar cada agente/frente CONTINUE (já executando, preservar), WAIT (dependência, geração ou entrega em curso), UNBLOCK (resolver causa comprovada), DELEGATE (delta material disponível, destino/escritor/autorização confirmados) ou DONE (efeito comprovado, não reabrir). Fazer uma passagem por grupo/célula, ou uma a uma conforme necessidade. Delegar só o próximo delta faltante, com aceite, MISSION_ID, ROUND_ID, recibo pai, escopo, NEXT_CURSOR e um escritor por escopo. Para paralelismo real respeitar N, capacidade, dependências e contratos existentes. Nunca reenviar entrega incerta/confirmada, interromper atividade viva, contornar recusa de segurança, usar modelo pago sem autorização ou criar loop permanente por esta regra. Se o transporte falhar, registrar o bloqueio e manter as frentes independentes permitidas; não confundir recibo publicado com entrega.
+
+**Atualização e recuperação:** atualizar a mesma linha no checklist/checkpoint, RASTRO e HUD pertinentes, com estado antes/depois, evidência, causa, owner, cursor e readback no delta material e antes do handoff/retorno. Consolidar grupos por referência, preservar histórico e o ponteiro do funil vigente. Na nova sessão carregar BOOT → LEIA → RULES → este owner e as lembranças; recuperar a missão exata e testar o estado que mudou, não reiniciar a investigação. O contrato documental não comprova consumo automático pelo Hermes/Cockpit/ChatGPT nem integração de todos os monitores; medir cada superfície e registrar as lacunas em [pendências vigentes](../PENDENCIAS.md#hud-visual-celulas-20261210).
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 ### Direct Main — rastro é parte do write
 
 Quando houver escrita material direta na `main`, o HUD/funil não é “documentação posterior”. Ele é o **fechamento rastreável da escrita**.

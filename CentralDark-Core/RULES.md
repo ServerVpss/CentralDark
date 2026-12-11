@@ -891,6 +891,13 @@ Resumo não é realidade. Compactação não é armazenamento. Documento não é
 **Retomada:** em chat novo, carregar BOOT → LEIA e resolver a missão pelo identificador/owner, não por recência de PR. Recuperar resumo, fonte e recibos; medir somente estado vivo ou fingerprint que mudou; reusar prova válida; continuar o primeiro passo causal pendente. Não exigir que o CHEFE repita contexto disponível, nem reexecutar tarefa concluída. Persistir o resumo no checkpoint/RASTRO existente somente quando registro estiver autorizado; guardar os detalhes materiais em lembrança/owner com backlink se necessário. A compactação não autoriza escrita por si só, não implica memória automática entre chats nem garante consumo nativo. Provar publicação e consumo separadamente. Um sistema, um owner por função, um checkpoint ativo por módulo, zero perda material.
 <!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+### HUD visual por missão, grupo e célula
+
+**CHEFE PEDIU!** Em uma ordem explícita, executar o delta autorizado, testar, contraprovar, registrar e mostrar resultado; leitura de !HUD/!RASTRO não é autorização de execução. Todo agente herda o [formato canônico HUD VISUAL DA MISSAO ATUAL](docs/HUD/README.md#hud-visual-da-missao-atual) em pedido de HUD/RASTRO e retorno operacional de execução/delegação. C01...Cn estáveis por missão, 🟢 APROVADO com prova, 🟡 PENDENTE ou 🔴 FALHOU com motivo, responsável e ação concreta, ⚪ FUTURO com dependência. Preservar intenção, último PASS, evidência, NEXT_CURSOR e FIXED_POINT; compactar por referência, não eliminar informação material. Projeção atual, todas as missões vigentes ou seleção por agente/módulo/grupo/célula usa os mesmos checkpoints e não altera o ponteiro ativo. Coordenar por necessidade, uma caneta por escopo e ACK/PONG; não duplicar ordem, interromper trabalho vivo, contornar bloqueio ou ampliar autorização. A apresentação não é um novo estado nem prova de execução.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 ```text
 CHEFE_INTENT
