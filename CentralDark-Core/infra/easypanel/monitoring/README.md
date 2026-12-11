@@ -10,6 +10,12 @@ saudáveis; `stopped` exige evidência de parada; `degraded` indica insalubridad
 ou quantidade ativa incompleta; `unknown` representa execução sem healthcheck
 ou evidência insuficiente.
 
+`@code_ref monitoring/compose-health.mjs` — `@last_updated 2026-12-11T05:30:45Z`:
+na contraprova local do PR #2279, `expected=1` com um contêiner saudável e
+outro em `restarting` retornava `healthy`. O candidato agora classifica essa
+transição como `degraded`, sem confundir um contêiner antigo `exited` com a
+substituição já concluída. O consumidor EasyPanel real segue pendente.
+
 `sidebar-health-contract.mjs` é o candidato de integração do consumidor
 lateral: mantém o mapa Swarm legado em `swarm` e expõe Compose em `compose`,
 separando `runtime`, `health`, `availability`, `state` e contagens. O envelope
