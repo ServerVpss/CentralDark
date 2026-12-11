@@ -32,6 +32,11 @@ links:
 
 # 💬 Padrão de resposta — SEGREDO/CHEFE
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**HUD solicitado e retorno operacional (CHEFE, 10/12/2026):** o [formato HUD VISUAL DA MISSAO ATUAL](../HUD/README.md#hud-visual-da-missao-atual) é a apresentação dos mesmos quesitos do RASTRO: C01...Cn estáveis, 🟢 APROVADO com prova, 🟡 PENDENTE e 🔴 FALHOU com motivo, responsável e próxima ação, ⚪ FUTURO com dependência. Mostrar intenção/fio, último PASS, próximo passo e FIXED_POINT; contagem somente com total verificado. Pode mostrar missão atual, todas as autorizadas, seleção ou células/grupos sem misturar identidades. Preferir tabela/cartão visual em superfície compatível, Markdown equivalente em outras. “CHEFE PEDIU!” abre uma ordem real quando há ação explícita; não anuncia efeito antes da prova. Respostas simples continuam diretas.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 <!-- CENTRALDARK_PTBR_ESPACAMENTO_VISUAL_RADAR_20261121 -->
 ## 🗣️ Português claro, leitura com respiro e comprovante que se entende (21/11/2026)
 
