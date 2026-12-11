@@ -83,9 +83,15 @@ reconciliação/rollback.
   sem referência `./files/inter-latin-wght-normal.woff2` nem `/assets/assets/`.
   HTTP e Upgrade WebSocket sem sessão retornaram 403 no proxy; Cloudflare
   Access redirecionou a requisição pública não autenticada para login (302).
-  A automação do navegador expirou em duas tentativas; CSS e WebSocket com
-  sessão autorizada, efeito visual e ausência de regressão autenticada seguem
-  `UNKNOWN`, sem `FIXED_POINT` visual.
+  No Chrome for Testing autenticado, aberto pelo CHEFE na Casa, o DevTools
+  registrou `GET /assets/index-BJOzb6jm.css` com `200 OK`, `text/css`,
+  `Cache-Control: no-cache` e 181117 caracteres de corpo recebido pelo
+  navegador. A leitura integral desse corpo mostrou zero referências
+  `/files/inter-(latin|latin-ext)-wght-normal` e duas URLs válidas de cada
+  família sob `/assets/`. A interface EasyPanel 2.41.2 carregou no mesmo
+  navegador; a aba foi devolvida a `/actions` e a página respondeu. Isso
+  fecha a entrega do CSS no consumidor real. O efeito visual específico da
+  fonte e o Upgrade WebSocket com sessão autorizada seguem `UNKNOWN`.
 - **Rollback:** confirmar o SHA do backup acima, copiar esse backup sobre
   `/etc/centraldark/panel-edge/proxy.mjs`, reiniciar somente
   `centraldark-panel-edge` e reler hash, HTTP e WebSocket. O rollback da
@@ -101,8 +107,12 @@ reconciliação/rollback.
 - **CI:** `pairing` falhou por drift de arquivos `dist` não alterados pelo PR.
   O gate de pacote falhou em quatro contratos fora do cone EasyPanel (linhagem
   global, duas verificações de paridade de superfícies e âncoras SOUL). Esses
-  arquivos não diferem de `origin/main` no PR; a reprodução desses gates na
-  `main` atual permanece pendente. Jobs ainda em fila são `UNKNOWN`, não PASS.
-- **NEXT_CURSOR:** obter sessão autorizada no navegador para CSS, HTTP e
-  WebSocket; reconciliar os jobs concluídos no HEAD publicado; obter hook ou
-  fonte versionável oficial do EasyPanel antes de promover o monitor Compose.
+  arquivos não diferem de `origin/main` no PR (contraprova de diff = 0);
+  não há execução desses workflows na `main` no SHA exato observado, então
+  o resultado do gate na `main` permanece `UNKNOWN`. Jobs ainda em fila são
+  `UNKNOWN`, não PASS.
+- **NEXT_CURSOR:** provar o efeito visual específico da fonte e o WebSocket
+  autenticado se houver rota acionada pelo EasyPanel; tratar os contratos
+  globais de CI nos respectivos owners ou executar os gates na `main` exata;
+  obter hook ou fonte versionável oficial do EasyPanel antes de promover o
+  monitor Compose.
