@@ -3,6 +3,21 @@
 Fonte ÚNICA de pendências do projeto. Qualquer item novo entra aqui.
 Status: 🔴 alta · 🟡 média · 🟢 baixa · ✅ concluído
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+## HUD visual celulas 20261210
+
+**Pedido de integração explícita do CHEFE:** [HUD visual por missão, grupo e célula](HUD/README.md#hud-visual-da-missao-atual), com o mesmo checklist/RASTRO e delegação por necessidade; preservar o último PASS e um owner por função. Este registro referencia os owners existentes, não abre outro sistema, PR ou execução automática.
+
+- [ ] 🟡 **Consumo do formato nos agentes:** comprovar em novo contexto autorizado !HUD/!RASTRO atual, todas/selecionadas/grupos/células, IDs sem colisão, quatro estados, motivo/owner/ação, denominador real e preservação do ponteiro ativo. Owner HUD/Skill Mãe; cursor: testar apresentação e recuperação por superfície.
+- [ ] 🔴 **Lacuna anterior !COMPACTAR e checkpoint exato:** [PONG observado](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7575564479) relata aliases ausentes e seleção latest de outra missão. Owner dos scripts existentes; reconciliar com #2171 pelo escopo/HEAD e conferir escritor. Cursor: binding no resolvedor e seleção/ref explícita, com regressão, contraprova e consumo real; não criar loader nem duplicar missão.
+- [ ] 🟡 **Consumo nativo HUD/Cockpit/Hermes:** mapear os consumidores existentes e testar projeção por célula/grupo no runtime autorizado; implementar só lacuna comprovada no owner. DOCUMENTADO não equivale a runtime integrado.
+- [ ] 🟡 **Segredo Agente Remoto / !EVOLVE:** após o delta documental, conferir o mesmo pacote completo, backup, MAIN, Casa, Hermes, biblioteca ChatGPT e carregamento real pelo verificador da skill; não declarar sincronização ou instalação por existência do ZIP. Preservar o checkout local e aplicar só ao owner autorizado. Nota diária/vault: atualizar o mesmo registro quando acessível.
+- [ ] 🟡 **Continuidade operacional:** recuperar o PONG e o cursor vivo de cada missão, sem repetir entrega. O envio posterior de !COMPACTAR ao Dot foi bloqueado pela ferramenta; respeitar a recusa e registrar a pendência, sem contornar. Acompanhar somente no escopo autorizado e em turnos disponíveis. Sem scheduler/novo ledger.
+
+Fechamento: comprovar os efeitos materiais e reler a evidência no RASTRO existente; manter PENDENTE o que não foi verificado. Uma publicação documental não conclui as missões técnicas Olympus/!COMPACTAR.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 <!-- CENTRALDARK_OS_E2E_ALERTA_20261120 -->
 ## 🔴 ALERTA PRIORITÁRIO — CENTRALDARK OS, primeiro circuito de atendimento remoto (20/11/2026)
 
