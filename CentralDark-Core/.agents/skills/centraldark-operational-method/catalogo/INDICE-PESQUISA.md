@@ -19,6 +19,7 @@
 | Provar criação/exclusão de arquivo | Receita universal, seção de readback | `ID_MISSAO`, `DONE`, `Test-Path` |
 | Diagnosticar erro de agente | Skill Opus Magus + logs no host | `APIConnectionError`, `runs` |
 | Descobrir ferramenta/capacidade | Capability HUD | `capability`, `preflight` |
+| Recuperar uma prova operacional, seu owner ou receita | [CentralDark · Biblioteca Viva de Provas](../../../../docs/RECEIPTS/README.md) | `receipts`, `claims`, `ROV`, `contraprova`, `Biblioteca Viva de Provas` |
 | Localizar dono e evitar duplicação | Reuse Runtime | `reuse`, `owner` |
 | Operar Cockpit/boot | Boot, Intent Router e Live Editing | `boot`, `HUD`, `Cockpit` |
 | Mapear botão, reutilizar rota, editar rápido, cristalizar ROV | [Mapa Gênesis Desktop](comprovacoes/centraldark-desktop-controls-20261129.json) + [receita UI](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md#rov--mapa-persistente-de-controles-do-desktop-29112026) + [Kaizen por execução](../references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização) | `ROV`, `sectionDestination`, `controle`, `Hermes`, `fingerprint`, `edição veloz`, `guardrails`, `README` |
@@ -26,7 +27,7 @@
 | Ler aba, enviar Goal ou clicar no navegador com o Commander nativo | [Browser → Casa Commander → Browser](../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) + [Skill-Mãe](../SKILL.md) | `navegador`, `aba`, `browser`, `siga o roteiro`, `mande um goal`, `botão focado`, `!CENTRALDARK`, `!EXECUTOR_CENTRALDARK` |
 | Deploy, esteira, GitHub e VPS | Esteira Motor + Intent Router | `workflow`, `VPS`, `CI` |
 | Integrar VS Code e observabilidade | VS Code Log Bridge | `vscode`, `log` |
-| Programar, procurar símbolos/referências, diagnosticar, testar e compilar no Visual Studio | [CentralDark · Visual Studio Build](../Skills/centraldark-visual-studio-build/SKILL.md) | `Visual Studio`, `MSBuild`, `WinUI`, `MSVC`, `vcpkg`, `localizar_funcao`, `buscar_referencias`, `listar_erros_compilacao`, `inspecionar_falha`, `executar_testes`, `compilar_alteracoes` |
+| Programar, procurar símbolos/referências, diagnosticar, testar e compilar no Visual Studio | [CentralDark · Visual Studio Build](../Skills/centraldark-visual-studio-build/SKILL.md) + [criterios](../Skills/centraldark-visual-studio-build/criterios/README.md) + [roadmap/funil](../Skills/centraldark-visual-studio-build/criterios/ROADMAP.md) | `Visual Studio`, `MSBuild`, `WinUI`, `MSVC`, `vcpkg`, `localizar_funcao`, `buscar_referencias`, `listar_erros_compilacao`, `inspecionar_falha`, `executar_testes`, `compilar_alteracoes` |
 
 ## Capacidades CentralDark disponíveis na Skill-Mãe
 

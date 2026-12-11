@@ -1,4 +1,4 @@
-name: "CentralDark — Deploy SSH GitHub Actions LEGADO DESATIVADO"
+name: "🚀 CentralDark — Deploy SSH GitHub Actions LEGADO DESATIVADO"
 # Historico preservado. Nao reativar job hospedado, runner ou CI para deploy.
 # Caminho canônico: MCP CentralDark -> centraldark_deploy_micro_fallback
 # -> scripts/vps/main-pinned-microdeploy.sh na VPS.

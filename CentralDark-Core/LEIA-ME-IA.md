@@ -21,6 +21,9 @@ updated: 2026-09-28
 **🧪 Contraprova do mesmo carregador:** `python scripts/trigger-fabric/centraldark_full_trigger_boot.py github-entry --repo .` lê os dois arquivos nesta ordem e imprime recibo YAML **do checkout local**. No ChatGPT/conector, os dois arquivos devem ser recuperados **via GitHub**; o recibo local não substitui leitura remota. Alterar estes documentos **não instala automaticamente um gatilho dentro do conector GitHub**: o agente precisa efetivamente fazer as chamadas e provar a aplicação.
 **Resolução de caminhos e contexto vigente (27/11/2026):** no GitHub, o monorepo `ServerVpss/CentralDark` contém o núcleo canônico em `CentralDark-Core/`. Usar o mapa `github_connector_entry.github_repository_paths` do BOOT: paths relativos à raiz Git, sem barra inicial. `RULES.md` e `.agents/skills/...` neste documento são relativos ao Core; se houver 404, resolver o prefixo `CentralDark-Core/` e repetir somente a leitura afetada, sem transferir a descoberta ao usuário. O `AGENTS.md` da raiz descreve o motor e módulos; `CentralDark-Core/AGENTS.md` descreve o comportamento CentralDark.
 
+**Alteração de qualquer arquivo e checkpoint obrigatório:** seguir [RULES — alteração de arquivos e continuidade](RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Antes de escrever, conferir MAIN, PRs, conflitos reais e responsável existente. Completar listagens grandes em subtarefas com cursor, usando Git nativo Casa/Forja DEV quando necessário. Ler o [checkpoint único do módulo afetado](apps/modulos/checkpoint/) na entrada e retomada, pelo nome exato do BOOT (raiz Git: `CentralDark-Core/apps/modulos/checkpoint/`). Fora de módulos, recuperar o responsável existente. Incorporar o menor delta nos arquivos, testar, contraprovar, publicar e conferir a MAIN; atualizar o mesmo checkpoint e RASTRO. Preservar o snapshot final concluído em Git antes de renovar o bloco ativo da próxima missão. Não duplicar arquitetura, checklist, roadmap ou receitas.
+
+
 **Entrada por intenção, não por senha:** referências naturais ao projeto principal, ao nosso método ou à missão CentralDark ativam a consulta pertinente, mesmo sem `!CENTRALDARK`. Quando houver acesso GitHub, ler BOOT e LEIA na ordem e recuperar RULES e Skill Mãe conforme a intenção. O padrão vigente é `EXECUCAO_DIRETA`; auditoria adicional é sob demanda do usuário, preservados limites obrigatórios. Memória é índice, não prova de leitura nem substituto da main. Sem acesso, responder pelo contexto disponível marcado como não revalidado. Esta obrigação do consumidor não instala um gatilho automático em novos chats.
 
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
@@ -28,7 +31,11 @@ updated: 2026-09-28
 **!EVOLVE — melhoria a cada execução material:** seguir [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Recuperar só cristais pertinentes, comparar com a realidade atual, guardar ganho comprovado sem esperar FIXED_POINT global e preservar último verde. Não duplicar método no BOOT nem reler memória em massa.
 
 **Entrada universal e reproduzível:** por GitHub, MCP CentralDark, checkout local, Hermes CLI, Desktop, Web ou VPS, recuperar BOOT → LEIA no mesmo ref canônico; depois RULES, Skill Mãe e receita !EVOLVE pelos caminhos do BOOT, com SHA e leitura efetivos. Usar aprendizado, lembrança e último checkpoint pertinentes, não memória em massa. Reconhecimento do resolvedor não prova que a superfície o executou. Em erro de limite por despacho, seguir [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros), reconciliar objetos/ref antes de repetir e respeitar cota e Retry-After.
+**Recuperação prioritária da intenção arquitetural do CHEFE:** em conversas sobre aprendizado, arquitetura, Core, Hermes nativo ou distribuição, consultar a ponte inicial em [LEMBRANCAS/README.md](docs/CONSCIENCIA/LEMBRANCAS/README.md) e o item 62 de PENDENCIAS ali indicado; recuperar somente a visão pertinente antes de propor mudanças.
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
+**!MUTAÇÃO / #MUTAÇÃO — testar os próprios testes:** subgatilho do `!CENTRALDARK`, reconhecido no resolvedor do ciclo mestre. Abrir a [receita MUTACAO da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao) com fontes pesquisadas, bancada Segredo Agente Remoto, operadores, resultados e próximo passo. Aplicar em cópia isolada, com suite congelada, contraprova, !EVOLVE e !RASTRO; não amplia permissões nem comprova execução do consumidor por reconhecimento.
+<!-- /CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
 <!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 **Especificação antes do enxame:** no ciclo existente, aplicar [RULES.md — especificação antes da delegação](RULES.md#especificação-antes-da-delegação) e herança de critérios TLC23. Registrar aceite pequeno, verificável, antes de delegar/editar; testes automatizados antes de merge, sem alterar o objetivo. Não manipular valores de segredos, executar migração em produção ou excluir operacionalmente sem revisão/aprovação humana do alvo. !EVOLVE revisa a qualidade do aceite e o retrabalho. Nenhuma nova porta de entrada.
 <!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
@@ -146,6 +153,11 @@ Quando o CHEFE disser **\`!CENTRALDARK\`** (incluindo \`!Centraldark\`, independ
 
 **Preferência humana:** CHEFE só diz \`!CENTRALDARK\` ou clica no botão; toda a leitura de arquivos, histórico, documentação, próxima execução e provas pertence aos executores e ao cockpit. Manual técnico fica disponível no próprio cockpit/owner, não é tarefa manual para o CHEFE.
 <!-- /CENTRALDARK_AUTOREHYDRATE_LATEST_CHECKPOINT_20261018 -->
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**🧠 !COMPACTAR — princípio do CHEFE:** compactai o texto, mas preservai a intenção. Na entrada de novo chat, handoff ou limite de contexto, recuperar a [regra canônica](RULES.md#compactar), o [checkpoint único](apps/modulos/checkpoint/) do módulo ou owner vigente, RASTRO, HUD e lembranças/aprendizados pertinentes. Reconciliar intenção, critérios, provas, último PASS e NEXT_CURSOR com CURRENT; continuar sem reiniciar a investigação válida. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os mesmos checkpoints, sem criar outro ledger. O resumo portátil não é prova de persistência ou consumo automático; manter links e autorização para registro.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
 
 
 <!-- CENTRALDARK_MULTI_WINDOW_CONTINUITY_V1 -->

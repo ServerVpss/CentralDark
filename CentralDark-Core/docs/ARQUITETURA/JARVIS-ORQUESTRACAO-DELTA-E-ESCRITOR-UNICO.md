@@ -195,6 +195,8 @@ CHEFE (INTENT_ID / GOAL / AUTORIZAÇÃO)
  → NEXT_CURSOR → #ACORDAR E CONTINUAR A MESMA INTENÇÃO
 ```
 
+**SMART_ACK — costura recíproca:** aplicar a [receita de handoff existente](../CONSCIENCIA/02-PROTOCOLO-HANDOFF-IA.md#smart_ack--costura-recíproca-no-pr-equivalente). O PR equivalente e o RASTRO coordenam frentes disjuntas, revisão cruzada e convergência à MAIN. ACK pendente não paralisa trabalho independente; antes de mutar, reler HEAD, claims e lease real. Comentário não adquire lock, não aprova CI nem autoriza nova execução. Sem loop de mensagens ou promotor paralelo.
+
 **Handoff obrigatório entre abas/contas:** transportar o envelope mínimo acima e evidência verificável (caminho, SHA, horário, resultado, código de saída). Se não houver canal automático entre contas, recuperar pelo repositório e pelo recibo existente; não declarar que duas conversas compartilham sessão. Mudou HEAD? Reconciliar antes de escrever; outra caneta ativa no mesmo owner? Somente leitura. Ausência de prova significa UNKNOWN, nunca PASS. Novo erro: agrupar por causa raiz, não repetir 250 correções independentes. Bloqueio de uma rota não invalida canais saudáveis.
 
 **Caminho das artes:** toda arte nova segue o owner `docs/BRAIN/08-ARTEFATOS-VISUAIS/CARTAZES-CANONICOS/README.md`: arquivo → fonte/hash → candidato → manifesto/validador → promoção → espelho Casa com readback. Arte no chat ou Library não prova arte no Git. **Não criar outra biblioteca.**

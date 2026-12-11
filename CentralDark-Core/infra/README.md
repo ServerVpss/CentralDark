@@ -16,13 +16,13 @@
 | [api/](api/README.md) | Índice setorial de contratos HTTP e referências aos owners |
 | [easypanel/](easypanel/README.md) | Receitas da Contabo: Traefik, MCP e política de rede |
 | [caddy/](caddy/README.md) | Receitas históricas Caddy; não instalar na Contabo para substituir Traefik |
-| fail2ban/ | Configurações existentes |
-| guardiao/ | Observação e classificação |
-| host-audit/ | Auditoria read-only |
-| hub-migrations/ | Migrations existentes |
-| mcp/ | Núcleo semântico existente, não um segundo servidor MCP |
-| notify/ | Notificações |
-| systemd/ | Unidades de serviços existentes |
+| [fail2ban/](fail2ban/README.md) | Configurações existentes |
+| [guardiao/](guardiao/README.md) | Observação e classificação |
+| [host-audit/](host-audit/README.md) | Auditoria read-only |
+| [hub-migrations/](hub-migrations/README.md) | Migrations existentes |
+| [mcp/](mcp/README.md) | Núcleo semântico existente, não um segundo servidor MCP |
+| [notify/](notify/README.md) | Notificações |
+| [systemd/](systemd/README.md) | Unidades de serviços existentes |
 
 `.vscode/` é metadado técnico, não um setor de infraestrutura. Preservar os endereços existentes; dez categorias materiais, sem renomeações cosméticas.
 

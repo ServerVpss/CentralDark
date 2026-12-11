@@ -11,6 +11,8 @@ const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const FILES = {
   universal: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/UNIVERSAL-ENGINE-METHOD.yml',
   operationalMethod: '.agents/skills/centraldark-operational-method/SKILL.md',
+  operationalMethodLearning: '.agents/skills/centraldark-operational-method/references/CORPUS-01-NUCLEO-OPERACIONAL-20261030.md',
+  operationalMethodContracts: '.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md',
   cotReactLoop: '.agents/skills/cot-react-loop/SKILL.md',
   contract: 'docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml',
   reconciliationContract: 'docs/CONSCIENCIA/CONTRATO-RECONCILIACAO-ANTES-DE-CRIAR.json',
@@ -272,7 +274,9 @@ export function validateUniversalMethod() {
     'next_cursor_machine_owned_unless_human_frontier: true',
   ], 'UNIVERSAL_CONTRACT');
 
-  requireTokens(operationalMethod, [
+  // The compact Skill entry links to the intact corpus; prove both the route and the actual content.
+  requireTokens(operationalMethod, ['references/CORPUS-01-NUCLEO-OPERACIONAL-20261030.md'], 'OPERATIONAL_METHOD_LEARNING_ROUTE');
+  requireTokens(read(FILES.operationalMethodLearning), [
     '## AURÉOLA DISCOVERY HARVEST — SOL + HERMES',
     'AUREOLA_MATERIAL_DISCOVERY',
     'SOL_AND_HERMES_SHARE_SAME_LEARNING_CONTRACT = true',
@@ -390,7 +394,7 @@ export function validateUniversalMethod() {
     'NEXT_CURSOR_MACHINE_OWNED_UNLESS_HUMAN_FRONTIER=true',
   ], 'HERMES_RESPONSE_CONTRACT_PROMPT');
 
-  requireTokens(operationalMethod, [
+  requireTokens(read(FILES.operationalMethodLearning), [
     '## Contrato humano de execução integral',
     'microcomando não é padrão',
     'se a máquina pode descobrir, o humano não deve adivinhar',
@@ -847,8 +851,13 @@ export function validateUniversalMethod() {
     'Leitores investigam em paralelo',
     'Um Writer por escopo mutavel',
     'UNKNOWN, ANOMALY, ACHADO_PENDENTE, BLOCKED',
+  ], 'OPERATIONAL_METHOD_INTERVIEW_ENTRY');
+  requireTokens(operationalMethod, ['references/CORPUS-03-CONTRATOS-E-GATES-20261030.md'], 'OPERATIONAL_METHOD_CONTRACT_ROUTE');
+  requireTokens(read(FILES.operationalMethodContracts), [
     'PROVEN_PATH_REPLAY_LOCK=true',
     'SAME_FINGERPRINT_REUSES_PROVEN_RECIPE=true',
+  ], 'OPERATIONAL_METHOD_REPLAY_BINDING');
+  requireTokens(read(FILES.operationalMethodLearning), [
     'NEW_REMOTE_BRANCH_DEFAULT=false',
     'BRANCH_IS_TRANSPORT_NOT_INTENT=true',
     'NO_BRANCH_PARKING_LOT=true',
@@ -1125,6 +1134,7 @@ export function validateUniversalMethod() {
     'export function evaluateFixedPointTen',
     'export function validateFixedPointExecutionHeader',
     'export function buildFixedPointExecutionHeader',
+    'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING',
     '--build-execution-header-stdin',
     '--validate-execution-header-stdin',
     'FIXED_POINT_EXECUTION_HEADER_CRITERION_NOT_ACTUALLY_MEASURED',
@@ -1152,7 +1162,8 @@ export function validateUniversalMethod() {
 
   requireTokens(agentCall, [
     'validateFixedPointExecutionHeader',
-    'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING',
+    'if (fixedPointHeader.accepted !== true)',
+    'return fail(fixedPointHeader.status || "BLOCKED_FIXED_POINT_EXECUTION_HEADER_NOT_USED"',
     'EMIT_CURRENT_TEN_CRITERION_HEADER',
     'fixed_point_header_usage: fixedPointHeader.header_usage',
   ], 'FIXED_POINT_EXECUTION_HEADER_AGENT_GATE');

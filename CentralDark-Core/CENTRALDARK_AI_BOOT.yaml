@@ -71,6 +71,8 @@ CENTRALDARK_AI_BOOT:
       soul: "CentralDark-Core/docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md"
       root_agents: "AGENTS.md"
       ssh_route_map: "CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md"
+      infrastructure_root: "CentralDark-Core/infra/"
+      infrastructure_tracking_owner: "CentralDark-Core/RULES.md#2-qualidade-acima-de-volume"
       contabo_runtime_map: "CentralDark-Core/infra/easypanel/README.md"
       hermes_native_api_map: "CentralDark-Core/infra/api/hermes/README.md"
       public_domain_map: "CentralDark-Core/docs/DOMINIOS/API-CENTRALDARK.md"
@@ -79,11 +81,12 @@ CENTRALDARK_AI_BOOT:
       evolve_recipe: "CentralDark-Core/.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md"
       aprendizados: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"
       lembrancas_entry: "CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md"
+      architecture_intent_priority_ref: "CentralDark-Core/docs/PENDENCIAS.md#CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209"
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     naming_rules_owner: "CentralDark-Core/RULES.md"
-    on_human_response: "APLICAR_NOMENCLATURA_EXATA_DO_LEIA_E_MODO_CLAREZA_DAS_RULES; MESMO_NOME_PARA_MESMO_CONCEITO; NOME_REAL_ANTES_DA_CATEGORIA; DISTINGUIR_COMPONENTES_REAIS_QUANDO_NECESSARIO; PRESERVAR_IDS_TECNICOS"
+    on_human_response: "APLICAR_NOMENCLATURA_EXATA_DO_LEIA_E_MODO_CLAREZA_DAS_RULES; MESMO_NOME_PARA_MESMO_CONCEITO; NOME_REAL_ANTES_DA_CATEGORIA; DISTINGUIR_COMPONENTES_REAIS_QUANDO_NECESSARIO; PRESERVAR_IDS_TECNICOS; EM_ORIENTACAO_DE_INTERFACE_APLICAR_ROTULOS_LITERAIS_E_ORDEM_CONFORME_RULES; CONVERSA_COMUM_RESULTADO_CAUSA_NECESSARIA_PROXIMA_ACAO_EM_PORTUGUES_COMUM; OMITIR_E_NAO_REPETIR_TERMOS_TECNICOS_DISPENSAVEIS_CONFORME_OWNER_DE_RESPOSTA"
     on_404_relative_core_path: "RESOLVER_COM_CORE_ROOT_E_REPETIR_UMA_VEZ; NAO_PEDIR_PATH_JA_MAPEADO"
     canonical_context_triggers: ["PROJETO_PRINCIPAL_DO_USUARIO","NOSSO_METODO_PADRAO","ORDEM_OPERACIONAL_CENTRALDARK","CONTINUIDADE_DA_MISSAO_CENTRALDARK"]
     explicit_keyword_required: false
@@ -93,6 +96,34 @@ CENTRALDARK_AI_BOOT:
     active_execution_method: "EXECUCAO_DIRETA"
     active_execution_owner_path: "CentralDark-Core/RULES.md"
     active_execution_owner_marker: "CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+    file_change_preflight:
+      owner: "CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade"
+      scope: "ANY_FILE_CREATE_EDIT_MOVE_RENAME_DELETE"
+      before_write: [PIN_MAIN, RESOLVE_EXISTING_OWNER, COMPLETE_OPEN_PR_PATH_LIST, COMPARE_MERGE_BASE_MAIN_PR_HEAD, RECONCILE_REAL_CONFLICTS, ONE_WRITER]
+      large_listing: "PINNED_READ_ONLY_BATCHES_CURSOR_COUNT_DEDUP_END_PROOF; USE_NATIVE_GIT_CASA_FORJA_DEV_IF_TOTAL_CAP"
+      reuse_verified_scope: true
+      before_publish: [APPLICABLE_TESTS, COUNTERPROOF, RECHECK_CHANGED_REFS_AND_WRITER, RESPECT_REQUIRED_GATES]
+      after_publish: [MAIN_COMMIT_AND_FILE_READBACK, UPDATE_SAME_CHECKPOINT_RASTRO_AND_LEARNING]
+      module_checkpoint:
+        required_for_affected_module: true
+        read_on: [ENTRY, RESUME, BEFORE_WRITE]
+        core_relative_root: "apps/modulos/checkpoint/"
+        git_relative_root: "CentralDark-Core/apps/modulos/checkpoint/"
+        exact_files_relative_to_root:
+          centraldark-halo-main: "segredo-agente-remoto.md"
+          segredo-agente-remoto: "segredo-agente-remoto.md"
+          mcp: "mcp.md"
+          obsidian-plugin-grafo-vivo: "obsidian-plugin-grafo-vivo.md"
+          HERMES-CORE: "HERMES-CORE.md"
+          fixed-point-fabric: "fixed-point-fabric.md"
+        other_module: "RESOLVE_EXISTING_CANONICAL_OWNER_MD; CREATE_ONLY_IF_NEEDED_AND_AUTHORIZED"
+        outside_module: "REUSE_EXISTING_OWNER_CHECKPOINT_AND_RASTRO"
+        one_file_per_module: true
+        complete_before_reuse: "ROADMAP_AND_CHECKLIST_CONCLUIDOS_FIXED_POINT_MAIN_READBACK_SHA"
+        next_mission: "KEEP_FINAL_GIT_SNAPSHOT_AND_REPLACE_ONLY_ACTIVE_MISSION_BLOCK_IN_SAME_FILE"
+        preserve_history_and_recipes: true
+        no_parallel_architecture: true
+    before_git_branch_or_pr_creation: "APLICAR_AGENTS_MODO_ATUAL_DE_EVOLUCAO_E_MASTER_CYCLE_CURRENT_DELIVERY_POLICY_ANTES_DA_CHAMADA; REUTILIZAR_FILHO_COMPATIVEL_OU_MAIN_DIRETA_AUTORIZADA; BRANCH_NOVA_SOMENTE_COM_CAUSA_MATERIAL"
     optional_security_audit: "SOB_DEMANDA_DO_USUARIO"
     prior_method_is_not_current_if_conflicting: true
     canonical_paths_are_not_new_loader_or_native_chat_trigger: true
@@ -118,10 +149,14 @@ CENTRALDARK_AI_BOOT:
       - "WHEN_VISUAL_DESIGN_INTENT_READ_RULES_AND_DESIGN_SYSTEM_AND_VISUAL_DESIGN_METHOD_BEFORE_EDIT"
       - "RECOVER_KIT_PROFESSOR_AND_CONTEXT_RELEVANT_TO_INTENT"
       - "RECOVER_PERTINENT_LEMBRANCAS_APRENDIZADOS_AND_LAST_VERIFIED_CHECKPOINT"
+      - "WHEN_INFRASTRUCTURE_INTENT_READ_PERTINENT_INFRA_MAP_AND_UPDATE_SAME_OWNER_AFTER_MATERIAL_EFFECT"
       - "MEASURE_GITHUB_MAIN_AND_CURRENT_WITH_EXISTING_HUD_ENTRY_GATE"
+      - "READ_AFFECTED_MODULE_CHECKPOINT_AND_RESOLVE_EXISTING_OWNER"
+      - "RECONCILE_MAIN_AND_OPEN_PR_FILE_DELTAS_BEFORE_ANY_WRITE"
       - "REUSE_OWNER_AND_EXECUTE_ONLY_AUTHORIZED_DELTA"
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
+      - "VERIFY_PUBLISHED_MAIN_COMMIT_AND_UPDATE_SAME_CHECKPOINT"
       - "REVIEW_PERTINENT_CRYSTALS_AND_PERSIST_PROVEN_DELTA_WITHOUT_WAITING_GLOBAL_FIXED_POINT"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
       - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
@@ -424,6 +459,26 @@ CENTRALDARK_AI_BOOT:
       expansion_must_backlink_canonical_record: true
       same_owner_must_be_evolved: true
       no_v1_v2_v3_channel_fallback: true
+      # CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210: regra única em RULES; ligação sem segundo loader.
+      compactar:
+        principle: "Compactai o texto, mas preservai a intenção."
+        owner: "RULES.md#compactar"
+        semantic_chat_triggers: ["!COMPACTAR", "!CHECKPOINT", "!CHECKPOINTS"]
+        recover_on: [NEW_CHAT, HANDOFF, CONTEXT_LIMIT, RESUME, EXPLICIT_REQUEST]
+        required_context: [CHEFE_INTENT, GOAL, ACCEPTANCE, INTENT_ID, MISSION_ID, OWNER, WRITER_SCOPE, AUTHORITY, ENVIRONMENT, SOURCE_REF_SHA_PR, OBSERVED_AT, DECISIONS, DEPENDENCIES, CHECKLIST_STATE, LAST_PASS, EVIDENCE_LINKS, BLOCKERS, LEARNING_REFS, NEXT_CURSOR, FIXED_POINT]
+        rastro: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
+        hud: "docs/HUD/README.md"
+        module_checkpoint: "apps/modulos/checkpoint/"
+        runtime_checkpoint_owner: "scripts/hermes/verified-checkpoint.py"
+        remembrance: "docs/CONSCIENCIA/LEMBRANCAS/README.md"
+        learning: "docs/CONSCIENCIA/APRENDIZADOS.md"
+        reuse_existing_owner: true
+        preserve_last_pass_and_history: true
+        revalidate_only_changed_state: true
+        implicit_mutation_authority: false
+        native_runtime_binding_proven: false
+        persistence: "AUTHORIZED_EXISTING_CHECKPOINT_RASTRO; EXPAND_MATERIAL_DETAIL_WITH_BACKLINK"
+
     routing:
       flow: "INTENT_DELTA -> CANON/CURRENT -> SELF_GRILL -> SECTOR -> OWNER -> RECIPE/FINGERPRINT -> MINIMUM_COMPLETE_DELTA -> EFFECT -> PROOF/COUNTERPROOF -> FIXED_POINT -> RECEIPT -> NEXT_CURSOR"
       one_path_failure_is_not_system_failure: true
@@ -983,6 +1038,18 @@ CENTRALDARK_AI_BOOT:
       resolver_phase_marker: "CRISTALIZAR"
       runtime_trigger_consumption: "REQUIRES_CONSUMER_READBACK_AND_RUNTIME_PROOF"
       applies_on_any_surface: true
+      new_authority: false
+    mutation_testing:
+      aliases: ["!MUTAÇÃO", "#MUTAÇÃO"]
+      parent_trigger: "!CENTRALDARK"
+      resolver: "scripts/trigger-fabric/centraldark_master_cycle.py"
+      master_method: MUTACAO
+      receipt_path: "master_funnel.mutation_testing"
+      method_owner: ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao"
+      followup: ["!CONTRAPROVA", "!EVOLVE", "!RASTRO"]
+      isolated_tests_only: true
+      default_routing: false
+      execution_proof: false
       new_authority: false
     connector_batch_recovery:
       owner: "RULES.md#retomada-em-lotes-seguros"
