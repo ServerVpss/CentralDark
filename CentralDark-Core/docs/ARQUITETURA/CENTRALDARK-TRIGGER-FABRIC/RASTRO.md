@@ -84,6 +84,11 @@ O fiscal existente compara main medida, hash da nota na main, bytes locais, PRs 
 **!COMPACTAR no mesmo fio:** aplicar [RULES — COMPACTAR](../../../RULES.md#compactar). O resumo cumulativo preserva MISSION_ID/INTENT_ID, critérios do CHEFE, owner, decisões, último PASS, checkpoint, provas, pendências, links e NEXT_CURSOR; a jornada detalhada permanece recuperável por referência exata. Não apagar recibos, transformar histórico em CURRENT, mover último PASS, promover WIP ou criar outro ledger. Quando houver registro autorizado, atualizar e reler o mesmo RASTRO/checkpoint; uma síntese em chat não comprova persistência. Handoff recupera o primeiro passo causal pendente.
 <!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**!RASTRO / HUD visual — atualização por delta:** aplicar [HUD VISUAL DA MISSAO ATUAL](../../../docs/HUD/README.md#hud-visual-da-missao-atual). Manter os Cnn do mesmo MISSION_ID, estado antes/depois, prova/erro, owner, motivo e ação dos amarelos/vermelhos, último PASS e NEXT_CURSOR no recibo/checkpoint vigente. Mostrar o mesmo quadro no chat quando solicitado e no retorno operacional. Agrupamento por célula ou agente é visão derivada, não outro ledger; não apagar histórico nem selecionar missão por recência. CHEFE PEDIU registra a ordem; SEND, ACK/PONG e execução têm provas próprias. Continuar somente delta necessário autorizado, sem reenvio de ordem entregue, sem promoção de UNKNOWN e sem contornar bloqueio. Ao negar uma rota, guardar fronteira/owner/cursor e preservar frentes independentes permitidas.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 ## Fiscal executável
 
