@@ -1001,6 +1001,26 @@ CENTRALDARK_AI_BOOT:
       source_of_truth: "CURRENT_RUNTIME_PLUS_CANONICAL_CONTRACT"
       inheritance_rule: "HERMES + CASA + VPS + todos_agentes herdam este contrato ao carregar CENTRALDARK_AI_BOOT"
       no_parallel_hud: "HUD_V2 ou SECOND_HUD_OWNER = FORBIDDEN"
+      # CENTRALDARK_HUD_VISUAL_CELULAS_20261210: mesma projecao, nao outro owner/estado.
+      visual_checklist_projection:
+        owner: "docs/HUD/README.md#hud-visual-da-missao-atual"
+        semantic_requests: ["!HUD", "!RASTRO", "!HUD VISUAL DA MISSAO ATUAL", "!HUD TODAS AS MISSOES"]
+        scopes: [CURRENT_MISSION, ALL_AUTHORIZED_ACTIVE, SELECTED, GROUP, CELL, AGENT, MODULE]
+        row_identity: "MISSION_ID+CHECKPOINT_ID"
+        preserve_existing_ids_and_acceptance: true
+        states: [APROVADO, PENDENTE, FALHOU, FUTURO]
+        row_fields: [CHECKPOINT_ID, STATUS, EVIDENCE_OR_CAUSE, OWNER, NEXT_ACTION_OR_DEPENDENCY]
+        mission_fields: [INTENT, MISSION_ID, PR_REF_SHA, OBSERVED_AT, LAST_PASS, NEXT_CURSOR, FIXED_POINT]
+        update_on: [MATERIAL_DELTA, HANDOFF, EXPLICIT_STATUS_REQUEST]
+        supervision_decisions: [CONTINUE, WAIT, UNBLOCK, DELEGATE, DONE]
+        aggregate_only_verified_deduplicated_totals: true
+        no_active_pointer_switch_for_read_projection: true
+        read_request_is_not_write_authority: true
+        order_received_is_not_execution_proof: true
+        reuse_existing_handoff_and_checkpoints: true
+        no_duplicate_dispatch_or_safety_bypass: true
+        native_runtime_consumption_proven: false
+
 
   allow_first_agent_routing:
     marker: "ALL_GATES_PASSED | BOOTSTRAP_COMPLETE"

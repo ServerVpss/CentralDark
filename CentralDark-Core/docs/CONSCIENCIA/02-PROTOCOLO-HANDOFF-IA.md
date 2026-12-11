@@ -665,6 +665,13 @@ NEXT_CURSOR=RECOVER_HANDOFF_IN_EXISTING_HERMES_AND_BIND_NATIVE_CONTABO_SCHEDULER
 
 A repetição futura deve comprovar o consumo pelo destinatário sem reconstruir o contexto. A aprovação deste método de preservação não autoriza promover nenhum PR, executar comandos não autorizados ou transformar o HUD em executor automático.
 
+
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+### HUD de handoff por necessidade
+
+Usar o [HUD visual canônico](../HUD/README.md#hud-visual-da-missao-atual) com os checkpoints existentes por MISSION_ID. Reconciliar o recibo pai, ACK/PONG e owner, recuperar somente o cone material da janela/agente autorizado e decidir CONTINUE/WAIT/UNBLOCK/DELEGATE/DONE. Delegar uma vez o próximo delta útil com critério e NEXT_CURSOR; não reenviar entrega incerta ou entregue, interromper trabalho vivo ou contornar recusa de segurança. Missões independentes podem ser organizadas por células, uma de cada vez ou em grupos com caneta única por escopo; cada retorno traz Cnn, semáforo, prova ou causa, responsável e ação dos itens não verdes. Atualizar o mesmo RASTRO/checkpoint, preservar o último PASS, distinguir CHEFE PEDIU de execução e ACK de efeito. Nenhum scheduler ou transporte novo.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
 ## 10. Relações canônicas
 
 - `LEIA-ME-IA.md` — boot e estado vivo.

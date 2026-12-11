@@ -83,6 +83,15 @@ updated: 2026-08-27
 **Cristalização:** [RULES — COMPACTAR](../../RULES.md#compactar) é o owner único; BOOT/LEIA recuperam a regra, [RASTRO](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md) preserva proveniência, [HUD](../HUD/README.md) projeta estado, [checkpoints únicos](../../apps/modulos/checkpoint/) guardam a continuidade de cada módulo e [Lembranças](LEMBRANCAS/README.md) apontam para esses registros. Eliminar repetição, não critérios, provas ou pendências. Preservar último PASS, dono, cursor e referências para expandir detalhes. Não criar segundo mecanismo nem promover WIP. Próxima contraprova de consumo: abrir nova sessão autorizada, recuperar o mesmo fio/owner e avançar só o próximo delta; não declarar runtime automático com base nesta documentação.
 <!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
 
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+## Aprendizado — HUD por checkpoints, delegação por necessidade e células (10/12/2026)
+
+**Origem:** o Dot apresentou no chat da missão Olympus #2275 um quadro C01–C12, com quatro aprovados, três pendentes (C05/C08/C09), dois falhos (C06/C07), dois futuros (C10/C11) e C12 FIXED_POINT pendente; vinculou ações e responsáveis e preservou o cursor do candidato relatado. Esse é o formato observado no retorno, não uma aprovação independente de cada alegação técnica nem um snapshot atual de Olympus. Na missão !COMPACTAR, o [PONG e a contraprova](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7575564479) foram recuperados por MISSION_ID e lidos pela SOL. A leitura independente da fonte confirmou que o resolvedor não contém os aliases e o adaptador chama status latest sem identidade explícita. A [entrega original](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7607151457) teve ACK; a tentativa posterior de envio foi bloqueada, sem entrega comprovada. Não repetir envio, misturar Olympus com !COMPACTAR ou considerar bloqueio uma autorização de outra rota.
+
+**Cristal do CHEFE:** o mesmo checklist visual passa a reger !HUD/!RASTRO e retornos operacionais, com Cnn estáveis, semáforo, responsável, motivo, ação e prova. A visão atual, global ou por grupo/célula/agente/módulo é projeção única. A coordenação observa necessidade, reaproveita último PASS/ACK/PONG e delega apenas o delta material permitido. CHEFE PEDIU é ordem a cumprir, não execução por si só. Fonte [HUD](../HUD/README.md#hud-visual-da-missao-atual) e [handoff](02-PROTOCOLO-HANDOFF-IA.md). Reutilizar a mesma skill Segredo Agente Remoto. Separar apresentação observada de consumo nativo e resultados técnicos; [pendências de integração](../PENDENCIAS.md#hud-visual-celulas-20261210).
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 
 <!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
