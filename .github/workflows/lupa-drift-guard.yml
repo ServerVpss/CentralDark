@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/lupa-drift-guard.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ Lupa Drift Guard
 
 on:
@@ -16,6 +18,9 @@ concurrency:
 jobs:
   drift-guard:
     runs-on: [self-hosted, Linux]
+    if: >-
+      github.repository == 'ServerVpss/CentralDark' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
 
@@ -48,6 +53,7 @@ jobs:
         shell: bash
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           ACTUAL_SHA="$(git rev-parse HEAD)"
@@ -59,6 +65,7 @@ jobs:
 
       - name: 🔹 Python nativo self-hosted >= 3.11
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -69,6 +76,7 @@ jobs:
           PY
 
       - name: 🔹 Confirmar MetaLupa como técnica Lupa canônica única
+        working-directory: CentralDark-Core
         run: |
           set -e
           test -f .agents/skills/meta-lupa/SKILL.md || { echo "❌ canônica ausente"; exit 1; }
@@ -98,6 +106,7 @@ jobs:
           echo "✅ meta-lupa é a única técnica Lupa canônica ativa; aliases de compatibilidade e outras skills legítimas podem coexistir"
 
       - name: 🔹 Gerar inventário de skills
+        working-directory: CentralDark-Core
         run: |
           python3 scripts/lupa/inventario_skills.py > /tmp/inv.json
           echo "---"
@@ -110,6 +119,7 @@ jobs:
           PY
 
       - name: 🔹 Detectar drift (skills duplicadas + menções ativas em doc)
+        working-directory: CentralDark-Core
         run: python3 scripts/lupa/detectar_drift.py
 
       - name: 🔹 Upload inventário
@@ -121,7 +131,7 @@ jobs:
           name: inventario-skills
           path: |
             /tmp/inv.json
-            docs/RELATORIOS/inventario-skills.json
+            CentralDark-Core/docs/RELATORIOS/inventario-skills.json
           retention-days: 1
 
       - name: 🔹 Receipt determinístico (sempre)
@@ -134,6 +144,7 @@ jobs:
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
           UPLOAD_OUTCOME: ${{ steps.upload_inventory.outcome }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"

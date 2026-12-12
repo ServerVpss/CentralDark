@@ -1,0 +1,162 @@
+# Checkpoint único — Segredo Agente Remoto
+
+> Owner: produto Segredo Agente Remoto. Este é o arquivo de continuidade da missão, não uma nova governança nem um substituto do RASTRO/HUD canônico.
+
+## Contrato permanente de continuidade (decisão do CHEFE)
+
+**!COMPACTAR / !CHECKPOINT / !CHECKPOINTS:** consumir [RULES — COMPACTAR](../../../RULES.md#compactar). Este é o checkpoint único do módulo: preservar intenção, critérios, estados do roadmap/checklist, último PASS, provas, recibos, pendências e NEXT_CURSOR na síntese; detalhes materiais permanecem recuperáveis no mesmo RASTRO/owner. Não substituir histórico, alterar missão ativa, criar arquivo concorrente ou declarar conclusão por compactação. Novo chat recupera o mesmo arquivo pelo BOOT e revalida somente estado material alterado. <!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+
+1. Usar sempre este mesmo arquivo, ao lado da pasta fonte do produto. Não criar CHECKLIST-2, ROADMAP-V2, arquivos por agente/data/fase ou cópias ativas concorrentes.
+2. Na entrada, ler BOOT → LEIA → owner → este checkpoint → RASTRO da missão. Recuperar o último estado comprovado, HEAD, provas e NEXT_CURSOR. Se a missão estiver EM_ANDAMENTO ou PENDENTE, retomá-la sem limpar nem reiniciar o checklist.
+3. Um escritor por escopo. Atualizar este arquivo após cada delta material: intenção, ação, motivo, arquivos, comando/versão, exit code, evidência, contraprova, SHA/recibo e próximo passo. Manter roadmap e checklist coerentes; UNKNOWN nunca é PASS.
+4. Ao alcançar o FIXED_POINT, concluir todos os critérios obrigatórios e marcar ROADMAP=CONCLUIDO e CHECKLIST=CONCLUIDO. Preservar o estado final completo, com receitas reproduzíveis, limitações resolvidas e links de prova. Commitar pelo fluxo Git vigente, conferir a revisão publicada na MAIN e o readback. Não substituir um snapshot final ainda não preservado.
+5. Uma nova arquitetura só inicia após a anterior estar concluída e preservada na fonte da verdade. Registrar o commit final anterior, recuperar a última arquitetura funcional e suas receitas. Reutilizar este MESMO caminho: substituir apenas o bloco da missão corrente por novo GOAL, roadmap e checklist do delta. Manter este contrato, links dos owners e referência ao último snapshot concluído. Não acumular roadmaps antigos no arquivo ativo. O histórico Git preserva as versões anteriores; nunca reescrever ou apagar esse histórico.
+6. Consolidar aprendizado e arquitetura funcional nos owners existentes (ARCHITECTURE.md, INSTALLATION.md, testes e receitas pertinentes). Cada receita deve indicar propósito, pré-requisitos, revisão, caminho relativo, comando, resultado esperado, prova real, contraprova e rollback. Referenciar a receita, não duplicá-la nem inventar PASS. Não apagar código, dados, provas, receitas ou documentação funcional quando reiniciar o checklist.
+7. Em handoff, gravar e reler o mesmo checkpoint e o RASTRO/HUD correspondente. A nova sessão lê o arquivo e continua pela primeira pendência causal; não troca de método por mudança de agente. Se MAIN ou gates estiverem bloqueados, preservar o candidato, registrar a fronteira e manter a missão PENDENTE. A publicação de documento não comprova integração do consumidor nem deploy.
+
+Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md` e `git show <SHA-final>:CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md`. Não usar reset destrutivo, force push ou apagar commits para iniciar outro ciclo.
+
+## Missão corrente — unificação e evolução da arquitetura
+
+```yaml
+INTENT_ID: CENTRALDARK_REMOTE_AGENT_HALO_RADEON
+GOAL: Unificar o Segredo Agente Remoto, compilar, testar e validar visualmente
+STATUS: EM_ANDAMENTO
+ROADMAP: EM_ANDAMENTO
+CHECKLIST: EM_ANDAMENTO
+REPO: ServerVpss/CentralDark
+MAIN_BASE: 5737e152d71d65c64ec7703c662c084efa6177ea
+BOOT_BLOB: 6d374990c2d143f92a41affded3ea51950d37f69
+LEIA_BLOB: bf655a95352755ea97b519cec5a463d9397c31af
+OWNER_CURRENT: CentralDark-Core/apps/modulos/centraldark-halo-main
+OWNER_TARGET: CentralDark-Core/apps/modulos/segredo-agente-remoto
+PR_RASTRO: 2236
+CHECKPOINT_PATH: CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md
+LAST_CLOSED_MAIN_SHA: PENDENTE_PRIMEIRO_CICLO
+SOURCE_CANDIDATE: F:/.tmp/cd-segredo-agente-remoto-5737e152/segredo-agente-remoto
+CHECKLIST_PROVED: 9/36
+FIXED_POINT: PENDENTE
+NEXT_CURSOR: Reconciliar deltas C1 com o candidato compilado; integrar SDK no owner existente; validar nativo
+```
+
+A referência CASA da bancada é observação local, não caminho obrigatório em outros ambientes. Resolver recursos por caminhos relativos ao owner e à raiz Git autorizada.
+
+### Arquitetura-alvo e três raízes
+
+Um produto e uma entrada React/Tauri/Rust. Halo é componente visual, não nome do produto. Preservar o motor Cua, UIA/WGC, Ragnarok, chat Hermes, Jarvis, Realtime e consentimento. SDK OpenAI, método visual inspirado no Sky e port MCP nativo são metas ainda não comprovadas; reutilizar contratos e motores existentes sem segundo executor.
+
+```text
+CentralDark-Core/apps/modulos/
+  segredo-agente-remoto/
+    src/
+    src-tauri/
+    assets/
+    scripts/
+    hooks/
+    tests/
+    docs/
+  checkpoint/
+    segredo-agente-remoto.md
+
+%LOCALAPPDATA%/Programs/Segredo Agente Remoto/
+  SegredoAgenteRemoto.exe
+  uninstall.exe
+  resources/
+
+%LOCALAPPDATA%/CentralDark/AgenteRemoto/
+  config/
+  session/
+  pairing/
+  logs/
+  state/
+  receipts/
+```
+
+A raiz source definitiva e a organização persistente são TARGET, não migração já concluída. Manter com.centraldark.halo e contratos legados necessários enquanto a migração/rollback não estiverem provados. Instalação por usuário observada; escolha por máquina permanece dependente do NSIS real. Não copiar credenciais para Git, não duplicar daemon e não transformar identificação em autorização de acesso remoto.
+
+### Roadmap
+
+| Fase | Entrega | Estado |
+| --- | --- | --- |
+| 01 | Inventário e comparação das quatro fontes | APROVADO |
+| 02 | MAIN recuperada e build corrigido | APROVADO |
+| 03 | Identidade do executável compilado | APROVADO_BUILD |
+| 04 | Consolidar funcionalidades exclusivas da C1 | PENDENTE |
+| 05 | Integrar SDK, Cua, percepção visual e motor MCP | PENDENTE |
+| 06 | Migrar estrutura e dados persistentes | PENDENTE |
+| 07 | Testes integrados e validação visual nativa | PENDENTE |
+| 08 | Instalador NSIS, atualização e rollback | FUTURO |
+| 09 | Reconciliação GitHub, receitas e entrega final | FUTURO |
+
+### Checklist cumulativo (9/36 comprovados)
+
+#### Fonte e identidade
+- [x] Inventariar as quatro fontes.
+- [x] Comparar arquivos por hash.
+- [x] Recuperar os 167 arquivos da MAIN.
+- [x] Corrigir os 23 erros ESLint.
+- [x] Compilar SegredoAgenteRemoto.exe.
+- [x] Conferir título de fonte e metadados do executável.
+- [ ] Renomear o owner definitivo e reconciliar todas as referências.
+
+#### Consolidação funcional
+- [ ] Recuperar notificações exclusivas da C1.
+- [ ] Reconciliar logs ao vivo.
+- [ ] Reconciliar melhorias de pareamento.
+- [ ] Validar chat Hermes e Jarvis.
+- [ ] Preservar e validar Ragnarok e Halo nativos.
+
+#### Inteligência e controle
+- [ ] Integrar SDK OpenAI no owner existente, com contrato oficial.
+- [ ] Integrar percepção e método visual inspirado no Sky sem dependência privada não autorizada.
+- [ ] Reutilizar Cua, UIA e WGC.
+- [ ] Integrar Halo → Context Scope → Cua.
+- [ ] Portar contratos do motor MCP nativo, substituindo, não duplicando, o atendimento por sessão.
+- [ ] Validar consentimento e revogação.
+
+#### Estrutura e persistência
+- [ ] Eliminar caminhos absolutos desnecessários.
+- [ ] Migrar configurações e logs antigos.
+- [ ] Preservar cofres DPAPI e pareamento.
+- [ ] Reconciliar instaladores, atalhos e desinstaladores.
+- [ ] Garantir atualização sem perda de dados.
+
+#### Compilação e validação
+- [x] Aprovar testes Rust da base (18/18).
+- [x] Aprovar regressão de pareamento da base.
+- [x] Validar renderização web do login.
+- [ ] Executar mínimo de 30 cenários integrados positivos, negativos e adversariais.
+- [ ] Testar regressão e mutação controlada.
+- [ ] Validar executável nativo no monitor 3.
+- [ ] Validar Halo e Cua nos quatro monitores.
+- [ ] Compilar Release e conferir SHA-256.
+
+#### Entrega
+- [ ] Testar instalação e atualização NSIS.
+- [ ] Testar rollback.
+- [ ] Registrar provas e receitas no RASTRO existente.
+- [ ] Reconciliar e publicar pelo fluxo canônico.
+- [ ] Confirmar FIXED_POINT com contraprova e aceite aplicável.
+
+### Checkpoint técnico recuperável
+
+- Comparação anterior: quatro fontes, 631 arquivos examinados; C1 com 36 exclusivos e 16 diferentes em relação ao F: inicial. A MAIN vigente possui evoluções próprias; não copiar C1 inteira sobre ela.
+- Baseline 167/167 conferidos contra MAIN 5737e152. Dependências restauradas por lockfile C1 compatível com o manifesto então vigente. ESLint 23 → 0; frontend e regressão de pareamento aprovados.
+- Candidato de identidade: nove arquivos corrigidos com backup conferido. O backup é local e não constitui outra fonte ativa. Pacote segredo-agente-remoto; título Segredo Agente Remoto; idioma pt-BR. Processo RDC 28760 concluído exit 0: Tauri build --debug --no-bundle exit 0; Rust tests 18/18, exit 0.
+- Artefato debug observado: cargo-target/debug/SegredoAgenteRemoto.exe, 26.877.440 bytes, ProductName e FileDescription Segredo Agente Remoto, versão 0.1.8, SHA-256 edcb2ef5f9ea09508d140e0da83a88d08a66e4da5763446b00ffbc505e739cad.
+- Visual: primeira captura da janela web preta; contraprova pelo DOM e render independente confirmou login antes da mudança de identidade. Preview web no monitor 3 observado. Título atualizado no dist do novo build, mas readback de janela nativa desse EXE ainda pendente. Não confundir o preview com o EXE. Instalação ativa e Sandbox de outra missão preservadas.
+- Pendências materiais: C1 (notificações/logs/pareamento), SDK, integração nativa, migração de paths, instaladores legados, prova E2E/visual, release e publicação do código. O build debug aprovado não é release nem instalação aprovada.
+
+### Receitas verificáveis e fontes (reusar, evoluir no owner)
+
+- [BOOT](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/CENTRALDARK_AI_BOOT.yaml) e [LEIA](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md).
+- [Arquitetura canônica atual](https://github.com/ServerVpss/CentralDark/blob/5737e152d71d65c64ec7703c662c084efa6177ea/CentralDark-Core/apps/modulos/centraldark-halo-main/docs/ARCHITECTURE.md) — blob f0afcd9618bd21e376e0d641879ff3ee499b673d; inclui owner Rust, motor MCP alvo e contratos preservados. Evoluir o mesmo documento durante a migração.
+- [Instalação e migração](https://github.com/ServerVpss/CentralDark/blob/5737e152d71d65c64ec7703c662c084efa6177ea/CentralDark-Core/apps/modulos/centraldark-halo-main/docs/INSTALLATION.md) — blob 44cad8f3667b33b95c951f452dcbf0a4c3ed2b68. Reconciliar caminhos com a nova decisão; não executar instalador legado por inferência.
+- [Receita visual existente](https://github.com/ServerVpss/CentralDark/blob/5737e152d71d65c64ec7703c662c084efa6177ea/CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/SKILL.md) — WGC, UIA, Cua, alvo vivo e cleanup. Usar Test-State.ps1 do owner do produto para Halo, sem alterar JSON manualmente; diferenciar aceite humano de chamada aceita.
+- [Skill Mãe](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md), [RASTRO #2236](https://github.com/ServerVpss/CentralDark/pull/2236), [checklist diário geral](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md).
+- Receita build Windows comprovada no candidato: raiz do source + lockfile compatível + Node/pnpm 9.1.1 e Rust/MSVC presentes. Executar `pnpm check`, `node --test tests/pairing-collection.regression.mjs`, `pnpm tauri build --debug --no-bundle`, `cargo test --locked --offline --manifest-path src-tauri/Cargo.toml`; conferir exits, 18/18 testes Rust, dist, ProductName, FileDescription e SHA-256 do EXE. Usar CARGO_TARGET_DIR isolado se necessário. Não lançar segundo renderer sobre estado/cofre ativos. Para rollback, preservar source/artefato anterior e dados, verificar hashes; não confundir backup existente com restauração testada. A próxima receita registra o novo delta, não reutiliza cegamente a aprovação histórica.
+
+### Régua do FIXED_POINT
+
+100% dos critérios obrigatórios comprovados; pelo menos 30 cenários integrados; testes negativos, adversariais, regressão e mutação controlada; contraprova independente; teste real dos quatro monitores, release, instalação, atualização, rollback, rastreabilidade integral. Sem falso verde, sem afrouxar gates e sem contar SDK documentado como integrado. Ao concluir, gravar e verificar o snapshot final no Git antes de abrir a missão seguinte.

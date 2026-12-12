@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/porta-de-entrada.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ porta-de-entrada
 
 # Gate canônico: atualiza o mecanismo existente em vez de criar workflows
@@ -23,6 +25,9 @@ jobs:
   validar:
     name: 🧩 Porta, identidade e governança canônica estão íntegras?
     runs-on: [self-hosted, Linux]
+    if: >-
+      github.repository == 'ServerVpss/CentralDark' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 8
     env:
       CI: false
@@ -57,6 +62,7 @@ jobs:
       - name: 🔹 Provar checkout no mesmo HEAD do gate
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
@@ -66,17 +72,20 @@ jobs:
           }
 
       - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./.github/actions/setup-node24-selfhosted
+        uses: $/CentralDark-Core/.github/actions/setup-node24-selfhosted
 
       - name: 🔹 Testar fonte autenticada de autorização
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/authority-approval.test.mjs
 
       - name: 🔹 Resolver autorização autenticada
         id: authority
+        working-directory: CentralDark-Core
         run: node scripts/lupa/authority-approval.mjs
 
       - name: 🔹 Gate global — Trigger Fabric + runner policy + self-healing contract
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/trigger-fabric/verify_repo_contract.py . | tee "$RUNNER_TEMP/centraldark-contract.txt"
@@ -85,15 +94,18 @@ jobs:
           grep -q '^SELF_HEALING_CONTRACT=PASS$' "$RUNNER_TEMP/centraldark-contract.txt"
 
       - name: 🔹 Validar continuidade global e fronteira de autoridade da entrada
+        working-directory: CentralDark-Core
         run: node scripts/lupa/validar-continuidade-global.mjs
 
       - name: 🧭 Testar obrigação universal de diagrama e rota
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/diagram-route-gate.test.mjs
 
       - name: 🚦 Gate universal — função/app/botão/gatilho/gancho precisa de seta e rota
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           # Handle first-push case where BASE_SHA is all zeros
@@ -105,10 +117,12 @@ jobs:
           node scripts/lupa/diagram-route-gate.mjs --base-ref "$BASE_SHA" --head-ref "$HEAD_SHA"
 
       - name: 🔹 Gate INTERLIGADOS — padrões de PR e dívida runtime explícita
+        working-directory: CentralDark-Core
         run: node scripts/lupa/validar-interligados-pr-padroes.mjs
 
       - name: 🔹 Testar decisão determinística do gate de labels
         if: github.event_name == 'pull_request'
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/label-gate.test.mjs
 
       - name: 🔹 Exigir labels operacionais canônicas
@@ -117,6 +131,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ github.token }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node scripts/lupa/label-gate-run.mjs
@@ -127,6 +142,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           test "$BASE_SHA" != "" && test "$HEAD_SHA" != ""
@@ -137,12 +153,12 @@ jobs:
               *.js|*.mjs|*.cjs|*.ts|*.tsx|*.py|*.sh|*.yml|*.yaml|*.json) ;;
               *) continue ;;
             esac
-            case "$file" in
+            case "${file#CentralDark-Core/}" in
               apps/modulos/arsenal-openai-adapter/*|apps/modulos/elite-anthropic-proxy/*|apps/modulos/elite-gateway/*|apps/modulos/proxy/*|apps/modulos/lovable-proxy/*|apps/modulos/oauth-broker/*)
                 continue
                 ;;
             esac
-            if git diff -U0 "$BASE_SHA" "$HEAD_SHA" -- "$file" \
+            if git -C "$GITHUB_WORKSPACE" diff -U0 "$BASE_SHA" "$HEAD_SHA" -- "$file" \
               | grep '^+' \
               | grep -v '^+++' \
               | grep -Eiq "$forbidden"; then
@@ -154,15 +170,18 @@ jobs:
           echo "CENTRALDARK_API_SINGLE_ENTRY=PASS"
 
       - name: 🔹 Testar contrato de identidade operacional
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/validar-identidade-operacional.test.mjs
 
       - name: 🔹 Testar core único e adapters finos
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/agent-core-adapters.test.mjs
 
       - name: 🔹 Validar identidade SEGREDO → SOL → HERMES
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           # FABLE JUDGE: before=40 zeros → SEM_BASE — do not pass null OID as merge-base/diff base
@@ -182,10 +201,12 @@ jobs:
           fi
 
       - name: 🔹 Testar kernel portátil e entrada multimodal
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/portable-kernel.test.mjs
 
       - name: 🔹 Regenerar pacote portátil a partir do HEAD vivo
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node scripts/lupa/portable-kernel.mjs \
@@ -194,15 +215,19 @@ jobs:
           sha256sum "$RUNNER_TEMP/CENTRALDARK-PORTABLE-KERNEL.json"
 
       - name: 🔹 Testar grafo finito de propriedade da prova
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/proof-ownership.test.mjs
 
       - name: 🔹 Bloquear prova circular e cadeia sem âncora externa
+        working-directory: CentralDark-Core
         run: node scripts/lupa/proof-ownership.mjs
 
       - name: 🔹 Testar juiz de reincidência de erro registrado
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/erro-reincidencia.test.mjs
 
       - name: 🔹 FABLE JUDGE — erro registrado não pode reincidir
+        working-directory: CentralDark-Core
         run: |
           set -uo pipefail
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
@@ -215,19 +240,23 @@ jobs:
           fi
 
       - name: 🔹 Testar Dream Review isolado do memory-linker
+        working-directory: CentralDark-Core
         run: node --test scripts/memory-linker/dream-review.test.mjs
 
       - name: 🔹 Testar biblioteca cognitiva, tags e referência contextual
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node --check scripts/memory-linker/library-router.mjs
           node --test scripts/memory-linker/library-router.test.mjs
 
       - name: 🔹 Validar sintaxe do Dream Review
+        working-directory: CentralDark-Core
         run: node --check scripts/memory-linker/dream-review.mjs
 
       - name: 🔹 Testar retomada fail-closed do Hermes
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set +e
           output="$(node --test apps/modulos/HERMES-CORE/core/continuity-guard.test.mjs 2>&1)"
@@ -241,15 +270,19 @@ jobs:
           fi
 
       - name: 🔹 Validar sintaxe do orquestrador Hermes
+        working-directory: CentralDark-Core
         run: node --check apps/modulos/HERMES-CORE/core/orchestrator.mjs
 
       - name: 🔹 Testar falsificadores do mapa global
+        working-directory: CentralDark-Core
         run: node --test apps/modulos/mapeamento/tests/validar-mapa.test.mjs
 
       - name: 🔹 Testar política de promoção autônoma
+        working-directory: CentralDark-Core
         run: node --test scripts/github-autonomia-promocao.test.mjs
 
       - name: 🔹 Testar cristal global de segurança de estado Git
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node --test scripts/webhook/lib/safe-git-deploy.test.mjs
@@ -260,10 +293,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           AUTHORITY_APPROVED: ${{ steps.authority.outputs.approved }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node apps/modulos/mapeamento/core/validar-mapa.mjs \
-            --repo-root "$GITHUB_WORKSPACE" \
+            --repo-root "$GITHUB_WORKSPACE/CentralDark-Core" \
             --base-sha "$BASE_SHA" \
             --head-sha "$HEAD_SHA" \
             --approved "$AUTHORITY_APPROVED"
@@ -272,6 +306,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node scripts/lupa/validar-porta-de-entrada.mjs \
@@ -280,6 +315,7 @@ jobs:
 
       - name: 🔹 Status Badge Fabric — cobertura universal obrigatória
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/ci/verify_status_badge_coverage.test.py
@@ -291,6 +327,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           AUTHORITY_APPROVED: ${{ steps.authority.outputs.approved }}
+        working-directory: CentralDark-Core
         run: |
           set -uo pipefail
           status=0
@@ -301,7 +338,7 @@ jobs:
           fi
           python3 scripts/trigger-fabric/verify_repo_contract.py . || status=1
           node apps/modulos/mapeamento/core/validar-mapa.mjs \
-            --repo-root "$GITHUB_WORKSPACE" \
+            --repo-root "$GITHUB_WORKSPACE/CentralDark-Core" \
             --base-sha "$BASE_SHA" \
             --head-sha "$HEAD_SHA" \
             --approved "$AUTHORITY_APPROVED" || status=1
@@ -332,6 +369,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"

@@ -1,9 +1,19 @@
+# Active root binding of CentralDark-Core/.github/workflows/trigger-fabric-package.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: 🧠 Trigger Fabric Full Package — pacote e contraprova
 
 # CI pesado sob demanda: pausado automatico por ordem do CHEFE (2026-10-23).
-# Preserva jobs, verificacoes de seguranca e acionamento manual.
+# Preserva acionamento manual; a PR vinculada so executa o pacote pesado com run-e2e.
 on:
   workflow_dispatch:
+    inputs:
+      clock_verify:
+        description: 'Provar o relogio sem disparar capabilities'
+        type: boolean
+        default: false
+  pull_request:
+    branches: [main, program/centraldark-convergencia-omniroute-722]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -16,10 +26,23 @@ concurrency:
 jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
-    if: github.event_name != 'schedule'
+    if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, Linux]
     timeout-minutes: 15
     steps:
+      # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
+      - name: 🧪 Require existing run-e2e opt-in and same repository
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+          HEAVY_OPT_IN: ${{ contains(github.event.pull_request.labels.*.name, 'run-e2e') }}
+        run: |
+          set -euo pipefail
+          test "$HEAD_REPO" = "$BASE_REPO" || { echo 'BLOCKED_FORK_HEAD'; exit 1; }
+          test "$HEAVY_OPT_IN" = true || { echo 'HEAVY_GATE_DEFERRED_EXPLICIT_OPT_IN_REQUIRED'; exit 1; }
+
       - name: 📥 Checkout do HEAD exato
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +54,7 @@ jobs:
         shell: bash
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           actual="$(git rev-parse HEAD)"
@@ -42,6 +66,7 @@ jobs:
 
       - name: 🐍 Provar Python nativo do self-hosted
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           command -v python3
@@ -60,9 +85,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           EVENT_NAME: ${{ github.event_name }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "pull_request" ] && git diff --quiet "$BASE_SHA" "$HEAD_SHA" -- apps/modulos/fixed-point-fabric/ .github/workflows/trigger-fabric-package.yml; then
+          if [ "$EVENT_NAME" = "pull_request" ] && git -C "$GITHUB_WORKSPACE" diff --quiet "$BASE_SHA" "$HEAD_SHA" -- CentralDark-Core/apps/modulos/fixed-point-fabric/ CentralDark-Core/.github/workflows/trigger-fabric-package.yml .github/workflows/trigger-fabric-package.yml; then
             echo 'FIXED_POINT_FABRIC=SKIP_NOT_TOUCHED'
             exit 0
           fi
@@ -82,6 +108,7 @@ jobs:
 
       - name: 🧭 Verificar contratos do repositório
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/trigger-fabric/verify_repo_contract.py . \
@@ -94,6 +121,7 @@ jobs:
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node central-horario/self-test.mjs
@@ -105,6 +133,7 @@ jobs:
 
       - name: 🎙️ Provar Master Cycle, voz e propriedades dos artefatos
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/trigger-fabric/centraldark_master_cycle.py --self-test \
@@ -125,6 +154,7 @@ jobs:
 
       - name: 🔌 Provar conexões Zendrive → Master Cycle → RANDOLF/Hub
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 -m py_compile apps/modulos/elite-gateway/test-local/zendrive_gateway_bridge.py
@@ -146,12 +176,14 @@ jobs:
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/trigger-fabric/verify_gatilho_aprendizado_sync.py . "$BASE_SHA"
 
       - name: 🧬 Verificar binding do compilador de engenharia distinta
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           test -s .agents/skills/distinct-engineering-compiler/SKILL.md
@@ -167,6 +199,7 @@ jobs:
 
       - name: 🧪 Contraprovar minerador 10x12 limitado
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           python3 .agents/skills/distinct-engineering-compiler/scripts/fixed_point_miner.py --self-test \
@@ -177,6 +210,7 @@ jobs:
 
       - name: 💎 Verificar tecido de cristais semânticos
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           test -s .agents/skills/capability-contract-router/SKILL.md
@@ -196,6 +230,7 @@ jobs:
 
       - name: 🪡 Verificar contrato de fechamento de gap do motor
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           test -s .agents/skills/engine-gap-closure/SKILL.md
@@ -219,6 +254,7 @@ jobs:
 
       - name: 🗺️ Renderizar arquitetura a partir do Mermaid canônico
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/mermaid-puppeteer-config.json" <<'JSON'
@@ -233,6 +269,7 @@ jobs:
 
       - name: 📦 Construir ZIP completo determinístico
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           mkdir -p .artifacts/trigger-fabric
@@ -241,6 +278,7 @@ jobs:
 
       - name: 🔬 Fresh-extraction counterproof — contraprova por extração fresca
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           rm -rf /tmp/trigger-fabric-verify
@@ -260,6 +298,7 @@ jobs:
 
       - name: 🔐 Provar um único ZIP final
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           count=$(find .artifacts/trigger-fabric -maxdepth 1 -type f -name '*.zip' | wc -l)
@@ -273,14 +312,16 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: CENTRALDARK_TRIGGER_FABRIC_FULL_PACKAGE
-          path: .artifacts/trigger-fabric/CENTRALDARK_TRIGGER_FABRIC_FULL_PACKAGE.zip
+          path: CentralDark-Core/.artifacts/trigger-fabric/CENTRALDARK_TRIGGER_FABRIC_FULL_PACKAGE.zip
           if-no-files-found: error
           retention-days: 30
 
   clock-dispatch:
     name: ⏰ 1 CLOCK → Trigger Fabric → famílias → capabilities
-    if: github.event_name == 'schedule'
-    runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.clock_verify == true))
+    runs-on:
+      group: 'CentralDark - Execução Contabo'
+      labels: micro
     timeout-minutes: 8
     permissions:
       contents: read
@@ -289,24 +330,39 @@ jobs:
       - name: 📥 Checkout da main canônica
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
+          sparse-checkout: |
+            CentralDark-Core/.github/workflows
+            CentralDark-Core/.github/actions/setup-node24-selfhosted/detect-node24.sh
+            CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.mjs
+            CentralDark-Core/scripts/trigger-fabric/workflow-family-dispatcher.test.mjs
+            CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/WORKFLOW-FAMILIES.json
+          sparse-checkout-cone-mode: false
+          submodules: false
 
-      - name: 🔹 Setup Node 24 (fast path self-hosted)
-        uses: ./.github/actions/setup-node24-selfhosted
+      - name: 🧪 Reusar Node 24 do runner sem download
+        shell: bash
+        working-directory: CentralDark-Core
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
 
       - name: 🧪 Provar compressão 71 → 7 → 1 CLOCK → 1 DISPATCHER
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node --test scripts/trigger-fabric/workflow-family-dispatcher.test.mjs
           node scripts/trigger-fabric/workflow-family-dispatcher.mjs --verify
 
       - name: ⏰ Despachar capabilities vencidas pelo cron atual
+        if: github.event_name == 'schedule'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           CENTRALDARK_CLOCK_CRON: ${{ github.event.schedule }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node scripts/trigger-fabric/workflow-family-dispatcher.mjs --dispatch --cron "$CENTRALDARK_CLOCK_CRON"
@@ -315,12 +371,16 @@ jobs:
         if: always()
         env:
           CLOCK_CRON: ${{ github.event.schedule }}
+          CLOCK_EVENT: ${{ github.event_name }}
           JOB_STATUS: ${{ job.status }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "ONE_CLOCK=1"
           echo "ONE_DISPATCHER=scripts/trigger-fabric/workflow-family-dispatcher.mjs"
           echo "FAMILY_COUNT=7"
           echo "CLOCK_CRON=${CLOCK_CRON}"
+          echo "CLOCK_EVENT=$CLOCK_EVENT"
+          if [ "$CLOCK_EVENT" = workflow_dispatch ]; then echo "CLOCK_MODE=VERIFY_ONLY_NO_DISPATCH"; fi
           echo "JOB_STATUS=${JOB_STATUS}"
 

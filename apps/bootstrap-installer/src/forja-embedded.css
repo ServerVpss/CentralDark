@@ -1,0 +1,51 @@
+@import './forja-shared.css';
+
+/* Keep the host navigation, but use the installer body and its own tokens. */
+.cdos-page-body:has(> .centraldark-embedded-forja) { padding: 0; min-height: 0; overflow: hidden; }
+.centraldark-embedded-forja {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  background: #0c1017;
+  color: #e8ebef;
+  color-scheme: dark;
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+  --dt-destructive: #c0473a;
+  --dt-destructive-foreground: #fef2f2;
+}
+
+/* The host's generic page chrome is unlayered. Restore the shared
+   installer utilities for the embedded views, without touching other pages. */
+.cdos-shell .centraldark-embedded-forja button:not(:where(.centraldark-launcher *)),
+.cdos-shell .centraldark-embedded-forja :is(select, textarea) {
+  font: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja :is(h1, h2, h3):not(:where(.centraldark-launcher *)) {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  margin: revert-layer;
+  line-height: revert-layer;
+  letter-spacing: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja p:not(:where(.centraldark-launcher *)) {
+  margin: revert-layer;
+  color: revert-layer;
+  line-height: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja small:not(:where(.centraldark-launcher *)) {
+  font-size: revert-layer;
+  color: revert-layer;
+}
+.cdos-page .centraldark-embedded-forja :is(select, input, textarea) {
+  border: revert-layer;
+  border-radius: revert-layer;
+  background: revert-layer;
+  color: revert-layer;
+  padding: revert-layer;
+}
+.cdos-shell .centraldark-embedded-forja button {
+  font: revert-layer;
+}
+.cdos-shell .centraldark-embedded-forja button:disabled {
+  opacity: revert-layer;
+}

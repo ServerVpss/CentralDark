@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/centraldark-validate.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ CentralDark Valida — determinístico
 
 on:
@@ -19,6 +21,9 @@ jobs:
   validate-canonical-map:
     name: 🧩 Validate canonical map and consolidated areas
     runs-on: [self-hosted, Linux]
+    if: >-
+      github.repository == 'ServerVpss/CentralDark' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
       - name: 🔹 Bloquear HEAD de fork no runner persistente
@@ -50,6 +55,7 @@ jobs:
       - name: 🔹 Prove checkout identity
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
@@ -62,6 +68,7 @@ jobs:
         shell: bash
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node central-horario/self-test.mjs
@@ -69,13 +76,16 @@ jobs:
           node scripts/lupa/validar-horario-centraldark.mjs --base-ref "$base_ref"
 
       - name: 🔹 Test authenticated authority source
+        working-directory: CentralDark-Core
         run: node --test scripts/lupa/authority-approval.test.mjs
 
       - name: 🔹 Resolve authenticated authority
         id: authority
+        working-directory: CentralDark-Core
         run: node scripts/lupa/authority-approval.mjs
 
       - name: 🔹 Test deterministic map and provider guards
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node --test scripts/ci/centraldark-toolcall-red-guard.test.mjs
@@ -93,10 +103,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           AUTHORITY_APPROVED: ${{ steps.authority.outputs.approved }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           node apps/modulos/mapeamento/core/validar-mapa.mjs \
-            --repo-root "$GITHUB_WORKSPACE" \
+            --repo-root "$GITHUB_WORKSPACE/CentralDark-Core" \
             --base-sha "$BASE_SHA" \
             --head-sha "$HEAD_SHA" \
             --approved "$AUTHORITY_APPROVED"
@@ -110,6 +121,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
@@ -136,6 +148,9 @@ jobs:
   validate:
     name: 🧩 Validar boot operacional CentralDark
     runs-on: [self-hosted, Linux]
+    if: >-
+      github.repository == 'ServerVpss/CentralDark' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
       - name: 🔹 Bloquear HEAD de fork no runner persistente
@@ -177,7 +192,7 @@ jobs:
 
       - name: 🔹 Prove isolated checkout identity
         shell: bash
-        working-directory: .ci-centraldark-validate
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
@@ -186,7 +201,7 @@ jobs:
 
       - name: 🧪 Canary MCP — reconciliar catálogo e rotas canônicas (sem alterar runtime)
         shell: bash
-        working-directory: .ci-centraldark-validate
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         run: |
           set -Eeuo pipefail
           node --check apps/modulos/mcp/src/tools/core/mcp-admin.js
@@ -196,7 +211,7 @@ jobs:
 
       - name: 🔹 Validar boot canônico CentralDark
         shell: bash
-        working-directory: .ci-centraldark-validate
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         run: |
           set -euo pipefail
           required=(
@@ -218,7 +233,7 @@ jobs:
 
       - name: 🏷️ Exigir badge para todo workflow atual e futuro
         shell: bash
-        working-directory: .ci-centraldark-validate
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         run: |
           set -euo pipefail
           python3 scripts/ci/verify_status_badge_coverage.test.py
@@ -228,7 +243,7 @@ jobs:
 
       - name: 🔹 Validar contrato determinístico Dependabot → CentralDark
         shell: bash
-        working-directory: .ci-centraldark-validate
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         run: |
           set -euo pipefail
           test -f .github/workflows/dependabot-auto-merge.yml
@@ -247,6 +262,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
+        working-directory: .ci-centraldark-validate/CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
@@ -264,6 +280,9 @@ jobs:
   validate-admin-guard:
     name: 🧩 Validate MCP admin guard and runtime build
     runs-on: [self-hosted, Linux]
+    if: >-
+      github.repository == 'ServerVpss/CentralDark' &&
+      (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 20
     steps:
       - name: 🔹 Bloquear HEAD de fork no runner persistente
@@ -291,18 +310,18 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: apps/modulos/mcp/package-lock.json
+          cache-dependency-path: CentralDark-Core/apps/modulos/mcp/package-lock.json
 
       - name: 🔹 Install dependencies
-        working-directory: apps/modulos/mcp
+        working-directory: CentralDark-Core/apps/modulos/mcp
         run: npm ci --ignore-scripts
 
       - name: 🔹 Typecheck
-        working-directory: apps/modulos/mcp
+        working-directory: CentralDark-Core/apps/modulos/mcp
         run: npm run typecheck
 
       - name: 🔹 Run MCP admin guard, mission bridge and provider control tests
-        working-directory: apps/modulos/mcp
+        working-directory: CentralDark-Core/apps/modulos/mcp
         run: |
           set -euo pipefail
           node --test tests/admin-guard.test.mjs
@@ -318,7 +337,7 @@ jobs:
           bash -n ../../../scripts/mcp/check-mcp-status.sh
 
       - name: 🔹 Build runtime dist
-        working-directory: apps/modulos/mcp
+        working-directory: CentralDark-Core/apps/modulos/mcp
         run: npm run build
 
       - name: 🔹 Upload compiled runtime evidence
@@ -328,7 +347,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mcp-dist-${{ github.event.pull_request.head.sha || github.sha }}
-          path: apps/modulos/mcp/dist
+          path: CentralDark-Core/apps/modulos/mcp/dist
           if-no-files-found: error
           retention-days: 2
 
@@ -338,6 +357,7 @@ jobs:
         shell: bash
         env:
           UPLOAD_OUTCOME: ${{ steps.artifact_mirror_centraldark_validate_1.outcome }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           if [ "${UPLOAD_OUTCOME:-}" = "success" ]; then
@@ -348,7 +368,7 @@ jobs:
             echo "ARTIFACT_MIRROR=UNKNOWN"
           fi
       - name: 🔹 Verify committed runtime matches build
-        working-directory: apps/modulos/mcp
+        working-directory: CentralDark-Core/apps/modulos/mcp
         run: |
           set -euo pipefail
           test -f dist/lib/admin-guard.js
@@ -370,6 +390,7 @@ jobs:
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
           UPLOAD_OUTCOME: ${{ steps.artifact_mirror_centraldark_validate_1.outcome }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
@@ -388,7 +409,7 @@ jobs:
   bot-fallback-router:
     name: 🧩 Universal bot flow — deterministic fallback router
     needs: [validate-canonical-map, validate, validate-admin-guard]
-    if: ${{ always() && github.event_name == 'pull_request' }}
+    if: ${{ always() && github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux]
     timeout-minutes: 5
     steps:
@@ -403,7 +424,7 @@ jobs:
 
       - name: 🔹 Classificar resultado e apontar fallback canônico
         shell: bash
-        working-directory: .ci-bot-router
+        working-directory: .ci-bot-router/CentralDark-Core
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           MAP_RESULT: ${{ needs.validate-canonical-map.result }}
@@ -486,6 +507,7 @@ jobs:
           CENTRALDARK_RESULT: ${{ needs.validate.result }}
           MCP_RESULT: ${{ needs.validate-admin-guard.result }}
           ROUTER_STATUS: ${{ job.status }}
+        working-directory: .ci-bot-router/CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"

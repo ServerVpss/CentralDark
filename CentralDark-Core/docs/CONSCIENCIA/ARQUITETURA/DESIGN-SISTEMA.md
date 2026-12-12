@@ -1,0 +1,412 @@
+---
+title: "DESIGN SISTEMA"
+date: 2026-07-02
+tags: ["consciencia"]
+updated: 2026-11-29
+---
+
+# Design System — Sistema 3D Tátil "Esmeralda"
+
+> **Regra fixa do projeto:** todo o ecossistema CentralDark usa o mesmo design.
+> Não criar paleta nova, fonte nova ou sombra nova sem combinar antes.
+
+
+<!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
+## 🪬 Lei de modernidade herdada — todos os projetos (24/11/2026)
+
+**Decisão do CHEFE:** toda interface nova ou alterada — desktop, janelas auxiliares, instalador, atualizador, autenticação/pareamento, painel, site e futuros projetos — deve **herdar a identidade e os componentes do Design System CentralDark já existente**, sem criar design system paralelo, reescrever funcionalidade ou inventar paleta/fonte/sombra. Este documento é o **owner transversal do contrato visual**; cada aplicação mantém seu owner de implementação e seus tokens/estilos concretos.
+
+**Herança não significa forçar um único tema.** Consultar o tema/pele ativo e os identificadores já registrados. A Esmeralda é a identidade institucional documentada aqui; respeitar os temas globais `emerald`/`operational`/`forge` e as quatro peles independentes do Cockpit (`default`/`ouro`/`ops`/`esmeralda`). Não misturar os dois seletores, inventar quinta pele ou converter automaticamente a aparência Forja/dourada em verde. Preservar o design aprovado do CENTRALDARK · OS (PR #2119) em sua própria superfície.
+
+**Contrato de adoção para toda aplicação:**
+1. **Antes de desenhar:** localizar este owner, `visual-design-method`, o design local (`apps/desktop/DESIGN.md`, quando for o desktop) e a fonte de tokens/componentes no código.
+2. **Reusar primeiro:** componentes de janela, botões, tipografia, cores semânticas, elevação, foco, movimento, responsividade e acessibilidade do tema ativo; adaptar tecnologia diferente por mapeamento de tokens, **sem copiar runtime/handlers**.
+3. **Paridade integral:** incluir instalador, updater externo, splash, login, erros, permissões, modais, notificações e janelas auxiliares, não apenas a página principal. Estados claros/escuros e `prefers-reduced-motion` quando aplicáveis.
+4. **Preservar comportamento:** scripts de atualização, autenticação, IPC, sessão, nomes técnicos Hermes e interfaces de compatibilidade não mudam por decisão estética. História/atribuição upstream permanece.
+5. **Exceção controlada:** componente visual exclusivo só quando os owners existentes não atendem; justificar o motivo, registrar no mesmo owner e aprovar a escolha humana quando necessário.
+6. **Provar antes de aprovar:** checar tokens e builds, comparar telas no runtime real, testar fluxo funcional e regressões nos temas existentes. `DOCUMENTED != EXECUTED`; `MERGED != DEPLOYED`; `STATIC_CHECK_PASS != VISUAL_PASS`.
+
+**Rastro da descoberta:** em 24/11/2026 a janela externa de atualização do CENTRALDARK · OS ainda usava `scripts/desktop-update/ui.html` (superfície independente), enquanto o desktop já tinha `apps/desktop/src/app/native-os/NativeShell.tsx` e `apps/desktop/src/app/updates-overlay.tsx`. Conclusão: modernização no app principal **não garante** modernização das outras janelas nem que o binário instalado contenha o mesmo commit. Corrigir o menor delta em cada owner, com teste; não criar atualizador novo.
+
+**Implementação e continuidade:** `CentralDark-Core/.agents/skills/visual-design-method/SKILL.md` governa o método; `CentralDark-Core/LEIA-ME-IA.md` é ponte de entrada; `CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md` guarda a lição; `CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md` aponta para a decisão. **Esta cláusula documenta a obrigação; não afirma paridade de runtime comprovada.**
+<!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
+
+
+---
+
+## Mensagens de erro em duas camadas
+
+Na interface do cliente, use **PT-BR simples**: diga o que não foi possível fazer e qual ação é segura agora. Não mostre código interno, HTTP, stack, token ou caminho de arquivo. Quando existir um rastro verificável, exiba **Referência do atendimento: CD-…** e o botão **Copiar referência**, com confirmação acessível. Preserve a referência selecionável se a cópia falhar.
+
+No log, mantenha o diagnóstico técnico seguro e a mesma referência. Use **Tentar novamente** apenas se a repetição for segura; se o efeito anterior for incerto, use uma ação de verificação. Exemplo: **Não foi possível vincular seu dispositivo.** Verifique se o vínculo foi concluído. Se o problema continuar, fale com o suporte.
+
+## Identidade
+
+- **Apelido oficial:** Esmeralda
+- **Inspiração:** Linear · Vercel · CLI tools · iOS nativo
+- **Modo padrão:** light (claro). Dark também polido.
+- **Cor de assinatura:** emerald (verde escuro elegante, não neon)
+- **Tipografia:** Geist (sans) + Geist Mono (mono) — Google Fonts
+
+## Tokens (em `src/index.css`)
+
+Todos os valores são HSL em variáveis CSS. Light + dark.
+
+```
+--background, --foreground          fundo/texto principais
+--card, --card-foreground           superfícies
+--primary, --primary-foreground     emerald, ações principais
+--primary-glow                      emerald brilhante (hover, glow)
+--secondary, --muted, --accent      neutros e secundárias
+--destructive, --success, --warning estados
+--border, --input, --ring           contornos
+--radius                            raio padrão (0.5rem)
+--gradient-gold                     "verde" emerald gradient
+--gradient-card                     gradiente leve para cards
+--glass-bg, --glass-border          glassmorphism leve
+--chart-1..5                        séries de gráfico
+```
+
+## Utilitários globais (3D Tátil)
+
+Já existentes em `src/index.css`:
+
+| Classe | Uso |
+| --- | --- |
+| `shadow-3d` | sombra base — botões e cards principais |
+| `shadow-3d-soft` | sombra suave — superfícies secundárias |
+| `shadow-3d-primary` | sombra com tinta emerald — CTA |
+| `shadow-3d-destructive` | sombra vermelha — ações destrutivas |
+| `shadow-3d-pressed` | sombra "afundada" — estado pressionado |
+| `shadow-side-right` | sombra lateral direita — submenus |
+| `rounded-xl` / `rounded-lg` | raio padrão |
+| `active:translate-y-[1px]` | clique tátil — sempre adicionar em botões |
+| `icon-glow` | brilho atrás de ícones em logos |
+| `glass-subtle` | header translúcido |
+| `bg-grid` | grid de fundo (login/landings) |
+
+## Padrão de Card
+
+```tsx
+<Card className="rounded-xl border-border/40 shadow-3d-soft">
+  <CardHeader className="pb-2">
+    <CardTitle className="text-sm">Título</CardTitle>
+  </CardHeader>
+  <CardContent>
+    ...
+  </CardContent>
+</Card>
+```
+
+## Padrão de Botão
+
+```tsx
+<Button
+  size="sm"
+  className="h-8 rounded-lg shadow-3d-primary active:translate-y-[1px] hover:bg-primary-glow"
+>
+  Ação
+</Button>
+```
+
+## NÃO fazer
+
+- ❌ Hardcode de cor (`text-white`, `bg-black`, `bg-[#xxx]`) — quebra dark mode
+- ❌ Misturar fontes diferentes de Geist/Geist Mono
+- ❌ Trocar emerald por roxo/azul/etc sem aprovação
+- ❌ Sombras inventadas — use `shadow-3d*` ou `shadow-sm` do Tailwind
+- ❌ Border-radius diferente do `--radius` global
+
+## Onde está aplicado
+
+| Tela | Status |
+| --- | --- |
+| `LandingCentralDark` (home) | ✅ referência visual |
+| TelePainel — todas as páginas | ✅ |
+| Mega Painel (`/mega-painel`) | ✅ |
+| Auth / Portal | ✅ |
+| Landings de módulos (WhatsApp, CRM, Financeiro) | ✅ |
+
+## Temas globais oficiais (decisão do SEGREDO/CHEFE, 2026-08-24)
+
+```text
+CENTRALDARK_VISUAL_MODEL =
+  ONE_DESIGN_SYSTEM
+  + THREE_GLOBAL_OFFICIAL_THEMES
+
+THEMES=[emerald, operational, forge]
+THEME_SCOPE=APPLICATION_GLOBAL
+EVERY_CENTRALDARK_PAGE_INHERITS_ACTIVE_THEME=true
+THEME_SWITCH != REDESIGN
+```
+
+Não são três estilos para escolher "qual serve melhor para este artefato" —
+são três peles sempre disponíveis no seletor global. Estrutura, layout,
+componentes, navegação e conteúdo não mudam entre elas; só os valores de
+token trocam. `emerald` continua o tema padrão atual.
+
+| Tema | Registro | Fonte real |
+| --- | --- | --- |
+| `emerald` (default) | Institucional — verde esmeralda escuro, Geist | Este doc + `src/index.css` |
+| `operational` | HUD/controle — navy + ciano + vermelho de alerta | Cartão operacional (5 etapas) |
+| `forge` | Premium/lendário — shell preto/marrom, bordas bronze-dourado, tipografia mono dourada, interior pergaminho/foil claro | `.agents/skills/visual-design-method/assets/forja-de-cartas.html` (`sha256:e8f4016dcf8b2b6f9806d8ef29a5105506ef5eba5225f3aeff9b78bcb301f348`) |
+
+### Owners/consumidores vivos por superfície
+
+Reusar estes — não criar segundo sistema de design nem árvore de tokens paralela:
+
+| Superfície | Owner | Estado medido em 2026-08-24 |
+| --- | --- | --- |
+| App principal / TelePainel / portal | `src/shared/theme/ThemeProvider.tsx`, `ThemeToggle.tsx`, `src/index.css` | Só `light/dark/system`; falta dimensão de paleta |
+| Bolt / Hermes Desktop | `apps/modulos/Bolt/source/app/lib/stores/theme.ts`, `app/styles/variables.scss` | `emerald` é o default de perfil novo; `dark/light/operational/forge` continuam selecionáveis; build/render ainda precisam provar cobertura física |
+| Hub | `apps/modulos/hub/src/App.tsx` | Força tema claro; ainda sem mecanismo de tema |
+| Open WebUI | `apps/modulos/WebUI/custom-css/esmeralda.css` | Só Esmeralda, força light |
+
+`GLOBAL_COVERAGE` só é verdadeiro quando as 4 superfícies acima consumirem o
+mesmo `ThemeId` e o mesmo conjunto de tokens semânticos. Enquanto isso não
+estiver provado (build + render real de cada superfície nos 3 temas), tratar
+como `PARTIAL_COVERAGE`, nunca como concluído.
+
+<!-- #OBSERVACOES# | CENTRALDARK.VISUAL.ESMERALDA
+@owner: docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md
+@code_ref: apps/instinto-superior/src/styles.css
+@last_updated: 2026-10-18
+@estado: STYLE_PATCH_PREPARED; RUNTIME_PROOF_PENDING
+@next_cursor: CI + comparacao visual do cockpit vivo + recibo.
+-->
+
+### Esmeralda metálica no Cockpit — evolução visual, sem tema extra (2026-10-16)
+
+A opção já existente `esmeralda` em `apps/instinto-superior/src/components/central/DesignCenter.tsx` continua com **o mesmo identificador e a mesma persistência** (`centraldark.cockpit.pele`). O owner `CockpitShell.tsx` continua aplicando `data-pele-cockpit={pele}` no **mesmo componente principal**: não reconstruir Hermes, Hub, Forge, Goals, Recibos ou handlers a partir do HTML demonstrativo.
+
+O acabamento em `apps/instinto-superior/src/styles.css` evolui apenas a regra escopada `.cockpit-pele[data-pele-cockpit="esmeralda"]`: grafite metálico, vidro escuro, relevo sutil, iluminação esmeralda, acessibilidade de foco e o verde de assinatura `#00ff88`. `default`, `ouro` e `ops` não são alterados. O HTML Visual DNA é **referência de aparência**, não novo runtime ou fonte de dados.
+
+**Rastro vivo obrigatório:** em qualquer mudança futura de acabamento, o agente que editar `styles.css` deve atualizar `@last_updated` do arquivo e da observação Esmeralda, ajustar este owner de design com o novo estado e data/hora, e preservar `@code_ref` para permitir comparação automática por diff. Não confundir imagem HTML independente com capacidade integrada.
+
+**Gate de promoção:** build no mesmo SHA, seleção em tempo real, persistência após reload, preservação de aba/formulário/sessão, teste de navegação autenticada, capturas desktop/mobile e comparação de regressão das outras peles. `STATIC_CHECK_PASS != BUILD_PASS != LIVE_RUNTIME_PASS`. Aplicação global em Hub, Bolt e Open WebUI continua **não comprovada** até reconciliar os respectivos owners de tema.
+
+
+
+### Microinterações Michelin · 18/10/2026
+
+O léxico cognitivo A–Z e as oito legendas do Modo Michelin não constituem paleta, tema, componente autônomo ou engine. A fonte única fica em `apps/instinto-superior/config/harness-module-registry.json#cognitive_lexicon`; a projeção já existente `InfraestruturaSistema.tsx → Biblioteca()` lê essa fonte sem replicar strings em JSX. A proveniência integral é `apps/instinto-superior/docs/INSTINTO-MANIFESTO-INCREMENTAL.md#d005`.
+
+**Acabamento permitido:** somente `styles.css` com CSS escopado por `.cockpit-pele[data-pele-cockpit="esmeralda"]`, deslocamento vertical de 1–2px, escala 1.045–1.06, transição 180ms no hover/foco e sombra esmeralda discreta. Sem animação infinita, sem estado operacional inferido da animação, sem modificar cores/handlers dos outros temas e sem interferir em SVGs `animate-spin` que sinalizam carregamento real. `prefers-reduced-motion: reduce` já desliga transições globais.
+
+**Prova necessária antes de promoção:** JSON parse + unicidade 42/8; parse TypeScript do componente; CSS sintático; captura e testes de interação desktop/mobile, redução de movimento, teclado, quatro peles, contraste, auth e deploy no SHA exato. O hover de ícone não é prova de execução de modelo nem de telemetria. `UNKNOWN != PASS`.
+
+## Cartazes canônicos e memória visual
+
+Os quatro cartazes aprovados pelo SEGREDO/CHEFE são testemunhas visuais do
+mesmo design system e estão catalogados em
+[`docs/BRAIN/07-ARTEFATOS-VISUAIS/CARTAZES-CANONICOS/`](../../BRAIN/07-ARTEFATOS-VISUAIS/CARTAZES-CANONICOS/README.md).
+O `manifest.json` dessa pasta fixa hashes, proveniência e relações semânticas.
+Eles não criam paleta, runtime ou autoridade paralela: este documento continua
+o owner de design; a skill `visual-design-method` governa o método; índices e
+grafos são projeções reconstruíveis.
+
+## Quando criar visual novo
+
+1. Confirmar com o usuário antes
+2. Adicionar tokens novos em `src/index.css` (light + dark) — e, quando for
+   token de paleta, também em `operational`/`forge`
+3. Adicionar utilitário em `src/index.css` se for reutilizável
+4. Atualizar este doc
+5. Atualizar memory `mem://design/sistema-3d-tatil` se mudou regra
+
+---
+
+
+<!-- CENTRALDARK_HARNESS_COCKPIT_BUILDER_ALTHE_REFERENCIA_20261021 -->
+
+## Cristal de interface — Builder dentro do Harness, sem duplicar Cockpit (2026-10-21)
+
+**Intenção expressa pelo CHEFE (capturas da Casa):** “cristaliza esses cores e esses botões aí pra eu saber lá onde tem o cockpit; veja as abas”. A referência é a bancada Alethe/estilo workspace mostrada em capturas (modal “Olá, CENTRALDARK”; Conta, Recursos, Controle remoto, Aparência, Integrações, homepage Builder, agente selecionável e terminais). **Não** aprova substituir os owners da CentralDark, clonar serviços nem tornar Alethe o segundo Harness principal.
+
+**Leitura da aba real:** Browser conectado `http://127.0.0.1:8080/sala-controle`, título “Cockpit CentralDark — Sala de Controle”, consulta nesta sessão em 21/10/2026. A aba expôs as entradas de navegação abaixo. Essa leitura prova **DOM/controles renderizados**, não clique funcional, integração física Win32, sessão privada, build Windows ou execução de agente.
+
+### Mapa de encaixe no Cockpit existente
+
+| Referência visual mostrada | Entrada/owner CentralDark a REUTILIZAR | Estado atual / menor delta |
+| --- | --- | --- |
+| Tela inicial “O que você quer construir?”, seletor agente, pasta K:, modo e envio | `CockpitShell.tsx` → `CentralDark Estúdio` (`aionui`) e Builder do Shell `apps/modulos/Bolt/source` | **A compor dentro do Harness**; escolha de Claude/Codex/Copilot/Cursor/Antigravity/OpenCode é UI até autenticação e PID/ACK medidos. Não sobrescrever `Builder Bolt` (fábrica de sites distinta). |
+| Barra esquerda projetos/agentes e dock persistente | Harness lateral esquerdo já existente (`Abrir ferramentas`, Gram, Goals, Buscar módulos) | Preservar moldura lateral, foco, restauração, perfis e instâncias nativas; evolução incremental da casca, sem segunda sidebar. |
+| Editor/Cockpit multiabas + painel direito Markdown | `centraldark-harness-abas`, `Sistema CentralDark`, `💎 Obsidian`, Grafo Vivo | Mesmas abas internas; Obsidian **original** com vault e plugins; janela Win32 incorporada requer teste separado. Links `obsidian://` não provam docking. |
+| Terminais inferiores e “novo terminal/projeto” | `skills/vs-code-restore` PR #1880 + desktop Bolt / Harness + MCP oficial | Conectar aos mesmos PIDs/sessões, jamais criar pseudo-shell ou reexecutar CLIs sem consentimento. |
+| Configurações Conta, Organização, Aparência, Controle remoto | `Configurar Harness`, `Admin CentralDark`, `Design Center`, auth existente | Um painel de configurações reutilizando perfis e políticas; controle remoto **desligado por padrão**. |
+| Recursos: Navegador, Graphify, MCP & Skills, Playwright, Orquestração, GSD Sync, AI Memory | `Sistema CentralDark` / `Inventário`, `Raio-X`, `Goals`, `Hermes`, `Minha Oficina`, `Obsidian` | Mapear disponibilidade com proprietário e prova por capacidade. “Ativado” no protótipo de referência **não atesta** recurso instalado na CentralDark. |
+| Integrações (9router, Spotify, Discord, CLI) / Plugins | `Admin CentralDark`, `Sistema CentralDark`, catálogo MCP e cofre existente | Não reinstalar providers nem duplicar vault. Nunca copiar segredos das imagens. |
+| Home com atividade, progresso, recibos | `Visão geral`, `Recibos`, `Gênesis · Michelin`, `Dream` | Fontes atuais e idempotentes; números do protótipo de referência não são métricas da Casa. |
+
+**Abas renderizadas e existentes na leitura:** Visão geral; Portal; Builder Bolt; Mapa PR #1873; CentralDark Gram; Minha Oficina; Design Center; Goals; Gênesis · Michelin; Claude; Dream; Estrutura; Raio-X; Recibos; Forja; Permissões Forja; Admin CentralDark; Sistema CentralDark; Hermes; Obsidian; Estúdio; Unigram; Regras Forja; Inventário; Agent Mode; HTML Consolidation; Downloads. A origem primária é `apps/instinto-superior/src/components/central/CockpitShell.tsx`, `TabsList` + `HARNESS_DESTINOS`, sem criar menu paralelo.
+
+**Ações da moldura que já existem:** lateral esquerda `Abrir ferramentas`, Gram, Goals, `Buscar módulos`; lateral direita `Sistemas`, Hermes, `Configurar Harness`; rodapé `Sync`, `Pacotes`, `Configurar moldura`; topo `CentralDark Estúdio`. Preservar atalhos, teclado e ícones, não reproduzir botões decorativos sem handler.
+
+### Correção de design — somente as peles já existentes no Cockpit
+
+**Correção expressa do CHEFE em 2026-10-21:** o aplicativo usado como exemplo (Alethe) demonstra *funções, comandos, ergonomia, navegação e gerenciamento de janelas*, **não** define a aparência da CentralDark. A tabela anterior com cores violeta/índigo era uma inferência indevida do observador; foi retirada deste contrato e está **revogada como sugestão de design**. Não aplicar a paleta da referência visual ao Builder, Shell ou Cockpit.
+
+**Owner real das quatro peles do Cockpit:** `apps/instinto-superior/src/components/central/DesignCenter.tsx`, `PeleCockpit` e `usePeleCockpit`:
+- `default` — **Instinto Superior · padrão** (**fallback**, inclusive quando não houver preferência salva);
+- `ouro` — **Breu & Ouro**;
+- `ops` — **Ops · Ciano**;
+- `esmeralda` — **Esmeralda**.
+
+**Persistência já existente:** `centraldark.cockpit.pele`. `CockpitShell.tsx` aplica `data-pele-cockpit={pele}`. O Builder hospedado pelo Harness deve **herdar essa escolha**, aplicar tokens/estilos do owner existente e conservar a mesma navegação; **nenhuma pele ou quinta paleta será criada**. Não forçar a pele ativa para outra cor; `default` continua o comportamento padrão definido no código.
+
+**Não confundir categorias:** o registro histórico de **três temas globais** `emerald`/`operational`/`forge` é outro contrato, de cobertura entre aplicações; **não é a lista dos quatro IDs `default`/`ouro`/`ops`/`esmeralda`** do Cockpit. Preservar ambos os contratos e reconciliar por owner, não inventar equivalência sem prova.
+
+**NEXT_CURSOR corrigido:** `REUSE_EXISTING_FOUR_SKINS → BUILDER_USES_CURRENT_PELE → VERIFY_TAB_NAVIGATION → BUILD_SAME_SHA → VISUAL_REGRESSION_FOUR_PELES → RECEIPT`. Até teste: `UI_DESIGN_INHERITANCE=NOT_PROVEN`.
+
+**Divergências concretas medidas no source da PR #1895 (HEAD no início desta leitura: `b3427c9da167cdc41aaf5814bcb1db12c61c4d50`):** `builder-bolt` usa `MenuVisualCentralDark` com “ESTRUTURA VISUAL” e “Integração pendente”; `aionui` hoje dá link para aplicativo externo/protótipo; `obsidian` despacha `obsidian://open?vault=BRAIN` ou ponte desktop e informa janela independente. **Não declarar completo.**
+
+**OWNER/WRI​​TER:** este cristal é **apenas documentação** em `DESIGN-SISTEMA.md` na PR #1895. `CockpitShell.tsx` e Shell mantêm o integrador da Casa como **único escritor**. Sem alterar CSS, handlers, processos, autenticação, drives ou runtime nesta rodada.
+
+**NEXT_CURSOR:** `MAPA_TAB_ID → ESCOPAR_ESTILO_BUILDER → CONECTAR_HANDLERS_ORIGINAIS → MANTER_BOLT_DISTINTO → OBSIDIAN_NATIVE_TEST → BUILD_SHELL_K_F → VISUAL_BEFORE_AFTER → RECEIPT`. `DOCUMENTED != IMPLEMENTED != LIVE_TESTED`.
+
+
+
+<!-- CENTRALDARK_GLOBAL_THEME_TRIALS_SEPARATE_20261021 -->
+### Experimento comparativo autorizado: três temas globais em prévias isoladas (2026-10-21)
+
+**DECISÃO DO CHEFE:** trazer `emerald`, `operational` e `forge` para o **Design Center → Temas globais · 3 prévias**; exibir as cores reais dos owners existentes e a composição do Cockpit para comparar antes de decidir se deve fundir temas. Os três permanecem **independentes**, **não** viram mais três peles do Cockpit, **não** entram no seletor atual e **não** modificam `bolt_theme` nem `centraldark.cockpit.pele`.
+
+**Fonte auditável dos tokens:** `apps/modulos/Bolt/source/app/styles/variables.scss` (`[data-theme='emerald']`, `[data-theme='operational']`, `[data-theme='forge']`) + `apps/modulos/Bolt/source/app/lib/stores/theme.ts` (identificadores do Shell). O menu/paleta de quatro peles é `apps/instinto-superior/src/components/central/DesignCenter.tsx` e `styles.css`. Os valores abaixo são amostras reais do código atual, **apenas fixtures de miniatura** e não uma engine de tema duplicada.
+
+| Tema global independente | Fundo dos tokens do Bolt | Painel | Cor de ação |
+| --- | --- | --- | --- |
+| `emerald` | `#f0fdf4` | `#ffffff` | `hsl(152 65% 32%)` |
+| `operational` | `#05070d` | `#0b1420` | `#4fc3ff` |
+| `forge` | `#100d07` | `#1d1709` | `#c0902b` |
+
+**Implementação no PR #1895:** `DesignCenter.tsx` adiciona `TabsTrigger value="temas-globais"` e `TabsContent` com três cartões não executáveis, `data-cd-theme-preview` por identidade e painel simulado (topo, navegação, botões, artefato, estados). O modo Forge exibe painel-pergaminho `#ecdbae` conforme token real. Somente prévias independentes, sem writes de storage, downloads, serviços, processos ou modificação da identidade atual.
+
+**Invariantes e próximos gates:** quatro peles permanecem `default` / `ouro` / `ops` / `esmeralda`; equivalência dos três temas globais com quatro peles **NÃO PRESUMIDA**. Após leitura do PR e teste de build do mesmo SHA, conferir no Cockpit local menu de aparências, as sete identidades distintas, foco/legibilidade, responsividade e preferência inalterada mesmo após reload. Somente o CHEFE decide `MANTER_SEPARADOS`, `FUNDIR` ou `DESCARTAR_PREVIAS` depois da comparação. `SOURCE_COMMITTED != LIVE_CASA_VERIFIED`.
+
+**NEXT_CURSOR:** `READBACK_3_PREVIEWS → BUILD_SAME_SHA → CASA_PULL_AUTHORIZED → LIVE_RENDER_DESIGN_CENTER → FOUR_SKINS_PRESERVED → CHEFE_DECIDES_IF_MERGE`.
+
+
+## Conexões Rápidas
+
+- [[00-LEIA-PRIMEIRO]] — portão de entrada
+- [[MAPA-DO-CEREBRO]] — visão geral
+- [[CONSCIENCIA]] — documento mestre
+
+## Marca CentralDark em SVG
+
+A marca do olho usada na autorização MCP é a referência visual para ícones e marcas vetoriais da CentralDark. Sua geometria está em `MarcaROV` no [código da autorização MCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/ff5fa98c82a3edd4e63e34885a05294946c8fa70/web/src/routes/mcp-autorizar.tsx#L30). Ela usa `currentColor` para acompanhar o tema. Prefira SVG para marcas e ícones escaláveis. Preserve formatos adequados para fotografias e recursos que exijam imagens rasterizadas.
+
+Ao criar ou alterar uma interface CentralDark que exiba essa marca, consulte esta referência, reutilize o componente ou recurso disponível no owner da superfície e reconcilie a aparência com o desenho oficial. Adapte a integração à tecnologia da superfície e preserve acessibilidade, contraste e funcionalidade. Em interfaces existentes, aplique a mudança progressivamente quando a área fizer parte do trabalho autorizado. Registre as superfícies ainda pendentes no HUD existente e valide a renderização e os estados afetados.
+
+**Lei permanente — um olho, uma fonte SVG (29/11/2026).** A identidade CentralDark usa uma única definição editável da geometria do olho ROV (a referência `MarcaROV` acima), sem variantes redesenhadas nem cópias independentes. Reutilizar o owner visual existente `apps/desktop/src/components/brand-mark.tsx`, componente `CentralDarkEye` em consolidação na missão [#2172](https://github.com/ServerVpss/CentralDark/pull/2172). Os consumidores devem importar a definição comum; quando a tecnologia ou o empacotamento não permitir importação direta, derivar o recurso no build da mesma fonte, com proveniência verificável, nunca manter outra geometria editável. Preservar as referências históricas.
+
+- Usar o olho oficial na identidade, logomarca, cabeçalhos e entradas de navegação que representam a CentralDark e seu agente. Escudos continuam reservados às funções de segurança, autorização e proteção; não substituem a marca.
+- Preservar `viewBox`, paths, círculo externo, pupila e proporções do SVG. A superfície controla apenas tamanho, moldura, cor semântica por `currentColor` e ativação de movimento. O olho principal mantém a animação original `ObservingEye` do Agente Remoto (piscar, olhar, focar, voltar ao centro), inclusive redução de movimento; marcas compactas podem permanecer estáticas. Animação não representa saúde ou autorização.
+- Reusar antes de criar. Em cada alteração visual, conferir a origem do SVG, ausência de definição concorrente no cone alterado, igualdade da geometria no runtime, legibilidade e estados afetados. Registrar no HUD existente o consumidor, revisão e contraprova.
+- **Marca compacta do topo:** quando a intenção for paridade com o Agente Remoto Rust/Tauri, reutilizar a apresentação real de `centraldark-halo-main/src/App.tsx#agent-titlebar-icon` e `src/App.css`: olho estático 25 × 25 px, viewBox 32, traço 1.2, moldura 38 × 38 px, raio 11 px, dourado `oklch(0.82 0.15 88)`, fundo `oklch(0.12 0.012 260)`, borda `color-mix(in oklab, currentColor 40%, transparent)`. Igualdade de paths não prova paridade visual: conferir estilos computados, dimensões e fundo no consumidor real. Preservar tamanhos contextuais dos outros controles e animação do olho principal. Correção comprovada no Desktop DEV em [PR #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7261351998), não cobertura global.
+- **Favicon oficial das superfícies Web — decisão do CHEFE (02/12/2026):** utilizar o mesmo olho ROV da CentralDark como ícone da aba, favorito e metadado visual equivalente de cada aplicação Web própria. Derivar `favicon.svg` da única geometria oficial, sem redesenho nem segunda fonte editável. Preservar `viewBox`, paths, círculos, proporções e espessura do traço; aplicar a cor semântica dourada conforme os tokens do Design System, com contraste e leitura em tamanho reduzido. Usar SVG estático para o favicon (sem temporizadores ou estados operacionais); a animação permanece no componente principal, conforme o contexto. Em HTML, declarar `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />` ou o caminho equivalente resolvido pelo base path. Reusar antes de criar: quando o empacotamento exigir artefato local, gerar o SVG a partir da fonte comum e verificar a igualdade geométrica. Validar HTTP 200, `Content-Type: image/svg+xml`, referência no HTML e renderização da aba; registrar consumidor, revisão e resultado no HUD existente. Não alterar autenticação, API ou motor MCP para aplicar a identidade.
+- **Contraprova inicial, Commander Web DEV (02/12/2026):** em `CentralDark-DesktopCommanderMCP/web`, `public/favicon.svg` foi derivado de `src/components/centraldark-eye.tsx` (origem `BridgePanel.jsx`, blob `6a53949a1c973dc3b41a407ab7bfe74f9c30c129`); `index.html` referencia o SVG. Forja Linux `127.0.0.1:5175`: HTML e SVG HTTP 200, `Content-Type: image/svg+xml`, viewBox e path oficial confirmados. A geração automática no build, a publicação, a confirmação visual da aba e a cobertura dos demais consumidores continuam pendentes.
+- Migração progressiva dos consumidores legados (Desktop, Halo, instalador/atualizador, autorização MCP, Web e demais superfícies autorizadas). Não afirmar cobertura global pela presença da regra nem reconstruir aplicativos fora do escopo. A adoção de uma única fonte entre todos os pacotes ainda exige reconciliação de seus builds.
+
+```yaml
+ONE_CENTRALDARK_EYE_SOURCE: true
+DUPLICATE_EDITABLE_EYE_GEOMETRY: false
+PRESERVE_OFFICIAL_ROV_GEOMETRY: true
+EYE_SIZE_AND_MOTION_BY_CONTEXT: true
+SHIELD_RESERVED_FOR_SECURITY_SEMANTICS: true
+FAVICON_OFFICIAL_ROV_SOURCE: true
+FAVICON_STATIC: true
+FAVICON_DERIVED_GEOMETRY_VERIFICATION_REQUIRED: true
+CROSS_SURFACE_CONSUMER_COVERAGE: PENDING
+```
+
+A referência documentada não comprova que outras superfícies a consumam. A cobertura e a verificação automática ficam pendentes até haver inventário e execução reais.
+
+<!-- CENTRALDARK_VECTOR_ICON_FRAME_TOKENS_20261129 -->
+
+### Padrão profissional de ícones, molduras e tokens — 29/11/2026
+
+**Decisão do CHEFE:** priorizar SVG leve nos ícones, manter o acabamento visual das molduras coerente com o olho CentralDark e integrar a aparência aos tokens do Design System. Este padrão complementa a marca vetorial acima e se aplica ao ecossistema existente. Não cria nova paleta, tema, biblioteca de componentes, runtime ou owner paralelo.
+
+#### Ícones vetoriais: qualidade e leveza
+
+- SVG é a primeira opção para ícones de interface, marcas, estados, navegação e símbolos escaláveis. Reutilizar a biblioteca vetorial já instalada na superfície (por exemplo, `lucide-react` no Halo) ou o recurso oficial existente. Importar somente os ícones necessários; não incluir outro pacote ou toda uma coleção para um único símbolo.
+- Preservar `viewBox`, proporções, geometria oficial da marca, alinhamento óptico, espessura de traço e legibilidade no tamanho real. Preferir `stroke="currentColor"` ou `fill="currentColor"` conforme o desenho. A cor semântica pertence ao componente/tema, não ao arquivo SVG.
+- Evitar PNG de ícones simples, SVG convertido em imagem raster, base64 desnecessário, paths duplicados, metadados de editor e efeitos caros sem benefício medido. Reutilizar um componente/recurso vetorial comum quando o desenho se repete. Otimizar sem alterar a silhueta, o contraste ou a acessibilidade. Fotografias, texturas e outras imagens para as quais raster seja mais adequado continuam permitidas.
+- Ícones decorativos não duplicam o texto para tecnologias assistivas; controles somente com ícone têm nome acessível, foco visível e área de interação adequada. Estados importantes não dependem apenas de cor, brilho ou animação.
+
+#### Moldura de ícone: um componente visual compartilhado
+
+Separar o desenho do ícone de sua moldura. Reusar a classe/componente de moldura do owner da superfície em cabeçalhos, marcas e cards equivalentes. Centralizar dimensões, raio, fundo, contorno, cor e alinhamento; deixar apenas ajustes de layout no consumidor. Não duplicar CSS por card nem redesenhar cada ícone para obter o mesmo acabamento.
+
+Referência funcional: [Halo / Agente Remoto, commit 6db8a6a](https://github.com/ServerVpss/CentralDark/commit/6db8a6a7cfb1c8221ec5505b7ae30c126cbaaf8d). Em `apps/modulos/centraldark-halo-main/src/App.css`, a regra compartilhada `.agent-titlebar-icon, .brand-mark, .card-icon` reúne os três consumidores. `src/components/BridgePanel.css` conserva flex e ajustes responsivos da superfície. SVGs, handlers e estados operacionais permanecem intactos.
+
+A referência atual no Halo é uma moldura de 38 × 38 px, raio de 11 px, contorno de 1 px, centralização por grid, fundo `oklch(0.12 0.012 260)`, cor `oklch(0.82 0.15 88)` e contorno dourado com 40% de opacidade. Os SVGs existentes dos cards são de 20 px e o olho de 25 px. São medidas do exemplo local, não novos valores universais para todos os temas, tamanhos ou dispositivos.
+
+#### Integração aos tokens existentes
+
+| Papel semântico | Fonte e regra |
+| --- | --- |
+| Cor do ícone | Token semântico de primeiro plano, destaque ou estado do tema ativo; o SVG herda `currentColor`. |
+| Fundo da moldura | Token de superfície existente, reconciliado com o acabamento da pele ativa. |
+| Borda da moldura | Token de contorno existente, com destaque derivado da paleta quando apropriado. |
+| Raio, tamanho e espaçamento | Tokens de geometria do owner; variantes dimensionais somente quando necessárias para a ergonomia/responsividade. |
+| Profundidade, brilho e foco | Utilitários de sombra/contorno já existentes (por exemplo, `shadow-3d*`, `icon-glow`, `--ring`) onde realmente disponíveis; não impor sombras ou animações novas. |
+| Estado operacional | Tokens de sucesso, aviso, erro e neutro, acompanhados de texto/semântica; a aparência não simula uma conexão ou execução inexistente. |
+
+Consultar os tokens e componentes reais antes de escrever CSS. Reutilizar `--primary`, `--foreground`, `--card`, `--border`, `--radius` e demais equivalentes do owner, respeitando a representação de valores de cada stack. Quando um papel não existir, estender o catálogo de tokens vigente e suas variantes no mesmo owner, sem nova árvore de tokens. Não presumir que esses nomes já existem em todas as superfícies.
+
+As molduras compartilham estrutura, não uma cor fixa. Cada tema/pelé existente define seus valores semânticos. O acabamento preto/dourado aprovado como referência da superfície Halo não obriga Esmeralda, Ops ou outra pele a adotar dourado. Preservar os três temas globais registrados e os quatro IDs de pele do Cockpit como contratos distintos; não alterar a preferência salva nem criar um tema adicional. A regra Halo evoluiu em `8a2a764a9051082dd261539ef968fb1460c65990`: reusa `--gold` e `--vscode-editor-background` com fallbacks preservados, e deriva o contorno de `currentColor`. O consumo no Halo está verificado no navegador de teste; a cobertura de todos os temas e demais superfícies continua pendente.
+
+#### Método e prova proporcional
+
+1. Ler este owner e a skill existente `visual-design-method`; localizar os componentes, tokens e biblioteca de ícones vivos da superfície.
+2. Reutilizar SVG e moldura; separar estrutura, aparência e estado; aplicar o menor delta autorizado. Evitar dependências e assets desnecessários.
+3. Conferir sintaxe, build, imports e recursos gerados. Em alterações de peso/performance, medir tamanho do bundle ou dos assets antes/depois, sem alegar ganho por ser SVG apenas.
+4. Conferir renderização real no tamanho de uso, contraste, alinhamento, temas afetados, teclado/foco, responsividade e redução de movimento quando pertinente. Preservar os handlers e testar os estados atingidos.
+5. Registrar owner, revisão, provas e superfícies pendentes no HUD existente. `CSS_COMPILED != VISUAL_PASS`; `DOCUMENTED != IMPLEMENTED`; `UNKNOWN != PASS`.
+
+**Rastro medido da origem deste padrão:** [PR #2172, recibo 7257167638](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7257167638). Na Casa, typecheck, Vite, regra CSS compilada, build Tauri, relançamento do Halo e leitura dos cards por UI Automation aprovados; Bridge permaneceu saudável. A comparação dos pixels, consumo semântico dos tokens e cobertura das demais superfícies ainda não foram comprovados. Aplicar progressivamente às áreas autorizadas, sem reescrever o ecossistema de uma vez.
+
+```yaml
+VECTOR_ICONS_PREFERRED: true
+REUSE_EXISTING_ICON_LIBRARY: true
+SVG_INHERITS_SEMANTIC_COLOR: true
+SHARED_ICON_FRAME: true
+REUSE_ACTIVE_THEME_TOKENS: true
+ONE_DESIGN_SYSTEM: true
+NO_PARALLEL_PALETTE: true
+ACCESSIBILITY_AND_PERFORMANCE_VERIFY: true
+HALO_SHARED_FRAME_CODE_BUILD_RUNTIME: PASS
+HALO_PIXEL_READBACK: PENDING
+HALO_THEME_TOKEN_INTEGRATION: PASS_LOCAL_EXISTING_PALETTE_ONLY
+GLOBAL_CONSUMER_COVERAGE: PENDING
+```
+
+<!-- CENTRALDARK_ICON_HOVER_MOTION_20261129 -->
+
+#### Microanimações SVG de interação — 29/11/2026
+
+**Decisão do CHEFE:** reaproveitar o princípio visual do olho CentralDark (movimento suave da geometria vetorial, sem rasterização) nos ícones de conexão. A animação é decorativa: não comunica transmissão real, não muda estados de conexão, não chama backend, não cria novos timers nem outro motor visual. Preservar a animação e a geometria do olho existente.
+
+Owner de referência: `apps/modulos/centraldark-halo-main/src/App.css`, commit [8a2a764](https://github.com/ServerVpss/CentralDark/commit/8a2a764a9051082dd261539ef968fb1460c65990). Mesmo componente StatusCard, mesmos SVGs Lucide e moldura compartilhada.
+
+- Cabo: deformação suave do path do fio, com extremos fixos e retorno ao desenho original.
+- Roteador: pulsação sequencial das duas ondas do sinal; corpo do equipamento intacto.
+- Nuvem: deslocamento curto e escala discreta, com retorno ao repouso.
+- Tokens comuns: `--cd-icon-motion-duration: 700ms`, `--cd-icon-motion-easing: ease-in-out`, `--cd-icon-motion-stagger: 120ms`. Referência local derivada da cadência do olho, não obrigação de uma duração idêntica para qualquer interação.
+- Uma sequência por entrada do ponteiro no card, sem loop infinito decorativo; ativação apenas em dispositivos com hover e ponteiro fino, respeitando `prefers-reduced-motion`.
+- Não transformar cards informativos em botões ou alvos de tabulação apenas pela animação. Nos controles reais, preservar foco, acessibilidade e operação por teclado. Não animar o layout ou mover a área clicável.
+- Vincular animações à geometria efetivamente fornecida pela biblioteca existente e retestar na atualização de dependências. Não criar SVGs duplicados, GIFs ou bibliotecas novas para obter estes efeitos.
+
+Provas locais: typecheck + Vite aprovados; Chromium isolado usando o CSS compilado e os três SVGs produzidos pela biblioteca instalada verificou hover 3/3, mudança real de path/opacidade/transform, dimensões 38 × 38 preservadas, retorno ao repouso 3/3 e movimento reduzido 3/3. Build Tauri offline/locked concluído; novo executável SHA-256 `489c22dabd732ffadf1675117aef657e71324c632037a92880dbabbf031ce729` relançado na Casa. Bridge manteve PID 16256 e health ok=true, engine_connected=true. A janela nativa foi identificada; a leitura dos cards por UI Automation nesta rodada não os localizou. Não confundir teste de fixture e janela aberta com inspeção visual de hover no WebView nativo.
+
+```yaml
+SVG_HOVER_FIXTURE: PASS_3_OF_3
+REDUCED_MOTION_FIXTURE: PASS_3_OF_3
+NATIVE_BUILD: PASS
+NATIVE_WINDOW_RELAUNCHED: PASS
+BRIDGE_PRESERVED: PASS
+NATIVE_HOVER_VISUAL_READBACK: PENDING
+GLOBAL_THEME_COVERAGE: PENDING
+```

@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/pipeline-notify.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ Pipeline — Telegram + Painel
 
 # Notifica Telegram e atualiza o Mega Painel em cada estágio do ciclo de vida.
@@ -40,12 +42,13 @@ jobs:
   pipeline:
     name: 🧩 Notificar + Atualizar Painel
     runs-on: [self-hosted, Linux]
-    if: github.repository == 'ServerVpss/CentralDark'
+    if: github.repository == 'ServerVpss/CentralDark' && github.event.pull_request.head.repo.full_name == github.repository
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
 
       - name: 🔹 Determinar estágio
         id: stage
@@ -54,6 +57,7 @@ jobs:
           ACTION:       ${{ github.event.action }}
           MERGED:       ${{ github.event.pull_request.merged }}
           REVIEW_STATE: ${{ github.event.review.state }}
+        working-directory: CentralDark-Core
         run: |
           case "$EVENT" in
             pull_request)
@@ -120,6 +124,7 @@ jobs:
           NUMBER:  ${{ github.event.pull_request.number || '' }}
           AUTHOR:  ${{ github.event.pull_request.user.login || github.event.sender.login }}
           URL:     ${{ github.event.pull_request.html_url || '' }}
+        working-directory: CentralDark-Core
         run: |
           if [ -z "$BOT" ]; then echo "⚠️ SRVER1_BOT_TOKEN não configurado"; exit 0; fi
           [ -n "$NUMBER" ] && PR_LINE="PR <b>#${NUMBER}</b> · @${AUTHOR}" || PR_LINE="@${AUTHOR}"

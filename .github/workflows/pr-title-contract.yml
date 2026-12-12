@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/pr-title-contract.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ PR Title Contract
 
 on:
@@ -12,6 +14,7 @@ permissions:
 jobs:
   normalize-and-validate-title:
     runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
     timeout-minutes: 5
     steps:
       - name: 🔹 Normalize current or all open PR titles

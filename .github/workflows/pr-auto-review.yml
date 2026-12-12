@@ -1,3 +1,5 @@
+# Active root binding of CentralDark-Core/.github/workflows/pr-auto-review.yml.
+# Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ PR auto-review CentralDark — checklist determinístico
 
 on:
@@ -24,7 +26,7 @@ concurrency:
 jobs:
   triage:
     name: 🧩 Gates determinísticos em runner self-hosted
-    if: github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && !github.event.pull_request.draft
+    if: github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux]
     timeout-minutes: 10
     permissions:
@@ -59,6 +61,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
 
       - name: 🔹 Testar scanner de segredo
+        working-directory: CentralDark-Core
         run: python3 scripts/lupa/pr_secret_scan.py --self-test
 
       - name: 🔹 Analisar diff sem executar código do PR
@@ -67,6 +70,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -Eeuo pipefail
           git fetch --no-tags origin "$BASE_SHA" "$HEAD_SHA"
@@ -75,15 +79,15 @@ jobs:
           PATCH_FILE="$(mktemp "$RUNNER_TEMP/centraldark-added.XXXXXX")"
           chmod 600 "$CHANGED_FILE" "$PATCH_FILE"
           git diff --name-only -z "$BASE" "$HEAD_SHA" > "$CHANGED_FILE"
-          git diff --no-ext-diff --unified=0 "$BASE" "$HEAD_SHA" -- . > "$PATCH_FILE"
-          git diff --check "$BASE" "$HEAD_SHA" -- .
+          git -C "$GITHUB_WORKSPACE" diff --no-ext-diff --unified=0 "$BASE" "$HEAD_SHA" -- . > "$PATCH_FILE"
+          git -C "$GITHUB_WORKSPACE" diff --check "$BASE" "$HEAD_SHA" -- .
           python3 scripts/lupa/pr_secret_scan.py \
             --changed-file "$CHANGED_FILE" \
             --patch-file "$PATCH_FILE" \
             --github-output "$GITHUB_OUTPUT"
 
       - name: 🔹 Publicar checklist auditável
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           SECRET_SUSPECT: ${{ steps.scan.outputs.secret_suspect }}
           TOUCHED_SENSITIVE: ${{ steps.scan.outputs.touched_sensitive }}
@@ -132,6 +136,7 @@ jobs:
 
       - name: 🔹 Bloquear segredo suspeito
         if: steps.scan.outputs.secret_suspect == 'true'
+        working-directory: CentralDark-Core
         run: |
           echo "SECRET_SUSPECT_BLOCKED"
           exit 1
@@ -146,6 +151,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
@@ -214,7 +220,7 @@ jobs:
 
       - name: 🔹 Preparar diff sanitizado pela API, sem checkout
         id: prepare
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const fs = require('fs');
@@ -265,6 +271,7 @@ jobs:
       - name: 🔹 Medir runtime vivo da VPS (somente leitura)
         id: runtime
         shell: bash
+        working-directory: CentralDark-Core
         run: |
           set -uo pipefail
           OUT="$RUNNER_TEMP/runtime-vivo.txt"
@@ -298,6 +305,7 @@ jobs:
           PREPARE_STATUS: ${{ steps.prepare.outputs.status }}
           PREPARE_REASON: ${{ steps.prepare.outputs.reason }}
           CENTRALDARK_GATEWAY_KEY: ${{ secrets.CENTRALDARK_GATEWAY_KEY }}
+        working-directory: CentralDark-Core
         run: |
           set -Eeuo pipefail
           REVIEW_FILE="$RUNNER_TEMP/darkai-review.json"
@@ -464,7 +472,7 @@ jobs:
           rm -f "$RAW_FILE" "$REQUEST_FILE"
 
       - name: 🔹 Publicar evidência IA
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const fs = require('fs');
@@ -524,6 +532,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FORK_BLOCKED: ${{ steps.fork_guard.outputs.blocked }}
           FORK_CAUSE: ${{ steps.fork_guard.outputs.cause }}
+        working-directory: CentralDark-Core
         run: |
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
@@ -565,7 +574,7 @@ jobs:
       issues: write
     steps:
       - name: 🔹 Auditar evidência real sem executar código do PR
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         with:
           script: |
             const {owner,repo}=context.repo;
