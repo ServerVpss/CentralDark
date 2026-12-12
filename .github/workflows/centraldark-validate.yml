@@ -20,7 +20,7 @@ concurrency:
 jobs:
   validate-canonical-map:
     name: 🧩 Validate canonical map and consolidated areas
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -126,9 +126,9 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "JOB_STATUS=${JOB_STATUS}"
           if [ "${FORK_BLOCKED:-}" = "true" ]; then
             echo "RESULTADO=BLOCKED"
@@ -147,7 +147,7 @@ jobs:
 
   validate:
     name: 🧩 Validar boot operacional CentralDark
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -267,9 +267,9 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "JOB_STATUS=${JOB_STATUS}"
           if [ "${FORK_BLOCKED:-}" = "true" ]; then echo "RESULTADO=BLOCKED"; echo "CAUSE=${FORK_CAUSE:-FORK_HEAD}";
           elif [ "${JOB_STATUS}" = "cancelled" ]; then echo "RESULTADO=BLOCKED"; echo "CAUSE=CANCELLED_OR_RUNNER_UNAVAILABLE";
@@ -279,7 +279,7 @@ jobs:
 
   validate-admin-guard:
     name: 🧩 Validate MCP admin guard and runtime build
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -395,9 +395,9 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "JOB_STATUS=${JOB_STATUS}"
           if [ "${UPLOAD_OUTCOME:-}" = "success" ]; then echo "ARTIFACT_MIRROR=PASS"; elif [ "${UPLOAD_OUTCOME:-}" = "failure" ]; then echo "ARTIFACT_MIRROR=DEGRADED"; else echo "ARTIFACT_MIRROR=UNKNOWN"; fi
           if [ "${FORK_BLOCKED:-}" = "true" ]; then echo "RESULTADO=BLOCKED"; echo "CAUSE=${FORK_CAUSE:-FORK_HEAD}";
@@ -410,7 +410,7 @@ jobs:
     name: 🧩 Universal bot flow — deterministic fallback router
     needs: [validate-canonical-map, validate, validate-admin-guard]
     if: ${{ always() && github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: 🔹 Checkout exact PR HEAD without writer credentials

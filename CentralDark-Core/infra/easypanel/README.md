@@ -31,7 +31,7 @@ O Dashboard produtivo ativo está no próprio contêiner do Hermes, serviço S6 
 
 Decisão do CHEFE: **DEV CASA** é o nome preferencial do servidor Linux local (aliases históricos: Forja, VPS Local, VPS da Casa, Casa no contexto de servidor); **PROD CONTABO** é o destino externo independente. Ver [RULES](../../RULES.md) e [mapa SSH](../../docs/CONSCIENCIA/05-SSH-VPS.md). Instalar, desenvolver e comprovar primeiro em DEV CASA. A promoção pelo Git ou por artefato/SSH comprovado preserva origem Git, versão anterior, configuração específica do destino, backup/reversão, teste e readback. Não confundir igualdade funcional com igualdade física.
 
-| Medição real em 06/12 | DEV CASA (SEGREDO) | PROD CONTABO (vmi3790535) |
+| Medição real em 06/12 | DEV CASA (Linux/openKylin no computador Windows da Casa, SEGREDO) | PROD CONTABO (VPS vmi3790535) |
 | --- | --- | --- |
 | Runtime | openKylin 3.0, kernel 6.6.114.1 WSL2 | Ubuntu 24.04.5 LTS, kernel 6.8.0-147-generic |
 | Checkout observado | /var/mnt/f/CentralDark, HEAD 7656b9b71785 | /srv/centraldark/source, HEAD f65c8c21438e |

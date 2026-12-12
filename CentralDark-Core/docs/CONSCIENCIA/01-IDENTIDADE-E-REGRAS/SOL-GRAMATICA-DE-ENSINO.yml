@@ -46,6 +46,9 @@ comunicacao_ptbr_visual_obrigatoria_20261121:
     everyday_titles_and_labels: true
     # Exceção de orientação de interface existente: aplicar o item 5 do MODO CLAREZA no response_owner.
     existing_ui_guidance: PRESERVE_OBSERVED_LABELS_AND_RELEVANT_ORDER_PER_RESPONSE_OWNER
+    identification_on_first_ambiguous_mention: TYPE_EXACT_NAME_AND_CONTEXTUAL_FUNCTION_PER_RESPONSE_OWNER
+    distinguish_entity_types: [HUMAN_AUTHORITY, AGENT_ROLE, APPLICATION, COMPUTER, SERVICE, ENVIRONMENT]
+    shortened_name_only_if_unambiguous: true
     each_distinct_subject_title_starts_with_context_emoji: true
     menu_style_telegram_for_multi_subject_messages: true
     markdown_divider_between_distinct_subjects: "---"

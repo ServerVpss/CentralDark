@@ -57,7 +57,7 @@ export function scanText(text, path = '<memory>') {
 }
 
 function git(root, args) {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
 }
 
 export function trackedCodePaths(root = process.cwd()) {

@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   guard:
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -362,9 +362,9 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "EXECUTOR=github-hosted"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "KNOWLEDGE_COMPILER_GATE=1"
           echo "CLAIM_SEAL_GATE=1"
           echo "BANDA_COMPASS_GATE=1"
@@ -391,7 +391,7 @@ jobs:
   canonical-visual-posters:
     name: 🧩 Cartazes canônicos — hashes e elos semânticos
     if: github.repository == 'ServerVpss/CentralDark' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read

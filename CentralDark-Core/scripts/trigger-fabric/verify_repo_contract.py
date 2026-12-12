@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 from pathlib import Path
-import json, sys, re, subprocess
+import json
+import re
+import subprocess
+import sys
 
 # Reuse the portable-root/identity policy already enforced by this gate:
 # locate by the script and canonical markers, never by a machine's drive or cwd.
@@ -34,6 +37,21 @@ def resolve_contract_root(explicit=None):
         return children[0]
     raise RuntimeError('CENTRALDARK_REPO_ROOT_AMBIGUOUS' if children else 'CENTRALDARK_REPO_ROOT_NOT_FOUND')
 
+def git_worktree_identity(root):
+    """Return the physical Git root and native prefix of a worktree directory."""
+    git = ['git', '-C', str(root), 'rev-parse']
+    git_root = Path(subprocess.check_output(
+        [*git, '--show-toplevel'], encoding='utf-8').rstrip('\r\n')).resolve()
+    raw = subprocess.check_output([*git, '--show-prefix'], encoding='utf-8').rstrip('\r\n')
+    prefix = raw.removesuffix('/')
+    parts = prefix.split('/') if prefix else []
+    if (raw and not raw.endswith('/') or
+            any(part in ('', '.', '..') or '\\' in part for part in parts) or
+            not os.path.samefile(git_root.joinpath(*parts), root)):
+        raise ValueError('GIT_CORE_PREFIX_INVALID')
+    return git_root, prefix
+
+
 def inspect_workflow_locations(root):
     """Definition identity and GitHub entrypoint materialization are different facts."""
     root = root.resolve()
@@ -45,10 +63,7 @@ def inspect_workflow_locations(root):
               'entrypoint_scope': 'GIT_INDEX_AND_WORKTREE_ONLY',
               'status': 'UNKNOWN', 'runtime_status': 'NOT_PROVEN'}
     try:
-        git_root = Path(subprocess.check_output(
-            ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
-            text=True, stderr=subprocess.DEVNULL).strip()).resolve()
-        core_rel = root.relative_to(git_root)
+        git_root, core_prefix = git_worktree_identity(root)
         index_entries = {}
         raw_index = subprocess.check_output(
             ['git', '-C', str(git_root), 'ls-files', '--stage', '-z', '--', '.github/workflows'],
@@ -63,7 +78,7 @@ def inspect_workflow_locations(root):
         tracked = {path for path, entries in index_entries.items()
                    if len(entries) == 1 and entries[0][0] in ('100644', '100755')
                    and entries[0][2] == '0'}
-        report.update(git_root=str(git_root), core_relative_to_git=core_rel.as_posix())
+        report.update(git_root=str(git_root), core_relative_to_git=core_prefix or '.')
         core_dir = root / '.github/workflows'
         root_dir = git_root / '.github/workflows'
         if not core_dir.is_dir():
@@ -327,7 +342,6 @@ def classify_observation(item):
 def inspect_ref_deviations(root, ref, observations=()):
     import hashlib
     from collections import Counter
-    from pathlib import PurePosixPath
     if not re.fullmatch(r'[0-9a-f]{40}', ref):
         raise ValueError('PINNED_FULL_COMMIT_REQUIRED')
     git_root = Path(subprocess.check_output(['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
@@ -545,6 +559,15 @@ def self_test_deviations():
 
 
 args = sys.argv[1:]
+if len(args) == 2 and args[0] in ('--git-core-identity', '--git-path-identity'):
+    try:
+        root = resolve_contract_root(args[1]) if args[0] == '--git-core-identity' else Path(args[1]).resolve()
+        git_root, prefix = git_worktree_identity(root)
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+        print(json.dumps({'status': 'UNKNOWN', 'reason': type(exc).__name__}))
+        sys.exit(2)
+    print(json.dumps({'git_root': str(git_root), 'core_prefix': prefix}))
+    sys.exit(0)
 if args == ['--self-test-deviations']:
     self_test_deviations()
     sys.exit(0)
@@ -591,11 +614,14 @@ checks.append({'path': '.github/workflows (git root)',
 
 def check(path, needles=(), classification='PROVEN_IN_REPO'):
     p=ROOT/path
-    ok=p.exists(); missing=[]; text=''
+    ok=p.exists()
+    missing=[]
+    text=''
     if ok and needles:
         text=p.read_text(encoding='utf-8',errors='replace')
         for needle in needles:
-            if needle not in text: missing.append(needle)
+            if needle not in text:
+                missing.append(needle)
         ok=ok and not missing
     checks.append({'path':path,'classification':classification,'ok':ok,'missing':missing})
 
@@ -623,8 +649,10 @@ def check_values(path, expected, classification='PROVEN_VALUE_IN_REPO'):
     (KEY=v ou KEY: v) precisa ter o valor exigido; contradição ou valor trocado reprova."""
     p=ROOT/path
     if not p.exists():
-        checks.append({'path':path,'classification':classification,'ok':False,'missing':['FILE_MISSING']}); return
-    text=p.read_text(encoding='utf-8',errors='replace'); problems=[]
+        checks.append({'path':path,'classification':classification,'ok':False,'missing':['FILE_MISSING']})
+        return
+    text=p.read_text(encoding='utf-8',errors='replace')
+    problems=[]
     for key,want in expected.items():
         pat=re.compile(r'(?<![A-Za-z0-9_])'+re.escape(key)+r'\s*[:=]\s*"?([^\s"#`|,;)]+)')
         found=[]
@@ -633,8 +661,10 @@ def check_values(path, expected, classification='PROVEN_VALUE_IN_REPO'):
             if active.lstrip().startswith('#') and not active.lstrip().startswith('# '):
                 continue
             found+=pat.findall(active)
-        if not found: problems.append(f'{key}: ausente')
-        elif any(f!=want for f in found): problems.append(f'{key}: {found} esperado {want}')
+        if not found:
+            problems.append(f'{key}: ausente')
+        elif any(f!=want for f in found):
+            problems.append(f'{key}: {found} esperado {want}')
     checks.append({'path':path,'classification':classification,'ok':not problems,'missing':problems})
 
 SOUL_AFFECTING_OWNERS=('AGENTS.md','LEIA-ME-IA.md','CLAUDE.md','CENTRALDARK_AI_BOOT.yaml','docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml')
@@ -663,7 +693,7 @@ def check_soul_sync(classification='SOUL_SYNC_CURRENT_FOR_FIXED_POINT'):
     if not m:
         problems.append('SOUL_SYNC_ANCHOR ausente na SOUL')
     else:
-        anchored=dict(l.split('=',1) for l in m.group(1).strip().splitlines() if '=' in l)
+        anchored=dict(line.split('=', 1) for line in m.group(1).strip().splitlines() if '=' in line)
         for owner in SOUL_AFFECTING_OWNERS:
             cur=_git_blob_sha1(owner)
             if anchored.get(owner)!=cur:
@@ -680,12 +710,14 @@ def check_neurolink_numeric_chain(path='docs/CONSCIENCIA/APRENDIZADOS.md', start
     p=ROOT/path
     problems=[]
     if not p.exists():
-        checks.append({'path':path,'classification':classification,'ok':False,'missing':['FILE_MISSING']}); return
+        checks.append({'path':path,'classification':classification,'ok':False,'missing':['FILE_MISSING']})
+        return
     text=p.read_text(encoding='utf-8',errors='replace')
     matches=list(re.finditer(r'(?m)^###\s+(\d+)\.', text))
     sections={}
     for i,m in enumerate(matches):
-        n=int(m.group(1)); end=matches[i+1].start() if i+1 < len(matches) else len(text)
+        n=int(m.group(1))
+        end=matches[i+1].start() if i+1 < len(matches) else len(text)
         body=text[m.start():end]
         # Front A preserves historical headings with repeated legacy numbers.
         # Only explicit NeuroLink cognitive lessons belong to the strict Front B chain.
@@ -705,10 +737,12 @@ def check_neurolink_numeric_chain(path='docs/CONSCIENCIA/APRENDIZADOS.md', start
         highest=max(sections)
         expected=list(range(start, highest+1))
         missing_ids=[n for n in expected if n not in sections]
-        if missing_ids: problems.append('NUMERIC_GAP:'+','.join(map(str,missing_ids)))
+        if missing_ids:
+            problems.append('NUMERIC_GAP:'+','.join(map(str,missing_ids)))
         for n in expected:
             body=sections.get(n,'')
-            if not body: continue
+            if not body:
+                continue
             if f'LEARNING_ID={n}' not in body:
                 problems.append(f'{n}:LEARNING_ID_MISSING_OR_WRONG')
             if n == start:
@@ -725,11 +759,14 @@ def check_neurolink_numeric_chain(path='docs/CONSCIENCIA/APRENDIZADOS.md', start
 
 def check_absent(path, forbidden=(), classification='PROVEN_ABSENT_IN_REPO'):
     p=ROOT/path
-    ok=p.exists(); violations=[]; text=''
+    ok=p.exists()
+    violations=[]
+    text=''
     if ok:
         text=p.read_text(encoding='utf-8',errors='replace')
         for pattern in forbidden:
-            if re.search(pattern,text): violations.append(pattern)
+            if re.search(pattern,text):
+                violations.append(pattern)
         ok=not violations
     checks.append({'path':path,'classification':classification,'ok':ok,'missing':violations})
 
@@ -2074,7 +2111,6 @@ checks.append({
 })
 
 # Verificar isenção de branch (R2 - config CI autorizada)
-import os
 current_branch = os.environ.get('GITHUB_HEAD_REF') or os.environ.get('GITHUB_REF_NAME', '')
 current_sha = os.environ.get('GITHUB_SHA', '')[:12]
 

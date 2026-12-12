@@ -24,7 +24,7 @@ concurrency:
 jobs:
   validar:
     name: 🧩 Porta, identidade e governança canônica estão íntegras?
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -88,6 +88,7 @@ jobs:
         working-directory: CentralDark-Core
         run: |
           set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
           python3 scripts/trigger-fabric/verify_repo_contract.py . | tee "$RUNNER_TEMP/centraldark-contract.txt"
           grep -q '^REPO_CONTRACT_VERIFY=PASS$' "$RUNNER_TEMP/centraldark-contract.txt"
           grep -q '^CANONICAL_RUNNER_POLICY=PASS$' "$RUNNER_TEMP/centraldark-contract.txt"
@@ -374,12 +375,12 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted-linux"
+          echo "EXECUTOR=github-hosted-linux"
           echo "RUNNER_POLICY_SCOPE=ALL_ROOT_WORKFLOWS"
           echo "GITHUB_HOSTED_RUNNER_ALLOWED=0"
           echo "ANY_BRANCH_PUSH_GATED=1"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=BLOCKED_UNAPPROVED_SELF_HOSTED"
           echo "CENTRALDARK_ROOT_ONLY=1"
           echo "WORKFLOW_REUSE_REQUIRED=1"
           echo "AI_DETERMINISTIC_FALLBACK_REQUIRED=1"
