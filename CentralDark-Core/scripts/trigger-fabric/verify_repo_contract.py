@@ -34,6 +34,31 @@ def resolve_contract_root(explicit=None):
         return children[0]
     raise RuntimeError('CENTRALDARK_REPO_ROOT_AMBIGUOUS' if children else 'CENTRALDARK_REPO_ROOT_NOT_FOUND')
 
+def inspect_external_runner_dependencies(root):
+    # Check Git entrypoints and reusable Core definitions, including action locks.
+    root = root.resolve()
+    git_root = Path(subprocess.check_output(
+        ['git', '-C', str(root), 'rev-parse', '--show-toplevel'],
+        text=True, stderr=subprocess.DEVNULL).strip()).resolve()
+    findings = []
+    forbidden = re.compile(
+        r'(?i)(?:useblacksmith/[a-z0-9_.-]+|blacksmith-\d+vcpu-[a-z0-9_.-]+|windows-latest-32(?:-arm)?-core)')
+    for base in sorted({git_root / '.github', root / '.github'}):
+        paths = [base / 'actionlint.yaml', base / 'workflows/actions.lock']
+        for directory in (base / 'workflows', base / 'actions'):
+            paths.extend(p for p in directory.rglob('*') if p.suffix in ('.yml', '.yaml'))
+        for path in sorted(set(paths)):
+            if not path.is_file():
+                continue
+            for n, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                if line.lstrip().startswith('#'):
+                    continue
+                for hit in forbidden.finditer(line):
+                    findings.append({'path': path.relative_to(git_root).as_posix(),
+                                     'line': n, 'dependency': hit.group()})
+    return findings
+
+
 def inspect_workflow_locations(root):
     """Definition identity and GitHub entrypoint materialization are different facts."""
     root = root.resolve()
@@ -161,6 +186,14 @@ def self_test_locations():
             assert resolve_contract_root(str(git_root)) == core.resolve()
             subprocess.run(['git', '-C', str(git_root), 'init', '-q'], check=True, capture_output=True)
             subprocess.run(['git', '-C', str(git_root), 'add', '.'], check=True, capture_output=True)
+            assert not inspect_external_runner_dependencies(core)
+            probe = defs / 'provider-probe.yml'
+            probe.write_text('runs-on: blacksmith-4vcpu-ubuntu-2404\n'
+                             'uses: useblacksmith/checkout@v1\n', encoding='utf-8')
+            assert len(inspect_external_runner_dependencies(core)) == 2
+            probe.write_text('runs-on: ubuntu-24.04\nuses: actions/checkout@v7\n', encoding='utf-8')
+            assert not inspect_external_runner_dependencies(core)
+            probe.unlink()
             before = inspect_workflow_locations(core)
             assert before['runtime_status'] == 'NOT_PROVEN'
             if nested:
@@ -2518,6 +2551,14 @@ check_command(
     [sys.executable, str(ROOT/'scripts/trigger-fabric/verify_jukebox.py'), '--check', str(ROOT)],
     classification='JUKEBOX_ORDER_AZ_NUMERIC_EXECUTABLE_GATE',
 )
+
+external_runner_dependencies = inspect_external_runner_dependencies(ROOT)
+checks.append({
+    'path': '.github/workflows + .github/actions + actions.lock (Git root/Core)',
+    'classification': 'NO_EXTERNAL_PAID_RUNNER_DEPENDENCY',
+    'ok': not external_runner_dependencies,
+    'missing': external_runner_dependencies,
+})
 
 failed=[c for c in checks if not c['ok'] and not c.get('exempted', False)]
 print(json.dumps({'checks':checks,'failed':len(failed),'runner_violations':runner_violations},ensure_ascii=False,indent=2))
