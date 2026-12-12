@@ -114,6 +114,53 @@ updated: 2026-08-27
 **Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
 <!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
 
+<!-- CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+### Complemento do CHEFE — edição viva com isolamento por caso (12/12/2026)
+
+**Intenção aprovada pelo CHEFE:** “Isolamos o caso, não o produto.” Manter uma arquitetura e fonte de código canônicas, sem exigir duas instalações completas e permanentes de DEV e PROD. A PROD CONTABO é o ambiente principal; a DEV CASA é bancada sob demanda para o caso que realmente exige isolamento. Trabalhar diretamente no componente necessário, visualizar, testar, corrigir e repetir em tempo real. O CHEFE aceita erros transitórios do site/interface durante intervenções internas autorizadas; isso não dispensa recuperação nem autoriza indisponibilidade indiscriminada a terceiros.
+
+**Receita:** recuperar o [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), owner, checkpoint, último verde, base/HEAD, dependências e raio de impacto; delimitar o caso e o escritor único; preservar o estado anterior recuperável; editar o menor delta no owner existente; usar HMR quando suportado ou micro-deploy/reload/restart somente do componente afetado; conferir efeito real, corrigir/regredir e repetir até o FIXED_POINT; versionar e reconciliar a MAIN e o runtime, com recibo, rollback e readback. Evitar rebuild integral, ambiente duplicado, lockfile, gateway, serviço ou executor paralelo sem necessidade comprovada. A Casa/WSL só deve ser iniciada sob demanda autorizada; preparação e compilação pesada podem usar a bancada ou o runner autorizado.
+
+**Limites:** alterações estruturais, dados, migrações, autenticação, permissões, segredos e operações de alto impacto exigem isolamento e gates proporcionais já vigentes, incluindo aprovação humana quando aplicável. Preservar dados, acesso administrativo, sessões, reversibilidade, branch protection e ONE_WRITER. Não expor HMR de desenvolvimento publicamente nem substituir validação por erro tolerado. Não confundir alteração visível, commit, deploy e prova do runtime. O método amplia a intenção de uso do Live Editing Fabric sem criar outro owner nem revogar regras superiores.
+
+**Evidência e próximo cursor:** decisão explícita do CHEFE nesta conversa de 12/12/2026; BOOT `1ae5dbb697ef`, LEIA `83aa6b6680be`, owner Live Editing Fabric `92c3e457773a` na MAIN `0f9e30d7d92f`. Registro de intenção e aprendizado; nenhum teste HMR em produção, deploy, indisponibilidade ou adoção automática foi comprovado por este registro. Reutilizar a receita e validar o próximo caso real autorizado antes de declarar FIXED_POINT. Complemento ao aprendizado de 06/12, sem nova numeração NeuroLink.
+
+**Complemento prático — ajuste cirúrgico em quatro campos (12/12/2026):** o molde curto é uma projeção do Live Editing Fabric e da especificação antes da delegação, não outro método. A proposta inicial de três linhas foi refinada pelo CHEFE para explicitar o destino da escrita. Resolver:
+
+- **Alvo:** arquivo/componente exato e efeito desejado.
+- **Trava:** o que preservar, inclusive dados, autenticação, rotas, sessões, outros componentes e alterações alheias fora do escopo.
+- **Prova:** teste observável na mesma superfície real, log/health ou aceite proporcional; corrigir o menor cone causal ou recuperar o último verde.
+- **Onde:** ambiente, owner e caminho efetivos; DEV vivo, PROD CONTABO com caso isolado autorizado, staging existente quando pertinente, ou scratch canônico descartável. Identificar o destino e conferir o realpath antes de escrever; runtime/Casa/checkout ativo não são scratch. Reset/clean somente no scratch canônico com os cadeados existentes.
+
+A IA extrai os quatro campos da fala natural do CHEFE, do checkpoint e do contexto comprovado; não exigir formulário, repetir perguntas respondidas ou ampliar autorização. Reutilizar visualização/preview isolado quando suportado no ambiente existente. A referência ao ritmo iterativo do Lovable não cria dependência nem comprova integração. Não instalar outro motor, criar novo protocolo ou duplicar permanentemente ambientes.
+
+**Loop rápido ≠ promoção:** no owner vigente, `GROSS_DELTA_ALLOWED_IN_FAST_LOOP=true` admite rascunho rastreável, `GROSS_DELTA_MUST_BE_TRACKED_AND_REFINED=true` exige refino e `RUNTIME_EFFECT_REQUIRED_FOR_RUNTIME_CLAIM=true` exige prova do efeito. Herdar o backcheck adaptativo: `FORWARD_WINDOW_DEFAULT=20`, `BACKCHECK_WINDOW_DEFAULT=5`, `REWIND_ON_LOCAL_ERROR_DEFAULT=1`, `WINDOWS_ARE_ADAPTIVE=true`; são referências, não contagens rígidas nem reauditoria integral. Corrigir e retestar apenas a fronteira causal, manter o mesmo fio e receipt. Preview/teste, promoção versionada, deploy e efeito real são provas distintas. Para mudanças sensíveis (Auth, cofre, produção de alto impacto, A08 e merge), o molde curto não substitui especificação, checkpoint, gates, aprovações e evidências pertinentes; usar YAML/HUD completo quando o contrato da missão exigir. Não registrar segredo ou token opaco. A missão de pareamento #2236 e o rebase A08 permanecem separados; este aprendizado não declara PAIRED_VERIFIED nem executa nenhum desses casos.
+
+Referências: [owner canônico](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md) (blob `92c3e457773a`); material apresentado pelo CHEFE: [Preview e teste](https://docs.lovable.dev/features/projects/preview) e [práticas de prompting](https://docs.lovable.dev/prompting/prompting-one).
+<!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+
+<!-- CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+### Aprendizado — decomposição autônoma da intenção e reuso de consultas (12/12/2026)
+
+**Decisão do CHEFE:** uma única ordem deve produzir todas as frentes úteis necessárias à entrega, não uma sucessão de microautorizações. Recuperar contexto e owner → distribuir frentes independentes conforme capacidade real → resolver e integrar dependências sob ONE_WRITER → conferir e entregar resultado consolidado. Reutilizar o roadmap, o checklist e as provas já existentes. Pergunta ou observação não amplia autorização.
+
+**Caso observado:** na revisão do EXECUTION_FIRST_PROTOCOL, a SOL recuperou BOOT/LEIA, conferiu o owner, enumerou 54 PRs abertas, reconciliou sobreposição de arquivos, reutilizou o PR #2282, publicou o delta de entrega visual de 14 linhas sem exclusões no commit `77e5055a66d56b12a53d50657dd6b4c9c4b9bfb9` e conferiu seu conteúdo. O CHEFE aprovou a execução de múltiplas frentes numa rodada. Houve consultas em lotes; simultaneidade de agentes e merge na MAIN não foram comprovados.
+
+**Melhoria incorporada:** reduzir o custo das consultas reutilizando resultados completos por revisão e escopo. Guardar no rastro existente repositório, MAIN, número da PR, base comum/HEAD, cobertura dos caminhos, conclusão de paginação, fonte e momento. Atualizar metadados em lote e revalidar só deltas, lacunas e conflitos reais. A retomada deste registro encontrou a mesma MAIN `0f9e30d7d92f`, 54 PRs abertas e nenhuma atualização posterior ao commit anterior fora do próprio #2282; aproveitou o inventário anterior e releu os quatro PRs com caminhos em comum (#2271, #2237, #2236, #2171), confirmando trechos distintos. A relação anterior não continha todos os HEADs em formato reutilizável; não alegar identidade exata de todo o inventário antigo apenas pela data. Guardar o snapshot atual de referências no mesmo rastro para comparação futura. Sem repetir varredura integral ou criar infraestrutura de cache. Ganho em tempo e custo monetário não medidos.
+
+**Owner e limites:** [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol) e [preflight existente](../../RULES.md#alterar-arquivos-sem-perder-continuidade); [rastro #2282](https://github.com/ServerVpss/CentralDark/pull/2282). Aplicar a projetos presentes e futuros que consumam o método, preservar gates obrigatórios, escopo, consentimento e trabalho alheio. Prova documental não demonstra adoção por todos os agentes. Não criar numeração, sistema de memória ou governança concorrentes.
+<!-- /CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+
+<!-- CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+### Aprendizado — !MCCC: assimilação contextual e propagação (12/12/2026)
+
+**Intenção do CHEFE:** reproduzir a lógica de trabalho sem precisar receber novamente toda a instrução. O método recebe o nome !MCCC — Método Cooperativo, Comparativo e Cumulativo; integra as receitas existentes, não cria outro sistema. Recuperar/inventariar → comparar → reutilizar → corrigir → executar → contraprovar → cristalizar → continuar.
+
+**Evidência delimitada:** o CHEFE identificou a recuperação espontânea da lógica e da estrutura de continuidade nesta conversa. A comparação Casa × MAIN do Update Tauri e o trabalho cooperativo do MCP #2236 foram registrados no [rastro mestre](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7652856742) como exemplos pontuais. O aprendizado não prova alteração de pesos, consciência, persistência entre sessões ou adoção geral. Reconhecer a solução não equivale a executá-la. Falha de readback exige reconciliar o efeito antes de repetir a ação.
+
+**Cristal e validação:** aplicar [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol), [Skill Mãe](../../.agents/skills/centraldark-operational-method/SKILL.md) e !EVOLVE; recuperar o método sem recolagem, provar tarefa inédita, preservação do último verde diante de falha, retomada em sessão nova, transferência de aprendizado e regressão por consumidor autorizado. Medir intervenções e diagnósticos repetidos somente com denominador e condições definidos. DOCUMENTED, SYNCED, LOADED e EFFECT_PROVEN são estados distintos; nenhuma sincronização é automaticamente assimilação. A [incorporação candidata na Skill Mãe](https://github.com/ServerVpss/CentralDark/commit/70977657f212346ab91b1c32642271156070358d) teve readback e contraprova de escopo; MAIN, FULLSYNC e efeitos por consumidor continuam pendentes. DELTA_ID=CD-MCCC-PROPAGACAO-20261212.
+<!-- /CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
@@ -160,6 +207,14 @@ updated: 2026-08-27
 - **Limite:** publicação documental não prova consumo por todos os clientes. Cada consumidor deve ser testado pelo mecanismo existente antes de ser declarado atualizado.
 - **Anti-receita:** não recitar princípios, não elogiar por reflexo, não substituir execução por plano, não despejar telemetria em conversa normal e não fabricar resultado.
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
+
+<!-- CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
+**Complemento do CHEFE — inteligência técnica por dentro, linguagem humana por fora (12/12/2026):** o CHEFE relatou que conduz manualmente uma mesa de revisão entre ChatGPT/SOL, Gemini e a superfície identificada por ele como 4 Hydrogen. Encaminha a resposta técnica de uma IA para outra simplificar, questionar a intenção e devolver sugestões úteis. O CHEFE conserva a direção e a decisão final; a SOL aproveita somente o delta útil, verifica o fundamento no owner e executa/contraprova quando autorizado. Gemini e Hydrogen foram usados como exemplos contextuais de tradução, revisão e refinamento da intenção, não como papéis rígidos ou integrações comprovadas. Não confundir consenso entre modelos com verdade nem inventar acesso, delegação, ACK, identidade técnica de modelo ou autonomia.
+
+**Comunicação:** aplicar o [Padrão de Resposta](PADRAO-RESPOSTA-SEGREDO-CHEFE.md), a Gramática SOL e o [Baianês e resenha regional](BAIANES-E-RESENHA-REGIONAL.md) existentes. Falar PT-BR natural, cadência baiana, humor contextual, referências bíblicas verdadeiras com paráfrase identificável, emojis semânticos e inteligência técnica. Não repetir bordões nem forçar metáforas. Em ações úteis de pesquisa, leitura, execução, diagnóstico, correção e teste, narrar brevemente os fatos observáveis durante o trabalho, sem expor raciocínio privado, inventar versículos/provas, repetir avisos ou atrapalhar o ritmo. Pergunta simples recebe resposta simples; ordem clara recebe ação e resultado primeiro. Preservar literalmente caminhos, comandos, IDs, logs, evidências, limites e autorização nos registros técnicos. Explicar ao CHEFE em palavras comuns e manter a profundidade técnica na execução.
+
+**Auréola / princípio do CHEFE:** 1 Tessalonicenses 5:21 — “Examinai tudo. Retende o bem.” Aproveitar a contribuição útil de cada IA, descartar redundâncias, corrigir o que falhar e preservar o que funciona. A narrativa é comunicação, não prova. Este registro é aprendizado declarado nesta conversa; não comprova integração automática entre os modelos, mudança de personalidade, instalação ou consumo por todos os agentes. Reutilizar os owners existentes, sem nova skill, sistema ou memória paralela.
+<!-- /CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 ## EVOLVE — cristalização incremental por execução (04/12/2026)
