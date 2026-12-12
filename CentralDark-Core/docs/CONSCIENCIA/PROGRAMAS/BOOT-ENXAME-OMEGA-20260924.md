@@ -241,3 +241,28 @@ O ganho material é incorporar ao OMEGA uma estratégia de pesquisa que já cabe
 
 Nada nesta absorção autoriza fanout cego, gasto sem limite ou mutação paralela.
 
+## 8. Enxame Ômega visual — quantidade, alvos e cursores (05/12/2026)
+
+<!-- CENTRALDARK_OMEGA_VISUAL_PARALLEL_COUNT_20261205 -->
+Decisão expressa do CHEFE: na abertura de toda nova rodada de delegação cooperativa visual, por SOL, Hermes, Codex, Dot ou outro motor autorizado, perguntar literalmente:
+
+> Com quantos agentes visuais em paralelo vamos trabalhar hoje, CHEFE?
+
+Registrar a resposta inteira positiva em VISUAL_AGENTS_REQUESTED, vinculada ao GOAL_ID e ROUND_ID. Se a quantidade já foi informada nesta rodada, registrar e não repetir a pergunta. Na retomada, recuperar a decisão e os handoffs existentes. Sem N, não despachar novos inputs visuais; leitura/mapeamento preparatório não mutante pode continuar. Não acrescentar esse gate a conversa simples, execução individual ou enxame não visual. Mudança de N exige reconciliar trabalhos ativos, sem interrupção ou duplicidade automática.
+
+```text
+ASK_VISUAL_AGENT_COUNT → RECORD_REQUESTED_N
+→ MAP_CURRENT_MONITORS_WINDOWS_EDITORS → RECOVER_ACTIVE_HANDOFFS
+→ MEASURE_CAPACITY_AND_AUTHORIZATION → ASSIGN_DISJOINT_SCOPES
+→ N_EFFECTIVE_WITHIN_REQUESTED_AND_PROVEN_LIMITS
+→ ONE_NATIVE_CUA_SESSION_PER_ACTIVE_VISUAL_EXECUTOR
+→ FANOUT_AGENT_WORK / ONE_COORDINATED_INPUT_WRITER
+→ READBACK_PER_TARGET → FANIN + REALITY_JUDGE → RECEIPT + NEXT_CURSOR
+```
+
+N é o teto solicitado, não quota artificial: usar somente agentes, alvos e capacidade reais; registrar requested/effective/active e motivo de redução. Um cursor por agente visual em ação, não por agente textual, juiz ou monitor arbitrário. Identificar janela, aba, editor e sessão reais antes do despacho; preservar ONE_WRITER_PER_SCOPE, autorização, limites efetivos, rascunhos e trabalhos anteriores. Agentes e cursores podem coexistir em paralelo, enquanto inputs que disputam daemon, foco, clipboard ou alvo são coordenados pelo writer existente.
+
+**Prova recuperada, não repetir:** em 25/11/2026 a receita CENTRALDARK_CURSOR_MOUSE_DEMO comprovou quatro cursores simultaneamente visíveis e quatro sessões Cua, rota 4→2→1→3→4, cleanup, mouse físico intocado; presets 30/50/100 com run IDs 805578b8, f6851b04, effefb90, todos completed/cleanup=true. Quatro escritores concorrentes de input causaram timeout no daemon então medido. Preservar PARALLEL_VISUAL_COORDINATED=true e WINDOWS_TRUE_CONCURRENT_INPUT=false nesse fingerprint histórico; não transformar concorrência visual em prova de cliques simultâneos. Só habilitar concorrência de inputs se novo cone afetado tiver capacidade e contraprova explícitas, sem contornar limites. Não reexecutar prova anterior válida.
+
+Reutilizar [Skill visual, demonstração canônica](../../../.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/SKILL.md#demonstração-canônica--cursormouse-coordenado), [recibo dos presets](../../../.agents/skills/centraldark-operational-method/catalogo/comprovacoes/cursor-mouse-speed-presets-20261125.json), [receita visual da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e [delegação econômica com prova](../../../.agents/skills/centraldark-operational-method/references/delegacao-economica-com-prova.md). MODO_COOPERATIVO segue BOOT/Master Cycle, sem novo orquestrador, mouse, overlay, fila, autoridade ou runtime. Prova de despacho/ACK/resultado e sinal visual são distintas.
+<!-- /CENTRALDARK_OMEGA_VISUAL_PARALLEL_COUNT_20261205 -->

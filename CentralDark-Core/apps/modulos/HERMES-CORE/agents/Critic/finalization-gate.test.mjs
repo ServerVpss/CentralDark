@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { auditarFinalizacao, resultadoAprovadoPeloCritic } from './agent.mjs';
+import { resolveWriterTrace, classifyWriterResult } from '../Executor/agent.mjs';
 
 const concluir = (extra = {}) => ({
   terminou: true,
@@ -258,7 +259,7 @@ test('T14: aprendizado só passa com read-back dos dois destinos emitido pelo Ex
   assert.equal(aprovado.receipt.mutation_proofs[0].proof_kind, 'DUAL_STORE_READBACK');
 });
 
-test('T14: git commit_push só passa com confirmação do HEAD remoto', () => {
+test('T14: git commit_push só passa com HEAD remoto e faxina comprovada', () => {
   const base = {
     etapa_titulo: 'push', ferramenta: 'git', args: { acao: 'commit_push' }, ok: true,
   };
@@ -268,9 +269,14 @@ test('T14: git commit_push só passa com confirmação do HEAD remoto', () => {
   assert.equal(bloqueado.aprovado, false);
   assert.match(bloqueado.parecer, /REMOTE_HEAD_VERIFIED/);
 
+  const semFaxina = auditarFinalizacao({
+    missao: 'x', decisao: concluir(), historico: [{ ...base, resultado: `REMOTE_HEAD_VERIFIED=${'a'.repeat(40)}` }],
+  });
+  assert.equal(semFaxina.aprovado, false);
+  assert.match(semFaxina.parecer, /WORKTREE_CLEANUP=PASS/);
   const aprovado = auditarFinalizacao({
     missao: 'x', decisao: concluir(),
-    historico: [{ ...base, resultado: `REMOTE_HEAD_VERIFIED=${'a'.repeat(40)}` }],
+    historico: [{ ...base, resultado: `REMOTE_HEAD_VERIFIED=${'a'.repeat(40)}\nHERMES_EXECUTOR_WORKTREE_CLEANUP=PASS` }],
   });
   assert.equal(aprovado.aprovado, true);
   assert.equal(aprovado.receipt.mutation_proofs[0].proof_kind, 'REMOTE_HEAD_READBACK');
@@ -380,4 +386,31 @@ test('receipt é determinístico para a mesma entrada', () => {
   const a = auditarFinalizacao({ missao: 'x', decisao: concluir(), historico });
   const b = auditarFinalizacao({ missao: 'x', decisao: concluir(), historico });
   assert.deepEqual(a.receipt, b.receipt);
+});
+
+test('Executor reutiliza PR explícito ou configurado e bloqueia conflitos antes do shell', () => {
+  assert.equal(resolveWriterTrace({}, {}).ok, false);
+  assert.equal(resolveWriterTrace({ pr_number: 'x' }, {}).ok, false);
+  assert.equal(resolveWriterTrace({ pr_number: 2236 }, { WRITER_TRACE_PR: '2210' }).ok, false);
+  assert.equal(resolveWriterTrace({ pr_number: 2236 }, { WRITER_TRACE_REPO: 'other/repo' }).ok, false);
+  assert.deepEqual(resolveWriterTrace({ pr_number: 2236 }, {}), { ok: true, pr: '2236', repo: 'ServerVpss/CentralDark' });
+  assert.equal(resolveWriterTrace({}, { WRITER_TRACE_PR: '2236' }).pr, '2236');
+});
+
+test('Executor preserva distinção entre publicação e faxina mesmo com saída longa ou exit não zero', () => {
+  const remote = 'REMOTE_HEAD_VERIFIED=' + 'a'.repeat(40);
+  const clean = 'HERMES_EXECUTOR_WORKTREE_CLEANUP=PASS';
+  const pending = 'HERMES_EXECUTOR_PENDING_CLEANUP reason=UNCLASSIFIED_RESIDUE';
+  const good = classifyWriterResult('x'.repeat(5000) + '\n' + remote + '\n' + clean, '', 0);
+  assert.equal(good.ok, true);
+  assert.equal(good.cleanup_verified, true);
+  assert.match(good.saida, /^REMOTE_HEAD_VERIFIED=.*\nHERMES_EXECUTOR_WORKTREE_CLEANUP=PASS/);
+  for (const [out, err, rc] of [[remote, '', 0], [remote + '\n' + clean, pending, 0], [remote + '\n' + clean, '', 1]]) {
+    const r = classifyWriterResult(out, err, rc);
+    assert.equal(r.ok, false);
+    assert.equal(r.publication_verified, true);
+    assert.equal(r.cleanup_verified, false);
+    assert.match(r.saida, /^PUBLISH_VERIFIED_CLEANUP_PENDING/);
+  }
+  assert.equal(classifyWriterResult('Everything up-to-date', '', 0).ok, false);
 });

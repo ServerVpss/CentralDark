@@ -1,4 +1,6 @@
 import { Resvg } from '@resvg/resvg-js';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const DEFAULT_PNG_WIDTH = 800;
 export const MIN_PNG_WIDTH = 100;
@@ -65,13 +67,28 @@ export function prepareSvgForPng(svg) {
   return { svg: prepared, background };
 }
 
+// Explicit Arial requests on Windows must not resolve to an unrelated system
+// fallback font. Keep the existing font discovery for all other requests.
+function pngFontOptions(svg) {
+  if (process.platform === 'win32' && /font-family:\s*['"]?Arial['"]?\s*[,;]/i.test(svg)) {
+    const dir = join(process.env.WINDIR || 'C:\\Windows', 'Fonts');
+    const files = ['arial.ttf', 'arialbd.ttf', 'ariali.ttf', 'arialbi.ttf']
+      .map(name => join(dir, name)).filter(existsSync);
+    if (files.length >= 2 && existsSync(join(dir, 'arial.ttf'))) {
+      return { loadSystemFonts: false, fontFiles: files, defaultFontFamily: 'Arial',
+        sansSerifFamily: 'Arial', serifFamily: 'Arial', monospaceFamily: 'Arial' };
+    }
+  }
+  return { loadSystemFonts: true };
+}
+
 export function renderSvgForPng(svg, width = DEFAULT_PNG_WIDTH) {
   const validWidth = parsePngWidth(width);
   const prepared = prepareSvgForPng(svg);
   const renderer = new Resvg(prepared.svg, {
     fitTo: { mode: 'width', value: validWidth },
     ...(prepared.background && { background: prepared.background }),
-    font: { loadSystemFonts: true },
+    font: pngFontOptions(prepared.svg),
   });
 
   return renderer.render();

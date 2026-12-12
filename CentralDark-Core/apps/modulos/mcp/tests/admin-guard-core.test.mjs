@@ -89,18 +89,25 @@ test("getCanonicalExpectation devolve versão e lista congelada", () => {
   assert.deepEqual([...exp.expectedDestructiveNames].sort(), [...CANONICAL_DESTRUCTIVE_TOOLS].sort());
 });
 
-test("politica expandida: 20 conhecidos, 12 aprovados e 8 em revisao sem falso count_mismatch", async () => {
+test("politica expandida: manifesto aprovado e quarentena sem falso count_mismatch", async () => {
   const exp = getCanonicalExpectation();
   const reviews = DESTRUTIVAS_EM_REVISAO.map((e) => ({name:e.nome, annotations:{destructiveHint:true}}));
   const tools = [...makeRuntime().tools, ...reviews];
-  assert.equal(CANONICAL_KNOWN_DESTRUCTIVE_TOOLS.length, 20);
-  assert.equal(exp.expectedDestructiveCount, 12);
-  assert.equal(exp.expectedKnownDestructiveCount, 20);
+  const manifest = JSON.parse(fs.readFileSync(
+    new URL("../manifesto-destrutivas.json", import.meta.url), "utf8"));
+  const approvedNames = manifest.destrutivasAprovadas.map(e => e.nome).sort();
+  const reviewNames = manifest.destrutivasEmRevisao.map(e => e.nome).sort();
+  const knownNames = [...approvedNames, ...reviewNames].sort();
+  assert.equal(new Set(knownNames).size, knownNames.length);
+  assert.deepEqual([...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS].sort(), knownNames);
+  assert.deepEqual([...CANONICAL_DESTRUCTIVE_TOOLS].sort(), approvedNames);
+  assert.equal(exp.expectedDestructiveCount, approvedNames.length);
+  assert.equal(exp.expectedKnownDestructiveCount, knownNames.length);
   assert.deepEqual([...exp.expectedKnownDestructiveNames], [...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS]);
   const rec = reconcileCatalog(tools, exp);
-  assert.equal(rec.destructiveCount, 20);
-  assert.equal(rec.approvedInRuntimeCount, 12);
-  assert.equal(rec.knownInRuntimeCount, 20);
+  assert.equal(rec.destructiveCount, knownNames.length);
+  assert.equal(rec.approvedInRuntimeCount, approvedNames.length);
+  assert.equal(rec.knownInRuntimeCount, knownNames.length);
   assert.equal(rec.ok, true, "catalogo conhecido nao e desvio");
   assert.deepEqual(rec.registeredReview.sort(), DESTRUTIVAS_EM_REVISAO.map((e) => e.nome).sort());
   assert.deepEqual(rec.unknownDestructive, []);
@@ -541,7 +548,10 @@ test("transporte propaga identidade e impede destrutiva direta", () => {
   assert.ok(server.includes("destructiveHint !== true"));
   assert.ok(index.includes("callerUser: at.gh_login"));
   assert.ok(index.includes("oauthScope: scope"));
-  assert.ok(index.includes("admin: true"));
+  assert.ok(index.includes(String.raw`admin: /(?:^|\s)admin(?:\s|$)/.test(String(r.oauthScope || ""))`));
+  assert.ok(index.includes("callerUser: r.callerUser"));
+  assert.ok(server.includes("options.admin === true"));
+  assert.ok(server.includes("admin: adminAllowed"));
 });
 
 

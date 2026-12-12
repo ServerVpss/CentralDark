@@ -16,3 +16,7 @@ Domínio oficial: `https://api.centralldark.com`. A API do cliente MCP também u
 | [telemetria](telemetria/README.md) | Declarada no backend; publicação não comprovada |
 
 O arquivo [Traefik](../easypanel/traefik/centraldark-api.yaml) é a evidência versionada da publicação atual de 15 caminhos; não incluir novas rotas no router sem o teste e a autorização aplicáveis. Rotas administrativas e de observabilidade pertencentes ao MCP ficam no setor MCP, sem abrir uma categoria lateral duplicada.
+
+## One Heart — health por famílias (06/12/2026)
+
+Entrada de projeção única: `GET https://api.centralldark.com/api/health`. O [setor MCP](mcp/README.md#one-heart--health-por-famílias) mantém o agregador e os adaptadores dos owners já existentes. Nenhum segundo daemon, relógio, banco ou motor. A rota tem prova no MCP DEV; o router público ainda precisa da promoção verificada. Cada família conserva sua própria semântica de saúde, fonte e horário. Os resultados de dispositivo/Casa e Realtime continuam em seus contratos autenticados até o vínculo do adaptador de projeção, sem publicar identidades individuais.

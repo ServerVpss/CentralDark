@@ -976,6 +976,21 @@ class TestSkillsEndpoint:
 
 class TestToolsetsEndpoint:
     @pytest.mark.asyncio
+    async def test_admin_inventory_requires_real_auth(self, adapter, auth_adapter):
+        payload = {"schema": "hermes.admin.inventory.v1", "rows": [], "failedSections": [], "executionVerified": False}
+        with patch("gateway.session_local_inventory.admin_capability_inventory", return_value=payload) as inventory:
+            async with TestClient(TestServer(_create_app(adapter))) as cli:
+                assert (await cli.get("/v1/toolsets?inventory=1")).status == 401
+            async with TestClient(TestServer(_create_app(auth_adapter))) as cli:
+                assert (await cli.get("/v1/toolsets?inventory=1")).status == 401
+                assert inventory.call_count == 0
+                key = auth_adapter._expected_api_key()
+                response = await cli.get("/v1/toolsets?inventory=1", headers={"Authorization": f"Bearer {key}"})
+                assert response.status == 200
+                assert (await response.json())["inventory"] == payload
+            assert inventory.call_count == 1
+
+    @pytest.mark.asyncio
     async def test_toolsets_returns_resolved_tools(self, adapter):
         fake_toolsets = [
             ("default", "Default Tools", "Core tools"),

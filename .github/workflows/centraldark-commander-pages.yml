@@ -22,6 +22,10 @@ jobs:
       - uses: actions/checkout@v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/web/
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: '22'
@@ -48,12 +52,14 @@ jobs:
           test -n "$deploy_url"
           echo "CENTRALDARK_DEPLOY_URL=$deploy_url" >> "$GITHUB_ENV"
       - name: Verify public site and assets
+        shell: bash
         run: |
+          set -o pipefail
           for i in 1 2 3 4 5 6; do
-            if curl -fsS "$CENTRALDARK_DEPLOY_URL/conta" -o /tmp/centraldark-account.html &&
-              node -e 'const fs=require("node:fs");const a=fs.readFileSync("dist/index.html","utf8").match(/\/assets\/[^" ]+\.js/);if(!a||!fs.readFileSync("/tmp/centraldark-account.html","utf8").includes(a[0]))process.exit(1)' &&
-              curl -fsS "$CENTRALDARK_DEPLOY_URL/icons/clients/openai.svg" -o /tmp/centraldark-openai.svg &&
-              cmp dist/icons/clients/openai.svg /tmp/centraldark-openai.svg; then exit 0; fi
+            if curl -fsS "$CENTRALDARK_DEPLOY_URL/conta" |
+              node -e 'const fs=require("node:fs");const a=fs.readFileSync("dist/index.html","utf8").match(/\/assets\/[^" ]+\.js/);if(!a||!fs.readFileSync(0,"utf8").includes(a[0]))process.exit(1)' &&
+              curl -fsS "$CENTRALDARK_DEPLOY_URL/icons/clients/openai.svg" |
+              cmp dist/icons/clients/openai.svg -; then exit 0; fi
             sleep 5
           done
           exit 1

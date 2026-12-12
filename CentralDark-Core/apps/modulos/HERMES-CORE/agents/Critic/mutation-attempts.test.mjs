@@ -50,10 +50,22 @@ test('T15: retry de git com HEAD remoto verificado fecha tentativa anterior', ()
   const base = { etapa_titulo: 'push', ferramenta: 'git', args: { acao: 'commit_push' } };
   const historico = [
     { ...base, resultado: 'PUSH PENDENTE', ok: false, critic: 'falha' },
-    { ...base, resultado: `REMOTE_HEAD_VERIFIED=${'b'.repeat(40)}`, ok: true },
+    { ...base, resultado: `REMOTE_HEAD_VERIFIED=${'b'.repeat(40)}\nHERMES_EXECUTOR_WORKTREE_CLEANUP=PASS`, ok: true },
   ];
   const r = auditarFinalizacao({ missao: 'x', decisao: concluir, historico });
   assert.equal(r.aprovado, true);
   assert.equal(r.receipt.mutations_total, 2);
   assert.equal(r.receipt.unproven_mutations.length, 0);
+});
+
+test('publicação comprovada com faxina pendente não fecha por outro push', () => {
+  const base = { etapa_titulo: 'push', ferramenta: 'git', args: { acao: 'commit_push', pr_number: 2236 } };
+  const historico = [
+    { ...base, resultado: 'PUBLISH_VERIFIED_CLEANUP_PENDING\nREMOTE_HEAD_VERIFIED=' + 'a'.repeat(40), ok: false },
+    { ...base, resultado: 'REMOTE_HEAD_VERIFIED=' + 'b'.repeat(40) + '\nHERMES_EXECUTOR_WORKTREE_CLEANUP=PASS', ok: true },
+  ];
+  const r = auditarFinalizacao({ missao: 'x', decisao: concluir, historico });
+  assert.equal(r.aprovado, false);
+  assert.equal(r.receipt.unproven_mutations.length, 1);
+  assert.equal(r.receipt.unproven_mutations[0].mutation_index, 0);
 });
