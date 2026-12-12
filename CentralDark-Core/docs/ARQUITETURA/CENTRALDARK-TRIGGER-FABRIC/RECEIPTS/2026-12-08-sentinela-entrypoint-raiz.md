@@ -76,3 +76,26 @@
 - Clock 48198300239 success no Contabo, 14/14 testes, 74 workflows Core/7 familias/20 capabilities; pacote pesado e dispatch de capabilities skipped conforme modo verify. MAIN 588c6f53583adfbbf14660526d93d6ad7205ed01; ACL 8->9 refs main-only.
 - Autonomia: normalizador, juiz e promotor passam a usar grupo main-only/micro e Node24 bundled, checkout esparso Core (527 MiB de blobs na arvore), preservados triggers, permissions, guards, jobs, dependencias e todos os comandos de negocio. Testes do motor sem mutacao real e lock oficial aprovados. Nao redisparar backlog antigo nem forcar promocao.
 - PR #2232: ref refs/pull/2232/merge rejeitado pela API de runner group (HTTP 400 exige branch/tag); nenhuma liberacao PR no grupo confiavel. Pacote pesado atual nao tem label run-e2e. Proxima rota: runner PR isolado e descartavel ou runner hospedado autorizado; nao confundir fila antiga com HEAD atual.
+
+### Atualização de identidade — CentralDark - Execução Contabo (12/12/2026)
+
+O CHEFE renomeou o mesmo grupo de runners da organização (ID 3). Nome anterior: `centraldark-contabo-trusted`. A leitura autenticada do GitHub confirmou o nome `CentralDark - Execução Contabo` e o mesmo runner ID 15, `centraldark-runner-contabo-1`, online e livre. Não houve reinstalação, alteração de labels nem expansão de acesso.
+
+**Descrição:** o grupo recebe os jobs Linux x64 autorizados do GitHub Actions e os direciona à VPS PROD CONTABO. O executor técnico `centraldark-runner-contabo-1` executa um job por vez, com labels centraldark, contabo, micro, self-hosted, Linux e X64. O nome técnico permanece inalterado. Windows x64 e jobs isolados compatíveis utilizam runners hospedados.
+
+**Onde trabalha:** repositório `ServerVpss/CentralDark`, exclusivamente os dez workflows autorizados em `refs/heads/main`:
+
+| Workflow | Função |
+|---|---|
+| autonomia-promocao.yml | Normalizar, avaliar e promover PRs elegíveis. |
+| ci.yaml | Coordenar a integração contínua. |
+| cors-validator.yml | Verificar políticas CORS. |
+| docker.yml | Coordenar build, teste e publicação de imagens. |
+| dot-runner-proof.yml | Provar atribuição e execução do runner. |
+| nix.yml | Verificar Nix e dependências. |
+| sentinela-divergencias.yml | Identificar divergências operacionais. |
+| trigger-fabric-package.yml | Executar pacote/relógio do Trigger Fabric conforme a rota autorizada. |
+| varredura-branches-orfas.yml | Identificar branches órfãs conforme a política. |
+| workflow-dedupe-radar.yml | Identificar duplicações e oportunidades de reuso. |
+
+A lista autorizada não prova que todos os jobs desses workflows usam Contabo. As rotas, os labels e as guardas existentes permanecem válidos. `ci.yaml`, `docker.yml` e `nix.yml` selecionam pelo label `micro` nas condições confiáveis; não renomear o label. Não ampliar acesso ao host persistente nem mudar a autorização de ref. Os recibos anteriores preservam o nome histórico. A promoção na MAIN e a execução posterior à troca de nome exigem readback próprio.
