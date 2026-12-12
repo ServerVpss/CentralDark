@@ -2,8 +2,7 @@
 """Diff ruff + ty diagnostic reports between two git refs.
 
 Produces a Markdown summary suitable for `$GITHUB_STEP_SUMMARY` and for PR
-comments. Compares issues by a stable key (file, rule, line) so line-only
-shifts from unrelated edits are treated as the same issue.
+comments. Compares issues by file, rule and message, ignoring line-only shifts.
 
 Usage:
     lint_diff.py \\
@@ -11,9 +10,8 @@ Usage:
         --base-ty   base/ty.json   --head-ty   head/ty.json \\
         [--base-ref origin/main] [--head-ref HEAD]
 
-Any of the four --{base,head}-{ruff,ty} files may be missing or empty; in that
-case the tool treats it as "0 diagnostics" (e.g. if base/main doesn't have the
-config yet, or a tool crashed).
+A successful scan with no findings is represented by a JSON array [].
+Missing or unusable reports make the comparison incomplete (exit 2).
 """
 
 from __future__ import annotations
@@ -26,59 +24,57 @@ from collections import Counter
 from pathlib import Path
 
 
-def _load_json(path: Path | None) -> list[dict]:
-    if path is None or not path.exists() or path.stat().st_size == 0:
-        return []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except json.JSONDecodeError as exc:
-        print(f"warning: could not parse {path}: {exc}", file=sys.stderr)
-        return []
+def _load_json(path: Path) -> list:
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(data, list):
-        return []
+        raise ValueError("expected a JSON array")
     return data
 
 
-def _normalize_ruff(entries: list[dict]) -> list[dict]:
-    """Ruff JSON: {code, filename, location.row, message}."""
-    out: list[dict] = []
-    for e in entries:
-        code = e.get("code") or "unknown"
-        # ruff emits absolute paths; relativize to repo root if possible
-        filename = e.get("filename", "")
+def _normalize(entries: list, tool: str, root: Path) -> list[dict]:
+    out = []
+    for index, entry in enumerate(entries, 1):
         try:
-            filename = os.path.relpath(filename)
-        except ValueError:
-            pass
-        line = (e.get("location") or {}).get("row", 0)
-        out.append(
-            {
-                "tool": "ruff",
-                "rule": code,
-                "path": filename,
-                "line": line,
-                "message": e.get("message", ""),
-            }
-        )
+            if tool == "ruff":
+                filename, rule, message = entry["filename"], entry["code"], entry["message"]
+                location = entry["location"]
+                line, column = location["row"], location["column"]
+            else:
+                location = entry["location"]
+                start = location["positions"]["begin"]
+                filename, rule = location["path"], entry["check_name"]
+                message = entry["description"]
+                line, column = start["line"], start.get("column")
+            if not all(isinstance(v, str) and v for v in (filename, rule, message)):
+                raise ValueError("expected a path, rule and message")
+            if type(line) is not int or line < 1:
+                raise ValueError("invalid line")
+            if column is not None and (type(column) is not int or column < 1):
+                raise ValueError("invalid column")
+        except (KeyError, TypeError, AttributeError, ValueError) as exc:
+            raise ValueError(f"invalid {tool} entry #{index}") from exc
+        out.append({
+            "rule": rule,
+            "path": Path(os.path.relpath(root / filename, root)).as_posix(),
+            "line": line,
+            "column": column,
+            "message": message,
+        })
     return out
 
 
-def _normalize_ty(entries: list[dict]) -> list[dict]:
-    """ty gitlab JSON: {check_name, location.path, location.positions.begin.line, description}."""
-    out: list[dict] = []
-    for e in entries:
-        loc = e.get("location") or {}
-        begin = (loc.get("positions") or {}).get("begin") or {}
-        out.append(
-            {
-                "tool": "ty",
-                "rule": e.get("check_name", "unknown"),
-                "path": loc.get("path", ""),
-                "line": begin.get("line", 0),
-                "message": e.get("description", ""),
-            }
-        )
-    return out
+def _read_report(
+    path: Path, tool: str, root: Path
+) -> tuple[list[dict] | None, str | None]:
+    try:
+        return _normalize(_load_json(path), tool, root), None
+    except FileNotFoundError:
+        return None, "missing report (scan did not produce a usable report)"
+    except json.JSONDecodeError:
+        return None, "empty or invalid JSON"
+    except (OSError, ValueError) as exc:
+        reason = str(exc) if type(exc) is ValueError else type(exc).__name__
+        return None, reason
 
 
 def _key(d: dict) -> tuple[str, str, str]:
@@ -124,7 +120,8 @@ def _section(title: str, entries: list[dict], limit: int = 25) -> str:
     lines.append("<details><summary>First entries</summary>\n")
     lines.append("```")
     for e in entries[:limit]:
-        lines.append(f"{e['path']}:{e['line']}: [{e['rule']}] {e['message']}")
+        position = f"{e['line']}:{e['column']}" if e['column'] is not None else str(e['line'])
+        lines.append(f"{e['path']}:{position}: [{e['rule']}] {e['message']}")
     if len(entries) > limit:
         lines.append(f"... and {len(entries) - limit} more")
     lines.append("```")
@@ -136,7 +133,6 @@ def _tool_report(
     tool_name: str,
     base: list[dict],
     head: list[dict],
-    base_available: bool,
 ) -> str:
     new, fixed, unchanged = _diff(base, head)
     delta = len(head) - len(base)
@@ -144,11 +140,6 @@ def _tool_report(
     emoji = "🆕" if delta > 0 else ("✅" if delta < 0 else "➖")
 
     lines = [f"## {tool_name}\n"]
-    if not base_available:
-        lines.append(
-            "_Base report unavailable (likely main has no config for this tool yet); "
-            "treating all head diagnostics as new._\n"
-        )
     lines.append(
         f"**Total:** {len(head)} on HEAD, {len(base)} on base "
         f"({emoji} {delta_str})\n"
@@ -169,38 +160,38 @@ def main() -> int:
     ap.add_argument("--head-ty", type=Path, required=True)
     ap.add_argument("--base-ref", default="base")
     ap.add_argument("--head-ref", default="HEAD")
+    ap.add_argument("--base-root", type=Path, default=Path.cwd())
     ap.add_argument(
         "--output", type=Path, help="Write summary to this file instead of stdout"
     )
     args = ap.parse_args()
 
-    base_ruff_raw = _load_json(args.base_ruff)
-    head_ruff_raw = _load_json(args.head_ruff)
-    base_ty_raw = _load_json(args.base_ty)
-    head_ty_raw = _load_json(args.head_ty)
-
-    base_ruff = _normalize_ruff(base_ruff_raw)
-    head_ruff = _normalize_ruff(head_ruff_raw)
-    base_ty = _normalize_ty(base_ty_raw)
-    head_ty = _normalize_ty(head_ty_raw)
-
-    base_ruff_avail = args.base_ruff.exists() and args.base_ruff.stat().st_size > 0
-    base_ty_avail = args.base_ty.exists() and args.base_ty.stat().st_size > 0
-
-    buf: list[str] = []
-    buf.append(f"# 🔎 Lint report: `{args.head_ref}` vs `{args.base_ref}`\n")
-    buf.append(_tool_report("ruff", base_ruff, head_ruff, base_ruff_avail))
-    buf.append(_tool_report("ty (type checker)", base_ty, head_ty, base_ty_avail))
-    buf.append(
-        "_Diagnostics are surfaced as warnings — this check never fails the build._\n"
+    buf = [f"# 🔎 Lint report: `{args.head_ref}` vs `{args.base_ref}`\n"]
+    complete = True
+    reports = (
+        ("ruff", "ruff", args.base_ruff, args.head_ruff),
+        ("ty (type checker)", "ty", args.base_ty, args.head_ty),
     )
+    for label, tool, base_path, head_path in reports:
+        base, base_error = _read_report(base_path, tool, args.base_root)
+        head, head_error = _read_report(head_path, tool, Path.cwd())
+        if base is not None and head is not None:
+            buf.append(_tool_report(label, base, head))
+            continue
+        complete = False
+        buf.append(f"## {label}\n\n**INCOMPLETE**: comparison unavailable.\n")
+        for side, error in (("base", base_error), ("HEAD", head_error)):
+            if error is not None:
+                buf.append(f"- {side}: {error}\n")
+                print(f"{tool} {side}: {error}", file=sys.stderr)
 
+    buf.append("_Lint diagnostics are advisory. An incomplete comparison is not a clean result._\n")
     summary = "\n".join(buf)
     if args.output:
         args.output.write_text(summary, encoding="utf-8")
     else:
         print(summary)
-    return 0
+    return 0 if complete else 2
 
 
 if __name__ == "__main__":
