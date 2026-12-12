@@ -1,6 +1,6 @@
 schema: centraldark.segredo.halo-context-fastpath/v1
 owner: segredo-agente-remoto
-updated: "2026-12-09"
+updated: "2026-12-11"
 status:
   recipe: PROVED_CASA_M1
   native_runtime_loader: NOT_PROVEN
@@ -56,6 +56,22 @@ act:
   cua_required: true
   cua_anchor: cached_verified_control
   poll_ms: 50
+  send_selector:
+    fingerprint_scope: [app_identity, window_identity, conversation_identity, control_identity]
+    pre_input: [authorized, focus_and_hit_test_if_applicable, known_draft_state, unique_target, deduplicate_in_history, no_uncertain_prior_effect]
+    prefer: enter_when_proven_for_fingerprint
+    fallback:
+      method: InvokePattern
+      max_invocations: 1
+      requires: [proven_non_delivery, proven_for_same_fingerprint, unique_enabled_send, exact_authorized_text]
+      forbid_on: [previous_delivery, previous_effect_unknown, timeout, rendering_delay]
+    readback:
+      draft: DRAFT_INSERTED
+      send: SEND_ATTEMPT
+      delivery: history_marker_present_and_not_in_composer
+      ack: independent_correlated_reply
+    cleanup: [own_cua_off, own_halo_idle, zero_own_overlays]
+    completed_requires: ack_for_handoff
   chatgpt_desktop_send_when_previously_proven:
     sequence:
       - SetValue
