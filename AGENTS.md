@@ -29,7 +29,7 @@ Two invariants shape almost every design decision and are the lens for reviewing
 
 A change to the stock system prompt or `tools[]` fails `tests/ci/test_prompt_surface.py` until
 `scripts/ci/prompt_surface.py render` is committed with it, and that snapshot
-(`tests/fixtures/prompt_surface/`) needs a hermes-agent-core approval to merge.
+(`tests/fixtures/prompt_surface/`) must be reviewed by an eligible, independent code owner before merge.
 
 ## Contribution rubric
 

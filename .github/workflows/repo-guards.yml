@@ -96,6 +96,10 @@ jobs:
       # Two tracked paths that differ only by case live fine on Linux and break every clone on a
       # case-insensitive host (Windows, default macOS). Git only warns, client-side, at checkout
       # time; CI on Linux against the index is the only enforcement point.
+      - name: Verify CentralDark review routing
+        if: ${{ !cancelled() }}
+        run: python3 scripts/ci/check_review_authority.py
+
       - name: Reject case-colliding filenames
         if: ${{ !cancelled() }}
         run: python3 scripts/check-case-collisions.py
