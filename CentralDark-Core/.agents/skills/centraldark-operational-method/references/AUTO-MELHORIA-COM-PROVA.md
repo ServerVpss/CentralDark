@@ -126,6 +126,9 @@ Não escolher execução por ser posterior. Ganho pontual não compensa regress�
 | [Comércio agêntico](https://developers.openai.com/commerce/guides/overview) | Adaptar processos/dados existentes para consumo autorizado por agentes; interoperabilidade, não prova de autoevolução. |
 
 Avaliar aplicação local antes de declarar ganho; não importar frameworks ou dependências sem necessidade medida. O comércio agêntico ilustra evolução de processos, não valida cientificamente a evolução do agente.
+
+**Aceite de alteracoes materiais de metodo (decisao CHEFE, 09/12/2026):** no mesmo escopo congelado, preservar a suite anterior e validar no minimo 30 casos de uso distintos, positivos, negativos, adversariais e de regressao; mutacao controlada em copia isolada, contraprova independente, rastreabilidade integral por caso (entrada, esperado, obtido, veredito, evidencia) e teste do consumidor real. Nao reduzir denominadores, afrouxar gates nem promover com apenas compilacao/CI. Registrar ganho e limite no RASTRO existente; UNKNOWN/PENDENTE nao e PASS. Fixed point tecnico somente com todos os criterios obrigatorios comprovados no escopo. Quantidade de testes nao substitui diversidade de comportamento, prova real ou mesmo SHA.
+
 <!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 
 <!-- CENTRALDARK_MUTACAO_MASTER_CONTRAPROVA_20261208 -->
