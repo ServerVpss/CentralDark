@@ -1472,6 +1472,53 @@
           }
         }
       ]
+    },
+    "HERMES_NAMED_CHECKPOINT_READBACK": {
+      "claim_key": "HERMES_NAMED_CHECKPOINT_READBACK",
+      "owner": "scripts/hermes/verified-checkpoint.py",
+      "lock_key": "983e6b8cd7e3befa2e2554cf64986864111048283e426191c7a76e9192f1f7e5",
+      "state": "SEALED_PROVEN",
+      "proof_target": "Named checkpoint snapshot readback only; no cross-surface or restart claim",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445171693",
+      "observed_at": "2026-12-05",
+      "counterproof": "PASS",
+      "receipt_ref": "https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7445171693",
+      "proven_path_replay": {
+        "marker": "PROVEN_PATH_REPLAY_LOCK",
+        "dependency_fingerprint": "c0d76faa64645253fc27a8c848eab15949e3b6926973a0c0a807833762d78483",
+        "fingerprint_material": [
+          "checkpoint_owner_blob:eb639cff05917321434c54568c1f6d0ff122932f",
+          "replay_consumer_blob:b287cfe26ed6109079ba8c74906fe9d73c15ad2e",
+          "master_cycle_blob:376ce245d62ae5abfd533704a429e381aca98890",
+          "runtime:hermes-contabo",
+          "mission:ONE_CLOCK_EASYPANEL_MCP",
+          "receipt_sha256:4987190bc77e6aa0e509476d5e204d6d2f2250c9d867120e700db3c23c9112df"
+        ],
+        "fingerprint_material_count": 6,
+        "execution_commands": [
+          "python3 -c 'import pathlib,os,hashlib,subprocess,tempfile,json\nP=pathlib.Path\nowner=P('\"'\"'/opt/hermes/CentralDark-Core/scripts/hermes/verified-checkpoint.py'\"'\"')\nb=owner.read_bytes()\nassert hashlib.sha1(b'\"'\"'blob '\"'\"'+str(len(b)).encode()+b'\"'\"'\\0'\"'\"'+b).hexdigest()=='\"'\"'eb639cff05917321434c54568c1f6d0ff122932f'\"'\"'\nm='\"'\"'ONE_CLOCK_EASYPANEL_MCP'\"'\"'\nh=P('\"'\"'/opt/data/.hermes/centraldark/verified-execution'\"'\"')/m\nassert h.is_dir() and not h.is_symlink()\nnames=('\"'\"'events.jsonl'\"'\"','\"'\"'current.json'\"'\"')\nassert all((h/n).is_file() and not (h/n).is_symlink() for n in names)\ndata={n:(h/n).read_bytes() for n in names}\nassert all((h/n).read_bytes()==v for n,v in data.items())\nexpected=os.environ['\"'\"'EXPECTED_RECEIPT'\"'\"']\nassert json.loads(data['\"'\"'current.json'\"'\"'])['\"'\"'sha256'\"'\"']==expected\nwith tempfile.TemporaryDirectory(prefix='\"'\"'cd-checkpoint-proof-'\"'\"') as d:\n p=P(d)/m\n p.mkdir()\n for n,v in data.items(): (p/n).write_bytes(v)\n env={**os.environ,'\"'\"'CENTRALDARK_HERMES_CHECKPOINTS'\"'\"':d,'\"'\"'PYTHONDONTWRITEBYTECODE'\"'\"':'\"'\"'1'\"'\"'}\n def run(action,*args):\n  return subprocess.check_output(['\"'\"'python3'\"'\"',str(owner),action,'\"'\"'--mission'\"'\"',m,*args],env=env,text=True,timeout=10)\n v=json.loads(run('\"'\"'verify'\"'\"'))\n assert v['\"'\"'ok'\"'\"'] and v['\"'\"'status'\"'\"']=='\"'\"'HASH_CHAIN_PASS'\"'\"' and v['\"'\"'current_sha256'\"'\"']==expected\nassert all((h/n).read_bytes()==v for n,v in data.items())\nprint('\"'\"'HASH_CHAIN_PASS'\"'\"')\n'"
+        ],
+        "proof_commands": [
+          "python3 -c 'import pathlib,os,hashlib,subprocess,tempfile,json\nP=pathlib.Path\nowner=P('\"'\"'/opt/hermes/CentralDark-Core/scripts/hermes/verified-checkpoint.py'\"'\"')\nb=owner.read_bytes()\nassert hashlib.sha1(b'\"'\"'blob '\"'\"'+str(len(b)).encode()+b'\"'\"'\\0'\"'\"'+b).hexdigest()=='\"'\"'eb639cff05917321434c54568c1f6d0ff122932f'\"'\"'\nm='\"'\"'ONE_CLOCK_EASYPANEL_MCP'\"'\"'\nh=P('\"'\"'/opt/data/.hermes/centraldark/verified-execution'\"'\"')/m\nassert h.is_dir() and not h.is_symlink()\nnames=('\"'\"'events.jsonl'\"'\"','\"'\"'current.json'\"'\"')\nassert all((h/n).is_file() and not (h/n).is_symlink() for n in names)\ndata={n:(h/n).read_bytes() for n in names}\nassert all((h/n).read_bytes()==v for n,v in data.items())\nexpected=os.environ['\"'\"'EXPECTED_RECEIPT'\"'\"']\nassert json.loads(data['\"'\"'current.json'\"'\"'])['\"'\"'sha256'\"'\"']==expected\nwith tempfile.TemporaryDirectory(prefix='\"'\"'cd-checkpoint-proof-'\"'\"') as d:\n p=P(d)/m\n p.mkdir()\n for n,v in data.items(): (p/n).write_bytes(v)\n env={**os.environ,'\"'\"'CENTRALDARK_HERMES_CHECKPOINTS'\"'\"':d,'\"'\"'PYTHONDONTWRITEBYTECODE'\"'\"':'\"'\"'1'\"'\"'}\n def run(action,*args):\n  return subprocess.check_output(['\"'\"'python3'\"'\"',str(owner),action,'\"'\"'--mission'\"'\"',m,*args],env=env,text=True,timeout=10)\n v=json.loads(run('\"'\"'status'\"'\"'))\n r=run('\"'\"'resume'\"'\"','\"'\"'--format'\"'\"','\"'\"'prompt'\"'\"')\n assert v['\"'\"'current_sha256'\"'\"']==expected and v['\"'\"'mission'\"'\"']==m and '\"'\"'PROVA_SHA256='\"'\"'+expected in r\n assert '\"'\"'NEXT_CURSOR='\"'\"'+v['\"'\"'next_cursor'\"'\"'] in r\nassert all((h/n).read_bytes()==v for n,v in data.items())\nprint('\"'\"'NAMED_CHECKPOINT_RELOAD=PASS'\"'\"')\n'"
+        ],
+        "expected_results": [
+          "HASH_CHAIN_PASS",
+          "NAMED_CHECKPOINT_RELOAD=PASS"
+        ],
+        "expected_effect": "EXACT_NAMED_CHECKPOINT_RECEIPT_RELOADED",
+        "result_schema": "centraldark.hermes.named-checkpoint-readback.v1",
+        "environment_bindings": [
+          "EXPECTED_RECEIPT"
+        ],
+        "commands_executable": true,
+        "execution_policy": "READ_ONLY",
+        "proof_commands_read_only": true,
+        "self_test_command": "canonical replay-run: matching fingerprint, wrong fingerprint, wrong receipt",
+        "self_test_result": "PASS_MATCH_REUSE_CRYSTAL__WRONG_FINGERPRINT_DENIED__WRONG_RECEIPT_DELTA_NEW",
+        "result_match_policy": "RESULT_SCHEMA_AND_EXPECTED_EFFECT_MUST_MATCH",
+        "raw_output_byte_equality_required": false
+      },
+      "next_cursor": "AUTHORIZED_HERMES_SERVICE_BINDING"
     }
   }
 }
