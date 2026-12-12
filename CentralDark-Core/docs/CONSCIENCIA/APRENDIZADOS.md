@@ -114,6 +114,18 @@ updated: 2026-08-27
 **Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
 <!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
 
+<!-- CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+### Complemento do CHEFE — edição viva com isolamento por caso (12/12/2026)
+
+**Intenção aprovada pelo CHEFE:** “Isolamos o caso, não o produto.” Manter uma arquitetura e fonte de código canônicas, sem exigir duas instalações completas e permanentes de DEV e PROD. A PROD CONTABO é o ambiente principal; a DEV CASA é bancada sob demanda para o caso que realmente exige isolamento. Trabalhar diretamente no componente necessário, visualizar, testar, corrigir e repetir em tempo real. O CHEFE aceita erros transitórios do site/interface durante intervenções internas autorizadas; isso não dispensa recuperação nem autoriza indisponibilidade indiscriminada a terceiros.
+
+**Receita:** recuperar o [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), owner, checkpoint, último verde, base/HEAD, dependências e raio de impacto; delimitar o caso e o escritor único; preservar o estado anterior recuperável; editar o menor delta no owner existente; usar HMR quando suportado ou micro-deploy/reload/restart somente do componente afetado; conferir efeito real, corrigir/regredir e repetir até o FIXED_POINT; versionar e reconciliar a MAIN e o runtime, com recibo, rollback e readback. Evitar rebuild integral, ambiente duplicado, lockfile, gateway, serviço ou executor paralelo sem necessidade comprovada. A Casa/WSL só deve ser iniciada sob demanda autorizada; preparação e compilação pesada podem usar a bancada ou o runner autorizado.
+
+**Limites:** alterações estruturais, dados, migrações, autenticação, permissões, segredos e operações de alto impacto exigem isolamento e gates proporcionais já vigentes, incluindo aprovação humana quando aplicável. Preservar dados, acesso administrativo, sessões, reversibilidade, branch protection e ONE_WRITER. Não expor HMR de desenvolvimento publicamente nem substituir validação por erro tolerado. Não confundir alteração visível, commit, deploy e prova do runtime. O método amplia a intenção de uso do Live Editing Fabric sem criar outro owner nem revogar regras superiores.
+
+**Evidência e próximo cursor:** decisão explícita do CHEFE nesta conversa de 12/12/2026; BOOT `1ae5dbb697ef`, LEIA `83aa6b6680be`, owner Live Editing Fabric `92c3e457773a` na MAIN `0f9e30d7d92f`. Registro de intenção e aprendizado; nenhum teste HMR em produção, deploy, indisponibilidade ou adoção automática foi comprovado por este registro. Reutilizar a receita e validar o próximo caso real autorizado antes de declarar FIXED_POINT. Complemento ao aprendizado de 06/12, sem nova numeração NeuroLink.
+<!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
