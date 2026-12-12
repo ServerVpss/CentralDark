@@ -88,6 +88,7 @@ jobs:
         working-directory: CentralDark-Core
         run: |
           set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
           python3 scripts/trigger-fabric/verify_repo_contract.py . | tee "$RUNNER_TEMP/centraldark-contract.txt"
           grep -q '^REPO_CONTRACT_VERIFY=PASS$' "$RUNNER_TEMP/centraldark-contract.txt"
           grep -q '^CANONICAL_RUNNER_POLICY=PASS$' "$RUNNER_TEMP/centraldark-contract.txt"
