@@ -96,6 +96,33 @@ CENTRALDARK_AI_BOOT:
     active_execution_method: "EXECUCAO_DIRETA"
     active_execution_owner_path: "CentralDark-Core/RULES.md"
     active_execution_owner_marker: "CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+    file_change_preflight:
+      owner: "CentralDark-Core/RULES.md#alterar-arquivos-sem-perder-continuidade"
+      scope: "ANY_FILE_CREATE_EDIT_MOVE_RENAME_DELETE"
+      before_write: [PIN_MAIN, RESOLVE_EXISTING_OWNER, COMPLETE_OPEN_PR_PATH_LIST, COMPARE_MERGE_BASE_MAIN_PR_HEAD, RECONCILE_REAL_CONFLICTS, ONE_WRITER]
+      large_listing: "PINNED_READ_ONLY_BATCHES_CURSOR_COUNT_DEDUP_END_PROOF; USE_NATIVE_GIT_CASA_FORJA_DEV_IF_TOTAL_CAP"
+      reuse_verified_scope: true
+      before_publish: [APPLICABLE_TESTS, COUNTERPROOF, RECHECK_CHANGED_REFS_AND_WRITER, RESPECT_REQUIRED_GATES]
+      after_publish: [MAIN_COMMIT_AND_FILE_READBACK, UPDATE_SAME_CHECKPOINT_RASTRO_AND_LEARNING]
+      module_checkpoint:
+        required_for_affected_module: true
+        read_on: [ENTRY, RESUME, BEFORE_WRITE]
+        core_relative_root: "apps/modulos/checkpoint/"
+        git_relative_root: "CentralDark-Core/apps/modulos/checkpoint/"
+        exact_files_relative_to_root:
+          centraldark-halo-main: "segredo-agente-remoto.md"
+          segredo-agente-remoto: "segredo-agente-remoto.md"
+          mcp: "mcp.md"
+          obsidian-plugin-grafo-vivo: "obsidian-plugin-grafo-vivo.md"
+          HERMES-CORE: "HERMES-CORE.md"
+          fixed-point-fabric: "fixed-point-fabric.md"
+        other_module: "RESOLVE_EXISTING_CANONICAL_OWNER_MD; CREATE_ONLY_IF_NEEDED_AND_AUTHORIZED"
+        outside_module: "REUSE_EXISTING_OWNER_CHECKPOINT_AND_RASTRO"
+        one_file_per_module: true
+        complete_before_reuse: "ROADMAP_AND_CHECKLIST_CONCLUIDOS_FIXED_POINT_MAIN_READBACK_SHA"
+        next_mission: "KEEP_FINAL_GIT_SNAPSHOT_AND_REPLACE_ONLY_ACTIVE_MISSION_BLOCK_IN_SAME_FILE"
+        preserve_history_and_recipes: true
+        no_parallel_architecture: true
     before_git_branch_or_pr_creation: "APLICAR_AGENTS_MODO_ATUAL_DE_EVOLUCAO_E_MASTER_CYCLE_CURRENT_DELIVERY_POLICY_ANTES_DA_CHAMADA; REUTILIZAR_FILHO_COMPATIVEL_OU_MAIN_DIRETA_AUTORIZADA; BRANCH_NOVA_SOMENTE_COM_CAUSA_MATERIAL"
     optional_security_audit: "SOB_DEMANDA_DO_USUARIO"
     prior_method_is_not_current_if_conflicting: true
@@ -124,9 +151,12 @@ CENTRALDARK_AI_BOOT:
       - "RECOVER_PERTINENT_LEMBRANCAS_APRENDIZADOS_AND_LAST_VERIFIED_CHECKPOINT"
       - "WHEN_INFRASTRUCTURE_INTENT_READ_PERTINENT_INFRA_MAP_AND_UPDATE_SAME_OWNER_AFTER_MATERIAL_EFFECT"
       - "MEASURE_GITHUB_MAIN_AND_CURRENT_WITH_EXISTING_HUD_ENTRY_GATE"
+      - "READ_AFFECTED_MODULE_CHECKPOINT_AND_RESOLVE_EXISTING_OWNER"
+      - "RECONCILE_MAIN_AND_OPEN_PR_FILE_DELTAS_BEFORE_ANY_WRITE"
       - "REUSE_OWNER_AND_EXECUTE_ONLY_AUTHORIZED_DELTA"
       - "TEST_AND_COUNTERPROVE"
       - "RECORD_CANONICAL_PROOF"
+      - "VERIFY_PUBLISHED_MAIN_COMMIT_AND_UPDATE_SAME_CHECKPOINT"
       - "REVIEW_PERTINENT_CRYSTALS_AND_PERSIST_PROVEN_DELTA_WITHOUT_WAITING_GLOBAL_FIXED_POINT"
       - "APPLY_MANDATORY_FAXINA_APOS_TESTE"
       - "APPLY_EXISTING_EXACT_COMPONENT_NAMING_AND_CLARITY_BEFORE_HUMAN_RESPONSE"
@@ -429,6 +459,26 @@ CENTRALDARK_AI_BOOT:
       expansion_must_backlink_canonical_record: true
       same_owner_must_be_evolved: true
       no_v1_v2_v3_channel_fallback: true
+      # CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210: regra única em RULES; ligação sem segundo loader.
+      compactar:
+        principle: "Compactai o texto, mas preservai a intenção."
+        owner: "RULES.md#compactar"
+        semantic_chat_triggers: ["!COMPACTAR", "!CHECKPOINT", "!CHECKPOINTS"]
+        recover_on: [NEW_CHAT, HANDOFF, CONTEXT_LIMIT, RESUME, EXPLICIT_REQUEST]
+        required_context: [CHEFE_INTENT, GOAL, ACCEPTANCE, INTENT_ID, MISSION_ID, OWNER, WRITER_SCOPE, AUTHORITY, ENVIRONMENT, SOURCE_REF_SHA_PR, OBSERVED_AT, DECISIONS, DEPENDENCIES, CHECKLIST_STATE, LAST_PASS, EVIDENCE_LINKS, BLOCKERS, LEARNING_REFS, NEXT_CURSOR, FIXED_POINT]
+        rastro: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md"
+        hud: "docs/HUD/README.md"
+        module_checkpoint: "apps/modulos/checkpoint/"
+        runtime_checkpoint_owner: "scripts/hermes/verified-checkpoint.py"
+        remembrance: "docs/CONSCIENCIA/LEMBRANCAS/README.md"
+        learning: "docs/CONSCIENCIA/APRENDIZADOS.md"
+        reuse_existing_owner: true
+        preserve_last_pass_and_history: true
+        revalidate_only_changed_state: true
+        implicit_mutation_authority: false
+        native_runtime_binding_proven: false
+        persistence: "AUTHORIZED_EXISTING_CHECKPOINT_RASTRO; EXPAND_MATERIAL_DETAIL_WITH_BACKLINK"
+
     routing:
       flow: "INTENT_DELTA -> CANON/CURRENT -> SELF_GRILL -> SECTOR -> OWNER -> RECIPE/FINGERPRINT -> MINIMUM_COMPLETE_DELTA -> EFFECT -> PROOF/COUNTERPROOF -> FIXED_POINT -> RECEIPT -> NEXT_CURSOR"
       one_path_failure_is_not_system_failure: true
@@ -951,6 +1001,26 @@ CENTRALDARK_AI_BOOT:
       source_of_truth: "CURRENT_RUNTIME_PLUS_CANONICAL_CONTRACT"
       inheritance_rule: "HERMES + CASA + VPS + todos_agentes herdam este contrato ao carregar CENTRALDARK_AI_BOOT"
       no_parallel_hud: "HUD_V2 ou SECOND_HUD_OWNER = FORBIDDEN"
+      # CENTRALDARK_HUD_VISUAL_CELULAS_20261210: mesma projecao, nao outro owner/estado.
+      visual_checklist_projection:
+        owner: "docs/HUD/README.md#hud-visual-da-missao-atual"
+        semantic_requests: ["!HUD", "!RASTRO", "!HUD VISUAL DA MISSAO ATUAL", "!HUD TODAS AS MISSOES"]
+        scopes: [CURRENT_MISSION, ALL_AUTHORIZED_ACTIVE, SELECTED, GROUP, CELL, AGENT, MODULE]
+        row_identity: "MISSION_ID+CHECKPOINT_ID"
+        preserve_existing_ids_and_acceptance: true
+        states: [APROVADO, PENDENTE, FALHOU, FUTURO]
+        row_fields: [CHECKPOINT_ID, STATUS, EVIDENCE_OR_CAUSE, OWNER, NEXT_ACTION_OR_DEPENDENCY]
+        mission_fields: [INTENT, MISSION_ID, PR_REF_SHA, OBSERVED_AT, LAST_PASS, NEXT_CURSOR, FIXED_POINT]
+        update_on: [MATERIAL_DELTA, HANDOFF, EXPLICIT_STATUS_REQUEST]
+        supervision_decisions: [CONTINUE, WAIT, UNBLOCK, DELEGATE, DONE]
+        aggregate_only_verified_deduplicated_totals: true
+        no_active_pointer_switch_for_read_projection: true
+        read_request_is_not_write_authority: true
+        order_received_is_not_execution_proof: true
+        reuse_existing_handoff_and_checkpoints: true
+        no_duplicate_dispatch_or_safety_bypass: true
+        native_runtime_consumption_proven: false
+
 
   allow_first_agent_routing:
     marker: "ALL_GATES_PASSED | BOOTSTRAP_COMPLETE"

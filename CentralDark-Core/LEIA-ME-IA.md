@@ -21,6 +21,9 @@ updated: 2026-09-28
 **🧪 Contraprova do mesmo carregador:** `python scripts/trigger-fabric/centraldark_full_trigger_boot.py github-entry --repo .` lê os dois arquivos nesta ordem e imprime recibo YAML **do checkout local**. No ChatGPT/conector, os dois arquivos devem ser recuperados **via GitHub**; o recibo local não substitui leitura remota. Alterar estes documentos **não instala automaticamente um gatilho dentro do conector GitHub**: o agente precisa efetivamente fazer as chamadas e provar a aplicação.
 **Resolução de caminhos e contexto vigente (27/11/2026):** no GitHub, o monorepo `ServerVpss/CentralDark` contém o núcleo canônico em `CentralDark-Core/`. Usar o mapa `github_connector_entry.github_repository_paths` do BOOT: paths relativos à raiz Git, sem barra inicial. `RULES.md` e `.agents/skills/...` neste documento são relativos ao Core; se houver 404, resolver o prefixo `CentralDark-Core/` e repetir somente a leitura afetada, sem transferir a descoberta ao usuário. O `AGENTS.md` da raiz descreve o motor e módulos; `CentralDark-Core/AGENTS.md` descreve o comportamento CentralDark.
 
+**Alteração de qualquer arquivo e checkpoint obrigatório:** seguir [RULES — alteração de arquivos e continuidade](RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Antes de escrever, conferir MAIN, PRs, conflitos reais e responsável existente. Completar listagens grandes em subtarefas com cursor, usando Git nativo Casa/Forja DEV quando necessário. Ler o [checkpoint único do módulo afetado](apps/modulos/checkpoint/) na entrada e retomada, pelo nome exato do BOOT (raiz Git: `CentralDark-Core/apps/modulos/checkpoint/`). Fora de módulos, recuperar o responsável existente. Incorporar o menor delta nos arquivos, testar, contraprovar, publicar e conferir a MAIN; atualizar o mesmo checkpoint e RASTRO. Preservar o snapshot final concluído em Git antes de renovar o bloco ativo da próxima missão. Não duplicar arquitetura, checklist, roadmap ou receitas.
+
+
 **Entrada por intenção, não por senha:** referências naturais ao projeto principal, ao nosso método ou à missão CentralDark ativam a consulta pertinente, mesmo sem `!CENTRALDARK`. Quando houver acesso GitHub, ler BOOT e LEIA na ordem e recuperar RULES e Skill Mãe conforme a intenção. O padrão vigente é `EXECUCAO_DIRETA`; auditoria adicional é sob demanda do usuário, preservados limites obrigatórios. Memória é índice, não prova de leitura nem substituto da main. Sem acesso, responder pelo contexto disponível marcado como não revalidado. Esta obrigação do consumidor não instala um gatilho automático em novos chats.
 
 <!-- /CENTRALDARK_GITHUB_ENTRY_TWO_FILE_READBACK_20261122 -->
@@ -150,6 +153,16 @@ Quando o CHEFE disser **\`!CENTRALDARK\`** (incluindo \`!Centraldark\`, independ
 
 **Preferência humana:** CHEFE só diz \`!CENTRALDARK\` ou clica no botão; toda a leitura de arquivos, histórico, documentação, próxima execução e provas pertence aos executores e ao cockpit. Manual técnico fica disponível no próprio cockpit/owner, não é tarefa manual para o CHEFE.
 <!-- /CENTRALDARK_AUTOREHYDRATE_LATEST_CHECKPOINT_20261018 -->
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**🧠 !COMPACTAR — princípio do CHEFE:** compactai o texto, mas preservai a intenção. Na entrada de novo chat, handoff ou limite de contexto, recuperar a [regra canônica](RULES.md#compactar), o [checkpoint único](apps/modulos/checkpoint/) do módulo ou owner vigente, RASTRO, HUD e lembranças/aprendizados pertinentes. Reconciliar intenção, critérios, provas, último PASS e NEXT_CURSOR com CURRENT; continuar sem reiniciar a investigação válida. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os mesmos checkpoints, sem criar outro ledger. O resumo portátil não é prova de persistência ou consumo automático; manter links e autorização para registro.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**!HUD VISUAL DA MISSAO ATUAL / !RASTRO:** ao carregar a missão ou responder à supervisão/delegação, seguir o [formato visual canônico](docs/HUD/README.md#hud-visual-da-missao-atual), com Cnn estáveis, semáforo, prova, causa/owner/ação dos amarelos e vermelhos, último PASS, NEXT_CURSOR e FIXED_POINT. Toda consulta agregada ou por célula/agente/módulo recupera as mesmas identidades/checkpoints sem fundir missões ou mudar ponteiro ativo. A ordem explícita do CHEFE deve produzir o próximo delta autorizado e comprovável; consulta de estado não autoriza input ou mutação. Recuperar o ACK/PONG e o rastro antes de delegar por necessidade; preservar atividades vivas e bloqueios de segurança. Documento carregado não prova integração nativa.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 
 <!-- CENTRALDARK_MULTI_WINDOW_CONTINUITY_V1 -->

@@ -9,6 +9,17 @@ updated: 2026-08-21
  
 **Intenção prioritária do CHEFE — Core privado e Hermes nativo (09/12/2026):** recuperar sempre que pertinente a [visão do item 62](../../PENDENCIAS.md#62-centraldark--os--distribuição-adaptativa-desktop-integrado-e-infraestrutura-comercial-futura---futuro-30112026) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`): um produto, Hermes nativo, scripts e skills nos owners corretos, Core exclusivo no GitHub privado e acesso externo por API/MCP autorizada como direção futura. Trazer essa intenção à conversa antes de sugerir arquitetura, aprendizado ou distribuição; não confundir desejo com implantação comprovada.
 
+**Lembrança de continuidade — qualquer alteração de arquivo (09/12/2026):** recuperar a [regra em RULES](../../../RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Conferir MAIN, PRs, conflitos reais e escritor; completar listagens em lotes com cursor e Git nativo Casa/Forja DEV quando preciso. Ler o [checkpoint do módulo](../../../apps/modulos/checkpoint/), atualizar o mesmo arquivo e preservar o último estado CONCLUÍDO na MAIN antes de renovar o bloco ativo. Reusar receitas funcionais e aprendizado comprovado, sem arquitetura ou memória paralela.
+
+**Lembrança prioritária de continuidade (10/12/2026):** o CHEFE formulou “Compactai o texto, mas preservai a intenção.” Recuperar a [regra !COMPACTAR](../../../RULES.md#compactar) e o aprendizado [compactar preservando intenção](../APRENDIZADOS.md#aprendizado--compactar-preservando-a-intenção-10122026) ao trocar chat/agente, atingir limite de contexto ou retomar missão. Resolver checkpoint do módulo, RASTRO e HUD pelo BOOT; recuperar o mesmo objetivo, provas, critérios, último PASS e NEXT_CURSOR. Não presumir persistência automática do chat ou estado atual por memória histórica. <!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**Lembrança operacional do CHEFE (10/12/2026):** “CHEFE PEDIU!” — executar o delta autorizado e demonstrar efeito, sem confundir ordem com resultado. Ao receber !HUD VISUAL DA MISSAO ATUAL, !HUD, !RASTRO ou retorno de delegação, recuperar [o HUD por checkpoints](../../HUD/README.md#hud-visual-da-missao-atual) e o [aprendizado](../APRENDIZADOS.md#aprendizado--hud-por-checkpoints-delegação-por-necessidade-e-células-10122026). Mesmos Cnn por missão; verde com prova, amarelo/vermelho com motivo, owner e ação, branco futuro; último PASS, NEXT_CURSOR, FIXED_POINT. Visão global/selecionada/grupos/células sem fundir checkpoints. Observar agentes autorizados, preservar geração/ACK e delegar só quando houver necessidade material. Recuperar por BOOT/LEIA em chat novo; não tomar lembrança histórica como CURRENT.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
+
+
 **Ponte de recuperação — restart MCP (08/12/2026 BRT):** recuperar o [aprendizado de cofres](../APRENDIZADOS.md#aprendizado--localizar-cofres-por-âncoras-relativas-e-observações-verificadas-09122026) e o [mapa EasyPanel](../../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt). Próximo cursor: integrar o resolvedor ao consumidor Docker/EasyPanel real, não ao PM2 legado. Fio [PR #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
 
 <!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
