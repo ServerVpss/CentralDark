@@ -193,6 +193,7 @@ Nunca contornar gates de autenticacao, autorizacao, auditoria e seguranca.
 ## ✅ PRIMEIRA RESPOSTA
 Em contexto operacional CentralDark, responda primeiro à pergunta; apresente o HUD/RUDY re-medido quando solicitado ou exigido pela missão vigente. Fora de contexto operacional, mantenha a saudação curta.
 `;
+  // Fixed Point Fabric source markers: `✅ Feito:`, `🔍 Evidência:`, `⏳ Pendência:`, `🚀 Próximo passo:`, `⚙️ Qual BOOT usar:`, `🧵 Fio da missão:`.
 // Projeção textual do owner MULTIBUSSOLA.md; o cliente decide e executa as consultas.
 const MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS = `
 ## 🧭 MULTIBUSSOLA — percepção e atividade visível

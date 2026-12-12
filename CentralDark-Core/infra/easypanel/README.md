@@ -14,8 +14,61 @@
 
 **Expansão de domínio — descoberta nativa Hermes:** o resolvedor compartilhado consulta primeiro os metadados do Dashboard Hermes (`GET /api/env`, owner `hermes_cli/web_routers/config_env.py`) quando o consumidor possui um vínculo explícito autorizado: `CENTRALDARK_HERMES_DASHBOARD_URL` (loopback ou origem HTTPS canônica) e `CENTRALDARK_HERMES_DASHBOARD_BEARER` (credencial de sessão provisionada pelo owner da autenticação do Dashboard; não criar nem copiar uma chave por inferência). A consulta não segue redirects, não enumera perfis e retorna exclusivamente o estado dos nomes solicitados (por padrão `GH_TOKEN` e `GITHUB_TOKEN`). `--hermes-status --credential-name NOME` oferece consulta isolada; `--status` mantém o mapa físico existente e acrescenta `hermes`. Inventário: `--locate --hermes-status`; hidratação e PM2: `--hermes-status`. `CONFIGURED` significa somente que a API nativa declarou a variável configurada naquele perfil; não prova valor utilizável, autenticação no provedor, origem externa de segredo nem presença de arquivo local. Os modos de escrita/restart e `--file` continuam independentes. Nenhuma chamada de reveal, exportação de segredo, descoberta de perfis ou envio de chave de API de Runs ao Dashboard. Para consumo nativo, usar a capacidade já autorizada do Hermes no perfil próprio e o [contrato oficial de secrets](https://hermes-agent.nousresearch.com/docs/user-guide/secrets); plugins mantêm o escopo de `agent.secret_scope`, skills declaram somente requisitos próprios permitidos. A adoção viva exige teste no destino; não alterar o Compose ou o serviço produtivo por este delta.
 
+## CURRENT — reconciliação de owners e dependências em 10/12/2026
 
-## Restart do MCP produtivo — medição de 08/12/2026 (BRT)
+Readback somente leitura no host `vmi3790535`. Este bloco substitui os nomes
+dinâmicos dos snapshots anteriores para validações atuais; os snapshots abaixo
+permanecem históricos e não devem ser usados como comando de migração.
+
+| Owner | Estado | Imagem / binding | Rede / persistência |
+| --- | --- | --- | --- |
+| Panel Edge | running | `node:22.23.5-bookworm-slim`; `/etc/centraldark/panel-edge` → `/edge` RO | `host`; `unless-stopped` |
+| MCP PROD | running/healthy; projeto `centraldark_centraldark-mcp-commander` | `centraldark/mcp:1cdb8f8-owner-binding`; `127.0.0.1:9100→9100` | Compose atual em `/etc/easypanel/projects/centraldark/centraldark-mcp-commander/code`; volume `centraldark-mcp-stage-data` |
+| MCP DEV | running; projeto `centraldark_mcp_dev` | `centraldark/mcp:dev-corepath-c436df97`; `127.0.0.1:9102→9100` | label referencia `/etc/easypanel/projects/centraldark/mcp/code` + `/srv/centraldark/mcp-dev.override.yml`; base original recuperada no checkout fonte, SHA `985695ef336216f95d8212d2d213e9b100061e589c7c2bebdf1c6c5e7aa97802`; volume `centraldark-mcp-dev-data` + binds RO |
+| cloudflared PROD/DEV | running | digest observado `55c7e3e8d89d...` | `host`; tokens RO |
+| Instinto Superior | running | digest observado `be979e5523c7...`; release `.output` RO | `easypanel` |
+| Cockpit DEV | running | `centraldark/cockpit-gh-candidate:be979e5523c7`; `127.0.0.1:18080→8080` | `bridge`; `/workspace` RW; `restart=no` |
+| Runner Contabo | running | `ghcr.io/actions/actions-runner@sha256:6d0b2d80d80f...` | `centraldark-runner-net`; systemd ativo; `restart=no` |
+| `stupefied_boyd` | running | `centraldark/mcp:1cdb8f8-owner-binding` | `none`; temporário; `restart=no` |
+
+Provas da rodada: health HTTP PROD/DEV 200, sintaxe do Panel Edge, supervisor
+do Runner e `docker inspect` dos nove owners. Nenhum restart, deploy, criação,
+remoção ou alteração de configuração ocorreu.
+
+No cofre autorizado foram encontrados somente `mcp.env` (688 bytes, mode
+600, root:root, SHA `c0c35b4f49cd4423ef93ab415454f0a5b1e8d5eb77b735a7d417bb334559f29c`)
+e `mcp-pairing-public.env` (134 bytes, mode 600, root:root, SHA
+`c6db0f37d99713c987a76bfc5e6d92924aa4e7d96c0ad703cbd8ec0e2cba89aa`). O
+`.mcp-session-validator.env` referenciado pelo manifest base não foi encontrado;
+valores não foram lidos.
+
+Como contraprova segura, `docker inspect` do contêiner DEV listou somente os
+nomes das variáveis efetivamente carregadas e confirmou
+`CENTRALDARK_MCP_SESSION_VALIDATOR_KEY`, `CENTRALDARK_DESKTOP_PAIRING_ENABLED`,
+`CENTRALDARK_DEVICE_REGISTRY_PATH` e as chaves `MCP_*`. Isso prova que o
+runtime possui o contrato carregado, mas não prova a origem física da chave;
+não usar essa evidência para reconstruir ou copiar o env file.
+
+O projeto histórico `centraldark_mcp` aparece `exited(1)` com compose de
+recovery em `/srv/centraldark/mcp-recovery-20261210-101256/compose.json`; não é
+o MCP PROD atual e não deve ser promovido ou reiniciado por inferência. O
+manifest base original do DEV foi recuperado e bate byte-a-byte com o arquivo
+versionado (`SHA-256 985695ef336216f95d8212d2d213e9b100061e589c7c2bebdf1c6c5e7aa97802`) em `/srv/centraldark/source` e no checkout
+Hermes. O caminho EasyPanel referenciado pelo label continua ausente; o
+override externo permanece separado. A combinação foi validada
+estruturalmente, sem resolver valores de ambiente nem interpolar segredos, com:
+`docker compose -f /srv/centraldark/source/CentralDark-Core/infra/easypanel/mcp/docker-compose.yml -f /srv/centraldark/mcp-dev.override.yml config --no-env-resolution --no-interpolate --quiet`
+e retorno `0`. Essa prova confirma imagem, porta `9102→9100`, rede
+`easypanel`, volume `centraldark-mcp-dev-data`, binds RO e
+`restart: unless-stopped`, sem expor valores. A validação operacional completa
+continua pendente porque o env file referenciado
+`/etc/easypanel/projects/centraldark/mcp/code/.mcp-session-validator.env` não
+existe no host; o `docker compose config` normal falha nesse ponto. O override
+usa a tag Compose `!override`. Isso é um gate de recuperação, não autorização
+para criar um substituto ou copiar uma fixture temporária.
+
+
+## Restart do MCP produtivo — medição histórica de 08/12/2026 (BRT)
 
 O MCP produtivo é gerenciado pelo EasyPanel; o restart automático é controlado pelo Docker. Medição somente leitura via Casa SEGREDO → SSH nativo Windows (`contabo`) → host `vmi3790535`: contêiner `centraldark_mcp-mcp-1`, `State.Status=running`, `HostConfig.RestartPolicy.Name=unless-stopped`, `RestartCount=0`. EasyPanel ativo; `docker compose ls` confirmou `centraldark_mcp` em `running(1)` com os dois manifests existentes em `/etc/easypanel/projects/centraldark/mcp/code/`. O projeto `centraldark_mcp_dev` também apareceu em `running(1)`, com override DEV adicional; não confundir os destinos.
 

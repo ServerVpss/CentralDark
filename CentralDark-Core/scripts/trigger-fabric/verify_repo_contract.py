@@ -2032,6 +2032,11 @@ check('docs/CONSCIENCIA/APRENDIZADOS/2026-08-24-pombo-correio-com-checksum.md',[
 
 workflow_dir=ROOT/'.github'/'workflows'
 forbidden_runner_labels=('ubuntu-latest','windows-latest','macos-latest')
+# A hosted executor is permitted only for the explicitly opt-in PR package
+# job. Trusted MAIN execution remains bound to centraldark-contabo-trusted/micro.
+pr_isolated_executor_workflows=frozenset({
+    '.github/workflows/trigger-fabric-package.yml',
+})
 # Exceções legítimas à GLOBAL_RUNNER_POLICY (self-hosted-only):
 # estes dois são workflow_dispatch manuais R4 que PRECISAM de runner hosted
 # por desenho — não são CI automático. vps-wake-hosted-ssh acorda o próprio
@@ -2064,6 +2069,12 @@ if workflow_dir.exists():
         text=wf.read_text(encoding='utf-8',errors='replace')
         for label in forbidden_runner_labels:
             if re.search(r'(?mi)^\s*runs-on\s*:\s*[^#\n]*\b'+re.escape(label)+r'\b', text):
+                if (
+                    rel in pr_isolated_executor_workflows
+                    and label == 'ubuntu-latest'
+                    and 'PR_ISOLATED_EXECUTOR_AUTHORIZED' in text
+                ):
+                    continue
                 runner_violations.append({'path':rel,'label':label})
 checks.append({
     'path':'.github/workflows/*.{yml,yaml}',
