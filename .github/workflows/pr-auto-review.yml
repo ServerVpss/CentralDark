@@ -27,7 +27,7 @@ jobs:
   triage:
     name: 🧩 Gates determinísticos em runner self-hosted
     if: github.event_name == 'pull_request' && github.repository == 'ServerVpss/CentralDark' && !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Linux]
+    runs-on: ${{ fromJSON(github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' && toJSON(github.event.repository.private) == 'false' && '["ubuntu-24.04"]' || '["self-hosted","Linux"]') }}
     timeout-minutes: 10
     permissions:
       contents: read
