@@ -19,7 +19,7 @@ jobs:
   contabo-proof:
     if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.runner != 'github'
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 3
     steps:

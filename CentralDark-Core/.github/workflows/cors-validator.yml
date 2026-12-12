@@ -20,7 +20,7 @@ jobs:
   validate:
     if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/cors-validator.yml@refs/heads/main'
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 5
     steps:

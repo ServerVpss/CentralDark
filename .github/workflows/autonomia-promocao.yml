@@ -46,7 +46,7 @@ jobs:
        github.event.pull_request.head.repo.full_name == github.repository)
     name: 🧩 Normalizador — intenção autorizada não estaciona em Draft
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 10
     permissions:
@@ -101,7 +101,7 @@ jobs:
     name: 🧩 Juiz determinístico — intenção + estado + segurança
     needs: normalize
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 10
     permissions:
@@ -228,7 +228,7 @@ jobs:
     name: 🧩 Promotor — revalidar e squash main
     needs: judge
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 10
     permissions:
