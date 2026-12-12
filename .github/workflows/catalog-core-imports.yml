@@ -29,14 +29,14 @@ concurrency:
 jobs:
   refresh:
     if: github.repository == 'NousResearch/hermes-agent'
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: trusted-automation
     permissions:
       contents: write # push bot/catalog-core-imports
       pull-requests: write # open or update its PR
     steps:
-      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:

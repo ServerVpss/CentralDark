@@ -75,7 +75,7 @@ jobs:
     name: Detect affected areas
     # The production VPS executes only the trusted direct main push classifier.
     # PRs, reusable release calls and dispatches retain their original runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'ubuntu-24.04' }}
     permissions:
       contents: read
       pull-requests: read
@@ -124,7 +124,7 @@ jobs:
             hermes_agent/__init__.py
             hermes_agent/compat/
           sparse-checkout-cone-mode: false
-      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a  # v1
         if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
         with:
           ref: ${{ inputs.commit }}
@@ -401,7 +401,7 @@ jobs:
       contents: read
       actions: read
     # Direct trusted main pushes share the single Contabo micro runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'ubuntu-24.04' }}
     env:
       CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
     timeout-minutes: 15
@@ -428,7 +428,7 @@ jobs:
             scripts/ci/timings_report.py
             scripts/ci/cache_report.py
           sparse-checkout-cone-mode: false
-      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a  # v1
         if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
         with:
           ref: ${{ inputs.commit || github.sha }}
