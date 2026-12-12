@@ -1,0 +1,61 @@
+name: Import Hermes Olympus upstream (one-shot)
+on:
+  push:
+    branches: [sync/hermes-olympus-import]
+    paths: ['.github/workflows/import-hermes-olympus-once.yml']
+permissions:
+  contents: write
+concurrency:
+  group: import-hermes-olympus-once
+  cancel-in-progress: false
+jobs:
+  import-upstream:
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/sync/hermes-olympus-import'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      GIT_CONFIG_NOSYSTEM: '1'
+      GIT_CONFIG_GLOBAL: /dev/null
+    steps:
+      - name: Fetch and verify pinned upstream and CentralDark base
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=8095cb6c18763af53a3cd4e9489a6d9d2e012640
+          upstream=2e0157dd930767521e3f9ed1a7f61a7b59a0576d
+          git init --bare "$RUNNER_TEMP/olympus.git"
+          cd "$RUNNER_TEMP/olympus.git"
+          git remote add origin https://github.com/ServerVpss/CentralDark.git
+          git remote add upstream https://github.com/NousResearch/hermes-agent.git
+          git -c http.lowSpeedLimit=1024 -c http.lowSpeedTime=120 fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/heads/base
+          test "$(git rev-parse refs/heads/base)" = "$base"
+          git -c fetch.negotiationAlgorithm=skipping -c http.lowSpeedLimit=1024 -c http.lowSpeedTime=120 fetch --no-tags --no-recurse-submodules upstream refs/tags/v1.0.0:refs/tags/v1.0.0
+          test "$(git rev-parse 'refs/tags/v1.0.0^{commit}')" = "$upstream"
+          git cat-file -e "$upstream^{commit}"
+          printf 'MERGE_BASE='
+          git merge-base "$base" "$upstream"
+          printf 'FORK_ONLY_UPSTREAM_ONLY='
+          git rev-list --left-right --count "$base...$upstream"
+          git merge-base --is-ancestor b62d59b14377676f0ac7dfe7d893af82e1bff733 "$upstream"
+          printf 'REDESIGNED_INTERFACE_ANCESTOR=PASS\n'
+      - name: Publish upstream-only source ref (no main write, no upstream execution)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/olympus.git"
+          upstream=2e0157dd930767521e3f9ed1a7f61a7b59a0576d
+          destination=refs/heads/sync/hermes-olympus-v1.0.0
+          actual="$(git ls-remote --refs origin "$destination")"
+          if [ -n "$actual" ]; then
+            test "$(printf '%s\n' "$actual" | cut -f1)" = "$upstream"
+            echo SOURCE_ALREADY_IMPORTED
+          else
+            authorization="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            printf '::add-mask::%s\n' "$authorization"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $authorization" push origin "$upstream:$destination"
+          fi
+          test "$(git ls-remote --refs origin "$destination" | cut -f1)" = "$upstream"
+          echo UPSTREAM_SOURCE_READBACK=PASS
