@@ -286,6 +286,8 @@ $script:UiState = [hashtable]::Synchronized(@{
     clock      = $script:UiStopwatch
     receipt    = $null
     acknowledged_receipt = $null
+    presentation_expected = $false
+    host_ready = $false
 })
 $script:UiServer = $null     # @{ Listener; Runspace; PowerShell; Port; BrowserProc; Profile }
 # `hermes update` publishes its own stages (hermes_cli/update_stage.py: downloading, dependencies,
@@ -389,6 +391,9 @@ function Start-UiServer([string]$HtmlPath) {
                             receipt         = $State.receipt
                         } | ConvertTo-Json -Compress
                         Send-Response $stream "200 OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($snapshot))
+                    } elseif ($request -match '^POST /ready HTTP/1\.[01]$' -and $State.presentation_expected) {
+                        Send-Response $stream "204 No Content" "text/plain" ([byte[]]@())
+                        $State.host_ready = $true
                     } elseif ($request -match "^POST /ack/([^ /?]+) HTTP/1\.[01]$") {
                         $receipt = $Matches[1]
                         if ($State.status -in @("done", "manual", "error") -and $State.receipt -and $receipt -ceq $State.receipt) {
@@ -572,17 +577,58 @@ function Get-AppsUseLightTheme {
     } catch { return $true }
 }
 
+$script:PresentationHostSha256 = ''  # Seal only after the pinned release binary is built and signed.
+$script:PresentationReadyTimeoutMs = 5000
+
+function Get-TrustedPresentationHost {
+    if ($script:PresentationHostSha256 -notmatch '^[0-9A-Fa-f]{64}$') { return $null }
+    $path = Join-Path $HermesHome 'hermes-setup.exe'
+    try {
+        $file = Get-Item -LiteralPath $path -ErrorAction Stop
+        if (-not ($file -is [System.IO.FileInfo]) -or
+            ($file.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) { return $null }
+        $actual = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
+        if ($actual -cne $script:PresentationHostSha256.ToUpperInvariant()) { return $null }
+        return $file.FullName
+    } catch { return $null }
+}
+
 function Show-ProgressWindow {
     if ($NoUi) { return }
 
-    # ── Primary: the HTML shim in a chromeless default-browser app window ──
-    # Same footprint as the card (280x320), spawned as a normal window: it
-    # claims attention once by appearing, then competes with nothing.
+    # The existing server and browser/WinForms fallback remain the update UI.
+    # A release-pinned copy of the existing Tauri installer may host its view.
     $htmlPath = Get-UiHtmlPath
+    $hostExe = Get-TrustedPresentationHost
     $browser = Get-DefaultBrowserExe
-    if ($htmlPath -and $browser) {
+    if ($htmlPath -and ($hostExe -or $browser)) {
         $server = Start-UiServer $htmlPath
         if ($server) {
+            if ($hostExe) {
+                try {
+                    $script:UiState.presentation_expected = $true
+                    $script:UiState.host_ready = $false
+                    $hostProc = Start-Process -FilePath $hostExe -ArgumentList @("--presentation-only=$($server.Port)") -PassThru
+                    $deadline = [System.Diagnostics.Stopwatch]::StartNew()
+                    while (-not $script:UiState.host_ready -and -not $hostProc.HasExited -and
+                           $deadline.Elapsed.TotalMilliseconds -lt $script:PresentationReadyTimeoutMs) {
+                        Start-Sleep -Milliseconds 50
+                    }
+                    if ($script:UiState.host_ready -and -not $hostProc.HasExited) {
+                        $server.BrowserProc = $hostProc
+                        $script:UiServer = $server
+                        Write-HandoffLog "shim: verified Tauri presentation host on 127.0.0.1:$($server.Port)"
+                        return
+                    }
+                    if (-not $hostProc.HasExited) { [void]$hostProc.CloseMainWindow() }
+                    Write-HandoffLog 'shim: presentation host did not become ready; using fallback'
+                } catch {
+                    Write-HandoffLog "shim: presentation host launch failed; using fallback ($($_.Exception.Message))"
+                } finally {
+                    $script:UiState.presentation_expected = $false
+                }
+            }
+            if ($browser) {
             try {
                 # Dedicated tiny profile dir: guarantees a NEW WINDOW + process
                 # we own (a default-profile launch delegates to an existing
@@ -602,9 +648,11 @@ function Show-ProgressWindow {
                 Write-HandoffLog "shim: default-browser app window on 127.0.0.1:$($server.Port)"
                 return
             } catch {
-                try { $server.Listener.Stop() } catch {}
-                # fall through to WinForms
+                Write-HandoffLog "shim: browser launch failed; using WinForms ($($_.Exception.Message))"
             }
+            }
+            $script:UiServer = $server
+            Stop-UiServer
         }
     }
 

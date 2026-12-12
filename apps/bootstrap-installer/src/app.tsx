@@ -7,14 +7,15 @@ import { useEffect, useRef, useState } from 'react'
 
 import { BrandMark } from './components/brand-mark'
 import { GameCursor } from './components/game-cursor'
+import type { InstalledComponent } from './lib/release-catalog'
 import Failure from './routes/failure'
 import Forja, { type Result } from './routes/forja'
 import Progress from './routes/progress'
 import ReleaseCatalog from './routes/release-catalog'
-import type { InstalledComponent } from './lib/release-catalog'
 import Success from './routes/success'
 import Welcome from './routes/welcome'
 import { $bootstrap, $route, initialize, startInstall } from './store'
+import UpdatePresentation from './update-presentation'
 
 const native = isTauri()
 const loadReleaseInventory = native ? () => invoke<InstalledComponent[]>('get_release_inventory') : undefined
@@ -72,9 +73,16 @@ export default function App() {
   const [showForja, setShowForja] = useState(false)
   const [showCatalog, setShowCatalog] = useState(false)
   const [windowError, setWindowError] = useState('')
+  const [presentation, setPresentation] = useState(false)
+  const [modeReady, setModeReady] = useState(!native)
 
   useEffect(() => {
-    void initialize()
+    if (!native) { void initialize(); return }
+    void invoke<'install' | 'update' | 'presentation'>('get_mode').then(mode => {
+      if (mode === 'presentation') { document.title = 'Atualização do CentralDark · OS'; setPresentation(true) }
+      else { void initialize() }
+      setModeReady(true)
+    }).catch(() => { void initialize(); setModeReady(true) })
   }, [])
 
   useEffect(() => {
@@ -116,7 +124,7 @@ export default function App() {
           <BrandMark className="centraldark-titlebar-icon" data-tauri-drag-region />
           <span className="centraldark-titlebar-wordmark" data-tauri-drag-region>
             <span className="centraldark-titlebar-eyebrow" data-tauri-drag-region>CENTRALDARK</span>
-            <strong data-tauri-drag-region>CentralDark · OS — Instalador Unificado</strong>
+            <strong data-tauri-drag-region>{presentation ? 'Atualização' : 'CentralDark · OS — Instalador Unificado'}</strong>
           </span>
         </div>
         {windowError && <span className="centraldark-titlebar-error" role="alert">{windowError}</span>}
@@ -129,17 +137,19 @@ export default function App() {
             title={maximized ? 'Restaurar' : 'Maximizar'} type="button">
             {maximized ? <Copy size={15} /> : <Square size={14} />}
           </button>
-          <button aria-label="Fechar instalador" className="centraldark-chrome-button centraldark-chrome-close"
-            disabled={!native} onClick={() => control(() => getCurrentWindow().close())} title="Fechar instalador"
+          <button aria-label={presentation ? 'Fechar janela da atualização' : 'Fechar instalador'} className="centraldark-chrome-button centraldark-chrome-close"
+            disabled={!native} onClick={() => control(() => getCurrentWindow().close())} title={presentation ? 'Fechar janela da atualização' : 'Fechar instalador'}
             type="button"><X size={18} /></button>
         </div>
       </header>
       <main className="centraldark-native-body" ref={cursorSurface}>
-        {route === 'welcome' && (showCatalog ? <ReleaseCatalog onBack={() => setShowCatalog(false)} loadInventory={loadReleaseInventory} openExternal={native ? openUrl : undefined} /> : showForja ? <Forja onBack={() => setShowForja(false)} api={forjaApi} readOnly={!native} webDiscovery={native ? undefined : discoverMcp} unavailableReason={native ? undefined : 'Navegador DEV: consultas locais exigem o dispositivo autenticado. MCP / canais permite consultar o servidor HTTPS.'} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
+        {modeReady && presentation ? <UpdatePresentation /> : modeReady && <>
+        {route === 'welcome' && (showCatalog ? <ReleaseCatalog loadInventory={loadReleaseInventory} onBack={() => setShowCatalog(false)} openExternal={native ? openUrl : undefined} /> : showForja ? <Forja api={forjaApi} onBack={() => setShowForja(false)} readOnly={!native} unavailableReason={native ? undefined : 'Navegador DEV: consultas locais exigem o dispositivo autenticado. MCP / canais permite consultar o servidor HTTPS.'} webDiscovery={native ? undefined : discoverMcp} /> : <Welcome onCatalog={() => setShowCatalog(true)} onForja={() => setShowForja(true)} onInstall={() => void startInstall()} />)}
         {route === 'progress' && <Progress bootstrap={bootstrap} />}
         {route === 'success' && <Success />}
         {route === 'failure' && <Failure bootstrap={bootstrap} />}
         <GameCursor surface={cursorSurface} viewKey={route + ':' + showForja + ':' + showCatalog} />
+        </>}
       </main>
       {native && !maximized && resizeEdges.map(edge => (
         <div className={`centraldark-resize-handle ${edge.className}`} key={edge.direction}

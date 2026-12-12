@@ -26,16 +26,9 @@
 <title>CentralDark · OS</title>
 <style>
   :root {
-    --background: #ffffff;
-    --foreground: #1a1a1a;
-    --muted-foreground: #737373;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --background: #232323;
-      --foreground: #d6d6d6;
-      --muted-foreground: #8a8a8a;
-    }
+    --background: #0c1017;
+    --foreground: #d4af37;
+    --muted-foreground: #9ca3af;
   }
   html, body {
     margin: 0;
@@ -69,6 +62,7 @@
   /* Loader size-20 (5rem); svg overflow-visible; curve path opacity .1 */
   #loader { width: 80px; height: 80px; color: var(--foreground); }
   #loader svg { width: 100%; height: 100%; overflow: visible; }
+  #loader path { stroke: #111111; }
   #glyph {
     width: 80px;
     height: 80px;
@@ -97,7 +91,7 @@
   p code {
     font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     font-size: 11px;
-    color: var(--foreground);
+    color: var(--muted-foreground);
   }
   body.done #loader, body.error #loader, body.disconnected #loader { display: none; }
   body.done #glyph, body.error #glyph, body.disconnected #glyph { display: flex; }
@@ -303,7 +297,28 @@
     }
     if (!settled) setTimeout(poll, 400)
   }
-  poll()
+  if (new URLSearchParams(window.location.search).has('embedded')) {
+    window.addEventListener('message', event => {
+      if (event.origin !== window.location.origin) return
+      if (event.data?.type === 'centraldark-update-disconnected' && !settled) {
+        settle('disconnected')
+        glyphEl.textContent = '!'
+        titleEl.textContent = 'Status da atualização indisponível'
+        lineEl.textContent = 'A conexão de progresso foi perdida.\nConfira o resultado no CentralDark · OS. Você pode fechar esta janela.'
+        return
+      }
+      if (event.data?.type !== 'centraldark-update-state') return
+      const state = event.data.state
+      if (!state || !['running', 'done', 'manual', 'error'].includes(state.status)) return
+      apply(state)
+      if (settled && typeof state.receipt === 'string' && state.receipt) {
+        window.parent.postMessage({ type: 'centraldark-update-applied', receipt: state.receipt }, window.location.origin)
+      }
+    })
+    window.parent.postMessage({ type: 'centraldark-update-frame-ready' }, window.location.origin)
+  } else {
+    poll()
+  }
 </script>
 </body>
 </html>
