@@ -124,6 +124,14 @@ updated: 2026-08-27
 **Limites:** alterações estruturais, dados, migrações, autenticação, permissões, segredos e operações de alto impacto exigem isolamento e gates proporcionais já vigentes, incluindo aprovação humana quando aplicável. Preservar dados, acesso administrativo, sessões, reversibilidade, branch protection e ONE_WRITER. Não expor HMR de desenvolvimento publicamente nem substituir validação por erro tolerado. Não confundir alteração visível, commit, deploy e prova do runtime. O método amplia a intenção de uso do Live Editing Fabric sem criar outro owner nem revogar regras superiores.
 
 **Evidência e próximo cursor:** decisão explícita do CHEFE nesta conversa de 12/12/2026; BOOT `1ae5dbb697ef`, LEIA `83aa6b6680be`, owner Live Editing Fabric `92c3e457773a` na MAIN `0f9e30d7d92f`. Registro de intenção e aprendizado; nenhum teste HMR em produção, deploy, indisponibilidade ou adoção automática foi comprovado por este registro. Reutilizar a receita e validar o próximo caso real autorizado antes de declarar FIXED_POINT. Complemento ao aprendizado de 06/12, sem nova numeração NeuroLink.
+
+**Complemento prático — ajuste cirúrgico em três linhas (12/12/2026):** material apresentado pelo CHEFE sobre o ritmo iterativo do Lovable como referência de trabalho, não como dependência ou evidência de integração. No mesmo Live Editing Fabric e na especificação antes da delegação, resolver:
+
+- **O que mexer:** item/componente exato e efeito desejado.
+- **O que não mexer:** dados, autenticação, rotas, sessões, outros componentes e alterações alheias pertinentes; preservar também o restante não autorizado.
+- **Como vamos conferir:** teste observável na mesma superfície real, log/health ou critério de aceite proporcional; se falhar, corrigir somente o cone causal ou recuperar o último verde.
+
+A IA extrai essas três informações da fala natural do CHEFE, do checkpoint e do contexto já comprovado. Não exigir formulário, repetir perguntas respondidas ou criar burocracia para ajuste simples; perguntar apenas se faltar decisão essencial que não possa ser resolvida sem ampliar autorização. Visualizar e testar em ciclos curtos; quando disponível, usar preview isolado do caso no ambiente existente antes de publicar o delta. Preview/teste não equivale a publicação; publicação não equivale a efeito comprovado. Não exigir segundo ambiente completo permanente, nem instalar Lovable, novo motor ou novo protocolo. Exemplo: alterar somente texto/cor do aviso de login, preservar formulário/autenticação/rotas e conferir o aviso na tela real. O exemplo é ilustrativo, não execução. Referência fornecida pelo CHEFE: [Preview e teste](https://docs.lovable.dev/features/projects/preview) e [práticas de prompting](https://docs.lovable.dev/prompting/prompting-one).
 <!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
 
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
