@@ -139,6 +139,18 @@ A IA extrai os quatro campos da fala natural do CHEFE, do checkpoint e do contex
 Referências: [owner canônico](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md) (blob `92c3e457773a`); material apresentado pelo CHEFE: [Preview e teste](https://docs.lovable.dev/features/projects/preview) e [práticas de prompting](https://docs.lovable.dev/prompting/prompting-one).
 <!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
 
+<!-- CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+### Aprendizado — decomposição autônoma da intenção e reuso de consultas (12/12/2026)
+
+**Decisão do CHEFE:** uma única ordem deve produzir todas as frentes úteis necessárias à entrega, não uma sucessão de microautorizações. Recuperar contexto e owner → distribuir frentes independentes conforme capacidade real → resolver e integrar dependências sob ONE_WRITER → conferir e entregar resultado consolidado. Reutilizar o roadmap, o checklist e as provas já existentes. Pergunta ou observação não amplia autorização.
+
+**Caso observado:** na revisão do EXECUTION_FIRST_PROTOCOL, a SOL recuperou BOOT/LEIA, conferiu o owner, enumerou 54 PRs abertas, reconciliou sobreposição de arquivos, reutilizou o PR #2282, publicou o delta de entrega visual de 14 linhas sem exclusões no commit `77e5055a66d56b12a53d50657dd6b4c9c4b9bfb9` e conferiu seu conteúdo. O CHEFE aprovou a execução de múltiplas frentes numa rodada. Houve consultas em lotes; simultaneidade de agentes e merge na MAIN não foram comprovados.
+
+**Melhoria incorporada:** reduzir o custo das consultas reutilizando resultados completos por revisão e escopo. Guardar no rastro existente repositório, MAIN, número da PR, base comum/HEAD, cobertura dos caminhos, conclusão de paginação, fonte e momento. Atualizar metadados em lote e revalidar só deltas, lacunas e conflitos reais. A retomada deste registro encontrou a mesma MAIN `0f9e30d7d92f`, 54 PRs abertas e nenhuma atualização posterior ao commit anterior fora do próprio #2282; aproveitou o inventário anterior e releu os quatro PRs com caminhos em comum (#2271, #2237, #2236, #2171), confirmando trechos distintos. A relação anterior não continha todos os HEADs em formato reutilizável; não alegar identidade exata de todo o inventário antigo apenas pela data. Guardar o snapshot atual de referências no mesmo rastro para comparação futura. Sem repetir varredura integral ou criar infraestrutura de cache. Ganho em tempo e custo monetário não medidos.
+
+**Owner e limites:** [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol) e [preflight existente](../../RULES.md#alterar-arquivos-sem-perder-continuidade); [rastro #2282](https://github.com/ServerVpss/CentralDark/pull/2282). Aplicar a projetos presentes e futuros que consumam o método, preservar gates obrigatórios, escopo, consentimento e trabalho alheio. Prova documental não demonstra adoção por todos os agentes. Não criar numeração, sistema de memória ou governança concorrentes.
+<!-- /CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
