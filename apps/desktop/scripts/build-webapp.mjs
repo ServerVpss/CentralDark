@@ -14,7 +14,7 @@ import { prepareNodeDependencies } from '../../../scripts/build/node-deps.mjs'
 import { buildWebapp } from '../../../scripts/build/webapp.mjs'
 
 /** Make the workspace hash exactly like the checkout for the Webapp product. The filtered
- *  frozen install needs no other workspace's manifest, so none is copied. */
+ *  frozen install needs only the manifests of the included workspaces. */
 export function mirrorWebappInputs(source, workspace) {
   const wanted = new Map(sourceEntries(source, 'webapp').map(({ name, kind }) => [name, kind]))
   // Children before parents. Generated trees (node_modules) are never listed, so never removed.
@@ -39,7 +39,7 @@ export function prepareWebappWorkspace({
   mkdirSync(workspace, { recursive: true })
   mirrorWebappInputs(source, workspace)
   prepare({
-    source: workspace, workspaces: ['apps/desktop'], reuse: true, install,
+    source: workspace, workspaces: ['apps/desktop', 'apps/bootstrap-installer'], reuse: true, install,
     env: { ...process.env, pnpm_config_ignore_scripts: 'true' },
     // The browser bundle never runs Electron, so its binary is not downloaded.
     electron: false,

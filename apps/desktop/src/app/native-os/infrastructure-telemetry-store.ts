@@ -19,8 +19,9 @@ function publish(data:InfrastructureTelemetry|null){
 export function refreshInfrastructureTelemetry(){
   if(pending)return pending;
   const api=window.hermesDesktop;
-  if(!api?.getInfrastructureTelemetry)return Promise.resolve();
-  pending=Promise.resolve().then(()=>api.getInfrastructureTelemetry()).then(publish).catch(()=>{
+  const getTelemetry=api?.getInfrastructureTelemetry;
+  if(!getTelemetry)return Promise.resolve();
+  pending=Promise.resolve().then(()=>getTelemetry.call(api)).then(publish).catch(()=>{
     const old=snapshot.data;
     publish(old?{casa:{...old.casa,state:"stale"},forja:{...old.forja,state:"stale"},contabo:{...old.contabo,state:"stale"}}:null);
   }).finally(()=>{pending=undefined});
