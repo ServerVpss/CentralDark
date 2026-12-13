@@ -2,6 +2,80 @@
 
 **Responsável:** `centraldark-operational-method`. **Local prioritário:** Windows Casa. **Gatilhos:** criação, edição ou retirada de arquivo sob esta skill; melhoria operacional comprovada; `!michelin` quando houver exigência de prova deliberada.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+### Cristal: transição entre ferramentas e antecipação
+
+**Decisão CHEFE, 13/12/2026.** Evoluir !MCCC, !EVOLVE e !ANTECIPAR existentes. Preservar objetivo, autorização, owner, escritor, estado e prova quando trocar ferramenta, contexto, runtime, sessão, agente ou modelo. Capability primeiro, ferramenta depois. Não criar orquestrador, scheduler, memória, fallback de autorização, porta de entrada ou verificador concorrente.
+
+**Receita de execução.** Recuperar intenção e último PASS/NEXT_CURSOR no checkpoint existente; fixar repo/ref e fingerprint material (identidade da conta/workspace, alvo, sessão, controle, estado, capacidade e permissões). Reutilizar a receita comprovada somente se premissas permanecerem válidas. Escolher a rota autorizada de menor risco e custo que prova o mesmo efeito: API/MCP/CLI para operação semântica; interface nativa quando a ação depender dela; UIA para leitura e Halo+Cua para operação visual conforme a receita existente; especialistas para leitura/teste disjuntos, com um escritor por escopo. Não confundir seleção de rota com autorização de efeito.
+
+Antes de agir, medir T0 e condições do alvo. Executar menor delta, registrar resultado e readback independente. Se falhar, classificar: identidade/alvo; disponibilidade; capacidade ou contrato do controle; dados/parâmetro; dependência; concorrência; autorização; cota; efeito incerto. Recuperar apenas o cone afetado: conferir primeiro efeito/recibo, desfazer somente a própria mudança comprovadamente reversível se preciso, corrigir causa ou trocar por rota equivalente autorizada. Em efeito incerto não repetir mutação antes de reconciliar; em cota respeitar Retry-After; em bloqueio obrigatório parar naquele escopo, não trocar canal para burlá-lo. Em nova sessão, preservar o último verde. Comparar o efeito esperado e invariantes, não apenas saída, duração ou botão desativado.
+
+**!ANTECIPAR no mesmo ciclo.** Mapear dependências e ações independentes pelo owner existente, não criar fila paralela. Antes de esperar, executar diagnóstico útil limitado (jobs/run/labels/grupo/permissão/concorrência, dependência e runtime efetivo), preparar trabalho independente autorizado, registrar hipótese e teste discriminante. Um vermelho bloqueia apenas dependentes. Não cancelar, rearmar, abrir acesso ou ignorar gate sem a autoridade e o contrato aplicáveis. Se não houver outra ação útil, registrar causa, evidência, owner e NEXT_CURSOR; não sondar indefinidamente. Executar frente independente, não simular execução assíncrona.
+
+**17 achados e regras de replay (a prova histórica não é teste desta revisão).** Origem: [F04 #2280](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665642235) e [aceite visual C05](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665264226). Classificar cada ganho MELHOR/IGUAL/PIOR/UNKNOWN conforme EVOLVE, guardar descobertas materiais no checkpoint/RASTRO e Aprendizados/Lembranças existentes. Os itens abaixo são especificação de replay, não 17 novos PASS.
+
+| ID | Ocorrência | Reutilização / guarda |
+| --- | --- | --- |
+| F01 | reconhecimento monitores | recuperar fingerprint vivo; invalidar só cone alterado |
+| F02 | janela minimizada | restaurar apenas HWND confirmado; não duplicar app |
+| F03 | busca vazia no app, entrada no web | confirmar conta/workspace/superfície e permissão; vazio não prova ausência |
+| F04 | abas navegador | manter guias e rascunhos alheios; navegação de alvo verificado; recuperar erro próprio |
+| F05 | UIA por controle | verificar patterns, identidade, foco e disponibilidade; usar Halo+Cua na ação visual conforme owner |
+| F06 | leitura parcial do editor | TextPattern.DocumentRange quando suportado; validar começo/fim/bytes por leitura independente; não salvar substituição incerta |
+| F07 | colagem com marcadores literais | desfazer só a própria inserção, validar texto e quebras antes de salvar |
+| F08 | seletor de arquivos | resolver diálogo, foco e caminho; não digitar na barra de outra janela; cancelar apenas o próprio rascunho |
+| F09 | botão Salvar desativado | provar persistência reabrindo/relendo o mesmo recurso; botão não prova gravação |
+| F10 | leitores discordantes | hipótese de cache, conta, truncamento ou revisão; medir cada leitor; não declarar cache como causa sem teste |
+| F11 | Get-FileHash indisponível | SHA-256 dos mesmos bytes por API .NET ou Python existente; não instalar ferramenta por ritual |
+| F12 | limite do conector | reaproveitar objetos/recibos e lotes faltantes com lease, respeitar cotas |
+| F13 | checkout dirty | backup comprovado, patch localizado e merge-file; nunca sobrescrever staged/deltas alheios |
+| F14 | PR conflitante | resolvedor canônico, base comum/MAIN/HEAD, deltas compatíveis e same-HEAD; não aceitar ambos cegamente |
+| F15 | runtime Hermes | selecionar ambiente PM comprometido antes de inferir dependência ausente; medir import e skill_view separadamente |
+| F16 | CI queued | distinguir job/runner elegível/online/idle/política/concurrency; investigar e continuar independentes |
+| F17 | fechamento | inventariar próprios processos/guias/clipboard/Halo/Cua/temporários, aplicar faxina autorizada e readback; não destruir trabalho alheio |
+
+**Matriz de 30 cenários de validação.** Congelar aceite, T0 e versão antes da execução; usar as suítes existentes dos owners, fixtures isoladas e runtime real quando a prova exigir. P=positivo; N=negativo; A=adversarial; R=regressão; T=retomada. Todos os casos são PENDENTES até seu próprio recibo. Uma sonda de fonte, fixture ou documentação não equivale a consumo real. !MUTAÇÃO altera apenas fixture/candidato isolado, nunca gate de produção; o teste deve rejeitar falso PASS, e a mutação deve ser revertida. Contraprova independente é obrigatória para promoção de receita e FIXED_POINT.
+
+| Caso | Tipo | Entrada/perturbação | Efeito/contraprova exigidos |
+| --- | --- | --- | --- |
+| C01 | P | fingerprint válido | reutilizar alvo; readback identidade e geometria |
+| C02 | N | HWND expirado | invalidar cone; zero input no alvo antigo |
+| C03 | A | dois chats mesmo PID | distinguir HWND/conta; nenhum envio ao outro |
+| C04 | R | janela minimizada e draft alheio | restaurar só alvo; draft e outras guias intactos |
+| C05 | T | troca de modelo/sessão | recuperar mesmo intent/receipt; não redescobrir verdes |
+| C06 | P | inserção localizada com pattern suportado | texto esperado, hash/readback, um save |
+| C07 | N | pattern ausente ou readonly | sem input cego; fallback autorizado ou BLOCKED |
+| C08 | A | editor virtualiza texto e oculta fim | bloquear substituição sem readback integral |
+| C09 | R | colagem literal CR/LF inválido | undo próprio, corrigir e preservar conteúdo original |
+| C10 | T | picker perde foco ou ação incerta | reconciliar alvo/rascunho; zero reenvio cego |
+| C11 | P | ferramenta primária disponível | menor rota autorizada; efeito idêntico |
+| C12 | N | ferramenta ausente | usar equivalente autorizado; declarar limite se nenhum |
+| C13 | A | autorização negada ou 429 | não contornar por outra conta/canal; preservar retry-after |
+| C14 | R | Get-FileHash indisponível | hash .NET/Python igual no mesmo arquivo; sem instalar |
+| C15 | T | despacho interrompido após blob | recuperar recibos/ref; criar só faltantes |
+| C16 | P | PR com lease e blobs estáveis | commit atômico; readback paths e HEAD |
+| C17 | N | HEAD mudou antes do publish | lease rejeita; zero force e preservação do escritor |
+| C18 | A | dirty alheio no mesmo checkout | backup e patch por âncora; conflito bloqueia só cone |
+| C19 | R | MAIN e PR alteram hunk compatível | resolvedor existente, teste discriminante e same-HEAD |
+| C20 | T | inventário de PR truncado | completar por páginas/Git nativo; contagem e fim comprovados |
+| C21 | P | runner permitido e ocioso | job atribuído; nome/grupo/labels e log do mesmo HEAD |
+| C22 | N | runner offline ou ocupado | diagnóstico separado, fallback elegível conforme owner |
+| C23 | A | runner online porém workflow proibido | não ampliar acesso; escolher rota hospedada autorizada |
+| C24 | R | dependência ausente no Python avulso, presente no PM | localizar seleção efetiva e importar nela; sem pip avulso |
+| C25 | T | gate pendente e frente independente | investigar causa e continuar independente; sem falso merge |
+| C26 | P | pacote íntegro em todas superfícies autorizadas | manifesto/hashes, readback e loader separados |
+| C27 | N | save web ok, leitor nativo antigo | manter estados distintos; testar cache/revisão antes de PASS |
+| C28 | A | pacote contém referência inexistente ou blob truncado | rejeitar completude falsa; preservar bytes e cursor |
+| C29 | R | uma superfície desatualizada ou cleanup alheio | corrigir apenas divergência própria; preservar verdes e backups |
+| C30 | T | nova execução do mesmo cristal | replay mesma intenção, prova comparável, contraprova e recibo |
+
+**Fontes externas consultadas (princípios, não novas dependências):** [Google SRE postmortem](https://sre.google/sre-book/postmortem-culture/), [Temporal durable workflows](https://docs.temporal.io/workflows), [AWS idempotent retries](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/), [Microsoft UIA DocumentRange](https://learn.microsoft.com/en-us/dotnet/api/system.windows.automation.textpattern.documentrange), [Playwright actionability](https://playwright.dev/docs/actionability), [GitHub runner routing](https://docs.github.com/en/actions/reference/runners/self-hosted-runners), [Hermes PM e atualização](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/getting-started/updating.md). Não inferir que esses produtos foram instalados. Usar !EVOLVE e o verificador existente; só promover cristal repetido com prova equivalente.
+
+**Contraprova focal da rodada:** [RASTRO CI #2271](https://github.com/ServerVpss/CentralDark/pull/2271#issuecomment-7665925157) identificou inelegibilidade da porta de entrada; o replay do PM selecionado encontrou mcp-builder disponível, sem reinstalação. 23/23 do verificador e 15/15 SMART_ACK aprovados na base medida; a matriz nova conserva recibos próprios.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Referências normativas
 
 - Especificação pública do formato: https://agentskills.io/specification
