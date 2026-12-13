@@ -405,12 +405,13 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const forActiveRoot = localStart.root === activeRoot
   const localStarting = forActiveRoot && localStart.starting
   const localStartError = forActiveRoot ? localStart.error : null
+  const setupChoiceActive = Boolean(state.setupChoice)
 
   // Escape dismisses the first-run choice. If the remote form is open,
   // return to the choice first; a second Escape closes the setup overlay.
   // Never dismiss while local bootstrap is starting.
   useEffect(() => {
-    if (!state.setupChoice) {
+    if (!setupChoiceActive) {
       return
     }
 
@@ -429,7 +430,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     window.addEventListener('keydown', onKeyDown)
 
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [Boolean(state.setupChoice), remoteOpen, localStarting])
+  }, [setupChoiceActive, remoteOpen, localStarting])
 
   // Mount logic: show whenever a bootstrap is in flight, completed-with-error,
   // or actively running with a manifest. Hide entirely after a successful
