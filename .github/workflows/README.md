@@ -3,8 +3,9 @@
 ## CentralDark active execution scope (2026-12-13)
 
 <!-- #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
-@last_updated: 2026-12-13T06:15:26.804Z
+@last_updated: 2026-12-13T07:34:19.729Z
 @code_ref: .github/workflows/bootstrap-installer-build.yml
+@code_ref: .github/workflows/bootstrap-installer.yml
 @code_ref: .github/workflows/centraldark-validate.yml
 @code_ref: .github/workflows/ci.yaml
 @code_ref: .github/workflows/lupa-conformance.yml
@@ -34,6 +35,8 @@ The fork uses native Linux and Windows x64 in the active CI scope below. Contabo
 - `pr-update-branch-deterministic.yml`: Trusted MAIN update owner on hosted runner, resolves actual Core path.
 - `tests-os.yml`: Windows x64 native row only; Windows install/update and real-process E2E retained.
 - `trigger-fabric-package.yml`: Hosted Linux; explicit run-e2e and locked MCP dependencies preserved.
+
+Windows checkout configures Git long paths before checkout in PM Bundle, OS tests, Windows E2E and the bootstrap protocol lane; Linux behavior, checkout pins and required check names are unchanged.
 
 Required checks stay active. Remaining stable-release and Docker cross-architecture publication contracts need reconciliation before claiming x64-only release publication. The map and trigger-learning checks must resolve Git paths against the actual root and Core prefix, never accept missing proofs or truncate a large index.
 
