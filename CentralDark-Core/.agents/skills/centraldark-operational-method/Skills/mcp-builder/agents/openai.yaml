@@ -1,0 +1,15 @@
+interface:
+  display_name: mcp builder
+  short_description: Guide for creating high-quality MCP (Model Context Protocol)
+    servers that enable LLMs to interact with external services through well-designed
+    tools. Use when building MCP servers to integrate external APIs or services, whether
+    in Python (FastMCP) or Node/TypeScript (MCP SDK).
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

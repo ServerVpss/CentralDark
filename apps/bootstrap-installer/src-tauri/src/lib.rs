@@ -15,6 +15,7 @@ mod install_script;
 mod marker;
 mod powershell;
 mod paths;
+mod presentation;
 mod release_inventory;
 mod update;
 
@@ -34,6 +35,23 @@ use tokio::sync::Mutex;
 pub enum AppMode {
     Install,
     Update,
+    Presentation,
+}
+
+fn presentation_port_from_args<I, S>(args: I) -> Result<Option<u16>, String>
+where I: IntoIterator<Item=S>, S: AsRef<str> {
+    let args: Vec<String> = args.into_iter().map(|a| a.as_ref().to_owned()).collect();
+    let mut port = None;
+    for arg in &args {
+        if let Some(raw) = arg.strip_prefix("--presentation-only=") {
+            if port.is_some() { return Err("duplicate presentation mode".into()); }
+            let value = raw.parse::<u16>().map_err(|_| "invalid presentation port")?;
+            if value == 0 { return Err("invalid presentation port".into()); }
+            port = Some(value);
+        } else if arg == "--presentation-only" { return Err("presentation mode requires a loopback port".into()); }
+    }
+    if port.is_some() && args.len() != 1 { return Err("presentation mode cannot be combined with other modes".into()); }
+    Ok(port)
 }
 
 impl AppMode {
@@ -68,6 +86,10 @@ where
         .any(|a| a.as_ref() == "--reinstall" || a.as_ref() == "--repair")
 }
 
+pub(crate) fn ensure_motor_allowed(mode: AppMode) -> Result<(), String> {
+    if mode == AppMode::Presentation { Err("update presentation cannot start installer or updater".into()) } else { Ok(()) }
+}
+
 /// Whether an already-installed launch must hand off before Tauri/AppKit.
 ///
 /// The runtime's default activation policy is Regular. Entering it registers
@@ -90,13 +112,15 @@ pub struct AppState {
     /// How this process was launched (install vs update). Immutable for the
     /// lifetime of the process; read by the `get_mode` command.
     pub mode: AppMode,
+    pub presentation_port: Option<u16>,
 }
 
 impl AppState {
-    fn new(mode: AppMode) -> Self {
+    fn new(mode: AppMode, presentation_port: Option<u16>) -> Self {
         Self {
             bootstrap: Mutex::new(None),
             mode,
+            presentation_port,
         }
     }
 }
@@ -169,7 +193,9 @@ pub fn run() {
     // debug builds.
     let _guard = paths::init_logging();
 
-    let mode = AppMode::from_args(std::env::args().skip(1));
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let presentation_port = match presentation_port_from_args(&args) { Ok(port) => port, Err(err) => { tracing::error!(%err, "invalid presentation launch"); return; } };
+    let mode = if presentation_port.is_some() { AppMode::Presentation } else { AppMode::from_args(&args) };
     // Escape hatch: `--reinstall`/`--repair` forces the installer UI even when
     // Hermes is already installed, so users can re-run setup to repair a broken
     // install instead of the launcher fast path silently relaunching the app.
@@ -207,7 +233,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_shell::init())
-        .manage(Arc::new(AppState::new(mode)))
+        .manage(Arc::new(AppState::new(mode, presentation_port)))
         // A bandeja nao altera o contrato: X continua encerrando o instalador.
         .on_window_event(|window, event| {
             if window.label() == "main" {
@@ -216,7 +242,7 @@ pub fn run() {
                 }
             }
         })
-        .setup(|app| {
+        .setup(move |app| {
             use tauri::Manager;
             // LSUIElement keeps the launcher hand-off out of the Dock. A
             // visible installer (first run, repair, update) must still be a
@@ -273,6 +299,11 @@ pub fn run() {
             // First run / repair install, or Update mode: reveal the UI.
             match app.get_webview_window("main") {
                 Some(win) => {
+                    if mode == AppMode::Presentation {
+                        if let Err(err) = win.set_title("Atualização do CentralDark · OS") {
+                            tracing::warn!(?err, "update presentation title was not applied");
+                        }
+                    }
                     if let Err(err) = win.show() {
                         tracing::error!(?err, "failed to show main installer window");
                     }
@@ -286,6 +317,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             // Mode (install vs update)
             get_mode,
+            presentation::presentation_ready,
+            presentation::presentation_snapshot,
+            presentation::presentation_ack,
             get_ragnarok_cursor_asset,
             forja::forja_info,
             forja::run_forja_section,
@@ -309,7 +343,18 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::{force_setup_from_args, handoff_before_appkit, AppMode};
+    use super::{ensure_motor_allowed, force_setup_from_args, handoff_before_appkit, presentation_port_from_args, AppMode};
+
+    #[test]
+    fn presentation_mode_requires_one_loopback_port_and_blocks_motors() {
+        assert_eq!(presentation_port_from_args(["--presentation-only=64893"]), Ok(Some(64893)));
+        assert!(presentation_port_from_args(["--presentation-only=0"]).is_err());
+        assert!(presentation_port_from_args(["--presentation-only=64893", "--update"]).is_err());
+        assert!(presentation_port_from_args(["--presentation-only"]).is_err());
+        assert!(ensure_motor_allowed(AppMode::Presentation).is_err());
+        assert!(ensure_motor_allowed(AppMode::Install).is_ok());
+        assert!(ensure_motor_allowed(AppMode::Update).is_ok());
+    }
 
     #[test]
     fn bare_args_are_install() {
