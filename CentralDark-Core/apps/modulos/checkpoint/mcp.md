@@ -16,6 +16,9 @@
 7. Em handoff, gravar e reler o mesmo checkpoint e o RASTRO/HUD correspondente. A nova sessão lê o arquivo e continua pela primeira pendência causal; não troca de método por mudança de agente. Se MAIN ou gates estiverem bloqueados, preservar o candidato, registrar a fronteira e manter a missão PENDENTE. A publicação de documento não comprova integração do consumidor nem deploy.
 
 
+8. **Checklist vivo e inventário incremental (decisão do CHEFE, 12/12/2026):** o ROADMAP ordena as fases e suas dependências; o CHECKLIST deste mesmo arquivo contém os itens executáveis e candidatos descobertos; o CHECKPOINT conserva a posição, último PASS, prova e NEXT_CURSOR. Não são três inventários. Antes de agir, ler o item e registrar escritor/ambiente; ao encontrar candidato material, anexá-lo ao item responsável com ID estável, arquivo/linha ou referência verificável, SHA/ambiente, motivo, evidência, dependência, estado e próximo passo. Deduplicar pelo owner e ID; referenciar de outro módulo sem duplicar a tarefa. 🟢 APROVADO = prova aplicável; 🟡 PENDENTE = descoberto, em execução, bloqueado ou sem prova (explicitar subestado); 🔴 FALHOU = falha observada, conservar causa/prova até correção e contraprova; ⚪ FUTURO = não iniciado. Candidato não validado não é falha nem PASS. Registrar descarte motivado com prova, não excluir silenciosamente. Atualizar após cada descoberta/delta/teste e antes de entrega ou handoff, sem depender do encerramento da missão. Respeitar sequência causal; paralelismo apenas entre itens independentes, um escritor por escopo. Informar CHEFE de bloqueios materiais e avanço consolidado, não esperar autorização redundante. A mesma versão lógica do checklist deve existir no caminho do owner em DEV CASA/DEV VPS aplicável e GitHub pelo PR equivalente; registrar ref/SHA e reler ambos, não criar arquivo concorrente nem substituir o RASTRO. Divergência de publicação, sincronização ou prova fica PENDENTE com cursor; preservar WIP e último verde. O PR registra recibos e referencia IDs/revisões do checklist, não mantém uma segunda lista autônoma. Contar critérios-pai e candidatos separadamente; só concluir o pai com todos os critérios aplicáveis comprovados.
+
+
 Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/modulos/checkpoint/mcp.md` e `git show <SHA-final>:CentralDark-Core/apps/modulos/checkpoint/mcp.md`. Não usar reset destrutivo, force push ou apagar commits para iniciar outro ciclo.
 
 ## Missão corrente — continuidade do owner existente
@@ -38,7 +41,10 @@ LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
 LAST_RELEVANT_COMMIT: c056877dd743df7e27c4a322badcd01d6b323e70
 CHECKLIST_PROVED: 3/13
 FIXED_POINT: PENDENTE
-NEXT_CURSOR: "Recuperar o escritor e HEAD do #2236; validar o intervalo de presença autenticada e a paridade src/dist antes de promover qualquer delta."
+R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
+R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
+R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
+NEXT_CURSOR: "M05.1 reconciliar fork/artefato; M07.1/A10.1 diagnosticar pareamento; M08.1 presença e M09.1 despacho autenticado no mesmo filho; preservar fallback até prova."
 ```
 
 Prioridade inicial: 23 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
@@ -54,31 +60,42 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
 | Fase | Entrega | Estado |
 | --- | --- | --- |
 | 01 | Identificar fonte, artefato, contratos e últimos recibos | APROVADO_DOCUMENTAL |
-| 02 | Recuperar o RASTRO/HEAD ativo e reconciliar mudanças src/dist | PENDENTE |
-| 03 | Corrigir compatibilidade do motor, presença e pareamento no owner | PENDENTE |
-| 04 | Provar catálogo, OAuth, autorização, tools/list e chamadas autorizadas | PENDENTE |
-| 05 | Validar DEV, contraprova, publicação e readback do runtime | FUTURO |
+| 02 | Recuperar o RASTRO/HEAD ativo e reconciliar mudanças src/dist (M04–M05) | 🟡 EM_ANDAMENTO |
+| 03 | Corrigir compatibilidade do motor, presença e pareamento no owner (M06–M08) | 🟡 EM_ANDAMENTO; teste local verde |
+| 04 | Provar catálogo, OAuth, autorização, tools/list e chamadas autorizadas (M09–M10) | 🟡 PENDENTE |
+| 05 | Validar DEV, contraprova, publicação e readback do runtime (M11–M13) | 🟡 EM_ANDAMENTO |
 
 ### Checklist cumulativo (3/13 comprovados)
 
 #### Fonte e continuidade
-- [x] Identificar owner mcp e árvore na MAIN fixada.
-- [x] Ler README, arquitetura e package.json; distinguir fonte de runtime.
-- [x] Recuperar referência dos deltas históricos #2236 e #2255.
-- [ ] Revalidar HEAD, escritor e cursor de cada frente no RASTRO correspondente.
+- [x] 🟢 **M01** — Identificar owner mcp e árvore na MAIN fixada.
+- [x] 🟢 **M02** — Ler README, arquitetura e package.json; distinguir fonte de runtime.
+- [x] 🟢 **M03** — Recuperar referência dos deltas históricos #2236 e #2255.
+- [ ] 🟡 **M04** — Revalidar HEAD, escritor e cursor de cada frente no RASTRO correspondente.
+  - M04.1 🟢 **HEAD/recibo R6 recuperados:** MAIN 9f3be54e9e07, PR #2236 HEAD 88882e3c8911; [R6 PASS e PONGs](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455). Ainda falta sincronizar o mesmo arquivo e publicar o delta de código.
 
 #### Contrato técnico
-- [ ] Reconciliar pares src/dist e entradas reais do servidor.
-- [ ] Provar compatibilidade do DesktopCommanderMCP (schemas, Zod e versão consumida).
-- [ ] Validar OAuth, isolamento por proprietário, pareamento, consentimento e revogação.
-- [ ] Validar heartbeat autenticado com expiração e recuperação.
-- [ ] Validar catálogo e chamadas permitidas; preservar guardas de ações destrutivas.
+- [ ] 🟡 **M05** — Reconciliar pares src/dist e entradas reais do servidor.
+  - M05.1 🟡 **Candidato — revisão divergente:** fork [ServerVpss/CentralDarkDesktopCommanderMCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/tree/5d849e9b6d0f1198455e8a60544508ce31c90f57) HEAD 5d849e9b6d0f; DEV CASA checkout em `CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/` HEAD 238f0e96a656. Comparar deltas e paridade src/dist/versão efetiva sem resetar a Casa; divergência não é regressão comprovada.
+- [ ] 🟡 **M06** — Provar compatibilidade do DesktopCommanderMCP (schemas, Zod e versão consumida).
+  - M06.1 🟢 **Motor local comprovado no candidato isolado**, 25/25 ferramentas, um filho, chamada e encerramento reais, 1/1 Rust PASS. Prova e alterações pertencem ao [checklist A17](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), não duplicar executor. Ainda falta paridade fonte/artefato e pin Zod.
+- [ ] 🟡 **M07** — Validar OAuth, isolamento por proprietário, pareamento, consentimento e revogação.
+  - M07.1 🟡 **Candidato — identidade persistente:** `src/device-pairing.js:151-180` no HEAD 88882e3; preview `pairing_only` não autoriza heartbeat/refresh/execução. Reutilizar DPAPI do Tauri (A21) e conta/owner/consentimento; validar isolamento, revogação e ausência de escalada. Diagnóstico do worker em A10.1.
+- [ ] 🟡 **M08** — Validar heartbeat autenticado com expiração e recuperação.
+  - M08.1 🟡 **Candidato — presença:** intervalo histórico de manutenção 60 s versus janela 45 s (recibo #2236/7539601561); medir heartbeat autenticado no runtime autorizado, expiração e recuperação; não assumir 30 s aprovado.
+- [ ] 🟡 **M09** — Validar catálogo e chamadas permitidas; preservar guardas de ações destrutivas.
+  - M09.1 🟡 **Candidato — despacho existente:** no fork `src/remote-device/device.ts:821-824` (callClientTool) e `remote-channel.ts:1048-1100` (claim). Reusar API CentralDark, mcp_devices/mcp_remote_calls, Realtime e mesmo filho Tauri (A17.3); validar owner, escopo, consentimento, claim único, replay, timeout, resultado isError e revogação. Referências conferidas no PR 88882e3, parecer A04; sem prova E2E ainda.
+  - M09.2 🟡 **Candidato — rota legada:** `src/tools/casa/casa-private.js:8` e `src/tools/core/mcp-admin.js:79`. Não retirar Tailscale/fallback antes de contraprovar substituição autenticada pela API existente.
+  - M09.3 🔴 **Última falha observada no conector ChatGPT:** catálogo no servidor não equivale a tools expostas ao cliente; mcp_status indisponível na última observação (R5/R6). CURRENT remoto não revalidado. Retomar após presença/dispatch; não usar outro conector como prova.
 
 #### Provas e entrega
-- [ ] Executar suites pertinentes ao HEAD, casos negativos e contraprova.
-- [ ] Provar runtime DEV CASA, imagem/artefato e transporte; distinguir health de autorização.
-- [ ] Promover pelo fluxo vigente, conferir MAIN e runtime alvo.
-- [ ] Testar rollback, consolidar receitas no owner, concluir ROADMAP/CHECKLIST e preservar SHA final.
+- [ ] 🟡 **M10** — Executar suites pertinentes ao HEAD, casos negativos e contraprova.
+  - M10.1 🟡 **Contraprova integrada a executar:** casos positivos/negativos/adversariais, usuário/owner diferente, token preview, revogação, claim duplicado, timeout e erro de ferramenta. A03/A04 são revisões estáticas, não E2E.
+- [ ] 🟡 **M11** — Provar runtime DEV CASA, imagem/artefato e transporte; distinguir health de autorização.
+  - M11.1 🟡 **DEV CASA:** teste nativo do motor aprovado, transporte autenticado ainda não. Produção permanece no último estado comprovado; não promover candidato isolado por compilação.
+- [ ] 🟡 **M12** — Promover pelo fluxo vigente, conferir MAIN e runtime alvo.
+  - M12.1 🟡 **Sincronização:** mesmo checkpoint no GitHub e DEV CASA; verificar revisão/conteúdo e registrar recibo no #2236. DEV VPS somente quando houver execução dessa frente; não afirmar sincronização sem readback.
+- [ ] ⚪ **M13** — Testar rollback, consolidar receitas no owner, concluir ROADMAP/CHECKLIST e preservar SHA final.
 
 ### Checkpoint técnico recuperável
 
