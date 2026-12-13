@@ -8,7 +8,7 @@ minimum invariants required by the CHEFE/SOL/HERMES operating law.
 
 from __future__ import annotations
 
-import json
+import hashlib
 import json
 import re
 import sys
@@ -209,7 +209,6 @@ REQUIRED_MARKERS.update({
         '\"mcpServers\": {',
         '\"centraldark\": {',
         '\"type\": \"streamable-http\"',
-        '\"url\": \"https://mcp.centralldark.com/mcp\"',
     ],
     PLUGIN_BUNDLED_SKILL: [
         '# CentralDark Unified Surface Parity',
@@ -377,7 +376,7 @@ def validate_plugin_publication_receipt(path: Path, text: str) -> list[str]:
         url = required.get("PLUGIN_URL")
         if url not in {None, "", "UNKNOWN", "NONE", "null"} and not str(url).startswith("https://"):
             errors.append(f"PLUGIN_PUBLICATION_URL_INVALID {path}: {url!r}")
-        # Recibo PASS precisa declarar o MESMO release/versão que SOURCE.json e plugin.json.
+        # Recibo PASS comprova o release publicado observado, nao o candidato portatil.
         try:
             source = json.loads(PLUGIN_SOURCE.read_text(encoding="utf-8"))
             manifest = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
@@ -385,13 +384,14 @@ def validate_plugin_publication_receipt(path: Path, text: str) -> list[str]:
             errors.append(f"PLUGIN_PUBLICATION_SOURCE_UNREADABLE {path}: {exc}")
             return errors
         expected_release = source.get("published_release_id") or source.get("release_id")
-        expected_version = manifest.get("version")
+        expected_version = source.get("published_version")
         if required["PLUGIN_ID"] != source.get("published_plugin_id"):
             errors.append(f"PLUGIN_PUBLICATION_ID_DRIFT {path}: {required['PLUGIN_ID']!r} != {source.get('published_plugin_id')!r}")
         if required["PLUGIN_RELEASE_ID"] != expected_release:
             errors.append(f"PLUGIN_PUBLICATION_RELEASE_DRIFT {path}: {required['PLUGIN_RELEASE_ID']!r} != {expected_release!r}")
         readback = str(required["PLUGIN_RELEASE_READBACK"] or "")
-        if not readback.startswith(f"{expected_release}|") or f"version={expected_version}" not in readback.split("|"):
+        if (not readback.startswith(f"{expected_release}|") or f"version={expected_version}" not in readback.split("|")
+                or "is_current=true" not in readback.split("|")):
             errors.append(f"PLUGIN_PUBLICATION_READBACK_DRIFT {path}: {readback!r} != {expected_release}|...|version={expected_version}")
     return errors
 
@@ -509,8 +509,45 @@ def validate_plugin_metadata() -> list[str]:
     version = manifest.get("version")
     if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", version):
         errors.append(f"PLUGIN_VERSION_INVALID: {version!r}")
-    if version != source.get("published_version") or version != source.get("version"):
-        errors.append("PLUGIN_VERSION_MISMATCH")
+    published = source.get("published_version")
+    if published != source.get("version") or not isinstance(published, str):
+        errors.append("PLUGIN_PUBLISHED_VERSION_MISMATCH")
+    try:
+        mcp = json.loads(PLUGIN_MCP.read_text(encoding="utf-8"))
+        endpoint = mcp["mcpServers"]["centraldark"]["url"]
+    except (OSError, ValueError, KeyError, TypeError):
+        endpoint = None
+        errors.append("PLUGIN_MCP_ENDPOINT_INVALID")
+    if version != published:
+        candidate = source.get("portable_candidate_20261128")
+        if (not isinstance(candidate, dict) or candidate.get("version") != version
+                or candidate.get("status") != "GITHUB_PRERELEASE_DISTRIBUTED_CHATGPT_IMPORT_PENDING"
+                or candidate.get("release_updated") is not False
+                or candidate.get("new_plugin_created") is not False
+                or candidate.get("live_oauth_and_tools") != "PENDING"):
+            errors.append("PLUGIN_VERSION_MISMATCH")
+        else:
+            for path, key in ((PLUGIN_MANIFEST, "manifest_blob"), (PLUGIN_MCP, "mcp_blob"),
+                              (PLUGIN_BUNDLED_SKILL, "skill_blob")):
+                payload = path.read_bytes()
+                digest = hashlib.sha1(f"blob {len(payload)}\0".encode("ascii") + payload).hexdigest()
+                if digest != candidate.get(key):
+                    errors.append(f"PLUGIN_CANDIDATE_BLOB_DRIFT: {key}")
+            if endpoint != candidate.get("endpoint") or endpoint != "https://mcp.centralldark.com/api/mcp":
+                errors.append("PLUGIN_MCP_ENDPOINT_MISMATCH")
+            release = candidate.get("github_release")
+            if (not isinstance(release, dict) or release.get("prerelease") is not True
+                    or release.get("chatgpt_release_updated") is not False
+                    or release.get("download_sha256_verified") is not True
+                    or release.get("all_three_source_blobs_identical") is not True
+                    or release.get("tag") != f"plugin-v{version}"
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(release.get("asset_sha256", "")))):
+                errors.append("PLUGIN_CANDIDATE_RELEASE_PROOF_INVALID")
+    elif endpoint != "https://mcp.centralldark.com/mcp":
+        candidate = source.get("portable_candidate_20261128", {})
+        if (not isinstance(candidate, dict) or candidate.get("version") != version
+                or endpoint != candidate.get("endpoint") or candidate.get("release_updated") is not True):
+            errors.append("PLUGIN_MCP_ENDPOINT_MISMATCH")
 
     extensions = manifest.get("extensions", {})
     openai = extensions.get("com.openai", {}) if isinstance(extensions, dict) else {}
@@ -555,6 +592,11 @@ def main() -> int:
         return 1
 
     print("UNIFIED_SURFACE_PARITY_CONTRACT=PASS")
+    source = json.loads(PLUGIN_SOURCE.read_text(encoding="utf-8"))
+    manifest = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
+    if manifest.get("version") != source.get("published_version"):
+        print("PLUGIN_PORTABLE_CANDIDATE=VERIFIED_NOT_CHATGPT_PUBLISHED")
+        print("PLUGIN_CURRENT_ACCOUNT_LIVE_PUBLICATION=UNKNOWN")
     print(f"CONTRACT={CONTRACT.relative_to(ROOT)}")
     print(f"INVOCATION_GRAMMAR={INVOCATION_GRAMMAR.relative_to(ROOT)}")
     print(f"SKILL={SKILL.relative_to(ROOT)}")

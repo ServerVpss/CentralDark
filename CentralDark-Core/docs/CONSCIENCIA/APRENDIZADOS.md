@@ -7,6 +7,17 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- NEUROLINK_GLOBAL_BEGIN -->
+## 🧠 NeuroLink global — duas frentes
+
+- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
+- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
+- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
+- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
+- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
+
+<!-- NEUROLINK_GLOBAL_END -->
+
 **Referência de continuidade arquitetural (09/12/2026):** antes de propor carregador, plugin, distribuição ou acesso ao Core, recuperar a intenção prioritária do CHEFE no [item 62 de PENDENCIAS](../PENDENCIAS.md) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`). Descoberta nesta conversa: `agent/prompt_builder.py`, `agent/skill_utils.py` e `centraldark-runtime-guard` já oferecem contexto, skills e hooks; integração automática específica e isolamento externo do Core ainda não comprovados. Reusar os owners existentes, não cristalizar hipótese como prova.
 
 <!-- CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
@@ -243,19 +254,6 @@ updated: 2026-08-27
 - **Limites:** nenhum segredo, porta, serviço, SSH config ou runtime alterado na reconciliação; prova de consumo da nova documentação pelos executores locais ainda pendente. Registrar esta seção complementar sem renumerar NeuroLink ou criar outra Skill/owner.
 - **NEXT_CURSOR:** validar consumo do mapa por agentes e corrigir DNS/binding Hermes pela rota administrativa autorizada, sem repetir a sondagem bloqueada nem promover o PR implicitamente.
 <!-- /CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
-
-<!-- NEUROLINK_GLOBAL_BEGIN -->
-## 🧠 NeuroLink global — duas frentes
-
-- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
-- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
-- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
-- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
-- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
-
-<!-- NEUROLINK_GLOBAL_END -->
-
-
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
 

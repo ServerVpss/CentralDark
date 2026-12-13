@@ -1301,12 +1301,12 @@ apenas repondo a ancora para os blobs atuais. `LEIA-ME-IA.md`, `CLAUDE.md`
 e `CONTRACT.yml` nao mudaram desde a revisao anterior.
 
 SOUL_SYNC_ANCHOR_BEGIN
-AGENTS.md=cb53975c4b2c7d6f1416f8086bcb591c55391cf7
-LEIA-ME-IA.md=91709048f35e9d20c55257872d260718efd0a881
+AGENTS.md=2ce07322572fcc168c501bca0fe8c4648fcfe577
+LEIA-ME-IA.md=83aa6b6680be60266a1ed4d62e253d2c591ce01b
 CLAUDE.md=79d98de6524aa26abe48865b5c879364bc91d8f3
-CENTRALDARK_AI_BOOT.yaml=bfe8f48a06e1f6876c65b2bf4524fee0ec353547
+CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
-CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-11-27
+CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-13
 SOUL_SYNC_ANCHOR_END
 
 Revisão 2026-10-27 — ancoragem causal dos cinco owners, após diff de blobs:
@@ -1380,6 +1380,21 @@ O snapshot de 07/10 permanece identificado como histórico. Há um único bloco
 `SOUL_SYNC_ANCHOR_BEGIN` ativo, atualizado depois desta revisão. A sincronia é
 documental; testes e readback do consumidor continuam necessários antes de
 qualquer alegação de FIXED_POINT da missão.
+
+Revisão 2026-12-13: reconciliação causal das três fontes alteradas desde a
+âncora de 27/11. AGENTS, LEIA e BOOT foram comparados com os respectivos blobs
+ancorados. Preservam a mesma identidade, autoridade humana e owners. O delta
+absorvido é operacional: entrada pela intenção com BOOT seguido de LEIA,
+EXECUTION_FIRST_PROTOCOL e EVOLVE incremental; retomada em lotes, COMPACTAR,
+checkpoint e RASTRO no mesmo owner; especificação e aceite antes de delegar;
+triagem local sem espera artificial, prova e contraprova proporcionais, gates
+obrigatórios preservados. A rota de infraestrutura distingue DEV CASA e PROD
+CONTABO e exige readback do alvo real; nomes e rotas concretas ficam nos
+owners de infraestrutura. O HUD e o fechamento em linguagem humana são
+projeções da missão, não nova identidade ou prova de runtime. Reuso do upstream
+e decisão de entrega antes da ferramenta seguem RULES e MASTER-CYCLE, sem
+bypass de autorização. CLAUDE e CONTRACT mantiveram os blobs da âncora.
+Esta revisão documental não comprova consumo na Casa, deploy ou permissão nova.
 
 ### 2.5 Grafo Vivo no BRAIN — projeção derivada com freshness verificável (2026-10-01)
 

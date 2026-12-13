@@ -148,10 +148,13 @@ def render_projection(raw_text: str):
         rendered = rendered[:pos] + line + rendered[pos:]
     if ANCHOR not in rendered:
         raise RuntimeError("APRENDIZADOS_ANCHOR_MISSING")
-    rendered = rendered.replace(
-        ANCHOR,
-        ANCHOR + "\n\n" + projection_block().strip("\n") + "\n\n",
-        1,
+    # Normalize only the separator owned by the derived projection. This
+    # makes --write immediately converge even if the source had extra blank lines.
+    rendered = re.sub(
+        re.escape(ANCHOR) + r"\n*",
+        lambda _match: ANCHOR + "\n\n" + projection_block().strip("\n") + "\n\n",
+        rendered,
+        count=1,
     )
     return rendered, nodes
 

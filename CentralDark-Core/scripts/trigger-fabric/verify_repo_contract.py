@@ -2026,11 +2026,13 @@ check('.github/workflows/porta-de-entrada.yml',[
 ])
 check('.github/workflows/autonomia-promocao.yml',['Juiz determinístico','github-pr-confirmado-label.mjs'])
 check('docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/UPDATE-BRANCH-RUNNER-LOCK.yml',[
- 'UPDATE_BRANCH_RUNNER_LOCK: SELF_HOSTED_VPS_PROVEN',
- 'required_runner: [self-hosted, Linux]',
+ 'UPDATE_BRANCH_RUNNER_LOCK: GITHUB_HOSTED_ISOLATED',
+ 'required_runner: ubuntu-24.04',
  'SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE: true',
  'SELF_HOSTED_VPS_PROVEN: true',
- 'SELF_HOSTED_REQUIRED_FOR_24_7: true',
+ 'SELF_HOSTED_REQUIRED_FOR_24_7: false',
+ 'SELF_HOSTED_REQUIRES_WORKFLOW_ALLOWLIST: true',
+ 'hostinger_required: false',
  'HYBRID_MODE_PENDING_VPS_PROOF: false',
  'CHEFE_EXPLICIT_AUTHORIZATION_FOR_VPS_SELF_HOSTED: true',
 ], classification='UPDATE_BRANCH_RUNNER_LOCK_CONTRACT')
@@ -2043,9 +2045,12 @@ check('.github/workflows/pr-update-branch-deterministic.yml',[
  "TOOL_REF_RAW: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'main' }}",
  'tool_ref: ${{ steps.plan.outputs.tool_ref }}',
  'ref: ${{ needs.preflight.outputs.tool_ref }}',
- 'runs-on: [self-hosted, Linux]',
- 'UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED',
- 'SELF_HOSTED_REQUIRED_FOR_24_7=true',
+ 'runs-on: ubuntu-24.04',
+ "github.ref == 'refs/heads/main'",
+ 'core=.ci-house/CentralDark-Core',
+ 'node "$core/scripts/github/update-branch-deterministic.mjs"',
+ 'UPDATE_BRANCH_RUNNER_LOCK=GITHUB_HOSTED_ISOLATED',
+ 'SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE_AND_AUTHORIZED=true',
  'CLAIM_SCOPE=PR_SYNC_TO_MAIN',
  'CHECKS_SCOPE=OBSERVATION_ONLY_NOT_PROMOTION_PROOF',
  'SYNC_CLAIM_AND_CI_OBSERVATION_ARE_SEPARATE=true',
