@@ -188,6 +188,8 @@ CHEFE autorizou **execucao operacional continua sem micro-passos** no escopo Cen
 
 **NEXT_CURSOR:** `PR_HEAD_CURRENT -> SAME_SHA_TEST -> MERGE_GATE -> MAIN_FAST_FORWARD -> SKILL_SYNC_HASH_READBACK -> HERMES_SESSION_LOAD -> GOAL_EXECUTION -> RECEIPT -> HUD_SEAL`. `PR != MAIN`; `SYNCED != LOADED`; `CODE != RUNTIME`; `UNKNOWN != PASS`.
 
+**Filhos materializados da Skill Mãe:** quando uma skill existente passa a ser filha canônica em `centraldark-operational-method/Skills/`, sincronizar o pacote integral do mesmo owner (entrypoint, metadados, assets, checkpoint e recursos realmente presentes), preservar a mesma identidade ChatGPT quando já existir e registrar explicitamente recursos referenciados mas ausentes. Não criar cópia concorrente na raiz Hermes; o runtime deve consumir o filho pela Skill Mãe/external_dirs ou mecanismo vigente.
+
 ## Success
 
 MAIN_SHA=<current origin/main>
