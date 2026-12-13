@@ -11,7 +11,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-function parseSshConfigHosts(text) {
+function parseSshConfigHosts(text: string | null | undefined) {
   const hosts: string[] = []
   const seen = new Set()
 
@@ -43,7 +43,7 @@ function parseSshConfigHosts(text) {
   return hosts
 }
 
-function parseSshConfigIncludes(text) {
+function parseSshConfigIncludes(text: string | null | undefined) {
   const includes: string[] = []
 
   for (const rawLine of String(text || '').split('\n')) {
@@ -72,7 +72,7 @@ function parseSshConfigIncludes(text) {
 function collectSshConfigHosts(rootPath = '', deps: any = {}) {
   const readFile =
     deps.readFile ||
-    (p => {
+    ((p: string) => {
       try {
         return fs.readFileSync(p, 'utf8')
       } catch {
@@ -88,7 +88,7 @@ function collectSshConfigHosts(rootPath = '', deps: any = {}) {
   const seen = new Set()
   const visited = new Set()
 
-  const resolveIncludePath = token => {
+  const resolveIncludePath = (token: string) => {
     if (token.startsWith('~/')) {
       return path.join(homeDir, token.slice(2))
     }
@@ -100,7 +100,7 @@ function collectSshConfigHosts(rootPath = '', deps: any = {}) {
     return path.join(sshDir, token)
   }
 
-  const walk = (filePath, depth) => {
+  const walk = (filePath: string, depth: number) => {
     if (depth > 8 || visited.has(filePath)) {
       return
     }
@@ -134,7 +134,7 @@ function collectSshConfigHosts(rootPath = '', deps: any = {}) {
   return out
 }
 
-function parseSshGOutput(text) {
+function parseSshGOutput(text: string | null | undefined) {
   const out: { hostname: string | null; user: string | null; port: number | null; identityFile: string | null } = {
     hostname: null,
     user: null,
