@@ -237,3 +237,5 @@ ou calibracao real decorre de exemplo numerico.
 Recibos: https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7671001489
 e https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7671027942 .
 <!-- /CENTRALDARK_BAYES_DEPENDENCY_20261213 -->
+
+**R16 - avaliador:** evaluate(data) aceita bayesian_evidence (prior e clusters). Sem verificador estatistico independente, aceita somente um LR conjunto como calculo condicional, nunca como autorizacao ou prova de confianca. Multiplos clusters declarados nao produzem posterior operacional; o modo calculadora continua explicitamente condicionado as premissas fornecidas. Hermes distingue provenance_candidates_ready de confidence_can_increase (false sem prova). Gates deterministas permanecem independentes.

@@ -10,7 +10,8 @@ const observe = (items)=>confrontPerceptionEvidence(items);
 test('four provenance candidates are not conditional independence proof',()=>{
   const r=observe(fixture(['a','b','c','d'],['1','2','3','4']));
   assert.equal(r.effective_independent_count,4);
-  assert.equal(r.confidence_can_increase,true);
+  assert.equal(r.provenance_candidates_ready,true);
+  assert.equal(r.confidence_can_increase,false);
   assert.equal(r.conditional_independence_proven,false);
 });
 test('shared reference and shared dependency each count once',()=>{
@@ -35,7 +36,8 @@ test('transitive R8 correlation has one component, not two',()=>{
 test('two disjoint components remain two',()=>{
   const r=observe(fixture(['x','x','y','y'],['1','2','3','4']));
   assert.equal(r.effective_independent_count,2);
-  assert.equal(r.confidence_can_increase,true);
+  assert.equal(r.provenance_candidates_ready,true);
+  assert.equal(r.confidence_can_increase,false);
 });
 test('unknown dependency cannot raise confidence',()=>{
   const r=observe(fixture(['x','y','z','UNKNOWN'],['1','2','3','4']));

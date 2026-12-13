@@ -413,6 +413,21 @@ def validate(data: dict) -> list[str]:
 
 def evaluate(data: dict) -> dict:
     errors = validate(data)
+    bayesian = None
+    if "bayesian_evidence" in data:
+        bayesian = {"status": "NOT_CALCULABLE", "posterior": None,
+                    "independence_verified": False, "decision_authority": False}
+        evidence = data["bayesian_evidence"]
+        try:
+            if not isinstance(evidence, dict):
+                raise ValueError("evidence object required")
+            clusters = evidence.get("clusters")
+            if not isinstance(clusters, list) or len(clusters) != 1:
+                raise ValueError("one joint LR required without independent validation")
+            value = posterior_by_clusters(evidence.get("prior"), clusters)
+            bayesian.update(status="CONDITIONAL_ONLY", posterior=value)
+        except (ValueError, TypeError, OverflowError):
+            errors.append("BAYES_EVIDENCE_NOT_CALCULABLE")
     blockers = {
         "SECRET_DETECTADO", "AUTORIZACAO_AUSENTE",
         "AUTORIA_DO_PIVETE_NAO_APROVADA", "FALSO_VERDE",
@@ -427,7 +442,7 @@ def evaluate(data: dict) -> dict:
         verdict = "BLOQUEAR"
     elif errors:
         verdict = "CORRIGIR"
-    elif data.get("evidence_sufficient") is False:
+    elif data.get("evidence_sufficient") is False or bayesian is not None:
         verdict = "CONDICIONAR"
     else:
         verdict = "APROVAR"
@@ -441,6 +456,7 @@ def evaluate(data: dict) -> dict:
         "candidate_ref": data.get("candidate_ref"),
         "errors": errors,
         "verdict": verdict,
+        **({"bayesian": bayesian} if bayesian is not None else {}),
         "runtime_delta": data.get("runtime_delta"),
         "counter_evidence": data.get("counter_evidence"),
         "point_fixed": bool(data.get("point_fixed", False)),

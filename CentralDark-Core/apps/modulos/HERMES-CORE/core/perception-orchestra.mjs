@@ -227,7 +227,9 @@ export function confrontPerceptionEvidence(results) {
     correlated_clusters: [...correlatedByIndependence, ...correlatedByEvidence],
     unproven_roles: uniqueUnprovenRoles,
     discriminating_tests: tests,
-    confidence_can_increase: allFourCompleted && uniqueUnprovenRoles.length === 0 && effectiveIndependentCount >= 2,
+    // Distinct provenance is eligibility for investigation, not statistical proof.
+    provenance_candidates_ready: allFourCompleted && uniqueUnprovenRoles.length === 0 && effectiveIndependentCount >= 2,
+    confidence_can_increase: false,
     four_answers_are_four_proofs: false,
     correlated_evidence_inflation_blocked: true,
   });

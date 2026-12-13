@@ -61,6 +61,24 @@ class BayesRegression(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.posterior_by_clusters(.5,[])
 
+    def test_evaluator_bayesian_evidence(self):
+        a=cluster("a",["r1"],["k1"])
+        b=cluster("b",["r2"],["k2"])
+        e={"prior":.5,"clusters":[a]}
+        r=m.evaluate({"bayesian_evidence":e})
+        self.assertEqual(r["verdict"],"CONDICIONAR")
+        self.assertEqual(r["bayesian"]["status"],"CONDITIONAL_ONLY")
+        self.assertAlmostEqual(r["bayesian"]["posterior"],.75)
+        self.assertFalse(r["bayesian"]["decision_authority"])
+        for bad in [None,{},dict(e,prior=float("nan")),dict(e,clusters=[a,b],
+                conditional_independence_verified=True,independence_basis="claimed")]:
+            r=m.evaluate({"bayesian_evidence":bad})
+            self.assertNotEqual(r["verdict"],"APROVAR")
+            self.assertIsNone(r["bayesian"]["posterior"])
+        r=m.evaluate({"risk":"R3","bayesian_evidence":e})
+        self.assertEqual(r["verdict"],"BLOQUEAR")
+        self.assertNotIn("bayesian",m.evaluate({}))
+
     def test_cli(self):
         cli=Path(m.__file__)
         def call(*args):
