@@ -57,13 +57,30 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             CentralDark-Core/scripts/checker/cors-validator.mjs
-            CentralDark-Core/.github/actions/setup-node24-selfhosted
+            CentralDark-Core/.github/actions/setup-node24-selfhosted/detect-node24.sh
           sparse-checkout-cone-mode: false
           submodules: false
-      - name: 🧪 Preparar Node 24 na rota selecionada
-        uses: ./CentralDark-Core/.github/actions/setup-node24-selfhosted
+      - name: 🧪 Detectar Node 24 existente
+        id: detect-node24
+        shell: bash
+        env:
+          CENTRALDARK_NODE_ONLY: 'true'
+        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
+      - name: 🧪 Instalar Node 24 somente quando necessario
+        if: steps.detect-node24.outputs.hit == 'miss'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-only: 'true'
+          node-version: '24'
+          check-latest: false
+      - name: 🧪 Provar Node 24 no PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="$(node -v)"
+          case "$ver" in
+            v24.*) echo NODE24_READY=1 ;;
+            *) echo NODE24_READY=0; exit 1 ;;
+          esac
       - name: 🔹 Rodar validador de CORS
         env:
           API_BASE: https://api.centralldark.com
