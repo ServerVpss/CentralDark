@@ -1648,7 +1648,7 @@ function New-DesktopShortcuts {
                 # that outlives the app then blocks the next update's swap (#101789).
                 $sc.WorkingDirectory = $env:USERPROFILE
                 $sc.IconLocation = $iconLocation
-                $sc.Description = 'Hermes Agent'
+                $sc.Description = 'CentralDark OS'
                 $sc.Save()
                 Write-Ok "Shortcut created: $lnkPath"
             } catch {
