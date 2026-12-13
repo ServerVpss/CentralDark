@@ -114,6 +114,16 @@ updated: 2026-08-27
 **Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
 <!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
 
+<!-- CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+### Aprendizado — !MCCC: assimilação contextual e propagação (12/12/2026)
+
+**Intenção do CHEFE:** reproduzir a lógica de trabalho sem precisar receber novamente toda a instrução. O método recebe o nome !MCCC — Método Cooperativo, Comparativo e Cumulativo; integra as receitas existentes, não cria outro sistema. Recuperar/inventariar → comparar → reutilizar → corrigir → executar → contraprovar → cristalizar → continuar.
+
+**Evidência delimitada:** o CHEFE identificou a recuperação espontânea da lógica e da estrutura de continuidade nesta conversa. A comparação Casa × MAIN do Update Tauri e o trabalho cooperativo do MCP #2236 foram registrados no [rastro mestre](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7652856742) como exemplos pontuais. O aprendizado não prova alteração de pesos, consciência, persistência entre sessões ou adoção geral. Reconhecer a solução não equivale a executá-la. Falha de readback exige reconciliar o efeito antes de repetir a ação.
+
+**Cristal e validação:** aplicar [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol), [Skill Mãe](../../.agents/skills/centraldark-operational-method/SKILL.md) e !EVOLVE; recuperar o método sem recolagem, provar tarefa inédita, preservação do último verde diante de falha, retomada em sessão nova, transferência de aprendizado e regressão por consumidor autorizado. Medir intervenções e diagnósticos repetidos somente com denominador e condições definidos. DOCUMENTED, SYNCED, LOADED e EFFECT_PROVEN são estados distintos; nenhuma sincronização é automaticamente assimilação. A [incorporação candidata na Skill Mãe](https://github.com/ServerVpss/CentralDark/commit/70977657f212346ab91b1c32642271156070358d) teve readback e contraprova de escopo; MAIN, FULLSYNC e efeitos por consumidor continuam pendentes. DELTA_ID=CD-MCCC-PROPAGACAO-20261212.
+<!-- /CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+
 <!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
 ## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
 
