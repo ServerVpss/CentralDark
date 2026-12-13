@@ -468,6 +468,18 @@ def test_sibling_allowance_expires_once_its_consumer_is_in_the_tree(monkeypatch)
         test_every_test_that_reads_a_shared_fixture_is_routed_by_it()
 
 
+def test_centraldark_active_platform_matrix_is_x64_only():
+    os_workflow = _yaml(".github/workflows/tests-os.yml")
+    matrix = os_workflow["jobs"]["os-tests"]["strategy"]["matrix"]["include"]
+    assert matrix == [{"name": "Windows-only tests", "runner": "windows-2025", "marker": "windows"}]
+    assert set(os_workflow["jobs"]) == {"os-tests", "install-update-e2e", "e2e-windows"}
+    pm_targets = _yaml(".github/workflows/pm-bundle.yml")["jobs"]["bundle"]["strategy"]["matrix"]["target"]
+    assert {(t["label"], t["runner"]) for t in pm_targets} == {
+        ("linux-x64", "ubuntu-24.04"), ("win32-x64", "windows-2025"),
+    }
+    assert set(_yaml(".github/workflows/bootstrap-installer-build.yml")["jobs"]) == {"windows-x64"}
+
+
 def test_native_windows_lane_selects_the_replay_and_its_controls():
     selected = {p.resolve() for p in lister.find_marked_files("windows", _REPO / "tests")}
     assert Path(__file__).resolve() in selected, "tests-os[windows] never imports this file"

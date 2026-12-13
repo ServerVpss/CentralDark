@@ -11,8 +11,8 @@ name: OS-specific tests
 # reproducing any of the OS behaviour that branch exists for. This workflow
 # is where those markers actually execute:
 #
-#   macos    → ``-m platforms``    on macos-15
-#   windows  → ``-m platforms``    on windows-2025 and windows-11-arm
+#   macos    → historical upstream lane (not scheduled by CentralDark); formerly ``-m platforms``    on macos-15
+#   windows  → ``-m platforms``    on windows-2025 (x64 only)
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
 # foreign-OS ``platforms(...)`` markers on each host, so one shared ``-m
@@ -82,39 +82,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Two slices: on the old free standard runner (3 cores, 3 workers) one lane ran
-          # ~7.5 min and became the slowest required job once the Linux suite split.
-          - name: macOS-only tests (1/2)
-            runner: macos-15
-            marker: macos
-            slice: 1/2
-          - name: macOS-only tests (2/2)
-            runner: macos-15
-            marker: macos
-            slice: 2/2
+          # CentralDark operational scope: native Windows x64 only.
           - name: Windows-only tests
             runner: windows-2025
             marker: windows
-          - name: Windows-only tests (arm64, 1/2)
-            runner: windows-11-arm
-            marker: windows
-            timeout: 120
-            slice: 1/2
-          - name: Windows-only tests (arm64, 2/2)
-            runner: windows-11-arm
-            marker: windows
-            timeout: 120
-            slice: 2/2
     steps:
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.commit }}
-
-      # No arm64 wheels for some of the extras below: PM builds them from sdist.
-      - name: Set up native ARM64 build dependencies
-        if: runner.os == 'Windows' && runner.arch == 'ARM64'
-        uses: $/.github/actions/setup-windows-build-deps
 
       - name: Set up locked Python and test dependencies
         uses: $/.github/actions/setup-pm
