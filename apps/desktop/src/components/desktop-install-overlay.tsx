@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { BrandMark } from '@/components/brand-mark'
+import { CentralDarkEye } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ErrorIcon } from '@/components/ui/error-state'
@@ -16,7 +16,7 @@ import type {
 } from '@/global'
 import { useI18n } from '@/i18n'
 import { writeClipboardText } from '@/lib/clipboard'
-import { AlertCircle, ChevronDown, ChevronRight, Globe, iconSize, Loader2, Monitor } from '@/lib/icons'
+import { AlertCircle, ChevronDown, ChevronRight, Globe, iconSize, Loader2, Monitor, X } from '@/lib/icons'
 import { capitalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 
@@ -388,6 +388,31 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the failed/not-failed transition matters, not error text changes
   }, [Boolean(state.error)])
 
+  // Escape dismisses the first-run choice. If the remote form is open,
+  // return to the choice first; a second Escape closes the setup overlay.
+  // Never dismiss while local bootstrap is starting.
+  useEffect(() => {
+    if (!state.setupChoice) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') {
+        return
+      }
+
+      if (remoteOpen) {
+        setRemoteOpen(false)
+      } else if (!localStarting) {
+        setState(EMPTY_STATE)
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [Boolean(state.setupChoice), remoteOpen, localStarting])
+
   // The choice remains mounted while main hands off to local bootstrap. Once
   // a manifest/failure takes ownership (or a later repair presents a fresh
   // choice), this transient button state must not leak across phases — so it
@@ -446,12 +471,47 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const localPres = localCardPresentation(localState)
 
     return (
-      <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md">
-        <div className="w-full max-w-2xl rounded-xl border border-(--stroke-nous) bg-card p-8 shadow-nous">
+      <div
+        className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md"
+        data-testid="desktop-setup-backdrop"
+        onClick={event => {
+          if (event.target === event.currentTarget && !localStarting) {
+            setState(EMPTY_STATE)
+          }
+        }}
+      >
+        <div
+          aria-labelledby="desktop-setup-choice-title"
+          aria-modal="true"
+          className="relative w-full max-w-2xl rounded-xl border border-(--stroke-nous) bg-card p-8 pr-12 shadow-nous"
+          data-testid="desktop-setup-dialog"
+          role="dialog"
+        >
+          <Button
+            aria-label={t.common.close}
+            className="absolute top-3 right-3"
+            disabled={localStarting}
+            onClick={() => setState(EMPTY_STATE)}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          >
+            <X className="size-4" />
+          </Button>
           <div className="flex items-start gap-4">
-            <BrandMark className="size-11 shrink-0" />
+            <span
+              aria-hidden="true"
+              className="grid size-[38px] shrink-0 place-items-center rounded-[11px] border text-[oklch(0.82_0.15_88)]"
+              data-centraldark-brand-frame="official"
+              style={{
+                backgroundColor: 'var(--vscode-editor-background, oklch(0.12 0.012 260))',
+                borderColor: 'color-mix(in oklab, currentColor 40%, transparent)'
+              }}
+            >
+              <CentralDarkEye size={25} />
+            </span>
             <div className="min-w-0">
-              <h2 className="text-xl font-semibold tracking-tight">{copy.setupChoiceTitle}</h2>
+              <h2 className="text-xl font-semibold tracking-tight" id="desktop-setup-choice-title">{copy.setupChoiceTitle}</h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
                 {localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
               </p>
