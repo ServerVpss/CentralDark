@@ -379,7 +379,7 @@ def validate_plugin_publication_receipt(path: Path, text: str) -> list[str]:
         # Recibo PASS comprova o release publicado observado, nao o candidato portatil.
         try:
             source = json.loads(PLUGIN_SOURCE.read_text(encoding="utf-8"))
-            manifest = json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
+            json.loads(PLUGIN_MANIFEST.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             errors.append(f"PLUGIN_PUBLICATION_SOURCE_UNREADABLE {path}: {exc}")
             return errors
