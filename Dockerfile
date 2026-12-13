@@ -349,6 +349,7 @@ RUN python3 -c 'from pathlib import Path; from pm import ensure, installed_packa
     pnpm --version
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/desktop/package.json apps/desktop/
+COPY apps/bootstrap-installer/package.json apps/bootstrap-installer/
 COPY apps/desktop/scripts/build-webapp.mjs apps/desktop/scripts/
 COPY apps/shared/package.json apps/shared/
 COPY scripts/build/*.mjs scripts/build/
@@ -356,6 +357,7 @@ COPY scripts/build/*.mjs scripts/build/
 # change reuses this layer and the build below reuses its install.
 RUN node apps/desktop/scripts/build-webapp.mjs --deps-only
 COPY apps/ apps/
+COPY CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts
 RUN node apps/desktop/scripts/build-webapp.mjs
 
 FROM python_deps AS runtime
