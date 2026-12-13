@@ -63,11 +63,11 @@ describe('Desktop first-run setup dismissal', () => {
     const desktop = installDesktopMock(bootstrapState())
     render(<DesktopInstallOverlay />)
 
-    const dialog = await screen.findByRole('dialog', { name: 'Set up Hermes Desktop' })
+    const dialog = await screen.findByRole('dialog', { name: 'Configurar o CentralDark · OS' })
     expect(dialog.querySelector('[data-centraldark-eye="official"]')).toBeTruthy()
     expect(dialog.querySelector('[data-centraldark-brand-frame="official"]')).toBeTruthy()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(desktop.continueBootstrapLocal).not.toHaveBeenCalled()
@@ -91,7 +91,7 @@ describe('Desktop first-run setup dismissal', () => {
     installDesktopMock(bootstrapState())
     render(<DesktopInstallOverlay />)
 
-    await screen.findByRole('dialog', { name: 'Set up Hermes Desktop' })
+    await screen.findByRole('dialog', { name: 'Configurar o CentralDark · OS' })
     fireEvent.keyDown(window, { key: 'Escape' })
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -101,11 +101,11 @@ describe('Desktop first-run setup dismissal', () => {
     installDesktopMock(bootstrapState())
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Hermes'))
-    await screen.findByText('Gateway URL')
+    fireEvent.click(await screen.findByText('Conectar a um CentralDark · OS existente'))
+    await screen.findByText('URL do gateway')
 
     fireEvent.keyDown(window, { key: 'Escape' })
-    await screen.findByRole('dialog', { name: 'Set up Hermes Desktop' })
+    await screen.findByRole('dialog', { name: 'Configurar o CentralDark · OS' })
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -116,10 +116,10 @@ describe('Desktop first-run setup dismissal', () => {
     desktop.continueBootstrapLocal.mockImplementation(() => new Promise<{ ok: boolean }>(() => undefined))
     render(<DesktopInstallOverlay />)
 
-    const dialog = await screen.findByRole('dialog', { name: 'Set up Hermes Desktop' })
-    fireEvent.click(screen.getByText('Install Hermes locally'))
+    const dialog = await screen.findByRole('dialog', { name: 'Configurar o CentralDark · OS' })
+    fireEvent.click(screen.getByText('Instalar o CentralDark · OS localmente'))
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Close' }).hasAttribute('disabled')).toBe(true))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Fechar' }).hasAttribute('disabled')).toBe(true))
     fireEvent.click(screen.getByTestId('desktop-setup-backdrop'))
     fireEvent.keyDown(window, { key: 'Escape' })
 
