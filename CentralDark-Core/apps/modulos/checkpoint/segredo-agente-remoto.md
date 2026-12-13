@@ -111,6 +111,7 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
 - [ ] 🟡 **A09** — Reconciliar logs ao vivo.
 - [ ] 🔴 **A10** — Reconciliar melhorias de pareamento.
   - A10.1 🔴 **Falha real de diagnóstico:** `scripts/dev-pairing-worker.mjs:29-32` usa catch vazio; `src-tauri/src/dev_pairing.rs:90-109` descarta stdout/stderr e retorna DEV_PAIR_TEST_FAILED. Revisão A04 exit 0; causa interna ainda UNKNOWN. Próximo delta: emitir código fixo permitido, saída limitada, sem tokens/mensagens brutas; testar valor inválido e falha fechada.
+  - A10.2 🟡 **Referência ao candidato antecipado PAIRING-UX-01:** [M07.2 no checkpoint MCP](mcp.md#checklist-cumulativo), [recibo #2236/7664385667](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664385667). Print do CHEFE informa `DEV_PAIR_TEST_PASSED` e sessão temporária revogada no Agente Remoto v0.3.3; preservar esse último verde visual e manter A10.1 como diagnóstico histórico até contraprova do código. Melhoria de retorno/nome do navegador pertence ao owner web MCP; uma tarefa em M07.2, não duplicar. Implementação e prova independente pendentes, sem alteração do runtime.
 - [ ] ⚪ **A11** — Validar chat Hermes e Jarvis.
 - [ ] 🟡 **A12** — Preservar e validar Ragnarok e Halo nativos.
 
