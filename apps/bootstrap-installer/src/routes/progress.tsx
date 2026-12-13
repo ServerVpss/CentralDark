@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BrandMark } from '../components/brand-mark'
 import { Button } from '../components/button'
 import { Loader } from '../components/loader'
-import { formatDuration, formatElapsed } from '../lib/format'
+import { formatDuration, formatElapsed, formatStageTitle } from '../lib/format'
 import {
   $mode,
   $progress,
@@ -60,7 +60,7 @@ export default function ProgressScreen({ bootstrap }: ProgressProps) {
   const pct = Math.round(progress.fraction * 100)
 
   return (
-    <div className="hermes-fade-in flex h-full flex-col">
+    <div className="hermes-fade-in flex h-full flex-col bg-(--theme-background-seed) text-foreground">
       {/* Header: brand + title + description, matching the desktop install overlay. */}
       <div className="flex shrink-0 items-start gap-4 px-6 pt-6 pb-4">
         <BrandMark className="size-11" />
@@ -117,7 +117,7 @@ export default function ProgressScreen({ bootstrap }: ProgressProps) {
                   key={name}
                 >
                   {rec.state === 'running' && <Loader className="-ml-2 size-6 shrink-0" />}
-                  <span className="flex-1 truncate">{rec.info.title}</span>
+                  <span className="flex-1 truncate">{formatStageTitle(rec.info.title)}</span>
                   {meta && <span className="text-xs tabular-nums text-muted-foreground/70">{meta}</span>}
                   <StateIcon state={rec.state ?? null} />
                 </li>
@@ -163,7 +163,7 @@ export default function ProgressScreen({ bootstrap }: ProgressProps) {
 
         {bootstrap.status === 'running' && (
           <Button onClick={() => void cancelInstall()} size="sm" variant="outline">
-            Cancel
+            Cancelar
           </Button>
         )}
       </div>
