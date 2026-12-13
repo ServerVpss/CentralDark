@@ -1,9 +1,9 @@
 import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from 'lucide-react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useState } from 'react'
 
 import { BrandMark } from '../components/brand-mark'
 import { HackeryButton } from '../components/hackery-button'
-import { fetchReleaseCatalog, selectLauncherNews, RELEASE_SOURCES, type ReleaseResult } from '../lib/release-catalog'
+import { fetchReleaseCatalog, RELEASE_SOURCES, type ReleaseResult, selectLauncherNews } from '../lib/release-catalog'
 
 /*
  * Welcome screen.
@@ -19,8 +19,9 @@ import { fetchReleaseCatalog, selectLauncherNews, RELEASE_SOURCES, type ReleaseR
  */
 export default function Welcome({ onForja, onInstall, onCatalog, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; onCatalog?: () => void; installLabel?: string; embedded?: boolean }) {
   if (onCatalog) {
-    return <LauncherWelcome onCatalog={onCatalog} onForja={onForja} onInstall={onInstall} installLabel={installLabel} embedded={embedded} />
+    return <LauncherWelcome embedded={embedded} installLabel={installLabel} onCatalog={onCatalog} onForja={onForja} onInstall={onInstall} />
   }
+
   return (
     <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
       {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
@@ -75,60 +76,63 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded
         setLoading(false)
       }
     })
+
     return () => controller.abort()
   }, [refresh])
   const news = selectLauncherNews(rows)
   const featured = news[0]
   const answered = rows.filter(row => row.status !== 'unavailable').length
+
   const dateLabel = (value: string | null) => {
     const parsed = Date.parse(value ?? '')
+
     return Number.isFinite(parsed) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' }).format(parsed) : 'Data não informada'
   }
 
   return (
-    <section className="centraldark-launcher" aria-label="Central de instalações">
+    <section aria-label="Central de instalações" className="centraldark-launcher">
       <div className="centraldark-launcher-grid">
-        <aside className="centraldark-launcher-news" aria-label="Notícias / Releases">
+        <aside aria-label="Notícias / Releases" className="centraldark-launcher-news">
           <header className="centraldark-launcher-news-head">
-            <span><Newspaper size={15} aria-hidden="true" /> Notícias / Releases</span>
-            <button type="button" aria-label="Consultar notícias" title="Consultar notícias" disabled={loading}
-              onClick={() => {setLoading(true); setRefresh(value => value + 1)}}><RefreshCw size={15} /></button>
+            <span><Newspaper aria-hidden="true" size={15} /> Notícias / Releases</span>
+            <button aria-label="Consultar notícias" disabled={loading} onClick={() => {setLoading(true); setRefresh(value => value + 1)}} title="Consultar notícias"
+              type="button"><RefreshCw size={15} /></button>
           </header>
-          <div className="centraldark-launcher-news-content" aria-live="polite" aria-busy={loading}>
+          <div aria-busy={loading} aria-live="polite" className="centraldark-launcher-news-content">
             {loading ? <p className="centraldark-launcher-muted">Consultando publicações...</p> : featured ? (
               <>
                 <p className="centraldark-launcher-kicker">{featured.source.kind === 'fork' ? 'RELEASE PRÓPRIO' : 'UPSTREAM · REFERÊNCIA'} · {dateLabel(featured.item.publishedAt)}</p>
                 <h2>{featured.source.name}</h2>
                 <p className="centraldark-launcher-feature-tag">{featured.item.tag}</p>
                 <p className="centraldark-launcher-muted">{featured.item.prerelease ? 'Pré-release' : 'Release estável'} publicado. {featured.source.kind === 'upstream' ? 'Referência para avaliação do fork.' : 'Consulte os detalhes e a origem na central.'}</p>
-                <button type="button" className="centraldark-launcher-link" onClick={onCatalog}>Ver release <ArrowRight size={15} aria-hidden="true" /></button>
+                <button className="centraldark-launcher-link" onClick={onCatalog} type="button">Ver release <ArrowRight aria-hidden="true" size={15} /></button>
                 {news.length > 1 && <div className="centraldark-launcher-recent">
                   <p className="centraldark-launcher-kicker">MAIS NOVIDADES</p>
                   {news.slice(1, 4).map(({ source, item }) => (
-                    <button key={source.repo} type="button" className="centraldark-launcher-news-item" onClick={onCatalog}>
+                    <button className="centraldark-launcher-news-item" key={source.repo} onClick={onCatalog} type="button">
                       <span><strong>{source.name}</strong><small>{item.tag} · {source.kind === 'fork' ? 'Próprio' : 'Upstream'}</small></span>
-                      <ArrowRight size={15} aria-hidden="true" />
+                      <ArrowRight aria-hidden="true" size={15} />
                     </button>
                   ))}
                 </div>}
               </>
             ) : <p className="centraldark-launcher-muted">{answered ? 'Nenhuma publicação disponível nas fontes respondidas.' : 'Não foi possível consultar as fontes. Tente novamente.'}</p>}
           </div>
-          <button type="button" className="centraldark-launcher-link centraldark-launcher-news-all" onClick={onCatalog}>Todas as publicações <ArrowRight size={15} aria-hidden="true" /></button>
+          <button className="centraldark-launcher-link centraldark-launcher-news-all" onClick={onCatalog} type="button">Todas as publicações <ArrowRight aria-hidden="true" size={15} /></button>
         </aside>
 
         <div className="centraldark-launcher-hero">
-          <div className="centraldark-launcher-art" aria-hidden="true" />
+          <div aria-hidden="true" className="centraldark-launcher-art" />
           <div className="centraldark-launcher-center centraldark-install-card">
             <BrandMark className="centraldark-launcher-mark" />
             <p className="centraldark-launcher-kicker">INSTALADOR UNIFICADO</p>
             <h1>CENTRALDARK-OS</h1>
             <p className="centraldark-launcher-subtitle">Um único ponto de entrada para instalar, inventariar e gerenciar seu ambiente.</p>
             <div className="centraldark-launcher-actions">
-              <HackeryButton className="centraldark-launcher-primary" label={<><Download size={16} aria-hidden="true" /> {installLabel}</>}
-                disabled={!embedded && !native && !simulated} onClick={onInstall} />
-              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / DEV CASA</>} onClick={onForja} />
-              <HackeryButton label={<><Layers size={16} aria-hidden="true" /> Central de releases</>} onClick={onCatalog} />
+              <HackeryButton className="centraldark-launcher-primary" disabled={!embedded && !native && !simulated}
+                label={<><Download aria-hidden="true" size={16} /> {installLabel}</>} onClick={onInstall} />
+              <HackeryButton label={<><Boxes aria-hidden="true" size={16} /> Inventário / DEV CASA</>} onClick={onForja} />
+              <HackeryButton label={<><Layers aria-hidden="true" size={16} /> Central de releases</>} onClick={onCatalog} />
             </div>
           </div>
         </div>
