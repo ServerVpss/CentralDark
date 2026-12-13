@@ -39,18 +39,74 @@ function legacyJsonResult(payload) {
         return {};
     }
 }
-// Resultado semantico: o dispatcher devolve bloqueios como texto JSON
-// ({ ok:false, executionStatus:"blocked" }) sem isError. A auditoria usa isto
-// para nao registrar PASS quando a operacao interna foi bloqueada ou falhou.
+// One interpretation for audit and visible activity. A return is not effect proof.
+const WAIT_CODES = new Set(["PENDING", "PENDENTE", "QUEUED", "RUNNING", "IN_PROGRESS", "BLOCKED", "UNKNOWN"]);
+const CONSENT_CODES = new Set(["OAUTH_ADMIN_CONSENT_REQUIRED", "CONFIRMACAO_ADMIN_NECESSARIA"]);
+const FAILURE_CODES = new Set(["ERROR", "FAIL", "FAILED", "FALHOU", "FAILURE"]);
+function statusCode(value) {
+    if (typeof value !== "string")
+        return null;
+    const code = value.trim().split(":", 1)[0].toUpperCase();
+    return /^[A-Z0-9_-]{1,80}$/.test(code) ? code : null;
+}
+function reportedCodes(record) {
+    return [record.status, record.state, record.executionStatus, record.error_code]
+        .map(statusCode).filter(Boolean);
+}
+function inspectOutcome(raw, errorCode = "NONE") {
+    const payload = asObject(raw);
+    const data = asObject(payload.structuredContent);
+    const legacy = legacyJsonResult(payload);
+    const records = [data, asObject(data.result), legacy, asObject(legacy.result)];
+    const transportCode = statusCode(errorCode);
+    const codes = [transportCode, ...records.flatMap(reportedCodes)].filter(Boolean);
+    const consent = codes.some(code => CONSENT_CODES.has(code));
+    const pending = codes.some(code => WAIT_CODES.has(code)) || consent;
+    const credentials = codes.some(code => /(?:^|_)CREDENTIALS_MISSING$/.test(code));
+    const unreachable = codes.some(code => /(?:^|_)UNREACHABLE$/.test(code));
+    const hardFailure = codes.some(code => FAILURE_CODES.has(code)) || credentials || unreachable ||
+        (errorCode !== "NONE" && !CONSENT_CODES.has(transportCode)) ||
+        (payload.isError === true && !consent);
+    // Pending only qualifies the record that actually reports it. It cannot hide
+    // another record's failure, nor an explicit transport or provider error.
+    const failedRecord = records.some(record => (record.ok === false || record.success === false) &&
+        !reportedCodes(record).some(code => WAIT_CODES.has(code) || CONSENT_CODES.has(code)));
+    const blocked = codes.includes("BLOCKED") || consent;
+    let state = "RETORNO_RECEBIDO", reason_code = "EFFECT_NOT_CERTIFIED", summary = "Retorno recebido; confira a evid\u00eancia da fonte.";
+    if (credentials) {
+        state = "FALHOU";
+        reason_code = "CREDENTIALS_MISSING";
+        summary = "Credenciais indispon\u00edveis para esta rota.";
+    }
+    else if (unreachable) {
+        state = "FALHOU";
+        reason_code = "ROUTE_UNREACHABLE";
+        summary = "Rota n\u00e3o alcan\u00e7ada.";
+    }
+    else if (hardFailure || failedRecord) {
+        state = "FALHOU";
+        reason_code = "OPERATION_FAILED";
+        summary = "A chamada ou a opera\u00e7\u00e3o retornou falha; confira o retorno seguro.";
+    }
+    else if (consent) {
+        state = "PENDENTE";
+        reason_code = "AUTHORIZATION_REQUIRED";
+        summary = "Autoriza\u00e7\u00e3o necess\u00e1ria; nenhuma permiss\u00e3o foi ampliada.";
+    }
+    else if (pending) {
+        state = "PENDENTE";
+        reason_code = "OPERATION_PENDING";
+        summary = "Opera\u00e7\u00e3o pendente ou bloqueada; confira o retorno.";
+    }
+    const status = records.map(record => statusCode(record.status)).find(Boolean) ?? null;
+    return { activity: { state, reason_code, summary, source_verified: false }, blocked, status };
+}
 export function semanticOutcome(payload) {
-    const data = legacyJsonResult(asObject(payload));
-    const blocked = data.executionStatus === "blocked";
-    const failed = data.ok === false;
-    return {
-        ok: !blocked && !failed,
-        blocked,
-        status: typeof data.status === "string" ? data.status.slice(0, 80) : null,
-    };
+    const outcome = inspectOutcome(payload);
+    return { ok: outcome.activity.state === "RETORNO_RECEBIDO", blocked: outcome.blocked, status: outcome.status };
+}
+export function visibleToolActivity(payload, errorCode = "NONE") {
+    return inspectOutcome(payload, errorCode).activity;
 }
 // Read *reported* causal references only. The outer envelope cannot validate
 // the runtime receipt and must never turn a completed tool call into a PASS.
@@ -114,6 +170,7 @@ export function decorateToolResult(raw, { toolName = "UNKNOWN", correlationId = 
         action_is_proof: false,
         evidence_boundary: "MCP_TOOL_CALL_COMPLETED",
         continuity: continuityFromPayload(payload, toolName),
+        activity: visibleToolActivity(payload, errorCode),
     };
     return {
         ...payload,

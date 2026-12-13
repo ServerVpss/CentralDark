@@ -2,6 +2,10 @@
 
 Owner do motor: [receita de build Docker](../../../../Dockerfile) e [gateway nativo](../../../../gateway/). A integração declarada `POST /integrations/hermes/events` pertence ao [servidor MCP](../../../apps/modulos/mcp/src/index.js), não implica rota pública no domínio oficial. Motor e esteira têm responsabilidades distintas. O [inventário EasyPanel](../../easypanel/README.md) registra o motor ativo e a lacuna de proveniência. Não publicar listeners internos nem criar um motor concorrente.
 
+## Login do Dashboard — atualização 07/12/2026
+
+O Dashboard local `:9119` usa autenticação basic. Em caso de 401 após troca de senha no Docker, consultar [recuperação canônica do Dashboard Hermes](../../../docs/DOMINIOS/API-CENTRALDARK.md#recuperacao-da-senha-do-dashboard-hermes-na-contabo) antes de modificar configurações. A receita existente coordena config.yaml e ambiente S6, com backup e reinício restrito ao Dashboard. Não confundir login do Dashboard com credencial MCP/API, nem com os snapshots históricos abaixo. A correção foi confirmada pelo CHEFE; persistência após recriação permanece não comprovada.
+
 ## CURRENT — 06/12/2026
 
 A rota administrativa SSH nativa Windows → `contabo` voltou a ser comprovada sem senha ([mapa SSH](../../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia)). O [inventário EasyPanel vivo](../../easypanel/README.md#snapshot-current--06122026) distingue a tarefa Hermes em execução do MCP produtivo e do DEV.

@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import type { IpcMain, IpcMainInvokeEvent } from 'electron'
+import { collectInfrastructureTelemetry } from './infrastructure-telemetry'
 
 // The renderer supplies only section numbers. The existing Core owns every operation.
 const sections = new Set([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 16])
@@ -31,8 +32,7 @@ function execute(args: string[]): Promise<Result> {
       }))
   })
 }
-async function verify() {
-  const candidate = configuredRoot ?? (await execute(['sh', '-c', 'printf "%s/.hermes/hermes-agent" "$HOME"'])).output.trim()
+async function verifyCandidate(candidate: string, execute: (args: string[]) => Promise<Result>, expectedHead?: string) {
   if (!candidate.startsWith('/') || /[\r\n\0]/.test(candidate)) throw new Error('Configure o checkout Linux da Forja.')
   const rootResult = await execute(['git', '-C', candidate, 'rev-parse', '--show-toplevel'])
   const root = rootResult.output.trim()
@@ -52,6 +52,25 @@ async function verify() {
   return { root, head }
 }
 
+
+export async function resolveForjaCheckout(execute: (args: string[]) => Promise<Result>, configuredRoot?: string, expectedHead?: string) {
+  if (configuredRoot !== undefined) return verifyCandidate(configuredRoot, execute, expectedHead)
+  const home = await execute(['sh', '-c', 'printf "%s" "$HOME"'])
+  const base = home.output.trim()
+  if (home.exit_code !== 0 || !base.startsWith('/') || /[\r\n\0]/.test(base)) throw new Error('HOME Linux indisponivel.')
+  const roots = [base + '/.hermes/hermes-agent', base + '/CentralDark-DEV', base + '/CentralDark']
+  const valid: {root:string;head:string}[] = []
+  const reasons: string[] = []
+  for (const root of roots) {
+    try { valid.push(await verifyCandidate(root, execute, expectedHead)) }
+    catch (error) { reasons.push(root + ': ' + (error instanceof Error ? error.message : 'indisponivel')) }
+  }
+  if (valid.length === 1) return valid[0]!
+  if (valid.length > 1) throw new Error('Mais de um checkout Forja valido; configure CENTRALDARK_FORJA_CHECKOUT.')
+  throw new Error('Nenhum checkout Forja verificado. ' + reasons.join(' | '))
+}
+async function verify() { return resolveForjaCheckout(execute, configuredRoot, expectedHead) }
+
 async function owner(args: string[]) {
   if (busy) throw new Error('Outra consulta Forja em curso.')
   busy = true
@@ -66,6 +85,7 @@ export function registerForjaIpc(ipcMain: IpcMain, trusted: (event: IpcMainInvok
   const check = (event: IpcMainInvokeEvent) => {
     if (!trusted(event)) throw new Error('Renderer não autorizado.')
   }
+  ipcMain.handle('centraldark:infra:telemetry', async event => { check(event); return collectInfrastructureTelemetry() })
   ipcMain.handle('centraldark:forja:info', async event => { check(event); return (await verify()).root })
   ipcMain.handle('centraldark:forja:section', async (event, section: unknown) => {
     check(event)

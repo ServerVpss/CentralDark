@@ -609,6 +609,8 @@ import {
 } from './translucency'
 import { uiPreferencesRoot } from './ui-preferences'
 import { registerMachineUiPreferences } from './ui-preferences-ipc'
+import { trustedUnigramRenderer, unigramLaunchCommand } from './unigram-launch'
+import { registerGramHostIpc } from './gram-host-ipc'
 import {
   UPDATE_HANDOFF_DWELL_MS,
   UPDATE_WAIT_POLL_MS,
@@ -13848,6 +13850,39 @@ ipcMain.handle('hermes:window:openInstance', async (event, options) => {
   return { ok: true }
 })
 registerWindowControlIpc(ipcMain, sender => BrowserWindow.fromWebContents(sender))
+registerGramHostIpc(() => mainWindow, () => DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString())
+ipcMain.handle('hermes:centraldark:unigram:open', async event => {
+  const owner = mainWindow
+  const rendererUrl = DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
+  if (
+    !owner || owner.isDestroyed() ||
+    !trustedUnigramRenderer({
+      senderId: event.sender.id,
+      ownerId: owner.webContents.id,
+      isMainFrame: event.senderFrame === event.sender.mainFrame,
+      senderUrl: event.senderFrame?.url ?? '',
+      rendererUrl
+    })
+  ) {
+    throw new Error('CENTRALDARK_UNIGRAM_UNTRUSTED_RENDERER')
+  }
+
+  const command = unigramLaunchCommand(process.platform, process.env.WINDIR)
+  if (!command) {
+    return { status: 'UNAVAILABLE' as const, capability: 'UNIGRAM' as const, reason: 'WINDOWS_ONLY' }
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(command.executable, command.args, { detached: true, shell: false, stdio: 'ignore', windowsHide: true })
+    child.once('error', reject)
+    child.once('spawn', () => {
+      child.unref()
+      resolve()
+    })
+  })
+
+  return { status: 'REQUESTED' as const, capability: 'UNIGRAM' as const }
+})
 ipcMain.handle('hermes:window:openBrowser', async (_event, tabId) => {
   if (typeof tabId !== 'string' || !tabId.trim()) {
     return { ok: false, error: 'invalid-tab-id' }

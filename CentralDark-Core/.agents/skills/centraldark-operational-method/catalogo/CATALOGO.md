@@ -15,6 +15,10 @@ Receita operacional unica: [centraldark-builder-destop](../Skills/centraldark-bu
 
 Receita única: [centraldark-visual-studio-build](../Skills/centraldark-visual-studio-build/SKILL.md). Contém seis operações reutilizáveis (localizar_funcao, buscar_referencias, listar_erros_compilacao, inspecionar_falha, executar_testes, compilar_alteracoes), preflight do compilador, preservação dos builders existentes e aprendizado CentralDark-gram/WinUI. Classificação: DOCUMENTADO; pacote validado (6/6 receitas e integridade ZIP); consumo e execução de todas as rotas no Hermes PENDENTES. Não cria ferramentas MCP, motor ou catálogo paralelo.
 
+## MCP Builder — projeto, implementação e avaliação de servidores MCP
+
+Receita única: [mcp-builder](../Skills/mcp-builder/SKILL.md). Filho canônico da Skill Mãe para planejar, implementar, revisar, testar e avaliar servidores MCP. Em intenção CentralDark, deve reutilizar os owners e módulos MCP existentes, usar o [checkpoint do próprio owner](../Skills/mcp-builder/checkpoint/README.md) e fechar mudanças materiais pelo `skill-synchronization`; não cria gateway, runtime, servidor ou catálogo paralelo por implicação. A entrada ChatGPT existente permanece a mesma identidade `mcp-builder`; integração no catálogo não prova execução de servidor MCP.
+
 ## Diálogo Reflexivo da Intenção
 
 [Reflective Intent Dialogue](../Skills/centraldark-dialogo-reflexivo-da-intencao/SKILL.md): escuta reflexiva, reparo conversacional, metacomunicação e continuidade da intenção. Seleção: qualquer conversa CentralDark, correção, nova ideia lateral, ou observação que não deve interromper missão ativa. Sempre conectado à Skill Mãe; operacionalmente junto de Kimetsu Remix + Michelin 3 Estrelas. Skill catalogada não comprova consumo do Hermes.

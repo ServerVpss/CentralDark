@@ -19,6 +19,10 @@ oracle_review_on_change: true
 
 Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Hermes on the VPS, prove SSH/port access for CentralDark infrastructure, or pastes Hermes Desktop/backend logs such as `completing source-update dependencies`, `Timed out waiting for Hermes backend port announcement`, `Desktop boot failed`, `refreshProfiles failed`, `bootstrap reset`, or `ssh connection closed (no-mux tunnels killed)`. Keep responses short and natural in PT-BR: answer SIM/NAO or explain the operational result first, followed by a plain-language account of the evidence. Keep exact machine fields and receipts in technical artifacts, not as mandatory conversational labels.
 
+## Recuperação de login do Dashboard Hermes (Contabo)
+
+Se CHEFE pedir senha, redefinição, ou relatar HTTP 401 após reset, consultar primeiro a [receita canônica comprovada de recuperação](../../../../../docs/DOMINIOS/API-CENTRALDARK.md#recuperacao-da-senha-do-dashboard-hermes-na-contabo). O ambiente S6 pode sobrescrever o hash do config.yaml; não propor alteração isolada do YAML, reset improvisado, restart geral nem comando upstream sem verificar a versão. Reutilizar o helper existente e o terminal interativo autorizado; nenhum segredo no chat. A Skill encaminha ao owner da receita, não mantém cópia paralela.
+
 ## Paired operational skill
 
 This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
@@ -83,6 +87,11 @@ Get-CimInstance Win32_Process |
 ```
 
 Classify the result as operational adhesion, not hidden vision. Running inside the IDE can improve path correctness, project-context alignment, command execution, test/build proximity, and traceability. It does not by itself expose open editor tabs, selections, inspections, or the live screen.
+
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**PM runtime selection before repair (13/12/2026):** use [transition/anticipation](../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) F15/C24. Read installed checkout HEAD and PM committed generation via `pm.environments.committed_venv` / `site_packages`; distinguish launcher Python, selected dependency tree and live session. In Casa HEAD 0f9e30d7d92f, bare Python 3.14.9 lacked ruamel, but PM generation b04697b3412748739b121527afcaa4a5 contained ruamel/yaml. The first bounded selected-interpreter probe timed out at 20 seconds; instrumented replay imported ruamel 0.18.16 in 0.079s and the skills tool in 0.413s, then skill_view succeeded in 9.406s (exit 0). A second replay returned success=true, readiness_status=available, path centraldark-operational-method/Skills/mcp-builder/SKILL.md and setup_needed=false in 4.078s (exit 0). The observed slow stage was recursive candidate discovery, not missing ruamel. Discovery is proven; model-session execution remains PENDING. Do not infer missing PM dependency or run pip, update, repair or gateway restart from the bare probe. Reuse this measured loader proof only while the selected generation and skill fingerprint match; measure the affected import/discovery stage on divergence, preserve active processes/dirty owner, use official PM recovery only when proven and authorized. [Upstream update procedure](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/getting-started/updating.md).
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
 
 ## Safe Hermes update procedure
 

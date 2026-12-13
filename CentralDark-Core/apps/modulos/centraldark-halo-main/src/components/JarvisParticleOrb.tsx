@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
 import { Mic, MicOff, RefreshCw } from "lucide-react";
 const Button = ({ children, size, variant, ...props }: any) => <button {...props}>{children}</button>;
 
@@ -35,16 +35,23 @@ function pointsOnSphere(count: number): Dot[] {
   });
 }
 
+export type JarvisMicControl = { toggleMicrophone: () => Promise<void> };
+type JarvisMicState = { active: boolean; busy: boolean; error: string };
+
 export function JarvisParticleOrb({
   size = 240,
   interactive = false,
   label = "JARVIS",
   showSettings = false,
+  controlRef,
+  onMicStateChange,
 }: {
   size?: number;
   interactive?: boolean;
   label?: string;
   showSettings?: boolean;
+  controlRef?: Ref<JarvisMicControl>;
+  onMicStateChange?: (state: JarvisMicState) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<AudioLink | null>(null);
@@ -54,12 +61,16 @@ export function JarvisParticleOrb({
   const modeRef = useRef<JarvisOrbMode>("idle");
   const [mode, setMode] = useState<JarvisOrbMode>("idle");
   const [micOn, setMicOn] = useState(false);
+  const [micBusy, setMicBusy] = useState(false);
   const [error, setError] = useState("");
   const [inputs, setInputs] = useState<MediaDeviceInfo[]>([]);
   const [inputId, setInputId] = useState("");
   const [activeInput, setActiveInput] = useState("");
   const [devicesChecked, setDevicesChecked] = useState(false);
   const [transport, setTransport] = useState<"wifi" | "usb" | "bluetooth" | "direct">("wifi");
+
+  useImperativeHandle(controlRef, () => ({ toggleMicrophone }));
+  useEffect(() => { onMicStateChange?.({ active: micOn, busy: micBusy, error }); }, [micOn, micBusy, error, onMicStateChange]);
 
   async function refreshInputs() {
     if (!navigator.mediaDevices?.enumerateDevices) {
@@ -124,7 +135,7 @@ export function JarvisParticleOrb({
         source.connect(analyser); // Not connected to speakers: never echo the microphone.
         runtimeRef.current = { context, source, analyser };
         setActivity(next);
-        void context.resume().catch(() => setError("Áudio bloqueado pelo navegador."));
+        void context.resume().catch(() => { if (runtimeRef.current?.context === context) setError("Áudio bloqueado pelo navegador."); });
       } catch {
         setActivity("idle");
         setError("Não foi possível analisar esta fonte de áudio.");
@@ -152,7 +163,7 @@ export function JarvisParticleOrb({
     let bands = new Float32Array(12);
     const resize = () => {
       last = -1;
-      box = Math.max(80, Math.round(parent.getBoundingClientRect().width));
+      box = Math.max(1, Math.round(parent.getBoundingClientRect().width));
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.round(box * dpr);
       canvas.height = Math.round(box * dpr);
@@ -252,7 +263,9 @@ export function JarvisParticleOrb({
   }, [dots]);
 
   useEffect(
-    () => () => {
+    () => {
+      mountedRef.current = true;
+      return () => {
       mountedRef.current = false;
       ownedMicRef.current?.getTracks().forEach((track) => track.stop());
       if (ownedMicRef.current) {
@@ -262,6 +275,7 @@ export function JarvisParticleOrb({
           }),
         );
       }
+      };
     },
     [],
   );
@@ -269,6 +283,7 @@ export function JarvisParticleOrb({
   async function toggleMicrophone() {
     if (micRequestRef.current) return;
     if (ownedMicRef.current) {
+      setError("");
       ownedMicRef.current.getTracks().forEach((track) => track.stop());
       ownedMicRef.current = null;
       setMicOn(false);
@@ -281,6 +296,7 @@ export function JarvisParticleOrb({
       return;
     }
     micRequestRef.current = true;
+    setMicBusy(true);
     try {
       setError("");
       if (!navigator.mediaDevices?.getUserMedia) throw new Error("NOT_SUPPORTED");
@@ -332,6 +348,7 @@ export function JarvisParticleOrb({
       );
     } finally {
       micRequestRef.current = false;
+      if (mountedRef.current) setMicBusy(false);
     }
   }
   const woMicInputs = inputs.filter((device) => /wo\s*mic/i.test(device.label));
@@ -370,7 +387,7 @@ export function JarvisParticleOrb({
               className="w-full rounded border border-sky-500/30 bg-background p-2 text-foreground"
               value={inputId}
               onChange={(event) => setInputId(event.target.value)}
-              disabled={micOn}
+              disabled={micOn || micBusy}
             >
               <option value="">Microfone padrão do Windows</option>
               {inputs
@@ -410,6 +427,7 @@ export function JarvisParticleOrb({
             size="sm"
             variant="outline"
             aria-pressed={micOn}
+            disabled={micBusy}
             onClick={() => void toggleMicrophone()}
           >
             {micOn ? <MicOff className="mr-2 size-4" /> : <Mic className="mr-2 size-4" />}

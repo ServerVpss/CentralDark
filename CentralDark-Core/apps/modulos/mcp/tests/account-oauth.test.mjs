@@ -248,6 +248,18 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal(init.status,200);
             assert.ok(!init.body.result.capabilities.events);
             assert.match(init.body.result.instructions,/mcp_account_info/);
+            assert.match(init.body.result.instructions,/!MULTIBUSSOLA — Ativação inteligente/);
+            assert.match(init.body.result.instructions,/source_verified=false/);
+            assert.match(basicTool.description,/!MULTIBUSSOLA — Ativação inteligente/);
+            for (const tool of discovery.filter(tool => tool.annotations?.readOnlyHint === true)) {
+                assert.equal(tool._meta["openai/toolInvocation/invoking"], "Consultando CentralDark…");
+                assert.equal(tool._meta["openai/toolInvocation/invoked"], "Consulta encerrada — confira o resultado.");
+            }
+            assert.equal(stepUp.structuredContent.centraldark.activity.state,"PENDENTE");
+            assert.equal(stepUp.structuredContent.centraldark.activity.reason_code,"AUTHORIZATION_REQUIRED");
+            const accountResult=(await call(user,"mcp_account_info")).body.result;
+            assert.equal(accountResult.structuredContent.centraldark.activity.source_verified,false);
+            assert.equal(accountResult.structuredContent.centraldark.activity.state,"RETORNO_RECEBIDO");
             assert.equal((await rpc(user,"resources/list")).body.result.resources.length,0);
         });
         await t.test("Hermes native result envelope through real fixture OAuth HTTP dispatcher",async()=>{

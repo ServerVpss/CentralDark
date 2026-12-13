@@ -233,6 +233,7 @@ MASTER_INGRESS_ALIASES = {
     "RASTRO": ("!rastro", "!lei do rastro", "!cadeado"),
     "BOOT": ("!boot",),
     "FABLE_LOOP": ("!fable_loop", "#fable_loop", "!fabler_loop", "#fabler_loop"),
+    "MUTACAO": ("!mutacao", "#mutacao"),
 }
 
 INVOCATION_GRAMMAR_PATH = (
@@ -745,6 +746,8 @@ def resolve(
     evolve_match = _phrase_match(normalized, "!evolve")
     evolve_active = bool(chefe_source and "CRISTALIZAR" in ids and evolve_match and not _negated_or_discussed(normalized, evolve_match))
 
+    mutation_testing_active = bool(chefe_source and "MUTACAO" in ids)
+
     guided_telemetry = build_guided_telemetry(
         master_cycle_active,
         matched_trigger_ids=ids,
@@ -852,15 +855,24 @@ def resolve(
             "ambiguous_trigger_ids": ambiguous_ids,
             "normalized_to_master": bool(explicit_subtrigger and not inherited),
             "master_reentry_guard": bool(inherited and ids),
-            "requested_phases": [i for i in ids if i not in ("CENTRALDARK_MASTER", "FABLE_LOOP", "CRISTALIZAR", "GARIMPO_UNIVERSAL", "MODO_COOPERATIVO")],
+            "requested_phases": [i for i in ids if i not in ("CENTRALDARK_MASTER", "FABLE_LOOP", "MUTACAO", "CRISTALIZAR", "GARIMPO_UNIVERSAL", "MODO_COOPERATIVO")],
             "requested_modes": [i for i in ids if i == "GARIMPO_UNIVERSAL" or (i == "MODO_COOPERATIVO" and chefe_source)],
-            "requested_methods": [i for i in ids if i == "FABLE_LOOP"],
+            "requested_methods": [i for i in ids if i == "FABLE_LOOP" or (i == "MUTACAO" and mutation_testing_active)],
             "phase_markers": [i for i in ids if i == "CRISTALIZAR"],
             "cristalizar_is_phase_marker_not_engine": True,
             "evolve": {
                 "active": evolve_active,
                 "rules_owner": "RULES.md#evolve" if evolve_active else None,
                 "method_owner": ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve" if evolve_active else None,
+                "mutation_authority": False,
+                "execution_proof": False,
+            },
+            "mutation_testing": {
+                "active": mutation_testing_active,
+                "method_owner": ".agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao" if mutation_testing_active else None,
+                "followup": ["CONTRAPROVA", "EVOLVE", "RASTRO"] if mutation_testing_active else [],
+                "isolated_tests_only": True,
+                "deviation_detector": "scripts/trigger-fabric/verify_repo_contract.py --classify-deviations" if mutation_testing_active else None,
                 "mutation_authority": False,
                 "execution_proof": False,
             },
@@ -1211,6 +1223,35 @@ def self_test():
         r = resolve(token, chefe_source=trusted)
         add("evolve_does_not_activate_without_authorized_intent",
             not r["master_cycle_active"] and not r["master_funnel"]["evolve"]["active"])
+
+    for token in ("!MUTAÇÃO", "#MUTAÇÃO", "!mutacao", "#MuTaÇãO"):
+        r = resolve(token, chefe_source=True)
+        m = r["master_funnel"]["mutation_testing"]
+        add("mutacao_funnels_once", r["master_cycle_active"]
+            and r["activation_source"] == "SUBTRIGGER_FUNNEL"
+            and r["master_funnel"]["requested_methods"] == ["MUTACAO"]
+            and r["master_funnel"]["requested_phases"] == []
+            and r["expanded_chain"] == EXPANDED_CHAIN and m["active"]
+            and m["method_owner"].endswith("#mutacao")
+            and m["followup"] == ["CONTRAPROVA", "EVOLVE", "RASTRO"]
+            and m["deviation_detector"] == "scripts/trigger-fabric/verify_repo_contract.py --classify-deviations"
+            and m["isolated_tests_only"] and not m["mutation_authority"]
+            and not m["execution_proof"])
+    r = resolve("!CENTRALDARK !MUTAÇÃO #MUTAÇÃO !EVOLVE", chefe_source=True, master_active=True)
+    add("mutacao_deduplicates_existing_master", r["master_funnel"]["master_reentry_guard"]
+        and r["master_funnel"]["requested_methods"] == ["MUTACAO"]
+        and r["master_funnel"]["mutation_testing"]["active"]
+        and r["master_funnel"]["evolve"]["active"])
+    for token, trusted in (("mutacao", True), ("nao execute !MUTAÇÃO", True),
+                           ("somente discutir #MUTAÇÃO", True), ("!MUTAÇÃO", False)):
+        r = resolve(token, chefe_source=trusted)
+        add("mutacao_requires_authorized_explicit_intent",
+            not r["master_cycle_active"] and not r["master_funnel"]["mutation_testing"]["active"]
+            and "MUTACAO" not in r["master_funnel"]["requested_methods"])
+    r = resolve("#MUTAÇÃO", chefe_source=False, master_active=True)
+    add("mutacao_untrusted_does_not_invoke_method_in_active_master",
+        r["master_cycle_active"] and not r["master_funnel"]["mutation_testing"]["active"]
+        and "MUTACAO" not in r["master_funnel"]["requested_methods"])
 
     for phrase in ("#acordar", "!centraldark", "!centraldark sol acordar"):
         r = resolve(phrase, chefe_source=True)

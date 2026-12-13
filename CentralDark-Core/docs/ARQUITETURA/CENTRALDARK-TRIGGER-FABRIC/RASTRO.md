@@ -63,6 +63,7 @@ Em cada início/retomada, mudança material, interrupção, falha, handoff e ret
 - JORNADA: deltas, tentativas, razões técnicas, decisões, descobertas, resultados e lacunas. Não publicar dados privados, segredos ou raciocínio interno.
 - CHECKLIST: cada item, estado PASS/FAIL/IN_PROGRESS/PENDING/BLOCKED/UNKNOWN/FUTURE, evidência e cursor.
 - CHECKPOINT: preservar WIP publicável por owner no PR existente quando autorizado. Estados WIP_PUBLISHED, VERIFIED, NO_CODE_CHANGE, LOCAL_PENDING, UNKNOWN. Não promover WIP para main nem mover último PASS. Não misturar writers, caches, binários ou escopos.
+- CHECKPOINT DE MÓDULO: ler e atualizar o arquivo único em [apps/modulos/checkpoint/](../../../apps/modulos/checkpoint/) pelo mapa do BOOT. Aplicar a [regra de alteração de qualquer arquivo](../../../RULES.md#alterar-arquivos-sem-perder-continuidade): MAIN, PRs, conflito real, escritor, menor delta, teste, contraprova e readback. Preservar roadmap/checklist concluídos na MAIN antes de renovar somente o bloco ativo. O checkpoint não substitui este RASTRO, HUD ou nota diária de proveniência.
 - CHECK-OUT: o que mudou, ficou ativo/local/bloqueado, responsável, NEXT_CURSOR por missão.
 - APRENDIZADO e RECEITA: reaproveitar owners e registrar delta sobrevivente; candidato não é prova. Se não houver novidade, NO_NEW_LEARNING e/ou NO_NEW_RECIPE. Não inventar.
 - PERSISTÊNCIA: comentário cronológico no PR da missão e funil vigente; entrada compacta com links exatos na nota canônica; commit/readback conforme gates e leitura da cópia Obsidian. Sem PR de missão, reutilizar o próprio funil/receipt existente, sem PR diária. Histórico não substitui CURRENT. Main pode registrar fatos sanitizados e links sobre WIP, não promover código WIP.
@@ -78,6 +79,16 @@ O JSON de recibo usa schema centraldark.rastro-journey.v1 e campos journey_id, m
 
 O fiscal existente compara main medida, hash da nota na main, bytes locais, PRs e comentários exatos, funil dinâmico e existência do commit WIP declarado. PASS significa registro estrutural e readback conferidos, não aprovação da missão, prova semântica de todos os itens, sync futuro ou FIXED_POINT. Ausência local fica UNKNOWN; divergência fica FAIL. O fiscal não escreve nem cria outro runtime. A invocação real em cada consumidor deve ser comprovada.
 <!-- /CENTRALDARK_DAILY_JOURNEY_20261206 -->
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**!COMPACTAR no mesmo fio:** aplicar [RULES — COMPACTAR](../../../RULES.md#compactar). O resumo cumulativo preserva MISSION_ID/INTENT_ID, critérios do CHEFE, owner, decisões, último PASS, checkpoint, provas, pendências, links e NEXT_CURSOR; a jornada detalhada permanece recuperável por referência exata. Não apagar recibos, transformar histórico em CURRENT, mover último PASS, promover WIP ou criar outro ledger. Quando houver registro autorizado, atualizar e reler o mesmo RASTRO/checkpoint; uma síntese em chat não comprova persistência. Handoff recupera o primeiro passo causal pendente.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**!RASTRO / HUD visual — atualização por delta:** aplicar [HUD VISUAL DA MISSAO ATUAL](../../../docs/HUD/README.md#hud-visual-da-missao-atual). Manter os Cnn do mesmo MISSION_ID, estado antes/depois, prova/erro, owner, motivo e ação dos amarelos/vermelhos, último PASS e NEXT_CURSOR no recibo/checkpoint vigente. Mostrar o mesmo quadro no chat quando solicitado e no retorno operacional. Agrupamento por célula ou agente é visão derivada, não outro ledger; não apagar histórico nem selecionar missão por recência. CHEFE PEDIU registra a ordem; SEND, ACK/PONG e execução têm provas próprias. Continuar somente delta necessário autorizado, sem reenvio de ordem entregue, sem promoção de UNKNOWN e sem contornar bloqueio. Ao negar uma rota, guardar fronteira/owner/cursor e preservar frentes independentes permitidas.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
 
 ## Fiscal executável
 

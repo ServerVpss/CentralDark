@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Provar HEAD e executar testes de fonte
+      - name: 🧪 Provar HEAD e executar testes de fonte
         shell: bash
         run: |
           set -euo pipefail
@@ -36,7 +36,7 @@ jobs:
           node --version
           node --test apps/instinto-superior/scripts/verify-hud-zone.mjs
           echo "SOURCE_REGRESSION=PASS SAME_SHA=$GITHUB_SHA"
-      - name: Instalar dependências, validar lint e compilar Instinto
+      - name: 📦 Instalar dependências, validar lint e compilar Instinto
         working-directory: apps/instinto-superior
         shell: bash
         run: |

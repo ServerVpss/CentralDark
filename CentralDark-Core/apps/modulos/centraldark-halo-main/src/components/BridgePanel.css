@@ -228,7 +228,8 @@ button {
   margin: 18px 0;
 }
 
-.actions button {
+.actions button,
+.actions .attendance-readiness {
   min-height: 72px;
   display: flex;
   align-items: center;
@@ -263,6 +264,13 @@ button {
   border: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.035);
 }
+.actions .attendance-readiness { cursor: default; }
+.actions .attendance-readiness.is-available {
+  border-color: rgba(121, 211, 144, 0.45);
+  background: linear-gradient(115deg, rgba(84, 171, 111, 0.16), rgba(84, 171, 111, 0.04));
+}
+.actions .attendance-readiness.is-available strong { color: #bff4c9; }
+
 
 /* Single, restrained success cue; only the pairing surface changes. */
 .actions button.pairing-verified,
@@ -387,6 +395,88 @@ button {
   font-size: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Temporário: leitura humana do que o Tauri acabou de medir, sem expor segredos. */
+.live-log-panel {
+  height: 218px;
+  min-height: 180px;
+  margin-top: 14px;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+  background: linear-gradient(140deg, rgba(11, 16, 25, 0.92), rgba(8, 12, 19, 0.72));
+}
+.live-log-panel.is-resizing {
+  user-select: none;
+}
+.live-log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--vscode-editor-foreground);
+  font-size: 12px;
+}
+.live-log-head > div { display: inline-flex; align-items: center; gap: 8px; }
+.live-log-head small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.live-log-feed {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.live-log-resize-handle {
+  position: relative;
+  flex: 0 0 12px;
+  height: 12px;
+  cursor: row-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.live-log-resize-handle::before {
+  position: absolute;
+  inset: 5px 18px auto;
+  height: 2px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--line), var(--gold) 28%);
+  content: "";
+  transition: background 140ms ease, box-shadow 140ms ease;
+}
+.live-log-resize-handle:hover::before,
+.live-log-panel.is-resizing .live-log-resize-handle::before,
+.live-log-resize-handle:focus-visible::before {
+  background: var(--gold-soft);
+  box-shadow: 0 0 10px oklch(0.82 0.15 88 / 32%);
+}
+.live-log-resize-handle:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: -3px;
+}
+.live-log-row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+  color: var(--muted);
+}
+.live-log-row time { color: #73829b; font-variant-numeric: tabular-nums; }
+.live-log-row.ok span { color: #aaf0b9; }
+.live-log-row.warn span { color: var(--gold-soft); }
+.live-log-row.error span { color: #ffb2ac; }
+.live-log-empty { padding: 21px 14px; color: var(--muted); }
+@media (max-width: 520px) {
+  .live-log-row { grid-template-columns: 1fr; gap: 2px; }
 }
 
 .card-copy p {
@@ -753,16 +843,16 @@ button {
 }
 
 /* Altura pequena + conteudo em coluna: cartoes nunca encolhem sob o texto. */
-.agent-native-body .app-shell > .topbar,
-.agent-native-body .app-shell > .hero,
-.agent-native-body .app-shell > .actions,
-.agent-native-body .app-shell > .pairing-options,
-.agent-native-body .app-shell > .action-receipt,
-.agent-native-body .app-shell > .status-grid,
-.agent-native-body .app-shell > .status-footer {
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .topbar,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .hero,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .actions,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .pairing-options,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .action-receipt,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .status-grid,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .status-footer {
   flex-shrink: 0;
 }
-.agent-native-body .app-shell > .topbar {
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .topbar {
   position: sticky;
   top: 0;
   z-index: 4;
@@ -793,3 +883,330 @@ button {
 .agent-native-body .remote-orb-area { margin-top: auto; flex: 0 0 auto; align-items: flex-end; justify-content: flex-end; width: 100%; }
 .agent-native-body .remote-orb-area + .status-footer { margin-top: 0; }
 .agent-native-body .remote-jarvis { max-width: 100%; }
+
+
+/* Agente Remoto: acabamento integrado ao mesmo Design System, sem alterar handlers. */
+.app-shell { gap: 18px; }
+.app-shell .topbar { gap: 12px; padding-block: 8px; }
+.remote-product-version { color: var(--muted); font-size: 12px; min-width: 0; }
+.app-shell .topbar .remote-product-version { display: none; }
+.agent-native-body .app-shell .topbar .brand { display: none; }
+.agent-native-body .app-shell .topbar .remote-product-version { display: block; }
+.agent-native-body .app-shell .topbar { min-height: 52px; }
+.app-shell .hero { border-radius: 18px; padding: clamp(18px, 3vw, 30px); box-shadow: none; }
+.app-shell .hero h1 { margin: 14px 0 9px; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; width: fit-content; max-width: 100%; margin-top: 18px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; }
+.hero-meta > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.hero-meta svg { color: var(--gold); flex: none; }
+.hero-meta strong { color: var(--vscode-editor-foreground); font-variant-numeric: tabular-nums; }
+.remote-section { flex: 0 0 auto; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in oklab, var(--surface) 64%, var(--vscode-editor-background)); }
+.remote-section > h2 { font-size: 17px; font-weight: 650; margin: 0 2px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.remote-section > .actions { margin: 0; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.remote-section .actions button { min-height: 92px; }
+.remote-section .actions button > .card-icon { display: grid; flex: 0 0 38px; gap: 0; }
+.remote-section .status-card { min-height: 116px; }
+.remote-section .card-title-row { align-items: flex-start; flex-direction: column; gap: 6px; }
+.remote-section .card-title-row .status-pill { margin: 0; }
+.remote-section .card-title-row h3 { font-size: 13px; color: var(--vscode-editor-foreground); }
+.remote-section .card-copy > strong { margin-top: 12px; white-space: normal; overflow-wrap: anywhere; }
+.remote-section .card-copy p { margin-top: 5px; overflow-wrap: anywhere; }
+.app-shell .live-log-panel { margin-top: 0; }
+.app-shell .live-log-head { flex-wrap: wrap; font-size: 14px; }
+.app-shell .live-log-head small { font-size: 11px; }
+.app-shell .live-log-row span { overflow-wrap: anywhere; }
+.remote-bottom-row { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.remote-bottom-row .status-footer { flex: 1 1 auto; min-width: 0; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.remote-bottom-row .remote-orb-area { flex: 0 0 auto; width: auto; min-height: 0; margin: 0; }
+.remote-bottom-row .remote-jarvis { max-width: 175px; }
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .remote-section, .agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .remote-bottom-row { flex-shrink: 0; }
+@container remote-window (max-width: 780px) {
+  .agent-native-body .remote-section .actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .agent-native-body .remote-bottom-row { align-items: stretch; flex-wrap: wrap; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { margin-left: auto; }
+}
+@container remote-window (max-width: 625px) {
+  .agent-native-body .remote-section .actions { grid-template-columns: minmax(0,1fr); }
+  .agent-native-body .remote-product-version { flex-basis: 100%; }
+  .agent-native-body .remote-bottom-row .status-footer { flex-basis: 100%; }
+}
+@media (max-width: 625px) {
+  .app-shell .remote-section .actions { grid-template-columns: minmax(0,1fr); }
+  .app-shell .remote-bottom-row { flex-wrap: wrap; }
+  .app-shell .remote-bottom-row .status-footer { flex-basis: 100%; }
+  .app-shell .remote-bottom-row .remote-orb-area { margin-left: auto; }
+}
+
+
+/* Escala da referência em janelas largas; a moldura continua a mesma do olho. */
+@container remote-window (min-width: 981px) {
+  .app-shell .topbar { min-height: 55px; }
+  .app-shell .remote-product-version { font-size: 14px; }
+  .app-shell .hero { min-height: 260px; }
+  .app-shell .hero-orbit { width: 204px; height: 204px; flex-basis: 204px; }
+  .app-shell .hero-orbit > svg { width: 126px; height: 126px; }
+  .app-shell .hero p { font-size: 17px; }
+  .app-shell .hero-meta { font-size: 14px; gap: 12px 22px; }
+  .app-shell .hero .status-pill { font-size: 12px; }
+  .remote-section > h2 { font-size: 21px; padding-bottom: 13px; }
+  .remote-section .actions button { min-height: 110px; }
+  .remote-section .actions strong { font-size: 17px; }
+  .remote-section .actions small { font-size: 13px; }
+  .remote-section .card-icon,
+  .remote-section .actions button > .card-icon { width: 48px; height: 48px; flex-basis: 48px; }
+  .remote-section .card-icon > svg { width: 25px; height: 25px; }
+  .remote-section .status-card { min-height: 132px; }
+  .remote-section .card-title-row h3 { font-size: 15px; }
+  .remote-section .card-title-row .status-pill { font-size: 11px; }
+  .remote-section .card-copy > strong { font-size: 18px; }
+  .remote-section .card-copy p { font-size: 13px; }
+  .app-shell .live-log-head { font-size: 17px; }
+  .app-shell .live-log-head small { font-size: 12px; }
+  .app-shell .live-log-feed { font-size: 13px; }
+  .remote-bottom-row .status-footer { font-size: 13px; min-height: 52px; }
+}
+
+/* CENTRALDARK_FULL_VIEWPORT: one native workspace, no structural scroll.
+   Existing cards, live feed, status/orb and conversation are siblings.
+   Logs and messages own their content scrolling; all frame geometry fits the window. */
+.agent-native-body .app-shell {
+  --cd-log-min: 180px;
+  --cd-chat-min: 245px;
+  height: 100%; min-height: 0; overflow: hidden;
+  scrollbar-gutter: auto; gap: clamp(7px, .65dvh, 16px);
+  padding: 0 clamp(10px, 2.8cqw, 34px) 12px;
+}
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .topbar { position: static; flex: 0 0 auto; min-height: 46px; }
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .hero,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .remote-section,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .action-receipt,
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .pairing-options { flex: 0 0 auto; min-width: 0; }
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .live-log-panel { flex: 0 1 auto; min-height: var(--cd-log-min); margin: 0; }
+.agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .remote-conversation { flex: 1 1 0; min-height: var(--cd-chat-min); min-width: 0; }
+.agent-native-body .remote-bottom-row { position: relative; flex: 0 0 auto; align-items: center; flex-wrap: nowrap; gap: 12px; }
+.agent-native-body .remote-bottom-row .status-footer { flex: 1 1 0; padding: 8px 10px; }
+.agent-native-body .remote-bottom-row .remote-orb-area { flex: 0 0 auto; margin: 0; width: clamp(82px,min(16cqw,9dvh),175px); }
+.agent-native-body .remote-bottom-row .remote-jarvis { width: 100%; max-width: 100%; }
+.remote-bottom-row .remote-jarvis-label { font-size: clamp(8px,1.1cqw,10px); }
+.agent-native-body .app-shell .hero-orbit { display: grid; position: relative; flex-shrink: 0; }
+.agent-native-body .remote-audio-settings { position: fixed; top: 52px; right: clamp(10px,4vw,48px); bottom: auto; width: min(360px,calc(100vw - 24px)); max-height: calc(100dvh - 68px); box-sizing: border-box; z-index: 30; }
+.agent-native-body .remote-bottom-row:has(.remote-audio-settings:not([hidden])) { z-index: 20; }
+@media (max-height: 1500px) {
+  .agent-native-body .app-shell .hero { min-height: 0; padding: clamp(12px,1.2dvh,20px); }
+  .agent-native-body .app-shell .hero h1 { font-size: clamp(26px,3.5cqw,42px); margin: 8px 0 6px; }
+  .agent-native-body .app-shell .hero-orbit { width: clamp(76px,9.5dvh,140px); height: clamp(76px,9.5dvh,140px); flex-basis: clamp(76px,9.5dvh,140px); }
+  .agent-native-body .app-shell .hero-orbit > svg { width: 65%; height: 65%; }
+  .agent-native-body .hero-meta { margin-top: 10px; padding: 7px 10px; }
+  .agent-native-body .remote-section { padding: 12px; }
+  .agent-native-body .remote-section > h2 { margin-bottom: 8px; padding-bottom: 8px; }
+  .agent-native-body .remote-section .actions button { min-height: 76px; padding: 10px; }
+  .agent-native-body .remote-section .status-card { min-height: 106px; padding: 12px; }
+  .agent-native-body .remote-section .card-copy > strong { margin-top: 8px; }
+}
+/* Height-aware compact density; not a scaled page or a nested scroll region. */
+@media (max-height: 1100px), (max-width: 780px) {
+  .agent-native-body .app-shell { --cd-log-min: 90px; --cd-chat-min: 185px; gap: 7px; padding-bottom: 8px; }
+  .agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .topbar { min-height: 38px; padding-block: 3px; flex-wrap: nowrap; }
+  .agent-native-body .topbar-actions { width: auto; gap: 5px; margin-left: auto; flex-wrap: nowrap; }
+  .agent-native-body .topbar-actions .icon-button { min-height: 30px; padding: 5px 7px; font-size: 11px; gap: 4px; }
+  .agent-native-body .app-shell .topbar .remote-product-version { font-size: 11px; flex-basis: auto; line-height: 1.2; }
+  .agent-native-body .app-shell .hero { padding: 10px 12px; gap: 10px; }
+  .agent-native-body .app-shell .hero h1 { font-size: clamp(23px,3.5cqw,34px); margin: 5px 0 4px; }
+  .agent-native-body .app-shell .hero p { font-size: 12px; line-height: 1.25; }
+  .agent-native-body .app-shell .hero-orbit { width: clamp(56px,9dvh,100px); height: clamp(56px,9dvh,100px); flex-basis: clamp(56px,9dvh,100px); }
+  .agent-native-body .hero-meta { font-size: 10px; gap: 4px 9px; padding: 4px 7px; margin-top: 6px; }
+  .agent-native-body .hero-meta svg { width: 12px; height: 12px; }
+  .agent-native-body .hero .status-pill { font-size: 9px; padding: 3px 7px; }
+  .agent-native-body .remote-section { padding: 8px; border-radius: 12px; }
+  .agent-native-body .remote-section > h2 { font-size: 14px; line-height: 1.2; margin: 0 0 6px; padding-bottom: 5px; }
+  .agent-native-body .app-shell .remote-section .actions,
+  .agent-native-body .app-shell .remote-section .status-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 0; }
+  .agent-native-body .app-shell .remote-section .actions > *,
+  .agent-native-body .app-shell .remote-section .status-grid > * { grid-column: auto; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { min-height: 0; padding: 8px; gap: 7px; border-radius: 11px; align-items: flex-start; }
+  .agent-native-body .remote-section .card-icon,
+  .agent-native-body .remote-section .actions button > .card-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; }
+  .agent-native-body .remote-section .card-icon > svg { width: 18px; height: 18px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3 { font-size: 12px; line-height: 1.15; }
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p { font-size: 10.5px; line-height: 1.25; margin: 3px 0 0; }
+  .agent-native-body .remote-section .card-title-row { gap: 3px; }
+  .agent-native-body .remote-section .card-title-row .status-pill { font-size: 9px; padding: 3px 5px; letter-spacing: 0; white-space: normal; }
+  .agent-native-body .remote-section .card-copy > strong { font-size: 12px; line-height: 1.2; margin-top: 4px; }
+  .agent-native-body .app-shell .live-log-head { font-size: 12px; padding: 5px 8px; gap: 4px; flex-wrap: nowrap; }
+  .agent-native-body .app-shell .live-log-head small { font-size: 9px; }
+  .agent-native-body .app-shell .live-log-row { padding: 4px 8px; gap: 7px; }
+  .agent-native-body .app-shell .live-log-feed { font-size: 11px; }
+  .agent-native-body .live-log-resize-handle { flex-basis: 9px; height: 9px; }
+  .agent-native-body .live-log-resize-handle::before { inset-block-start: 3px; }
+  .agent-native-body .remote-bottom-row { gap: 8px; }
+  .agent-native-body .remote-bottom-row .status-footer { min-height: 0; padding: 6px 8px; gap: 4px 10px; font-size: 10px; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width: clamp(68px,8dvh,104px); }
+  .agent-native-body .action-receipt, .agent-native-body .pairing-options { margin: 0; padding: 7px; font-size: 11px; gap: 6px; }
+}
+@media (max-height: 860px) {
+  .agent-native-body .app-shell { --cd-log-min: 64px; --cd-chat-min: 160px; gap: 5px; padding-bottom: 6px; }
+  .agent-native-body :is(.app-shell,.remote-overview,.remote-workspace) > .topbar { min-height: 33px; padding-block: 2px; }
+  .agent-native-body .app-shell .hero { padding: 6px 9px; }
+  .agent-native-body .app-shell .hero h1 { font-size: clamp(20px,3.3cqw,27px); margin: 3px 0 2px; }
+  .agent-native-body .app-shell .hero-orbit { width: clamp(48px,8dvh,62px); height: clamp(48px,8dvh,62px); flex-basis: clamp(48px,8dvh,62px); }
+  .agent-native-body .hero-meta { margin-top: 3px; padding: 3px 5px; }
+  .agent-native-body .app-shell .hero p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .agent-native-body .remote-section { padding: 6px; }
+  .agent-native-body .remote-section > h2 { font-size: 12px; margin: 0 0 4px; padding-bottom: 3px; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { padding: 6px; gap: 5px; }
+  .agent-native-body .remote-section .card-icon,
+  .agent-native-body .remote-section .actions button > .card-icon { width: 26px; height: 26px; flex-basis: 26px; }
+  .agent-native-body .remote-section .card-icon > svg { width: 16px; height: 16px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3 { font-size: 11px; }
+  .agent-native-body .remote-section .card-copy > strong { font-size: 11px; margin-top: 2px; }
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width: clamp(54px,8dvh,68px); }
+  .agent-native-body .remote-bottom-row .status-footer { font-size: 9.5px; gap: 3px 8px; }
+  .agent-native-body .remote-bottom-row .status-footer svg { width: 12px; height: 12px; }
+}
+@media (max-height: 650px) {
+  .agent-native-body .app-shell { --cd-log-min: 58px; --cd-chat-min: 145px; gap: 3px; padding-bottom: 5px; }
+  .agent-native-body .app-shell .hero { padding: 4px 7px; }
+  .agent-native-body .remote-section { padding: 4px; }
+  .agent-native-body .remote-section > h2 { margin-bottom: 3px; padding-bottom: 2px; }
+  .agent-native-body .remote-section .card-title-row { gap: 2px; }
+  .agent-native-body .remote-section .card-icon, .agent-native-body .remote-section .actions button > .card-icon { width: 23px; height: 23px; flex-basis: 23px; }
+  .agent-native-body .app-shell .hero-meta { border: 0; padding: 0; margin-top: 2px; font-size: 9px; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { padding: 4px; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width: 48px; }
+  .agent-native-body .remote-bottom-row .remote-jarvis-label { font-size: 7px; }
+}
+@container remote-window (max-width: 690px) {
+  .agent-native-body .app-shell .topbar .remote-product-version { font-size: 10px; flex-basis: auto; }
+  .agent-native-body .topbar-actions .icon-button { gap: 3px; padding-inline: 5px; }
+  .agent-native-body .topbar-actions .icon-button svg { width: 14px; height: 14px; }
+}
+@media (max-height: 860px) and (max-width: 690px) {
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { align-items: flex-start; }
+  .agent-native-body .remote-section .card-title-row .status-pill { font-size: 8px; padding: 2px 4px; }
+  .agent-native-body .remote-section .card-title-row .status-pill::before { width: 5px; height: 5px; margin-right: 3px; flex-basis: 5px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3,
+  .agent-native-body .remote-section .card-copy > strong { overflow-wrap: anywhere; }
+}
+
+/* Landscape is a reflow, not a scaled portrait. The wrappers create no boxes in portrait. */
+.remote-overview, .remote-workspace { display: contents; }
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) {
+  .agent-native-body .app-shell {
+    --cd-log-min: 104px; --cd-chat-min: 190px;
+    display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0,1fr); gap: clamp(9px,1.1dvh,16px);
+    padding: 0 clamp(12px,1.5vw,26px) 12px;
+  }
+  .agent-native-body .app-shell > .topbar { grid-column: 1 / -1; min-height: 44px; padding-block: 5px; }
+  .agent-native-body .app-shell > .remote-overview,
+  .agent-native-body .app-shell > .remote-workspace { display:flex; flex-direction:column; min-width:0; min-height:0; gap:inherit; }
+  .agent-native-body .app-shell > .remote-overview { grid-column:1; grid-row:2; }
+  .agent-native-body .app-shell > .remote-workspace { grid-column:2; grid-row:2; }
+  .agent-native-body .app-shell .topbar .remote-product-version { font-size: 13px; }
+  .agent-native-body .topbar-actions .icon-button { min-height: 34px; padding:6px 10px; font-size:13px; gap:6px; }
+  .agent-native-body .app-shell .hero { flex: 1 0 auto; min-height:0; padding: clamp(12px,1.55dvh,24px); gap: 12px; }
+  .agent-native-body .app-shell .hero h1 { font-size: clamp(28px,2.5vw,44px); margin:8px 0 5px; }
+  .agent-native-body .app-shell .hero p,
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p {
+    position:static; width:auto; height:auto; overflow:visible; clip-path:none; white-space:normal;
+  }
+  .agent-native-body .app-shell .hero p { font-size:14px; line-height:1.35; }
+  .agent-native-body .app-shell .hero-orbit { display:grid; width:clamp(94px,13dvh,176px); height:clamp(94px,13dvh,176px); flex-basis:clamp(94px,13dvh,176px); }
+  .agent-native-body .hero-meta { font-size:12px; gap:6px 10px; margin-top:10px; padding:6px 8px; }
+  .agent-native-body .hero .status-pill { font-size:11px; padding:4px 8px; }
+  .agent-native-body .remote-section { padding:clamp(10px,1.2dvh,16px); border-radius:14px; }
+  .agent-native-body .remote-section > h2 { font-size:18px; line-height:1.2; margin:0 0 8px; padding-bottom:7px; }
+  .agent-native-body .remote-overview > .remote-section { flex:1 0 auto; display:flex; flex-direction:column; }
+  .agent-native-body .app-shell .remote-section .actions,
+  .agent-native-body .app-shell .remote-section .status-grid { flex:1 0 auto; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0; align-items:stretch; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { min-height:0; padding:clamp(9px,1.2dvh,15px); gap:8px; align-items:flex-start; }
+  .agent-native-body .remote-section .card-icon,
+  .agent-native-body .remote-section .actions button > .card-icon { width:38px; height:38px; flex-basis:38px; border-radius:11px; }
+  .agent-native-body .remote-section .card-icon > svg { width:22px; height:22px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3 { font-size:14px; line-height:1.25; overflow-wrap:anywhere; }
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p { font-size:12px; line-height:1.35; margin-top:5px; overflow-wrap:anywhere; }
+  .agent-native-body .remote-section .card-copy > strong { font-size:15px; line-height:1.25; margin-top:8px; }
+  .agent-native-body .remote-section .card-title-row .status-pill { font-size:10px; padding:4px 7px; white-space:normal; }
+  .agent-native-body .remote-overview > .action-receipt,
+  .agent-native-body .remote-overview > .pairing-options { flex:0 0 auto; font-size:12px; margin:0; padding:8px 10px; }
+  .agent-native-body .remote-workspace > .live-log-panel { flex:0 1 auto; min-height:var(--cd-log-min); }
+  .agent-native-body .app-shell .live-log-head { font-size:16px; padding:9px 12px; flex-wrap:wrap; }
+  .agent-native-body .app-shell .live-log-head small { font-size:11px; }
+  .agent-native-body .app-shell .live-log-feed { font-size:12px; }
+  .agent-native-body .app-shell .live-log-row { padding:5px 10px; }
+  .agent-native-body .remote-bottom-row { gap:12px; }
+  .agent-native-body .remote-bottom-row .status-footer { min-height:0; padding:9px 11px; gap:6px 12px; font-size:12px; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width:clamp(92px,13dvh,156px); }
+  .agent-native-body .remote-bottom-row .remote-jarvis-label { font-size:10px; }
+  .agent-native-body .remote-workspace > .remote-conversation { flex:1 1 0; min-height:var(--cd-chat-min); }
+}
+/* Landscape at low height: save space in padding and card arrangements, not by scaling the whole app. */
+@media (min-width: 1100px) and (min-aspect-ratio: 4/3) and (max-height: 740px) {
+  .agent-native-body .app-shell { --cd-log-min: 88px; --cd-chat-min: 174px; gap:8px; padding-bottom:8px; }
+  .agent-native-body .app-shell .hero { padding:10px; }
+  .agent-native-body .app-shell .hero h1 { font-size:28px; }
+  .agent-native-body .app-shell .hero p { font-size:13px; }
+  .agent-native-body .remote-section { padding:8px; }
+  .agent-native-body .remote-section > h2 { font-size:16px; margin-bottom:6px; padding-bottom:5px; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { padding:8px; gap:6px; }
+  .agent-native-body .remote-section .card-icon,
+  .agent-native-body .remote-section .actions button > .card-icon { width:32px; height:32px; flex-basis:32px; }
+  .agent-native-body .remote-section .card-icon > svg { width:20px; height:20px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3 { font-size:13px; }
+  .agent-native-body .remote-section .card-copy > strong { font-size:14px; margin-top:5px; }
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p { font-size:11px; line-height:1.3; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width:92px; }
+}
+
+/* Wide desktop density: use the available width for readable controls, not microscopic cards. */
+@media (min-width:1500px) and (min-height:800px) and (min-aspect-ratio:4/3) {
+  .agent-native-body .app-shell .topbar .remote-product-version { font-size:14px; }
+  .agent-native-body .topbar-actions .icon-button { font-size:14px; min-height:38px; }
+  .agent-native-body .app-shell .hero h1 { font-size:clamp(36px,2.8vw,52px); }
+  .agent-native-body .app-shell .hero p { font-size:16px; }
+  .agent-native-body .hero-meta { font-size:13px; }
+  .agent-native-body .app-shell .hero-orbit { width:clamp(116px,15dvh,184px); height:clamp(116px,15dvh,184px); flex-basis:clamp(116px,15dvh,184px); }
+  .agent-native-body .remote-section > h2 { font-size:20px; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { align-items:center; padding:14px; gap:11px; }
+  .agent-native-body .remote-section .card-icon,
+  .agent-native-body .remote-section .actions button > .card-icon { width:46px; height:46px; flex-basis:46px; }
+  .agent-native-body .remote-section .card-icon > svg { width:25px; height:25px; }
+  .agent-native-body .remote-section .actions strong,
+  .agent-native-body .remote-section .card-title-row h3 { font-size:16px; }
+  .agent-native-body .remote-section .card-copy > strong { font-size:17px; }
+  .agent-native-body .remote-section .actions small,
+  .agent-native-body .remote-section .card-copy p { font-size:13px; }
+  .agent-native-body .remote-section .card-title-row .status-pill { font-size:11px; }
+  .agent-native-body .app-shell .live-log-head { font-size:18px; }
+  .agent-native-body .app-shell .live-log-head small { font-size:12px; }
+  .agent-native-body .app-shell .live-log-feed { font-size:13px; }
+  .agent-native-body .remote-bottom-row .status-footer { font-size:13px; }
+  .agent-native-body .remote-bottom-row .remote-orb-area { width:clamp(112px,14dvh,175px); }
+}
+
+@media (min-width:1100px) and (min-aspect-ratio:4/3) and (max-height:650px) {
+  .agent-native-body .app-shell > .remote-overview { gap:5px; }
+  .agent-native-body .app-shell .hero { padding:7px 10px; }
+  .agent-native-body .remote-overview > .remote-section { padding:5px; }
+  .agent-native-body .remote-section .actions button,
+  .agent-native-body .remote-section .status-card { padding:6px; }
+  .agent-native-body .remote-overview > .action-receipt,
+  .agent-native-body .remote-overview > .pairing-options { padding:5px 8px; }
+}

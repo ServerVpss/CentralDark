@@ -455,6 +455,13 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
   dropPreviewSigninsForProfile: (request: { profile: string }) =>
     ipcRenderer.invoke('hermes:preview-signins:profile-deleted', request),
   openExternal: url => ipcRenderer.invoke('hermes:openExternal', url),
+  gramHost: {
+    attach: (payload: { rect: {x:number;y:number;width:number;height:number} }) => ipcRenderer.invoke('hermes:gram-host:attach',payload),
+    rect: (payload: {x:number;y:number;width:number;height:number}) => ipcRenderer.invoke('hermes:gram-host:rect',payload),
+    status: () => ipcRenderer.invoke('hermes:gram-host:status'),
+    detach: () => ipcRenderer.invoke('hermes:gram-host:detach'),
+  },
+  openCentralDarkUnigram: () => ipcRenderer.invoke('hermes:centraldark:unigram:open'),
   freeTierChallenge: {
     // Load the account service's challenge page in a hidden window (revealed
     // only if the page asks for the human). Resolves with how it ended.
@@ -711,6 +718,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
   getVersion: (scope?: { connectionId?: string; profile?: string }) => ipcRenderer.invoke('hermes:version', scope),
   relaunchApp: () => ipcRenderer.invoke('hermes:app:relaunch'),
   getMachineProfile: () => ipcRenderer.invoke('hermes:machine:profile'),
+  getInfrastructureTelemetry: () => ipcRenderer.invoke('centraldark:infra:telemetry'),
   getRemoteDisplayReason: () => ipcRenderer.invoke('hermes:get-remote-display-reason'),
   uninstall: {
     summary: () => ipcRenderer.invoke('hermes:uninstall:summary'),
