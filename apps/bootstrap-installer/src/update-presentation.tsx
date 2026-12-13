@@ -33,7 +33,9 @@ export default function UpdatePresentation() {
         frame.current?.contentWindow?.postMessage({ type: 'centraldark-update-state', state: latest }, window.location.origin)
       }
     }
+
     const frameElement = frame.current
+
     const onLoad = () => {
       if (!frameElement?.contentWindow?.location.pathname.endsWith('/update.html')) {
         return
@@ -47,6 +49,7 @@ export default function UpdatePresentation() {
         void invoke('presentation_ready').catch(() => { readySent = false })
       }
     }
+
     frameElement?.addEventListener('load', onLoad)
 
     const applied = (event: MessageEvent) => {
@@ -56,6 +59,7 @@ export default function UpdatePresentation() {
 
       if (event.data?.type === 'centraldark-update-frame-ready') {
         onLoad()
+
         return
       }
 
@@ -70,6 +74,7 @@ export default function UpdatePresentation() {
       acknowledging = true
       void invoke('presentation_ack', { receipt: expectedReceipt }).then(() => {
         active = false
+
         if (timer !== undefined) {
           window.clearTimeout(timer)
         }
@@ -77,6 +82,7 @@ export default function UpdatePresentation() {
         acknowledging = false
       })
     }
+
     window.addEventListener('message', applied)
 
     const poll = async () => {
@@ -86,6 +92,7 @@ export default function UpdatePresentation() {
 
       try {
         const state = await invoke<Snapshot>('presentation_snapshot')
+
         if (!active) {
           return
         }
@@ -102,19 +109,25 @@ export default function UpdatePresentation() {
         if (++failures >= 3) {
           disconnected = true
           publish()
+
           return
         }
       }
+
       if (active) {
         timer = window.setTimeout(poll, 400)
       }
     }
+
     void poll()
+
     return () => {
       active = false
+
       if (timer !== undefined) {
         window.clearTimeout(timer)
       }
+
       window.removeEventListener('message', applied)
       frameElement?.removeEventListener('load', onLoad)
     }
