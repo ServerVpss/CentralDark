@@ -156,3 +156,27 @@ def test_dock_repaints_a_goal_a_tool_changed_mid_turn(hermes_home):
     _HANDLERS["session.control.update"](agent, {"control": {}}, None, {})
     assert dock.refresh() and "1 subgoal" in dock.dock_text(columns=80, rows=40).splitlines()[0]
     assert cli._automation_stale is False
+
+
+def test_goal_dock_portuguese_is_display_only(hermes_home, monkeypatch):
+    from agent import i18n
+    from hermes_cli.cli_session_dock import goal_line
+    from hermes_cli.goals import GoalManager
+
+    mgr = GoalManager(session_id="pt-goal", default_max_turns=20)
+    mgr.set("Preservar o Goal literal")
+    cli = SimpleNamespace(session_id="pt-goal", _goal_manager=mgr)
+    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
+    assert goal_line(cli) == "⊙ Missão em andamento · 0/20 ciclos — Preservar o Goal literal"
+    assert mgr.status_line() == "⊙ Goal (active, 0/20 turns): Preservar o Goal literal"
+
+    reason = "judged unachievable: CI obrigatório pendente"
+    mgr.pause(reason)
+    assert goal_line(cli) == (
+        "⏸ Missão pausada · 0/20 ciclos — Impedimento identificado: "
+        "CI obrigatório pendente — Preservar o Goal literal"
+    )
+    assert mgr.state.paused_reason == reason
+    assert mgr.state.status == "paused"
+    monkeypatch.setattr(i18n, "get_language", lambda: "en")
+    assert goal_line(cli) == mgr.status_line()

@@ -1,0 +1,9 @@
+/* Only the agent-control WebView. The browser renders one cursor, not an overlay. */
+.agent-native-shell.cd-ragnarok-ready,
+.agent-native-shell.cd-ragnarok-ready * {
+  cursor: var(--cd-ragnarok-arrow) !important;
+}
+.agent-native-shell.cd-ragnarok-ready :is(button:not(:disabled):not([aria-disabled="true"]), a[href], [role="button"]:not([aria-disabled="true"]), [role="menuitem"], [role="tab"], [role="link"], summary, input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), select:not(:disabled), label[for]),
+.agent-native-shell.cd-ragnarok-ready :is(button:not(:disabled):not([aria-disabled="true"]), a[href], [role="button"]:not([aria-disabled="true"]), [role="menuitem"], [role="tab"], [role="link"], summary, input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), select:not(:disabled), label[for]) * {
+  cursor: var(--cd-ragnarok-hand) !important;
+}

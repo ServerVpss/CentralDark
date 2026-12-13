@@ -473,3 +473,57 @@ class TestLoginPageRender:
         finally:
             clear_providers()
 
+    def test_centraldark_login_recovery_keeps_authentication_contract(self, monkeypatch):
+        from types import SimpleNamespace
+        from hermes_cli.dashboard_auth import login_page
+
+        provider = SimpleNamespace(name="basic", display_name="Username & Password", supports_password=True)
+        monkeypatch.setattr(login_page, "list_session_providers", lambda: [provider])
+        monkeypatch.setattr(login_page, "list_interactive_providers", lambda: [provider])
+        rendered = render_login_html(next_path="/dashboard", prefix="/hermes")
+        assert '<html lang="pt-BR">' in rendered
+        assert "<title>Entrar — CentralDark OS</title>" in rendered
+        assert "Usuário ou senha inválidos." in rendered
+        assert 'data-provider="basic"' in rendered
+        assert 'name="next" value="/dashboard"' in rendered
+        assert 'data-prefix="/hermes"' in rendered
+        assert "prefix + '/auth/password-login'" in rendered
+        assert 'href="https://admin.centralldark.com/auth"' in rendered
+        assert 'target="_blank" rel="noopener noreferrer"' in rendered
+        assert "Recuperar senha da conta CentralDark" in rendered
+        assert "não altera a senha do acesso local do Hermes" in rendered
+        assert "service_role" not in rendered
+
+    def test_native_provider_picker_keeps_pkce_parameters(self):
+        from types import SimpleNamespace
+        from html.parser import HTMLParser
+        from urllib.parse import parse_qs, urlsplit
+        from hermes_cli.dashboard_auth.login_page import render_native_provider_choice_html
+
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.providers = []
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "a" and attrs.get("class") == "provider-btn":
+                    self.providers.append(attrs["href"])
+
+        markup = render_native_provider_choice_html(
+            providers=[SimpleNamespace(name="test", display_name="Test OIDC")],
+            authorize_path="/auth/native/authorize", code_challenge="challenge",
+            code_challenge_method="S256", redirect_uri="http://127.0.0.1:12345/callback",
+            state="desktop-state",
+        )
+        links = Links()
+        links.feed(markup)
+        assert len(links.providers) == 1
+        parsed = urlsplit(links.providers[0])
+        assert parsed.path == "/auth/native/authorize"
+        assert parse_qs(parsed.query) == {
+            "code_challenge": ["challenge"], "code_challenge_method": ["S256"],
+            "redirect_uri": ["http://127.0.0.1:12345/callback"],
+            "state": ["desktop-state"], "provider": ["test"],
+        }
+        assert "<script>" not in markup
+        assert "CentralDark OS" in markup

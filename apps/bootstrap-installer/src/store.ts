@@ -86,7 +86,7 @@ export const $progress = computed($bootstrap, (b) => {
   for (const name of b.stageOrder) {
     const s = b.stages[name]?.state
 
-    if (s === 'succeeded' || s === 'skipped' || s === 'failed') {done += 1}
+    if (s === 'succeeded' || s === 'skipped') {done += 1}
   }
 
   return { done, total, fraction: done / total }
@@ -186,6 +186,9 @@ export async function initialize(): Promise<void> {
 
     return
   }
+
+  // The read-only web preview has no Tauri IPC.
+  if (!('__TAURI_INTERNALS__' in window)) {return}
 
   // Pull static info on mount for the diagnostics footer.
   try {

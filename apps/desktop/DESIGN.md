@@ -155,6 +155,7 @@ renderer and Electron's first window paint.
 | `--ui-text-primary / -secondary / -tertiary` | text hierarchy |
 | `--ui-bg-quaternary` | soft control fill (secondary button) |
 | `--ui-widget-surface-background` | fill for inline chat widgets (`WIDGET_SHELL_CLASS`) |
+| `--ui-terminal-surface-background` / `--cdos-bg` | the persistent xterm canvas and terminal rail inherit the active CENTRALDARK · OS surface when `.cdos-shell` is mounted; otherwise retain the legacy theme. `native-os/native-shell.css` owns that mapping; the xterm color probe resolves it from `document.body`, outside the React shell. Do not force a new terminal palette or change PTY behavior. |
 | `--chrome-action-hover` | hover fill for quiet controls |
 | `--theme-primary`, `--ui-accent` | brand/accent |
 
@@ -481,6 +482,17 @@ from their root base tokens; do not multiply the global tokens or nest CSS zoom.
   It replaced scattered Sparkles glyphs in updates / onboarding / about. Use it
   for hero/brand moments; don't reintroduce decorative star/sparkle icons.
 
+<!-- CENTRALDARK_ROV_SKIN_CONSUMERS -->
+### CentralDark identity and portal inheritance
+
+- src/components/brand-mark.tsx#CentralDarkEye owns the official ROV SVG geometry (viewBox 0 0 32 32, stroke=currentColor). CentralDarkBrandMark composes it; do not redraw or embed a second SVG. BrandMark retains the original Hermes identity for unrelated upstream surfaces.
+- The existing native-shell.css frame consumes the original Cockpit .brand-mark/.icon-frame material from cockpit-live.css: --gold, --background, --border, --radius-md. Sizes may follow the named existing layout; no literal colors in the brand component.
+- NativeShell owns the existing centraldark.cockpit.pele state and exposes data-pele-cockpit; NativePage, the sidebar, and the portal of UpdatesOverlay consume that selection. The four Cockpit skins remain independent of the three global desktop themes. The existing cockpit-bridge.css token declarations are the only Cockpit token source; add consumers to the existing selector lists, never duplicate the palette. Unrelated Hermes dialogs retain their own native theme.
+- UpdatesOverlay reuses the native Dialog, Button, CentralDarkBrandMark, version/status stores and existing update engine. The portal must inherit the same semantic material (popover, foreground, primary, border, radius, typography) even when the native Cockpit page is not mounted. No new updater, polling, theme store or dialog implementation.
+- Administration / Contas shares the native ConnectorsTab and CapabilityScopeSelector, the same ProfileScope and gateway, query cache and OAuth actions. The Cockpit header and scoped material aliases consume the existing semantic tokens; provider reference links are not live connection state. Never duplicate the connector inventory, credentials, RPC, persistence or authentication. Different profile/gateway scopes remain isolated; preserve the native route and callback behavior.
+- Regression gate: compare live SVG geometry, frame/background/button computed tokens across default, ouro, ops, esmeralda; restore the selected skin; open/dismiss the existing update dialog without applying an update. Test existing update behavior independently. Do not declare external installer/updater parity from the in-app dialog.
+<!-- /CENTRALDARK_ROV_SKIN_CONSUMERS -->
+
 ## Motion
 
 - Visible windows keep animating when another app takes focus. Hidden/minimized
@@ -630,3 +642,65 @@ The detailed state contract lives in the scoped
 - [ ] `cursor-pointer`, focus ring, and `Esc`-to-close behave?
 - [ ] Touched a primitive, token, or variant? Its named-contract entry in this
       file is updated in the same change.
+
+
+<!-- CENTRALDARK_INSTALLER_FORJA_SUBMENU_DESIGN_20261206 -->
+## Inventário / Forja: submenus do instalador unificado
+
+**GOAL:** `FORJA_DESKTOP_INTEGRATION_LOCAL` · [predecessor #2199](https://github.com/ServerVpss/CentralDark/pull/2199) · [intenção registrada no HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7463041434). **Owner de implementação:** `apps/bootstrap-installer`. Esta especificação é uma aplicação do [Design System canônico](../../CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md), não um novo sistema visual.
+
+### Referência preservada — estado anterior
+
+Janela própria CentralDark · OS — Instalador Unificado, moldura e olho ROV existentes; fundo escuro, textos claros, ícones e seleção dourados, bordas discretas, sem gradiente ou paleta nova. Cabeçalho CENTRALDARK · CORE, Inventário / Forja, descrição e caminho da fonte. Grade responsiva de 1, 2 ou 3 colunas com 16 cartões; títulos curtos, descrição secundária e ícone Lucide. O cartão anterior executava a seção imediatamente e despejava texto em um painel inferior global. A imagem de conceito solicitada pelo CHEFE em 06/12 orienta hierarquia e agrupamento, não comprova dados, portas, SHA, ações ou disponibilidade.
+
+**Fontes da aparência preservada:** `apps/bootstrap-installer/src/styles.css`, `src/forja-shared.css`, `src/forja-embedded.css`, `src/theme.ts`, `src/app.tsx` e BrandMark. O delta de navegação reutiliza as classes e tokens já empregados pelo consumidor (`text-primary`, `bg-background`, `border-border`, `text-muted-foreground`, `bg-primary/10`, `text-primary-foreground`); mantém moldura, tema do SO, cursor existente e foco visível. Não introduz cor, fonte, ícone de marca, dependência, tema ou CSS paralelo.
+
+### Navegação e comportamento
+
+1. Inventário / Forja é o mapa dos grupos. Abrir cartão não chama comando. A página do grupo substitui a grade geral, com título do grupo, contexto do Inventário / Forja, caminho do owner e retorno **Todos os grupos**.
+2. Cada submenu oferece opções específicas e **Visão completa** quando se trata de leitura. A primeira seleção consulta a seção existente do Core; os demais detalhes são recortes da mesma resposta, não novos comandos. **Atualizar consulta** solicita nova medição; não repetir a mesma consulta a cada recorte.
+3. O resultado fica dentro da página do grupo e da ação selecionada, com código de saída e origem. Nenhum dado inventado. Recorte ausente exibe ausência de informação; resultado integral sempre disponível. Falhas de execução permanecem integrais. Ausência de resposta não significa serviço parado; exit 0 não prova saúde.
+4. Browser DEV mantém descoberta HTTPS e registros observados, com data e provenance; não ganha execução local. Operações 7 e 15 preservam confirmação, texto explícito da pergunta, limites da API e bloqueio read-only. Não instalar, sincronizar, reiniciar ou reconciliar por abrir o submenu.
+5. Estados: inicial, indisponível, pronto para consulta, consultando (indeterminado), resultado, erro, confirmação/cancelamento. Cartões mantêm foco por teclado, `aria-pressed` para seleção e resultado `aria-live`. Ajustes de responsividade usam as classes existentes; nenhuma nova pele.
+
+### Mapa completo dos grupos
+
+| ID / grupo | Opções nesta entrega (além da visão completa para leitura) | Fonte e limite |
+|---|---|---|
+| 01 Sistema | Linux/kernel; montagem raiz | uname, os-release, findmnt |
+| 02 SSH | Serviço SSH; IPv4 | systemctl, ip; sem ler chaves privadas |
+| 03 IA nativa | Runtime/assistente; KyTensor/KylinBot | dpkg-query; presença de pacote não prova prontidão |
+| 04 Motores | Processos/PID | pgrep; não reinicia |
+| 05 KyTensor | API local 8000; modelos READY | endpoints de saúde e inventário existentes |
+| 06 KylinBot | Estado; registros de configuração | status e capturas históricas separadas |
+| 07 Conversa | Enviar pergunta; atalhos a KylinBot e KyTensor | execução somente com confirmação explícita |
+| 08 Diagnóstico | Sistema/conectividade; motores/IA; fonte/monitor | recortes do diagnóstico integral |
+| 09 Recibos | Identidade/data; delta/pulso | recibo do reconciliador; ausência não é falha |
+| 10 Fonte/Git | Workspace/montagem; branch; HEAD/SHA; contagem de alterações; GitHub CLI/auth; Hermes Linux; arquitetura/histórico | somente informações efetivamente retornadas; sem pull, fetch, diff completo ou remoto inventado |
+| 11 Monitor | Host/kernel/CPU; memória/swap; disco; top CPU; serviços; UKUI | amostra do Core, não telemetria contínua |
+| 12 Xiao K/KART | Assistente/pacotes; processos; modelos e preferências | mistura observações e capturas rotuladas como históricas |
+| 13 MCP/canais | Pacotes runtime; CLI/ACP; voz/embeddings/OCR; canais/MCP | seção local; navegador oferece descoberta HTTPS distinta, sem afirmar autenticação |
+| 14 Semáforo | Revisões; conformidade/pendências; registros/backup | consulta do semáforo; preserva seus recibos |
+| 15 Reconciliar | Aplicar com confirmação; atalhos ao semáforo e recibos | usa o owner existente com backup; não autoexecutar |
+| 16 Dependências gráficas | Prontidão; pacotes pendentes; Node/pnpm/Rust/Cargo; WebKitGTK | check existente; não instalar automaticamente |
+
+Ações propostas na arte que ainda não têm contrato comprovado (remotos Git, diff integral, logs/owners, sincronização, chaves SSH, restart, gerenciamento de modelos/canais, rollback individual e instalação por cartão) permanecem **pendentes**, não são botões fictícios nem autorização para criar executores. Se necessário, ampliar o owner Core por argumentos tipados, com suíte e confirmação aplicáveis.
+
+### Arquitetura e aceitação
+
+```mermaid
+flowchart LR
+  A["Grade dos 16 grupos"] --> B["Submenu dedicado"]
+  B --> C["Seleção explícita"]
+  C --> D["API Forja existente / IPC"]
+  D --> E["scripts/install.sh --centraldark"]
+  E --> F["Core: inventory-section N"]
+  F --> G["Resultado integral"]
+  G --> H["Recorte visual do mesmo resultado"]
+  H --> B
+```
+
+A implementação da grade e navegação reside em `apps/bootstrap-installer/src/routes/forja.tsx`; o catálogo de recortes em `src/lib/forja-menu.ts`; os checks continuam em `CentralDark-Core/scripts/centraldark-inventory-reconcile.sh`. A ponte Rust `src-tauri/src/forja.rs` permanece a mesma. A paridade das 12 opções de infraestrutura do CLI `CentralDark-Core/install.sh` é continuidade do mesmo GOAL, mas não equivale aos 16 IDs do inventário; não mesclar IDs nem declarar essa etapa concluída.
+
+Critérios de entrega: todos os 16 cartões abrem submenu sem IPC; uma seleção de leitura consulta somente o ID correto; trocar recorte não dispara outra consulta; resultado integral e falhas preservados; confirmar/cancelar ações 7/15; bloqueio web/read-only e observações com data; janela e tema preservados; TypeScript, build, testes de seleção/IPC e prova visual no Linux DEV. A documentação descreve o contrato; a aprovação de cada gate depende do recibo real.
+<!-- /CENTRALDARK_INSTALLER_FORJA_SUBMENU_DESIGN_20261206 -->

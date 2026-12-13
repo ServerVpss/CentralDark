@@ -19,7 +19,7 @@ fail() {
 }
 
 case "${1:-}" in ''|--check-only) ;; *) fail 'invalid option' ;; esac
-[[ -e "$root/.git" && -f "$root/hermes" && -d "$root/CentralDark" ]] || fail 'unexpected CentralDark checkout layout'
+[[ -e "$root/.git" && -f "$root/hermes" && -d "$root/CentralDark-Core" ]] || fail 'unexpected CentralDark checkout layout'
 [[ ! -e "$root/.git/index.lock" ]] || fail 'git operation in progress'
 [[ "$(git -C "$git_root" branch --show-current 2>/dev/null)" == main ]] || fail 'not on main'
 

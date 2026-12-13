@@ -21,8 +21,8 @@ Usage:
     python scripts/check-case-collisions.py /path/to/other/repo
 
 Exit status:
-    0 — no case-colliding tracked paths
-    1 — at least one collision group (paths printed to stdout)
+    0 — no case-colliding tracked paths or applicable Core-root violations
+    1 — a collision group or a forbidden Core-root layout
     2 — not in a git repository / git failed
 
 Comparison key: the casefolded FULL path (``str.casefold``), not the
@@ -58,6 +58,11 @@ def main() -> int:
         default=str(REPO_ROOT),
         help="git checkout to scan (default: the repo this script lives in)",
     )
+    parser.add_argument(
+        "--centraldark-core-root",
+        action="store_true",
+        help="enforce the canonical CentralDark-Core layout in the selected checkout",
+    )
     args = parser.parse_args()
 
     try:
@@ -77,6 +82,28 @@ def main() -> int:
         for p in proc.stdout.split(b"\0")
         if p
     ]
+
+    # CentralDark's own checkout is checked by the existing Repository guards
+    # job and scripts/check. Arbitrary test/upstream checkouts retain the
+    # generic case-collision behavior unless the flag is explicitly supplied.
+    if args.centraldark_core_root or Path.cwd() == REPO_ROOT:
+        retired = sum(
+            path.split("/", 1)[0].casefold() == "centraldark" for path in paths
+        )
+        if retired:
+            print(
+                "::error::Retired repository root CentralDark/ is forbidden "
+                f"({retired} tracked entries). Use CentralDark-Core/."
+            )
+            return 1
+        required = {
+            "CentralDark-Core/CENTRALDARK_AI_BOOT.yaml",
+            "CentralDark-Core/LEIA-ME-IA.md",
+        }
+        if not required.issubset(paths):
+            print("::error::Canonical CentralDark-Core entry files are missing.")
+            return 1
+        print("::notice::Canonical CentralDark-Core root verified.")
 
     by_casefold: dict[str, list[str]] = defaultdict(list)
     for path in paths:

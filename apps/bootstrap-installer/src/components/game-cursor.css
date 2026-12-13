@@ -1,0 +1,39 @@
+/* Exact local Ragnarok cursor renderer.
+ * The proprietary SPR/ACT/PNG bytes stay in the user's local asset store and
+ * are never bundled by the repository. If unavailable, GameCursor renders
+ * nothing and the native pointer remains visible. */
+.centraldark-native-body[data-game-cursor="ragnarok"],
+.centraldark-native-body[data-game-cursor="ragnarok"] * {
+  cursor: none !important;
+}
+
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-native-cursor],
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-native-cursor] *,
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-tauri-drag-region],
+.centraldark-native-body[data-game-cursor="ragnarok"] [data-tauri-drag-region] * {
+  cursor: auto !important;
+}
+
+.centraldark-game-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none !important;
+  user-select: none;
+  contain: strict;
+  will-change: transform;
+}
+
+.centraldark-game-cursor[hidden] {
+  display: none !important;
+}
+
+.centraldark-ragnarok-cursor-frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+}

@@ -15,15 +15,16 @@ import { $gatewayState } from '@/store/session'
 import { isMainWindow } from '@/store/windows'
 
 // Decode mechanics live in the shared <DecodeText> primitive
-// (components/ui/decode-text.tsx). "CONN" stays legible via prefix={4}.
-const TEXT = 'CONNECTING'
+// (components/ui/decode-text.tsx). Phrases are waiting copy, not boot progress.
+const TEXTS = ['CONECTANDO...', 'AGUARDE...', 'ESTAMOS QUASE...', 'POR FAVOR, ESPERE...'] as const
+const MESSAGE_MS = 2800
 
 // Exit choreography (ms): text fades down + out, hold, then the overlay fades.
 const TEXT_OUT_MS = 360
 const POST_TEXT_HOLD_MS = 300
 const OVERLAY_OUT_MS = 520
 // Preview-only: how long to "connect" for, and the pause before replaying.
-const PREVIEW_CONNECT_MS = 2600
+const PREVIEW_CONNECT_MS = MESSAGE_MS * TEXTS.length
 const PREVIEW_REPLAY_MS = 1100
 
 type Phase = 'live' | 'text-out' | 'overlay-out' | 'gone'
@@ -60,6 +61,7 @@ function isInitialConnect(
 
 interface ConnectingOverlayViewProps {
   decoding: boolean
+  localNotice: boolean
   onExit: (() => void) | null
   phase: Phase
 }
@@ -79,7 +81,40 @@ function SlowSetupStart({ onExit }: { onExit: () => void }) {
   )
 }
 
-function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayViewProps) {
+function ConnectingStatusText({ decoding, leaving }: { decoding: boolean; leaving: boolean }) {
+  const [index, setIndex] = useState(0)
+  const reduce = prefersReducedMotion()
+  const text = TEXTS[reduce ? 0 : index]!
+
+  useEffect(() => {
+    if (!decoding || reduce) return
+
+    setIndex(0)
+    const id = window.setInterval(() => setIndex(current => (current + 1) % TEXTS.length), MESSAGE_MS)
+
+    return () => window.clearInterval(id)
+  }, [decoding, reduce])
+
+  return (
+    <>
+      <span className="sr-only" role="status" data-centraldark-connecting-label="">{text}</span>
+      <DecodeText
+        key={text}
+        active={decoding && !reduce}
+        aria-hidden="true"
+        className={cn(
+          'pl-[0.4em] text-(--theme-primary) transition duration-300 ease-out',
+          leaving ? 'translate-y-2 opacity-0 saturate-0' : 'translate-y-0 opacity-100 saturate-100'
+        )}
+        cursor
+        data-centraldark-connecting-decode=""
+        text={text}
+      />
+    </>
+  )
+}
+
+function ConnectingOverlayView({ decoding, localNotice, onExit, phase }: ConnectingOverlayViewProps) {
   const leaving = phase !== 'live'
   const overlayHidden = phase === 'overlay-out' || phase === 'gone'
 
@@ -93,21 +128,15 @@ function ConnectingOverlayView({ decoding, onExit, phase }: ConnectingOverlayVie
       // glass or the shell shows through. Contract: `[data-glass-opaque]`
       // in styles.css.
       data-glass-opaque=""
+      data-centraldark-gateway-connecting={localNotice ? "local-notice" : undefined}
     >
       {onExit ? (
         <SlowSetupStart onExit={onExit} />
       ) : (
-        <DecodeText
-          active={decoding}
-          className={cn(
-            'pl-[0.4em] text-(--theme-primary) transition duration-300 ease-out',
-            leaving ? 'translate-y-2 opacity-0 saturate-0' : 'translate-y-0 opacity-100 saturate-100'
-          )}
-          cursor
-          loop
-          prefix={4}
-          text={TEXT}
-        />
+        <>
+        <span className="cdos-gateway-local-notice" role="status">Gateway Hermes: conectando · telemetria local independente</span>
+        <ConnectingStatusText decoding={decoding} leaving={leaving} />
+        </>
       )}
     </div>
   )
@@ -234,6 +263,6 @@ export function GatewayConnectingOverlay() {
   }
 
   return (
-    <ConnectingOverlayView decoding={phase === 'live' && (previewing || connecting)} onExit={onExit} phase={phase} />
+    <ConnectingOverlayView decoding={phase === 'live' && (previewing || connecting)} localNotice={!previewing && !introStarting && !onExit && isMainWindow() && typeof window.hermesDesktop?.getInfrastructureTelemetry === 'function'} onExit={onExit} phase={phase} />
   )
 }

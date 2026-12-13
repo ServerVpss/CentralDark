@@ -89,9 +89,34 @@ class HermesProviderMixin:
     def __init__(self, *args: Any, token_user_agent: str | None = None, oauth_flow: str = "browser", **kwargs: Any):
         super().__init__(*args, **kwargs)
         self._hermes_oauth_flow = oauth_flow
+        # Preserve the caller's explicit request before the SDK selects the challenge scope.
+        self._hermes_requested_scope = getattr(self.context.client_metadata, "scope", None)
         # oauth.user_agent — stamped onto token-endpoint requests only; some authorization servers/WAFs
         # reject httpx's default (#75576).
         self._hermes_token_user_agent = token_user_agent
+
+    def _preserve_centraldark_admin_request(self) -> None:
+        """Request configured scopes at consent, never manufacture a grant.
+
+        MCP 2.x replaces client_metadata.scope on an initial 401. CentralDark's
+        public challenge intentionally asks for mcp; its single endpoint also
+        supports admin consent. Restore only the explicitly configured pair
+        for the exact verified CentralDark resource and authorization server.
+        """
+        requested = set((getattr(self, "_hermes_requested_scope", None) or "").split())
+        if requested != {"admin", "mcp"}:
+            return
+        if str(self.context.server_url) != "https://mcp.centralldark.com/api/mcp":
+            return
+        meta = self.context.oauth_metadata
+        if (meta is None
+                or str(meta.issuer).rstrip("/") != "https://mcp.centralldark.com"
+                or str(meta.authorization_endpoint) != "https://mcp.centralldark.com/authorize"
+                or not requested.issubset(meta.scopes_supported or ())):
+            return
+        current = set((self.context.client_metadata.scope or "").split())
+        if current.issubset(requested):
+            self.context.client_metadata.scope = "admin mcp"
 
     async def _perform_authorization(self):
         info = self.context.client_info
@@ -102,6 +127,7 @@ class HermesProviderMixin:
             raise OAuthNonInteractiveError(
                 "MCP device authorization requires `hermes mcp login <server> --flow device`; "
                 "background reconnects cannot start a device login")
+        self._preserve_centraldark_admin_request()
         self._tolerate_missing_iss_for_known_server()
         self._request_google_offline_access()
         return await super()._perform_authorization()

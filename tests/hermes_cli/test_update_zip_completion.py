@@ -60,7 +60,7 @@ def zip_update(tmp_path, monkeypatch, isolated_source_completion):
             out.writestr("hermes-agent-main/" + name, "new")
         out.comment = b"8192da90e0afb20010a1c2f5da83db305d05ac5a"  # git archive's commit identity
     # Only redirect transport: extraction, staging, dirty recheck and swap run.
-    monkeypatch.setattr("urllib.request.urlretrieve", lambda url, dst: urlretrieve(archive.as_uri(), dst))
+    monkeypatch.setattr("hermes_cli.update_cmd_zip._fetch_update_zip", lambda url, dst: urlretrieve(archive.as_uri(), dst))
     monkeypatch.setattr(main, "PROJECT_ROOT", root)
     events = []
     token = {"resume_needed": True, "profiles": {}, "unmapped": []}
@@ -398,7 +398,7 @@ def test_atomic_directory_compat_entrypoint(tmp_path):
 
 
 def test_zip_refuses_non_main_before_transport(zip_update, monkeypatch, capsys):
-    monkeypatch.setattr('urllib.request.urlretrieve', lambda *_: pytest.fail('unsupported branch downloaded'))
+    monkeypatch.setattr('hermes_cli.update_cmd_zip._fetch_update_zip', lambda *_: pytest.fail('unsupported branch downloaded'))
     before = (zip_update.root / 'payload.txt').read_bytes()
     with pytest.raises(SystemExit) as error:
         update_cmd_zip._update_via_zip(SimpleNamespace(branch='feature'), completion_request={})
@@ -456,7 +456,7 @@ def test_unpinned_zip_update_owes_the_restart_for_the_archive_commit(tmp_path, m
     with zipfile.ZipFile(archive, "w") as out:
         out.writestr("hermes-agent-main/payload.txt", "new")
         out.comment = sha.encode()
-    monkeypatch.setattr("urllib.request.urlretrieve", lambda url, dst: urlretrieve(archive.as_uri(), dst))
+    monkeypatch.setattr("hermes_cli.update_cmd_zip._fetch_update_zip", lambda url, dst: urlretrieve(archive.as_uri(), dst))
     monkeypatch.setattr(main, "PROJECT_ROOT", root)
     monkeypatch.setattr(update_cmd_zip, "_abort_zip_update_if_dirty_tree", lambda: None)
     armed, completed = [], []
@@ -483,7 +483,7 @@ def test_a_zip_that_does_not_name_its_commit_is_refused_before_the_swap(tmp_path
     with zipfile.ZipFile(archive, "w") as out:
         out.writestr("hermes-agent-main/payload.txt", "new")
         out.comment = comment
-    monkeypatch.setattr("urllib.request.urlretrieve", lambda url, dst: urlretrieve(archive.as_uri(), dst))
+    monkeypatch.setattr("hermes_cli.update_cmd_zip._fetch_update_zip", lambda url, dst: urlretrieve(archive.as_uri(), dst))
     monkeypatch.setattr(main, "PROJECT_ROOT", root)
     armed = []
     monkeypatch.setattr(update_cmd_commit, "arm_commit_obligations", lambda _root, expected: armed.append(expected))

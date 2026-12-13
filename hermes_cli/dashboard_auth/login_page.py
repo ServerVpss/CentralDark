@@ -19,11 +19,11 @@ from hermes_cli.dashboard_auth import list_interactive_providers, list_session_p
 # Single curly braces are ``str.format`` placeholders; CSS curlies are doubled.
 _LOGIN_HTML_TEMPLATE = """\
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — Hermes Agent</title>
+<title>Entrar — CentralDark OS</title>
 <style>
   /* Brand fonts shipped by @nous-research/ui — same files the SPA loads. */
   @font-face {{
@@ -72,7 +72,7 @@ _LOGIN_HTML_TEMPLATE = """\
     min-height: 100%;
     background: var(--background-base);
     color: var(--foreground);
-    font-family: 'Collapse', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 16px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
@@ -260,6 +260,33 @@ _LOGIN_HTML_TEMPLATE = """\
     margin-top: 0.25rem;
   }}
 
+  .recovery {{
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    font-family: system-ui, sans-serif;
+    font-size: 0.8rem;
+    text-align: center;
+  }}
+  .recovery-link {{
+    display: block;
+    padding: 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    color: var(--midground);
+    text-decoration: none;
+    font-weight: 600;
+  }}
+  .recovery-link:hover, .recovery-link:focus-visible {{
+    background: color-mix(in srgb, var(--midground) 12%, transparent);
+    outline: 1px solid var(--midground);
+    outline-offset: 2px;
+  }}
+  .recovery p {{
+    margin: 0.65rem 0 0;
+    color: color-mix(in srgb, var(--foreground) 70%, transparent);
+    line-height: 1.5;
+  }}
+
   footer {{
     margin-top: 1.75rem;
     text-align: center;
@@ -287,16 +314,21 @@ _LOGIN_HTML_TEMPLATE = """\
 </head>
 <body>
 <main>
-  <div class="brand">Nous<span class="dot"></span>Research</div>
+  <div class="brand">CentralDark<span class="dot"></span>OS</div>
   <div class="card">
-    <h1>Sign in</h1>
-    <p class="subtitle">Choose a sign-in method to continue to the Hermes Agent dashboard.</p>
+    <h1>Entrar</h1>
+    <p class="subtitle">Escolha como entrar no painel CentralDark OS.</p>
     <div class="provider-list">
 {provider_buttons}
     </div>
+    <section class="recovery" aria-label="Recuperação de acesso">
+      <a class="recovery-link" href="https://admin.centralldark.com/auth" target="_blank" rel="noopener noreferrer">Recuperar senha da conta CentralDark</a>
+      <p>No portal, informe seu e-mail e selecione “Esqueci minha senha”.</p>
+      <p>A recuperação pelo Supabase não altera a senha do acesso local do Hermes.</p>
+    </section>
   </div>
   <footer>
-    <span class="sep"></span>Public bind &middot; Auth required<span class="sep"></span>
+    <span class="sep"></span>Acesso remoto &middot; Autenticação obrigatória<span class="sep"></span>
   </footer>
 </main>
 {password_script}
@@ -496,13 +528,13 @@ _PASSWORD_FORM_SCRIPT = """\
           });
         }
         var msg = resp.status === 429
-          ? 'Too many attempts. Please wait and try again.'
-          : (resp.status === 401 ? 'Invalid username or password.'
-                                 : 'Sign-in failed. Please try again.');
+          ? 'Muitas tentativas. Aguarde e tente novamente.'
+          : (resp.status === 401 ? 'Usuário ou senha inválidos.'
+                                 : 'Falha ao entrar. Tente novamente.');
         if (err) { err.textContent = msg; err.hidden = false; }
         if (btn) { btn.disabled = false; }
       }).catch(function () {
-        if (err) { err.textContent = 'Network error. Please try again.'; err.hidden = false; }
+        if (err) { err.textContent = 'Erro de conexão. Tente novamente.'; err.hidden = false; }
         if (btn) { btn.disabled = false; }
       });
     });
@@ -553,7 +585,7 @@ def render_login_html(*, next_path: str = "", prefix: str = "") -> str:
         if getattr(p, "supports_password", False) else
         f'      <a class="provider-btn" '
         f'href="{prefix}/auth/login?provider={html.escape(p.name, quote=True)}{next_qs}">'
-        f'Sign in with {html.escape(p.display_name)}</a>'
+        f'Entrar com {html.escape(p.display_name)}</a>'
         for p in interactive
     ]
     needs_password_script = any(getattr(p, "supports_password", False) for p in interactive)
@@ -606,7 +638,7 @@ def render_native_provider_choice_html(
         href = html.escape(f"{authorize_path}?{urlencode({**common, 'provider': p.name})}",
                            quote=True)
         buttons.append(f'      <a class="provider-btn" href="{href}">'
-                       f'Sign in with {html.escape(p.display_name)}</a>')
+                       f'Entrar com {html.escape(p.display_name)}</a>')
     if not buttons:
         return _EMPTY_HTML
     return _apply_proxy_prefix(
@@ -627,25 +659,25 @@ def _render_password_form(provider, next_path: str, *, prefix: str = "") -> str:
     the prefix from ``<main data-prefix>``).
     """
     pname = html.escape(provider.name, quote=True)
-    plabel = html.escape(provider.display_name)
+    plabel = "Acesso local com usuário e senha" if provider.name == "basic" else html.escape(provider.display_name)
     safe_next = html.escape(next_path, quote=True) if next_path else ""
     return (
         f'      <form class="provider-form" data-provider="{pname}" '
         f'autocomplete="on">\n'
-        f'        <div class="form-title">Sign in with {plabel}</div>\n'
+        f'        <div class="form-title">{plabel}</div>\n'
         f'        <input type="hidden" name="next" value="{safe_next}">\n'
         f'        <label class="field">\n'
-        f'          <span class="field-label">Username</span>\n'
+        f'          <span class="field-label">Usuário</span>\n'
         f'          <input class="field-input" type="text" name="username" '
         f'autocomplete="username" autocapitalize="none" '
         f'autocorrect="off" spellcheck="false" required>\n'
         f'        </label>\n'
         f'        <label class="field">\n'
-        f'          <span class="field-label">Password</span>\n'
+        f'          <span class="field-label">Senha</span>\n'
         f'          <input class="field-input" type="password" name="password" '
         f'autocomplete="current-password" required>\n'
         f'        </label>\n'
         f'        <div class="form-error" role="alert" hidden></div>\n'
-        f'        <button class="provider-btn" type="submit">Sign in</button>\n'
+        f'        <button class="provider-btn" type="submit">Entrar</button>\n'
         f'      </form>'
     )

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "centraldark-unified-surface-parity",
+  "version": "0.1.5",
+  "description": "Conecte o ChatGPT aos recursos e computadores autorizados da CentralDark. Use as ferramentas disponíveis na sua conta, com resultados verificados.",
+  "author": {
+    "name": "CentralDark"
+  },
+  "keywords": [
+    "aionui",
+    "canonical",
+    "centraldark",
+    "consolidation",
+    "desktop",
+    "github",
+    "hermes",
+    "intent",
+    "mcp",
+    "parity",
+    "screenpipe",
+    "tools",
+    "voice",
+    "remote-support"
+  ],
+  "repository": "https://github.com/ServerVpss/CentralDark",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "CentralDark Unified Surface",
+        "shortDescription": "Conecte sua conta e use os recursos autorizados da CentralDark.",
+        "longDescription": "Conecte sua conta CentralDark para consultar informações e executar tarefas autorizadas nas ferramentas disponíveis. O atendimento remoto exige um computador conectado, permissão válida e suporte confirmado pelo servidor. O plugin reutiliza o MCP existente da CentralDark; não instala um novo motor no computador e não concede acesso por si só.",
+        "developerName": "CentralDark",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "CentralDark, verifique se minha conexão está funcionando.",
+          "CentralDark, mostre os computadores que minha conta está autorizada a acessar, se essa função estiver disponível.",
+          "CentralDark, continue a tarefa autorizada e confira o resultado."
+        ]
+      }
+    }
+  }
+}

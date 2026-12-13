@@ -35,7 +35,7 @@ def goal_line(cli) -> str:
     mgr = getattr(cli, "_goal_manager", None)
     if mgr is None or mgr.session_id != getattr(cli, "session_id", None) or not mgr.has_goal():
         return ""
-    return mgr.status_line()
+    return mgr.status_line(localized=True)
 
 
 def countdown(seconds: float) -> str:

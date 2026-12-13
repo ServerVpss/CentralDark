@@ -1,3 +1,4 @@
+import { registerForjaIpc } from './forja-local-ipc'
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
@@ -608,6 +609,8 @@ import {
 } from './translucency'
 import { uiPreferencesRoot } from './ui-preferences'
 import { registerMachineUiPreferences } from './ui-preferences-ipc'
+import { trustedUnigramRenderer, unigramLaunchCommand } from './unigram-launch'
+import { registerGramHostIpc } from './gram-host-ipc'
 import {
   UPDATE_HANDOFF_DWELL_MS,
   UPDATE_WAIT_POLL_MS,
@@ -1222,6 +1225,12 @@ if (IS_WINDOWS || process.platform === 'linux') {
 
 ipcMain.handle('hermes:get-remote-display-reason', () => REMOTE_DISPLAY_REASON)
 ipcMain.handle('hermes:embed-host:origin', () => embedHostOrigin())
+registerForjaIpc(ipcMain, event => {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents !== event.sender || event.senderFrame !== event.sender.mainFrame) return false
+  const current = new URL(event.senderFrame.url)
+  const expected = new URL(DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString())
+  return current.protocol === expected.protocol && current.host === expected.host && current.pathname === expected.pathname
+})
 
 // Keep the renderer's PROCESS priority normal while its windows are hidden —
 // a deprioritized renderer streams a live answer visibly slower once the
@@ -1418,12 +1427,15 @@ const WINDOW_BUTTON_POSITION = {
 // The ladder is BUILT once here but each window factory RE-RESOLVES through
 // resolveAppIcon (decoding probe): existence alone is not proof the bytes
 // decode, and an undecodable icon must never take the main process down.
-const APP_ICON_PATHS = appIconCandidates({
-  isWindows: IS_WINDOWS,
-  appRoot: APP_ROOT,
-  resourcesPath: process.resourcesPath,
-  unpackedPathFor
-})
+const APP_ICON_PATHS = [
+  ...(IS_WINDOWS ? [path.join(APP_ROOT, 'assets', 'centraldark.png')] : []),
+  ...appIconCandidates({
+    isWindows: IS_WINDOWS,
+    appRoot: APP_ROOT,
+    resourcesPath: process.resourcesPath,
+    unpackedPathFor
+  })
+]
 
 let rendererTitleBarTheme = null
 
@@ -13179,7 +13191,7 @@ function createWindow() {
     ),
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
-    title: 'Hermes',
+    title: 'CENTRALDARK · OS',
     // Frameless title bar on every platform so the renderer can paint the
     // "hide sidebar" button (and other left-side titlebar tools) flush with
     // the top edge — matching the macOS layout where the traffic lights sit
@@ -13204,6 +13216,14 @@ function createWindow() {
   })
 
   const createdMainWindow = mainWindow
+  // Windows DEV runs under Electron.exe. Set the branded icon on the native HWND.
+  if (IS_WINDOWS && icon) {
+    try {
+      createdMainWindow.setIcon(icon)
+    } catch (error) {
+      rememberLog(`[icon] Windows icon unavailable: ${error}`)
+    }
+  }
   minimizeToTray.registerWindow(createdMainWindow, { closeToTray: true })
   registerChatWindow(createdMainWindow)
   const defaultRoute = desktopProfilePreferences.getDefault()
@@ -13467,7 +13487,7 @@ function createWindow() {
           void loadRendererLoadErrorPage(mainWindow, {
             errorCode: details?.exitCode,
             errorDescription:
-              'The desktop renderer crashed repeatedly (Windows STATUS_STACK_BUFFER_OVERRUN / 0xC0000409). GPU fallback could not recover the window.',
+              'A interface gráfica falhou repetidamente (Windows STATUS_STACK_BUFFER_OVERRUN / 0xC0000409). O modo alternativo de GPU não conseguiu recuperar a janela.',
             repairHint: 'hermes desktop --force-build',
             reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
           })
@@ -13524,7 +13544,7 @@ function createWindow() {
         void loadRendererLoadErrorPage(mainWindow, {
           errorCode: details?.errorCode,
           url: details?.url,
-          errorDescription: 'The desktop renderer failed to load repeatedly after the update.',
+          errorDescription: 'A interface gráfica não conseguiu carregar após várias tentativas depois da atualização.',
           repairHint: 'hermes desktop --force-build',
           reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
         })
@@ -13544,10 +13564,10 @@ function createWindow() {
         const exit = details?.exitCode === undefined ? '' : `, exit code ${String(details.exitCode)}`
         rememberLog(`[renderer:main] renderer terminated while live (reason=${reason}${exit}); surfacing recovery page`)
         void loadRendererLoadErrorPage(mainWindow, {
-          title: 'Hermes desktop UI was terminated',
+          title: 'A interface do Instinto Superior foi interrompida',
           errorDescription:
-            `The desktop UI process was terminated unexpectedly (reason: ${reason}${exit}). ` +
-            'Your sessions and the background gateway are unaffected — reload to continue.',
+            `O processo da interface gráfica foi encerrado inesperadamente (motivo: ${reason}${exit.replace(', exit code ', ', código de saída ')}). ` +
+            'Suas sessões e o gateway em segundo plano não foram afetados — recarregue para continuar.',
           reloadUrl: DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
         })
       }
@@ -13584,7 +13604,7 @@ function createWindow() {
     )
     void loadRendererLoadErrorPage(mainWindow, {
       errorCode: 'ERR_FILE_NOT_FOUND',
-      errorDescription: `The desktop renderer bundle is incomplete after the last update (${tornAssets.length} missing file(s)).`,
+      errorDescription: `Os arquivos da interface gráfica estão incompletos após a última atualização (${tornAssets.length} arquivo(s) ausente(s)).`,
       missingAssets: tornAssets,
       repairHint: 'hermes desktop --force-build',
       reloadUrl: pathToFileURL(rendererIndex).toString()
@@ -13830,6 +13850,39 @@ ipcMain.handle('hermes:window:openInstance', async (event, options) => {
   return { ok: true }
 })
 registerWindowControlIpc(ipcMain, sender => BrowserWindow.fromWebContents(sender))
+registerGramHostIpc(() => mainWindow, () => DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString())
+ipcMain.handle('hermes:centraldark:unigram:open', async event => {
+  const owner = mainWindow
+  const rendererUrl = DEV_SERVER || pathToFileURL(resolveRendererIndex()).toString()
+  if (
+    !owner || owner.isDestroyed() ||
+    !trustedUnigramRenderer({
+      senderId: event.sender.id,
+      ownerId: owner.webContents.id,
+      isMainFrame: event.senderFrame === event.sender.mainFrame,
+      senderUrl: event.senderFrame?.url ?? '',
+      rendererUrl
+    })
+  ) {
+    throw new Error('CENTRALDARK_UNIGRAM_UNTRUSTED_RENDERER')
+  }
+
+  const command = unigramLaunchCommand(process.platform, process.env.WINDIR)
+  if (!command) {
+    return { status: 'UNAVAILABLE' as const, capability: 'UNIGRAM' as const, reason: 'WINDOWS_ONLY' }
+  }
+
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(command.executable, command.args, { detached: true, shell: false, stdio: 'ignore', windowsHide: true })
+    child.once('error', reject)
+    child.once('spawn', () => {
+      child.unref()
+      resolve()
+    })
+  })
+
+  return { status: 'REQUESTED' as const, capability: 'UNIGRAM' as const }
+})
 ipcMain.handle('hermes:window:openBrowser', async (_event, tabId) => {
   if (typeof tabId !== 'string' || !tabId.trim()) {
     return { ok: false, error: 'invalid-tab-id' }

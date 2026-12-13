@@ -1,0 +1,75 @@
+---
+title: CentralDark Architecture — Two Brains, Three Tools
+---
+
+flowchart TD
+    subgraph BRAIN1["🧠 CÉREBRO 1: BRAIN VAULT (memória)"]
+        BV["docs/BRAIN/\n• Notas de arquitetura\n• Aprendizados cristalizados\n• Decisões\n• Mapas de contexto"]
+    end
+
+    subgraph BRAIN2["🧠 CÉREBRO 2: TOOLS COGNITIVAS (raciocínio)"]
+        TL["MetaLupa\nAuditoria crítica e validação"]
+        KL["Kimetsu Legacy Breathing\n17 respirações operacionais"]
+        OM["Operational Method\nMétodo de operação"]
+        SP["Skills especializadas\nvps, github, forensics, etc."]
+    end
+
+    subgraph TOOLS["🔧 FERRAMENTAS DE ROTEAMENTO"]
+        OR["OMNI ROUTER :8099\n┌──────────┐\n│ Hermes   │\n│ Claude   │\n│ OpenAI   │\n│ Nous     │\n└──────────┘"]
+        SP2["SCREENPIPE :3030\nTela + Áudio + Browser\nPercepção da máquina"]
+        MCP["MCP CENTRALDARK :3100\n113 ferramentas\nAções da Casa"]
+    end
+
+    USUARIO["👤 SEGREDO/CHEFE\nAutoridade humana final"]
+
+    USUARIO --> HERMES
+    HERMES --> BRAIN1
+    HERMES --> BRAIN2
+    HERMES --> OR
+    HERMES --> SP2
+    HERMES --> MCP
+
+    BRAIN1 -.->|leitura/escrita| HERMES
+    BRAIN2 -.->|raciocínio sob demanda| HERMES
+
+    OR -->|HTTP OpenAI-compatible| HERMES
+    SP2 -.->|screenpipe-mcp| HERMES
+
+    style BRAIN1 fill:#1a3a2a,stroke:#2ecc71,stroke-width:2px
+    style BRAIN2 fill:#1a3a2a,stroke:#2ecc71,stroke-width:2px
+    style TOOLS fill:#1a2a3a,stroke:#3498db,stroke-width:2px
+    style HERMES fill:#2a1a1a,stroke:#e74c3c,stroke-width:2px
+
+%% 🔏 !RASTRO — LEI DO RASTRO (owner AGENTS.md): RESPONSE_WITHOUT_TRACE=INVALID · escrita = SHA+caminho+link+readback · memória diz onde · #1562 no mesmo turno
+
+    %% CURRENT 2026-12-06 - delta aditivo; bindings antigos preservados como historia
+    subgraph CD26_INFRA["CURRENT 06/12 - infraestrutura medida"]
+        CD26_WIN["Windows SEGREDO"]
+        CD26_FORJA["Forja local: openKylin WSL2"]
+        CD26_SSH["ssh.exe contabo - Windows nativo<br/>exit 0, root, sem senha"]
+        CD26_VPS["Contabo vmi3790535<br/>IP documentado: 144.91.114.42"]
+        CD26_EP["EasyPanel / Docker<br/>Compose base + override"]
+        CD26_MCP["MCP producao :9100<br/>health 200"]
+        CD26_HERMES["Hermes Swarm :8642<br/>container UP; API pendente"]
+        CD26_DEV["MCP DEV<br/>separado da producao"]
+        CD26_WIN --> CD26_FORJA
+        CD26_WIN --> CD26_SSH
+        CD26_SSH --> CD26_VPS
+        CD26_VPS --> CD26_EP
+        CD26_EP --> CD26_MCP
+        CD26_EP --> CD26_HERMES
+        CD26_EP --> CD26_DEV
+        CD26_MCP -. "DNS ENOTFOUND; URL ausente" .-> CD26_HERMES
+    end
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_HERMES cd26pending
+    CD26_LEGACY["MCP :3100 / 113 tools e OMNI :8099<br/>bindings historicos, nao inventario atual"]
+    CD26_LEGACY -. "snapshot anterior" .-> MCP
+    CD26_LEGACY -. "nao inferir health" .-> OR
+    MCP -. "owner atual" .-> CD26_MCP
+    HERMES -. "motor remoto identificado" .-> CD26_HERMES
+    USUARIO -. "Casa" .-> CD26_WIN
+    class MCP,OR,CD26_LEGACY cd26hist

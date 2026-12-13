@@ -574,7 +574,53 @@ def bridge_tool_labels(tool_name: str, args: dict | None) -> list:
 
 def tool_row_emoji(tool_name: str, args: dict | None = None, default: str = "⚡") -> str:
     labels = bridge_tool_labels(tool_name, args) if args else []
-    return labels[0].emoji if labels else get_tool_emoji(tool_name, default)
+    if labels:
+        return labels[0].emoji
+    activity = pt_activity_style(tool_name, args)
+    return activity[0] if activity else get_tool_emoji(tool_name, default)
+
+
+# Human presentation only: never rename tools, arguments, results or lifecycle events.
+_PT_ACTIVITY_STYLES = {
+    "web_search": ("search", "🔍", "#38BDF8"),
+    "search_files": ("find", "🔍", "#38BDF8"),
+    "read_file": ("read", "📖", "#38BDF8"),
+    "write_file": ("write", "✍️", "#A78BFA"),
+    "patch": ("patch", "🔧", "#A78BFA"),
+    "terminal": ("terminal", "⚡", "#EAB308"),
+    "execute_code": ("exec", "⚡", "#EAB308"),
+    "delegate_task": ("delegate", "🐝", "#A78BFA"),
+    "todo_list": ("plan", "📐", "#EAB308"),
+}
+
+
+def pt_activity_style(tool_name: str, args: dict | None = None) -> tuple[str, str, str, str] | None:
+    """CentralDark PT-BR presentation: (emoji, label, color, activity key)."""
+    if not _friendly_tool_labels or tool_name not in _PT_ACTIVITY_STYLES:
+        return None
+    from agent.i18n import get_language
+    if get_language().split("-", 1)[0] != "pt":
+        return None
+    args = args if isinstance(args, dict) else {}
+    key, emoji, shade = _PT_ACTIVITY_STYLES[tool_name]
+    if tool_name == "search_files":
+        pattern = args.get("pattern")
+        if isinstance(pattern, str) and pattern.strip().casefold() in {"owner", "owners"}:
+            key = "owner_find" if args.get("target") == "files" else "owner_grep"
+            emoji = "🔎"
+    elif tool_name == "terminal":
+        command = args.get("command")
+        # Only simple command families: no guessing from prose or pipelines.
+        if isinstance(command, str) and not re.search(r"[;&|<>\r\n]", command):
+            command = command.strip()
+            if re.match(r"git\s+commit(?:\s|$)", command) and "--dry-run" not in command:
+                key, emoji, shade = "commit", "💎", "#EAB308"
+            elif re.match(r"(?:pytest|(?:python(?:3)?|py)\s+-m\s+pytest|node\s+--test|(?:npm|pnpm)\s+(?:run\s+)?test)(?:\s|$)", command) and not re.search(r"(?:^|\s)(?:--collect-only|--help|--version|-h)(?:\s|$)", command):
+                key, emoji, shade = "test", "🧪", "#FBBF24"
+            elif re.match(r"(?:git\s+(?:diff\s+--check|status|rev-parse|hash-object)|sha256sum|Get-FileHash)(?:\s|$)", command, re.IGNORECASE):
+                key, emoji, shade = "verify", "🔬", "#FBBF24"
+    return emoji, t(f"display.cute.verb.{key}"), shade, key
+
 
 
 def get_tool_verb(tool_name: str) -> str | None:
@@ -619,7 +665,8 @@ def build_tool_label(tool_name: str, args: dict, max_len: int | None = None) -> 
         preview = _tail_trunc(label.preview, max_len if max_len is not None else _tool_preview_max_len)
         extra = f" +{len(labels) - 1}" if len(labels) > 1 else ""
         return f"{label.text}{f' {preview}' if preview else ''}{extra}"
-    verb = get_tool_verb(tool_name)
+    activity = pt_activity_style(tool_name, args)
+    verb = activity[1] if activity else get_tool_verb(tool_name)
     if verb and tool_name in _TOOL_VERBS_NO_PREVIEW:
         return verb
     preview = build_tool_preview(tool_name, args, max_len=max_len)
@@ -1144,7 +1191,9 @@ def get_tool_row_parts(tool_name: str, args: dict | None, result: str | None = N
         render = _CUTE_LINES.get(tool_name)
         row = render(args, result) if render else None
         row = row if isinstance(row, _CuteRow) else _cute_fallback_row(tool_name, args)
-        return [(row.emoji, row.verb, row.detail, call_failure)]
+        activity = pt_activity_style(tool_name, args)
+        emoji, verb = activity[:2] if activity else (row.emoji, row.verb)
+        return [(emoji, verb, row.detail, call_failure)]
     except Exception:
         logger.debug("Tool row parts failed for %s", tool_name, exc_info=True)
         return [("⚡", str(tool_name), "", None)]
@@ -1329,6 +1378,10 @@ def _get_cute_tool_message(tool_name: str, args: dict, duration: float, result: 
     rows = _cute_bridge_rows(tool_name, args)
     if rows is None:
         body = render(args, result) if render else _cute_fallback_row(tool_name, args)
+        activity = pt_activity_style(tool_name, args)
+        if activity and isinstance(body, _CuteRow):
+            emoji, verb = activity[:2]
+            body = f"┊ {emoji} {verb} {body.detail}".rstrip()
         rows, suffixes = [body], [failure_suffix if is_failure else ""]
     else:
         suffixes = _bridge_row_suffixes(len(rows), result, failure_suffix if is_failure else "")

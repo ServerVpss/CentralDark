@@ -128,6 +128,51 @@ function versionItem(
   }
 }
 
+/** Shared native desktop version/update item, independent of the statusbar's session polling. */
+export function useClientVersionItem(): StatusbarItem {
+  const { t } = useI18n()
+  const copy = t.shell.statusbar
+  const rollbackBody = t.settings.about.channel.rollbackBody
+  const updateStatus = useStore($updateStatus)
+  const updateApply = useStore($updateApply)
+  const desktopVersion = useStore($desktopVersion)
+  const connection = useStore($connection)
+  const cloudOwnsUpdates = useStore($cloudOwnsUpdates)
+  return useMemo<StatusbarItem>(() => {
+    const applying = updateApply.applying || updateApply.stage === 'restart'
+
+    const status = resolveVersionStatus({
+      applying,
+      applyMessage: updateApply.message,
+      behind: updateStatus?.behind ?? 0,
+      branch: updateStatus?.branch,
+      channel: updateStatus?.channel === 'stable' ? 'stable' : 'main',
+      copy,
+      latestTag: updateStatus?.latestTag,
+      remote: connection?.mode === 'remote',
+      restarting: updateApply.stage === 'restart',
+      rollback: rollbackSentence(updateStatus, rollbackBody),
+      sha: updateStatus?.currentSha?.slice(0, 7) ?? null,
+      target: 'client',
+      updateAvailable: updateStatus?.updateAvailable,
+      version: desktopVersion?.appVersion
+    })
+
+    // A Webapp served by Hermes Cloud: Cloud updates it, so there is no version/update pill to open.
+    return versionItem('client', status, applying, copy.toggleVersion, cloudOwnsUpdates.client)
+  }, [
+    cloudOwnsUpdates.client,
+    desktopVersion?.appVersion,
+    connection?.mode,
+    copy,
+    updateApply.applying,
+    updateApply.message,
+    updateApply.stage,
+    updateStatus,
+    rollbackBody
+  ])
+}
+
 /** The free model a trial runs on, named on the Sign in chip; null for a guest without the trial. */
 function freeTierTrialModel(status: FreeTierStatus | null): string | null {
   return status?.available ? status.model || FREE_TIER_MODEL : null
@@ -202,11 +247,8 @@ export function useStatusbarItems({
   // and comes back when the setup ends.
   const freeTierSignInOpen = useStore($freeTierSignInOpen)
   const trialModel = freeTierTrialModel(freeTier)
-  const updateStatus = useStore($updateStatus)
-  const updateApply = useStore($updateApply)
   const backendUpdateStatus = useStore($backendUpdateStatus)
   const backendUpdateApply = useStore($backendUpdateApply)
-  const desktopVersion = useStore($desktopVersion)
   const connection = useStore($connection)
   const cloudOwnsUpdates = useStore($cloudOwnsUpdates)
 
@@ -438,39 +480,7 @@ export function useStatusbarItems({
 
   const rollbackBody = t.settings.about.channel.rollbackBody
 
-  const clientVersionItem = useMemo<StatusbarItem>(() => {
-    const applying = updateApply.applying || updateApply.stage === 'restart'
-
-    const status = resolveVersionStatus({
-      applying,
-      applyMessage: updateApply.message,
-      behind: updateStatus?.behind ?? 0,
-      branch: updateStatus?.branch,
-      channel: updateStatus?.channel === 'stable' ? 'stable' : 'main',
-      copy,
-      latestTag: updateStatus?.latestTag,
-      remote: connection?.mode === 'remote',
-      restarting: updateApply.stage === 'restart',
-      rollback: rollbackSentence(updateStatus, rollbackBody),
-      sha: updateStatus?.currentSha?.slice(0, 7) ?? null,
-      target: 'client',
-      updateAvailable: updateStatus?.updateAvailable,
-      version: desktopVersion?.appVersion
-    })
-
-    // A Webapp served by Hermes Cloud: Cloud updates it, so there is no version/update pill to open.
-    return versionItem('client', status, applying, copy.toggleVersion, cloudOwnsUpdates.client)
-  }, [
-    cloudOwnsUpdates.client,
-    desktopVersion?.appVersion,
-    connection?.mode,
-    copy,
-    updateApply.applying,
-    updateApply.message,
-    updateApply.stage,
-    updateStatus,
-    rollbackBody
-  ])
+  const clientVersionItem = useClientVersionItem()
 
   const backendVersionItem = useMemo<StatusbarItem | null>(() => {
     // Hermes Cloud updates its agents itself: no backend pill, as outside remote mode.
