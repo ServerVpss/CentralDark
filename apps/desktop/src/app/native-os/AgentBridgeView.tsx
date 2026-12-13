@@ -70,7 +70,7 @@ function MetricCard({icon:Icon,title,subtitle,rows,detail,level="pending"}: {
   const [expanded,setExpanded]=useState<MetricGroup|null>(null);
   const panelId=useId();
   const primary:MetricRow[]=[];
-  const groups=Object.fromEntries(metricGroups.map(group=>[group,[]])) as Record<MetricGroup,MetricRow[]>;
+  const groups=Object.fromEntries<MetricRow[]>(metricGroups.map(group=>[group,[]])) as Record<MetricGroup,MetricRow[]>;
   for(const row of rows) {
     if(isPrimaryMetric(row)) primary.push(row);
     else groups[metricGroup(row[0])].push(row);
