@@ -85,3 +85,17 @@ test('does not retry when the rcedit binary itself cannot be spawned (ENOENT/EAC
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('stamps the visible CentralDark identity without renaming Hermes.exe', async () => {
+  const { exe, root } = makeDesktopRoot()
+  try {
+    await stampExeIdentity(exe, root, { rcedit: async (target, options) => {
+      assert.equal(target, exe)
+      assert.equal(options.icon, path.join(root, 'assets', 'icon.ico'))
+      assert.equal(options['version-string'].ProductName, 'CentralDark OS')
+      assert.equal(options['version-string'].FileDescription, 'CentralDark OS')
+    } })
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
