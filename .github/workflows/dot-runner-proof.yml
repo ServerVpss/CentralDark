@@ -21,7 +21,7 @@ on:
     secrets:
       runner_read_token:
         required: false
-      CENTRALDARK_RUNNER_STATUS_TOKEN:
+      PROMOTION_TOKEN:
         required: false
     outputs:
       runner:
@@ -49,7 +49,7 @@ jobs:
           SOURCE_WORKFLOW: ${{ github.workflow_ref }}
           MODE: ${{ inputs.runner || 'auto' }}
           ALLOW_CONTABO: ${{ inputs.allow_contabo || (github.event_name == 'workflow_dispatch' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/dot-runner-proof.yml@refs/heads/main' && inputs.runner == 'auto') }}
-          GH_TOKEN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (secrets.runner_read_token || (github.event_name == 'workflow_dispatch' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/dot-runner-proof.yml@refs/heads/main' && secrets.CENTRALDARK_RUNNER_STATUS_TOKEN)) || '' }}
+          GH_TOKEN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (secrets.runner_read_token || (github.event_name == 'workflow_dispatch' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/dot-runner-proof.yml@refs/heads/main' && secrets.PROMOTION_TOKEN)) || '' }}
           GH_PROMPT_DISABLED: '1'
         run: |
           python3 - <<'PY'
