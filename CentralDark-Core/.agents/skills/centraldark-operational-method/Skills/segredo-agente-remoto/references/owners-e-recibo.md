@@ -225,3 +225,9 @@ A [Skill remota, secao 6](../SKILL.md) e o owner do seletor. O recibo de InvokeP
 ## 2026-12-12 — regra de instalacao local independente de CI
 
 CHEFE autorizou instalar o mesmo pacote testado nos dois destinos existentes (Casa e Hermes) sem esperar CI remoto nem lease distribuido do PR. Usar LOCAL_DEV_INSTALL da secao 7, lock local do sincronizador, backup e readback integral. Gates de publicacao e selo MAIN permanecem separados. Este registro documenta a ordem; resultado real fica no recibo do #2280, nao presumir instalacao ou carregamento pela presenca desta regra.
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## Aprendizado de transição UIA, navegador e editor — 13/12/2026
+
+Reusar [receita de transição e antecipação](../../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) e [receita multijanelas](../../../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md). Achados F01–F10/F17: seleção de janela por identidade viva, restauração sem duplicar, diferenças app/web, preservação de guias e rascunhos, patterns UIA, leitura parcial, undo localizado, picker/foco, confirmação de save e leitores divergentes. Executar as guardas Halo+Cua já previstas e cleanup do próprio escopo. O episódio anterior teve UIA/teclado sem ciclo Halo+Cua completo e efeito colateral de navegação; não o promover a receita visual integral sem replay. Prova histórica [F04](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665642235), aceite [C05](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665264226).
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->

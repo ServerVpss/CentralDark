@@ -187,6 +187,11 @@ A cada uso, melhoria, correção ou atualização desta mesma Skill, aplicar o p
 
 Reempacotamento integral obrigatório em toda evolução material desta Skill. Esta obrigação não concede autoridade adicional para publicar, instalar em outros destinos, promover ou contornar gates.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**!ANTECIPAR no build:** recuperar [cristal de transição](../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) F11/F13/F15/F16, C14/C18/C21–C25. Diferenciar ambiente/compilador, dependências fixadas, código e execução CI; validar executor/arquitetura/venv/lock real antes de reparar. Rodar testes do cone independente em paralelo de leitura com fila de CI, preservando writer e gates. Não trocar ambiente nem instalar dependência fora do owner por hipótese; um teste local não equivale a CI do mesmo HEAD.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## !EVOLVE — reconciliacao isolada e integracao pelo funil
 
 Antirreceita comprovada em 08/12/2026: checkout Casa main 7656b9b71785 com alteracoes locais e Skill Mae nao rastreada; a publicacao isolada nao foi tentada na primeira rodada. CHECKOUT_DIVERGENTE != GITHUB_INDISPONIVEL. Nao transferir o diagnostico ao CHEFE. Fixar MAIN corrente, owner, escritor e paths; verificar PRs que tocam o escopo, comparar hunks, reconciliar somente o delta material, verificar regras reais da branch, validar candidato, publicar pela trilha permitida com pai esperado e sem force, conferir blobs e registrar no funil vigente. Se o conector nao der acesso ao tree/base, usar gh autorizado no ambiente existente, sem trocar identidade para contornar limites. Nunca copiar a Mae local inteira para a MAIN nem incluir outras mudancas do checkout. Preservar o ultimo verde e declarar as fronteiras materiais.

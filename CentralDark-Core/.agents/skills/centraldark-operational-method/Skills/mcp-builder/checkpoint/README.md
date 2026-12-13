@@ -131,3 +131,48 @@ FIXED_POINT: PENDENTE
 - [ ] C10 — gates do novo HEAD.
 - [ ] C11 — promoção canônica e readback MAIN.
 - [ ] C12 — readback nativo ChatGPT e carregamento Hermes.
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## !ANTECIPAR — cristal de execução multiferramenta (13/12/2026)
+
+- MISSION_ID: CD-SKILL-FULLSYNC-MCP-BUILDER-20261213; DELTA_ID: D05-MCCC-TRANSICAO-ANTECIPAR; F05. Reusar o mesmo checkpoint e RASTRO.
+- A receita [transição e antecipação](../../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) contém os 17 achados e a matriz de 30 casos. Não marcar FIXED_POINT por documentação.
+- T0 HEAD 8bd3b29141dcf86ca66822aa7e8a13506a6aa42a; MAIN c107faa8c5e86fbbd7dc858e42f25d325d5c7760.
+- CI: job 150924441801 run 49064785586, queued, self-hosted + Linux, sem runner atribuído; Hostinger offline, Contabo online/idle e restrita a 10 workflows MAIN sem porta-de-entrada. Corrigir pelo owner #2271, sem aumentar trust ou ignorar gates.
+- Hermes: seleção PM b04697b3412748739b121527afcaa4a5 tem ruamel/yaml; teste skill_view na geração selecionada expirou 20 s. A hipótese anterior de dependência ausente no runtime efetivo foi refutada. Replay instrumentado: ruamel 0.18.16 importado em 0,079s, skill_view em 9,406s e novo replay em 4,078s, success=true, readiness_status=available, exit=0, path centraldark-operational-method/Skills/mcp-builder/SKILL.md. Busca recursiva de candidatos foi a etapa lenta observada. Descoberta PASS na revisão então instalada; consumo por sessão e nova revisão PENDENTES. Não tocar em update/gateway sem causa e autoridade.
+- C13: preservar revisão e hash do novo delta, contraprova dos hunks com PRs abertos, executar casos aplicáveis e rastrear os restantes. Recibo externo no #2280; NEXT_CURSOR=CI_OWNER_2271 + SAME_HEAD_GATE + READBACK_FULLSYNC + HERMES_SESSION_EFFECT.
+
+```yaml
+MISSION_ID: "CD-SKILL-FULLSYNC-MCP-BUILDER-20261213"
+CHECKPOINT_ID: "C05-MCCC-TRANSICAO-ANTECIPAR"
+DELTA_ID: "D05-MCCC-TRANSICAO-ANTECIPAR"
+FINDING_ID: "F05"
+DATA_ISO: "2026-12-13T01:31:11.636252-03:00"
+AGENTE: "SOL"
+OWNER: "Skill Mae + owners existentes de runtime, CI e FULLSYNC"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "fix/centraldark-fullsync-transversal-20261211"
+MAIN_SHA: "c107faa8c5e86fbbd7dc858e42f25d325d5c7760"
+HEAD_SHA: "8bd3b29141dcf86ca66822aa7e8a13506a6aa42a"
+BLOB_SHA: "d8318f98bc02abbc5a9b9d2674be56dfcbe82b3b"
+ARQUIVO: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/mcp-builder/checkpoint/README.md"
+LINHA: "Bloco F05 de antecipacao; linha final no recibo de publicacao"
+DESCOBERTA: "Transicao multiferramenta requer preservar prova, resolver efeito incerto e antecipar dependencias. Contabo inegivel para porta-de-entrada; ruamel existe na geracao PM selecionada."
+HIPOTESE: "Receita unificada no owner existente evita repeticao, falso verde e espera passiva."
+CAUSA: "Rota do job sem runner elegivel; diagnostico anterior usou Python sem ativar dependencias PM; etapa lenta observada foi descoberta recursiva de candidatos."
+BASELINE_T0: "F04 #2280; CI queued; prova de save web nao equivale a readback; skill_view nao confirmado."
+MENOR_DELTA: "Registrar 17 achados e 30 criterios de replay, apontamentos nos owners e contraprovas; preservar permissoes e gates."
+TESTE: "Inventario 57 PRs, comparacao de blobs/hunks, reversibilidade, sondas CI e selecao PM; testes aplicaveis com recibos separados."
+RESULTADO_T1: "PENDENTE ate validacao do candidato, publicacao e readback; nao declarar consumo."
+CONTRAPROVA: "PM selecionado possui ruamel; primeira sonda expirou 20s; dois replays de skill_view passaram (9.406s e 4.078s), exit 0, available; repo runner offline e grupo Contabo restrito; nenhum gate ignorado."
+EVIDENCIA_SHA256: "0185d29ee45c12fe4b4bcf221ff45192ed13501f1d3f81a7c58e14b86aad840e"
+RECIBO: "https://github.com/ServerVpss/CentralDark/pull/2280 ; inventario preflight SHA-256 acima"
+STATUS: "CANDIDATO; CI_OWNER_2271 pendente, HERMES_DISCOVERY_PASS, SESSION_EFFECT_PENDENTE"
+DEPENDENCIAS: "Owner #2271; mesmo HEAD CI; loader PM; readback nativo e FULLSYNC"
+ULTIMO_PASS: "F04 pacote Casa/Hermes; preflight 57/57; elegibilidade CI e selecao PM medidas"
+NEXT_CURSOR: "CI_OWNER_2271 -> SAME_HEAD_GATE -> MAIN_READBACK -> FULLSYNC -> HERMES_SESSION_EFFECT"
+FIXED_POINT: "PENDENTE"
+```
+
+**Prova desta rodada:** verificador existente 23/23; SMART_ACK 15/15; matriz nova C01–C30 definida, execução individual ainda pendente. Recibo normalizado externo SHA-256 9ec89122dbec52722379df38386dd52d6f4c4fa0a122f4586263be631fb73bab; RASTRO CI #2271/7665925157.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->

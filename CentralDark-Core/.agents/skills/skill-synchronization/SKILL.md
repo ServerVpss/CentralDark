@@ -226,3 +226,9 @@ Ha drift entre `hermes-agent` e `systematic-debugging` do projeto e do runtime; 
 **Estados independentes:** `CONFIGURED != VISIBLE != SESSION_LOADED != EXECUTED != EFFECT_PROVED`. `--check` nao altera config. O sincronizador de skills opt-in continua sem copiar a biblioteca inteira ou criar outro catalogo/cron.
 
 **NEXT_CURSOR:** comprovar uma consulta da sessao Hermes viva, avaliar limite de indexacao/token, reconciliar drift com Oracle e preservar Windows Casa como fonte independente.
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## Transição entre superfícies: efeito, conteúdo e consumo
+
+Apply [the Skill Mae transition/anticipation recipe](../centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) for F09/F10/F11/F12/F13/F15/F17 and C26–C30. A disabled save button or visible icon is only a UI observation; reopen the same entry and independently compare revision, manifest and bytes. A mismatch is not proven cache until discriminated. Package validity, missing references, sync, discovery, session loading and actual effect are separate. Identify the committed PM environment for Hermes; do not infer its dependency closure from a bare interpreter. Preserve previous proven surfaces, repair only causal drift, and continue independent authorized work while a gate is pending. Reuse the existing verification script and receipt; no second root skill or sync engine.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->

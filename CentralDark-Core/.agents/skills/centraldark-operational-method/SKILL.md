@@ -48,6 +48,10 @@ HUD UNIVERSAL: aplicar o contrato do topo de `AGENTS.md` ao receber `!HUD`, `#HU
 
 # CENTRALDARK — Capacidade Operacional de Todo o Sistema
 
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**!MCCC + !ANTECIPAR + !EVOLVE — transição entre ferramentas:** carregar a [receita de transição e antecipação](references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) quando o objetivo atravessar ferramentas, ambientes, sessões ou dependências. Recuperar último verde e fingerprint, selecionar capacidade autorizada, executar delta, readback e contraprova; falha ou espera bloqueia só dependentes. Não repetir ação incerta, ignorar gates ou declarar cache/loader por hipótese. A receita concentra 17 achados e 30 cenários com provas; sem outra skill, motor ou ledger.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 <!-- CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->
 **🏛️ Regra de apresentação herdada da SOUL:** nas telas humanas, mostrar `CentralDark · OS` para o produto completo, atualizador e instalador; `CentralDark · Agente` para tarefas do agente; `CentralDark · Terminal` para a interface CLI/TUI; `CentralDark · OS — Painel` para a Web. Preservar `Hermes` como motor/substrato técnico e marca de origem onde indispensável, sobretudo em `hermes update`, `hermes_cli`, `HERMES_HOME`, `.hermes/`, APIs, logs e documentação upstream. Cada consumidor só é declarado atualizado após readback e teste do runtime; reutilizar os owners da aplicação em vez de criar outro sistema de branding. Referência de protótipo: PR #2119; identidade canônica detalhada: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md`.
 <!-- /CENTRALDARK_OS_NOMES_PRODUTO_AGENTE_MOTOR_20261121 -->

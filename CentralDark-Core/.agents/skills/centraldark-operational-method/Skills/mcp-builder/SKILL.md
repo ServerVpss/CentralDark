@@ -12,6 +12,13 @@ description: Guide for creating high-quality MCP (Model Context Protocol) server
 - Preservar o comportamento generico desta skill fora do escopo CentralDark. No escopo CentralDark, registrar continuidade no `checkpoint/README.md` deste owner e no RASTRO vigente.
 - Evolucao material usa o owner `skill-synchronization`: pacote completo, readback, Casa, Hermes e mesma entrada ChatGPT quando forem destinos autorizados. `SYNCED != LOADED != EFFECT_PROVEN`.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## CentralDark — capability, retries and verification
+
+Use [the existing transition/anticipation recipe](../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) when an authorized CentralDark task crosses tools or surfaces. Discover tool schemas, annotations, effective account and exact target; use a stable intent/operation ID and an independently verifiable effect. On timeout or partial results, reconcile readback before retrying a mutation; paginate with explicit cursor/count/end proof; respect rate limits and authorization. Failures return actionable cause, owner and next cursor, not fabricated success. Reuse the existing MCP runtime and test harness. Missing bundled references are a completeness gap, not installed resources; recover from verified source before declaring complete. Do not introduce a second server, tool registry or retry engine for this learning.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Overview
 
 Create MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. The quality of an MCP server is measured by how well it enables LLMs to accomplish real-world tasks.

@@ -37,6 +37,13 @@ Owner: Skill-Mãe em K:. Decisão do CHEFE em 30/10/2026. Reutilizar recursos ex
 6. Cache operacional entre chats = índices/receitas/contexto sanitizado/recibos. Prompt/Self-Cache P15 = otimização real do provedor/runtime quando medida. KV Cache P16 = tensores internos do modelo compatível, não um arquivo persistente entre chats. Sem telemetria: UNKNOWN, não PASS.
 7. Melhoria antecipada 🍒+1 apenas quando comprovada por FILE -> LOADER -> CONSUMER -> TRIGGER -> EXECUTION -> EVIDENCE -> COUNTERPROOF. Catálogo escrito isoladamente não prova que o agente o leu. Sem diferença comprovada, NOOP.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+### Transições de janela e editor — 13/12/2026
+
+Aplicar [cristal !MCCC/!EVOLVE](AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) (F01–F10/F17; C01–C10). PID não basta: revalidar HWND, conta/workspace, controle e foco; lista vazia não prova inexistência. Restaurar só janela alvo, preservar guias/rascunhos alheios; escolher patterns suportados e manter Halo+Cua no controle antes da ação visual conforme owner. UIA de leitura não é input. Documento virtualizado: não substituir texto integral sem prova de começo/fim e readback completo. Colagem inválida: undo próprio e verificar bytes/linhas. Picker: validar foco dentro do diálogo, não escrever na barra do navegador. Save desativado e screenshot não provam conteúdo persistido. Reabrir a mesma entrada, comparar revisão/manifesto; divergência não é automaticamente cache. Encerrar apenas recursos próprios e preservar clipboard/ponteiro/drafts. A rodada de #2280 usou UIA/teclado sem ciclo Halo+Cua integral; essa lacuna não é PASS visual do método.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## CDP / DevTools MCP: seletor da rota operacional ja instalada
 
 Prova local 30/10/2026: Codex e Claude Code executam chrome-devtools-mcp v1.12.0. Codex ja possui mcp_servers.chrome-devtools na configuracao existente. No pacote instalado, click usa uid vindo do snapshot/AX com getElementByUid + asLocator().click; click_at usa pptrPage.mouse.click(x,y). Chrome dessa instancia usa remote-debugging-pipe e perfil dedicado .cache/chrome-devtools-mcp/chrome-profile, observada janela about:blank. Isso nao comprova acesso ao Edge logado, ao Classic ou ao Cockpit em outra sessao.
