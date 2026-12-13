@@ -622,6 +622,10 @@ Owner do catálogo: `.agents/skills/`. Owner da seleção por capability:
 fontes candidatas; reconciliar com a main atual antes de importar ou substituir.
 Agente é executor, skill é receita/capacidade; um não substitui o outro.
 
+**Reuso de solução comprovada no upstream.** Quando uma capacidade ou falha vier do Hermes, consulte primeiro o responsável pelo código e o workflow oficial no SHA ou tag de origem. Confira os jobs e os passos que realmente rodaram, os que usaram cache, os pulados e as exceções registradas. Compare as versões, o ambiente, as dependências e os gates com o destino CentralDark. Reutilize o trecho compatível, adapte só o necessário no responsável existente e comprove o resultado no candidato de destino. Sem execução oficial verificável, registre `UNKNOWN` e teste o trecho antes de tratá-lo como comprovado. Crie uma receita só se demonstrar a lacuna e a impossibilidade de estender uma existente.
+
+**Caso de referência:** [Olympus #2275, comparação oficial](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7549228153) e [contraprova no Windows da Casa](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7549327928). Reutilizamos a sequência de preparação, validação e testes, não o cache Linux nem as exceções de release. A prova vale para o Web naquele candidato, não para o hook completo, merge ou deploy.
+
 ```text
 SKILL_NEED_EVALUATED_BEFORE_MATERIAL_ACTION=true
 SKILL_SELECTION_BY_INTENT_SECTOR_OWNER=true
