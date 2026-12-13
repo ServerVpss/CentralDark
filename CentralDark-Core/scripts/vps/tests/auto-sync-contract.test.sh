@@ -16,6 +16,7 @@ make_root() {
   : > "$root/CentralDark-Core/LEIA-ME-IA.md"
   cp "$SCRIPT_UNDER_TEST" "$root/CentralDark-Core/scripts/vps/auto-sync-main.sh"
   cp "$CONFIG_UNDER_TEST" "$root/CentralDark-Core/apps/modulos/mcp/src/config.js"
+  printf '{"type":"module"}\n' > "$root/CentralDark-Core/apps/modulos/mcp/package.json"
   chmod +x "$root/CentralDark-Core/scripts/vps/auto-sync-main.sh"
 }
 probe_js() {
@@ -99,6 +100,39 @@ bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh"
 [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$(git -C "$WRITER" rev-parse HEAD)" ]] || fail "sync after lock release did not fast-forward"
 [[ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no)" ]] || fail "lock/log artifacts changed tracked Git state"
 git -C "$ROOT" check-ignore -q logs/.auto-sync.lock || fail "checkout lock is not ignored after rerun"
+
+
+# Webhook mode: no successful receipt for another revision or a busy lock.
+EVENT_BEFORE="$(git -C "$ROOT" rev-parse HEAD)"
+printf 'event-target\n' > "$WRITER/apps/revision.txt"
+git -C "$WRITER" add apps/revision.txt
+git -C "$WRITER" commit -qm event-target
+git -C "$WRITER" push -q origin main
+EVENT_TARGET="$(git -C "$WRITER" rev-parse HEAD)"
+if bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" --target-sha "$EVENT_BEFORE" >/dev/null 2>&1; then fail "stale event accepted"; fi
+[[ "$(git -C "$ROOT" rev-parse HEAD)" == "$EVENT_BEFORE" && "$(cat "$ROOT/runtime-local.txt")" == preserve-me ]] || fail "stale event mutated checkout"
+for invalid in bad 0000000000000000000000000000000000000000; do
+  if bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" --target-sha "$invalid" >/dev/null 2>&1; then fail "invalid SHA accepted"; fi
+done
+git -C "$ROOT" switch -qc fixture-feature
+if bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" --target-sha "$EVENT_TARGET" >/dev/null 2>&1; then fail "non-main event accepted"; fi
+git -C "$ROOT" switch -q main
+flock "$ROOT/logs/.auto-sync.lock" sleep 2 & LOCK_HOLDER=$!
+sleep 0.2
+set +e
+bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" --target-sha "$EVENT_TARGET" >/dev/null 2>&1
+EVENT_LOCK_RC=$?
+set -e
+wait "$LOCK_HOLDER"
+[[ "$EVENT_LOCK_RC" -eq 75 ]] || fail "busy event falsely successful"
+[[ "$(git -C "$ROOT" rev-parse HEAD)" == "$EVENT_BEFORE" ]] || fail "busy event advanced checkout"
+for repeat in 1 2; do
+  EVENT_OUTPUT="$(bash "$ROOT/CentralDark-Core/scripts/vps/auto-sync-main.sh" --target-sha "$EVENT_TARGET")"
+  grep -qx "CHECKOUT_SYNC_PASS sha=$EVENT_TARGET runtime_deploy=UNKNOWN" <<<"$EVENT_OUTPUT" || fail "missing exact event receipt"
+  [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$EVENT_TARGET" ]] || fail "event target did not match HEAD"
+done
+[[ "$(cat "$ROOT/runtime-local.txt")" == preserve-me ]] || fail "event lost local file"
+echo "EVENT_PIN_CONTRACT_PASS stale invalid zero feature lock exact repeat; RUNTIME_DEPLOY_UNKNOWN"
 
 FAKE_BIN="$FIXTURE/fake-bin"
 FAKE_LOG="$FIXTURE/systemctl.log"

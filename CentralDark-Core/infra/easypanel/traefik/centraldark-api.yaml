@@ -11,6 +11,16 @@
         "tls": {},
         "service": "cd-api-mcp"
       },
+      "cd-api-mcp-webhook": {
+        "rule": "Host(`api.centralldark.com`) && Path(`/webhook`) && Method(`POST`)",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 300,
+        "tls": {},
+        "service": "cd-api-mcp"
+      },
       "cd-api-mcp-health": {
         "rule": "Host(`api.centralldark.com`) && Path(`/mcp/health`) && (Method(`GET`) || Method(`HEAD`))",
         "entryPoints": [

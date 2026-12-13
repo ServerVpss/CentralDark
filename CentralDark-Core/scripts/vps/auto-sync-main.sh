@@ -7,10 +7,14 @@ set -euo pipefail
 MANUAL=0
 PRINT_RESOLVED_ROOT=0
 RESTART_SERVICE=""
+TARGET_SHA=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --manual) MANUAL=1; shift ;;
     --print-resolved-root) PRINT_RESOLVED_ROOT=1; shift ;;
+    --target-sha)
+      [[ $# -ge 2 && "$2" =~ ^[0-9a-f]{40}$ && "$2" != 0000000000000000000000000000000000000000 && -z "$TARGET_SHA" ]] || { echo "TARGET_SHA_INVALID" >&2; exit 64; }
+      TARGET_SHA="$2"; shift 2 ;;
     --restart-service)
       [[ $# -ge 2 && -n "${2:-}" ]] || { echo "USAGE: --restart-service NAME" >&2; exit 64; }
       RESTART_SERVICE="$2"; MANUAL=1; shift 2 ;;
@@ -66,7 +70,7 @@ mkdir -p "$(dirname "$LOG")"
 LOCKFILE="$REPO/logs/.auto-sync.lock"
 
 exec 200>"$LOCKFILE"
-flock -n 200 || { printf '%s [SKIP] owner lock busy\n' "$(date -u +%FT%TZ)" >> "$LOG"; exit 0; }
+flock -n 200 || { printf '%s [SKIP] owner lock busy\n' "$(date -u +%FT%TZ)" >> "$LOG"; [[ -z "$TARGET_SHA" ]] && exit 0; exit 75; }
 cd "$REPO"
 
 STATUS="$REPO/logs/auto-sync-status.json"
@@ -196,6 +200,7 @@ before=$(git rev-parse --verify HEAD) || blocked "HEAD unavailable"
 # The canonical scratch worktree belongs exclusively to main-pinned-microdeploy
 # (which resets/cleans it) and must never become a persistent sync checkout.
 if [[ "$branch" != "main" ]]; then
+  [[ -z "$TARGET_SHA" ]] || blocked "TARGET_REQUIRES_MAIN; branch=$branch"
   tracked_count="$(git status --porcelain=v1 --untracked-files=no | wc -l | tr -d '[:space:]')"
   if ! git fetch --quiet origin main; then
     blocked "SOURCE_FETCH_FAILED; branch=$branch preserved; HEAD=$before"
@@ -211,6 +216,12 @@ if [[ "$branch" != "main" ]]; then
   exit 0
 fi
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || blocked "tracked changes owned elsewhere; HEAD=$before"
+# A webhook event cannot authorize a different revision.
+if [[ -n "$TARGET_SHA" ]]; then
+  git fetch --quiet origin main || blocked "TARGET_FETCH_FAILED"
+  pinned_remote="$(git rev-parse --verify refs/remotes/origin/main)" || blocked "TARGET_REF_UNKNOWN"
+  [[ "$pinned_remote" == "$TARGET_SHA" ]] || blocked "TARGET_SHA_MISMATCH expected=$TARGET_SHA actual=$pinned_remote"
+fi
 
 # Preserve untracked runtime scopes with the existing TSV manifest. NUL Git
 # records preserve spaces and literal names; TSV-incompatible paths fail closed.
@@ -337,10 +348,11 @@ if [[ "${#paths[@]}" -gt 0 ]]; then
   log "PRESERVE" "untracked runtime scopes moved to $PRESERVE_DIR"
 fi
 
-if ! git fetch --quiet origin main; then
+if [[ -z "$TARGET_SHA" ]] && ! git fetch --quiet origin main; then
   blocked "fetch failed; HEAD=$before"
 fi
 remote=$(git rev-parse --verify refs/remotes/origin/main) || blocked "origin/main unavailable"
+[[ -z "$TARGET_SHA" || "$remote" == "$TARGET_SHA" ]] || blocked "TARGET_SHA_MISMATCH expected=$TARGET_SHA actual=$remote"
 if [[ "$before" == "$remote" ]]; then
   if [[ -n "$PRESERVE_DIR" ]]; then
     restore_untracked "$PRESERVE_DIR" || blocked "PRESERVATION_RESTORE_FAILED dir=$PRESERVE_DIR"
@@ -349,6 +361,10 @@ if [[ "$before" == "$remote" ]]; then
   status "PASS" "already at origin/main"
   restart_if_needed "$before" "$before"
   run_pulse || true
+  if [[ -n "$TARGET_SHA" ]]; then
+    [[ "$(git rev-parse --verify HEAD)" == "$TARGET_SHA" ]] || blocked "TARGET_READBACK_CHANGED"
+    printf 'CHECKOUT_SYNC_PASS sha=%s runtime_deploy=UNKNOWN\n' "$TARGET_SHA"
+  fi
   exit 0
 fi
 if ! git merge-base --is-ancestor "$before" "$remote"; then
@@ -367,3 +383,7 @@ status "PASS" "fast-forward from=$before"
 sync_hermes_skills_on_main_delta "$before" "$after"
 restart_if_needed "$before" "$after"
 run_pulse "$after" || true
+if [[ -n "$TARGET_SHA" ]]; then
+  [[ "$(git rev-parse --verify HEAD)" == "$TARGET_SHA" ]] || blocked "TARGET_READBACK_CHANGED"
+  printf 'CHECKOUT_SYNC_PASS sha=%s runtime_deploy=UNKNOWN\n' "$TARGET_SHA"
+fi
