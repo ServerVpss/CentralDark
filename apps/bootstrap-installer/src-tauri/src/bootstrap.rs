@@ -78,6 +78,7 @@ pub async fn start_bootstrap(
     state: State<'_, Arc<AppState>>,
     args: StartBootstrapArgs,
 ) -> Result<(), String> {
+    crate::ensure_motor_allowed(state.mode)?;
     let mut guard = state.bootstrap.lock().await;
     if let Some(h) = guard.as_ref() {
         if h.status.running {
