@@ -41,6 +41,50 @@ Executar o helper existente do owner canonico, separado do diretorio de instalac
 - Para comunicacao, reutilizar o RASTRO da PR equivalente: intent_id, round_id, origem/destino, ACK, receipt e next_cursor. Halo e indicador, nao transporte nem prova de entrega. Envio por chat exige rota autorizada, destino confirmado, editor livre, envio unico e readback. Se acesso for bloqueado, nao contornar; usar o rastro permitido ou declarar PENDENTE.
 - Em falha, recuperar a receita visual e o ultimo verde; corrigir somente a causa provada. Registrar aprendizado no owner existente conforme !EVOLVE, sem manter versoes concorrentes. Nao confundir DOCUMENTED com EXECUTED, nem FIXED_POINT visual com conclusao da missao tecnica.
 
+<!-- CENTRALDARK_CHECKPOINT_PERMANENTE_20261212 -->
+### Registro permanente por owner - CHEFE, 12/12/2026
+
+Aplicar em toda tarefa material de Segredo Agente Remoto, inclusive delegada, ao entrar, retomar, descobrir, testar, corrigir, publicar e devolver. Usar a hierarquia BOOT/RULES, o [RASTRO existente](../../../../../docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md#jornada-operacional-obrigatoria) e o [checkpoint unico deste modulo](../../../../../apps/modulos/checkpoint/segredo-agente-remoto.md). Origem: [missao CD-CORE-DETERMINISTICO-20261212, PR #2281](https://github.com/ServerVpss/CentralDark/pull/2281#issuecomment-7663746689). Nao criar memoria, fila, scheduler ou ledger paralelo.
+
+**Resolver antes de criar:** confirmar repo, ref/HEAD, owner, escopo e escritor unico. Ler o mapa do BOOT e procurar checkpoint existente do owner, inclusive na pasta de trabalho, pais que governam o mesmo escopo, subpastas pertinentes e caminho canonico central de modulos. Examinar `checkpoint/`, `checkpoints/`, `checkpoint.md`, equivalentes historicos e links reais em README/RASTRO/PR, sem seguir symlinks para fora do repo ou vasculhar dependencias, caches e builds. Distinguir checkpoint de outra missao/owner; nao fundir nem duplicar. Reusar o registro vigente mesmo quando a pasta atual nao tem checkpoint local. Para modulos, usar o mapa em `CentralDark-Core/apps/modulos/checkpoint/`; nao criar outro registro na subpasta. Fora desse mapa, se e somente se a ausencia de checkpoint que governe o escopo estiver comprovada, e a escrita autorizada, criar um unico `checkpoint/README.md` na raiz do owner real (ou o caminho exigido pelo BOOT). Se a busca for incompleta, houver ambiguidade, concorrencia ou conflito, registrar PENDENTE com causa e cursor; nao criar pasta por suposicao. Na proxima utilizacao, reler o mesmo arquivo; nao criar por data, agente, etapa ou subpasta coberta.
+
+**Checklist vivo no mesmo arquivo:** identificacao/objetivo/criterios -> roadmap e dependencias Cnn -> checklist com status e prova -> descobertas/erros/acertos Fnn -> ultimo PASS -> NEXT_CURSOR. Cada delta material conserva os 29 campos abaixo. Usar data ISO-8601 com fuso; SHA Git integral (40 hex ou algoritmo real) e SHA-256 de evidencia real (64 hex); distinguir blob de commit e artefato. Usar UNKNOWN/PENDENTE com motivo quando faltar prova, NAO_APLICAVEL justificado quando o campo nao se aplicar; jamais inventar SHA, linha, teste, causa, resultado ou recibo. Nao registrar segredos, tokens ou dados privados de conversas. IDs efemeros ficam no recibo local. Referenciar artefatos, comandos/exit code e contraprova com links diretos ao GitHub no commit imutavel e arquivo/linha, e ao PR equivalente; guardar evidencias privadas somente no owner autorizado. Nao exigir auto-hash do arquivo que contem o proprio recibo.
+
+```yaml
+MISSION_ID:
+CHECKPOINT_ID:
+DELTA_ID:
+FINDING_ID:
+DATA_ISO:
+AGENTE:
+OWNER:
+REPO:
+BRANCH:
+MAIN_SHA:
+HEAD_SHA:
+BLOB_SHA:
+ARQUIVO:
+LINHA:
+DESCOBERTA:
+HIPOTESE:
+CAUSA:
+BASELINE_T0:
+MENOR_DELTA:
+TESTE:
+RESULTADO_T1:
+CONTRAPROVA:
+EVIDENCIA_SHA256:
+RECIBO:
+STATUS:
+DEPENDENCIAS:
+ULTIMO_PASS:
+NEXT_CURSOR:
+FIXED_POINT:
+```
+
+**Ciclo obrigatorio:** CHECK-IN -> resolver checkpoint e PR equivalente -> recuperar provas -> identificar cone afetado -> executar menor delta -> teste -> contraprova -> atualizar o mesmo checklist/roadmap e RASTRO -> reler -> CHECK-OUT/NEXT_CURSOR. !BUSCA trata causa; !PEGATUDO registra candidatos sem promover suspeitas a defeitos; !ANTECIPAR prepara frentes independentes, sem outro escritor. Um vermelho bloqueia somente dependentes; preservar os verdes e continuar trabalho independente autorizado. Registrar o erro antes de corrigir e a prova depois; nao apagar achado pelo aparecimento de outro PASS. !EVOLVE cristaliza somente aprendizado comprovado nos owners existentes; vincular Lembrancas, NeuroLink/Genesis e receitas pertinentes quando material, sem fabricar UID ou declarar consumo. Manter FIXED_POINT PENDENTE ate criterios e provas do escopo; preservar snapshot final por commit e readback antes de renovar o bloco ativo. FULLSYNC usa o contrato da secao 7; pacote, MAIN, Casa, Hermes, biblioteca ChatGPT e efeito sao provas distintas.
+<!-- /CENTRALDARK_CHECKPOINT_PERMANENTE_20261212 -->
+
 ## 5. Delegacao visual sequencial - HALO + RASTRO
 
 Ao delegar ou devolver uma tarefa entre agentes, usar a mesma receita de handoff da Skill Mae e o Halo como indicador do DESTINO, nao como transporte. Reutilizar o INTENT_ID, PR equivalente, round_id, ultimo receipt e NEXT_CURSOR. Consultar a receita multijanelas referenciada em owners-e-recibo.md. Nao criar outro protocolo, fila, watcher ou executor.
