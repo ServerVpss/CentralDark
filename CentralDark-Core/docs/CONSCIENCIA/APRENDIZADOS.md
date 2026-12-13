@@ -162,6 +162,13 @@ updated: 2026-08-27
 
 
 <!-- CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+### Aprendizado — transição entre ferramentas com prova e !ANTECIPAR (13/12/2026)
+
+CHEFE determinou cristalizar integralmente a execução que atravessou GitHub, terminal, UIA, navegador, Casa e Hermes; preservar a intenção, selecionar capacidade autorizada, reconciliar o efeito antes de retry, recuperar último verde e prosseguir nas frentes independentes. A [receita existente de !EVOLVE](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) concentra F01–F17 e C01–C30 (não representa 30 testes executados). Feridas reais: leitura parcial, foco/picker, navegação involuntária, marcadores literais, save sem readback nativo, diagnóstico prematuro de cache e de dependência Hermes, espera de CI. A correção deve fechar efeito no alvo e registrar erro/recuperação, sem duplicar métodos nem contornar autorização. #2280 [F04](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665642235) preserva o histórico; nova sonda encontrou Contabo ociosa porém sem elegibilidade para porta-de-entrada e ruamel presente na geração PM selecionada; dois replays skill_view passaram (9,406s e 4,078s, available, exit 0), com busca recursiva como etapa lenta observada. Ainda faltam execução individual dos casos, gate do novo HEAD, readback final e consumo por sessão. Evoluir L238 e !MCCC existentes, sem fabricar identificador de linhagem.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Comunicação demonstrada, não anunciada — CHEFE (04/12/2026)
 
 - **Observação:** rigor visível demais transforma conversa em papelada; mudar apenas o estilo de escrita não muda a qualidade de compreensão, construção ou entrega.
