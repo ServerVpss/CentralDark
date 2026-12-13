@@ -41,7 +41,7 @@ begin
  c:=public.mcp_commander_enqueue(u,caller,d,'list_processes','{}','{}',now()+interval '5 minutes');
  perform pg_temp.ok(c is not null,'authorized enqueue');
  perform pg_temp.ok((select count(*)=1 from public.mcp_commander_pending(u,s,d) where call_id=c),'pending recovery');
- perform pg_temp.ok((select count(*)=1 from realtime.messages where event='new_call' and payload=jsonb_build_object('call_id',c,'device_id',d) and topic='user:'||u::text and private),'private ID-only new_call');
+ perform pg_temp.ok((select count(*)=1 from realtime.messages where event='new_call' and (payload-'id')=jsonb_build_object('call_id',c,'device_id',d) and topic='user:'||u::text and private),'private ID-only new_call');
  perform pg_temp.denied(format('select public.mcp_commander_claim(%L,%L,%L,%L)',u,caller,d,c),'42501','wrong device session cannot claim');
  v:=public.mcp_commander_claim(u,s,d,c);claim:=(v->>'claim_id')::uuid;
  perform pg_temp.ok(claim is not null and v->>'tool_name'='list_processes','atomic claim returns receipt');
@@ -53,7 +53,7 @@ begin
  perform pg_temp.ok(v->>'status'='completed' and v->'result'='{"fixture":true}'::jsonb and v->>'completed_at' is not null,'authoritative result and completion timestamp');
  perform pg_temp.ok(public.mcp_commander_result(u,s,c) is null,'different caller session cannot read result');
  perform pg_temp.ok(public.mcp_commander_result(other_u,other_s,c) is null,'foreign owner cannot read result');
- perform pg_temp.ok((select count(*)=1 from realtime.messages where event='call_result' and payload=jsonb_build_object('call_id',c,'device_id',d,'status','completed') and private),'private result notification no body');
+ perform pg_temp.ok((select count(*)=1 from realtime.messages where event='call_result' and (payload-'id')=jsonb_build_object('call_id',c,'device_id',d,'status','completed') and private),'private result notification no body');
  perform pg_temp.denied(format('update public.mcp_remote_calls set status=''pending'' where id=%L',c),'23514','terminal cannot resurrect');
  c2:=public.mcp_commander_enqueue(u,caller,d,'ping','{}','{}',now()+interval '5 minutes');
  perform pg_temp.ok(public.mcp_commander_revoke(u,caller,d),'owner revocation');
@@ -79,14 +79,29 @@ select pg_temp.ok((select count(*)=1 from public.mcp_remote_calls where status='
 reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
-select set_config('fixture.topic','user:00000000-0000-4000-8000-000000000001',false);
+select set_config('realtime.topic','user:00000000-0000-4000-8000-000000000001',false);
 select pg_temp.ok((select count(*)>0 from realtime.messages where extension='broadcast'),'owner can read private notifications');
 select pg_temp.denied('select * from public.mcp_remote_calls','42501','account JWT cannot read raw queue');
 insert into realtime.messages(payload,event,topic,private,extension) values('{}','presence','user:00000000-0000-4000-8000-000000000001',true,'presence');
 select pg_temp.ok((select count(*)=1 from realtime.messages where extension='presence'),'own presence allowed');
 select pg_temp.denied($q$insert into realtime.messages(payload,event,topic,private,extension) values('{}','new_call','user:00000000-0000-4000-8000-000000000001',true,'broadcast')$q$,'42501','client cannot fabricate new_call');
-select set_config('fixture.topic','user:00000000-0000-4000-8000-000000000002',false);
+select set_config('realtime.topic','user:00000000-0000-4000-8000-000000000002',false);
 select pg_temp.ok((select count(*)=0 from realtime.messages),'foreign topic isolation');
 select pg_temp.denied($q$insert into realtime.messages(payload,event,topic,private,extension) values('{}','presence','user:00000000-0000-4000-8000-000000000002',true,'presence')$q$,'42501','foreign presence denied');
 reset role;
+
+-- Simulate Realtime delivery failure without changing the durable queue.
+-- The actual Supabase realtime.send body catches its insert failure.
+-- This is a new server assertion, not a user-JWT assertion.
+select set_config('request.jwt.claim.sub','',false);
+set role service_role;
+select public.mcp_commander_bind('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000103','fixture-race',now()+interval '1 hour',array['ping']);
+select public.mcp_commander_heartbeat('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000103',true,'{}');
+reset role;
+revoke insert on realtime.messages from service_role;
+set role service_role;
+select pg_temp.ok(public.mcp_commander_enqueue('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000103','ping','{}','{}',now()+interval '5 minutes') is not null,'failed broadcast preserves durable call');
+select pg_temp.ok((select count(*)=1 from public.mcp_commander_pending('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000103')),'missed doorbell recoverable from queue');
+reset role;
+grant insert on realtime.messages to service_role;
 select 'ALL_FIXTURE_TESTS_COMPLETED' as result;
