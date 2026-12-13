@@ -52,6 +52,10 @@ function productInputs(product) {
   if (!workspace) throw new Error(`Unknown frontend product: ${product}`)
   return [
     workspace, 'apps/shared', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'pm/lock.json',
+    ...(product === 'desktop' ? [
+      'apps/bootstrap-installer/package.json', 'apps/bootstrap-installer/scripts/release-feed-dev.ts',
+      'apps/bootstrap-installer/src', 'CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts',
+    ] : []),
     'scripts/build',
     'scripts/generate-icons.mjs', 'scripts/generate_icons.py',
     // The root install-stamp.json is runtime identity rewritten after every install; desktop's
