@@ -9,13 +9,42 @@ create table auth.sessions(id uuid primary key,user_id uuid not null references 
 create type public.app_role as enum('admin','moderator','user');
 create table public.user_roles(user_id uuid references auth.users(id),role public.app_role);
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
-create function realtime.topic() returns text language sql stable as $$select current_setting('fixture.topic',true)$$;
-create table realtime.messages(payload jsonb,event text,topic text,private boolean,extension text default 'broadcast');
+create function realtime.topic() returns text language sql stable as $$select current_setting('realtime.topic',true)$$;
+create table realtime.messages(id uuid,payload jsonb,event text,topic text,private boolean,extension text default 'broadcast');
 alter table realtime.messages enable row level security;
 grant usage on schema auth,realtime to anon,authenticated,service_role;
 grant select,insert,update on realtime.messages to anon,authenticated,service_role;
-create function realtime.send(payload jsonb,event text,topic text,private boolean) returns void
-language sql security invoker as $$insert into realtime.messages(payload,event,topic,private) values($1,$2,$3,$4)$$;
+CREATE OR REPLACE FUNCTION realtime.send(payload jsonb, event text, topic text, private boolean DEFAULT true)
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  generated_id uuid;
+  final_payload jsonb;
+BEGIN
+  BEGIN
+    generated_id := gen_random_uuid();
+
+    -- Add the generated UUID as 'id' to object payloads that don't have one
+    IF jsonb_typeof(payload) <> 'object' OR payload ? 'id' THEN
+      final_payload := payload;
+    ELSE
+      final_payload := jsonb_set(payload, '{id}', to_jsonb(generated_id));
+    END IF;
+
+    -- Set the topic configuration
+    EXECUTE format('SET LOCAL realtime.topic TO %L', topic);
+
+    INSERT INTO realtime.messages (id, payload, event, topic, private, extension)
+    VALUES (generated_id, final_payload, event, topic, private, 'broadcast');
+  EXCEPTION
+    WHEN OTHERS THEN
+      RAISE WARNING 'WarnSendingBroadcastMessage: %', SQLERRM;
+  END;
+END;
+$function$
+;
+
 insert into auth.users(id) values('00000000-0000-4000-8000-000000000001'),('00000000-0000-4000-8000-000000000002'),('00000000-0000-4000-8000-000000000003');
 insert into public.user_roles values('00000000-0000-4000-8000-000000000001','admin'),('00000000-0000-4000-8000-000000000002','admin'),('00000000-0000-4000-8000-000000000003','user');
 insert into auth.sessions values
