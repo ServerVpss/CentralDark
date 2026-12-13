@@ -260,8 +260,8 @@ def self_test_locations():
         missing.mkdir()
         try:
             resolve_contract_root(str(missing))
-        except RuntimeError:
-            pass
+        except RuntimeError as exc:
+            assert str(exc) == 'CENTRALDARK_REPO_ROOT_NOT_FOUND', str(exc)
         else:
             raise AssertionError('invalid root accepted')
     print('PORTABLE_WORKFLOW_LOCATIONS_SELF_TEST=PASS')

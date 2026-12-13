@@ -1034,13 +1034,16 @@ def append_record_atomic(path: str, rec: dict) -> None:
     finally:
         try:
             lf.close()
-        except Exception:
-            pass
-        if os.path.exists(lock):
-            try:
-                os.remove(lock)
-            except Exception:
-                pass
+        except Exception as exc:
+            # Do not unlink a lock whose handle may still be live.
+            # Keep the original append/validation outcome; cleanup is reported separately.
+            print(f"META_LUPA_LOCK_CLOSE_FAILED reason={type(exc).__name__}", file=sys.stderr)
+        else:
+            if os.path.exists(lock):
+                try:
+                    os.remove(lock)
+                except Exception as exc:
+                    print(f"META_LUPA_LOCK_REMOVE_FAILED reason={type(exc).__name__}", file=sys.stderr)
 
 
 def _append_atomic(rec: dict) -> None:

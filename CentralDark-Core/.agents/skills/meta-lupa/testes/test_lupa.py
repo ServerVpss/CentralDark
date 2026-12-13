@@ -954,6 +954,51 @@ def test_attestation_divergent_rejected():
             os.environ["LUPA_LEDGER_PATH"] = old
 
 
+def test_atomic_append_reports_lock_cleanup_failures_without_rewriting_ledger():
+    import contextlib
+    import io
+    from pathlib import Path
+    from unittest.mock import patch
+    from scripts import meta_lupa
+
+    for phase in ("close", "remove"):
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / "fixture.jsonl")
+            lock = path + ".lock"
+            record = {"event": "BEGIN", "usage_id": "cleanup-fixture"}
+            record["record_hash"] = _record_hash(record)
+            original_open, original_remove = open, os.remove
+
+            class ClosedHandleWithError:
+                def __init__(self, handle):
+                    self.handle = handle
+
+                def fileno(self):
+                    return self.handle.fileno()
+
+                def close(self):
+                    self.handle.close()
+                    raise OSError("simulated cleanup error")
+
+            def fixture_open(name, *args, **kwargs):
+                handle = original_open(name, *args, **kwargs)
+                return ClosedHandleWithError(handle) if phase == "close" and name == lock else handle
+
+            def fixture_remove(name, *args, **kwargs):
+                if phase == "remove" and name == lock:
+                    raise OSError("simulated cleanup error")
+                return original_remove(name, *args, **kwargs)
+
+            output = io.StringIO()
+            with contextlib.redirect_stderr(output), patch.object(meta_lupa, "open", fixture_open, create=True), patch.object(meta_lupa.os, "remove", fixture_remove):
+                append_record_atomic(path, record)
+            expected = "META_LUPA_LOCK_" + phase.upper() + "_FAILED reason=OSError"
+            assert expected in output.getvalue()
+            assert "simulated cleanup error" not in output.getvalue()
+            assert os.path.isfile(lock)
+            assert json.loads(Path(path).read_text(encoding="utf-8")) == record
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     falhas = 0
