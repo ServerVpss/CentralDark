@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/lupa-drift-guard.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 # Active root binding of CentralDark-Core/.github/workflows/lupa-drift-guard.yml.
 # Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ Lupa Drift Guard

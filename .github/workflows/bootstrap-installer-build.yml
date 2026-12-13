@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/bootstrap-installer-build.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 name: Bootstrap installer build
 
 # Hand-dispatched, signed builds of the Tauri bootstrap installer

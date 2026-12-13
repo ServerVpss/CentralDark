@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/pr-update-branch-deterministic.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 # 🔄 PR Update Branch — determinístico
 #
 # Função: apertar autonomamente o equivalente ao botão GitHub "Update branch"
