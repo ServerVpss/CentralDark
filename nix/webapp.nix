@@ -8,6 +8,7 @@ hermesNpmLib.buildPnpmPackage {
     "apps/desktop"
     "apps/shared"
     "apps/bootstrap-installer/scripts/release-feed-dev.ts"
+    "apps/bootstrap-installer/src"
     "CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
     "scripts/build/webapp.mjs"
     "scripts/build/node-deps.mjs"
@@ -19,6 +20,7 @@ hermesNpmLib.buildPnpmPackage {
     "scripts/build/frontend-common.mjs"
   ];
   pname = "hermes-webapp";
+  pnpmWorkspaces = [ "{./apps/desktop}..." "{./apps/bootstrap-installer}..." ];
 
   doCheck = false;
 
