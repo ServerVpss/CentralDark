@@ -388,6 +388,24 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the failed/not-failed transition matters, not error text changes
   }, [Boolean(state.error)])
 
+  // The choice remains mounted while main hands off to local bootstrap. Once
+  // a manifest/failure takes ownership (or a later repair presents a fresh
+  // choice), this transient button state must not leak across phases — so it
+  // records the root it was produced under and is read back only under that
+  // same root. Deriving it beats clearing it in an effect: the choice paints
+  // as soon as the first snapshot commits, and a click landing before such an
+  // effect flushed would have its error wiped before it ever rendered.
+  const [localStart, setLocalStart] = useState<{
+    root: string | null
+    starting: boolean
+    error: string | null
+  }>({ root: null, starting: false, error: null })
+
+  const activeRoot = state.setupChoice?.activeRoot ?? null
+  const forActiveRoot = localStart.root === activeRoot
+  const localStarting = forActiveRoot && localStart.starting
+  const localStartError = forActiveRoot ? localStart.error : null
+
   // Escape dismisses the first-run choice. If the remote form is open,
   // return to the choice first; a second Escape closes the setup overlay.
   // Never dismiss while local bootstrap is starting.
@@ -412,24 +430,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
 
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [Boolean(state.setupChoice), remoteOpen, localStarting])
-
-  // The choice remains mounted while main hands off to local bootstrap. Once
-  // a manifest/failure takes ownership (or a later repair presents a fresh
-  // choice), this transient button state must not leak across phases — so it
-  // records the root it was produced under and is read back only under that
-  // same root. Deriving it beats clearing it in an effect: the choice paints
-  // as soon as the first snapshot commits, and a click landing before such an
-  // effect flushed would have its error wiped before it ever rendered.
-  const [localStart, setLocalStart] = useState<{
-    root: string | null
-    starting: boolean
-    error: string | null
-  }>({ root: null, starting: false, error: null })
-
-  const activeRoot = state.setupChoice?.activeRoot ?? null
-  const forActiveRoot = localStart.root === activeRoot
-  const localStarting = forActiveRoot && localStart.starting
-  const localStartError = forActiveRoot ? localStart.error : null
 
   // Mount logic: show whenever a bootstrap is in flight, completed-with-error,
   // or actively running with a manifest. Hide entirely after a successful
