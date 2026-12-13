@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { DesktopBootstrapEvent, DesktopBootstrapState } from '@/global'
@@ -113,7 +113,7 @@ describe('Desktop first-run setup dismissal', () => {
 
   it('does not dismiss while local bootstrap is starting', async () => {
     const desktop = installDesktopMock(bootstrapState())
-    desktop.continueBootstrapLocal.mockImplementation(() => new Promise(() => undefined))
+    desktop.continueBootstrapLocal.mockImplementation(() => new Promise<{ ok: boolean }>(() => undefined))
     render(<DesktopInstallOverlay />)
 
     const dialog = await screen.findByRole('dialog', { name: 'Set up Hermes Desktop' })
