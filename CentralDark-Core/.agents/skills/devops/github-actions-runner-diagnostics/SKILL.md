@@ -68,7 +68,7 @@ gh api "repos/<owner>/<repo>/actions/runs/<RUN_ID>/jobs" \
 ```
 
 Key diagnostics:
-- `status=queued, conclusion=null` → job never started (runner unavailable).
+- `status=queued, conclusion=null` → assignment/start not established; inspect runner eligibility, availability, workflow/ref authorization and concurrency before attributing a cause.
 - `status=completed, conclusion=failure` → read log.
 
 ## Step 4 — Inspect available runners
@@ -160,3 +160,9 @@ start until infra changes.
 
 - `references/centraldark-runner-layout.md` — CentralDark-specific runner
   layout and known busy/offline pattern.
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## !ANTECIPAR — eligibility before waiting (13/12/2026)
+
+Read [transition and anticipation](../../centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação), F16/C21–C25. A queued job alone does **not** identify the cause. Match exact HEAD/run/job and requested labels, then compare repository and organization runner groups, repository/workflow/ref allowlists, online/busy state, workflow concurrency/approvals and actual assignment. Record each independently; use logs only for started jobs. On #2280 HEAD 8bd3b29141dc, job 150924441801 in run 49064785586 requested self-hosted + Linux, with no assigned runner. Repo runner centraldark-hostinger-1 was offline; Contabo group runner online and idle, but its restricted list of ten authorized MAIN workflows excluded porta-de-entrada.yml. Repo queue snapshot: 966 queued / 3 in_progress. This establishes missing eligible runner at the observation, not a code failure or permanent outage. Reuse #2271 and the trusted existing selector to reconcile hosted fallback for unauthorized/untrusted refs; do not broaden trusted runner group or bypass gates. Verify actual job assignment/log and same-HEAD result after correction. [GitHub routing](https://docs.github.com/en/actions/reference/runners/self-hosted-runners).
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->

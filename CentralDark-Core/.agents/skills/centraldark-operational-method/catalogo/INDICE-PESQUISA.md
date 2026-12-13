@@ -28,6 +28,7 @@
 | Deploy, esteira, GitHub e VPS | Esteira Motor + Intent Router | `workflow`, `VPS`, `CI` |
 | Integrar VS Code e observabilidade | VS Code Log Bridge | `vscode`, `log` |
 | Programar, procurar símbolos/referências, diagnosticar, testar e compilar no Visual Studio | [CentralDark · Visual Studio Build](../Skills/centraldark-visual-studio-build/SKILL.md) + [criterios](../Skills/centraldark-visual-studio-build/criterios/README.md) + [roadmap/funil](../Skills/centraldark-visual-studio-build/criterios/ROADMAP.md) | `Visual Studio`, `MSBuild`, `WinUI`, `MSVC`, `vcpkg`, `localizar_funcao`, `buscar_referencias`, `listar_erros_compilacao`, `inspecionar_falha`, `executar_testes`, `compilar_alteracoes` |
+| Criar, revisar, testar ou avaliar servidor MCP | [mcp-builder](../Skills/mcp-builder/SKILL.md) + [checkpoint](../Skills/mcp-builder/checkpoint/README.md) | `MCP`, `Model Context Protocol`, `FastMCP`, `MCP SDK`, `tools`, `resources`, `prompts`, `MCP Inspector` |
 
 ## Capacidades CentralDark disponíveis na Skill-Mãe
 
