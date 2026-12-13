@@ -7,6 +7,8 @@ hermesNpmLib.buildPnpmPackage {
   dirs = [
     "apps/desktop"
     "apps/shared"
+    "apps/bootstrap-installer/scripts/release-feed-dev.ts"
+    "CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
     "scripts/build/webapp.mjs"
     "scripts/build/node-deps.mjs"
     "scripts/build/node-deps-lock.mjs"
