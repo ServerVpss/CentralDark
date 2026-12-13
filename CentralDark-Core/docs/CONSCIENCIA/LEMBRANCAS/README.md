@@ -99,6 +99,11 @@ permanecer expira e não engorda a Casa.
 
 ---
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**Lembrança operacional — 13/12/2026:** quando a missão exigir alternar terminal, MCP, API, navegador, UIA, Casa ou Hermes, recuperar [aprendizado de transição](../APRENDIZADOS.md#aprendizado--transição-entre-ferramentas-com-prova-e-antecipar-13122026) e [receita !EVOLVE](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação). Não repetir ações incertas, nem esperar passivamente se há frente independente autorizada. Reutilizar último PASS e checkpoint; distinguir save visual, bytes, runtime e efeito. Sem prova atual, marcar lacuna e próximo cursor.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Como funciona (o fluxo)
 
 ```text
