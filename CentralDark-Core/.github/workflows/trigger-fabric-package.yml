@@ -25,7 +25,7 @@ jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
     if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true)
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
@@ -61,7 +61,7 @@ jobs:
           }
           echo "HEAD_SHA=$actual"
 
-      - name: 🐍 Provar Python nativo do self-hosted
+      - name: 🐍 Provar Python nativo do runner
         shell: bash
         run: |
           set -euo pipefail
@@ -70,7 +70,7 @@ jobs:
           python3 - <<'PY'
           import sys
           assert sys.version_info >= (3, 11), sys.version
-          print("PYTHON_NATIVE_SELF_HOSTED=PASS")
+          print("PYTHON_NATIVE_RUNNER=PASS")
           print("PYTHON_EXECUTABLE=" + sys.executable)
           print("PYTHON_VERSION=" + ".".join(map(str, sys.version_info[:3])))
           PY
