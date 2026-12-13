@@ -32,7 +32,7 @@ import re
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field as dataclass_field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -762,7 +762,7 @@ class MutationDecision:
     allowed: bool
     code: str
     message: str
-    detail: dict = field(default_factory=dict)
+    detail: dict = dataclass_field(default_factory=dict)
 
     @property
     def denied(self) -> bool:
@@ -1447,26 +1447,41 @@ def _git_value(repo_root: str, *git_args: str) -> str:
     return value
 
 
+def _git_scope_identity(repo_root: str, *, discover_core: bool = False) -> tuple[str, str]:
+    owner = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..',
+                         'scripts', 'trigger-fabric', 'verify_repo_contract.py')
+    mode = "--git-core-identity" if discover_core else "--git-path-identity"
+    proof = subprocess.run(
+        [sys.executable, owner, mode, os.path.abspath(repo_root)],
+        check=False, capture_output=True, text=True, encoding='utf-8',
+    )
+    if proof.returncode != 0:
+        raise ValueError("GIT_PROOF_UNAVAILABLE")
+    identity = json.loads(proof.stdout)
+    return identity["git_root"], identity["core_prefix"]
+
+
 def canonical_identity(repo_root: str, canonical_ref: str = "") -> dict:
     """Return the canonical tree and SKILL hash from a Git target/ref."""
-    root = os.path.abspath(repo_root)
-    skill_path = os.path.join(root, GATE_CANONICAL_PATH, "SKILL.md")
+    root, prefix = _git_scope_identity(repo_root, discover_core=True)
+    tree_path = f"{prefix}/{GATE_CANONICAL_PATH}" if prefix else GATE_CANONICAL_PATH
+    skill_path = os.path.join(root, *tree_path.split("/"), "SKILL.md")
     if canonical_ref:
         result = subprocess.run(
-            ["git", "-C", root, "show", f"{canonical_ref}:{GATE_CANONICAL_PATH}/SKILL.md"],
+            ["git", "-C", root, "show", f"{canonical_ref}:{tree_path}/SKILL.md"],
             check=False,
             capture_output=True,
         )
         if result.returncode != 0 or not result.stdout:
             raise ValueError("META_LUPA_CANONICAL_MISSING")
         skill_bytes = result.stdout
-        tree_sha = _git_value(root, "rev-parse", f"{canonical_ref}:{GATE_CANONICAL_PATH}")
+        tree_sha = _git_value(root, "rev-parse", f"{canonical_ref}:{tree_path}")
     else:
         if not os.path.isfile(skill_path):
             raise ValueError("META_LUPA_CANONICAL_MISSING")
         with open(skill_path, "rb") as handle:
             skill_bytes = handle.read()
-        tree_sha = _git_value(root, "rev-parse", "HEAD:" + GATE_CANONICAL_PATH)
+        tree_sha = _git_value(root, "rev-parse", "HEAD:" + tree_path)
     skill_sha256 = hashlib.sha256(skill_bytes).hexdigest()
     head_sha = _git_value(root, "rev-parse", "HEAD")
     return {
@@ -1719,15 +1734,18 @@ def _git_value_or_none(repo_root: str, *args: str) -> str | None:
 def _git_target_exists(repo_root: str, target: str, treeish: str = "HEAD") -> bool:
     normalized = target.replace("\\", "/")
     target_path = PurePosixPath(normalized)
-    if target_path.is_absolute() or ".." in target_path.parts:
+    if (target_path.is_absolute() or not target_path.parts
+            or ".." in target_path.parts or ":" in normalized):
         return False
     try:
+        git_root, prefix = _git_scope_identity(repo_root)
+        path = f"{prefix}/{target_path.as_posix()}" if prefix else target_path.as_posix()
         result = subprocess.run(
-            ["git", "-C", os.path.abspath(repo_root), "cat-file", "-e", f"{treeish}:{normalized}"],
+            ["git", "-C", git_root, "cat-file", "-e", f"{treeish}:{path}"],
             check=False,
             capture_output=True,
         )
-    except OSError:
+    except (OSError, ValueError):
         return False
     return result.returncode == 0
 

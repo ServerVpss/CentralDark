@@ -59,6 +59,21 @@ def inspect_external_runner_dependencies(root):
     return findings
 
 
+def git_worktree_identity(root):
+    """Return the physical Git root and native prefix of a worktree directory."""
+    git = ['git', '-C', str(root), 'rev-parse']
+    git_root = Path(subprocess.check_output(
+        [*git, '--show-toplevel'], encoding='utf-8').rstrip('\r\n')).resolve()
+    raw = subprocess.check_output([*git, '--show-prefix'], encoding='utf-8').rstrip('\r\n')
+    prefix = raw.removesuffix('/')
+    parts = prefix.split('/') if prefix else []
+    if (raw and not raw.endswith('/') or
+            any(part in ('', '.', '..') or '\\' in part for part in parts) or
+            not os.path.samefile(git_root.joinpath(*parts), root)):
+        raise ValueError('GIT_CORE_PREFIX_INVALID')
+    return git_root, prefix
+
+
 def inspect_workflow_locations(root):
     """Definition identity and GitHub entrypoint materialization are different facts."""
     root = root.resolve()
@@ -578,6 +593,15 @@ def self_test_deviations():
 
 
 args = sys.argv[1:]
+if len(args) == 2 and args[0] in ('--git-core-identity', '--git-path-identity'):
+    try:
+        root = resolve_contract_root(args[1]) if args[0] == '--git-core-identity' else Path(args[1]).resolve()
+        git_root, prefix = git_worktree_identity(root)
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+        print(json.dumps({'status': 'UNKNOWN', 'reason': type(exc).__name__}))
+        sys.exit(2)
+    print(json.dumps({'git_root': str(git_root), 'core_prefix': prefix}))
+    sys.exit(0)
 if args == ['--self-test-deviations']:
     self_test_deviations()
     sys.exit(0)

@@ -15,13 +15,13 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scripts.meta_lupa import (  # noqa: E402
     odds, prob, posterior, entropia, voi, usage_id, _read_ledger,
-    _ledger_path, _record_hash, record_hash_legacy, record_hash_valid, sanitize,
-    attested_targets, attested_orphan_resolvers,
+    _record_hash, record_hash_legacy, record_hash_valid, sanitize,
+    attested_targets,
     REGISTRATION_ENV,
     calculate_evolution, evolution_fingerprint, level_from_xp,
     tier_for_level, xp_next,
     LedgerMutationDenied, append_record_atomic, guarded_destructive_operation,
-    ledger_integrity, canonical_identity, _gate_digest,
+    ledger_integrity, canonical_identity, _gate_digest, _git_target_exists,
 )
 
 SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -152,6 +152,78 @@ def _run_gate(receipt, operation="operation", missing=False):
     finally:
         if os.path.exists(path):
             os.unlink(path)
+
+
+def test_gate_canonical_tree_resolves_from_core_and_git_root():
+    git_root = subprocess.check_output(
+        ["git", "-C", REPO_ROOT, "rev-parse", "--show-toplevel"], text=True
+    ).strip()
+    core = canonical_identity(REPO_ROOT, "HEAD")
+    top = canonical_identity(git_root, "HEAD")
+    assert core == top
+    assert canonical_identity(REPO_ROOT)["tree_sha"] == core["tree_sha"]
+
+
+def test_operation_receipt_target_is_bound_to_explicit_git_or_core_root():
+    git_root = subprocess.check_output(
+        ["git", "-C", REPO_ROOT, "rev-parse", "--show-toplevel"], text=True
+    ).strip()
+    logical = ".agents/skills/meta-lupa/SKILL.md"
+    from pathlib import Path
+    prefix = Path(REPO_ROOT).resolve().relative_to(Path(git_root).resolve()).as_posix()
+    tree_path = logical if prefix == "." else f"{prefix}/{logical}"
+    assert _git_target_exists(REPO_ROOT, logical)
+    assert _git_target_exists(git_root, tree_path)
+    if prefix != ".":
+        assert not _git_target_exists(REPO_ROOT, tree_path)
+    assert not _git_target_exists(REPO_ROOT, "../" + logical)
+    assert not _git_target_exists(REPO_ROOT, "/" + logical)
+    assert not _git_target_exists(REPO_ROOT, "C:/" + logical)
+    assert not _git_target_exists(REPO_ROOT, logical + ".missing")
+    assert not _git_target_exists(REPO_ROOT, logical, "refs/heads/missing")
+
+
+def test_gate_canonical_tree_accepts_windows_aliases():
+    if os.name != "nt":
+        return
+    import ctypes
+    from ctypes import wintypes
+    get_short = ctypes.windll.kernel32.GetShortPathNameW
+    get_short.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+    get_short.restype = wintypes.DWORD
+    for nested in (False, True):
+        with tempfile.TemporaryDirectory(prefix="cd-lupa-path-") as tmp:
+            from pathlib import Path
+            top = Path(tmp).resolve()
+            core = top / "Nested Core" if nested else top
+            skill = core / ".agents" / "skills" / "meta-lupa"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_bytes(b"fixture\n")
+            for marker in ("CENTRALDARK_AI_BOOT.yaml", "LEIA-ME-IA.md"):
+                (core / marker).write_bytes(b"fixture\n")
+            for command in (["init", "-q"], ["add", "."],
+                            ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                             "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"]):
+                subprocess.run(["git", "-C", str(top), *command], check=True, capture_output=True)
+            long = str(core)
+            expected = canonical_identity(long, "HEAD")
+            buf = ctypes.create_unicode_buffer(32768)
+            n = get_short(long, buf, len(buf))
+            aliases = [long.lower(), "\\\\?\\" + long, tmp if not nested else os.path.join(tmp, core.name)]
+            if 0 < n < len(buf):
+                aliases.append(buf.value)
+            for alias in aliases:
+                assert os.path.samefile(alias, long)
+                assert canonical_identity(alias, "HEAD") == expected
+                assert canonical_identity(alias)["tree_sha"] == expected["tree_sha"]
+                assert _git_target_exists(alias, ".agents/skills/meta-lupa/SKILL.md")
+                assert not _git_target_exists(alias, "../.agents/skills/meta-lupa/SKILL.md")
+            try:
+                canonical_identity(long, "refs/heads/missing")
+            except ValueError as exc:
+                assert str(exc) == "META_LUPA_CANONICAL_MISSING"
+            else:
+                raise AssertionError("missing ref accepted")
 
 
 def test_gate_cases_a_h_fail_closed_and_positive():
@@ -361,7 +433,6 @@ def test_commit_trailers_present():
 
 def test_boot_marker_in_entry_files():
     # CLAUDE.md / AGENTS.md / README.md devem conter marcadores
-    import subprocess
     repo = os.path.dirname(SKILL)
     for fn in ("CLAUDE.md", "AGENTS.md", "README.md"):
         p = os.path.join(repo, fn)
@@ -372,7 +443,6 @@ def test_boot_marker_in_entry_files():
 
 def test_absence_blocks_boot():
     # a skill ausente no path canonico deve impedir BOOT (sem renomear pasta viva)
-    import importlib.util
     fake = os.path.join(tempfile.gettempdir(), "no_lupa_skill_dir")
     os.makedirs(fake, exist_ok=True)
     # usage_id depende de skill_commit_sha/workspace_head, mas o BOOT exige skill presente
@@ -717,7 +787,7 @@ def test_attest_ledger_idempotent_and_divergent():
         # mesma atestacao: ATTESTATION_EXISTS sem anexar
         r2 = subprocess.run(cmd, capture_output=True, text=True)
         assert r2.returncode == 0 and "ATTESTATION_EXISTS" in r2.stdout
-        lines = [l for l in open(tf.name, encoding="utf-8") if '"ATTESTATION"' in l]
+        lines = [line for line in open(tf.name, encoding="utf-8") if '"ATTESTATION"' in line]
         assert len(lines) == 1  # nao duplicou
         # divergente (mesmo usage_id, outro reason): rejeitada
         r3 = subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_idem",

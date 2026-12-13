@@ -75,6 +75,10 @@ jobs:
         id: authority
         run: node scripts/lupa/authority-approval.mjs
 
+      - name: Instalar dependencias MCP do contrato (lockfile)
+        shell: bash
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
+
       - name: 🔹 Gate global — Trigger Fabric + runner policy + self-healing contract
         shell: bash
         run: |
