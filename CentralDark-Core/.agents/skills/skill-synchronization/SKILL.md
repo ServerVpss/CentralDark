@@ -34,6 +34,10 @@ RUNTIME_SEAL_BINDS_TO_MAIN_SHA=true
 
 Only skills with centraldark_autosync: true are in automatic scope. This avoids bulk-enabling unrelated third-party/security skills. Resolve the pinned canonical tree at CentralDark-Core/.agents/skills (legacy .agents/skills only when it is the sole source). An additional centraldark_autosync_references: true in a skill frontmatter explicitly opts in its direct tracked regular references/*.md files; the existing hash, backup, writer lock and drift checks apply to each. No scripts, nested directories, symlinks, or other skills enter this reference scope. A previously sealed reference removed from the canonical inventory or opt-in scope is preserved if still present in the runtime, reported as ORACLE_REQUIRED_RUNTIME_RETAINED_REFERENCE, and prevents MAIN_RUNTIME_LOCK=PASS until explicitly reconciled. The seal proves current authorized targets and known retained references, not an inventory of every untracked runtime file.
 
+**Fechamento integral transversal (CHEFE, 11/12/2026):** herdar a política comum da [Skill Mãe](../centraldark-operational-method/SKILL.md). O escopo de `--check|--apply|--seal` documentado acima continua restrito aos opt-ins existentes; não afirmar cobertura de scripts, assets ou subpastas pelo sync Markdown. Para cada skill/setor materialmente afetado, identificar os destinos autorizados e usar a receita de pacote integral existente do respectivo owner, backup, lock, inventário pinado e readback de todos os arquivos. Reconciliar os owners interdependentes na mesma missão; não habilitar opt-ins por efeito colateral nem criar novo motor. Bytes iguais não provam carregamento. Executar as etapas autorizadas disponíveis e registrar exclusivamente fronteiras reais ainda não resolvidas. A ampliação executável do sincronizador exige seu próprio teste de regressão e contraprova, não é presumida por este texto.
+
+**Pacote integral explicitamente escopado:** para `segredo-agente-remoto`, após confirmar o SHA atual e admitido da MAIN, usar `CENTRALDARK_SKILL_SYNC_REF=<sha-completo> bash CentralDark-Core/scripts/skill-sync-check.sh --check --package segredo-agente-remoto`. Reconciliar desvios antes de usar `--apply --package segredo-agente-remoto`. Esse modo só seleciona a skill nomeada e usa o mesmo lock, backup e comparação por SHA-256. `PACKAGE_FULL=PASS` cobre os destinos de arquivo do sincronizador; não vale como selo global, pacote da biblioteca ChatGPT nem prova de consumo.
+
 ## Receita SSH visual — consumo e sync
 
 A receita `CASA_EXISTING_SSH_TERMINAL_TO_LINUX` permanece dona da Skill Mãe/Visual/Ops; este owner **somente sincroniza bytes canônicos** das skills opt-in.
@@ -184,6 +188,8 @@ CHEFE autorizou **execucao operacional continua sem micro-passos** no escopo Cen
 
 **NEXT_CURSOR:** `PR_HEAD_CURRENT -> SAME_SHA_TEST -> MERGE_GATE -> MAIN_FAST_FORWARD -> SKILL_SYNC_HASH_READBACK -> HERMES_SESSION_LOAD -> GOAL_EXECUTION -> RECEIPT -> HUD_SEAL`. `PR != MAIN`; `SYNCED != LOADED`; `CODE != RUNTIME`; `UNKNOWN != PASS`.
 
+**Filhos materializados da Skill Mãe:** quando uma skill existente passa a ser filha canônica em `centraldark-operational-method/Skills/`, sincronizar o pacote integral do mesmo owner (entrypoint, metadados, assets, checkpoint e recursos realmente presentes), preservar a mesma identidade ChatGPT quando já existir e registrar explicitamente recursos referenciados mas ausentes. Não criar cópia concorrente na raiz Hermes; o runtime deve consumir o filho pela Skill Mãe/external_dirs ou mecanismo vigente.
+
 ## Success
 
 MAIN_SHA=<current origin/main>
@@ -220,3 +226,9 @@ Ha drift entre `hermes-agent` e `systematic-debugging` do projeto e do runtime; 
 **Estados independentes:** `CONFIGURED != VISIBLE != SESSION_LOADED != EXECUTED != EFFECT_PROVED`. `--check` nao altera config. O sincronizador de skills opt-in continua sem copiar a biblioteca inteira ou criar outro catalogo/cron.
 
 **NEXT_CURSOR:** comprovar uma consulta da sessao Hermes viva, avaliar limite de indexacao/token, reconciliar drift com Oracle e preservar Windows Casa como fonte independente.
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+## Transição entre superfícies: efeito, conteúdo e consumo
+
+Apply [the Skill Mae transition/anticipation recipe](../centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) for F09/F10/F11/F12/F13/F15/F17 and C26–C30. A disabled save button or visible icon is only a UI observation; reopen the same entry and independently compare revision, manifest and bytes. A mismatch is not proven cache until discriminated. Package validity, missing references, sync, discovery, session loading and actual effect are separate. Identify the committed PM environment for Hermes; do not infer its dependency closure from a bare interpreter. Preserve previous proven surfaces, repair only causal drift, and continue independent authorized work while a gate is pending. Reuse the existing verification script and receipt; no second root skill or sync engine.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
