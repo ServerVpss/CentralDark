@@ -91,3 +91,43 @@ FIXED_POINT: PENDENTE
 - [x] C06 — biblioteca ChatGPT exibe o olho CentralDark no `mcp builder`.
 - [ ] C07 — readback nativo do conteúdo ChatGPT.
 - [ ] C08 — MAIN admitida e relida.
+
+
+## Reconciliação com MAIN — 13/12/2026
+
+```yaml
+MISSION_ID: CD-SKILL-FULLSYNC-MCP-BUILDER-20261213
+CHECKPOINT_ID: C03-PR2280-RECONCILIADO
+DELTA_ID: D03-PR2280-RECONCILE-MAIN
+FINDING_ID: F03
+DATA_ISO: 2026-12-13T01:04:29.2087140-03:00
+AGENTE: SOL
+OWNER: PR #2280 + Skill Mae + mcp-builder
+REPO: ServerVpss/CentralDark
+BRANCH: fix/centraldark-fullsync-transversal-20261211
+MAIN_SHA: c107faa8c5e86fbbd7dc858e42f25d325d5c7760
+HEAD_SHA: 8e1bf1109ce636de8914762a3e4602c4000ad1aa
+BLOB_SHA: fd82356a6837323a71aa28003e475f48fe13789a
+ARQUIVO: CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md
+LINHA: bloco CENTRALDARK_MCCC_PROPAGACAO_20261212 + catalogo de filhos
+DESCOBERTA: Dos 20 arquivos do #2280, somente a Skill Mae havia mudado na MAIN desde a base comum.
+HIPOTESE: Merge de duas vias preservando os 19 blobs do PR e reconciliando somente a Skill Mae elimina o conflito sem regressao de owners.
+CAUSA: MAIN e #2280 adicionaram o bloco !MCCC no mesmo cone textual com redacao de propagacao parcialmente diferente.
+BASELINE_T0: #2280 mergeable=false; branch 19 commits; diverged com MAIN, behind=8.
+MENOR_DELTA: Arvore baseada na MAIN atual + 19 blobs intactos do PR + Skill Mae reconciliada; merge commit com dois pais; update_ref fast-forward com expected_sha e force=false.
+TESTE: compare MAIN..HEAD; PR metadata; readback Skill Mae.
+RESULTADO_T1: compare_status=ahead; ahead=20; behind=0; PR mergeable=true; 20 arquivos; MCCC=true; FULLSYNC=true; owner skill-synchronization=true; mcp-builder child=true.
+CONTRAPROVA: Nenhum outro arquivo do PR tinha alteracao concorrente na MAIN; bit executavel de skill-sync-check.sh preservado 100755; branch movida sem force.
+EVIDENCIA_SHA256: 099e05645ed650b2e8653b3c79c3b2b6593472e918ec179f5c08e2bb8f86cfb9
+RECIBO: https://github.com/ServerVpss/CentralDark/pull/2280
+STATUS: PR_RECONCILIADO; MERGEABLE; MAIN_AINDA_PENDENTE
+DEPENDENCIAS: gates obrigatorios do novo HEAD; promocao canônica; readback MAIN; HERMES_LOADED; CHATGPT_NATIVE_READBACK
+ULTIMO_PASS: HEAD 8e1bf1109ce636de8914762a3e4602c4000ad1aa — ahead=20 behind=0 mergeable=true
+NEXT_CURSOR: GATES_HEAD_2280_THEN_PROMOTE_MAIN_READBACK_AND_FINAL_FULLSYNC
+FIXED_POINT: PENDENTE
+```
+
+- [x] C09 — conflito textual com MAIN reconciliado sem force.
+- [ ] C10 — gates do novo HEAD.
+- [ ] C11 — promoção canônica e readback MAIN.
+- [ ] C12 — readback nativo ChatGPT e carregamento Hermes.
