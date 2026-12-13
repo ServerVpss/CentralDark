@@ -152,6 +152,7 @@ export function confrontPerceptionEvidence(results) {
   const failedRoles = REQUIRED_ROLES.filter((role) => items.some((item) => item?.role === role && item?.status !== 'OK'));
   const independenceClusters = new Map();
   const evidenceClusters = new Map();
+  const provenance = [];
   const unprovenRoles = [];
   const tests = [];
 
@@ -166,6 +167,7 @@ export function confrontPerceptionEvidence(results) {
     if (provenMaterial) {
       if (independenceKey !== 'UNKNOWN') addCluster(independenceClusters, independenceKey, item.role);
       addCluster(evidenceClusters, evidenceRef.toLowerCase(), item.role);
+      provenance.push({ role: item.role, key: independenceKey, ref: evidenceRef.toLowerCase() });
     }
 
     const recommendedTest = normalizeText(finding.recommended_test);
@@ -179,7 +181,35 @@ export function confrontPerceptionEvidence(results) {
     .filter(([, roles]) => roles.length > 1)
     .map(([value, roles]) => ({ basis: 'evidence_ref', value, roles }));
   const allFourCompleted = missingRoles.length === 0 && successfulRoles.size === REQUIRED_ROLES.length;
-  const effectiveIndependentCount = Math.min(independenceClusters.size, evidenceClusters.size);
+  // Shared reference OR dependency key creates an edge. Use transitive closure.
+  const parent = provenance.map((_, i) => i);
+  const find = (i) => {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+    return i;
+  };
+  const unite = (a, b) => { parent[find(a)] = find(b); };
+  const firstByToken = new Map();
+  provenance.forEach((item, i) => {
+    const tokens = ['ref:' + item.ref];
+    if (item.key !== 'UNKNOWN') tokens.push('key:' + item.key);
+    for (const token of tokens) {
+      if (firstByToken.has(token)) unite(i, firstByToken.get(token));
+      else firstByToken.set(token, i);
+    }
+  });
+  const components = new Map();
+  provenance.forEach((item, i) => {
+    const component = components.get(find(i)) || [];
+    component.push(item.role);
+    components.set(find(i), component);
+  });
+  const unknownIndependenceRoles = [...new Set(provenance
+    .filter((item) => item.key === 'UNKNOWN').map((item) => item.role))];
+  // Unknown dependence could connect all components. Even separate labels
+  // are provenance candidates, not proof of conditional independence.
+  const effectiveIndependentCount = unknownIndependenceRoles.length
+    ? (independenceClusters.size ? 1 : 0)
+    : components.size;
   const uniqueUnprovenRoles = [...new Set(unprovenRoles)];
 
   return Object.freeze({
@@ -191,6 +221,9 @@ export function confrontPerceptionEvidence(results) {
     explicit_independence_keys: [...independenceClusters.keys()],
     explicit_evidence_refs: [...evidenceClusters.keys()],
     effective_independent_count: effectiveIndependentCount,
+    dependency_components: [...components.values()],
+    unknown_independence_roles: unknownIndependenceRoles,
+    conditional_independence_proven: false,
     correlated_clusters: [...correlatedByIndependence, ...correlatedByEvidence],
     unproven_roles: uniqueUnprovenRoles,
     discriminating_tests: tests,

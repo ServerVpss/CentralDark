@@ -205,3 +205,35 @@ C_{test}
 
 A reancoragem só merece repetição instrumental quando acrescenta calibração, reduz entropia, encontra drift ou altera o próximo movimento.
 
+
+## 9. Bayes exato, Naive Bayes condicionado e grafo de dependencia
+
+<!-- CENTRALDARK_BAYES_DEPENDENCY_20261213 -->
+Naive Bayes so fatoriza a verossimilhanca quando as evidencias sao
+condicionalmente independentes sob H e sob nao-H. Rotulos, modelos e respostas
+diferentes nao demonstram essa propriedade. Quando houver dependencia, estimar
+um LR conjunto defensavel para o cluster ou fatores condicionais calibrados.
+Sem base, declarar NAO CALCULAVEL; nao escolher arbitrariamente o maior LR.
+
+HERMES-CORE/core/perception-orchestra.mjs une transitivamente observacoes que
+compartilham referencia ou chave de dependencia. A contagem conservadora nao
+prova independencia estatistica. Chave UNKNOWN impede aumento de confianca.
+A MetaLupa usa log-odds e soma estavel; prior, LR e entropia validam dominio.
+LR zero finito e admissivel com base declarada; negativo/NaN/infinito nao.
+A API posterior e CLI --lr calculam fatores condicionais fornecidos, nao
+verificam independencia. Para inferencia por cluster: --prior P
+--cluster-evidence evidence.json; objeto com clusters, lista de objetos
+cluster_id, evidence_refs, dependency_keys, lr, lr_basis. Para mais de um
+cluster, conditional_independence_verified: true e independence_basis
+observavel. IDs/referencias/chaves sobrepostos, base UNKNOWN ou LR invalido
+sao recusados. Declaracao do chamador nao autentica a prova; guardar
+proveniencia e contraprova. Sem dados, usar classificacao ordinal.
+
+TLC23/Horn/Herbrand continua juiz dedutivo de premissas obrigatorias,
+contradicao e ponto fixo; cobertura nao e posterior. HERMES TRISMEGISTUS
+context gate distingue fonte e interpretacao, sem servir de probabilidade.
+Beta e Brier exigem resultados rotulados e base empirica; nenhum treinamento
+ou calibracao real decorre de exemplo numerico.
+Recibos: https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7671001489
+e https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7671027942 .
+<!-- /CENTRALDARK_BAYES_DEPENDENCY_20261213 -->

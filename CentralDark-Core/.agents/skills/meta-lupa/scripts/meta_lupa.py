@@ -448,24 +448,85 @@ def evaluate(data: dict) -> dict:
 
 
 def odds(p: float) -> float:
-    if p <= 0 or p >= 1:
-        raise ValueError("prior deve estar estritamente em (0,1); 0 e 1 tornam crenca dogmatica")
+    if not math.isfinite(p) or not 0 < p < 1:
+        raise ValueError("prior deve ser finito e estritamente em (0,1)")
     return p / (1 - p)
 
 
 def prob(o: float) -> float:
+    if not math.isfinite(o) or o < 0:
+        raise ValueError("odds devem ser finitas e nao negativas")
     return o / (1 + o)
 
 
 def posterior(prior: float, lrs: list[float]) -> float:
-    o = odds(prior)
-    for lr in lrs:
-        o *= lr
-    return prob(o)
+    """Bayes for supplied conditional LR factors, not independence inference."""
+    odds(prior)
+    factors = list(lrs)
+    if any(not math.isfinite(lr) or lr < 0 for lr in factors):
+        raise ValueError("LR deve ser finito e nao negativo")
+    if not factors:
+        return prior
+    if 0 in factors:
+        return 0.0
+    log_odds = math.fsum([
+        math.log(prior), -math.log1p(-prior),
+        *(math.log(lr) for lr in factors),
+    ])
+    if log_odds >= 0:
+        return 1.0 / (1.0 + math.exp(-log_odds))
+    weight = math.exp(log_odds)
+    return weight / (1.0 + weight)
+
+
+def posterior_by_clusters(prior: float, clusters: list[dict], *,
+                          conditional_independence_verified: bool = False,
+                          independence_basis: str = "") -> float:
+    """One defensible joint LR per distinct provenance cluster.
+
+    Caller must substantiate independence under H and not-H; labels alone do
+    not establish it. Never multiply or silently discard overlapping clusters.
+    """
+    odds(prior)
+    if not isinstance(clusters, list) or not clusters:
+        raise ValueError("evidence clusters required")
+    def known(value):
+        if not isinstance(value, str) or value.strip().casefold() in {"", "unknown"}:
+            raise ValueError("known evidence provenance required")
+        return value.strip().casefold()
+    def keys(value):
+        if not isinstance(value, list) or not value:
+            raise ValueError("nonempty evidence provenance list required")
+        return {known(item) for item in value}
+    if len(clusters) > 1:
+        if conditional_independence_verified is not True:
+            raise ValueError("conditional independence basis required")
+        known(independence_basis)
+    seen_ids, seen_refs, seen_dependencies = set(), set(), set()
+    factors = []
+    for cluster in clusters:
+        if not isinstance(cluster, dict):
+            raise ValueError("invalid evidence cluster")
+        cluster_id = known(cluster.get("cluster_id"))
+        refs = keys(cluster.get("evidence_refs"))
+        deps = keys(cluster.get("dependency_keys"))
+        known(cluster.get("lr_basis"))
+        if cluster_id in seen_ids or refs & seen_refs or deps & seen_dependencies:
+            raise ValueError("overlapping evidence clusters: joint LR required")
+        seen_ids.add(cluster_id)
+        seen_refs.update(refs)
+        seen_dependencies.update(deps)
+        lr = cluster.get("lr")
+        if isinstance(lr, bool) or not isinstance(lr, (int, float)):
+            raise ValueError("numeric LR with provenance required")
+        factors.append(lr)
+    return posterior(prior, factors)
 
 
 def entropia(p: float) -> float:
-    if p <= 0 or p >= 1:
+    if not math.isfinite(p) or not 0 <= p <= 1:
+        raise ValueError("probabilidade deve ser finita e estar em [0,1]")
+    if p == 0 or p == 1:
         return 0.0
     return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
 
@@ -2098,7 +2159,8 @@ def cmd_promote_operation_receipt(args) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description="MetaLupa Bayesiana - calculo deterministico + auto-registro")
     ap.add_argument("--prior", type=float, help="probabilidade prior em (0,1)")
-    ap.add_argument("--lr", type=float, nargs="*", default=[], help="likelihood ratios")
+    ap.add_argument("--lr", type=float, nargs="*", default=[], help="raw conditional LR factors; no independence verification")
+    ap.add_argument("--cluster-evidence", help="JSON of joint LRs and evidence provenance")
     ap.add_argument("--entropia", type=float, help="calcula H(p) para p dado")
     ap.add_argument("--voi", nargs=3, type=float, metavar=("ANTES", "DEPOIS", "CUSTO"), help="valor esperado da informacao")
 
@@ -2244,14 +2306,31 @@ def main() -> None:
     if args.cmd:
         sys.exit(args.func(args))
 
-    if args.entropia is not None:
-        print(f"H({args.entropia:.4f}) = {entropia(args.entropia):.4f} bits")
-    if args.prior is not None:
-        post = posterior(args.prior, args.lr)
-        h0 = entropia(args.prior)
-        h1 = entropia(post)
-        print(f"prior={args.prior} LR={args.lr} -> posterior={post:.4f}")
-        print(f"entropia antes={h0:.4f} depois={h1:.4f} reducao={h0 - h1:.4f}")
+    try:
+        if args.cluster_evidence and (args.prior is None or args.lr):
+            raise ValueError("--cluster-evidence requires --prior and excludes --lr")
+        if args.entropia is not None:
+            print(f"H({args.entropia:.4f}) = {entropia(args.entropia):.4f} bits")
+        if args.prior is not None:
+            if args.cluster_evidence:
+                evidence = json.loads(Path(args.cluster_evidence).read_text(encoding="utf-8"))
+                if not isinstance(evidence, dict):
+                    raise ValueError("evidence object required")
+                post = posterior_by_clusters(
+                    args.prior, evidence.get("clusters"),
+                    conditional_independence_verified=evidence.get("conditional_independence_verified", False),
+                    independence_basis=evidence.get("independence_basis", ""),
+                )
+                print(f"prior={args.prior} mode=DECLARED_CLUSTER_LR -> posterior={post:.4f}")
+            else:
+                post = posterior(args.prior, args.lr)
+                print(f"prior={args.prior} LR={args.lr} -> posterior={post:.4f}")
+                print("mode=RAW_CONDITIONAL_FACTORS independence_not_validated")
+            h0 = entropia(args.prior)
+            h1 = entropia(post)
+            print(f"entropia antes={h0:.4f} depois={h1:.4f} reducao={h0 - h1:.4f}")
+    except (ValueError, OverflowError, OSError) as exc:
+        ap.error(str(exc))
     if args.voi is not None:
         a, d, c = args.voi
         print(f"VOI = {voi(a, d, c):.4f}")

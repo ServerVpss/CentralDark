@@ -445,6 +445,16 @@ Para dependências desconhecidas, calcular dois cenários:
 
 Se a decisão mudar entre os cenários, marcar `SENSÍVEL À DEPENDÊNCIA`.
 
+**Dependencia transitiva e Naive Bayes:** agrupar por componentes conexos de
+proveniencia (referencia OU chave compartilhada), inclusive ligacoes indiretas.
+Independencia condicional sob H e nao-H exige base; UNKNOWN impede aumento
+de confianca. Usar --cluster-evidence para LRs conjuntos com proveniencia,
+sem multiplicar clusters sobrepostos. --lr calcula fatores condicionais
+fornecidos, nao prova independencia nem autoriza.
+A [receita matematica](references/matematica-e-calibracao.md#9-bayes-exato-naive-bayes-condicionado-e-grafo-de-dependencia)
+e HERMES-CORE concentram o mecanismo; Horn/TLC23 exige premissas comprovadas
+e ausencia de contradicao. Sem nova skill ou gate.
+
 ### 5. Atualizar a crença
 
 Usar odds para múltiplas evidências:
