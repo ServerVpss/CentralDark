@@ -89,12 +89,24 @@ apps/
 !apps/shared/**
 !apps/desktop/
 !apps/desktop/**
+# Browser renderer imports the installer brand and DEV release feed.
+!apps/bootstrap-installer/
+apps/bootstrap-installer/**
+!apps/bootstrap-installer/package.json
+!apps/bootstrap-installer/scripts/
+!apps/bootstrap-installer/scripts/release-feed-dev.ts
+!apps/bootstrap-installer/src/
+!apps/bootstrap-installer/src/**
 apps/desktop/dist/
 apps/desktop/dist-webapp/
 apps/desktop/build/
 apps/desktop/release/
 # The negations above override the global dependency and secret rules.
 apps/**/node_modules
+apps/bootstrap-installer/**/.env
+apps/bootstrap-installer/**/.env.*
+apps/bootstrap-installer/**/*.pem
+apps/bootstrap-installer/**/*.key
 apps/desktop/**/.env
 apps/desktop/**/.env.*
 apps/desktop/**/.vite
