@@ -151,7 +151,7 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
 - [ ] 🟡 **A34** — Registrar provas e receitas no RASTRO existente.
   - A34.1 🟢 **Recibo R6 e PONGs:** [#2236/7663372455](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455); status de código/instalação continua WIP.
 - [ ] 🟡 **A35** — Reconciliar e publicar pelo fluxo canônico.
-  - A35.1 🟡 **Sincronização:** conferir conteúdo deste mesmo checkpoint no GitHub e DEV CASA; DEV VPS somente se usado; não sobrescrever WIP de terceiros. Próximo passo de código A10.1, depois A17.3/M09.1.
+  - A35.1 🟢 **Sincronização DEV CASA ↔ GitHub comprovada:** PID 24468 exit 0, HEAD 87acbc91d647, blob 8f193ef1b26a78a2692eac9a840ed3f5da9a080f, EXACT_BYTES=True, 2/2 arquivos. Cópia local no caminho canônico; branch CASA main anterior preservada, arquivos ainda não rastreados nessa revisão. Cada novo delta exige novo readback. DEV VPS não executou esta frente. Próximo passo de código A10.1, depois A17.3/M09.1.
 - [ ] ⚪ **A36** — Confirmar FIXED_POINT com contraprova e aceite aplicável.
 
 ### Checkpoint técnico recuperável

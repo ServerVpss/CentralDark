@@ -72,7 +72,7 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
 - [x] 🟢 **M02** — Ler README, arquitetura e package.json; distinguir fonte de runtime.
 - [x] 🟢 **M03** — Recuperar referência dos deltas históricos #2236 e #2255.
 - [ ] 🟡 **M04** — Revalidar HEAD, escritor e cursor de cada frente no RASTRO correspondente.
-  - M04.1 🟢 **HEAD/recibo R6 recuperados:** MAIN 9f3be54e9e07, PR #2236 HEAD 88882e3c8911; [R6 PASS e PONGs](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455). Ainda falta sincronizar o mesmo arquivo e publicar o delta de código.
+  - M04.1 🟢 **HEAD/recibo R6 recuperados:** MAIN 9f3be54e9e07, PR #2236 HEAD 88882e3c8911; [R6 PASS e PONGs](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455). Sincronização do checklist comprovada em M12.1; publicação do delta de código continua PENDENTE.
 
 #### Contrato técnico
 - [ ] 🟡 **M05** — Reconciliar pares src/dist e entradas reais do servidor.
@@ -94,7 +94,7 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
 - [ ] 🟡 **M11** — Provar runtime DEV CASA, imagem/artefato e transporte; distinguir health de autorização.
   - M11.1 🟡 **DEV CASA:** teste nativo do motor aprovado, transporte autenticado ainda não. Produção permanece no último estado comprovado; não promover candidato isolado por compilação.
 - [ ] 🟡 **M12** — Promover pelo fluxo vigente, conferir MAIN e runtime alvo.
-  - M12.1 🟡 **Sincronização:** mesmo checkpoint no GitHub e DEV CASA; verificar revisão/conteúdo e registrar recibo no #2236. DEV VPS somente quando houver execução dessa frente; não afirmar sincronização sem readback.
+  - M12.1 🟢 **Sincronização DEV CASA ↔ GitHub comprovada:** PID 24468 exit 0, HEAD 87acbc91d647, blob 0f86524a833348b16abc27d40cfc3ba381947fc6, EXACT_BYTES=True, 2/2 arquivos. Cópia local no caminho canônico; branch CASA main anterior preservada, arquivos ainda não rastreados nessa revisão. Cada novo delta exige novo readback. DEV VPS não executou esta frente; publicação MAIN e runtime continuam PENDENTES.
 - [ ] ⚪ **M13** — Testar rollback, consolidar receitas no owner, concluir ROADMAP/CHECKLIST e preservar SHA final.
 
 ### Checkpoint técnico recuperável
