@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { BrandMark } from '@/components/brand-mark'
+import { BrandMark, CentralDarkEye } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ErrorIcon } from '@/components/ui/error-state'
@@ -16,7 +16,7 @@ import type {
 } from '@/global'
 import { useI18n } from '@/i18n'
 import { writeClipboardText } from '@/lib/clipboard'
-import { AlertCircle, ChevronDown, ChevronRight, Globe, iconSize, Loader2, Monitor } from '@/lib/icons'
+import { AlertCircle, ChevronDown, ChevronRight, Globe, iconSize, Loader2, Monitor, X } from '@/lib/icons'
 import { capitalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 
@@ -302,6 +302,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const [copied, setCopied] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [remoteOpen, setRemoteOpen] = useState(false)
+  const [dismissedSetupChoiceKey, setDismissedSetupChoiceKey] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const logEndRef = useRef<HTMLDivElement | null>(null)
 
@@ -343,7 +344,13 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         // stays empty, app falls through to existing onboarding flow.
       })
 
-    const off = desktop.onBootstrapEvent(ev => setState(prev => applyEvent(prev, ev)))
+    const off = desktop.onBootstrapEvent(ev => {
+      if (ev.type === 'setup-choice' && ev.active) {
+        setDismissedSetupChoiceKey(null)
+        setRemoteOpen(false)
+      }
+      setState(prev => applyEvent(prev, ev))
+    })
 
     return () => {
       cancelled = true
@@ -388,6 +395,24 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the failed/not-failed transition matters, not error text changes
   }, [Boolean(state.error)])
 
+  // Escape dismisses the first-run choice without changing the native bootstrap state.
+  // The remote form owns its own Escape handling while it is open.
+  useEffect(() => {
+    if (!setupChoiceKey || remoteOpen || dismissedSetupChoiceKey === setupChoiceKey) {
+      return
+    }
+
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      dismissSetupChoice()
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [setupChoiceKey, remoteOpen, dismissedSetupChoiceKey])
+
   // The choice remains mounted while main hands off to local bootstrap. Once
   // a manifest/failure takes ownership (or a later repair presents a fresh
   // choice), this transient button state must not leak across phases — so it
@@ -402,9 +427,24 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   }>({ root: null, starting: false, error: null })
 
   const activeRoot = state.setupChoice?.activeRoot ?? null
+  const setupChoiceKey = state.setupChoice
+    ? JSON.stringify([
+        state.setupChoice.platform,
+        state.setupChoice.activeRoot,
+        state.setupChoice.local,
+        state.setupChoice.bundled
+      ])
+    : null
   const forActiveRoot = localStart.root === activeRoot
   const localStarting = forActiveRoot && localStart.starting
   const localStartError = forActiveRoot ? localStart.error : null
+
+  // Dismissing this choice only hides the UI. It never resets bootstrap state,
+  // disconnects a gateway, or starts/stops a local installation.
+  const dismissSetupChoice = (): void => {
+    if (setupChoiceKey) setDismissedSetupChoiceKey(setupChoiceKey)
+    setRemoteOpen(false)
+  }
 
   // Mount logic: show whenever a bootstrap is in flight, completed-with-error,
   // or actively running with a manifest. Hide entirely after a successful
@@ -427,18 +467,18 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     }
 
     if (state.setupChoice) {
-      return true
+      return dismissedSetupChoiceKey !== setupChoiceKey
     }
 
     return false
-  }, [enabled, state.active, state.error, state.setupChoice, state.unsupportedPlatform])
+  }, [enabled, state.active, state.error, state.setupChoice, state.unsupportedPlatform, dismissedSetupChoiceKey, setupChoiceKey])
 
   if (!shouldShow) {
     return null
   }
 
   if (remoteOpen) {
-    return <FirstRunRemoteSetup onBack={() => setRemoteOpen(false)} />
+    return <FirstRunRemoteSetup onBack={() => setRemoteOpen(false)} onDismiss={dismissSetupChoice} />
   }
 
   if (state.setupChoice) {
@@ -446,16 +486,41 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const localPres = localCardPresentation(localState)
 
     return (
-      <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md">
-        <div className="w-full max-w-2xl rounded-xl border border-(--stroke-nous) bg-card p-8 shadow-nous">
+      <div
+        className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md"
+        onClick={event => {
+          if (event.target === event.currentTarget) dismissSetupChoice()
+        }}
+      >
+        <div
+          aria-labelledby="desktop-install-setup-title"
+          aria-modal="true"
+          className="w-full max-w-2xl rounded-xl border border-(--stroke-nous) bg-card p-8 shadow-nous"
+          role="dialog"
+        >
           <div className="flex items-start gap-4">
-            <BrandMark className="size-11 shrink-0" />
-            <div className="min-w-0">
-              <h2 className="text-xl font-semibold tracking-tight">{copy.setupChoiceTitle}</h2>
+            <span
+              aria-hidden="true"
+              className="grid size-11 shrink-0 place-items-center rounded-lg border border-(--stroke-nous) bg-card text-(--theme-primary)"
+              data-centraldark-brand-frame="official"
+            >
+              <CentralDarkEye size={26} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-xl font-semibold tracking-tight" id="desktop-install-setup-title">{copy.setupChoiceTitle}</h2>
               <p className="mt-1.5 text-sm text-muted-foreground">
                 {localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
               </p>
             </div>
+            <Button
+              aria-label={t.common.close}
+              onClick={dismissSetupChoice}
+              size="icon-sm"
+              title={t.common.close}
+              variant="ghost"
+            >
+              <X />
+            </Button>
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
