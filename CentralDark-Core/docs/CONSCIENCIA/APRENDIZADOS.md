@@ -7,6 +7,18 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
+
+**Decisão e causa observada:** a integração Olympus recuperou workflows upstream com Blacksmith e artefatos macOS/Desktop Linux fora do ciclo de distribuição da CentralDark. Não confundir runner macOS com alvo macOS: preservar build iOS necessário, Android e clientes móveis pertinentes. Owner normativo: [RULES — escopo de distribuição e CI](../../RULES.md#escopo-de-distribuição-e-ci-da-centraldark-14122026).
+
+**Prova parcial na Casa:** índice original preservado SHA256 c978d832e2d1dd8084eff7e40e0cde48ac74fa55d7c0dfc2cd7ad57c63583528; MAIN 5191a6608bcde36a6e35e1fb44d778fbc42292f1. Foram medidos 48 caminhos sobrepostos, 17 merges textuais nativos e 31 conflitos após o merge nativo. Seis workflows tiveram 13 guards de jobs macOS e uma entrada CodeQL macOS excluída, com comparação estrutural dos outros jobs; não é prova de execução. Última leitura: 18 conflitos, índice 531e79f0696e991dcc388650e07f9ed9a81a203411ff6f83dd56a9307377433e.
+
+**Contraprova Codex, concluída somente leitura:** na MAIN acima, [lanes.py](https://github.com/ServerVpss/CentralDark/blob/5191a6608bcde36a6e35e1fb44d778fbc42292f1/scripts/releases/lanes.py#L58-L65) permite omitir macOS, porém [channel_releases.py](https://github.com/ServerVpss/CentralDark/blob/5191a6608bcde36a6e35e1fb44d778fbc42292f1/scripts/releases/channel_releases.py#L79-L102) exige plataformas conjuntas. O candidato não foi acessível à sessão isolada do Codex; não houve execução de testes nessa contraprova. Não promover só por desligar jobs. Reconciliar lanes, desktop_targets, stable, sequencer, channel_releases, channel_publish, release_artifacts e workflows existentes. Testar seleção prospectiva, recusa de recibo Windows faltante/hash errado, feed Windows avançando sem mudar feed Mac e leitura de claims históricas. Preservar runtime Linux, instalador Windows e consumidores mobile reais.
+
+**Reuso e continuidade:** [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039), [instalador #2296](https://github.com/ServerVpss/CentralDark/pull/2296#issuecomment-7694456496) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Governança → Olympus → instalador → contraprova no mesmo SHA → MAIN e readback. Preservar o checkpoint anterior, provas válidas e dívidas do Auth/Commander. Integração, runtime e FIXED_POINT permanecem PENDENTES até prova.
+<!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+
 **Referência de continuidade arquitetural (09/12/2026):** antes de propor carregador, plugin, distribuição ou acesso ao Core, recuperar a intenção prioritária do CHEFE no [item 62 de PENDENCIAS](../PENDENCIAS.md) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`). Descoberta nesta conversa: `agent/prompt_builder.py`, `agent/skill_utils.py` e `centraldark-runtime-guard` já oferecem contexto, skills e hooks; integração automática específica e isolamento externo do Core ainda não comprovados. Reusar os owners existentes, não cristalizar hipótese como prova.
 
 <!-- CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
