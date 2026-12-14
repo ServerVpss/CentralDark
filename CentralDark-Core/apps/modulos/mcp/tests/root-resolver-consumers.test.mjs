@@ -38,3 +38,13 @@ test("os artefatos dist reutilizam o mesmo resolvedor canônico", () => {
   );
   assert.ok(existsSync(distCanonicalSyncScriptPath()));
 });
+
+for (const layer of ["src", "dist"]) {
+  test(`${layer}: root mcp resolves the actual module package`, async () => {
+    const { vpsLazyTools } = await import(`../${layer}/tools/vps/vps-lazy.js`);
+    const result = await vpsLazyTools.find(tool => tool.name === "read_file").handler({ root: "mcp", path: "package.json" });
+    const payload = JSON.parse(result.content[0].text);
+    assert.equal(payload.status, "OK");
+    assert.equal(JSON.parse(payload.content).name, "@centraldark/mcp");
+  });
+}
