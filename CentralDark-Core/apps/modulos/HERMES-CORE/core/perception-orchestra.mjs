@@ -31,7 +31,7 @@ const REQUIRED_ROLES = Object.freeze(PERCEPTION_ATTACKS.map((item) => item.id));
 const SYSTEM = `Você é um braço READ_ONLY de percepção da CentralDark.
 Sua função é falsificar uma crença por um ângulo específico. Não escreva arquivos, não faça deploy, não proponha autoridade nova e não encerre por votação.
 Devolva APENAS JSON válido neste schema:
-{"claim":"frase curta","class":"FACT|INFERENCE|HYPOTHESIS|UNKNOWN","evidence_ref":"referência observável ou UNKNOWN","independence_key":"fonte/failure-mode causal que torna esta evidência independente, ou UNKNOWN","counterexample":"o que quebraria a tese","recommended_test":"teste discriminante read-only ou reversível","material_delta":"delta útil ou NO_CHANGE"}`;
+{"claim":"frase curta","class":"FACT|INFERENCE|HYPOTHESIS|UNKNOWN","evidence_ref":"referência observável ou UNKNOWN","independence_key":"provenance key used only to group correlated observations; not proof of conditional independence; UNKNOWN if uncertain","counterexample":"o que quebraria a tese","recommended_test":"teste discriminante read-only ou reversível","material_delta":"delta útil ou NO_CHANGE"}`;
 
 function normalizeText(value) {
   return String(value ?? '').trim().replace(/\s+/g, ' ');
@@ -207,9 +207,10 @@ export function confrontPerceptionEvidence(results) {
     .filter((item) => item.key === 'UNKNOWN').map((item) => item.role))];
   // Unknown dependence could connect all components. Even separate labels
   // are provenance candidates, not proof of conditional independence.
-  const effectiveIndependentCount = unknownIndependenceRoles.length
-    ? (independenceClusters.size ? 1 : 0)
-    : components.size;
+  const provenanceComponentCount = components.size;
+  // Provenance separation is not statistical conditional independence.
+  // No trusted empirical certificate is consumed by this owner yet.
+  const effectiveIndependentCount = 0;
   const uniqueUnprovenRoles = [...new Set(unprovenRoles)];
 
   return Object.freeze({
@@ -220,7 +221,9 @@ export function confrontPerceptionEvidence(results) {
     all_four_completed: allFourCompleted,
     explicit_independence_keys: [...independenceClusters.keys()],
     explicit_evidence_refs: [...evidenceClusters.keys()],
+    provenance_component_count: provenanceComponentCount,
     effective_independent_count: effectiveIndependentCount,
+    independence_assessment: 'UNVERIFIED',
     dependency_components: [...components.values()],
     unknown_independence_roles: unknownIndependenceRoles,
     conditional_independence_proven: false,
@@ -228,7 +231,10 @@ export function confrontPerceptionEvidence(results) {
     unproven_roles: uniqueUnprovenRoles,
     discriminating_tests: tests,
     // Distinct provenance is eligibility for investigation, not statistical proof.
-    provenance_candidates_ready: allFourCompleted && uniqueUnprovenRoles.length === 0 && effectiveIndependentCount >= 2,
+    provenance_candidates_ready: allFourCompleted
+      && uniqueUnprovenRoles.length === 0
+      && unknownIndependenceRoles.length === 0
+      && provenanceComponentCount >= 2,
     confidence_can_increase: false,
     four_answers_are_four_proofs: false,
     correlated_evidence_inflation_blocked: true,

@@ -9,7 +9,9 @@ const fixture = (keys,refs) => PERCEPTION_ATTACKS.map((a,i)=>({
 const observe = (items)=>confrontPerceptionEvidence(items);
 test('four provenance candidates are not conditional independence proof',()=>{
   const r=observe(fixture(['a','b','c','d'],['1','2','3','4']));
-  assert.equal(r.effective_independent_count,4);
+  assert.equal(r.provenance_component_count,4);
+  assert.equal(r.effective_independent_count,0);
+  assert.equal(r.independence_assessment,'UNVERIFIED');
   assert.equal(r.provenance_candidates_ready,true);
   assert.equal(r.confidence_can_increase,false);
   assert.equal(r.conditional_independence_proven,false);
@@ -18,7 +20,8 @@ test('shared reference and shared dependency each count once',()=>{
   for (const items of [fixture(['a','b','c','d'],['1','1','1','1']),
     fixture(['a','a','a','a'],['1','2','3','4'])]) {
     const r=observe(items);
-    assert.equal(r.effective_independent_count,1);
+    assert.equal(r.provenance_component_count,1);
+    assert.equal(r.effective_independent_count,0);
     assert.equal(r.confidence_can_increase,false);
   }
 });
@@ -26,7 +29,8 @@ test('transitive R8 correlation has one component, not two',()=>{
   const items=fixture(['x','x','y','y'],['r1','r2','r2','r3']);
   for (const order of [items,[...items].reverse(),[items[2],items[0],items[3],items[1]]]) {
     const r=observe(order);
-    assert.equal(r.effective_independent_count,1);
+    assert.equal(r.provenance_component_count,1);
+    assert.equal(r.effective_independent_count,0);
     assert.equal(r.dependency_components.length,1);
     assert.equal(r.confidence_can_increase,false);
     const p=buildPerceptionPacket({mission:'R8 synthetic regression',results:order});
@@ -35,13 +39,16 @@ test('transitive R8 correlation has one component, not two',()=>{
 });
 test('two disjoint components remain two',()=>{
   const r=observe(fixture(['x','x','y','y'],['1','2','3','4']));
-  assert.equal(r.effective_independent_count,2);
+  assert.equal(r.provenance_component_count,2);
+  assert.equal(r.effective_independent_count,0);
   assert.equal(r.provenance_candidates_ready,true);
   assert.equal(r.confidence_can_increase,false);
 });
 test('unknown dependency cannot raise confidence',()=>{
   const r=observe(fixture(['x','y','z','UNKNOWN'],['1','2','3','4']));
-  assert.equal(r.effective_independent_count,1);
+  assert.equal(r.provenance_component_count,4);
+  assert.equal(r.effective_independent_count,0);
+  assert.equal(r.provenance_candidates_ready,false);
   assert.equal(r.confidence_can_increase,false);
   assert.equal(r.unknown_independence_roles.length,1);
   assert.equal(observe(fixture(['UNKNOWN','UNKNOWN','UNKNOWN','UNKNOWN'],['1','2','3','4'])).effective_independent_count,0);

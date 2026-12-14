@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import './perception-orchestra.test.mjs';
 import './cognitive-council.test.mjs';
 
 import {
@@ -85,7 +86,9 @@ function perceptionHistoryEntry(scopeKey, packetOverrides = {}) {
       all_four_completed: true,
       discriminating_tests: ['node --test x.test.mjs'],
       unproven_roles: [],
-      effective_independent_count: 2,
+      provenance_component_count: 4,
+      effective_independent_count: 0,
+      independence_assessment: 'UNVERIFIED',
     },
     ...packetOverrides,
   };
@@ -218,8 +221,11 @@ test('mesma ferida com quatro fontes causais converge em uma correção candidat
   const results = PERCEPTION_ATTACKS.map((attack) => perception(attack.id));
   const packet = buildPerceptionPacket({ mission: 'mesma intenção', results });
   assert.equal(packet.evidence_confrontation.all_four_completed, true);
-  assert.equal(packet.evidence_confrontation.effective_independent_count, 4);
-  assert.equal(packet.evidence_confrontation.confidence_can_increase, true);
+  assert.equal(packet.evidence_confrontation.provenance_component_count, 4);
+  assert.equal(packet.evidence_confrontation.effective_independent_count, 0);
+  assert.equal(packet.evidence_confrontation.independence_assessment, 'UNVERIFIED');
+  assert.equal(packet.evidence_confrontation.provenance_candidates_ready, true);
+  assert.equal(packet.evidence_confrontation.confidence_can_increase, false);
   assert.equal(packet.evidence_confrontation.four_answers_are_four_proofs, false);
   assert.equal(packet.deduped_findings.length, 1);
   assert.equal(packet.material_findings.length, 1);
@@ -238,7 +244,9 @@ test('mesma independence_key em quatro respostas conta como um cluster causal', 
   }));
   const confrontation = confrontPerceptionEvidence(results);
   assert.equal(confrontation.all_four_completed, true);
-  assert.equal(confrontation.effective_independent_count, 1);
+  assert.equal(confrontation.provenance_component_count, 1);
+  assert.equal(confrontation.effective_independent_count, 0);
+  assert.equal(confrontation.independence_assessment, 'UNVERIFIED');
   assert.equal(confrontation.confidence_can_increase, false);
   assert.ok(confrontation.correlated_clusters.some((item) => item.basis === 'independence_key'));
 });
@@ -250,7 +258,9 @@ test('mesma evidence_ref com nomes causais diferentes também conta como um clus
   const confrontation = confrontPerceptionEvidence(results);
   assert.equal(confrontation.explicit_independence_keys.length, 4);
   assert.equal(confrontation.explicit_evidence_refs.length, 1);
-  assert.equal(confrontation.effective_independent_count, 1);
+  assert.equal(confrontation.provenance_component_count, 1);
+  assert.equal(confrontation.effective_independent_count, 0);
+  assert.equal(confrontation.independence_assessment, 'UNVERIFIED');
   assert.equal(confrontation.confidence_can_increase, false);
   assert.ok(confrontation.correlated_clusters.some((item) => item.basis === 'evidence_ref'));
 });
@@ -335,6 +345,9 @@ test('receipt verde dos quatro braços libera exatamente o mesmo escopo de muta�
   const historico = [perceptionHistoryEntry(scope)];
   const active = activePerceptionGate(historico);
   assert.equal(active.ready_for_writer, true);
+  assert.equal(active.provenance_component_count, 4);
+  assert.equal(active.effective_independent_count, 0);
+  assert.equal(active.independence_assessment, 'UNVERIFIED');
   assert.equal(active.proposal_scope_key, scope);
   const gate = evaluatePerceptionGate({ decisao: d, historico });
   assert.equal(gate.status, 'PASS_READY_PERCEPTION_GATE');
@@ -353,7 +366,9 @@ test('receipt não verde bloqueia a caneta e expõe teste discriminante', () => 
       all_four_completed: true,
       discriminating_tests: ['node --test regressao.test.mjs'],
       unproven_roles: ['B_IMPLEMENTATION'],
-      effective_independent_count: 1,
+      provenance_component_count: 1,
+      effective_independent_count: 0,
+      independence_assessment: 'UNVERIFIED',
     },
   })];
   historico[0].ok = false;

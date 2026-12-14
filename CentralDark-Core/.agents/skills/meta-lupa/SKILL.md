@@ -438,32 +438,37 @@ Agrupar evidências derivadas da mesma fonte, execução ou narrativa. Não mult
 - duas IAs citando a mesma resposta original;
 - tamanho e nome derivados do mesmo metadado de arquivo.
 
-Para dependências desconhecidas, calcular dois cenários:
+Para dependências desconhecidas, calcular dois cenários sem confundir hipótese com prova:
 
-1. **conservador:** um LR por cluster;
-2. **otimista:** independência explícita.
+1. **conservador:** um LR conjunto defensável por cluster; para vários clusters, usar um único `joint_lr` para o conjunto inteiro;
+2. **hipotético:** Naive Bayes somente com `--naive-bayes-assumption`, marcado `ASSUMED_NOT_VERIFIED`, sem elevar confiança nem conceder autoridade decisória.
 
 Se a decisão mudar entre os cenários, marcar `SENSÍVEL À DEPENDÊNCIA`.
 
 **Dependencia transitiva e Naive Bayes:** agrupar por componentes conexos de
 proveniencia (referencia OU chave compartilhada), inclusive ligacoes indiretas.
-Independencia condicional sob H e nao-H exige base; UNKNOWN impede aumento
-de confianca. Usar --cluster-evidence para LRs conjuntos com proveniencia,
-sem multiplicar clusters sobrepostos. --lr calcula fatores condicionais
-fornecidos, nao prova independencia nem autoriza.
+A contagem de componentes mede proveniência, não independência condicional.
+Sem certificado estatístico verificável sob H e não-H, `effective_independent_count`
+permanece zero e UNKNOWN impede aumento de confiança. `posterior_by_clusters`
+não multiplica LRs de clusters; múltiplos clusters exigem um único LR conjunto.
+`--lr` aceita um fator; múltiplos fatores exigem `--naive-bayes-assumption`, que
+é hipótese explícita, nunca prova. `--cluster-evidence` preserva proveniência e
+aceita `joint_lr` para vários clusters, sem autorizar decisão.
 A [receita matematica](references/matematica-e-calibracao.md#9-bayes-exato-naive-bayes-condicionado-e-grafo-de-dependencia)
 e HERMES-CORE concentram o mecanismo; Horn/TLC23 exige premissas comprovadas
 e ausencia de contradicao. Sem nova skill ou gate.
 
 ### 5. Atualizar a crença
 
-Usar odds para múltiplas evidências:
+Usar odds para atualizar uma crença com um LR condicional defensável:
 
 ```text
 odds_prior = p / (1 - p)
-odds_posterior = odds_prior × LR1 × LR2 × ... × LRn
+odds_posterior = odds_prior × LR
 p_posterior = odds_posterior / (1 + odds_posterior)
 ```
+
+Multiplicar vários LRs exige independência condicional sob H e não-H. Sem certificado verificável, usar um LR conjunto ou, apenas para cenário hipotético, `naive_bayes_posterior` com `--naive-bayes-assumption` explicitamente não verificada.
 
 Para cálculos e gates determinísticos, executar `scripts/meta_lupa.py`. Ler `references/matematica-e-calibracao.md` quando houver múltiplas hipóteses, dependência, sensibilidade ou necessidade de justificar o LR.
 

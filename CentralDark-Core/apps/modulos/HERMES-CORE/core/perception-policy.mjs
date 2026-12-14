@@ -86,6 +86,9 @@ function gateFromHistoryEntry(entry) {
       discriminating_tests: [],
       all_four_completed: false,
       unproven_roles: [],
+      provenance_component_count: 0,
+      effective_independent_count: 0,
+      independence_assessment: 'UNVERIFIED',
     };
   }
   return {
@@ -95,7 +98,9 @@ function gateFromHistoryEntry(entry) {
     discriminating_tests: packet.evidence_confrontation?.discriminating_tests || [],
     all_four_completed: packet.evidence_confrontation?.all_four_completed === true,
     unproven_roles: packet.evidence_confrontation?.unproven_roles || [],
+    provenance_component_count: packet.evidence_confrontation?.provenance_component_count ?? 0,
     effective_independent_count: packet.evidence_confrontation?.effective_independent_count ?? 0,
+    independence_assessment: packet.evidence_confrontation?.independence_assessment || 'UNVERIFIED',
     material_findings: Array.isArray(packet.material_findings) ? packet.material_findings.length : 0,
   };
 }

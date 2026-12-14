@@ -220,14 +220,24 @@ compartilham referencia ou chave de dependencia. A contagem conservadora nao
 prova independencia estatistica. Chave UNKNOWN impede aumento de confianca.
 A MetaLupa usa log-odds e soma estavel; prior, LR e entropia validam dominio.
 LR zero finito e admissivel com base declarada; negativo/NaN/infinito nao.
-A API posterior e CLI --lr calculam fatores condicionais fornecidos, nao
-verificam independencia. Para inferencia por cluster: --prior P
---cluster-evidence evidence.json; objeto com clusters, lista de objetos
-cluster_id, evidence_refs, dependency_keys, lr, lr_basis. Para mais de um
-cluster, conditional_independence_verified: true e independence_basis
-observavel. IDs/referencias/chaves sobrepostos, base UNKNOWN ou LR invalido
-sao recusados. Declaracao do chamador nao autentica a prova; guardar
-proveniencia e contraprova. Sem dados, usar classificacao ordinal.
+A API `posterior` aceita um LR condicional por chamada. Múltiplos fatores só
+podem ser calculados pela função `naive_bayes_posterior` com a hipótese explícita
+`conditional_independence_assumption`; o resultado é `ASSUMED_NOT_VERIFIED`,
+nunca certificado ou autoridade decisória. A CLI `--lr` aceita um fator; para
+mais de um, exige `--naive-bayes-assumption`, que registra a hipótese sem provar
+independência.
+
+Para inferência por proveniência: `--prior P --cluster-evidence evidence.json`.
+Cada cluster contém `cluster_id`, `evidence_refs` e `dependency_keys`. Um cluster
+pode conter seu próprio `lr` e `lr_basis`. Para vários clusters, é obrigatório
+fornecer um único `joint_lr` e `joint_lr_basis` para o conjunto inteiro; LRs
+individuais por cluster são recusados. A base do LR conjunto é rastreabilidade,
+não prova de independência. IDs/referências/chaves sobrepostos, UNKNOWN ou LR
+inválido são recusados. Sem LR conjunto defensável, declarar `NAO CALCULAVEL`.
+
+`evaluate(data)` mantém o cálculo como `CONDITIONAL_ONLY`, sem autoridade
+decisória; até existir verificador estatístico independente, não promove
+múltiplos clusters nem altera confiança. Sem dados, usar classificação ordinal.
 
 TLC23/Horn/Herbrand continua juiz dedutivo de premissas obrigatorias,
 contradicao e ponto fixo; cobertura nao e posterior. HERMES TRISMEGISTUS
