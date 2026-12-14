@@ -43,7 +43,7 @@ FIXED_POINT: PENDENTE
 R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
 R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
 R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
-NEXT_CURSOR: "A10.1 classificar falha de pareamento sem segredos; A17.2 contraprovar PATH; A17.3 integrar executor existente com M09.1; preservar último verde."
+NEXT_CURSOR: "A17.4 comparar bindings e corrigir causa do handshake Release, mantendo prova offline e último verde; A09.1 logs PT-BR com eventos reais; A10.1 classificar falha de pareamento sem segredos; A17.2 contraprovar PATH; A17.3 integrar executor existente com M09.1."
 ```
 
 A referência CASA da bancada é observação local, não caminho obrigatório em outros ambientes. Resolver recursos por caminhos relativos ao owner e à raiz Git autorizada.
@@ -109,6 +109,7 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
 #### Consolidação funcional
 - [ ] ⚪ **A08** — Recuperar notificações exclusivas da C1.
 - [ ] 🟡 **A09** — Reconciliar logs ao vivo.
+  - A09.1 🟡 **Requisito CHEFE — logs em PT-BR e identidade CentralDark:** traduzir somente apresentação dos eventos reais, preservando códigos estáveis e saída MCP stdio; mostrar etapas de conexão, autenticação, vínculo, presença e prontidão apenas quando provadas. Não usar log, logo ou placeholder para simular estado. A17.4 é a descoberta causal vinculada; [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716214474).
 - [ ] 🔴 **A10** — Reconciliar melhorias de pareamento.
   - A10.1 🔴 **Falha real de diagnóstico:** `scripts/dev-pairing-worker.mjs:29-32` usa catch vazio; `src-tauri/src/dev_pairing.rs:90-109` descarta stdout/stderr e retorna DEV_PAIR_TEST_FAILED. Revisão A04 exit 0; causa interna ainda UNKNOWN. Próximo delta: emitir código fixo permitido, saída limitada, sem tokens/mensagens brutas; testar valor inválido e falha fechada.
   - A10.2 🟡 **PAIRING-UX-01 — edição viva, produção real e vínculo persistente (escopo atualizado pelo CHEFE):** [recibo #2236/7664679859](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664679859), DATA_ISO 2026-12-13T02:49:40.5043621Z, MAIN af69a5918edd, HEAD f1f03a7c796c. Preservar visual e melhorias do overlay existente `F:/.tmp/cd-segredo-agente-remoto-5737e152/motor-managed-candidate/overlay`. A janela instalada antiga não entrega esse visual; candidato debug sem perfil encerrou 101 porque `src-tauri/src/lib.rs:499-501` exige perfil isolado. Não remover proteção nem ocultar estado DEV. **Receita de edição viva:** CLI Tauri existente `npm run tauri -- dev --release`, Vite loopback 127.0.0.1:1420, Rust release, sem `CENTRALDARK_DEV_PREVIEW_ROOT` e `CENTRALDARK_DEV_LOCAL_AUTH`. PID 30144 iniciou Vite 7.3.6 e `cargo run --no-default-features --release`; nova janela e vínculo real ainda PENDENTES. A17 confirmou fluxo permanente nativo em `session_vault.rs:722-877,1060-1079`: código no corpo já existente, confirmação humana, owner_binding, heartbeat e DPAPI. Código temporário; vínculo persistente. Não confundir com execução remota: `managed_motor_tauri.rs:18,382` OFFLINE_BOOT_PROVEN=false mantém MOTOR_RELEASE_BUNDLE_PENDING. Resolver pelo owner, sem bypass. A16/antecedente: correção opcional do campo inline do teste DEV implementada no overlay (backup 4/4, PID 47332), worker 5/5, frontend exit0, Rust 3/3; hashes no recibo. Prova de stdout excedente pendente; não confundir fixture com vínculo real. Build debug superado cancelado, sem substituir instalação. [Diagnóstico histórico anterior](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664534421). M07.2 apenas referência. A10.1 e M12.3.3 independentes. NEXT_CURSOR A10.2: conferir PID 30144 e janela real, preservar uma instância, aprovar vínculo pelo fluxo normal e comprovar motor separado; publicação definitiva somente no momento adequado. FIXED_POINT=PENDENTE.
@@ -124,6 +125,40 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
   - A17.1 🟢 **Falha corrigida / teste real:** processo anterior 52356 exit 101 (tasklist not found on PATH). Candidato isolado `F:/.tmp/cd-mcp-api-motor-20261212/motor-client/src-tauri/src/managed_motor_tauri.rs`, SHA256 31b8ed98ddf01fa4998f5414ecc986ee633334064180615c6822bfa5c612ae1a. Delta mantém env_clear e expõe somente System32. PID 21584: compilação 14,77 s; teste real 1/1 PASS (519,97 s), NATIVE_MOTOR_READY PID 46824, SINGLE_CHILD_PASS, RPC_LIST_25_AND_CALL_PASS, STOP_PASS; TEST_EXIT=0, LIVE_PROCESSES_PRESERVED=True. [Recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455). Não instalado/publicado; não autoriza chamada remota.
   - A17.2 🟡 **Candidato A03:** `managed_motor_tauri.rs:247-254` valida SystemRoot absoluto/diretório existente; avaliar identidade confiável do diretório do Windows, caso inválido e isolamento do PATH, sem regressão. SHA conferido por A03 (PID 47400 exit 0).
   - A17.3 🟡 **Candidato A04:** `managed_motor_tauri.rs:181-219,378-398`; injetar callClientTool pelo mesmo filho gerenciado após autorização/claim existente (M09.1); separar resultado isError de falha de transporte. Manter guardas e remoteExecution:false até prova; não criar segundo motor. A04 PID 51092 exit 0, revisão somente leitura.
+  - A17.4 🔴 **MOTOR-RELEASE-HANDSHAKE-01 — falha real preservada; causa ainda UNKNOWN:** [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716214474). Não confundir build e integridade com inicialização do motor. Aplicar !MCCC, contraprovar a causa antes de editar logs; preservar A17.1 e a prova offline R2. A17 permanece PENDENTE.
+
+    ```yaml
+    MISSION_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON"
+    CHECKPOINT_ID: "CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md"
+    DELTA_ID: "CD-REMOTE-MOTOR-R2-HANDSHAKE-20261214"
+    FINDING_ID: "A17.4/MOTOR-RELEASE-HANDSHAKE-01"
+    DATA_ISO: "2026-12-14T22:22:55.506Z"
+    AGENTE: "ChatGPT — coordenação e execução técnica autorizada"
+    OWNER: "CentralDark-Core/apps/modulos/centraldark-halo-main (candidato Agente Remoto)"
+    REPO: "ServerVpss/CentralDark"
+    BRANCH: "fix/casa-own-engine-binding-20261204"
+    MAIN_SHA: "8c42f91632ce0d9eef4bbcdce63f16a08a20afdc"
+    HEAD_SHA: "3fdcbfeac8fe635488c2ef9d45ac2134d40e9ae0"
+    BLOB_SHA: "UNKNOWN — fonte de runtime ainda em overlay local; SHA-256 033435ac35882ddd1bb2855b414c725441b2413a6c6b7dd07e2168e109080d89, não blob Git"
+    ARQUIVO: "motor-managed-candidate/overlay/src-tauri/src/managed_motor_tauri.rs"
+    LINHA: "read_response, handshake e start_impl; linhas 149–219 e 298–346 da fonte anterior ao comentário R2; localizar no SHA atual antes de editar"
+    DESCOBERTA: "Release concluído em 6m57s; manifesto verificado (21.255 arquivos com hash, 21.256 totais); filho iniciou, initialize solicitado, 654 bytes stderr e MOTOR_HANDSHAKE_NO_RESPONSE. App permaneceu vivo, sem filho Node."
+    HIPOTESE: "Diferença de perfil, ambiente, cwd, argumentos ou resolução de recursos entre Tauri e probe independente; não é causa comprovada."
+    CAUSA: "UNKNOWN — stderr bruto não coletado; falha de transporte observada, não causa raiz demonstrada."
+    BASELINE_T0: "Offline R2 1/1 PASS 46,50s, mesmo manifesto 02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021; prova integrada ao gate local, build Release e integridade preservados."
+    MENOR_DELTA: "Nenhuma correção de código nesta etapa documental; isolar uma diferença causal por vez e corrigir apenas o owner responsável, sem enfraquecer gate ou trocar mensagem."
+    TESTE: "App Release: handshake falhou. Probe separado do mesmo pacote, novo perfil, env limitado: initialize desktop-commander@0.3.3/2025-06-18, tools/list 25, stderr 0, probe exit 0. CLI própria remote --check exit 0 (somente descoberta)."
+    RESULTADO_T1: "FALHOU no aplicativo; PASS restrito à inicialização e catálogo do probe independente; causa e correção no Tauri pendentes."
+    CONTRAPROVA: "Mesmo pacote respondeu isoladamente; portanto falha não demonstra pacote universalmente quebrado. Probe encerrou filho após stdin/limite de 2s, não comprova shutdown natural. Repetir teste no aplicativo real após delta causal; preservar controle negativo e remoteExecution=false."
+    EVIDENCIA_SHA256: "45ee3ba9609c34ab1090d72d57c0cbf8e5438dc4055a8abc7f8b99451b1faba7 — 13 linhas AGENT_DIAG managed_motor de 22:18–22:22 UTC, UTF-8 unidas por LF, sem LF final; demais hashes no recibo."
+    RECIBO: "https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716214474"
+    STATUS: "FALHOU — handshake nativo; recuperação PENDENTE"
+    DEPENDENCIAS: "A17.1–A17.3; A09.1 (logs PT-BR); M06/M09 no checkpoint MCP. Pareamento A10 e autorização A18 continuam separados; não habilitar execução remota por este teste."
+    ULTIMO_PASS: "Sandbox R2 1/1 e lifecycle completo; build Release concluído, integridade verificada; probe MCP initialize/list 25. Não há MOTOR_LOCAL_READY do aplicativo."
+    NEXT_CURSOR: "Comparar bindings exatos do app Release com probe independente; reproduzir falha e classificar stderr por código sanitizado (sem tokens). Corrigir causa provada no owner, retestar mesmo app/manifesto, confirmar filho único, initialize/list 25, chamada permitida e shutdown; depois retomar A10/A18 e M09 conforme dependências. Preservar instância e instalador até troca DEV autorizada."
+    FIXED_POINT: "PENDENTE"
+    ```
+
 - [ ] 🟡 **A18** — Validar consentimento e revogação.
   - A18.1 🟡 **Candidato — autorização:** provar consentimento/owner e revogação no transporte existente; metadata remote só após autenticação e autorização, nunca a partir de chamada local arbitrária (M07.1/M09.1).
 

@@ -526,6 +526,45 @@ Os comandos abaixo são aliases semânticos interpretáveis na conversa, não al
 
 <!-- CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
 **!MCCC — Método Cooperativo, Comparativo e Cumulativo (decisão CHEFE, 12/12/2026):** reproduzir a lógica de trabalho do CHEFE sem precisar receber novamente toda a instrução. Aplicar por intenção pertinente como composição deste EXECUTION_FIRST_PROTOCOL, da continuidade e do !EVOLVE existentes, sem nova autoridade ou mecanismo. Recuperar intenção, receita e último verde; cooperar sob escopo autorizado e escritor único; comparar baseline, estado real e desejado; executar e corrigir o menor delta; contraprovar, cristalizar e retomar. Separar registro, sincronização, carregamento e efeito demonstrado por consumidor. Não confundir ACK, estilo de resposta, conhecimento recitado ou arquivo instalado com execução. Usar a [Skill Mãe](.agents/skills/centraldark-operational-method/SKILL.md) e o [rastro da decisão](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7652856742); preservar os limites obrigatórios e não declarar propagação integral sem prova.
+
+**Checkpoint vivo e correção causal obrigatória — decisão CHEFE, 14/12/2026 (!MCCC):** na entrada e em cada retomada de trabalho material, localizar o owner, a intenção vigente, o RASTRO e o checkpoint que realmente governa o escopo, antes de editar ou criar registros. Consultar a pasta atual, ancestrais que governem o mesmo owner, subpastas pertinentes e o [mapa canônico dos módulos](apps/modulos/checkpoint/); reconhecer `checkpoint/`, `checkpoints/`, `checkpoint.md` e referências existentes. Não seguir links para fora do repositório nem vasculhar dependências, caches ou builds. Havendo checkpoint aplicável, reutilizar o mesmo arquivo, inclusive quando centralizado; não criar cópia por pasta, agente, data, sessão ou ambiente. Somente com ausência comprovada, owner definido e escrita autorizada, criar um único `checkpoint/README.md` na raiz do owner (ou o caminho canônico exigido pelo BOOT). Busca incompleta, ambiguidade ou escritor concorrente: PENDENTE com causa e cursor, sem criação por suposição. Consulta simples sem trabalho material não exige novo registro.
+
+**Registro e resolução, não maquiagem do sintoma:** diante de descoberta, erro, correção ou aprendizado material, preservar a evidência original e o último estado comprovado; registrar o achado no checklist/roadmap do mesmo checkpoint antes de corrigir. Diferenciar observação, hipótese e causa demonstrada. Identificar o menor ponto causal, comparar T0/T1 e as dependências vizinhas pertinentes; consultar fontes oficiais atuais em novas investigações quando agregarem evidência, sem transmitir segredos nem repetir prova válida. Corrigir a causa dentro do escopo autorizado, preservar guardas e frentes independentes, executar teste positivo, negativo e contraprova proporcional, reler o efeito real e cristalizar a receita executável no owner existente. Mudar mensagem, traduzir log, esconder erro, reiniciar ou repetir comando não encerra a falha sem prova causal e de efeito. Falha recuperável não encerra a missão; falta real de acesso, autorização ou evidência conserva o mesmo FINDING_ID, STATUS e NEXT_CURSOR. Não apagar achado por novo PASS, não ampliar investigação para falhas alheias, não fabricar causa, SHA, prova ou consumo. O aprendizado comprovado deve ser reutilizável, testável, rastreável e transferível entre consumidores autorizados, sem novo ledger, skill, arquitetura ou gate artificial. [Referência técnica: análise causal e prevenção de recorrência (Google SRE)](https://sre.google/workbook/postmortem-culture/).
+
+**Protocolo permanente de registro:** cada delta/achado material conserva, nesta ordem exata, os 29 campos abaixo, no checkpoint existente e com links ao mesmo RASTRO/PR equivalente. Identificadores estáveis; DATA_ISO com fuso; SHA Git integral e SHA-256 da evidência real separados; UNKNOWN/PENDENTE com motivo quando não comprovado, NAO_APLICAVEL justificado; nunca registrar segredos ou dados privados de conversas. O checklist mantém itens executáveis, descobertas, erros, acertos e testes; o roadmap ordena dependências; o checkpoint guarda a posição e o último PASS. Não são inventários concorrentes. Referências diretas a GitHub no commit/arquivo/linha quando disponíveis, recibo e próximo passo. Atualizar e reler após cada delta material e antes de handoff; sincronizar pelo fluxo existente, sem sobrescrever WIP ou confundir registro/publicação com consumo. `FIXED_POINT` exige efeito e contraprova no escopo aplicável, não narrativa.
+
+```yaml
+MISSION_ID:
+CHECKPOINT_ID:
+DELTA_ID:
+FINDING_ID:
+DATA_ISO:
+AGENTE:
+OWNER:
+REPO:
+BRANCH:
+MAIN_SHA:
+HEAD_SHA:
+BLOB_SHA:
+ARQUIVO:
+LINHA:
+DESCOBERTA:
+HIPOTESE:
+CAUSA:
+BASELINE_T0:
+MENOR_DELTA:
+TESTE:
+RESULTADO_T1:
+CONTRAPROVA:
+EVIDENCIA_SHA256:
+RECIBO:
+STATUS:
+DEPENDENCIAS:
+ULTIMO_PASS:
+NEXT_CURSOR:
+FIXED_POINT:
+```
+
 <!-- /CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
 
 <!-- CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
