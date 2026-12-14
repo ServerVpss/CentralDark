@@ -96,6 +96,40 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
   - M06.2 🟡 **Referência única A17.4:** [falha e protocolo de 29 campos no checkpoint Agente Remoto](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716214474). Release e integridade PASS, handshake Tauri FALHOU; probe isolado initialize/list 25 PASS. CLI local privada `@centraldark/desktop-commander@0.3.3` confirmou `remote --check` exit 0; isso não prova pareamento, transporte ou publicação NPM. Preservar sessões e source/dist; causa e correção no owner A17.4, sem duplicar achado, checkpoint ou executor. M06/M09 permanecem pendentes de provas aplicáveis.
 - [ ] 🟡 **M07** — Validar OAuth, isolamento por proprietário, pareamento, consentimento e revogação.
   - M07.1 🟡 **Candidato — identidade persistente:** `src/device-pairing.js:151-180` no HEAD 88882e3; preview `pairing_only` não autoriza heartbeat/refresh/execução. Reutilizar DPAPI do Tauri (A21) e conta/owner/consentimento; validar isolamento, revogação e ausência de escalada. Diagnóstico do worker em A10.1.
+  - M07.2 🟢 **CLI-PAIR-TEST-20261214 — teste temporário observado:** [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716787178). Reutilizar fluxo no Agente Remoto A10 e logs A09.1; M07 pai permanece PENDENTE.
+
+    ```yaml
+    MISSION_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON"
+    CHECKPOINT_ID: "CentralDark-Core/apps/modulos/checkpoint/mcp.md"
+    DELTA_ID: "CD-CLI-PAIR-20261214"
+    FINDING_ID: "M07.2/CLI-PAIR-TEST-20261214"
+    DATA_ISO: "2026-12-14 (data da evidência; hora UTC exata UNKNOWN)"
+    AGENTE: "CHEFE (execução e evidência visual); ChatGPT (revisão e registro)"
+    OWNER: "CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP"
+    REPO: "ServerVpss/CentralDark"
+    BRANCH: "fix/casa-own-engine-binding-20261204"
+    MAIN_SHA: "8c42f91632ce0d9eef4bbcdce63f16a08a20afdc"
+    HEAD_SHA: "26b507e22371642d9b92dc8ada826ee4d2430995"
+    BLOB_SHA: "91f4d44a641771e78ac3b211c671c4a2f8486a7a (fonte revisada; blob local executado UNKNOWN)"
+    ARQUIVO: "centraldark/pairing-test.mjs"
+    LINHA: "67–94"
+    DESCOBERTA: "CHEFE executou CLI 0.3.3 remote --pair-test; navegador confirmou autorização; terminal exibiu aprovação, sessão revogada e execução remota desabilitada."
+    HIPOTESE: "Reutilizar protocolo existente no botão Vincular dispositivo e eventos PT-BR A09.1; integração nativa ainda não comprovada."
+    CAUSA: "NAO_APLICAVEL ao teste aprovado; ausência de integração persistente e handshake A17.4 permanecem abertas."
+    BASELINE_T0: "M06.2 remote --check confirmado; M07 pendente."
+    MENOR_DELTA: "Registro no checkpoint existente; nenhum código, sessão ou permissão alterados."
+    TESTE: "npm run start:centraldark -- remote --pair-test; confirmação humana e saída APROVADO observadas na imagem."
+    RESULTADO_T1: "PASS_EVIDENCIA_VISUAL do pareamento temporário; sem comprovar conexão durável."
+    CONTRAPROVA: "Fonte revisada exige pairing_only=true, revogação bem-sucedida e HTTP 401 antes de emitir APROVADO; respostas HTTP brutas e hash local não coletados."
+    EVIDENCIA_SHA256: "facead5b4aa68c3d16010fd7ba26ad12fc0c7b79382298f3074b2add418691c9 (imagem original da conversa, não publicada)"
+    RECIBO: "https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716787178"
+    STATUS: "APROVADO — teste temporário observado; integração nativa PENDENTE"
+    DEPENDENCIAS: "A09.1/A10/A17.4/A18; M07.1/M08/M09; consentimento, owner e revogação preservados."
+    ULTIMO_PASS: "CLI próprio: autorização temporária e revogação observadas; A17.1 offline preservado."
+    NEXT_CURSOR: "Reutilizar o fluxo no app nativo; código temporário real, confirmação autorizada e logs PT-BR por evento. Provar sessão de produção persistente em armazenamento seguro, presença, chamada permitida e revogação; não reutilizar token de teste para execução."
+    FIXED_POINT: "PENDENTE"
+    ```
+
   - M07.2 🟡 **Referência única A10.2 — PAIRING-UX-01:** [checkpoint Agente Remoto](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), [recibo atualizado #2236/7664679859](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664679859). CHEFE quer edição viva do candidato com backend e vínculo persistente de produção. Tauri dev --release iniciado na Casa, Vite loopback pronto; janela nativa, vínculo e motor ainda pendentes. Preservar fluxo CLI/VS Code/OAuth, consentimento, owner e cofre. Não converter teste temporário em credencial permanente nem criar outro executor. A10.2 é o único owner da tarefa.
 - [ ] 🟡 **M08** — Validar heartbeat autenticado com expiração e recuperação.
   - M08.1 🟡 **Candidato — presença:** intervalo histórico de manutenção 60 s versus janela 45 s (recibo #2236/7539601561); medir heartbeat autenticado no runtime autorizado, expiração e recuperação; não assumir 30 s aprovado.
