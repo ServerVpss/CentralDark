@@ -231,3 +231,11 @@ CHEFE autorizou instalar o mesmo pacote testado nos dois destinos existentes (Ca
 
 Reusar [receita de transição e antecipação](../../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) e [receita multijanelas](../../../references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md). Achados F01–F10/F17: seleção de janela por identidade viva, restauração sem duplicar, diferenças app/web, preservação de guias e rascunhos, patterns UIA, leitura parcial, undo localizado, picker/foco, confirmação de save e leitores divergentes. Executar as guardas Halo+Cua já previstas e cleanup do próprio escopo. O episódio anterior teve UIA/teclado sem ciclo Halo+Cua completo e efeito colateral de navegação; não o promover a receita visual integral sem replay. Prova histórica [F04](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665642235), aceite [C05](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665264226).
 <!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
+
+## Recibo 2026-12-14 - Enter primario no Hermes Desktop / Contabo
+
+- Round: `CD-CORE-AUTOLOAD-20261214-SOL`. Fonte MAIN consultada `bcaf5312c426b0757a5335994937fa4e8df65624`.
+- Casa: chat Hermes Contabo confirmado por UIA. Cua inicialmente indisponivel; recuperado pelo daemon existente em modo standard. Halo working e Cua no compositor. `DRAFT_READBACK=EXACT 3094`; busca prematura do botao Enviar retornou `SEND_BUTTON_NOT_UNIQUE_DRAFT_PRESERVED`, antes de qualquer tentativa de envio.
+- Menor delta: reusar o mesmo rascunho, foco do compositor confirmado, janela foreground confirmada, 50 ms e um unico Enter. `FOCUS=PASS; DRAFT_REUSED=3094; SEND_ATTEMPT=1; ROUTE=ENTER`; `DELIVERY_READBACK=PASS; MARKER_BUTTONS=1; EDITOR_EMPTY=TRUE`; `HISTORY_MARKERS=1`; Cua end_session, Halo idle, exit 0. Leitura posterior mostrou Hermes executando ferramentas; ACK correlacionado ainda pendente naquele readback.
+- Aprendizado: ausencia do botao Enviar nao e falha de Enter; nao exigir sua descoberta em fingerprint Hermes Desktop com Enter comprovado. Nao reinserir rascunho nem acionar fallback sem prova de nao envio. Prova deste envio nao equivale a FIXED_POINT da missao delegada nem a FULLSYNC da skill.
