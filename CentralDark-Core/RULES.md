@@ -13,6 +13,20 @@ source_adapted_from: "Moltbook RULES.md structure; CentralDark canon prevails"
 
 # 👑🪬 CentralDark RULES
 
+<!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+## Escopo de distribuição e CI da CentralDark (14/12/2026)
+
+**Decisão permanente do CHEFE:** um único produto, com o motor Hermes oficial integrado e o instalador unificado existente. Windows mantém aplicativo completo, inicializador, instalador, atualizador e respectivos artefatos e testes nativos. Linux (Casa/Contabo) mantém Hermes, gateway, CLI, scripts, serviços, containers e dependências indispensáveis ao runtime; não exigir pacote Desktop Linux (AppImage, GUI ou equivalente). Compilação, instalação, assinatura, notarização, publicação e testes exclusivamente do Hermes Desktop para Mac ficam em SKIP. Preservar o código e o histórico upstream.
+
+**Exceção mobile:** iPhone/iOS, Android e clientes móveis similares permanecem no escopo quando houver consumidor ou artefato pertinente comprovado. Distinguir o sistema operacional do runner da plataforma de destino: runner macOS necessário exclusivamente à compilação ou teste de iOS é permitido; isso não reativa a instalação do Hermes em Mac nem autoriza criar aplicativo inexistente.
+
+**CI híbrido sem Blacksmith:** reutilizar o runner próprio Contabo (micro) nas rotas confiáveis autorizadas, mantendo as guardas de repo/ref/evento/workflow, e GitHub-hosted elegível na franquia gratuita para os demais casos e fallback compatível com a plataforma. Não restaurar Blacksmith, contratar runner ou criar infraestrutura paralela sem autorização específica. Preservar testes obrigatórios, isolamento, cache e segurança.
+
+**Skip real e promoção por plataforma:** excluir somente artefatos/jobs fora do escopo, registrar skipped/não aplicável por contrato e reconciliar seletores, matrizes, manifestos, handoffs, smokes, upgrade, feeds e gates com o conjunto efetivamente produzido. Não converter skipped em success, falsificar artefato ou suprimir falha obrigatória. Preservar claims, lanesRevision, recibos e feeds históricos. A promoção Windows exige recibos válidos x64/arm64 e do bundle exigido pelo contrato aplicável; atualizar somente os ponteiros Windows comprovados. Feed Mac não avança sem artefato próprio. Provar seleção, contraprova de falhas obrigatórias, uso de runner e efeito real do instalador e gateway.
+
+**Ordem de entrega da missão vigente:** concluir e registrar esta governança; reconciliar Olympus no PR #2275; integrar o instalador unificado (incluindo o delta de atalhos #2296 quando elegível); contraprova independente do Codex no candidato exato; somente então promover a integração para MAIN pelos gates legítimos e reler os hashes. Preparação independente em paralelo, escritor único por escopo. Checkpoint e roadmap no [RASTRO #2275](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Registro documental não equivale a instalação ou FIXED_POINT.
+<!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 ## EVOLVE
 
