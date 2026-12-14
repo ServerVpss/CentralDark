@@ -75,7 +75,7 @@ function ok(data) {
 function roots() {
     return {
         project: path.resolve(config.vps.repoPath),
-        mcp: path.resolve(config.vps.repoPath, "apps/mcp"),
+        mcp: path.resolve(config.vps.corePath, "apps/modulos/mcp"),
         tmp: "/tmp",
     };
 }
@@ -128,8 +128,9 @@ async function statOrNull(abs) {
     try {
         return await fs.stat(abs);
     }
-    catch {
-        return null;
+    catch (error) {
+        if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return null;
+        throw error;
     }
 }
 async function readTail(abs, bytes) {
