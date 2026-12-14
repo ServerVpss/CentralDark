@@ -98,39 +98,33 @@ function ReadingStatus({ state }: { state: ReadingState }) {
 const fields: ReadonlyArray<readonly [FilterKey, string]> = [["window", "Janela"], ["monitor", "Monitor"],
     ["env", "Onde"], ["status", "Situação"], ["type", "Tipo"]];
 
-function Overview({ onNavigate }: { onNavigate: Navigate }) {
-  const [filters, setFilters] = useState<Partial<Record<FilterKey, string>>>({});
-  const [selected, setSelected] = useState("current");
-  const [readingFilter, setReadingFilter] = useState<ReadingState | "">("");
-  const grid = useRef<HTMLDivElement>(null);
-  const hasNativeTelemetry = typeof window.hermesDesktop?.getInfrastructureTelemetry === "function";
-  const { data: telemetry } = useInfrastructureTelemetry(hasNativeTelemetry);
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 5000);
+function OverviewMissionSources({ activeCheckpoint, checkpoint, checkpointReading, review }: {
+  activeCheckpoint: ReturnType<typeof readVerifiedCheckpoint>;
+  checkpoint: ReturnType<typeof readVerifiedCheckpoint>;
+  checkpointReading: ReadingState;
+  review: ReturnType<typeof readPreviewReceipt>;
+}) {
+  return <>
+    <div className="cdos-source-links">
+        <a href={checkpointEvidence} rel="noreferrer" target="_blank">Fonte do checkpoint <ExternalLink size={12} /></a>
+        {review && <a href={"https://github.com/ServerVpss/CentralDark/commit/" + review.head} rel="noreferrer" target="_blank">Revisão verificada <ExternalLink size={12} /></a>}
+      </div>
+      {!activeCheckpoint && <p>Checkpoint {readingLabel[checkpointReading].toLowerCase()}{checkpoint && " · " + readingTime(checkpoint.at)}.</p>}
+      {checkpoint && <small>Recibo <code>{checkpoint.receipt_sha256}</code></small>}
+  </>;
+}
 
-    return () => window.clearInterval(timer);
-  }, []);
+function OverviewMission({ now, pending, reviewState }: {
+  now: number;
+  pending: ReturnType<typeof overviewReadings>;
+  reviewState: ReadingState;
+}) {
   const checkpoint = previewCheckpoint;
   const checkpointReading = checkpointState(checkpoint, now);
-  const readings = overviewReadings(hasNativeTelemetry ? telemetry : null, now, previewReceipt);
-  const reviewState = readings[0].state;
   const activeCheckpoint = checkpointReading === "confirmed" ? checkpoint : undefined;
   const review = reviewState === "missing" ? undefined : previewReceipt;
   const reviewMatchesMission = !activeCheckpoint || review?.mission === activeCheckpoint.mission;
-  const pending = readings.filter(row => row.state !== "confirmed");
-  const shown = readingFilter ? readings.filter(row => row.state === readingFilter) : readings;
-
-  const filtered = useMemo(() => records.filter(record =>
-    fields.every(([key]) => !filters[key] || record[key] === filters[key])), [filters]);
-
-  const active = filtered.some(r => r.id === selected) ? selected : filtered[0]?.id;
-
-  return <div className="cdos-stack">
-    <div className="cdos-intro">
-      <div><h1>Visão geral</h1><p>Continuidade da missão, estado das frentes e histórico de evidências.</p></div>
-    </div>
-    <section aria-label="Missão atual" className="cdos-panel cdos-mission">
+  return (<section aria-label="Missão atual" className="cdos-panel cdos-mission">
       <div className="cdos-mission-head"><span className="cdos-eyebrow">MISSÃO ATUAL</span>
         <ReadingStatus state={activeCheckpoint ? "confirmed" : review?.mission ? reviewState : checkpointReading} />
       </div>
@@ -144,13 +138,37 @@ function Overview({ onNavigate }: { onNavigate: Navigate }) {
         <div><small>Bloqueios de leitura</small><strong>{pending.length ? pending.map(row => row.name).join(" · ") : "Nenhum na visão atual"}</strong></div>
         <div><small>Fonte e horário</small><strong>{activeCheckpoint ? activeCheckpoint.owner : review ? "Bancada · Git e escopo desta revisão" : "Checkpoint canônico"} · {readingTime(activeCheckpoint?.at ?? review?.at ?? checkpoint?.at)}</strong></div>
       </div>
-      <div className="cdos-source-links">
-        <a href={checkpointEvidence} rel="noreferrer" target="_blank">Fonte do checkpoint <ExternalLink size={12} /></a>
-        {review && <a href={"https://github.com/ServerVpss/CentralDark/commit/" + review.head} rel="noreferrer" target="_blank">Revisão verificada <ExternalLink size={12} /></a>}
-      </div>
-      {!activeCheckpoint && <p>Checkpoint {readingLabel[checkpointReading].toLowerCase()}{checkpoint && " · " + readingTime(checkpoint.at)}.</p>}
-      {checkpoint && <small>Recibo <code>{checkpoint.receipt_sha256}</code></small>}
-    </section>
+      <OverviewMissionSources activeCheckpoint={activeCheckpoint} checkpoint={checkpoint} checkpointReading={checkpointReading} review={review} />
+    </section>);
+}
+
+function Overview({ onNavigate }: { onNavigate: Navigate }) {
+  const [filters, setFilters] = useState<Partial<Record<FilterKey, string>>>({});
+  const [selected, setSelected] = useState("current");
+  const [readingFilter, setReadingFilter] = useState<ReadingState | "">("");
+  const grid = useRef<HTMLDivElement>(null);
+  const hasNativeTelemetry = typeof window.hermesDesktop?.getInfrastructureTelemetry === "function";
+  const { data: telemetry } = useInfrastructureTelemetry(hasNativeTelemetry);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 5000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+  const readings = overviewReadings(hasNativeTelemetry ? telemetry : null, now, previewReceipt);
+  const pending = readings.filter(row => row.state !== "confirmed");
+  const shown = readingFilter ? readings.filter(row => row.state === readingFilter) : readings;
+
+  const filtered = useMemo(() => records.filter(record =>
+    fields.every(([key]) => !filters[key] || record[key] === filters[key])), [filters]);
+
+  const active = filtered.some(r => r.id === selected) ? selected : filtered[0]?.id;
+
+  return <div className="cdos-stack">
+    <div className="cdos-intro">
+      <div><h1>Visão geral</h1><p>Continuidade da missão, estado das frentes e histórico de evidências.</p></div>
+    </div>
+    <OverviewMission now={now} pending={pending} reviewState={readings[0].state} />
     <div aria-label="Esperado e observado" ref={grid} tabIndex={-1}>
       <Panel icon={Columns2} title="Esperado e observado">
         <label className="cdos-register-filter">Situação da leitura
