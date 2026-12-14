@@ -19,7 +19,10 @@ export function ghCliCall(path, init = {}, token = GH_CLI_OWNER_MARKER) {
             input: init.body, stdio: ["pipe", "pipe", "pipe"],
         }).trim();
         return result ? JSON.parse(result) : null;
-    } catch {
+    } catch (error) {
+        if (error?.code === "ENOENT" || error?.code === "ENOTDIR") {
+            throw Object.assign(new Error("GITHUB_CLI_RUNTIME_UNAVAILABLE"), { code: error.code, syscall: "spawn" });
+        }
         throw new GitHubError(502, "GitHub CLI: chamada autorizada nao concluiu", null);
     }
 }
