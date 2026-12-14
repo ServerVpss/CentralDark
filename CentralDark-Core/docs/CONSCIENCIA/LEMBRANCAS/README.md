@@ -6,6 +6,10 @@ updated: 2026-08-21
 ---
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
+
+<!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+**Lembrança prioritária do CHEFE (14/12/2026) — distribuição e custo:** recuperar [RULES — escopo de distribuição e CI](../../../RULES.md#escopo-de-distribuição-e-ci-da-centraldark-14122026) e [aprendizado correspondente](../APRENDIZADOS.md#aprendizado--distinguir-runtime-linux-desktop-e-mobile-14122026). Windows: aplicativo completo e instalador unificado; Linux: Hermes, gateway, scripts e runtime, sem Desktop GUI; macOS Desktop: SKIP; iOS/iPhone, Android e clientes móveis pertinentes preservados, inclusive runner macOS indispensável ao iOS, sem Blacksmith. Runner próprio nas rotas confiáveis e GitHub-hosted elegível como fallback. Não inventar verde, artefato, feed ou teste. Ordem CHEFE: governança → Olympus #2275 → instalador (fio #2199/#2243/#2285/#2291/#2296) → contraprova Codex do candidato exato → MAIN e readback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Recuperar último PASS, roadmap, checkpoint e NEXT_CURSOR; não apagar pendências anteriores. Decisão registrada, implantação a comprovar.
+<!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
  
 **Intenção prioritária do CHEFE — Core privado e Hermes nativo (09/12/2026):** recuperar sempre que pertinente a [visão do item 62](../../PENDENCIAS.md#62-centraldark--os--distribuição-adaptativa-desktop-integrado-e-infraestrutura-comercial-futura---futuro-30112026) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`): um produto, Hermes nativo, scripts e skills nos owners corretos, Core exclusivo no GitHub privado e acesso externo por API/MCP autorizada como direção futura. Trazer essa intenção à conversa antes de sugerir arquitetura, aprendizado ou distribuição; não confundir desejo com implantação comprovada.
 
