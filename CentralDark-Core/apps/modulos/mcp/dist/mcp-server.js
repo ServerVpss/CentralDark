@@ -16,7 +16,7 @@ import { ALL_TOOLS, CATALOG_VERSION } from "./tools/core/tools-catalog.js";
 import { readSemanticManifest, SEMANTIC_MANIFEST_URI } from "./tools/cognitivo/semantic.js";
 import { sanitizeOutgoingDeep } from "./lib/sanitize.js";
 import { auditToolExecution } from "./audit-logger.js";
-import { decorateToolResult, semanticOutcome } from "./tool-result-envelope.js";
+import { decorateToolResult, semanticOutcome, diagnoseRuntimeMissing } from "./tool-result-envelope.js";
 import { getOperationalSnapshot } from "./operational-telemetry.js";
 import { canonicalRecipeFirstPreflight } from "./tools/deploy/centraldark-capabilities.js";
 export function zodTypeToJsonSchema(schema) {
@@ -453,15 +453,21 @@ export function buildServer(options) {
             return result;
         }
         catch (err) {
-            log.error("tool_execution_error", { tool: tool.name, error: String(err) });
-            const result = decorateToolResult({
+            const targetTool = tool.name === "mcp_admin_call" ? parsed.data.tool : tool.name;
+            const diagnostic = diagnoseRuntimeMissing(err, targetTool);
+            log.error("tool_execution_error", { tool: tool.name, ...(diagnostic ? { target_tool: diagnostic.target_tool, error: diagnostic.error_code, operation: diagnostic.operation } : { error: String(err) }) });
+            const result = decorateToolResult(diagnostic ? {
+                isError: true,
+                content: [{ type: "text", text: JSON.stringify(diagnostic) }],
+                structuredContent: diagnostic,
+            } : {
                 isError: true,
                 content: [{ type: "text", text: `Erro ao executar ${tool.name}: ${String(err)}` }],
             }, {
                 toolName: tool.name,
                 correlationId: options.cid ?? "UNKNOWN",
                 startedAt,
-                errorCode: "TOOL_EXECUTION_ERROR",
+                errorCode: diagnostic?.error_code ?? "TOOL_EXECUTION_ERROR",
             });
             auditToolExecution({
                 ...auditIdentity,

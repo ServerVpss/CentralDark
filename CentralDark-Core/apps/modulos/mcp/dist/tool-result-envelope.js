@@ -40,6 +40,26 @@ function legacyJsonResult(payload) {
     }
 }
 // One interpretation for audit and visible activity. A return is not effect proof.
+// ENOENT describes the executing process, not the host or another container.
+export function diagnoseRuntimeMissing(error, targetTool) {
+    const systemCode = error?.code;
+    if (systemCode !== "ENOENT" && systemCode !== "ENOTDIR") return null;
+    const syscall = String(error?.syscall ?? "").split(" ", 1)[0];
+    const operation = ["spawn", "spawnSync", "open", "stat", "lstat", "scandir", "mkdir", "rename", "chdir", "access", "readlink", "unlink"].includes(syscall) ? syscall : "UNKNOWN";
+    const spawnMissing = operation === "spawn" || operation === "spawnSync";
+    const target = typeof targetTool === "string" && /^[a-z][a-z0-9_]{0,79}$/.test(targetTool) ? targetTool : "UNKNOWN";
+    return {
+        ok: false,
+        error_code: spawnMissing ? "RUNTIME_SPAWN_TARGET_OR_CWD_MISSING" : systemCode === "ENOTDIR" ? "RUNTIME_PATH_NOT_DIRECTORY" : "RUNTIME_RESOURCE_NOT_FOUND",
+        system_code: systemCode,
+        operation,
+        target_tool: target,
+        filesystem_scope: "MCP_EXECUTING_PROCESS",
+        next_action: spawnMissing ? "VERIFY_EXECUTABLE_AND_WORKING_DIRECTORY" : "VERIFY_PATH_AND_AUTHORIZED_OWNER_OR_MOUNT",
+        message: spawnMissing ? "Executavel ou diretorio de trabalho indisponivel no runtime MCP." : "Recurso indisponivel no filesystem do processo MCP; a existencia no host ou em outro container nao prova acesso neste runtime.",
+    };
+}
+
 const WAIT_CODES = new Set(["PENDING", "PENDENTE", "QUEUED", "RUNNING", "IN_PROGRESS", "BLOCKED", "UNKNOWN"]);
 const CONSENT_CODES = new Set(["OAUTH_ADMIN_CONSENT_REQUIRED", "CONFIRMACAO_ADMIN_NECESSARIA"]);
 const FAILURE_CODES = new Set(["ERROR", "FAIL", "FAILED", "FALHOU", "FAILURE"]);
