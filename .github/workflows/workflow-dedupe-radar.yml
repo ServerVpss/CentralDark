@@ -21,16 +21,25 @@ defaults:
     working-directory: CentralDark-Core
 
 jobs:
+  runner-route:
+    name: 🧭 Selecionar runner disponivel
+    if: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    uses: ./.github/workflows/dot-runner-proof.yml
+    with:
+      allow_contabo: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
+    secrets:
+      runner_read_token: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && secrets.PROMOTION_TOKEN || '' }}
+
   radar:
+    needs: runner-route
     name: 🧬 Detectar duplicação e candidatos de reuso
-    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main'
-    runs-on:
-      group: centraldark-contabo-trusted
-      labels: micro
+    if: ${{ !cancelled() && github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.runner-route.outputs.runner == 'micro' && 'micro' || 'ubuntu-24.04' }}
     timeout-minutes: 5
 
     steps:
       - name: 📥 Provar runner Contabo confiavel antes do checkout
+        if: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/workflow-dedupe-radar.yml@refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.runner-route.outputs.runner == 'micro' }}
         shell: bash
         working-directory: .
         run: |
@@ -40,6 +49,15 @@ jobs:
           test "$(id -u)" = 1001
           test ! -S /var/run/docker.sock
           echo CENTRALDARK_CONTABO_RUNNER=PASS
+      - name: 📥 Provar fallback GitHub hospedado
+        if: ${{ needs.runner-route.outputs.runner != 'micro' }}
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$RUNNER_OS" = Linux
+          echo CENTRALDARK_GITHUB_RUNNER=PASS
       - name: 📥 Checkout exato do commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

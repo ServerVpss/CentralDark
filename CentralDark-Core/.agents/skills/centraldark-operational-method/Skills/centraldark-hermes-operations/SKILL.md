@@ -88,6 +88,11 @@ Get-CimInstance Win32_Process |
 
 Classify the result as operational adhesion, not hidden vision. Running inside the IDE can improve path correctness, project-context alignment, command execution, test/build proximity, and traceability. It does not by itself expose open editor tabs, selections, inspections, or the live screen.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**PM runtime selection before repair (13/12/2026):** use [transition/anticipation](../../references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) F15/C24. Read installed checkout HEAD and PM committed generation via `pm.environments.committed_venv` / `site_packages`; distinguish launcher Python, selected dependency tree and live session. In Casa HEAD 0f9e30d7d92f, bare Python 3.14.9 lacked ruamel, but PM generation b04697b3412748739b121527afcaa4a5 contained ruamel/yaml. The first bounded selected-interpreter probe timed out at 20 seconds; instrumented replay imported ruamel 0.18.16 in 0.079s and the skills tool in 0.413s, then skill_view succeeded in 9.406s (exit 0). A second replay returned success=true, readiness_status=available, path centraldark-operational-method/Skills/mcp-builder/SKILL.md and setup_needed=false in 4.078s (exit 0). The observed slow stage was recursive candidate discovery, not missing ruamel. Discovery is proven; model-session execution remains PENDING. Do not infer missing PM dependency or run pip, update, repair or gateway restart from the bare probe. Reuse this measured loader proof only while the selected generation and skill fingerprint match; measure the affected import/discovery stage on divergence, preserve active processes/dirty owner, use official PM recovery only when proven and authorized. [Upstream update procedure](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/getting-started/updating.md).
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Safe Hermes update procedure
 
 1. Measure current install:

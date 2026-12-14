@@ -31,7 +31,7 @@ jobs:
   varredura:
     if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/sentinela-divergencias.yml@refs/heads/main'
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 10
     steps:
