@@ -3,6 +3,24 @@
 Fonte ÚNICA de pendências do projeto. Qualquer item novo entra aqui.
 Status: 🔴 alta · 🟡 média · 🟢 baixa · ✅ concluído
 
+<!-- CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+## 🟡 Continuidade — Consciência Externalizada no Olympus / Obsidian (15/12/2026)
+
+Reabertura explícita pelo CHEFE da intenção BRAIN/Obsidian antes registrada como FUTURO em 01/10. Reconciliar itens históricos #17, #22, #23, #34 e extensão de domínio #58; não criar watcher, vault, motor gráfico, banco de memória ou produto concorrente. Reaproveitar a página Obsidian do Harness, NativeShell, plugin original, graph-panel e Knowledge Hub. O grafo é projeção reconstruível de docs/BRAIN e docs/CONSCIENCIA, não autoridade.
+
+- [x] Prévia isolada da Casa: seis abas, Celestial 3D, busca, investigação 2D e navegação Estação Dot/Checklist; Playwright exit 0, PAGE_ERRORS []. Não equivale a Desktop instalado.
+- [x] Prévia antiga 4177 encerrada intencionalmente; 4173 e 4178 HTTP 200 na releitura 06:04 Bahia. Não reativar 4177. Dados de amostra, não telemetria.
+- [ ] Incorporar o menor delta dos componentes CockpitBridge e CockpitWorkspaceArea ao candidato Olympus do PR #2275, preservar cinco abas, tema e isolamento. Reutilizar bancada local 40b0a5087d00f38091a71ba57c28ec2416f0cb7f; validar build, execução Windows, gates e regressões.
+- [ ] Reconciliar plugin instalado 0.5.0 com source/bundle, traduzir reset/labels/ON/OFF, testar cofre real e release/rollback. Não sobrescrever Hermes Live/HUD.
+- [ ] Resolver HTTP 525 da origem do grafo no serviço/rota/certificado existente; admin protegido deve continuar autenticado. Conectar dados reais e verificar proveniência, sem usar amostra para ocultar falha.
+- [ ] Integrar Orb à voz original do Dot somente por capacidade autorizada disponível; sem voz simulada nem promessa de API.
+- [ ] Validar no mesmo HEAD Olympus e demais deltas ativos (incluindo #2303 pelo seu owner), publicar pelos gates e reler. Nenhum merge/deploy comprovado.
+
+Projeção do checklist do owner, não outra fonte de estado. [Recibo de 29 campos](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7729573869).
+
+Owner e continuidade: [checkpoint do plugin](../apps/modulos/checkpoint/obsidian-plugin-grafo-vivo.md), [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275), [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977). NEXT_CURSOR: writer Olympus absorver candidato isolado, confrontar MAIN/HEAD e provar no produto; frente de dados reais segue no owner graph-panel. FIXED_POINT=PENDENTE.
+<!-- /CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+
 <!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
 ## HUD visual celulas 20261210
 
@@ -634,6 +652,7 @@ Regra: fica rodando só até o Hub ficar pronto. Depois desliga e remove.
 Onde mexer quando remover: pm2 delete CentralDark-SyncDrive, pm2 save, apagar o script sync-loop.sh.
 
 🟡 #17 — Radar Visual de Atividade IA (Obsidian Graph) — 🟡 ABERTO (01/07/2026)
+- **Atualização 15/12 — plano histórico superado, efeito pendente:** não criar outro watcher/REST/tagging; reutilizar graph-panel e plugin existentes. Prévia 3D/2D usa amostra; atividade real exige telemetria. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 🎯 Objetivo
 Habilitar a visualização em tempo real da "locomoção" das IAs dentro da sua estrutura de pensamento (Graph View), utilizando o motor visual do Obsidian.
 
@@ -726,10 +745,12 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 ### 20. DARKAI_URL não configurada na VPS — Hermes cai direto no Elite Sonnet 4.5 — 🔴 ABERTO (03/07/2026, 20:23 BRT)
 ### 21. Hermes Grok Watcher — subir no PM2 com token do bot — 🟡 ABERTO (04/07/2026, 04:04 BRT)
 ### 22. Plugin Obsidian v0.4 — vista Grafo 3D embutida + camada BRAIN — 🟡 ABERTO (04/07/2026, 18:35 BRT)
+- **Atualização 15/12 — PARCIAL:** fonte 2D/3D localizada, plugin 0.5.0 instalado. Não criar outra view. Reconciliar bundle, resolver 525, provar cofre real, release e rollback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** Grafo Jarvis 3D já no ar em grafo.centralldark.com/3d.html, mas o Obsidian ainda só tem a vista 2D do plugin v0.3.0 (conecta via Supabase edge functions graph-data/plugin-release).
 - **Onde mexer:** apps/modulos/obsidian-plugin-grafo-vivo/src + graph-panel (porta 3030)
 - **Critério pra fechar:** Vista 3D abre dentro do Obsidian via plugin (WorkspaceLeaf/iframe pra grafo.centralldark.com/3d.html) com comando dedicado; release publicado via edge function plugin-release; opcional: modo brain no /api/graph lendo docs/BRAIN.
 ### 23. Painel Jarvis v2 — grafo 3D tempo real (ícones IA, setores, agentes se movendo) — 🔴 ABERTO (04/07/2026, 19:21 BRT)
+- **Atualização 15/12 — PARCIAL:** Celestial 3D, busca, inspeção e Lens 2D aprovados somente na bancada. Telemetria e movimento real pendentes; não simular atividade. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** Auditoria enxame 04/07: faltam ícone IA nos nós, labels sempre visíveis, agrupamento por setor/módulo, partículas pulsando nas arestas, tempo real (polling/ws) e movimento visível dos agentes. Pivete vai coordenar o sistema por esse painel.
 - **Onde mexer:** apps/modulos — source não-minificado do grafo/painel; rascunho de patch em /tmp/enxame/painel-patch.md (Gemini Pro)
 - **Critério pra fechar:** Painel exibindo em tempo real: nós com label+ícone IA agrupados por setor, arestas pulsando com partículas, agentes se movendo entre nós — validado visualmente pelo Pivete
@@ -768,6 +789,7 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 - **Onde mexer:** apps/modulos/grupo-evolucao/ + PM2
 - **Critério pra fechar:** Ligar grupo-evolucao no PM2, processar 1 missão de teste da fila, confirmar card no grupo -5365750004, e definir modo (só fila / contínuo). Usar padrão NOTIFY_CHAT_ID.
 ### 34. Arquitetura do Grafo — fonte única viva (bússola do sistema pra IAs) — 🔴 ABERTO (06/07/2026, 07:14 BRT)
+- **Atualização 15/12 — decisão registrada, efeito pendente:** BRAIN/CONSCIENCIA e Knowledge Hub existentes; grafo como projeção reconstruível. Confirmar fonte comum realmente consumida por Desktop, plugin e API. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** 3 fontes de grafo desconectadas: edge function Supabase (25 nós curados estáticos, sem status), graph-data.json local (vivo com status PM2 mas só na VPS), e /api/graph do site (318 nós sem status). Plugin, site e IAs veem mapas diferentes. Falta fonte única viva atualizada pelo Hermes que sirva de bússola pra qualquer IA ao conectar.
 - **Onde mexer:** scripts/grafo-vivo/gerar-grafo-vivo.mjs + HERMES-CORE/agents/GraphRAG-Master + edge function graph-data + apps/modulos/status/graph-data.json
 - **Critério pra fechar:** Definir: (1) fonte única de verdade do grafo (Supabase realtime vs graph-data.json vivo vs fusão); (2) GraphRAG-Master do Hermes fazer upsert do grafo a cada missão/mudança; (3) mapa de DIREÇÃO que qualquer IA (inclusive ao conectar no MCP) lê pra saber onde está cada coisa — 'mapa pro tesouro'. Site, plugin e edge function devem consumir a MESMA fonte.### 35. Evoluir gateway público EliteHTTP (elite.centralldark.com) — 🟡 ABERTO (07/07/2026)
@@ -1018,15 +1040,17 @@ CHEFE
 
 ### 🟢 PENDÊNCIA FUTURA — BRAIN/OBSIDIAN · ESPINHA DORSAL ANATÔMICA DA CENTRALDARK
 
-**Status:** 🟢 **FUTURO / LEMBRANÇA / NÃO EXECUTAR AGORA**  
+**Status atual (15/12/2026): REABERTA / EM_ANDAMENTO** — ordem explícita do CHEFE; preservar a arquitetura existente. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
+
+**Status histórico (01/10/2026, não vigente):** 🟢 **FUTURO / LEMBRANÇA / NÃO EXECUTAR AGORA**
 **Data:** 01/10/2026  
 **Classe:** mesma fila de exploração futura; não vira missão ativa enquanto o foco atual for Hermes Casa → VPS.
 
 **Intenção do CHEFE:** futuramente organizar o Obsidian/BRAIN como representação anatômica navegável da CentralDark, com uma **espinha dorsal canônica** e regiões especializadas ligadas por relações explícitas, sem criar segunda memória ou segunda fonte de verdade.
 
 ```text
-DO_NOT_EXECUTE_NOW=true
-FUTURE_EXPLORATION=true
+DO_NOT_EXECUTE_NOW=true # histórico de 01/10; reabertura autorizada em 15/12
+FUTURE_EXPLORATION=true # histórico; ver status atual
 REUSE_BEFORE_CREATE=true
 ONE_SYSTEM_ONLY=true
 OBSIDIAN_IS_VISUAL_KNOWLEDGE_SURFACE_NOT_AUTHORITY=true
@@ -1054,6 +1078,7 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 ---
 
 ### 58. Extensão de domínio da mente do CHEFE — memória persistente viva + Hermes melhorando o acervo — 🟡 ABERTO (04/10/2026, 07:39 BRT)
+- **Atualização 15/12 — PARCIAL:** decisões e provas da integração registradas. Falta provar o ciclo integral de recuperação e evolução contextual pelo Hermes. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Intenção:** cristalizar dentro da CentralDark o conhecimento do CHEFE como extensão operacional da própria mente, preservando conhecimento bom, ruim, péssimo, melhor, pior, antigo, corrigido e contraditório sem achatar tudo em “verdade”.
 - **Núcleo da ideia:** a inteligência local permanece como corpo durável; modelos externos como ChatGPT/Claude/Grok entram apenas como motores/percepções substituíveis quando úteis. Hermes mantém, reorganiza, compara, melhora e evolui o acervo ao longo do tempo.
 - **Onde encaixa:** memória persistente/BRAIN/Obsidian, Hermes, modelo local, owners de conhecimento e proveniência temporal.
