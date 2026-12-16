@@ -89,13 +89,13 @@ O momento governa a interação: construir pede entrega; aprender pede profundid
 
 <!-- @owner: documentos canônicos existentes | @updated_utc: 2026-11-01T02:33:57.429Z | @status: DOCUMENTED_NOT_RUNTIME_PROVEN -->
 
-**RUNTIME PRINCIPAL (reconciliado em 29/11/2026):** Forja = VPS Local = VPS da Casa = Casa, no contexto de servidor. O runtime Linux atual é openKylin em WSL2 no host SEGREDO. Source, compilação, testes, scripts, Hermes CLI, gateway, serviços, Git e gh devem operar diretamente no Linux quando pertencem a esse servidor. Windows permanece hospedeiro do WSL e superfície nativa do Desktop/Agente Remoto; VMware é binding histórico, não rota principal. A VPS externa (Contabo) recebe promoção somente sob ordem do CHEFE e após prova local; não presumir sincronização ou implantação automática.
+**RUNTIME PRINCIPAL (reconciliado em 16/12/2026):** Forja = VPS Local = VPS da Casa = Casa no contexto de servidor local; Windows permanece superfície nativa. **Decisão vigente do CHEFE (16/12/2026):** openKylin WSL2 da Casa foi aposentado e removido definitivamente. Não iniciar, reinstalar ou restaurar essa distribuição por referências antigas. O Linux local próprio da CentralDark (base Ubuntu 24.04 LTS, família `CentralDark-Minimal`) deve ser integrado ao instalador existente e ao Harness, conforme necessidade: terminal interno ou aplicações/interface gráfica integrada quando homologada, sem exigir desktop Linux completo. Windows continua superfície nativa; Linux local é opcional para perfis que não o necessitem. Na medição pós-exclusão, `CentralDark-Minimal-Clean` (padrão WSL), `CentralDark-Minimal` e `docker-desktop` estavam registrados e parados. Resolver a distribuição e o owner reais antes de executar; não iniciar automaticamente nem presumir equivalência dos dois Minimal. A embalagem do instalador, o uso visual e a paridade funcional ainda exigem prova. Trabalhos Linux podem usar o workspace autorizado do Hermes na Contabo, em bancada isolada, sem alterar produção. Sem novo instalador, Harness, motor ou serviço paralelo. [Recibo da decisão e exclusão](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742).
 
-**REGRA DE CONVERSÃO DE REFERÊNCIAS:** toda referência a Windows, Casa, K:\\, C:\\, F:\\, PowerShell ou componentes equivalentes que esteja sendo usada como **binding ativo de execução** deve ser avaliada no mesmo owner e, quando existir rota Linux comprovada, trocada incrementalmente pelo caminho, serviço ou runtime real do openKylin. Não fazer substituição textual em massa. Preservar históricos, logs, provas, backups e usos do Windows como cliente. Não adivinhar que `K:\\` virou `/data/CentralDark`: validar a localização real no Linux. Se a migração não estiver comprovada, manter PENDENTE, não declarar PASS.
+**REGRA DE CONVERSÃO DE REFERÊNCIAS:** toda referência a Windows, Casa, K:\\, C:\\, F:\\, PowerShell ou componentes equivalentes que esteja sendo usada como **binding ativo de execução** deve ser avaliada no mesmo owner e, quando existir rota Linux comprovada, trocada incrementalmente pelo caminho, serviço ou runtime real do Linux próprio ou da bancada autorizada. Não fazer substituição textual em massa nem reativar o openKylin aposentado. Preservar históricos, logs, provas, backups e usos do Windows como cliente. Não adivinhar que `K:\\` virou `/data/CentralDark`: validar a localização real no Linux. Se a migração não estiver comprovada, manter PENDENTE, não declarar PASS.
 
 **RECEITA:** `OWNER EXISTENTE → IDENTIFICAR REFERÊNCIA OPERACIONAL WINDOWS → MEDIR DESTINO REAL LINUX → MENOR DELTA → TESTE → READBACK → COMMIT/SHA → KAIZEN`. Código-fonte, Hermes e gateway só serão declarados rodando no Linux quando isso for medido no destino.
 
-**NEXT_CURSOR:** `SSH_OPENKYLIN → SOURCE_LINUX → HERMES_CLI → GATEWAY_LINUX → GIT_GH_LINUX → VPS_SOB_DEMANDA`.
+**NEXT_CURSOR:** `DESCOBRIR_DISTRO_PROPRIA_OU_VPS_AUTORIZADA → VALIDAR_OWNER_E_CHECKOUT → TESTAR_CAPACIDADE → READBACK`.
 
 ## 🪬 Distinção operacional vigente — VPS da Casa e VPS externa (2026-11-09)
 
@@ -104,20 +104,21 @@ O momento governa a interação: construir pede entrega; aprender pede profundid
 @doc_ref: docs/ARQUITETURA/JARVIS-ORQUESTRACAO-DELTA-E-ESCRITOR-UNICO.md#60a-centraldark-os-local-first--vps-e-capsula-opcional-nao-autoridade
 @last_updated: 2026-11-29T23:12:40.9771794Z
 @escopo: Forja/VPS Local/VPS da Casa/Casa como mesmo servidor lógico; Contabo como alvo externo
-@implementado: runtime openKylin WSL2, rota direta e SSH local comprovados; CLI cntb instalada
+@implementado: prova historica WSL2/SSH de 29/11; openKylin removido em 16/12; CLI cntb historicamente instalada
 @pendente: V: nesta sessão, autenticação API Contabo, testes de serviços e promoção seletiva
 @next_cursor: Forja local → teste → confirmação humana quando aplicável → ROV → MAIN → promoção Contabo autorizada
 -->
 
-**Correção de linguagem e função autorizada pelo CHEFE em 29/11/2026:** Forja, VPS Local, VPS da Casa e Casa significam o mesmo servidor local no contexto de infraestrutura. A tecnologia subjacente não altera sua identidade. A VPS externa é a Contabo, servidor remoto distinto; Hostinger é contexto histórico da migração. A CentralDark-OS permanece o mesmo produto. O runtime local medido é openKylin WSL2 no SEGREDO, sem presumir disponibilidade independente do host Windows.
+**Correção de linguagem e função autorizada pelo CHEFE em 29/11/2026:** Forja, VPS Local, VPS da Casa e Casa significam o mesmo servidor local no contexto de infraestrutura. A tecnologia subjacente não altera sua identidade. A VPS externa é a Contabo, servidor remoto distinto; Hostinger é contexto histórico da migração. A CentralDark-OS permanece o mesmo produto. O openKylin WSL2 medido naquela data foi removido em 16/12. A identidade da Forja permanece; o Linux próprio e seus bindings precisam ser validados no host Windows.
 
 ```text
 FORJA=VPS_LOCAL=VPS_DA_CASA=CASA
-VPS_DA_CASA_RUNTIME=OPENKYLIN_WSL2
+VPS_DA_CASA_RUNTIME=WINDOWS_NATIVE_LINUX_PROPRIO_OPTIONAL
+VPS_DA_CASA_OPENKYLIN_WSL2=REMOVED_20261216
 VPS_DA_CASA_HOST=SEGREDO
-VPS_DA_CASA_WSL_STORAGE=D:\WSL\openKylin
-VPS_DA_CASA_SOURCE_OBSERVED=/var/mnt/f/CentralDark
-VPS_DA_CASA_D_MOUNT=/var/mnt/d
+VPS_DA_CASA_WSL_STORAGE=RESOLVE_OWN_DISTRO
+VPS_DA_CASA_SOURCE_OBSERVED=REVALIDATE_CURRENT_CHECKOUT
+VPS_DA_CASA_D_MOUNT=REVALIDATE_WHEN_NEEDED
 V_NETWORK_BINDING=CURRENT_SESSION_NOT_PROVEN
 VPS_EXTERNA=CONTABO_DISTINCT_TARGET
 CONTABO_SSH_ALIAS=contabo
@@ -129,7 +130,7 @@ SOURCE_OF_TRUTH=ServerVpss/CentralDark@main
 CASA_TO_EXTERNAL_VPS_MIRROR=AUTHORIZED_DELTA_AFTER_LOCAL_PROOF
 ```
 
-**CURRENT SSH (06/12/2026):** `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` no PowerShell nativo Windows retornou `vmi3790535`, `root`, `/root`, exit 0 sem prompt. O SSH iniciado dentro do openKylin retornou Permission denied: não é evidência de falha do alias Windows. A identidade da Forja não muda; rotas e credenciais permanecem distintas. Consultar o [mapa SSH](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [EasyPanel](../../../infra/easypanel/README.md#snapshot-current--06122026), sem fixar IDs ou IPs históricos como identidade.
+**CURRENT SSH (06/12/2026; rota Windows revalidada em 16/12):** `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` no PowerShell nativo Windows retornou `vmi3790535`, `root`, `/root`, exit 0 sem prompt. O SSH iniciado dentro do openKylin retornou Permission denied: não é evidência de falha do alias Windows. A identidade da Forja não muda; rotas e credenciais permanecem distintas. Consultar o [mapa SSH](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [EasyPanel](../../../infra/easypanel/README.md#snapshot-current--06122026), sem fixar IDs ou IPs históricos como identidade.
 
 **Prova histórica (29/11/2026):** WSL openKylin Running, versão 2; kernel 6.6.114.1-microsoft-standard-WSL2; hostname SEGREDO, usuário openkylin. Execução direta `wsl.exe -d openKylin --exec` PASS. SSH local com arquivo separado `config_openkylin`, chave existente `openkylin_key`, host verificado, BatchMode e StrictHostKeyChecking=yes retornou exit 0 às 23:12:40 UTC. `ssh contabo` retornou vmi3790535, exit 0. CLI oficial `cntb v1.7` instalada e executada; autenticação API ainda separada. D: contém o armazenamento WSL e é acessível em /var/mnt/d; V: é rota de rede informada pelo CHEFE, não localizada na sessão, portanto equivalência de escrita não provada. Não transformar nomes de discos em autoridade nem criar segundo servidor por nomenclatura.
 

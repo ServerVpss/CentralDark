@@ -9,15 +9,17 @@ updated: 2026-12-06
 
 ## Mapa CURRENT de acesso — 06/12/2026 (Bahia)
 
+**Reconciliação vigente — 16/12/2026:** o alias Windows `contabo` foi revalidado no host SEGREDO; o openKylin WSL2 local foi removido. Usar inventário WSL e instalador para resolver a distribuição própria, sem iniciar automaticamente. [Decisão e recibo](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742). As provas datadas de 06/12 e anteriores permanecem históricas quando o alvo mudou.
+
 Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece em [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026), o contrato da API privada em [Hermes](../../infra/api/hermes/README.md#current--06122026) e os domínios em [API-CENTRALDARK](../DOMINIOS/API-CENTRALDARK.md). Ler o mapa pertinente antes de executar, não reusar IP ou cliente por semelhança de nome.
 
 | Alvo | Origem/cliente preferencial | Binding | Estado e limite |
 |---|---|---|---|
 | Contabo, VPS externa | PowerShell da Casa SEGREDO, **`ssh.exe` nativo Windows** | alias `contabo`; host confirmado `vmi3790535`, usuário `root`, diretório `/root`; IP documentado `144.91.114.42` | BatchMode autenticou sem prompt e exit 0 em 06/12; IP de origem documentado em API-CENTRALDARK; não substituir alias por IP nem presumir IP imutável |
-| DEV CASA (Forja / VPS Local / VPS da Casa) | openKylin WSL2 no SEGREDO | `wsl.exe -d openKylin --exec <comando>` ou alias `openkylin` pelo arquivo separado `config_openkylin` | Prova 29/11; rota e credenciais distintas da Contabo |
-| Windows → WSL → SSH Contabo | SSH iniciado **dentro** do openKylin | alias `contabo` | FALHOU nesta rodada: Permission denied (publickey,password). Não substituir o cliente Windows nem pedir senha por essa falha |
+| DEV CASA (Forja / VPS Local / VPS da Casa) | Windows SEGREDO + Linux próprio opcional | `wsl.exe --list --verbose`; resolver distribuição selecionada pelo instalador antes de `wsl.exe -d <distro-validada> --exec <comando>` | CentralDark-Minimal-Clean (padrão) e CentralDark-Minimal registrados, parados em 16/12; não iniciar automaticamente; paridade pendente |
+| Histórico: Windows → openKylin → SSH Contabo | SSH iniciado **dentro** do openKylin | alias `contabo` | FALHOU em 06/12; distro removida em 16/12: Permission denied (publickey,password). Não substituir o cliente Windows nem pedir senha por essa falha |
 | Servidor legado / Hostinger | Git OpenSSH histórico | `Segredo-VPS` / `segredo-vpss`, `89.117.78.124:22` | Evidência histórica de outubro; não é alias/IP padrão da Contabo. Preservar configuração protegida; não reativar por inferência |
-| VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Não é o WSL2 atual; IP NAT antigo exige remedição |
+| VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Binding histórico distinto; IP NAT antigo exige remedição |
 | Tailscale/Casa Commander | Transporte privado do Agente Remoto | resolver peer/serviço real conforme catálogo | Não é requisito do SSH Windows para Contabo; online não prova execução nem sentido reverso |
 
 ### Mapa visual do owner SSH
@@ -26,9 +28,9 @@ Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece
 flowchart TD
     WIN["Casa SEGREDO / PowerShell Windows"]
     WIN -->|ssh.exe contabo / exit 0| CONTABO["Contabo vmi3790535<br/>root / /root<br/>IP documentado: 144.91.114.42"]
-    WIN -->|wsl.exe -d openKylin --exec| FORJA["Forja local / WSL2 openKylin"]
-    WIN -->|config_openkylin / alias openkylin| FORJA
-    FORJA -. "SSH Contabo dentro do WSL: Permission denied" .-> CONTABO
+    WIN -->|inventario WSL / instalador| FORJA["Forja local / Linux proprio<br/>registrado e parado; homologacao pendente"]
+    OLDWSL["openKylin WSL2 Casa<br/>removido em 16/12"]
+    WIN -. "binding aposentado; nao reativar" .-> OLDWSL
     LEGACY["Segredo-VPS / segredo-vpss<br/>89.117.78.124:22 / Hostinger<br/>Git SSH historico"]
     VM["VMware / openkylin-vm<br/>binding historico separado"]
     WIN -. "historico, nao fallback" .-> LEGACY
@@ -36,8 +38,9 @@ flowchart TD
     classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
     classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
     classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
-    class CONTABO,FORJA cd26ok
-    class LEGACY,VM cd26hist
+    class CONTABO cd26ok
+    class FORJA cd26pending
+    class LEGACY,VM,OLDWSL cd26hist
 ```
 
 Verde representa a prova datada do acesso, não todos os serviços. A rota Windows não depende do WSL ou do Tailscale. O acesso reverso e a API Hermes são provas distintas.
