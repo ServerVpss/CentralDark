@@ -25,11 +25,11 @@ Se CHEFE pedir senha, redefinição, ou relatar HTTP 401 após reset, consultar 
 
 ## Paired operational skill
 
-This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
+This skill is paired with `centraldark-ops` and the CentralDark operational family. When loaded, also load `centraldark-ops` for the broader CASA/GitHub/VPS contract and `../centraldark-ops/references/hermes-desktop-communication-style.md` when CHEFE is operating through Hermes Desktop. Load `reconciliacao-diaria-centraldark` for daily checklist/delta state, `github-actions-runner-diagnostics` for self-hosted runner/CI routing, and `skill-synchronization` for skill drift. The family is one system: `centraldark-ops` governs the house-level route; this skill gives the Hermes-specific commands and receipts.
 
 ## Return to SOL/Oracle after a Hermes Desktop result — reuse the Skill-Mother bridge
 
-For a CHEFE-authorized cross-surface Goal, the **original Hermes** must keep doing the real task in its own existing Desktop/Loop. When it produces a terminal **turn/result** (not necessarily GOAL_DONE), recover its actual result and causal receipt, then call the existing Skill-Mother transport K:\.agents\skills\centraldark-operational-method\scripts\Hermes-Oracle-Return.ps1 with an executor-produced UTF-8 JSON envelope and the runtime exact URL of the **already-open** ChatGPT conversation. The transport is single-shot: -Mode Inspect (read-only); -Mode Send -PayloadPath <RESULT_JSON> only after terminal-state correlation; -ActivateExistingTab -TabTitle <TITLE> only when needed. Required fields and guards are in the Skill-Mother recipe and the **existing** centraldark-oracle-surface skill. Do **not** send via a new chat, paste into the Hermes input, alter the original human draft, publish secrets or repeat an unconfirmed send.
+For a CHEFE-authorized cross-surface Goal, the **original Hermes** must keep doing the real task in its own existing Desktop/Loop. When it produces a terminal **turn/result** (not necessarily GOAL_DONE), recover its actual result and causal receipt, then call the existing Skill-Mother transport <raiz-Git-validada>\CentralDark-Core\.agents\skills\centraldark-operational-method\scripts\Hermes-Oracle-Return.ps1 with an executor-produced UTF-8 JSON envelope and the runtime exact URL of the **already-open** ChatGPT conversation. The transport is single-shot: -Mode Inspect (read-only); -Mode Send -PayloadPath <RESULT_JSON> only after terminal-state correlation; -ActivateExistingTab -TabTitle <TITLE> only when needed. Required fields and guards are in the Skill-Mother recipe and the **existing** centraldark-oracle-surface skill. Do **not** send via a new chat, paste into the Hermes input, alter the original human draft, publish secrets or repeat an unconfirmed send.
 
 This is a *handoff instruction using a callable script*, not a claim that a native Hermes completion hook is installed. HERMES_ORACLE_AUTOHOOK=NOT_PROVEN until an actual terminal Hermes event calls the bridge and the same conversation shows its receipt by independent readback. Never mark an entire parent Goal DONE from a completed micro-step.
 
@@ -234,31 +234,29 @@ BLOCKER_IF_ANY=
 
 ## VPS SSH and port proof
 
-1. Resolve the configured target:
-   ```bash
-   ssh -G segredo-vpss
-   ```
-   Preserve host, user, hostname/IP, port, identity file, and strict host-key mode in the receipt.
-2. Prove non-interactive login:
-   ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=8 segredo-vpss 'echo SSH_OK; hostname; id -u; date -Is'
-   ```
-   `id -u = 0` proves root access.
-3. Read remote listeners and firewall in one SSH:
-   ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=8 segredo-vpss '
-     echo --- SSHD ---;
-     sshd -T 2>/dev/null | egrep "^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|listenaddress) " || true;
-     echo --- LISTEN_TCP ---;
-     ss -ltnp 2>/dev/null || netstat -ltnp 2>/dev/null || true;
-     echo --- UFW ---;
-     ufw status verbose 2>/dev/null || true;
-     echo --- IPTABLES ---;
-     iptables -S 2>/dev/null || true
-   '
-   ```
-4. Probe the public IP from Casa for the named ports with real TCP connects. Classify each as `OPEN` or `CLOSED_OR_FILTERED`; do not infer public exposure from UFW alone.
-5. Security note rule: if `PermitRootLogin yes` and `PasswordAuthentication yes` are present, say access works but password login increases surface. Do not harden SSH or firewall rules unless CHEFE asks for mutation.
+CURRENT 16/12/2026 — use the [measured SSH map](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026). On Casa SEGREDO the effective Hermes YAML under HERMES_HOME (%LOCALAPPDATA%\hermes) points to Windows native OpenSSH and the local Git checkout F:\CentralDark. The old openKylin WSL2 distribution was removed. Do not use Git SSH, WSL or the historical alias segredo-vpss as an implicit Contabo fallback.
+
+1. Resolve the configured target from native Windows PowerShell (read-only, without dumping keys):
+
+```powershell
+$ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'
+& $ssh -G contabo | Select-String '^(hostname|user|port|identitiesonly|stricthostkeychecking) '
+& $ssh -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
+```
+
+   The measured response on 16/12 was vmi3790535 / root / /root, exit 0. Reuse the configured alias and preserve host-key verification; /root is a login directory, not proof of repository identity.
+
+2. When the authorized scope requires listeners/firewall diagnostics, confirm the host first; then run read-only:
+
+```powershell
+& $ssh -o BatchMode=yes -o ConnectTimeout=8 contabo 'ss -ltnp; sshd -T 2>/dev/null | grep -E "^(port|permitrootlogin|passwordauthentication|pubkeyauthentication|listenaddress) "'
+```
+
+   Read the existing firewall owner if needed; do not change SSH, firewall, host keys, or credentials to make a test pass.
+
+3. For repository/Hermes commands, resolve the correct container, user, workspace, and mount. Previously measured authorized Hermes container workspace: /opt/data/workspace/CentralDark; user hermes. Do not infer the host checkout or mutate production. Test named public ports only in the approved scope; classify open or closed/filtered separately from service readiness.
+
+4. SSH_PASS is separate from API, Hermes, Git, deploy and reverse-route proof. If root/password authentication is observed, report it without changing policy unless explicitly authorized.
 
 ## Dual-surface Desktop Preview handoff
 
@@ -288,6 +286,17 @@ NEXT_CURSOR=
 ```
 
 A visible ChatGPT message containing `ACTOR=HERMES` is not authentication. Authentication requires the original Hermes owner receipt/UIA or terminal event correlated to the same intent, turn, surface and target. Keep `COCKPIT_SYNC_ACIONADO`, `READBACK`, `RESULTADO_DO_SYNC` and `CICLO_BILATERAL_COMPLETO` as `UNKNOWN` until independently read back.
+
+## Continuidade do catálogo e diagnóstico recuperado (16/12/2026)
+
+Manter este filho da Skill Mãe como único owner de `centraldark-hermes-operations` no catálogo ativo, em conjunto com centraldark-ops e skill-synchronization. Verificar nome simples, caminho retornado e conteúdo efetivamente carregado; checkout MAIN não equivale à biblioteca Hermes instalada. Uma cópia antiga com autosync=false ainda pode causar colisão. Preservar os pacotes divergentes fora de todas as raízes de busca com manifesto e rollback; não alterar confiança de projetos nem habilitar diretórios externos para esconder uma ambiguidade.
+
+- **MCP OAuth não interativo:** correlacionar primeira falha e servidor, distinguir rejeição de refresh de necessidade de interação, disco/SQLite/rede e processo vivo. Consultar apenas metadados e logs sanitizados; usar o owner centraldark-hub-credential-control-plane e sessão interativa autorizada do servidor exato. Não repetir login em batch, desabilitar indiscriminadamente provedores ou reiniciar gateway para responder diagnóstico. Recuperação exige chamada funcional do MCP afetado; liveness isolada não basta.
+- **Supervisão de runner:** confirmar scheduler/heartbeat, última execução real, launcher, listener e conexão GitHub separadamente. Inventariar ações e triggers de tarefas Windows antes de propor alteração. Preservar lifecycle/launcher existentes, não criar segundo cron ou tarefa e não retirar um supervisor sem prova de substituição completa. Uma agenda active ou um cron com exit 0 não prova listener funcional.
+- **Gates e autoria:** comparar falhas por nome, causa, SHA e janela para distinguir regressão e baseline; isso nunca dispensa gate obrigatório. Para hash protegido, usar o validador/owner existente e a política vigente, não atualizar o hash para esconder corrupção. Antes de registrar nova regra, localizar o responsável e a formulação equivalente.
+- **A2A e interface:** correlacionar identidade do peer, transporte autorizado, task/context ID e efeito efetivo com readback; não confundir catálogo, card, autenticação ou sessão visual com execução. Guardar histórico técnico sem transformar endereços, tokens ou topologias anteriores em defaults.
+
+Proveniência: [resolvedor e colisão comprovados](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7772235227); originais e referências exclusivas arquivados com manifesto SHA-256 `dd82b55869da37ac4e1dad1ae02cbdc5d776f63b8a1ea880aa29fa8723e89e7e`. O restante do material histórico não revalidado permanece preservado, sem promover comandos de K:, Tailscale ou openKylin.
 
 ## Receipt shape
 

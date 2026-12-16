@@ -9,6 +9,9 @@ metadata: {"status":"v0.1.3_source_main_trace_integrated_runtime_readback_separa
 
 # VS Code Restore: CentralDark
 
+> **Binding vigente em 16/12/2026 — Casa SEGREDO:** o projeto Git medido é `F:\CentralDark`, conforme `terminal.cwd` e `desktop.repo_scan_roots` no YAML do `HERMES_HOME` observado. K: não estava montado. Usar os caminhos relativos ao owner e localizar o mapa, scripts e extensão existentes dentro da raiz Git/Core; não executar comandos antigos com K:, `Segredo-VPS` ou cliente Git SSH por inferência. O SSH Contabo usa `C:\Windows\System32\OpenSSH\ssh.exe` e alias `contabo`, conforme o [mapa de rotas](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026). As provas e caminhos de outubro abaixo são históricos; instalação, telemetria e restauração da sessão atual exigem readback próprio. Preservar política de execução e checkout alheio.
+
+
 Extensao nativa do VS Code: mapeia a interface sob comando e preserva a capacidade de restaurar a bancada manualmente. A restauracao automatica e o disparo de agentes ficam desligados por padrao para nao duplicar os owners existentes.
 
 ## O que restaura
