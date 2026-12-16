@@ -134,18 +134,20 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 
 Índice **selecionado e verificado**; outras pastas, backups, caches, dados privados e segredos existem, mas não são automaticamente publicáveis ou sincronizáveis.
 
+**Decisão vigente do CHEFE (16/12/2026):** openKylin WSL2 da Casa foi aposentado e removido definitivamente. Não iniciar, reinstalar ou restaurar essa distribuição por referências antigas. O Linux local próprio da CentralDark (base Ubuntu 24.04 LTS, família `CentralDark-Minimal`) deve ser integrado ao instalador existente e ao Harness, conforme necessidade: terminal interno ou aplicações/interface gráfica integrada quando homologada, sem exigir desktop Linux completo. Windows continua superfície nativa; Linux local é opcional para perfis que não o necessitem. Na medição pós-exclusão, `CentralDark-Minimal-Clean` (padrão WSL), `CentralDark-Minimal` e `docker-desktop` estavam registrados e parados. Resolver a distribuição e o owner reais antes de executar; não iniciar automaticamente nem presumir equivalência dos dois Minimal. A embalagem do instalador, o uso visual e a paridade funcional ainda exigem prova. Trabalhos Linux podem usar o workspace autorizado do Hermes na Contabo, em bancada isolada, sem alterar produção. Sem novo instalador, Harness, motor ou serviço paralelo. [Recibo da decisão e exclusão](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742).
+
 ### Fluxo operacional: Casa ↔ GitHub ↔ VPS
 
 ```text
 CHEFE / Windows — autoridade e aceite
          ↕
-openKylin / FORJA 1 — raiz medida no próprio ambiente ↔ Obsidian / BRAIN
+DEV CASA / Linux próprio opcional — raiz medida no ambiente autorizado ↔ Obsidian / BRAIN
          │ HERMES-CORE + scripts tipados + MCP
          │ POMBO/checksum, testes, receipts, contraprova
          ▼ somente o delta aprovado
 Git/GitHub main — CRISTAL (código, documentos, aprendizados)
          ↕ sync por owner, validado em cada sentido
-openKylin / VPS — mesmas receitas, readback no destino
+CONTABO / Linux — mesmas receitas, readback no destino autorizado
 ```
 
 **Objetivo:** sync automático bidirecional disciplinado, não cópia indiscriminada. Obsidian guarda memória editável da Casa; GitHub mantém cristal versionado após aceite; a VPS executa o que foi efetivamente promovido. Alterações conflitantes conservam ambos os lados; não publicar brutos privados, segredos ou tokens. Checksum prova identidade de bytes; resultado real exige contraprova. A presença dos scripts abaixo **não prova que o sync E2E está rodando agora**.
