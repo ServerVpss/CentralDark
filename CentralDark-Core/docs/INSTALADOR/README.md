@@ -48,9 +48,15 @@ Documentação viva do instalador automático. Esta pasta é a **fonte única de
 | `31-forja-total-drive-vps.md` | **Forja Total na VPS**: Drive auto-ingest + provenance + Memory Linker + Fixed Point heartbeat, reutilizando owners existentes |
 | `32-builder-multiplataforma-centraldark.md` | **Comandos canônicos do CHEFE:** reset AionUI, rebuild Web/Linux/Windows, Rakazo e plano de integração Unigram no builder único |
 
+## Linux próprio no instalador CentralDark · OS — decisão 16/12/2026
+
+**Decisão vigente do CHEFE (16/12/2026):** openKylin WSL2 da Casa foi aposentado e removido definitivamente. Não iniciar, reinstalar ou restaurar essa distribuição por referências antigas. O Linux local próprio da CentralDark (base Ubuntu 24.04 LTS, família `CentralDark-Minimal`) deve ser integrado ao instalador existente e ao Harness, conforme necessidade: terminal interno ou aplicações/interface gráfica integrada quando homologada, sem exigir desktop Linux completo. Windows continua superfície nativa; Linux local é opcional para perfis que não o necessitem. Na medição pós-exclusão, `CentralDark-Minimal-Clean` (padrão WSL), `CentralDark-Minimal` e `docker-desktop` estavam registrados e parados. Resolver a distribuição e o owner reais antes de executar; não iniciar automaticamente nem presumir equivalência dos dois Minimal. A embalagem do instalador, o uso visual e a paridade funcional ainda exigem prova. Trabalhos Linux podem usar o workspace autorizado do Hermes na Contabo, em bancada isolada, sem alterar produção. Sem novo instalador, Harness, motor ou serviço paralelo. [Recibo da decisão e exclusão](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742).
+
+Reutilizar `apps/bootstrap-installer` e `apps/desktop`, o inventário/manifesto e o owner do instalador unificado (#2199). O instalador deverá oferecer seleção conforme hardware e necessidade: Windows sem Linux local, Linux próprio via WSL2 em terminal integrado ou interface gráfica opcional. Validar imagem/manifesto, hash, importação, atualização, rollback, estado parado/ausente e paridade antes de anunciar entrega. Não confundir distribuição já registrada com pacote de instalação comprovado.
+
 ## Cápsula de preservação do Installer físico da Casa (2026-10-28)
 
-O aplicativo de instalação de openKylin e preservação do disco físico tem **owner operacional fora do Git**: `E:\VMs\CentralDark-Installer\`. Para permitir reconstrução após perda da Casa, foi criada aqui uma **cópia de distribuição**, não um segundo owner nem uma nova aplicação: [CentralDark-Installer-CASA-source-20261028.zip](CentralDark-Installer-CASA-source-20261028.zip).
+**Registro histórico, não rota vigente:** o aplicativo de instalação de openKylin e preservação do disco físico tinha **owner operacional fora do Git**: `E:\VMs\CentralDark-Installer\`. Para permitir reconstrução após perda da Casa, foi criada aqui uma **cópia de distribuição**, não um segundo owner nem uma nova aplicação: [CentralDark-Installer-CASA-source-20261028.zip](CentralDark-Installer-CASA-source-20261028.zip).
 
 - Arquivos preservados: `CentralDark-Installer.ps1`, `CentralDark-Installer-Launcher.cs`, `CentralDark-Installer.cmd`, `CentralDark-Installer.exe`, `CentralDark-MISSAO-OPUS.md`, `CentralDark-README.md`, `CentralDark-Relatorio_20261027_081912.txt`.
 - SHA-256 do ZIP: `CD6020131E98317F512D20C6208ED4BDC5C1048FBEC5D90CD10D20DB678B4232`.
@@ -96,7 +102,7 @@ Detalhes: `02-dependencias.md`, `04-estrutura-pastas.md` e aprendizado tematico 
 <!-- CENTRALDARK_INSTALLER_SANDBOX_DETERMINISTIC_20261114 -->
 ## Teste Linux isolado de 14/11/2026 — bootstrap e instalador
 
-O método do CHEFE define a VMware openKylin como `VPS_RUNTIME`, equivalente à VPS futura. Testar o `install.sh` da `main` em Linux mínimo/descartável, com caminhos absolutos, idempotência, fases claras, sem depender de IP/hostname e sem alterar runtime vivo.
+Na prova histórica desta seção, a VMware openKylin foi usada como `VPS_RUNTIME` equivalente para o ensaio; não é binding vigente do Linux próprio. Testar o `install.sh` da `main` em Linux mínimo/descartável, com caminhos absolutos, idempotência, fases claras, sem depender de IP/hostname e sem alterar runtime vivo.
 
 **Recibo:** blob `install.sh` Git SHA `fad7d5e2bb8e223cf2a8c4fdf584f93da77f68be` isolado com `bubblewrap` em `/tmp/centraldark-installer-lab.nDHpjoWr`, VM openKylin 3.0, host read-only, sem rede. `bash -n` PASS, `--help` RC 0; `--runner-linux-install --dry-run` RC 0 e caminho relativo do runner rejeitado com RC 2. `--check` RC 0 mesmo com `jq`/Node/npm ausentes; ainda criou seis atalhos dentro do `/usr/local/bin` de teste e aceitou `CENTRALDARK_ROOT=relative/lab`. Portanto não é prova de readiness nem de leitura sem efeitos. `--install` com staging gravável criou estrutura e `secrets/ 700`, porém faltou `scripts/checker/run-all.sh` no cenário de script solto (`RC 2`), inclusive na reexecução. `--mcp` preparou pasta, sem serviço. `https://install.centralldark.com/` respondeu HTTP 525 à VM; bootstrap/bundle vivo não foi testado. Atalhos globais da VM não foram alterados.
 
