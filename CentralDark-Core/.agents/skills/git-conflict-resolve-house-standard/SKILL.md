@@ -281,13 +281,15 @@ PR abre/atualiza  ->  workflow dispara
                   ->  main avança
 ```
 
-Na mão, quando o runner estiver fora:
+Na mão, quando o runner estiver fora: resolver a bancada autorizada e o owner Git real. Na Casa, F:\CentralDark é o checkout medido em 16/12; não usar K: nem um checkout ocupado por outro escritor. O motor existente fica em scripts/dependabot/resolve-conflicts.sh relativo ao Core; localizar a raiz do owner no monorepo e preservar o modo dry-run antes de aplicar.
 
-```bash
-ssh Segredo-VPS "cd /root/CentralDark && bash scripts/dependabot/resolve-conflicts.sh --dry-run <PR>"
-# Somente apos autorizacao e contraprova:
-ssh Segredo-VPS "cd /root/CentralDark && bash scripts/dependabot/resolve-conflicts.sh --apply <PR>"
+Para Contabo, provar o SSH primeiro pelo mesmo cliente do YAML Hermes:
+
+```powershell
+& 'C:\Windows\System32\OpenSSH\ssh.exe' -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
 ```
+
+O alias Segredo-VPS e /root/CentralDark eram bindings históricos de outro alvo. Não executar a receita antiga por inferência. Resolver o checkout de desenvolvimento, container/usuário e branch exatos; não aplicar o motor sobre PROD nem sobre checkout alheio. Usar a mesma opção dry-run do motor e --apply somente sob autorização, contraprova e gates aplicáveis. [Mapa SSH efetivo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026).
 
 ## Regras de ferro
 
