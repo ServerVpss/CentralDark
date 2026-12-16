@@ -618,8 +618,8 @@ INTENÇÃO DO CHEFE
 | 🪟→🐧 Terminal SSH já aberto Casa→Linux | Skill Mãe + `centraldark-hermes-visual-computer-use` + `centraldark-ops` | reutilizar a sessão SSH visível como superfície de comando do Linux | `CASA_EXISTING_SSH_TERMINAL_TO_LINUX`: probe visível primeiro; janela focada ≠ aba correta; comando enviado ≠ efeito remoto provado |
 | 🖱️ Desktop remoto interativo | AnyDesk no runtime alvo | INTERACTIVE_GUI | GUI != network spine |
 | 🆘 Resgate fora de banda | Contabo VNC/Rescue | OUT_OF_BAND_RESCUE | usar quando SO/rede interna não sustentarem as rotas normais |
-| 🐧 Corpo/SO | `centraldark-os` / openKylin runtime | substrate operacional | OS != identidade CentralDark |
-| 🏠 Casa | Windows SEGREDO + Remote Desktop Commander | edge/local executor + percepção | CASA_OFFLINE não invalida VPS |
+| 🐧 Corpo/SO | Windows nativo na Casa; Linux próprio CentralDark opcional; VPS Linux conforme owner | substrate operacional | openKylin histórico, removido em 16/12; OS != identidade CentralDark |
+| 🏠 Casa | Windows SEGREDO + Remote Desktop Commander; Git observado `F:\CentralDark`, K: histórico | edge/local executor + percepção | CASA_OFFLINE não invalida VPS; [binding Hermes/SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026) |
 | 🖥️ VPS/runtime | runtime medido no host atual | corpo always-on / efeito real | DOCUMENTED != DEPLOYED |
 | 🔐 Vault/secrets | `/root/CentralDark/secrets` + `docs/CONSCIENCIA/13-COFRE-SECRETS-CENTRALIZADO.md` | owner de segredo/credencial | valor não vai para Git/log/receipt |
 | ☁️ Drive/transferência | Google Drive/rclone + rotas OAuth autorizadas | storage/transfer externo | auth é binding; Drive não vira fonte de verdade de runtime |
@@ -814,10 +814,10 @@ flowchart TB
     CASA <--> SERV
     SERV <--> GIT
 
-    %% CURRENT 2026-12-06 - delta aditivo; bindings antigos preservados como historia
-    subgraph CD26_INFRA["CURRENT 06/12 - infraestrutura medida"]
+    %% Snapshot 06/12; Casa e rota SSH revalidadas em 16/12; outros estados continuam historicos
+    subgraph CD26_INFRA["Snapshot 06/12 - Casa atualizada 16/12"]
         CD26_WIN["Windows SEGREDO"]
-        CD26_FORJA["Forja local: openKylin WSL2"]
+        CD26_FORJA["Forja: Windows F:/CentralDark<br/>Linux proprio WSL2 opcional; parado"]
         CD26_SSH["ssh.exe contabo - Windows nativo<br/>exit 0, root, sem senha"]
         CD26_VPS["Contabo vmi3790535<br/>IP documentado: 144.91.114.42"]
         CD26_EP["EasyPanel / Docker<br/>Compose base + override"]
@@ -825,6 +825,8 @@ flowchart TB
         CD26_HERMES["Hermes Swarm :8642<br/>container UP; API pendente"]
         CD26_DEV["MCP DEV<br/>separado da producao"]
         CD26_WIN --> CD26_FORJA
+        CD26_OLDWSL["openKylin WSL2 Casa<br/>removido 16/12"]
+        CD26_WIN -. "historico; nao reativar" .-> CD26_OLDWSL
         CD26_WIN --> CD26_SSH
         CD26_SSH --> CD26_VPS
         CD26_VPS --> CD26_EP
@@ -837,7 +839,8 @@ flowchart TB
     classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
     classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
     class CD26_SSH,CD26_MCP cd26ok
-    class CD26_HERMES cd26pending
+    class CD26_HERMES,CD26_FORJA cd26pending
+    class CD26_OLDWSL cd26hist
     CASA -. "bindings fisicos" .-> CD26_WIN
     SERV -. "runtime externo" .-> CD26_EP
     GIT -. "promocao autorizada; nao automatica" .-> CD26_VPS
@@ -855,7 +858,7 @@ flowchart TB
 SEGREDO/CHEFE (intenção/autoridade)
   → SOL / CHAT GLOBAL (coordena; GPT/Claude são motores/superfícies, não owners)
   → MCP CentralDark + Trigger Fabric + Hermes (capacidade e execução existentes)
-     ↔ VPS/openKylin (continuidade operacional pretendida, 24/7 exige prova viva)
+     ↔ VPS Linux / Linux próprio CentralDark (continuidade pretendida, 24/7 exige prova viva; openKylin histórico)
      ↔ Casa/SEGREDO (laboratório, GPU, Obsidian e Screenpipe)
   → HUD único: docs/HUD/HUD.html (abas HUD/MAPA/FORJA)
      ↔ Vault Obsidian: memória e Grafo Vivo, sem autoridade paralela

@@ -65,13 +65,14 @@ O mapa aponta **onde procurar**. Ele não transforma documentação antiga em es
 ## 🏠 Casa e histórico
 
 ```text
-K:\ = casa operacional local quando o claim for sobre a Casa Windows
+F:\CentralDark = checkout Git observado da Casa Windows SEGREDO em 16/12/2026
+K:\ = referência histórica, não montada na sessão de 16/12/2026
 C:\CentralDark = legado a reconciliar, não baseline por padrão
 GitHub main = fonte estrutural remota atual
 runtime = sempre remedir quando a afirmação depender de execução
 ```
 
-Caminhos históricos podem continuar aparecendo em relatórios, snapshots e handoffs antigos. Isso preserva proveniência sem governar o presente.
+O YAML efetivo de Hermes (`%LOCALAPPDATA%\hermes\config.yaml`, `HERMES_HOME` medido) confirma `terminal.cwd=F:/CentralDark` e `desktop.repo_scan_roots` com `F:\CentralDark`. Para SSH, consultar o [mapa canônico de rotas](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia); não misturar diretório de instalação em C:, raiz Git Windows, caminho do container e worktrees. Caminhos históricos podem continuar aparecendo em relatórios, snapshots e handoffs antigos. Isso preserva proveniência sem governar o presente.
 
 ## 🧬 Regra do grafo
 
