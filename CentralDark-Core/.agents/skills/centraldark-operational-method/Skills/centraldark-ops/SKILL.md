@@ -241,7 +241,7 @@ REPORT_OLD != STATE_NOW
 
 ## LOCAL_FIRST_PROMOTION_RULE — VPS é promoção, não dependência (2026-10-29)
 
-O trabalho corrente da CentralDark é executado e provado na **Forja = VPS Local = VPS da Casa = Casa** (runtime atual openKylin WSL2). A VPS externa Contabo é o destino de promoção do mesmo script/configuração, não uma pré-condição para desenvolver, testar ou fechar a prova local. Não transformar `VPS_OFF`, `VPS_UNREACHABLE`, `SSH_DOWN` ou `VPS_UNKNOWN` em falha do script local.
+O trabalho corrente da CentralDark é executado e provado na **Forja = VPS Local = VPS da Casa = Casa** (Windows nativo; Linux próprio opcional quando homologado, openKylin removido em 16/12/2026). A VPS externa Contabo é o destino de promoção do mesmo script/configuração, não uma pré-condição para desenvolver, testar ou fechar a prova local. Não transformar `VPS_OFF`, `VPS_UNREACHABLE`, `SSH_DOWN` ou `VPS_UNKNOWN` em falha do script local.
 
 O ponto que fazia o fluxo parecer dependente da VPS é a agregação operacional do escopo `Casa / Main / VPS`: o botão/relatório apresenta os três alvos juntos e alguns gates condicionam o fechamento do fluxo agregado ao readback remoto. Essa dependência é de **apresentação/fechamento remoto**, não de execução local. O owner correto é separar as provas:
 
@@ -900,6 +900,21 @@ See `references/full-inventory-scans.md` for the C/E full-map scanner contract: 
 All Casa/GitHub/VPS/Hermes actions pass through `software-development/centraldark-evidence-reconciliation/references/fixed-point-funnel.md`: CURRENT → owner/writer/scope → minimum reversible action → test → counterproof → live readback → sanitized receipt → `NEXT_CURSOR`. `FIXED_POINT=true` requires the exact target effect and no material UNKNOWN.
 
 For fast PR/issue/commit/check reads, reuse `software-development/centraldark-evidence-reconciliation/references/github-fast-inventory.md` and `gh api`; correlate every check and workflow to the exact SHA before promotion.
+
+## Reconciliação do catálogo ativo e aprendizados locais (16/12/2026)
+
+O nome `centraldark-ops` deve resolver exclusivamente este filho da Skill Mãe; `centraldark-hermes-operations` segue o mesmo contrato. Os espelhos legados com autosync=false são histórico de fonte, não uma segunda instalação. Autosync=false por si só não retira uma Skill do resolvedor. Reutilizar o owner skill-synchronization, inventário integral, lock, backup fora da raiz de busca, comparação com MAIN fixada e contraprova pelo resolvedor nativo. Não remover conteúdo divergente por nome; arquivar pacote completo com manifesto de hashes e classificar material exclusivo antes de substituir. Não usar o selo global como prova de duas Skills isoladas.
+
+Aprendizados recuperados das cópias locais, reconciliados com o contrato vigente:
+
+- **Checkpoint:** separar recuperação de estado anterior e criação de recibo novo. Não chamar status/verify/entrypoint de dentro de verified-checkpoint.py run quando o writer está ocupado; executar status, verify e resume em processos separados após liberar a trava. Clones têm raízes/cursors independentes; preservar eventos falhos e resolver executáveis pelo usuário e PATH reais.
+- **Identidade/origem:** estado válido exige identidade, sessão, origem, timestamp, validade e autorização. Processo detectado não é sessão autenticada; localhost da VPS não é Casa. Não emprestar evidência entre contas, sensores ou ambientes.
+- **Inventário:** carregar references/full-inventory-scans.md para distinguir existência na fonte, importação, registro/renderização, API, conexão real e execução. Medir o owner de cada elo antes de propor uma superfície nova.
+- **Armazenamento e A2A:** manter mapa host/guest, backup restaurável e rollback como provas distintas; migração física exige autorização específica. Para A2A, Agent Card/HTTP 200 não prova tarefa executada; correlacionar tarefa, identidade, efeito e readback nos dois lados usando o transporte autorizado existente. Não reativar aliases, túneis ou serviços históricos por uma receita arquivada.
+- **Windows:** investigar contenção de leases/SQLite, divergência de caminhos EventStore, processos filhos encerrados e falhas de navegação como hipóteses locais; medir causalmente antes de corrigir. Não contornar guardas de escrita, política de execução, credenciais ou matar processos por porta sem provar owner.
+- **Catálogo:** comparar owner, espelho e consumidor; catálogo igual não prova execução. Reutilizar sincronizador existente da Skill Mãe e provar seu resultado, sem criar catálogo ou writer adicional.
+
+Proveniência: [colisão e resolução nativa](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7772235227); quatro pacotes locais (20 arquivos) preservados com manifesto SHA-256 `dd82b55869da37ac4e1dad1ae02cbdc5d776f63b8a1ea880aa29fa8723e89e7e`. Receitas históricas e detalhes não revalidados permanecem no backup local, não são autorização operacional nem alegação de homologação.
 
 ## Recibo de entrega e checkpoint existente
 
