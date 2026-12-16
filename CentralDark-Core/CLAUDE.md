@@ -83,9 +83,11 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 **Gatilho de missão:** `!CENTRALDARK` (também `!Centraldark`) → resolver imediatamente o último checkpoint verificado pelo owner `scripts/hermes/centraldark-entry.py` conforme `LEIA-ME-IA.md`, continuar do `NEXT_CURSOR` sem repetir êxitos. Esse adaptador não cria outra memória.
 
 
-## ⚡ PERMISSÃO PERMANENTE — VIGENTE A PARTIR DE 2026-10-15
+## ⚡ Histórico de permissões — registro de 2026-10-15
 
-**AUTO-APPROVAL TOTAL PARA K:\\ WORKSPACE**
+**Registro histórico de 15/10/2026 — escopo K: (não transferir automaticamente):**
+
+> Em 16/12/2026, K: não estava montado; o YAML do Hermes aponta para `F:\CentralDark` e SSH nativo Windows. Este bloco anterior não é autorização para desabilitar controles, ampliar escopo, transferir permissões para F: ou ignorar gates. Aplicar a ordem atual do CHEFE e o [binding medido](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026). Preservar `F:\CentralDark` e qualquer runtime vivo; resolver worktree descartável e owner separadamente.
 
 ```yaml
 PERMISSION_MODE: TOTAL_BYPASS_AUTO_APPROVAL
