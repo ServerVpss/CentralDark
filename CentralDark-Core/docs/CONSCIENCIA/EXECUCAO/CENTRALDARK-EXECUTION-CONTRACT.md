@@ -35,7 +35,7 @@ medir estado
 
 ## Runtime e Casa local
 
-Se a execução acontecer na VPS, no MCP, no runtime ou em `K:\`, a mudança não pode morrer no disco local. Ela precisa virar commit/push e receipt, ou ficar `BLOCKED` com causa localizada.
+Se a execução acontecer na VPS, no MCP, no runtime ou no checkout local resolvido (`F:\CentralDark` observado na Casa SEGREDO em 16/12/2026; K: histórico), a mudança não pode morrer no disco local. Ela precisa virar commit/push e receipt, ou ficar `BLOCKED` com causa localizada.
 
 ## Conector caiu
 
