@@ -48,6 +48,8 @@ Decisão do CHEFE: **DEV CASA** é o nome preferencial do servidor Linux local (
 
 Readback real via SSH nativo Windows, alias `contabo` (host `vmi3790535`, root, /root, exit 0, sem prompt). IP de origem documentado: `144.91.114.42` ([owner de domínios](../../docs/DOMINIOS/API-CENTRALDARK.md)); usar o alias verificado, não IP fixo como fallback implícito. [Mapa SSH](../../docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia).
 
+**Reconciliação 16/12/2026:** o snapshot acima registra o estado de 06/12, não a Forja atual. OpenKylin WSL2 foi removido da Casa; Linux próprio WSL2 permanece opção registrada/parada, homologação pendente. Hermes na Casa usa `terminal.backend=local`, `terminal.cwd=F:/CentralDark`, `desktop.repo_scan_roots` com `F:\CentralDark` e OpenSSH `C:\Windows\System32\OpenSSH\ssh.exe`. K: não estava montado. O alias protegido `contabo` foi revalidado nesse executável, host `vmi3790535`, exit 0; `/root` é login, não checkout. [Mapa SSH efetivo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026). Sem alteração de runtime ou do inventário Docker histórico.
+
 | Componente | Binding observado | Estado 06/12 |
 | --- | --- | --- |
 | MCP produção | Compose `centraldark_mcp`, serviço `mcp`, contêiner `centraldark_mcp-mcp-1`, ID curto `593e6ff0fc56` | Em execução; HTTP 200 em `http://127.0.0.1:9100/health` |
