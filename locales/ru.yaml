@@ -3457,9 +3457,15 @@ display:
     clarify: "Спрашиваю"
     memory: "Обновляю память"
     todo_list: "Обновляю задачи"
+    computer_use: "Computer Use"
   verb_connector:
     search: " по запросу "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "вызов инструмента"
     tool_search: "поиск инструмента"
