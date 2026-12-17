@@ -38,7 +38,7 @@ LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
 LAST_RELEVANT_COMMIT: 7316425b87b4c4276cc01b20f237a16099dc370b
 CHECKLIST_PROVED: 3/12
 FIXED_POINT: PENDENTE
-NEXT_CURSOR: "Medir PLUGIN_DIR e versão instalada sem ler credenciais; comparar bundle fonte/instalado e recuperar recibo do último aceite da Estação."
+NEXT_CURSOR: "Identidade local medida; recuperar último recibo, comparar bundle fonte/instalado; coordenar integração Desktop com writer #2275 e origem 525 com graph-panel."
 ```
 
 Prioridade inicial: 11 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
@@ -78,6 +78,23 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
 - [ ] Testar atualização e rollback em vault de teste sem credenciais.
 - [ ] Validar visualmente o plugin e as views no runtime autorizado.
 - [ ] Conferir checksums e canal de publicação; atualizar mesmo owner e snapshot final.
+
+### DELTA cumulativo — CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215
+
+Mesmo owner e mesma missão. Handoff de integração ao writer do [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275); [PR #2244](https://github.com/ServerVpss/CentralDark/pull/2244) está fechado e é referência histórica, não reabrir. MAIN 8c42f91632ce0d9eef4bbcdce63f16a08a20afdc. A leitura na Casa confirmou vault F:/CentralDark/CentralDark-Core/docs/BRAIN, PLUGIN_DIR .obsidian/plugins/centraldark-grafo-vivo, manifesto ID centraldark-grafo-vivo, versão 0.5.0, main.js 1964878 bytes, Estação index.html 63017 bytes e nota diária presente. Não leu credenciais. A recuperação completa do último recibo do plugin e a comparação do bundle seguem pendentes; manter 3/12 dos critérios originais, sem contar teste Desktop como teste de release do plugin.
+
+#### Checklist da integração com Desktop (escopo distinto)
+- [x] Reutilizar página Obsidian original; candidato com sexta aba Grafo Vivo e cinco anteriores preservadas.
+- [x] Prova isolada navegador: Celestial 3D, busca, 2D, navegação Estação/Checklist; exit 0, sem erros JS.
+- [x] Recuperar prévia após OOM do Vite com esbuild estático e corrigir dimensão do grid de teste; 4173/4178 HTTP 200 e 4177 encerrada na releitura.
+- [ ] Reconciliar candidato com Olympus e executar Desktop Windows real, temas, cofre/Estação e Checklist com leitura completa; gates do mesmo HEAD.
+- [ ] Reconciliar bundle instalado e source, preservar Hermes Live/HUD, traduzir reset/labels/ON/OFF, testar atualização e rollback.
+- [ ] Corrigir fonte remota 525 pela rota/certificado existentes; provar dados reais com auth, origem e timestamp. Amostra não é telemetria.
+- [ ] Orb/voz original Dot por integração autorizada, sem agente/voz paralelos.
+
+Candidato preservado: F:/.tmp/cd-graph-lens-preview-m0yivrdu/desktop-integration-candidate; CockpitBridge.tsx SHA-256 faf16c9309e6d63b5401a050c09db1bf40a29bcdf65ee16989b1189d9f2bbd79; CockpitWorkspaceArea.tsx SHA-256 5bb42db3f5bfffacd0e8d45ccf70f301d4c73928e49e4854e6ebbc24fc2638eb; screenshot SHA-256 842b257c96a694d297f5391c0f262ec22a4969b3c34c606e948723853b8caaea. Contraprova independente do produto final PENDENTE. [Recibo de 29 campos](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967); [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7729573869). Releitura 15/12 às 06:27 Bahia: 4173/4178 HTTP 200, 4177 listeners 0; hashes candidato, screenshot, bundle, teste e patch documental iguais ao recibo.
+
+NEXT_CURSOR: comparar candidato com HEAD Olympus e integrar no writer existente; recuperar recibo de plugin e confrontar source/bundle, em paralelo com owner graph-panel na origem 525. FIXED_POINT=PENDENTE. Não alterar outro checkpoint nem criar outro sistema.
 
 ### Checkpoint técnico recuperável
 

@@ -106,6 +106,11 @@ Reutiliza-se a lei do método `.agents/skills/centraldark-operational-method/SKI
 
 **Visual e funcionalidade:** a casca Esmeralda pode evoluir aparência e demonstrar ganho de legibilidade/fidelidade por testes visuais, sem reivindicar que o runtime ganhou novas capacidades. Código funcional existente permanece no mesmo owner. O último selo segue válido caso um experimento não demonstre ganho.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**!ANTECIPAR aplicado à transição de ferramentas (13/12/2026):** manter o mesmo objetivo e contrato ao mudar rota, sessão ou executor; classificar causa e dependência, preservar último verde, medir o próximo discriminante e continuar frentes independentes autorizadas. Usar [receita EVOLVE existente](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) e suas 30 condições de replay; não abrir scheduler, nova memória ou executor concorrente. Uma fila não autoriza bypass; uma hipótese não é diagnóstico. A reflexão vira menor delta verificável com readback e contraprova.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Antecipação de intenção
 
 **Antecipação de intenção** é a inferência operacional do próximo movimento provável a partir da intenção já expressa, do estado vivo, do histórico validado e do padrão atual da missão. Serve para **preparar o caminho antes de ser necessário repetir contexto**, não para fabricar uma ordem humana que não existiu.

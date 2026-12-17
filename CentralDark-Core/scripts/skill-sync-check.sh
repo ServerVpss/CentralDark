@@ -6,8 +6,16 @@ case "${1:-}" in
   --check|"") MODE="check" ;;
   --apply) MODE="apply" ;;
   --seal) MODE="seal" ;;
-  *) echo "usage: $0 [--check|--apply|--seal]" >&2; exit 64 ;;
+  *) echo "usage: $0 [--check|--apply|--seal] [--package segredo-agente-remoto]" >&2; exit 64 ;;
 esac
+PACKAGE=""
+if [[ "$#" -gt 1 ]]; then
+  [[ "$#" -eq 3 && "$2" == --package && "$3" == segredo-agente-remoto ]] || {
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_SCOPE"
+    exit 64
+  }
+  PACKAGE="$3"
+fi
 
 ROOT="${CENTRALDARK_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 HOME="${HOME:-$(getent passwd "$(id -u)" 2>/dev/null | cut -d: -f6)}"
@@ -47,7 +55,23 @@ fi
 cd "$ROOT"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
-if [[ "$REF" == "origin/main" ]]; then
+if [[ -n "$PACKAGE" ]]; then
+  # A caller-provided commit is a pin, not authority to install a PR.
+  if [[ ! "$REF" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]]; then
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_UNPINNED_MAIN"
+    exit 65
+  fi
+  case "$(git remote get-url origin 2>/dev/null)" in
+    https://github.com/ServerVpss/CentralDark|https://github.com/ServerVpss/CentralDark.git|git@github.com:ServerVpss/CentralDark|git@github.com:ServerVpss/CentralDark.git|ssh://git@github.com/ServerVpss/CentralDark|ssh://git@github.com/ServerVpss/CentralDark.git) ;;
+    *) echo "SKILL_SYNC=BLOCKED_PACKAGE_ORIGIN"; exit 65 ;;
+  esac
+  export GIT_NO_REPLACE_OBJECTS=1
+  git fetch -q origin main
+  if [[ "$(git rev-parse --verify FETCH_HEAD^{commit})" != "$REF" ]]; then
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_NON_MAIN_REF"
+    exit 65
+  fi
+elif [[ "$REF" == "origin/main" ]]; then
   git fetch -q origin main
 fi
 MAIN_SHA="$(git rev-parse --verify "$REF^{commit}")"
@@ -215,7 +239,11 @@ process_target() {
 }
 
 # Enumerate exact tracked regular blobs. Fail closed on an incomplete inventory.
-git ls-tree -r -z --full-tree "$MAIN_SHA" -- "$SKILL_PREFIX" > "$TMP_DIR/tree"
+SCAN_PREFIX="$SKILL_PREFIX"
+if [[ -n "$PACKAGE" ]]; then
+  SCAN_PREFIX="$SKILL_PREFIX/centraldark-operational-method/Skills/$PACKAGE/"
+fi
+git ls-tree -r -z --full-tree "$MAIN_SHA" -- "$SCAN_PREFIX" > "$TMP_DIR/tree"
 SKILL_PATHS=()
 REGULAR_PATHS=()
 while IFS= read -r -d '' item; do
@@ -257,7 +285,11 @@ OPT_IN_PATHS=()
 for path in "${SKILL_PATHS[@]}"; do
   [[ "$path" != "$SKILL_PREFIX/software-development/centraldark-oracle-surface/SKILL.md" ]] || continue
   git show "$MAIN_SHA:$path" > "$TMP_DIR/identity"
-  frontmatter_flag "$TMP_DIR/identity" centraldark_autosync || continue
+  if [[ -n "$PACKAGE" ]]; then
+    [[ "$path" == "$SKILL_PREFIX/centraldark-operational-method/Skills/$PACKAGE/SKILL.md" ]] || continue
+  else
+    frontmatter_flag "$TMP_DIR/identity" centraldark_autosync || continue
+  fi
   OPT_IN_PATHS+=("$path")
   if ! name="$(frontmatter_name "$TMP_DIR/identity")"; then
     CANONICAL_NAME_CONFLICTS=$((CANONICAL_NAME_CONFLICTS + 1))
@@ -324,6 +356,157 @@ sync_blob() {
   process_target "RUNTIME" "$path" "$canon" "$RUNTIME_ROOT/$rel" "$canon_hash"
 }
 
+write_sync_state() {
+  if [[ -f "$STATE_FILE" ]]; then
+    while IFS=$'\t' read -r key sha ch th ts; do
+      [[ -n "$key" ]] || continue
+      if ! grep -Fq "$key"$'\t' "$STATE_TMP"; then
+        printf '%s\t%s\t%s\t%s\t%s\n' "$key" "$sha" "$ch" "$th" "$ts" >> "$STATE_TMP"
+      fi
+    done < "$STATE_FILE"
+  fi
+  sort -u "$STATE_TMP" > "$STATE_FILE.tmp"
+  mv -f "$STATE_FILE.tmp" "$STATE_FILE"
+}
+
+# The full-package lane shares the normal lock, target checks, byte comparison,
+# install/verification and seal ledger. It never loops over global opt-ins.
+package_snapshot() {
+  local base="$1" dst="$2" list="$3" item rel actual_hash
+  : > "$list"
+  target_is_safe "$base" "$dst/SKILL.md" || return 1
+  [[ -d "$dst" ]] || return 0
+  find "$dst" -mindepth 1 ! -type d -print0 > "$TMP_DIR/package-live" || return 1
+  while IFS= read -r -d '' item; do
+    rel="${item#"$dst"/}"
+    [[ -f "$item" && ! -L "$item" && -n "${PACKAGE_HASH[$rel]:-}" ]] || return 1
+    actual_hash="$(hash_file "$item")" || return 1
+    printf '%s\t%s\n' "$rel" "$actual_hash"
+  done < "$TMP_DIR/package-live" | LC_ALL=C sort > "$list"
+}
+
+sync_full_package() {
+  local requested="$MODE" prefix package_rel item meta path rel key component kind base dst count before_hash
+  package_rel="centraldark-operational-method/Skills/$PACKAGE"
+  prefix="$SKILL_PREFIX/$package_rel"
+  [[ ! "$ROOT" -ef "$RUNTIME_ROOT" ]] || { echo "SKILL_SYNC=BLOCKED_PACKAGE_ALIAS"; return 65; }
+  if [[ "$(git cat-file -t "$MAIN_SHA:$prefix" 2>/dev/null || true)" != tree ]]; then
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_MISSING"; return 65
+  fi
+  local -A PACKAGE_HASH=() spellings=()
+  local -a files=()
+  local canonical="$TMP_DIR/package-data" expected="$TMP_DIR/package-expected"
+  local -A roots=([PROJECT]="$ROOT" [RUNTIME]="$RUNTIME_ROOT")
+  local -A destinations=([PROJECT]="$ROOT/$prefix" [RUNTIME]="$RUNTIME_ROOT/$package_rel")
+  local project_real runtime_real
+  project_real="$(realpath -m "${destinations[PROJECT]}")"
+  runtime_real="$(realpath -m "${destinations[RUNTIME]}")"
+  if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then
+    project_real="${project_real,,}"; runtime_real="${runtime_real,,}"
+  fi
+  if [[ "$project_real" == "$runtime_real" || "$project_real" == "$runtime_real/"* ||
+        "$runtime_real" == "$project_real/"* ]]; then
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_ALIAS"; return 65
+  fi
+  mkdir "$canonical"
+  git ls-tree -r -z --full-tree "$MAIN_SHA" -- "$prefix/" > "$TMP_DIR/package-tree"
+  while IFS= read -r -d '' item; do
+    meta="${item%%$'\t'*}"; path="${item#*$'\t'}"; rel="${path#"$prefix"/}"
+    if [[ "$path" != "$prefix/"* || ! "$rel" =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ ||
+          "/$rel/" == */./* || "/$rel/" == */../* || "$rel" == */SKILL.md ||
+          "${meta%% *}" != 100644 && "${meta%% *}" != 100755 ]]; then
+      echo "SKILL_SYNC=BLOCKED_PACKAGE_SOURCE_PATH"; return 65
+    fi
+    key="$rel"
+    while :; do
+      if [[ -n "${spellings[${key,,}]:-}" && "${spellings[${key,,}]}" != "$key" ]]; then
+        echo "SKILL_SYNC=BLOCKED_PACKAGE_CASE_COLLISION"; return 65
+      fi
+      component="${key##*/}"
+      case "${component^^}" in
+        CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]|CON.*|PRN.*|AUX.*|NUL.*|COM[0-9].*|LPT[0-9].*|*.)
+          echo "SKILL_SYNC=BLOCKED_PACKAGE_SOURCE_PATH"; return 65 ;;
+      esac
+      spellings["${key,,}"]="$key"
+      [[ "$key" == */* ]] || break
+      key="${key%/*}"
+    done
+    [[ -z "${PACKAGE_HASH[$rel]:-}" ]] || return 65
+    mkdir -p "$(dirname "$canonical/$rel")"
+    git cat-file blob "${meta##* }" > "$canonical/$rel"
+    if [[ "${meta%% *}" == 100755 ]]; then chmod 0755 "$canonical/$rel"
+    else chmod 0644 "$canonical/$rel"; fi
+    PACKAGE_HASH["$rel"]="$(hash_file "$canonical/$rel")"
+    files+=("$rel")
+  done < "$TMP_DIR/package-tree"
+  count="${#files[@]}"
+  if [[ "$count" -lt 2 || "$(frontmatter_name "$canonical/SKILL.md")" != "$PACKAGE" ||
+        ! -f "$canonical/agents/openai.yaml" ]]; then
+    echo "SKILL_SYNC=BLOCKED_PACKAGE_IDENTITY"; return 65
+  fi
+  for rel in "${files[@]}"; do printf '%s\t%s\n' "$rel" "${PACKAGE_HASH[$rel]}"; done | LC_ALL=C sort > "$expected"
+  for kind in PROJECT RUNTIME; do
+    base="${roots[$kind]}"; dst="${destinations[$kind]}"
+    if ! package_snapshot "$base" "$dst" "$TMP_DIR/before-$kind"; then
+      echo "SKILL_SYNC=BLOCKED_PACKAGE_UNEXPECTED_TARGET|$kind"; return 65
+    fi
+  done
+
+  # Plan every target before changing either tree; one unsafe or locally edited
+  # member must not allow a partial update of otherwise eligible members.
+  MODE=check
+  for rel in "${files[@]}"; do sync_blob "$prefix/$rel" "$canonical/$rel"; done
+  if [[ "$ORACLE_REQUIRED" -ne 0 || "$CANONICAL_NAME_CONFLICTS" -ne 0 ||
+        "$RUNTIME_NAME_CONFLICTS" -ne 0 || "$RUNTIME_NAME_UNKNOWN" -ne 0 ]]; then
+    echo "PACKAGE_FULL=BLOCKED"; return 20
+  fi
+  printf 'PACKAGE_SCOPE=%s\nMAIN_SHA=%s\nPACKAGE_TREE=%s\nPACKAGE_FILES=%s\n' \
+    "$PACKAGE" "$MAIN_SHA" "$(git rev-parse "$MAIN_SHA:$prefix")" "$count"
+  if [[ "$UNKNOWN" -eq 0 ]]; then
+    echo "PACKAGE_FULL=PASS"; return 0
+  fi
+  if [[ "$requested" == check ]]; then
+    echo "PACKAGE_FULL=PENDING"; return 2
+  fi
+
+  mkdir -p "$BACKUP_DIR/full-package"
+  for kind in PROJECT RUNTIME; do
+    dst="${destinations[$kind]}"
+    while IFS=$'\t' read -r rel before_hash; do
+      [[ -n "$rel" ]] || continue
+      mkdir -p "$(dirname "$BACKUP_DIR/full-package/$kind/$rel")"
+      cp -a "$dst/$rel" "$BACKUP_DIR/full-package/$kind/$rel"
+      [[ "$(hash_file "$BACKUP_DIR/full-package/$kind/$rel")" == "$before_hash" ]] || return 70
+    done < "$TMP_DIR/before-$kind"
+    cp "$TMP_DIR/before-$kind" "$BACKUP_DIR/full-package/$kind.sha256.tsv"
+  done
+  for kind in PROJECT RUNTIME; do
+    if ! package_snapshot "${roots[$kind]}" "${destinations[$kind]}" "$TMP_DIR/recheck-$kind" ||
+       ! cmp -s "$TMP_DIR/before-$kind" "$TMP_DIR/recheck-$kind"; then
+      echo "SKILL_SYNC=BLOCKED_PACKAGE_CHANGED|$kind"; return 20
+    fi
+  done
+  printf 'PACKAGE_BACKUP=%s\n' "$BACKUP_DIR/full-package"
+  MODE="$requested"
+  UNKNOWN=0; SYNCED=0
+  : > "$STATE_TMP"
+  for rel in "${files[@]}"; do sync_blob "$prefix/$rel" "$canonical/$rel"; done
+  [[ "$ORACLE_REQUIRED" -eq 0 ]] || { echo "PACKAGE_FULL=BLOCKED"; return 20; }
+  for kind in PROJECT RUNTIME; do
+    if ! package_snapshot "${roots[$kind]}" "${destinations[$kind]}" "$TMP_DIR/after-$kind" ||
+       ! cmp -s "$expected" "$TMP_DIR/after-$kind"; then
+      echo "PACKAGE_FULL=VERIFY_FAIL|$kind"; return 70
+    fi
+  done
+  write_sync_state
+  printf 'PACKAGE_BACKUP=PASS\nPACKAGE_FULL=PASS\n'
+}
+
+if [[ -n "$PACKAGE" ]]; then
+  sync_full_package
+  exit 0
+fi
+
 for path in "${OPT_IN_PATHS[@]}"; do
   canon="$TMP_DIR/canonical"
   git show "$MAIN_SHA:$path" > "$canon"
@@ -376,16 +559,7 @@ for key in "${!PREV_HASH[@]}"; do
 done
 
 if [[ "$MODE" == "apply" || "$MODE" == "seal" ]]; then
-  if [[ -f "$STATE_FILE" ]]; then
-    while IFS=$'\t' read -r key sha ch th ts; do
-      [[ -n "$key" ]] || continue
-      if ! grep -Fq "$key"$'\t' "$STATE_TMP"; then
-        printf '%s\t%s\t%s\t%s\t%s\n' "$key" "$sha" "$ch" "$th" "$ts" >> "$STATE_TMP"
-      fi
-    done < "$STATE_FILE"
-  fi
-  sort -u "$STATE_TMP" > "$STATE_FILE.tmp"
-  mv -f "$STATE_FILE.tmp" "$STATE_FILE"
+  write_sync_state
 fi
 
 # Hermes native catalog registration is independent of opt-in sync.
