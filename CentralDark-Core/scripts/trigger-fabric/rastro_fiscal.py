@@ -763,6 +763,81 @@ def verify_checkpoint_records(text: str, repo: str, backend: Any,
             "modified_checkpoint": False, "mission_fixed_point": "NOT_EVALUATED"}
 
 
+def verify_commit_message(message: str, checkpoint: str, repo: str, backend: Any,
+                          expected: Iterable[tuple[str, ...]] = ()) -> dict[str, Any]:
+    """Mesmo contrato de 29 campos no commit e no checkpoint; sem auto-hash."""
+    result = verify_checkpoint_records(message, repo, backend, expected)
+    checks = []
+    markers = [i for i, line in enumerate(message.splitlines(), 1)
+               if line.strip() == "#OBSERVACOES#"]
+    blocks = _mccc_blocks(message)
+    saved = _mccc_blocks(checkpoint)
+    valid_marker = len(markers) == 1 and bool(blocks) and all(
+        line > markers[0] for line, _, _ in blocks)
+    checks.append(Check("mccc_commit_observacoes", "PASS" if valid_marker else "FAIL",
+                        "blocos após #OBSERVACOES#"
+                        if valid_marker else "marcador único e recibos após o marcador exigidos"))
+    for line, body, closed in blocks:
+        # Comparação literal do bloco, não apenas dos IDs. O mesmo recibo deve
+        # existir exatamente uma vez no checkpoint do próprio commit.
+        def identity(lines: list[str]) -> tuple[str, ...]:
+            values = {}
+            for item in lines:
+                m = MCCC_KEY_RE.fullmatch(item)
+                if m and m[1] in MCCC_FIELDS[:4]:
+                    try:
+                        values[m[1]] = _mccc_value(m[2])
+                    except (ValueError, TypeError):
+                        return ()
+            return tuple(values[k] for k in MCCC_FIELDS[:4]) if all(k in values for k in MCCC_FIELDS[:4]) else ()
+        target = identity(body)
+        matches = sum(1 for _, other, other_closed in saved
+                      if closed and other_closed and body == other)
+        same_id = sum(1 for _, other, _ in saved if target and identity(other) == target)
+        good = matches == same_id == 1
+        checks.append(Check(f"mccc_commit_l{line}_checkpoint_match",
+                            "PASS" if good else "FAIL",
+                            "recibo idêntico e identidade única no checkpoint" if good
+                            else f"recibo idêntico esperado uma vez, encontrado {matches}; identidade {same_id} vez(es)"))
+    consistency = _aggregate(checks)
+    result["commit_checkpoint_verdict"] = consistency
+    result["checks"].extend(asdict(c) for c in checks)
+    if consistency == "FAIL":
+        result["verdict"] = "FAIL"
+    return result
+
+
+def verify_published_commit(sha: str, checkpoint_path: str, repo: str, backend: Any,
+                            expected: Iterable[tuple[str, ...]] = ()) -> dict[str, Any]:
+    """Lê mensagem e checkpoint no mesmo SHA imutável; nunca usa HEAD móvel."""
+    def unresolved(verdict: str, reason: str) -> dict[str, Any]:
+        return {"schema": MCCC_SCHEMA, "verdict": verdict,
+                "commit_sha": sha, "checkpoint_path": checkpoint_path,
+                "reason": reason, "mission_fixed_point": "NOT_EVALUATED"}
+    if not MCCC_GIT_SHA_RE.fullmatch(sha):
+        return unresolved("FAIL", "COMMIT_SHA_INTEGRAL_EXIGIDO")
+    if (not checkpoint_path or checkpoint_path.startswith("/") or "\\" in checkpoint_path
+            or any(p in {"", ".", ".."} for p in checkpoint_path.split("/"))):
+        return unresolved("FAIL", "CAMINHO_CHECKPOINT_RELATIVO_EXIGIDO")
+    try:
+        commit = backend.commit(sha)
+        if not commit or str(commit.get("sha", "")).lower() != sha.lower():
+            return unresolved("FAIL", "COMMIT_NAO_ENCONTRADO")
+        message = (commit.get("commit") or {}).get("message")
+        if not isinstance(message, str):
+            return unresolved("UNKNOWN", "MENSAGEM_NAO_RELIDA")
+        checkpoint = backend.file_at(checkpoint_path, sha)
+        if checkpoint is None:
+            return unresolved("FAIL", "CHECKPOINT_AUSENTE_NO_COMMIT")
+        if "\ufffd" in checkpoint or "\ufffd" in message:
+            return unresolved("UNKNOWN", "UTF8_NAO_COMPROVADO")
+    except BackendUnavailable:
+        return unresolved("UNKNOWN", "GITHUB_INDISPONIVEL")
+    result = verify_commit_message(message, checkpoint, repo, backend, expected)
+    result.update(commit_sha=sha, checkpoint_path=checkpoint_path)
+    return result
+
+
 def verify_text(text: str, repo: str, backend: Any) -> FiscalResult:
     data = extract(text, repo)
     checks: list[Check] = []
@@ -1198,6 +1273,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     src.add_argument("--file")
     src.add_argument("--journey-receipt", help="Verify mission journey against GitHub and vault")
     src.add_argument("--checkpoint-file", help="Verifica os recibos !MCCC no checkpoint existente")
+    src.add_argument("--commit-sha", help="Relê mensagem e checkpoint no mesmo commit publicado")
+    parser.add_argument("--checkpoint-path", help="Caminho Git do checkpoint no commit publicado")
+    parser.add_argument("--commit-message-file", help="Mensagem candidata a comparar com --checkpoint-file")
     parser.add_argument("--expect-record", nargs=4, action="append", default=[],
                         metavar=("MISSION_ID", "CHECKPOINT_ID", "DELTA_ID", "FINDING_ID"),
                         help="Exige o achado do delta atual; pode repetir")
@@ -1209,8 +1287,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--replay-execution-metadata", action="store_true", help="Inclui horário e sistema fora de REPLAY_RESULT")
     args = parser.parse_args(argv)
 
-    if args.expect_record and not args.checkpoint_file:
-        parser.error("--expect-record requires --checkpoint-file")
+    if args.expect_record and not (args.checkpoint_file or args.commit_sha):
+        parser.error("--expect-record requires --checkpoint-file or --commit-sha")
+    if args.commit_message_file and not args.checkpoint_file:
+        parser.error("--commit-message-file requires --checkpoint-file")
+    if bool(args.checkpoint_path) != bool(args.commit_sha):
+        parser.error("--checkpoint-path and --commit-sha must be used together")
+    if args.commit_sha:
+        if args.note_file or args.replay_receipt or args.checklist_local_file:
+            parser.error("--commit-sha não combina com note/journey/replay")
+        result = verify_published_commit(args.commit_sha, args.checkpoint_path, args.repo,
+                                         GitHubBackend(args.repo), args.expect_record)
+        print(json.dumps(result, ensure_ascii=False, indent=2 if args.pretty else None))
+        return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result["verdict"]]
     if args.checkpoint_file:
         if args.note_file or args.replay_receipt or args.checklist_local_file:
             parser.error("--checkpoint-file não combina com note/journey/replay")
@@ -1219,7 +1308,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         except (OSError, UnicodeError):
             print(json.dumps({"schema": MCCC_SCHEMA, "verdict": "UNKNOWN", "reason": "CHECKPOINT_NOT_READABLE"}))
             return 2
-        result = verify_checkpoint_records(checkpoint, args.repo, GitHubBackend(args.repo), args.expect_record)
+        if args.commit_message_file:
+            try:
+                message = Path(args.commit_message_file).read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                print(json.dumps({"schema": MCCC_SCHEMA, "verdict": "UNKNOWN", "reason": "COMMIT_MESSAGE_NOT_READABLE"}))
+                return 2
+            result = verify_commit_message(message, checkpoint, args.repo, GitHubBackend(args.repo), args.expect_record)
+        else:
+            result = verify_checkpoint_records(checkpoint, args.repo, GitHubBackend(args.repo), args.expect_record)
         print(json.dumps(result, ensure_ascii=False, indent=2 if args.pretty else None))
         return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result["verdict"]]
 

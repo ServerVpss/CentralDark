@@ -547,6 +547,74 @@ class McccFiscalTests(unittest.TestCase):
         raw=self.render(p).replace('MENOR_DELTA: "[texto de descrição, não lista YAML]"','MENOR_DELTA: [a, b]')
         self.assertEqual("FAIL",M.verify_checkpoint_records(raw,REPO,b)["structure_verdict"])
 
+    def commit_fixture(self):
+        p,b=self.fixture()
+        block=self.render(p)
+        message="fix: prova\n\n#OBSERVACOES#\n"+block
+        path="checkpoint/README.md"
+        sha="c"*40
+        b.commits[sha]={path:"# Checkpoint\n"+block}
+        original=b.commit
+        b.commit=lambda value: {"sha":sha,"commit":{"message":message}} if value==sha and not b.unavailable else original(value)
+        return p,b,block,message,path,sha
+
+    def test_commit_mccc_same_record_and_exact_sha(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        r=M.verify_published_commit(sha,path,REPO,b,[("M1","C1","D1","F1")])
+        self.assertEqual(("PASS","PASS","PASS"),(r["verdict"],r["structure_verdict"],r["commit_checkpoint_verdict"]))
+        self.assertEqual("NOT_EVALUATED",r["mission_fixed_point"])
+        self.assertEqual(sha,r["commit_sha"])
+
+    def test_commit_mccc_all_29_omissions_and_wrong_marker_fail(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        for key in self.fields:
+            with self.subTest(key=key):
+                q=p.copy();del q[key]
+                r=M.verify_commit_message("fix\n\n#OBSERVACOES#\n"+self.render(q),block,REPO,b)
+                self.assertEqual("FAIL",r["verdict"])
+        for msg in ("fix", "fix\n"+block, msg+ "\n#OBSERVACOES#\n", block+"\n#OBSERVACOES#"):
+            self.assertEqual("FAIL",M.verify_commit_message(msg,block,REPO,b)["verdict"])
+
+    def test_commit_mccc_mismatch_missing_duplicate_and_wrong_identity_fail(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        q=p.copy();q["TESTE"]="outro teste"
+        for checkpoint in ("# vazio", self.render(q), block+block, block+self.render(q)):
+            self.assertEqual("FAIL",M.verify_commit_message(msg,checkpoint,REPO,b)["commit_checkpoint_verdict"])
+        self.assertEqual("FAIL",M.verify_commit_message(msg,block,REPO,b,[("M1","C1","D2","F2")])["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit(sha,"outro.md",REPO,b)["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit("c"*12,path,REPO,b)["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit(sha,"../checkpoint.md",REPO,b)["verdict"])
+
+    def test_commit_mccc_unknown_does_not_become_pass(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        p["EVIDENCIA_SHA256"]="UNKNOWN: ainda não medido"
+        block=self.render(p)
+        r=M.verify_commit_message("#OBSERVACOES#\n"+block,block,REPO,b)
+        self.assertEqual(("UNKNOWN","PASS"),(r["verdict"],r["commit_checkpoint_verdict"]))
+        b.unavailable=True
+        self.assertEqual("UNKNOWN",M.verify_published_commit(sha,path,REPO,b)["verdict"])
+
+    def test_commit_mccc_old_incomplete_message_detected(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        b.commit=lambda value: {"sha":sha,"commit":{"message":"fix: legado"}} if value==sha else {"sha":value}
+        r=M.verify_published_commit(sha,path,REPO,b)
+        self.assertEqual("FAIL",r["verdict"])
+
+    def test_commit_mccc_cli_remote_and_candidate(self):
+        import tempfile
+        import contextlib
+        import io
+        from unittest.mock import patch
+        p,b,block,msg,path,sha=self.commit_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            m=pathlib.Path(tmp)/"message.txt";m.write_text(msg,encoding="utf-8")
+            c=m.with_name("checkpoint.md");c.write_text(block,encoding="utf-8")
+            with patch.object(M,"GitHubBackend",return_value=b),contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(0,M.main(["--repo",REPO,"--commit-sha",sha,"--checkpoint-path",path]))
+                self.assertEqual(0,M.main(["--repo",REPO,"--checkpoint-file",str(c),"--commit-message-file",str(m)]))
+                m.write_text("fix: sem recibo",encoding="utf-8")
+                self.assertEqual(1,M.main(["--repo",REPO,"--checkpoint-file",str(c),"--commit-message-file",str(m)]))
+
     def test_mccc_cli_exit_codes(self):
         import tempfile
         import contextlib

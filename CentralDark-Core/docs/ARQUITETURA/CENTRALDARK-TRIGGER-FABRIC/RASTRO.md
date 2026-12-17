@@ -496,3 +496,53 @@ ULTIMO_PASS: "50/50 testes e replay do próprio recibo com exit 0."
 NEXT_CURSOR: "Reler PR #2309, registrar piloto no checkpoint Bot, integrar a chamada obrigatória nas superfícies existentes."
 FIXED_POINT: "PENDENTE: integração e consumo por superfície não provados."
 ```
+
+
+### !MCCC — mesmo registro nos commits materiais e no checkpoint
+
+Decisão do CHEFE: ampliar o padrão `#OBSERVACOES#` já utilizado, mantendo título convencional e **os 29 campos na ordem canônica**, em bloco YAML idêntico ao registro no checkpoint vigente. Um bloco por achado material; não criar outra pasta, ledger ou fiscal. Válido para novos commits materiais próprios da CentralDark, inclusive documentação, código e correções por API/CLI/agent. Commits upstream, sintéticos e históricos não são reescritos. Squash/merge autorizado deve preservar o corpo e vínculo dos recibos aplicáveis; consumidor precisa conferir o resultado real, não presumir preservação automática.
+
+Antes de publicar: executar o fiscal existente com `--repo OWNER/REPO --checkpoint-file CAMINHO_LOCAL --commit-message-file MENSAGEM_LOCAL --expect-record MISSION CHECKPOINT DELTA FINDING`. Depois de publicar: `--repo OWNER/REPO --commit-sha SHA_INTEGRAL --checkpoint-path CAMINHO_GIT --expect-record MISSION CHECKPOINT DELTA FINDING`. A mensagem, marcador único e bloco correspondente no checkpoint no mesmo SHA são comparados. PASS estrutural/consistência não equivale a execução real; UNKNOWN mantém justificativa e não promove resultado. O HEAD_SHA dentro do recibo é a revisão imutável já comprovada, anterior ou referente ao artefato; o SHA do commit portador é conferido de fora depois da publicação para evitar auto-hash impossível. EVIDENCIA_SHA256 identifica o artefato real citado, não a própria mensagem ou documento que contém o hash. Aplicação em cada consumidor e gates de CI ainda exige prova de invocação; nenhum novo workflow ou mudança de proteção.
+
+**Auditoria do legado do PR #2309:** 4/4 mensagens anteriores não contêm o contrato integral; os dois registros históricos completos já existentes permanecem no mesmo documento. Não fabricar testes retrospectivos nem substituir SHAs. Este delta registra a lacuna de todos os commits abaixo.
+
+| Commit original | Assunto | Situação |
+| --- | --- | --- |
+| [43cbace6e81d](https://github.com/ServerVpss/CentralDark/commit/43cbace6e81da73ed935ccfe6b44efa5aa7740de) | feat(rastro): validar 29 campos !MCCC no fiscal existente | 0/29 na mensagem histórica |
+| [b73a939245d0](https://github.com/ServerVpss/CentralDark/commit/b73a939245d05c21db1b5ffc9fd0f9d800d7636a) | docs(rastro): selar contraprova MCCC com os 29 campos | 0/29 na mensagem histórica |
+| [b9d4c0662e73](https://github.com/ServerVpss/CentralDark/commit/b9d4c0662e7359bf722cb5c5311e33ba25aabdb6) | fix(rastro): impedir falso verde de prova desconhecida e aceitar texto escalar | 0/29 na mensagem histórica |
+| [3a3812594387](https://github.com/ServerVpss/CentralDark/commit/3a3812594387ce9fa99034e180c860a23317e5c2) | docs(rastro): registrar contraprova incremental de 50 testes | 0/29 na mensagem histórica |
+
+A amostra da MAIN pinada `cf9bd4e206642125c646d94b6f2837de20a5a7fe` (100 commits) e os 7 commits anteriores do PR Bot #3 também apresentaram 0 mensagens com 29 campos. Teste focal do fiscal: 56/56, contraprovas registradas no mesmo recibo abaixo. [PR #3 do Bot](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/3).
+
+```yaml
+MISSION_ID: "CD-RASTRO-MCCC-29-20261217"
+CHECKPOINT_ID: "CD-RASTRO-FISCAL-OWNER"
+DELTA_ID: "D03-MCCC-COMMIT-29"
+FINDING_ID: "F03-COMMIT-SEM-RECIBO"
+DATA_ISO: "2026-12-17T23:14:44.023Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/trigger-fabric/rastro_fiscal.py + RASTRO.md"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "feat/rastro-fiscal-mccc-29-20261217"
+MAIN_SHA: "cf9bd4e206642125c646d94b6f2837de20a5a7fe"
+HEAD_SHA: "3a3812594387ce9fa99034e180c860a23317e5c2"
+BLOB_SHA: "32f6621167771369d45f4ee7deabc9f0b14b2c3f"
+ARQUIVO: "CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py"
+LINHA: "544–766 e CLI anterior; arquivo histórico no HEAD declarado"
+DESCOBERTA: "Amostra de 100 commits MAIN e 4/4 commits do PR #2309 sem contrato integral na mensagem; PR Bot #3: 7/7 sem os 29 campos."
+HIPOTESE: "Reutilizar #OBSERVACOES# e comparar cada bloco do commit com o mesmo checkpoint evita relato incompleto ou divergente."
+CAUSA: "O fiscal anterior validava recibo documental, mas não a mensagem do commit nem a igualdade com o checkpoint."
+BASELINE_T0: "HEAD anterior e blob declarados; 50/50 testes anteriores. HEAD_SHA referencia a revisão já conhecida, não o hash do próprio commit que será criado."
+MENOR_DELTA: "Mesmo fiscal + mesma suíte + mesmo RASTRO: --commit-sha/--checkpoint-path e pré-verificação --commit-message-file; candidato fiscal blob 0493e0afe5ff7d3a93e8abc16b646c1ae49a34a7; testes blob 9508f8b6a7a7558aeef4765d1bb0edf938938eee. Preservar histórico Git e gates."
+TESTE: "Casa, Python: test_rastro_fiscal.py -q, 56/56 exit 0. Hash SHA-256 candidato 7eba7228b71f922d871f8446b783dce7b3e0fc54371650d44d29e3ed13dd59b1; testes b78fc3ee99855f3d80b6db3a613218f970eeb8a66d9a10777338db2395431794."
+RESULTADO_T1: "56/56 testes PASS; seis novos testes e subtestes cobrem 29 omissões, marcador, igualdade, duplicata conflitante, SHA, caminho e CLI. Readback do novo commit ainda depende da publicação."
+CONTRAPROVA: "T0 exit 1 por ausência da função; primeiro candidato aceitou duplicata de mesma identidade com conteúdo diferente (teste exit 1); correção focal e suíte exit 0."
+EVIDENCIA_SHA256: "b3b3148b977f7efe74318f1744d8e62bf6a9b79c04367ea45538c9e45f061512"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/3a3812594387ce9fa99034e180c860a23317e5c2/CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py ; https://github.com/ServerVpss/CentralDark/pull/2309"
+STATUS: "PASS_FOCAL; PENDENTE readback do novo commit, CI/MAIN e consumo universal."
+DEPENDENCIAS: "CI vigente; consumidores devem invocar fiscal com identidades e checkpoint correto; não reescrever legado nem impor formato a commits upstream."
+ULTIMO_PASS: "56/56 testes locais, incluindo contraprova; evidência histórica do fiscal anterior preservada."
+NEXT_CURSOR: "Conferir o novo commit pelo fiscal e o checkpoint no mesmo SHA; aplicar a receita no Bot PR #3; conectar consumidores existentes."
+FIXED_POINT: "PENDENTE: CI, MAIN e aplicação obrigatória por todos os consumidores."
+```
