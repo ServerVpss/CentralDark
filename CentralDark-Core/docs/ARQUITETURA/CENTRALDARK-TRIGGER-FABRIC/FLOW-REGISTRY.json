@@ -3666,6 +3666,195 @@
         "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/54a28417b0e9186283c50328c8bd642dd71578dc/CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/TRIGGERS.yml#L376",
         "scope": "TRIGGER_CATALOG_MAPPING_ONLY; existing declared owner, no new runtime route"
       }
+    },
+    {
+      "id": "ci.pr-update-branch.workflow.owner",
+      "kind": "WORKFLOW",
+      "capability": "PR_UPDATE_BRANCH:workflow.owner",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "🔄 PR Update Branch — determinístico",
+      "activation": "DECLARED_WORKFLOW_STAGE",
+      "from": "GITHUB_ACTIONS",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L28",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L28",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.trigger.pull_request_target",
+      "kind": "TRIGGER",
+      "capability": "PR_UPDATE_BRANCH:trigger.pull_request_target",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "pull_request_target",
+      "activation": "pull_request_target",
+      "from": "GITHUB_EVENT:pull_request_target",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L31",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L31",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.trigger.push",
+      "kind": "TRIGGER",
+      "capability": "PR_UPDATE_BRANCH:trigger.push",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "push",
+      "activation": "push",
+      "from": "GITHUB_EVENT:push",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L34",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L34",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.trigger.workflow_dispatch",
+      "kind": "TRIGGER",
+      "capability": "PR_UPDATE_BRANCH:trigger.workflow_dispatch",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "workflow_dispatch",
+      "activation": "workflow_dispatch",
+      "from": "GITHUB_EVENT:workflow_dispatch",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L36",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L36",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.trigger.repository_dispatch",
+      "kind": "TRIGGER",
+      "capability": "PR_UPDATE_BRANCH:trigger.repository_dispatch",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "repository_dispatch",
+      "activation": "repository_dispatch",
+      "from": "GITHUB_EVENT:repository_dispatch",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L42",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L42",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.job.preflight",
+      "kind": "JOB",
+      "capability": "PR_UPDATE_BRANCH:job.preflight",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "preflight",
+      "activation": "DECLARED_WORKFLOW_STAGE",
+      "from": "WORKFLOW",
+      "to": "preflight",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L62",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L62",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.job.update-and-stitch",
+      "kind": "JOB",
+      "capability": "PR_UPDATE_BRANCH:job.update-and-stitch",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "update-and-stitch",
+      "activation": "DECLARED_WORKFLOW_STAGE",
+      "from": "preflight",
+      "to": "update-and-stitch",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L106",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L106",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.job.reality-judge",
+      "kind": "JOB",
+      "capability": "PR_UPDATE_BRANCH:job.reality-judge",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "reality-judge",
+      "activation": "DECLARED_WORKFLOW_STAGE",
+      "from": "preflight + update-and-stitch",
+      "to": "reality-judge",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L213",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L213",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
+    },
+    {
+      "id": "ci.pr-update-branch.job.receipt",
+      "kind": "JOB",
+      "capability": "PR_UPDATE_BRANCH:job.receipt",
+      "boundary": "pr-update-branch-deterministic",
+      "source": ".github/workflows/pr-update-branch-deterministic.yml",
+      "symbol": "receipt",
+      "activation": "DECLARED_WORKFLOW_STAGE",
+      "from": "preflight + update-and-stitch + reality-judge",
+      "to": "receipt",
+      "owner": ".github/workflows/pr-update-branch-deterministic.yml",
+      "canonical_route": ".github/workflows/pr-update-branch-deterministic.yml",
+      "status": "CONTRACT_DECLARED_RUNTIME_UNPROVEN",
+      "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L273",
+      "new_route_proof": {
+        "searched_existing_routes": true,
+        "counterproof_no_match": true,
+        "evidence_ref": "https://github.com/ServerVpss/CentralDark/blob/d885ea7c83377bdfa785c701ff1a512578e5e684/.github/workflows/pr-update-branch-deterministic.yml#L273",
+        "scope": "CATALOG_MAPPING_ONLY; existing workflow"
+      }
     }
   ]
 }

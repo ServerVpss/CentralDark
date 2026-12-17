@@ -3,7 +3,7 @@
 ## CentralDark active execution scope (2026-12-13)
 
 <!-- #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
-@last_updated: 2026-12-13T07:34:19.729Z
+@last_updated: 2026-12-17T10:55:35.263Z
 @code_ref: .github/workflows/bootstrap-installer-build.yml
 @code_ref: .github/workflows/bootstrap-installer.yml
 @code_ref: .github/workflows/centraldark-validate.yml
@@ -688,3 +688,42 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+## CD-2287: exact CRLF normalization receipt
+
+<!-- #OBSERVACOES# | CENTRALDARK.CI.EOL_ONLY
+@last_updated: 2026-12-17T10:55:35.263Z
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS.html
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS.html
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs
+-->
+The nine historical CENTRALDARK-OS projection files were normalized from CRLF to LF only. Each HEAD blob equals its exact MAIN blob after CRLF-to-LF replacement, with no other byte delta. No new function, application, button, authentication flow or runtime is claimed. Existing product owner: `CentralDark-Core/scripts/remote-bridge/CORPO-UNICO-CAPACIDADES.md`. This is the CI normalization receipt, not an implementation or promotion.
+
+| Path | MAIN blob | HEAD blob | CRLF removed |
+| --- | --- | --- | ---: |
+| `apps/instinto-superior/docs/CENTRALDARK-OS.html` | `72b443e325a860c6c165fd7e928f4ecf5f690f10` | `1f71e23e01f1a6c42ab6022cc4c75f15648e13c7` | 16 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs` | `6d0aa7b8b98460b8f3697a23e2ef390493b1a58d` | `0d813ffdd1042135d889bd7c2637ce1c3e0ea242` | 65 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs` | `b4232e8f741718e7edd606f2682881018c641252` | `c2b72b689fe5e24d93aa562349106fb450e129c6` | 13 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html` | `4d1430ca8fc0b4c6b41adc0433d540bd2af8691f` | `b8195e918f58d9b5849747c591388c29eb33b823` | 1 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json` | `c5edaeb078a75026daa44b2089e478b90b42c479` | `f81051b8047db6f5f2c2e2bb188f975f88b4501a` | 81 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx` | `81b7ac69e7e12d45152c643f84d0c3c3f189a318` | `1d24daf7b0e4241a24349cf8d080b9f0e997e7ed` | 474 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx` | `e99e5128d3e3064bde8b2a7616236b2e2a743fbe` | `95b0b4ba42ec80d6169fdad0e52a645af16fd748` | 1 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css` | `882879da6fecab63e87b61aab6694cc00c0547b8` | `b7cf06a92821f60cd5869a5cc2624a0fb8cf81e1` | 5 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs` | `684f12156ba4e874b76bf317a3e6a18f43621ec4` | `6c0305dad8e35bf6612091464ebb5099e8792840` | 1 |
+
+Root workflow `pr-update-branch-deterministic.yml` declares four `on` events and four jobs; classification uses the complete YAML section context, preserving the existing trusted-base routing and guards.

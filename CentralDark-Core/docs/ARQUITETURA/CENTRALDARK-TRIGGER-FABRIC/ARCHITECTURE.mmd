@@ -591,3 +591,23 @@ TOOLS --> MCP_SKILLS_CANONICAL_CATALOG["MCP Skill Workshop<br/>skills/ + .agents
   CD2287_TRG_CANONICAL_SKILL_RECIPE_CHANGED_A["OPERATIONAL_EVENT_CONTRACT"] -->|"CANONICAL_SKILL_RECIPE_CHANGED"| CD2287_TRG_CANONICAL_SKILL_RECIPE_CHANGED_B[".agents/skills/skill-synchronization/SKILL.md + scripts/skill-sync-check.sh<br/>CONTRACT_DECLARED; RUNTIME_UNPROVEN"]
 %% CD_FLOW:trigger.operational.MISSION_STATE_READY_FOR_HUD
   CD2287_TRG_MISSION_STATE_READY_FOR_HUD_A["OPERATIONAL_EVENT_CONTRACT"] -->|"MISSION_STATE_READY_FOR_HUD"| CD2287_TRG_MISSION_STATE_READY_FOR_HUD_B["docs/HUD/README.md<br/>CONTRACT_DECLARED; RUNTIME_UNPROVEN"]
+
+  %% Existing PR update branch workflow: declaration only, no runtime claim.
+%% CD_FLOW:ci.pr-update-branch.workflow.owner
+  CD2287_WF_0_A["GITHUB_ACTIONS"] -->|"🔄 PR Update Branch — determinístico"| CD2287_WF_0_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.trigger.pull_request_target
+  CD2287_WF_1_A["GITHUB_EVENT:pull_request_target"] -->|"pull_request_target"| CD2287_WF_1_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.trigger.push
+  CD2287_WF_2_A["GITHUB_EVENT:push"] -->|"push"| CD2287_WF_2_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.trigger.workflow_dispatch
+  CD2287_WF_3_A["GITHUB_EVENT:workflow_dispatch"] -->|"workflow_dispatch"| CD2287_WF_3_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.trigger.repository_dispatch
+  CD2287_WF_4_A["GITHUB_EVENT:repository_dispatch"] -->|"repository_dispatch"| CD2287_WF_4_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.job.preflight
+  CD2287_WF_5_A["WORKFLOW"] -->|"preflight"| CD2287_WF_5_B["preflight<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.job.update-and-stitch
+  CD2287_WF_6_A["preflight"] -->|"update-and-stitch"| CD2287_WF_6_B["update-and-stitch<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.job.reality-judge
+  CD2287_WF_7_A["preflight + update-and-stitch"] -->|"reality-judge"| CD2287_WF_7_B["reality-judge<br/>DECLARED; RUNTIME_UNPROVEN"]
+%% CD_FLOW:ci.pr-update-branch.job.receipt
+  CD2287_WF_8_A["preflight + update-and-stitch + reality-judge"] -->|"receipt"| CD2287_WF_8_B["receipt<br/>DECLARED; RUNTIME_UNPROVEN"]
