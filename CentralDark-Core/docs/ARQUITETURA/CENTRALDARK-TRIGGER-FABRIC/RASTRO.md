@@ -391,3 +391,31 @@ python3 scripts/trigger-fabric/rastro_fiscal.py --replay-receipt docs/receipts/2
 ```
 
 O replay não verifica escrita atual, OAuth atual nem exclusão pela ferramenta MCP CentralDark. Também não promove `LOCAL_RUNTIME_SYNC` a `PASS`. Os testes unitários simulados protegem a lógica; o replay com `gh api` e os quatro commits publicados é a contraprova histórica real. Nenhum segundo fiscal, serviço ou sistema de inventário foi criado.
+
+
+## !MCCC — conferência executável dos 29 campos (17/12/2026)
+
+**Mesmo owner e fiscal:** `scripts/trigger-fabric/rastro_fiscal.py` e `test_rastro_fiscal.py`. A regra dos 29 campos já usada pelo Segredo Agente Remoto passa a ser verificável sem outro fiscal, ledger, scheduler, diretório de checkpoints ou dependência. Consultar o checkpoint existente do owner; não confundir preenchimento com prova do resultado. A chamada de testes existente em `verify_repo_contract.py` é preservada.
+
+Em toda descoberta, erro, acerto, correção ou aprendizado material, o executor atualiza o mesmo checkpoint e usa o fiscal antes do retorno/handoff. Em arquivos de checkpoint, executar:
+
+```bash
+python scripts/trigger-fabric/rastro_fiscal.py --repo OWNER/REPO --checkpoint-file CAMINHO_EXISTENTE.md --expect-record MISSION_ID CHECKPOINT_ID DELTA_ID FINDING_ID --pretty
+```
+
+Os quatro parâmetros de identidade são valores reais do registro atual, não nomes literais. Repetir `--expect-record` para achados independentes no mesmo delta. Sem a opção de identidade, a auditoria do arquivo verifica os registros encontrados; ela não demonstra que toda descoberta nova foi registrada. A ausência do registro esperado é FAIL, mesmo se existirem recibos históricos completos. O fluxo anterior `--text`/`--file` também verifica blocos de recibo !MCCC reconhecidos, sem retirar os gates de proveniência anteriores. Notas/jornadas/replays existentes não mudam.
+
+O contrato escalar é `MCCC_FIELDS` do mesmo fiscal, na ordem exigida pela Skill: 29 nomes exatos, únicos, não vazios; data ISO com fuso; SHA Git integral para o GitHub atual, SHA-256 integral ou pendência/não aplicação justificada; referência direta ao repositório. Blocos YAML de recibo incompletos, fora de ordem, duplicados, extras, sem fechamento ou sem a identidade esperada são FAIL. O formato de recibo aceita valores de texto em uma linha (simples ou entre aspas); não é um interpretador YAML geral. O owner do arquivo permanece responsável por sua atualização.
+
+- `structure_verdict`: estrutura 29/29, não prova efeito.
+- `evidence_verdict`: relê os commits históricos MAIN/HEAD no GitHub, o arquivo e seu blob no HEAD quando existe caminho singular resolvível, o vínculo do recibo com o HEAD, e compara SHA-256 com o conteúdo relido quando este coincide. Hash de artefato externo sem vínculo verificável, lista de múltiplos arquivos, pendência justificada ou serviço indisponível permanecem UNKNOWN; divergência de blob/commit/comentário comprovada é FAIL. Não tratar o MAIN histórico de um recibo como HEAD atual.
+- Exit 0 = PASS das verificações aplicáveis; 1 = FAIL; 2 = UNKNOWN. O retorno inclui `mission_fixed_point: NOT_EVALUATED`. A verificação não escreve arquivos e não declara aprovação do runtime, deploy, missão ou consumidores. Recibo estruturado não substitui o fiscal de jornada e a contraprova do efeito real.
+- Nenhum scan indiscriminado, reescrita de registros antigos ou alteração de gates. Provar invocação efetiva por consumidor; integração universal permanece pendente.
+
+### Prova focal e contraprova — candidato
+
+Bancada Casa (SEGREDO), Python 3.14.7, cópia temporária com bytes conferidos contra os blobs Git, sem tocar o checkout ativo ou a VPS. Baseline `test_rastro_fiscal.py -q`: 38/38, exit 0. Candidato: 48/48, exit 0 (38 antigos + 10 novos, incluindo subtestes de omissão de cada um dos 29 campos, ordem, duplicata, data/SHA inválidos, ausência do achado esperado, UNKNOWN e códigos da CLI). Blob do fiscal `b6e2c0cb6769ba8fcb52af02410d961f5ef7c0ae`, SHA-256 `13aef83ead31d7a852d896ffac028d48431332066c1cdee2caa756f3064c66ad`; blob do teste `abd586a45dd51f1e45f20a47c4a7a93839a9d464`, SHA-256 `7b2886522733345de15258d77a59b50f234b3c6b2a9092c9d305355f42d88313`.
+
+**Piloto GitHub real:** [checkpoint do PR #3 do Centraldark-OS-Bot](https://github.com/ServerVpss/Centraldark-OS-Bot/blob/14d0f4cbbdb5319904850888023cefff3245d92d/docs/centraldark-installer.md#continuidade-do-owner--mccc-checklist-e-rastro), blob `ec74eca0475888f0b0462eebd1f96ac550eb876c`, SHA-256 `94e5d8a575b84921da21faffb1532c2aa31592e7a5b0cf0b498b98adeb610b9e`. O fiscal candidato encontrou duas entradas (linhas 113 e 147), ambas 29/29 na ordem; 4 commits históricos e 2 blobs confirmados, 2 referências do HEAD confirmadas, 1 hash SHA-256 do arquivo confirmado. O hash de evidência da auditoria anterior (linha 147) não foi comprovado: UNKNOWN. Resultado real: `structure_verdict=PASS evidence_verdict=UNKNOWN verdict=UNKNOWN exit=2`. A prova de estrutura não promove o checkpoint inteiro.
+
+NEXT_CURSOR: publicar candidato pelo fluxo autorizado, conferir os blobs, registrar o piloto no mesmo checkpoint do PR #3; integrar a invocação obrigatória com as quatro identidades nos consumidores existentes e provar consumo um a um. FIXED_POINT=PENDENTE; CI/MAIN e aplicação a outros runtimes não comprovadas.
