@@ -20,25 +20,25 @@
 @code_ref: .github/workflows/trigger-fabric-package.yml
 -->
 
-The fork uses native Linux and Windows x64 in the active CI scope below. Contabo is preferred only for authorized trusted workflows; GitHub-hosted runs ineligible jobs and Hostinger is optional. This supersedes historical upstream matrix descriptions for the listed workflows; it is not proof that all release producers and consumers have migrated.
+The fork targets native Linux and Windows x64/ARM64. Retain existing upstream generic validation and payload targets until their consumers are reconciled; the Mac-only signed bootstrap build is excluded by the 2026-12-14 distribution policy. Contabo is preferred only for authorized trusted workflows; GitHub-hosted runs ineligible jobs and Hostinger is optional. This records the integrated CI candidate; it is not proof that all release producers and consumers have migrated.
 
 - `bootstrap-installer-build.yml`: Manual installer builds only Windows x64; no Mac signing job.
 - `centraldark-validate.yml`: Deterministic map, MCP and boot checks run on eligible isolated hosted runners.
-- `ci.yaml`: Preserves required CI checks while native OS matrix is Windows x64.
+- `ci.yaml`: Preserves required CI checks and existing OS-specific test coverage.
 - `lupa-conformance.yml`: Existing Lupa checks on hosted Linux without Hostinger.
 - `lupa-drift-guard.yml`: Hosted Linux drift checks, required name preserved.
 - `pipeline-notify.yml`: Hosted Linux route for notification and panel gate.
-- `pm-bundle.yml`: Native payload acceptance: Linux x64 and Windows x64.
+- `pm-bundle.yml`: Preserves existing native payload targets (Linux x64/ARM64, Windows x64/ARM64 and upstream Mac verification), fixes local cache-action references, and enables Windows long paths.
 - `porta-de-entrada.yml`: Universal entrance checks and locked MCP dependency preparation preserved.
 - `pr-auto-review.yml`: Hosted Linux deterministic review gate; conditions unchanged.
 - `pr-title-contract.yml`: Hosted Linux title normalization and check.
 - `pr-update-branch-deterministic.yml`: Trusted MAIN update owner on hosted runner, resolves actual Core path.
-- `tests-os.yml`: Windows x64 native row only; Windows install/update and real-process E2E retained.
+- `tests-os.yml`: Retains Windows x64/ARM64 and existing upstream OS-specific rows; Windows install/update and real-process E2E retained.
 - `trigger-fabric-package.yml`: Hosted Linux; explicit run-e2e and locked MCP dependencies preserved.
 
 Windows checkout configures Git long paths before checkout in PM Bundle, OS tests, Windows E2E and the bootstrap protocol lane; Linux behavior, checkout pins and required check names are unchanged.
 
-Required checks stay active. Remaining stable-release and Docker cross-architecture publication contracts need reconciliation before claiming x64-only release publication. The map and trigger-learning checks must resolve Git paths against the actual root and Core prefix, never accept missing proofs or truncate a large index.
+Required checks stay active. Stable-release and Docker cross-architecture publication contracts remain to be reconciled; Windows ARM64 receipts remain required by the current distribution policy. Existing generic upstream checks are not suppressed solely because a desktop artifact is out of scope. The map and trigger-learning checks must resolve Git paths against the actual root and Core prefix, never accept missing proofs or truncate a large index.
 
 This directory has 47 workflow files. Most of them are **reusable workflows**
 (`on: workflow_call`). They never start on their own; an entry-point workflow
