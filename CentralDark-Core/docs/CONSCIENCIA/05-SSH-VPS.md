@@ -16,15 +16,17 @@ A fonte operacional da VM está na [Skill VMware existente](../../.agents/skills
 
 ## Mapa CURRENT de acesso — 06/12/2026 (Bahia)
 
+**Reconciliação vigente — 16/12/2026:** o alias Windows `contabo` foi revalidado no host SEGREDO; o openKylin WSL2 local foi removido. Usar inventário WSL e instalador para resolver a distribuição própria, sem iniciar automaticamente. [Decisão e recibo](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742). As provas datadas de 06/12 e anteriores permanecem históricas quando o alvo mudou.
+
 Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece em [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026), o contrato da API privada em [Hermes](../../infra/api/hermes/README.md#current--06122026) e os domínios em [API-CENTRALDARK](../DOMINIOS/API-CENTRALDARK.md). Ler o mapa pertinente antes de executar, não reusar IP ou cliente por semelhança de nome.
 
 | Alvo | Origem/cliente preferencial | Binding | Estado e limite |
 |---|---|---|---|
-| Contabo, VPS externa | PowerShell da Casa SEGREDO, **`ssh.exe` nativo Windows** | alias `contabo`; host confirmado `vmi3790535`, usuário `root`, diretório `/root`; IP documentado `144.91.114.42` | BatchMode autenticou sem prompt e exit 0 em 06/12; IP de origem documentado em API-CENTRALDARK; não substituir alias por IP nem presumir IP imutável |
-| DEV CASA (Forja / VPS Local / VPS da Casa) | openKylin WSL2 no SEGREDO | `wsl.exe -d openKylin --exec <comando>` ou alias `openkylin` pelo arquivo separado `config_openkylin` | Prova 29/11; rota e credenciais distintas da Contabo |
-| Windows → WSL → SSH Contabo | SSH iniciado **dentro** do openKylin | alias `contabo` | FALHOU nesta rodada: Permission denied (publickey,password). Não substituir o cliente Windows nem pedir senha por essa falha |
+| Contabo, VPS externa | PowerShell da Casa SEGREDO, **`ssh.exe` nativo Windows** | alias `contabo`; host confirmado `vmi3790535`, usuário `root`, diretório `/root`; IP documentado `144.91.114.42` | BatchMode autenticou sem prompt e exit 0 em 06/12 e 16/12; IP de origem documentado em API-CENTRALDARK; não substituir alias por IP nem presumir IP imutável |
+| DEV CASA (Forja / VPS Local / VPS da Casa) | Windows SEGREDO + Linux próprio opcional | `wsl.exe --list --verbose`; resolver distribuição selecionada pelo instalador antes de `wsl.exe -d <distro-validada> --exec <comando>` | CentralDark-Minimal-Clean (padrão) e CentralDark-Minimal registrados, parados em 16/12; não iniciar automaticamente; paridade pendente |
+| Histórico: Windows → openKylin → SSH Contabo | SSH iniciado **dentro** do openKylin | alias `contabo` | FALHOU em 06/12; distro removida em 16/12: Permission denied (publickey,password). Não substituir o cliente Windows nem pedir senha por essa falha |
 | Servidor legado / Hostinger | Git OpenSSH histórico | `Segredo-VPS` / `segredo-vpss`, `89.117.78.124:22` | Evidência histórica de outubro; não é alias/IP padrão da Contabo. Preservar configuração protegida; não reativar por inferência |
-| VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Não é o WSL2 atual; IP NAT antigo exige remedição |
+| VMware/openKylin-vm | Binding histórico distinto | alias `openkylin-vm`, config separado | Binding histórico distinto; IP NAT antigo exige remedição |
 | Tailscale/Casa Commander | Transporte privado do Agente Remoto | resolver peer/serviço real conforme catálogo | Não é requisito do SSH Windows para Contabo; online não prova execução nem sentido reverso |
 
 ### Mapa visual do owner SSH
@@ -33,9 +35,9 @@ Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece
 flowchart TD
     WIN["Casa SEGREDO / PowerShell Windows"]
     WIN -->|ssh.exe contabo / exit 0| CONTABO["Contabo vmi3790535<br/>root / /root<br/>IP documentado: 144.91.114.42"]
-    WIN -->|wsl.exe -d openKylin --exec| FORJA["Forja local / WSL2 openKylin"]
-    WIN -->|config_openkylin / alias openkylin| FORJA
-    FORJA -. "SSH Contabo dentro do WSL: Permission denied" .-> CONTABO
+    WIN -->|inventario WSL / instalador| FORJA["Forja local / Linux proprio<br/>registrado e parado; homologacao pendente"]
+    OLDWSL["openKylin WSL2 Casa<br/>removido em 16/12"]
+    WIN -. "binding aposentado; nao reativar" .-> OLDWSL
     LEGACY["Segredo-VPS / segredo-vpss<br/>89.117.78.124:22 / Hostinger<br/>Git SSH historico"]
     VM["VMware / openkylin-vm<br/>binding historico separado"]
     WIN -. "historico, nao fallback" .-> LEGACY
@@ -43,21 +45,42 @@ flowchart TD
     classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
     classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
     classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
-    class CONTABO,FORJA cd26ok
-    class LEGACY,VM cd26hist
+    class CONTABO cd26ok
+    class FORJA cd26pending
+    class LEGACY,VM,OLDWSL cd26hist
 ```
 
 Verde representa a prova datada do acesso, não todos os serviços. A rota Windows não depende do WSL ou do Tailscale. O acesso reverso e a API Hermes são provas distintas.
+
+### Binding efetivo do Hermes na Casa — medição 16/12/2026
+
+**Fonte medida, não modelo de configuração:** no Windows SEGREDO, `HERMES_HOME=C:\Users\Administrador\AppData\Local\hermes`; arquivo `config.yaml` nesse diretório. Recorte sem credenciais:
+
+```yaml
+terminal:
+  backend: local
+  cwd: F:/CentralDark
+desktop:
+  ssh_path: 'C:\Windows\System32\OpenSSH\ssh.exe'
+  repo_scan_roots:
+    - 'F:\CentralDark'
+```
+
+O YAML mais antigo em `%USERPROFILE%\.hermes\config.yaml` também aponta o projeto em F:, mas não é o arquivo do `HERMES_HOME` observado. Não remover, copiar ou alterar configurações por inferência. Configuração lida não equivale a reload/consumo comprovado por todos os processos.
+
+**Prova do cliente efetivo:** `ssh.exe -v -G contabo`, invocado pelo caminho exato acima, identificou `%USERPROFILE%\.ssh\config` (bloco `contabo` aplicado, linha 22 na medição) e configuração global OpenSSH. Alias `contabo`, usuário `root`, destino documentado `144.91.114.42`, porta 22, `IdentitiesOnly=yes` e `StrictHostKeyChecking=true`. O comando de leitura abaixo retornou `vmi3790535 / root / /root`, exit 0. Não substituir alias por IP nem trocar o cliente por Git SSH ou WSL. Preservar o config SSH protegido, a verificação de host e as identidades existentes; nunca imprimir valores de chaves.
+
+**Raiz Git local medida:** `F:\CentralDark` é o checkout observado de `ServerVpss/CentralDark`, branch `main`, HEAD local `7656b9b7178523c4179db7a70ee88f4a8ea1b31a`; `K:\` não estava montado. O Core é a subárvore `CentralDark-Core/` do monorepo. A MAIN remota pode estar adiante; não resetar ou sincronizar checkout alheio por divergência. `repo_scan_roots` controla descoberta de projetos, não prova checkout atualizado. Resolver worktree/owner no alvo real; não transportar F: para Linux. Na Contabo, `/root` é o diretório de login SSH, não prova de raiz Git. A bancada Hermes anteriormente medida em `hermes` usa `/opt/data/workspace/CentralDark` dentro do container e usuário `hermes`; revalidar o mount/owner antes de trabalhar e manter DEV isolado de PROD.
 
 ### Receita exata comprovada (leitura)
 
 No **PowerShell nativo do Windows SEGREDO**, usar o alias já configurado, sem ler/copiar chave nem modificar a configuração:
 
 ```powershell
-ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
+& 'C:\Windows\System32\OpenSSH\ssh.exe' -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
 ```
 
-Readback desta rodada: `vmi3790535`, `root`, `/root`, exit 0; nenhum prompt de senha. Para acesso interativo na mesma superfície: `ssh.exe contabo`. Se houver sessão autenticada já disponível, reaproveitar. Falha no openKylin ou no Git SSH não revoga o PASS desta rota; não substituir por `ssh root@IP`, não mudar chaves, não pedir senha antes de verificar o alias correto. Preservar validação de host existente. Se a rota correta falhar, distinguir DNS, TCP, autenticação, permissão e runtime; não adivinhar credenciais nem afrouxar proteção. Só recorrer ao mecanismo administrativo autorizado para o alvo confirmado.
+Readback desta rodada: `vmi3790535`, `root`, `/root`, exit 0; nenhum prompt de senha. Para acesso interativo na mesma superfície: `& 'C:\Windows\System32\OpenSSH\ssh.exe' contabo`. Se houver sessão autenticada já disponível, reaproveitar. Falha no openKylin ou no Git SSH não revoga o PASS desta rota; não substituir por `ssh root@IP`, não mudar chaves, não pedir senha antes de verificar o alias correto. Preservar validação de host existente. Se a rota correta falhar, distinguir DNS, TCP, autenticação, permissão e runtime; não adivinhar credenciais nem afrouxar proteção. Só recorrer ao mecanismo administrativo autorizado para o alvo confirmado.
 
 `SSH_AUTH_PASS != HERMES_API_AUTH_PASS != DEPLOY_PASS`. O readback confirma a porta de administração; não confirma a disponibilidade da API Hermes ou autorização de mutação. A prova posterior de 06/12: MCP HTTP 200; Hermes container em execução; DNS MCP → Hermes falhou. Ver o inventário atual para não confundir saúde do MCP com saúde do ecossistema.
 

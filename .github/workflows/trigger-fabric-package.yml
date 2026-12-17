@@ -320,7 +320,7 @@ jobs:
     name: ⏰ 1 CLOCK → Trigger Fabric → famílias → capabilities
     if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.clock_verify == true))
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 8
     permissions:

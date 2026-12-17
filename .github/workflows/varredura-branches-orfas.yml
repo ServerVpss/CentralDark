@@ -14,8 +14,8 @@ name: ⚙️ Varredura — branches órfãs (inventário determinístico)
 # merge-base ou quando a saída é grande: limites são aplicados pelo Git
 # e por um consumidor que drena a saída, sem pipe quebrado por head.
 #
-# Roda no runner self-hosted da Casa porque este repositório não dispõe de
-# runner hospedado ubuntu-latest; as actions permanecem pinadas por SHA.
+# Executa a varredura de branches no grupo CentralDark - Execução Contabo.
+# Ambiente: VPS PROD CONTABO, Linux x64. As actions permanecem pinadas por SHA.
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
     name: 🧩 Inventário de branches não convergidas
     if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/varredura-branches-orfas.yml@refs/heads/main'
     runs-on:
-      group: centraldark-contabo-trusted
+      group: 'CentralDark - Execução Contabo'
       labels: micro
     timeout-minutes: 10
 

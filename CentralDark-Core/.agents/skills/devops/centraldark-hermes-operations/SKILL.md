@@ -19,6 +19,8 @@ oracle_review_on_change: true
 
 # CentralDark Hermes Operations
 
+> **Cópia de referência — reconciliação 16/12/2026:** o owner ativo é a [Skill Hermes Operations da Skill Mãe](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-operations/SKILL.md). O openKylin WSL2 da Casa foi removido; não reativar gateway/endpoint, aliases ou comandos antigos por este histórico. Casa SEGREDO: Git `F:\CentralDark`, `terminal.backend=local`, `desktop.ssh_path=C:\Windows\System32\OpenSSH\ssh.exe`, alias `contabo` no config protegido. K: ausente na medição. Ler o [mapa canônico SSH/Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026) antes de operar. As receitas antigas abaixo dependem de revalidação do alvo; esta cópia não é segunda instalação ou autoridade de runtime.
+
 Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Hermes on the VPS, prove SSH/port access for CentralDark infrastructure, or pastes Hermes Desktop/backend logs such as `completing source-update dependencies`, `Timed out waiting for Hermes backend port announcement`, `Desktop boot failed`, `refreshProfiles failed`, `bootstrap reset`, or `ssh connection closed (no-mux tunnels killed)`. Keep responses dense: answer SIM/NAO or the operational state first, then receipts.
 
 ## Paired operational skill
@@ -43,7 +45,7 @@ This is a *handoff instruction using a callable script*, not a claim that a nati
 - Prove access from both directions: local SSH/TCP reachability and remote listener/firewall state. A process listening only on `127.0.0.1:PORT` is internal, not publicly open.
 - For local Jan/llama.cpp tests, prefer a short direct OpenAI-compatible API smoke test before routing the full Hermes conversation through Jan. The current Hermes session may exceed a small local model's context even when the local API is healthy; prove the local model separately, then decide whether a fresh short Hermes session is needed.
 
-## Casa + openKylin: dois gateways, um organismo
+## Histórico de 31/10/2026 — Casa + openKylin (topologia desativada; não executar)
 
 Use esta receita quando CHEFE pedir para reduzir Hermes duplicados, retomar a
 ligação Casa↔openKylin, iniciar/parar/reiniciar uma ponta ou reaproveitar a
