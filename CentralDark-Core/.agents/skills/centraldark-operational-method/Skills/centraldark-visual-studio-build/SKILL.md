@@ -1,11 +1,19 @@
 ---
 name: centraldark-visual-studio-build
-description: Operar Visual Studio, compilar, testar e depurar código.
+description: Operar Visual Studio e VS Code, localizar codigo, compilar, testar e depurar; para bancada VS Code e Storybook, reutilizar o setor vscode/ do Segredo Agente Remoto e o builder nativo do projeto.
 ---
 
 # CentralDark · Visual Studio Build
 
 Uma receita operacional filha da Skill Mãe, para reutilizar o Visual Studio instalado na Casa. Os seis nomes abaixo são intenções operacionais, não ferramentas MCP novas. Usar `terminal`, `search_files`, `read_file`, `patch` e a rota visual autorizada já disponível; não criar outro motor, extensão, catálogo ou servidor.
+
+## VS Code - cooperacao com Segredo Agente Remoto
+
+Para intencao de programacao na bancada VS Code, carregar [setor VS Code](../segredo-agente-remoto/vscode/README.md), owner da operacao de interface e do consumo do mapa nativo. Em pacote portatil sem a skill irma, resolver esse caminho na MAIN apos BOOT/LEIA; se a fonte faltar, declarar PENDENTE, sem inventar comandos. Esta skill permanece owner das receitas de localizar funcao, buscar referencias, diagnosticar, compilar e testar. Nao criar outro catalogo ou executor.
+
+- Confirmar a janela, workspace, host, shell e cwd. Reusar terminal/sessao existente e distinguir Hermes Windows da Casa (SSH `contabo`) do terminal Linux remoto. Uma lista de IDs e PIDs nao prova execucao nem estado do agente.
+- Usar comandos nativos autorizados ou ferramentas de arquivo/terminal no host correto; preservar os builders do projeto. Em Storybook, localizar story/importPath, componente e i18n/estilo reais, editar o menor delta em DEV, salvar, verificar HMR/render e executar os testes pertinentes. Controls sozinho nao grava codigo.
+- Registrar separadamente mapa atual, acao, teste, contraprova e efeito; nao confundir HTTP 200, build, merge, deploy ou aceite visual. Reusar `ONE_WRITER_PER_SCOPE`. Preservar Visual Studio/MSBuild para o seu escopo nativo; nao exigir MSBuild para projetos web/Linux.
 
 ## Pré-requisitos e escolha do caminho
 
