@@ -419,3 +419,40 @@ Bancada Casa (SEGREDO), Python 3.14.7, cópia temporária com bytes conferidos c
 **Piloto GitHub real:** [checkpoint do PR #3 do Centraldark-OS-Bot](https://github.com/ServerVpss/Centraldark-OS-Bot/blob/14d0f4cbbdb5319904850888023cefff3245d92d/docs/centraldark-installer.md#continuidade-do-owner--mccc-checklist-e-rastro), blob `ec74eca0475888f0b0462eebd1f96ac550eb876c`, SHA-256 `94e5d8a575b84921da21faffb1532c2aa31592e7a5b0cf0b498b98adeb610b9e`. O fiscal candidato encontrou duas entradas (linhas 113 e 147), ambas 29/29 na ordem; 4 commits históricos e 2 blobs confirmados, 2 referências do HEAD confirmadas, 1 hash SHA-256 do arquivo confirmado. O hash de evidência da auditoria anterior (linha 147) não foi comprovado: UNKNOWN. Resultado real: `structure_verdict=PASS evidence_verdict=UNKNOWN verdict=UNKNOWN exit=2`. A prova de estrutura não promove o checkpoint inteiro.
 
 NEXT_CURSOR: publicar candidato pelo fluxo autorizado, conferir os blobs, registrar o piloto no mesmo checkpoint do PR #3; integrar a invocação obrigatória com as quatro identidades nos consumidores existentes e provar consumo um a um. FIXED_POINT=PENDENTE; CI/MAIN e aplicação a outros runtimes não comprovadas.
+
+
+### Continuidade do mesmo owner — registro da evolução
+
+Checklist causal: C01 localizar fiscal e baseline [PASS]; C02 implementar, testar e contraprovar 29 campos [PASS focal]; C03 piloto real [PASS estrutural / UNKNOWN evidência]; C04 publicação e CI do candidato [PENDENTE até readback]; C05 ligação e consumo por superfície [PENDENTE]. Não criar outro checkpoint ou novo fiscal.
+
+```yaml
+MISSION_ID: "CD-RASTRO-MCCC-29-20261217"
+CHECKPOINT_ID: "CD-RASTRO-FISCAL-OWNER"
+DELTA_ID: "D01-FISCAL-MCCC-29"
+FINDING_ID: "F01-ESTRUTURA-E-PROVENIENCIA"
+DATA_ISO: "2026-12-17T23:02:41.8301214Z"
+AGENTE: "ChatGPT"
+OWNER: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md + scripts/trigger-fabric/rastro_fiscal.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "feat/rastro-fiscal-mccc-29-20261217"
+MAIN_SHA: "cf9bd4e206642125c646d94b6f2837de20a5a7fe"
+HEAD_SHA: "43cbace6e81da73ed935ccfe6b44efa5aa7740de"
+BLOB_SHA: "b6e2c0cb6769ba8fcb52af02410d961f5ef7c0ae"
+ARQUIVO: "CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py"
+LINHA: "544–757; 1191 e modo CLI"
+DESCOBERTA: "Fiscal anterior verificava proveniência, notas, jornada e replay, mas não o contrato integral dos 29 campos do !MCCC."
+HIPOTESE: "Estender o mesmo fiscal e a suíte existente permite detectar incompletude sem outro owner."
+CAUSA: "Ausência de validação estrutural específica e de exigência da identidade do achado no checkpoint."
+BASELINE_T0: "38/38 testes, exit 0, blob 1e45244e5eb165c320efcc4ad48b9f1f3aaf3f0a."
+MENOR_DELTA: "Modo --checkpoint-file/--expect-record e reconhecimento de blocos no fiscal normal; teste e documentação no mesmo owner; sem alteração de gates."
+TESTE: "Casa Python 3.14.7: python -B test_rastro_fiscal.py -q; candidato 48/48, exit 0; piloto real PR #3 HEAD 14d0f4cbbdb5."
+RESULTADO_T1: "Estrutura 2/2 registros, 29/29 cada; proveniência geral UNKNOWN, exit 2, SHA-256 anterior da auditoria não comprovado."
+CONTRAPROVA: "Omissão individual de todos os 29 campos, ordem, duplicação, identidade faltante, divergência de blob/commit, link, UNKNOWN e CLI; nenhum verde antigo perdido."
+EVIDENCIA_SHA256: "13aef83ead31d7a852d896ffac028d48431332066c1cdee2caa756f3064c66ad"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/43cbace6e81da73ed935ccfe6b44efa5aa7740de/CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py#L610 ; https://github.com/ServerVpss/Centraldark-OS-Bot/blob/14d0f4cbbdb5319904850888023cefff3245d92d/docs/centraldark-installer.md#continuidade-do-owner--mccc-checklist-e-rastro"
+STATUS: "PASS_TESTE_FOCAL; PENDENTE integração MAIN e consumidores."
+DEPENDENCIAS: "CI existente, readback da branch e PR, ligação obrigatória por consumidor com identidades reais; gates preservados."
+ULTIMO_PASS: "48/48 testes em cópia isolada na Casa; estrutura do piloto 2/2."
+NEXT_CURSOR: "Publicar candidato, conferir fonte e PR, registrar piloto no mesmo checkpoint do Bot e provar consumo nas superfícies autorizadas."
+FIXED_POINT: "PENDENTE: MAIN/CI e consumidores não comprovados."
+```
