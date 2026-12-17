@@ -1301,13 +1301,27 @@ interligadas, criterios autodefinidos #176) absorvido sem lei/owner novo;
 apenas repondo a ancora para os blobs atuais. `LEIA-ME-IA.md`, `CLAUDE.md`
 e `CONTRACT.yml` nao mudaram desde a revisao anterior.
 
+Revisao 2026-12-17 (PR #2287) - SOUL_SOURCE_ANCHOR_CAUSAL_RECONCILIATION:
+AGENTS.md, LEIA-ME-IA.md e CLAUDE.md relidos contra os tres blobs da
+ancora anterior. A mudanca da Casa (openKylin removido, Linux proprio,
+SSH Windows nativo e binding F: medido) ja esta absorvida no RUNTIME
+PRINCIPAL reconciliado em 16/12. A permissao historica de K: nao migra
+automaticamente para F:; nenhuma autoridade ou controle e ampliado.
+LEIA reforca o MODO CLAREZA existente (ASD-STE100, RULES e owner
+PADRAO-RESPOSTA-SEGREDO-CHEFE): resultado primeiro, acao necessaria,
+local literal e efeito esperado, sem alegar prova inexistente.
+Preservar historico, autorizacao real, gates e prova do alvo.
+O identificador legado de paridade nao implica reinstalacao ou PASS.
+BOOT e CONTRACT mantiveram seus blobs; nenhuma segunda SOUL ou rota.
+Prova: https://github.com/ServerVpss/CentralDark/actions/runs/50029287254/job/154222545744
+
 SOUL_SYNC_ANCHOR_BEGIN
-AGENTS.md=2ce07322572fcc168c501bca0fe8c4648fcfe577
-LEIA-ME-IA.md=83aa6b6680be60266a1ed4d62e253d2c591ce01b
-CLAUDE.md=79d98de6524aa26abe48865b5c879364bc91d8f3
+AGENTS.md=2d711c28d279e4a6dbf4e88c6fc871955df0e938
+LEIA-ME-IA.md=250b1840393b8472c206d230272f0c4737b60e64
+CLAUDE.md=0e4b4b1872c904ba45a7671dc2ddddfb9768ad27
 CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
-CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-13
+CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-17
 SOUL_SYNC_ANCHOR_END
 
 Revisão 2026-10-27 — ancoragem causal dos cinco owners, após diff de blobs:
