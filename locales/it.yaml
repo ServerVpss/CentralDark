@@ -3457,9 +3457,15 @@ display:
     clarify: "Domanda"
     memory: "Aggiornamento memoria"
     todo_list: "Aggiornamento attività"
+    computer_use: "Computer Use"
   verb_connector:
     search: " di "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "una chiamata a uno strumento"
     tool_search: "una ricerca di strumenti"
