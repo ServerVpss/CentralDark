@@ -527,6 +527,26 @@ class McccFiscalTests(unittest.TestCase):
         self.assertEqual("FAIL",r.verdict)
         self.assertTrue(any(c.name.endswith("_structure") for c in r.checks))
 
+    def test_mccc_unknown_test_or_counterproof_never_promoted(self):
+        p,b=self.fixture()
+        for key in ("TESTE","RESULTADO_T1","CONTRAPROVA","ULTIMO_PASS","CAUSA","BASELINE_T0"):
+            with self.subTest(key=key):
+                q=p.copy();q[key]="UNKNOWN"
+                self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(q),REPO,b)["structure_verdict"])
+                q[key]="UNKNOWN: prova não medida"
+                r=M.verify_checkpoint_records(self.render(q),REPO,b)
+                self.assertEqual(("PASS","UNKNOWN"),(r["structure_verdict"],r["verdict"]))
+        p["LINHA"]="NAO_APLICAVEL: novo pacote"
+        self.assertEqual("PASS",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+
+    def test_mccc_quoted_commands_and_list_text_are_scalars(self):
+        p,b=self.fixture()
+        p["TESTE"]="!MCCC: teste autorizado"
+        p["MENOR_DELTA"]="[texto de descrição, não lista YAML]"
+        self.assertEqual("PASS",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+        raw=self.render(p).replace('MENOR_DELTA: "[texto de descrição, não lista YAML]"','MENOR_DELTA: [a, b]')
+        self.assertEqual("FAIL",M.verify_checkpoint_records(raw,REPO,b)["structure_verdict"])
+
     def test_mccc_cli_exit_codes(self):
         import tempfile
         import contextlib

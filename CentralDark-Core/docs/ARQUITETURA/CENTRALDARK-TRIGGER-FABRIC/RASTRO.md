@@ -456,3 +456,10 @@ ULTIMO_PASS: "48/48 testes em cópia isolada na Casa; estrutura do piloto 2/2."
 NEXT_CURSOR: "Publicar candidato, conferir fonte e PR, registrar piloto no mesmo checkpoint do Bot e provar consumo nas superfícies autorizadas."
 FIXED_POINT: "PENDENTE: MAIN/CI e consumidores não comprovados."
 ```
+
+
+### Contraprova incremental — duas lacunas corrigidas no mesmo fiscal
+
+O primeiro candidato aceitou `TESTE: UNKNOWN` sem justificativa, assim como outros campos de prova, e rejeitou uma string escalar válida entre aspas iniciada por `!MCCC`. Dois testes novos executados contra o blob anterior produziram exit 1 (7 falhas de asserção, incluindo subtestes). O menor delta exige motivo para marcadores nus fora de STATUS/FIXED_POINT, mantém UNKNOWN quando TESTE, RESULTADO_T1, CONTRAPROVA, ULTIMO_PASS, CAUSA ou BASELINE_T0 registram falta de prova e distingue conteúdo de string entre aspas de YAML não escalar. Não interpreta ou executa o texto.
+
+T1 na Casa: **50/50 testes**, exit 0. Fiscal blob `32f6621167771369d45f4ee7deabc9f0b14b2c3f` SHA-256 `b3b3148b977f7efe74318f1744d8e62bf6a9b79c04367ea45538c9e45f061512`; testes blob `5301963f74dca34eaabfdff189bc47486ac788c9` SHA-256 `27e5f18570dff1e194f2c88c3295c18b7aa16d5096b4dc3eff40d00dac88b512`. Replay independente do mesmo documento Bot: 2/2 registros, structure PASS, evidence UNKNOWN, exit 2, mesmo SHA-256 pendente na linha 147. Replay do próprio RASTRO anterior `ac2398755dcae9fa0768ca5feb97802b505a31ab`: 1/1 registro, estrutura e proveniência PASS, exit 0. FIXED_POINT da missão não avaliado. [PR do fiscal #2309](https://github.com/ServerVpss/CentralDark/pull/2309). Sem alterações na Contabo.

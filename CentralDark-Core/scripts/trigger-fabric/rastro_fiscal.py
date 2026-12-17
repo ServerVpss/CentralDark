@@ -593,6 +593,7 @@ def _mccc_value(raw: str) -> str:
     # Formato escalar já utilizado pelos checkpoints: texto simples ou string
     # JSON/YAML entre aspas, uma linha por campo. Não executa YAML nem tags.
     raw = raw.strip()
+    quoted = raw.startswith(('"', "'"))
     if raw.startswith('"'):
         value = json.loads(raw)
         if not isinstance(value, str):
@@ -602,7 +603,7 @@ def _mccc_value(raw: str) -> str:
         if not re.fullmatch(r"'(?:[^']|'')*'", raw):
             raise ValueError("invalid quoted scalar")
         raw = raw[1:-1].replace("''", "'").strip()
-    if raw.lower() in {"", "null", "~"} or raw.startswith(("#", "|", ">", "!", "&", "*", "{", "[")):
+    if raw.lower() in {"", "null", "~"} or (not quoted and raw.startswith(("#", "|", ">", "!", "&", "*", "{", "["))):
         raise ValueError("empty or non-scalar field")
     return raw
 
@@ -652,6 +653,9 @@ def verify_checkpoint_records(text: str, repo: str, backend: Any,
                 errors.append("DATA_ISO sem fuso ou inválida")
             if fields["REPO"].lower() != repo.lower():
                 errors.append("REPO diferente do owner consultado")
+            for key, value in fields.items():
+                if key not in {"STATUS", "FIXED_POINT"} and value.upper() in {"UNKNOWN", "PENDENTE", "NAO_APLICAVEL", "NÃO_APLICÁVEL"}:
+                    errors.append(key + " exige motivo da pendência/não aplicação")
             for key in ("MAIN_SHA", "HEAD_SHA", "BLOB_SHA", "EVIDENCIA_SHA256"):
                 pattern = MCCC_HASH_RE if key == "EVIDENCIA_SHA256" else MCCC_GIT_SHA_RE
                 if not (pattern.fullmatch(fields[key]) or MCCC_PENDING_RE.fullmatch(fields[key])):
@@ -674,6 +678,11 @@ def verify_checkpoint_records(text: str, repo: str, backend: Any,
             continue
         def add(name: str, verdict: str, detail: str) -> None:
             evidence.append(Check(label + "_" + name, verdict, detail))
+        # Uma fonte relida não transforma TESTE/CONTRAPROVA explicitamente
+        # desconhecidos em prova. STATUS/FIXED_POINT continuam fora do veredito.
+        for key in ("TESTE", "RESULTADO_T1", "CONTRAPROVA", "ULTIMO_PASS", "CAUSA", "BASELINE_T0"):
+            if MCCC_PENDING_RE.fullmatch(fields[key]):
+                add("unresolved_" + key.lower(), "UNKNOWN", key + " registra ausência de prova aplicável")
         resolved = {}
         for key in ("MAIN_SHA", "HEAD_SHA"):
             value = fields[key]
