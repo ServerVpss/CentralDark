@@ -868,6 +868,43 @@ def build_art(source: Path) -> tuple[IconArt, IconArt]:
     return art, art
 
 
+def desktop_rov_bytes(source: Path, kind: str, arg: object) -> bytes:
+    """Native Windows artwork derived from the official CentralDarkEye component."""
+    owner = (source / "apps/desktop/src/components/brand-mark.tsx").read_text(encoding="utf-8")
+    eye = owner.split("export function CentralDarkEye(", 1)[1].split("export function CentralDarkBrandMark(", 1)[0]
+    paths = re.findall(r'<path d="([^"]+)"', eye)
+    ring = re.search(r'<circle cx="16" cy="16" r="([0-9.]+)"', eye)
+    pupil = re.search(r'r=\{animated && focused \? [0-9.]+ : ([0-9.]+)\}', eye)
+    stroke = re.search(r'strokeWidth="([0-9.]+)" focusable=', eye)
+    if len(paths) != 2 or not ring or not pupil or not stroke or 'viewBox="0 0 32 32"' not in eye:
+        raise ValueError("Official ROV geometry changed; reconcile the desktop consumer")
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+        '<rect x="1" y="1" width="38" height="38" rx="11" fill="#080b10" stroke="#d4a339" stroke-opacity=".4"/>'
+        f'<svg x="4" y="4" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#d4a339" stroke-width="{stroke[1]}">'
+        f'<circle cx="16" cy="16" r="{ring[1]}"/><path d="{paths[0]}"/>'
+        f'<circle cx="16" cy="16" r="{pupil[1]}"/><path d="{paths[1]}"/></svg></svg>'
+    )
+    buf = io.BytesIO()
+    if kind in ("ico", "ico_dark"):
+        render_svg(svg, max(arg)).save(buf, format="ICO", sizes=[(size, size) for size in arg])
+    else:
+        save_png(render_svg(svg, arg), buf)
+    return buf.getvalue()
+
+
+def product_target_bytes(art: IconArt, rel: str, kind: str, arg: object) -> bytes:
+    # Keep release-channel badges and unrelated upstream artwork unchanged.
+    if not os.environ.get("HERMES_BUILD_COMMIT") and not _CANARY_TAG_RE.match(os.environ.get("HERMES_PAYLOAD_TAG", "").strip()):
+        if rel in {
+            "apps/desktop/assets/icon.ico", "apps/desktop/assets/icon-dark.ico",
+            "apps/desktop/assets/icon.png", "apps/desktop/assets/icon-dark.png",
+            "apps/desktop/public/apple-touch-icon.png",
+        }:
+            return desktop_rov_bytes(art.source, kind, arg)
+    return target_bytes(art, kind, arg)
+
+
 def cmd_write(source: Path, out: Path) -> int:
     """Return failure when any target cannot be generated or verified."""
     art, desktop_art = build_art(source)
@@ -878,7 +915,7 @@ def cmd_write(source: Path, out: Path) -> int:
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             selected = desktop_art if rel.startswith("apps/desktop/") else art
-            path.write_bytes(target_bytes(selected, kind, arg))
+            path.write_bytes(product_target_bytes(selected, rel, kind, arg))
             written += 1
         except Exception as exc:
             failures += 1
@@ -924,7 +961,7 @@ def cmd_check(source: Path, out: Path) -> int:
     for rel, kind, arg in TARGETS:
         try:
             selected = desktop_art if rel.startswith("apps/desktop/") else art
-            target_bytes(selected, kind, arg)
+            product_target_bytes(selected, rel, kind, arg)
         except Exception as exc:
             problems.append(f"{rel}: REGENERATE FAILED ({exc})")
 

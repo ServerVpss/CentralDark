@@ -58,7 +58,7 @@ jobs:
   detect:
     name: Detect affected areas
     # Direct trusted main pushes share the single Contabo micro runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'blacksmith-4vcpu-ubuntu-2404' }}
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'ubuntu-24.04' }}
     env:
       CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/nix.yml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
     timeout-minutes: 10
@@ -86,7 +86,7 @@ jobs:
             hermes_agent/__init__.py
             hermes_agent/compat/
           sparse-checkout-cone-mode: false
-      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
         with:
           # A stable run passes the claim commit. Every other event tests its own head SHA.
@@ -102,10 +102,10 @@ jobs:
     name: pnpm deps hash
     needs: [detect]
     if: needs.detect.outputs.nix == 'true' || inputs.release == true
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.commit || github.sha }}
 
@@ -135,11 +135,11 @@ jobs:
     # takes minutes and not seconds when the cache misses. `nix flake check`
     # builds 21 checks, and --max-jobs defaults to the core count. It uses the
     # wider runner with no more configuration.
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - name: Checkout code
-        uses: useblacksmith/checkout@75c49b6ed30ce59336e9252425796cfcfac155f8  # v1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           # A stable run passes the claim commit. Every other event tests its own head SHA.
           ref: ${{ inputs.commit || github.sha }}

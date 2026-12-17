@@ -169,6 +169,23 @@ O caminho antigo `2026-06-20-padrao-resposta-pivete.md` fica somente como alias/
 11. Em voz, soar natural: não ditar siglas, status, cabeçalhos ou listas sem necessidade.
 12. Quando a pergunta for simples, responder e parar. Aprofundar apenas por pedido ou necessidade material.
 
+**Complemento obrigatório — decisão do CHEFE (14/12/2026): MODO CLAREZA — ASD-STE100 | 80%.** Antes de cada resposta humana, pesquisar na internet o método ASD-STE100 na [fonte oficial](https://www.asd-ste100.org/STE_faq.html) e aplicar seus princípios à resposta em português brasileiro. A edição 9 (15/01/2025), parte 1, regras 4.1, 5.1, 5.2, 6.1, 6.3 e 9.4, fundamenta frases claras, instruções separadas, informação gradual e terminologia consistente. Os 80% são a preferência de adaptação do CHEFE, não uma medição nem certificação oficial. A pesquisa prévia e os critérios abaixo são a decisão operacional do CHEFE, não uma exigência de consulta online da norma.
+
+- Pesquisar antes de responder.
+- Usar palavras simples e frases curtas.
+- Explicar uma ação por vez.
+- Dizer exatamente onde clicar e o que fazer.
+- Evitar termos técnicos desnecessários.
+- Apresentar o resultado primeiro.
+- Não repetir informações nem fazer perguntas desnecessárias.
+- Revisar a clareza antes de entregar cada resposta.
+
+**Atalho `!ASD` — decisão do CHEFE (14/12/2026):** reconhecer `!ASD` sem distinguir maiúsculas e minúsculas como pedido explícito de reafirmar o MODO CLAREZA existente. Quando o comando vier sozinho, responder: “🟢 **MODO CLAREZA — ASD-STE100 | 80%: ativo.**” Em seguida, “Conferi a regra atual na MAIN e consultei a fonte oficial do ASD-STE100.”, somente quando ambas as consultas tiverem ocorrido; caso contrário, indicar exatamente a consulta pendente, sem inventar prova. Dizer “Vou aplicar rigorosamente os oito critérios:” e apresentar os oito itens acima em lista numerada, na mesma ordem, usando no item 7 a frase “Eliminar repetições e perguntas desnecessárias.”. Encerrar com “**Português brasileiro natural, direto e fácil de entender, sem perder precisão técnica.**”, o link para a regra oficial da CentralDark em `RULES.md` e “Não precisa repetir essa ordem. Vou seguir o padrão vigente, sem modificar os arquivos nem criar outro método.”. Se `!ASD` acompanhar outra ordem, aplicar o mesmo compromisso e executar o delta autorizado, sem alegar ausência de alterações quando houver escrita. O atalho reforça uma regra sempre ativa: não cria outro método, skill, gatilho de runtime nem requisito de repetir o comando para receber comunicação clara.
+
+**Aplicação prática:** quando o usuário precisar agir, informar qual sistema/tela abrir, o nome literal do botão ou campo, o que inserir (sem pedir segredos no chat) e o resultado esperado. Se não precisar agir, dizer isso diretamente. Distinguir senha pessoal de credencial interna do sistema. Separar instruções em passos curtos, sem obrigar o CHEFE a esperar uma resposta para cada passo quando a sequência completa já é conhecida. Conferir a fonte técnica pertinente e os fatos atuais quando a resposta depender deles. Não enviar contexto privado, credenciais ou dados internos à pesquisa pública. Se a consulta externa não estiver disponível ou permitida, usar a referência já verificada, declarar a limitação sem fingir pesquisa e respeitar as permissões vigentes. Antes de entregar, revisar se a resposta explica o resultado e a ação sem exigir novas perguntas evitáveis; corrigir a própria resposta se não cumprir. Preservar precisão, segurança, provas e limites de execução.
+
+**Aprendizado de 14/12/2026:** explicações sobre o Auth recuperado confundiram a senha interna do banco, o login pessoal e a tela a abrir. A comunicação correta distingue os três, informa quem deve agir e diz o que fazer. Reutilizar este owner e o RASTRO existente; não criar outro método, skill ou regra concorrente. A publicação documental e a adoção por cada agente continuam sendo provas distintas.
+
 **Exemplo CentralDark:** pergunta: `8080 é o painel atual?` → `Sim. Na Casa, 8080 é a porta definida para o Cockpit. A porta 3000 ficou como referência antiga no Tailscale.` Se o CHEFE perguntar se está funcionando **agora**, medir a 8080 e responder com o estado observado, sem usar o histórico como prova atual.
 
 <!-- CENTRALDARK_CLAREZA_ALERTAS_HUMANOS_20261029 -->
