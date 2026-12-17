@@ -3474,9 +3474,15 @@ display:
     clarify: "Kérdezés"
     memory: "Memória frissítése"
     todo_list: "Feladatok frissítése"
+    computer_use: "Computer Use"
   verb_connector:
     search: " erre: "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "eszközhívás"
     tool_search: "eszközkeresés"
