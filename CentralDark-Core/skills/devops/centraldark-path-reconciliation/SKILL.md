@@ -11,85 +11,138 @@ metadata:
 
 # CentralDark Forja path reconciliation
 
-Use this class-level workflow whenever a CentralDark path, worktree, migration plan, VPS receipt, or runtime binding must be checked. The user's current Forja is the root of `K:\\` (bash `/k/`), not a nested `K:\\CentralDark` checkout and not `K:\\`.
+Use this workflow when reconciling CentralDark paths, worktrees, migrations, VPS receipts or runtime bindings. The observed Casa Windows checkout is `F:\CentralDark` (SEGREDO, 16/12/2026), not K:. Read the [canonical SSH/runtime map](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) before commands. The actual Hermes config is the file under the measured HERMES_HOME; its `terminal.cwd` and `desktop.repo_scan_roots` point to F:. Keep the path as an observed binding, not a cross-host constant.
 
 ## Always-on rules
 
-- Resolve the current Forja to `K:\\` before reading, searching, patching, or claiming state.
-- Treat `K:\\`, `K:\\CentralDark`, and other checkouts as historical or stale unless a fresh owner-specific measurement proves a different scope; never silently use them as CURRENT.
-- Preserve historical receipts and provenance, but correct current operational consumers autonomously with `READ_CURRENT → DIFF → TARGETED_PATCH → VERIFY`.
-- A VPS document or receipt about a Windows migration proves only recorded intent/evidence. It does not prove Casa disk state, active process redirection, Git bindings, or runtime execution.
-- Separate `UNKNOWN` claims instead of turning a plan into PASS. Report exact owner files and conflicting path forms.
-- Keep responses direct and dense: state the verdict first, then owner/evidence/unknowns/next cursor.
+- Resolve ENVIRONMENT_ROOT through the effective configuration and Git identity before reading, searching, patching or claiming state. K:, K:\CentralDark, E:\CentralDark and old /root/CentralDark bindings are historical or scope-specific unless freshly proven; K: was not mounted in the 16/12 Casa session.
+- Preserve historical receipts, worktrees, dirty state and active writers. Correct only current operational consumers with READ_CURRENT → DIFF → TARGETED_PATCH → VERIFY.
+- A VPS receipt about Windows migration proves the recorded scope, not Casa disk state, process redirection, Git bindings or runtime execution. Separate UNKNOWN claims; do not promote a plan to PASS.
 
 ## Procedure
 
-1. Measure the Casa target before using any local receipt:
-   ```bash
-   cmd.exe /c "if exist K:\\ (echo K_EXISTS) else echo K_NOT_MOUNTED"
-   cmd.exe /c "git -C K:\\ rev-parse --show-toplevel && git -C K:\\ rev-parse --short HEAD && git -C K:\\ status --short"
-   ```
-   A dirty worktree is not a reason to switch to another checkout; preserve it and avoid unrelated mutation.
+1. Measure the Casa target in native PowerShell; select the root configured by the existing Hermes profile and verify Git, rather than scanning an arbitrary drive. Example for the observed binding:
 
-2. Measure the VPS repository read-only:
-   ```bash
-   ssh -o BatchMode=yes -o ConnectTimeout=10 segredo-vpss \
-     'cd /root/CentralDark && printf "HEAD=" && git rev-parse --short HEAD && git status --short'
-   ```
+```powershell
+$root = 'F:\CentralDark'
+Test-Path -LiteralPath $root
+git -C $root rev-parse --show-toplevel
+git -C $root rev-parse HEAD
+$origin = git -C $root remote get-url origin
+# Verify identity without exposing an embedded credential.
+if ($origin -match '[:/]ServerVpss/CentralDark(?:\.git)?
+```
 
-3. Search tracked/project text for all relevant path forms, excluding generated/vendor trees:
-   ```bash
-   ssh segredo-vpss 'cd /root/CentralDark && grep -RIn \
-     --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.worktrees \
-     -E "K:[\\\\/]_work|K:[\\\\/]CentralDark[\\\\/]_work|E:[\\\\/]CentralDark[\\\\/]_work|migra" \
-     docs scripts .agents 2>/dev/null | head -200'
-   ```
+   Preserve the existing worktree. A local HEAD may differ from remote MAIN. Do not reset, clean, pull or switch another writer's checkout for a read-only probe. Read config keys selectively; never dump secrets.
 
-4. Read each owner around hits and classify independently:
-   ```text
-   OWNER=
-   PATH_FORMS_FOUND=
-   PLAN_OR_RECEIPT=PASS|UNKNOWN
-   CASA_K_DRIVE_READBACK=PASS|UNKNOWN
-   ACTIVE_PROCESS_REDIRECT=PASS|UNKNOWN
-   GIT_BINDING_REDIRECT=PASS|UNKNOWN
-   RUNTIME_REDIRECT=PASS|UNKNOWN
-   PATH_DRIFT=NONE|HISTORICAL|CURRENT_OPERATIONAL
-   ```
+2. Measure the authorized VPS target, independently of Casa. From native Windows, reuse the exact `desktop.ssh_path` and protected alias:
 
-5. Normalize current operational targets to:
-   Also measure the runner namespace separately:
-   ```text
-   FORJA_ROOT=K:\\
-   WORKTREES=K:\\_worktrees
-   WORKER_NAMESPACE=K:\\_WORKER
-   ```
-   Before claiming where jobs execute, inspect whether `K:\\_WORKER` is a junction/symlink, record its physical target, and read runner metadata (`.runner`, `.service`) plus its relative `workFolder`. Keep runner installation/workspace separate from the Git checkout and worktrees.
-   ```text
-   FORJA_ROOT=K:\\
-   WORKTREES=K:\\_worktrees
-   ```
-   Do not rewrite a historical receipt merely because its old path differs. Patch only a current consumer, after reading its current content and checking the affected scope.
+```powershell
+$ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'
+& $ssh -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
+```
 
-6. Verify the effect on the exact target. A successful patch or copy command is not proof of runtime redirection; re-read the file, re-measure the path, and prove the active process/owner when that claim matters.
+   Expected observed host: vmi3790535; login directory /root is not a repository binding. Resolve the existing container/owner before a repo probe. In the measured Hermes container, the authorized workspace was /opt/data/workspace/CentralDark with user hermes; revalidate container identity and mount first. Do not use the host root or old SSH aliases as a repository fallback. Preserve production and use isolated development worktrees where authorized.
+
+3. Search tracked project text at the selected Git ref, not uncontrolled vendor/cache trees. Use Git grep listing paths first, e.g. on the validated root and pinned revision:
+
+```powershell
+git -C $root grep -FIl -e openKylin -e Segredo-VPS -e 'K:\' -e '/root/CentralDark' HEAD -- CentralDark-Core/docs CentralDark-Core/.agents CentralDark-Core/skills
+```
+
+   Choose the current remote MAIN ref for a MAIN audit; local HEAD is a different claim. Classify hits around their owners without exposing credentials or reinterpreting a historical receipt as current.
+
+4. Record independent classifications:
+
+```text
+OWNER=
+PATH_FORMS_FOUND=
+PLAN_OR_RECEIPT=PASS|UNKNOWN
+CASA_ROOT_READBACK=PASS|UNKNOWN
+ACTIVE_PROCESS_REDIRECT=PASS|UNKNOWN
+GIT_BINDING_REDIRECT=PASS|UNKNOWN
+RUNTIME_REDIRECT=PASS|UNKNOWN
+PATH_DRIFT=NONE|HISTORICAL|CURRENT_OPERATIONAL
+```
+
+5. Measure runner namespaces and worktrees independently. Discover the actual Git root, use git worktree list, inspect junction/symlink physical targets and existing runner metadata/workFolder within the authorized scope. Do not infer WORKTREES or WORKER_NAMESPACE from a drive letter or assume runner installation is a Git checkout. Patch only the current owner.
+
+6. Verify the effect in the exact target; reread the changed file and remeasure the path and active process when relevant. A document change is not runtime redirection.
 
 ## Decision table
 
 | Evidence | Claim allowed |
 |---|---|
 | VPS text says a migration was planned | Plan/receipt exists |
-| VPS receipt records copied files and hashes | Recorded copy completed in that historical operation |
-| Casa `K:\\` readback finds the target | Current Casa path exists |
-| Process command line/working directory readback points to `K:\\` | That process uses `K:\\` |
-| Git readback from `K:\\` shows expected remote/HEAD | That checkout's current Git state |
-| Only a document mentions `K:\\` | No runtime claim; keep runtime UNKNOWN |
+| Historical copy receipt with hashes | Recorded copy completed in that operation |
+| Casa root readback | Current measured path exists |
+| Process command line/working directory readback | That process uses the resolved path |
+| Git readback matches remote identity and HEAD | That checkout's Git state |
+| Only a document mentions an old path | No runtime claim; runtime UNKNOWN |
 
 ## Known pitfalls
 
-- Do not append `CentralDark` after the canonical root: `K:\\CentralDark` is a different path from the current Forja root `K:\\`.
-- Do not run Windows `robocopy`, move, or process commands from the VPS and present them as Casa execution; the VPS can hold the plan, while Casa owns the physical Windows target.
-- Do not treat `K:\\CentralDark\\_worktrees` and `K:\\_worktrees` as equivalent without an owner-specific measurement; the nested form may be a historical receipt.
-- Do not treat `K:\\_WORKER` as the Git root: it may be runner storage, and it may resolve physically to another volume through a junction.
-- Do not infer a runner checkout from the repository checkout. GitHub Actions runners use their configured relative `workFolder` beneath the runner installation, while workflows may use a separate explicit checkout path.
-- Do not use a stale path to “escape” a dirty canonical checkout. Preserve the dirty `K:\\` state and report the exact mutation boundary.
-- Do not report a generic “migration exists” result. Name whether the evidence is plan, copy receipt, Casa readback, process redirection, Git binding, or runtime proof.
+- Do not append CentralDark to a validated repository root or confuse CentralDark-Core with the monorepo root.
+- Do not use Windows commands from a VPS as proof of Casa execution.
+- Do not equate old K: worktrees, current F: worktrees, runner namespaces, and container mounts without measurement.
+- Do not infer runner checkout from the repository checkout; inspect configured workFolder and workflow paths.
+- Do not use stale paths to escape a dirty checkout. Preserve state and report the exact mutation boundary.
+- Do not report generic migration completion; distinguish plan, copy receipt, path readback, process redirection, Git binding and runtime proof.
+) { 'ORIGIN=ServerVpss/CentralDark' } else { 'ORIGIN_REVALIDATE' }
+```
+
+   Preserve the existing worktree. A local HEAD may differ from remote MAIN. Do not reset, clean, pull or switch another writer's checkout for a read-only probe. Read config keys selectively; never dump secrets.
+
+2. Measure the authorized VPS target, independently of Casa. From native Windows, reuse the exact `desktop.ssh_path` and protected alias:
+
+```powershell
+$ssh = 'C:\Windows\System32\OpenSSH\ssh.exe'
+& $ssh -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
+```
+
+   Expected observed host: vmi3790535; login directory /root is not a repository binding. Resolve the existing container/owner before a repo probe. In the measured Hermes container, the authorized workspace was /opt/data/workspace/CentralDark with user hermes; revalidate container identity and mount first. Do not use the host root or old SSH aliases as a repository fallback. Preserve production and use isolated development worktrees where authorized.
+
+3. Search tracked project text at the selected Git ref, not uncontrolled vendor/cache trees. Use Git grep listing paths first, e.g. on the validated root and pinned revision:
+
+```powershell
+git -C $root grep -FIl -e openKylin -e Segredo-VPS -e 'K:\' -e '/root/CentralDark' HEAD -- CentralDark-Core/docs CentralDark-Core/.agents CentralDark-Core/skills
+```
+
+   Choose the current remote MAIN ref for a MAIN audit; local HEAD is a different claim. Classify hits around their owners without exposing credentials or reinterpreting a historical receipt as current.
+
+4. Record independent classifications:
+
+```text
+OWNER=
+PATH_FORMS_FOUND=
+PLAN_OR_RECEIPT=PASS|UNKNOWN
+CASA_ROOT_READBACK=PASS|UNKNOWN
+ACTIVE_PROCESS_REDIRECT=PASS|UNKNOWN
+GIT_BINDING_REDIRECT=PASS|UNKNOWN
+RUNTIME_REDIRECT=PASS|UNKNOWN
+PATH_DRIFT=NONE|HISTORICAL|CURRENT_OPERATIONAL
+```
+
+5. Measure runner namespaces and worktrees independently. Discover the actual Git root, use git worktree list, inspect junction/symlink physical targets and existing runner metadata/workFolder within the authorized scope. Do not infer WORKTREES or WORKER_NAMESPACE from a drive letter or assume runner installation is a Git checkout. Patch only the current owner.
+
+6. Verify the effect in the exact target; reread the changed file and remeasure the path and active process when relevant. A document change is not runtime redirection.
+
+## Decision table
+
+| Evidence | Claim allowed |
+|---|---|
+| VPS text says a migration was planned | Plan/receipt exists |
+| Historical copy receipt with hashes | Recorded copy completed in that operation |
+| Casa root readback | Current measured path exists |
+| Process command line/working directory readback | That process uses the resolved path |
+| Git readback matches remote identity and HEAD | That checkout's Git state |
+| Only a document mentions an old path | No runtime claim; runtime UNKNOWN |
+
+## Known pitfalls
+
+- Do not append CentralDark to a validated repository root or confuse CentralDark-Core with the monorepo root.
+- Do not use Windows commands from a VPS as proof of Casa execution.
+- Do not equate old K: worktrees, current F: worktrees, runner namespaces, and container mounts without measurement.
+- Do not infer runner checkout from the repository checkout; inspect configured workFolder and workflow paths.
+- Do not use stale paths to escape a dirty checkout. Preserve state and report the exact mutation boundary.
+- Do not report generic migration completion; distinguish plan, copy receipt, path readback, process redirection, Git binding and runtime proof.

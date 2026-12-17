@@ -82,6 +82,9 @@ let
     dirs = [
       "apps/desktop"
       "apps/shared"
+      "apps/bootstrap-installer/scripts/release-feed-dev.ts"
+      "apps/bootstrap-installer/src"
+      "CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
       "scripts/build/desktop.mjs"
       "scripts/build/freshness.mjs"
       "scripts/build/frontend-common.mjs"
@@ -91,6 +94,7 @@ let
       "scripts/release-content-types.json"
     ];
     pname = "hermes-desktop-renderer";
+    pnpmWorkspaces = [ "{./apps/desktop}..." "{./apps/bootstrap-installer}..." ];
 
     # node-gyp's build interpreter.
     nativeBuildInputs = [ python3 ];

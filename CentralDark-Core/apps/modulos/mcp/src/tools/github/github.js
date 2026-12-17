@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { log } from "../../log.js";
 const GITHUB_API = "https://api.github.com";
 export const GH_CLI_OWNER_MARKER = "centraldark-owner-cli-session";
-export function ghCliCall(path, init = {}) {
+export function ghCliCall(path, init = {}, token = GH_CLI_OWNER_MARKER) {
     const endpoint = String(path || "");
     const method = String(init.method || "GET").toUpperCase();
     if (!endpoint.startsWith("/") || endpoint.startsWith("//") || (endpoint.includes(String.fromCharCode(10)) || endpoint.includes(String.fromCharCode(13))) || !["GET", "POST", "PUT", "PATCH", "DELETE"].includes(method)) {
@@ -15,11 +15,14 @@ export function ghCliCall(path, init = {}) {
     if (init.body !== undefined) args.push("--input", "-");
     try {
         const result = execFileSync("gh", args, {
-            env: safeEnv, encoding: "utf8", timeout: 12000, maxBuffer: 4000000,
+            env: token === GH_CLI_OWNER_MARKER ? safeEnv : promotionCliEnv(token), encoding: "utf8", timeout: 12000, maxBuffer: 4000000,
             input: init.body, stdio: ["pipe", "pipe", "pipe"],
         }).trim();
         return result ? JSON.parse(result) : null;
-    } catch {
+    } catch (error) {
+        if (error?.code === "ENOENT" || error?.code === "ENOTDIR") {
+            throw Object.assign(new Error("GITHUB_CLI_RUNTIME_UNAVAILABLE"), { code: error.code, syscall: "spawn" });
+        }
         throw new GitHubError(502, "GitHub CLI: chamada autorizada nao concluiu", null);
     }
 }
@@ -155,6 +158,122 @@ async function ghJson(token, method, path, body) {
         body: body !== undefined ? JSON.stringify(body) : undefined,
     });
 }
+// Promotion uses the existing GitHub client and native CLI; credentials never
+// change identity on fallback. Only read operations may be retried by route.
+function promotionCliEnv(token) {
+    if (typeof token !== "string" || !token.trim()) throw new Error("GITHUB_AUTH_REQUIRED");
+    const { GH_TOKEN, GITHUB_TOKEN, GH_ENTERPRISE_TOKEN, GITHUB_ENTERPRISE_TOKEN, ...safeEnv } = process.env;
+    return {
+        ...safeEnv, GH_HOST: "github.com", GH_PROMPT_DISABLED: "1",
+        ...(token === GH_CLI_OWNER_MARKER ? {} : { GH_TOKEN: token }),
+    };
+}
+async function promotionRead(token, endpoint) {
+    if (!token) throw new Error("GITHUB_AUTH_REQUIRED");
+    try {
+        return await ghFetch(token, endpoint, { signal: AbortSignal.timeout(12000) });
+    } catch (error) {
+        // No alternate account and no retry around denied permissions/rate limits.
+        if (token === GH_CLI_OWNER_MARKER ||
+            (error instanceof GitHubError && ![502, 503, 504].includes(error.status))) throw error;
+        return ghCliCall(endpoint, {}, token);
+    }
+}
+export async function promotionState(token, owner, repo, pullNumber) {
+    const prefix = repoBase(owner, repo);
+    const pr = await promotionRead(token, prefix + "/pulls/" + pullNumber);
+    const base = await promotionRead(token, prefix + "/git/ref/heads/" + encodeURIComponent(pr.base.ref));
+    return {
+        number: pr.number, state: pr.state, merged: pr.merged === true, mergeable: pr.mergeable,
+        headSha: pr.head.sha, headRef: pr.head.ref, headRepo: pr.head.repo?.full_name ?? null,
+        baseSha: base.object.sha, baseRef: pr.base.ref, baseRepo: pr.base.repo?.full_name ?? null,
+        mergeSha: pr.merged === true ? pr.merge_commit_sha : null, url: pr.html_url,
+    };
+}
+export async function promotionCommit(token, owner, repo, sha) {
+    return promotionRead(token, repoBase(owner, repo) + "/git/commits/" + sha);
+}
+export async function promotionAdvanceHead(token, owner, repo, branch, candidateSha) {
+    // The caller pins the parent and current head. Never force-update a ref.
+    return ghJson(token, "PATCH", repoBase(owner, repo) + "/git/refs/heads/" + encodeURIComponent(branch),
+        { sha: candidateSha, force: false });
+}
+export async function promotionRoutes(token, owner, repo) {
+    if (!token) throw new Error("GITHUB_AUTH_REQUIRED");
+    const rest = token === GH_CLI_OWNER_MARKER ? null : await Promise.allSettled([
+        getViewer(token), getRepo(token, owner, repo),
+    ]);
+    let cli = null;
+    try {
+        const actor = ghCliCall("/user", {}, token);
+        const target = ghCliCall(repoBase(owner, repo), {}, token);
+        cli = { available: Boolean(actor?.login), actor: actor?.login ?? null, admin: target?.permissions?.admin === true };
+    } catch {
+        cli = { available: false, actor: null, admin: false };
+    }
+    return {
+        rest: rest ? { available: rest.every(r => r.status === "fulfilled"),
+            actor: rest[0].value?.login ?? null, admin: rest[1].value?.permissions?.admin === true } :
+            { available: false, reason: "NATIVE_CLI_BINDING" },
+        cli, fallback: "READ_ONLY_SAME_CREDENTIAL_ON_TRANSPORT_FAILURE",
+        administrativeMerge: cli.available && cli.admin,
+        mutationRetry: "NO_AUTOMATIC_RETRY_OR_CROSS_ACCOUNT_FALLBACK",
+    };
+}
+export async function promotionAdminMerge(token, owner, repo, pullNumber, input) {
+    if (normalizeRepoRef(owner, repo).fullName.toLowerCase() !== "servervpss/centraldark" ||
+        !Number.isSafeInteger(pullNumber) || pullNumber <= 0 ||
+        !/^[a-f0-9]{40}$/i.test(input.sha) ||
+        !["squash", "merge", "rebase"].includes(input.merge_method)) throw new Error("ADMIN_MERGE_SCOPE_INVALID");
+    // The same verified credential is used for the permission check and CLI.
+    const routes = await promotionRoutes(token, owner, repo);
+    if (!routes.administrativeMerge) throw new Error("GITHUB_ADMIN_CLI_UNAVAILABLE_OR_UNAUTHORIZED");
+    const args = ["pr", "merge", String(pullNumber), "--repo", "github.com/ServerVpss/CentralDark",
+        "--" + input.merge_method, "--admin", "--match-head-commit", input.sha];
+    if (input.commit_title) args.push("--subject=" + input.commit_title);
+    if (input.commit_message) args.push("--body=" + input.commit_message);
+    try {
+        execFileSync("gh", args, { env: promotionCliEnv(token), encoding: "utf8", timeout: 30000,
+            maxBuffer: 4000000, stdio: ["ignore", "pipe", "pipe"] });
+    } catch {
+        // Never replay a mutation after an uncertain exit; caller must read back.
+        throw new Error("GITHUB_ADMIN_MERGE_UNCERTAIN_READBACK_REQUIRED");
+    }
+}
+export async function promotionVerify(token, owner, repo, pullNumber, expectedHeadSha, paths = []) {
+    const state = await promotionState(token, owner, repo, pullNumber);
+    if (!state.merged || !state.mergeSha || state.headSha !== expectedHeadSha) {
+        return { ok: false, status: "PROMOTION_NOT_PROVEN", ...state, expectedHeadSha };
+    }
+    const [candidate, merged, comparison] = await Promise.all([
+        promotionCommit(token, owner, repo, expectedHeadSha),
+        promotionCommit(token, owner, repo, state.mergeSha),
+        state.baseSha === state.mergeSha ? Promise.resolve(null) :
+            promotionRead(token, repoBase(owner, repo) + "/compare/" + state.mergeSha + "..." + state.baseSha),
+    ]);
+    const containedInBase = state.baseSha === state.mergeSha ||
+        (comparison?.merge_base_commit?.sha === state.mergeSha && comparison?.status === "ahead");
+    const files = await Promise.all(paths.map(async path => {
+        const blobAt = async sha => {
+            try {
+                const item = await promotionRead(token, repoBase(owner, repo) + "/contents/" +
+                    path.split("/").map(encodeURIComponent).join("/") + "?ref=" + sha);
+                return { found: Boolean(item?.sha), sha: item?.sha ?? null };
+            } catch (error) {
+                if (error instanceof GitHubError && error.status === 404) return { found: false, sha: null };
+                throw error;
+            }
+        };
+        const [expected, actual] = await Promise.all([blobAt(expectedHeadSha), blobAt(state.mergeSha)]);
+        return { path, expected, actual, matches: expected.sha === actual.sha && expected.found === actual.found };
+    }));
+    const treeMatches = Boolean(candidate.tree?.sha && candidate.tree.sha === merged.tree?.sha);
+    const verified = containedInBase && treeMatches && files.every(file => file.matches);
+    return { ok: verified, status: verified ? "MAIN_READBACK_VERIFIED" : "MERGED_READBACK_MISMATCH",
+        ...state, expectedHeadSha, containedInBase, treeMatches, candidateTree: candidate.tree?.sha,
+        mergedTree: merged.tree?.sha, files, ciProven: false, deployed: false };
+}
+
 export async function getViewer(token) {
     return ghFetch(token, "/user");
 }
