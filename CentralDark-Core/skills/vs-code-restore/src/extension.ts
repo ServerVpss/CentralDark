@@ -5,6 +5,7 @@ import { execFile } from 'child_process';
 import { randomBytes } from 'crypto';
 import { registerVsCodeAutoUpdate, checkVsCodeUpdates } from './autoUpdater';
 import { startRemoteTerminal, configureRemoteTerminal, remoteTerminalStatus } from './remote-terminal';
+import { resolveSshRoutes } from './ssh-routes';
 
 interface TerminalSpec {
   name: string;
@@ -62,7 +63,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('centraldark.locateVsCodeByPid', locateVsCodeByPid),
     vscode.commands.registerCommand('centraldark.pairVsCode', () => pairVsCode(context)),
     vscode.commands.registerCommand('centraldark.verifyVsCodePairing', () => verifyVsCodePairing(context)),
-    vscode.commands.registerCommand('centraldark.checkUpdates', () => checkVsCodeUpdates(context, sshExecutable, VPS_ROUTES, true)),
+    vscode.commands.registerCommand('centraldark.checkUpdates', () => checkVsCodeUpdates(context, sshExecutable, sshRoutes(), true)),
     vscode.commands.registerCommand('centraldark.remoteTerminalPair', () => configureRemoteTerminal(context)),
     vscode.commands.registerCommand('centraldark.remoteTerminalStatus', () => remoteTerminalStatus(context)),
     vscode.commands.registerCommand('centraldark.browserSurfacesCatalog', browserSurfacesCatalog),
@@ -73,7 +74,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
   registerTerminalTelemetry(context);
   void startRemoteTerminal(context);
-  registerVsCodeAutoUpdate(context, sshExecutable, VPS_ROUTES);
+  registerVsCodeAutoUpdate(context, sshExecutable, sshRoutes());
   context.subscriptions.push(vscode.window.registerWebviewViewProvider('centraldarkVibeCoding', new CentralDarkVibeViewProvider(context)));
   context.subscriptions.push(vscode.window.createTreeView('centraldarkWorkspaceFolders', { treeDataProvider: new CentralDarkWorkspaceFolders() }));
   const onOpen = vscode.workspace.getConfiguration('centraldark.restore').get<boolean>('onOpen', false);
@@ -152,16 +153,14 @@ function focusExistingCliTerminal(): void {
 
 
 
-/**
- * Rota propria ZENDRIVE (sem Desktop Commander):
- * mesma identidade SSH configurada na Casa, Tailscale primeiro e fallback
- * publico apenas se o privado falhar. Sem escrita, chave copiada ou daemon novo.
- * "Conectar" usa o picker oficial da extensao VS Code Remote-SSH.
- */
-const VPS_ROUTES = [
-  { name: 'TAILSCALE', alias: 'Segredo-VPS', options: [] },
-  { name: 'PUBLIC_FALLBACK', alias: 'segredo-vpss', options: [] }
-] as const;
+/** Reuse the active Remote-SSH authority; local Windows uses the canonical Contabo alias. */
+function sshRoutes() {
+  const authorities = [
+    ...(vscode.workspace.workspaceFolders ?? []).map(folder => folder.uri.authority),
+    vscode.workspace.workspaceFile?.authority ?? '',
+  ];
+  return resolveSshRoutes(vscode.env.remoteName, authorities);
+}
 
 function sshExecutable(): string {
   // Usar preferencialmente o MESMO ssh.exe selecionado pelo Remote-SSH
@@ -217,17 +216,17 @@ function checkSshRoute(binary: string, alias: string, options: readonly string[]
 async function probeVpsSsh(connectAfter: boolean): Promise<void> {
   const output = vscode.window.createOutputChannel('CentralDark — SSH Casa/VPS');
   output.appendLine('[INFO] ZENDRIVE SSH: teste de leitura, sem Desktop Commander.');
-  output.appendLine('[INFO] Primeiro Segredo-VPS pela VPN; fallback segredo-vpss publico. Host key estrita; config inalterado.');
+  output.appendLine('[INFO] Alias SSH ativo ou Contabo canonica. Host key estrita; config inalterado.');
   const binary = sshExecutable();
-  let succeeded: string | null = null;
-  for (const route of VPS_ROUTES) {
-    output.appendLine('[TESTE] ' + route.name);
+  let succeeded: { name: string; alias: string } | null = null;
+  for (const route of sshRoutes()) {
+    output.appendLine('[TESTE] ' + route.name + ' | alias=' + route.alias);
     const result = await checkSshRoute(binary, route.alias, route.options);
     output.appendLine(result.ok
       ? '[OK] ' + route.name + ' | host=' + result.host
       : '[AVISO] ' + route.name + ' | ' + result.status);
     if (result.ok) {
-      succeeded = route.name;
+      succeeded = route;
       break;
     }
   }
@@ -237,18 +236,19 @@ async function probeVpsSsh(connectAfter: boolean): Promise<void> {
     return;
   }
   if (!connectAfter) {
-    void vscode.window.showInformationMessage('CentralDark: teste SSH PASS pela rota ' + succeeded + '.');
+    void vscode.window.showInformationMessage('CentralDark: teste SSH PASS pela rota ' + succeeded.alias + '.');
     return;
   }
   const commands = await vscode.commands.getCommands(true);
   if (!commands.includes('remote-ssh.connectToHost')) {
-    void vscode.window.showWarningMessage('CentralDark: instale/ative a extensao oficial Remote - SSH e use o alias segredo-vpss.');
+    void vscode.window.showWarningMessage('CentralDark: instale/ative a extensao oficial Remote - SSH e use o alias SSH validado.');
     return;
   }
-  // O picker respeita o alias SSH do usuario. O teste Tailscale nao reescreve
-  // o config SSH e nao altera implicitamente a rota usada pelo Remote-SSH.
-  await vscode.commands.executeCommand('remote-ssh.connectToHost',
-    succeeded === 'TAILSCALE' ? 'Segredo-VPS' : 'segredo-vpss');
+  if (succeeded.name === 'ACTIVE_SSH') {
+    void vscode.window.showInformationMessage('CentralDark: conexao SSH existente validada: ' + succeeded.alias);
+    return;
+  }
+  await vscode.commands.executeCommand('remote-ssh.connectToHost', succeeded.alias);
 }
 
 
