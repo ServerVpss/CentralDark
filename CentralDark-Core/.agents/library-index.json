@@ -6,12 +6,20 @@
   "purpose": "Indice raiz para agentes CentralDark: fontes canonicas, skills criticas, roteamento de intenção, deploy vivo, HUB e receipts.",
   "canonical_sources": [
     {
+      "id": "centraldark-ai-boot",
+      "path": "CENTRALDARK_AI_BOOT.yaml",
+      "type": "boot",
+      "owner": "SEGREDO/CHEFE",
+      "mutable": false,
+      "load_order": 1
+    },
+    {
       "id": "leia-me-ia",
       "path": "LEIA-ME-IA.md",
       "type": "boot",
       "owner": "SEGREDO/CHEFE",
       "mutable": false,
-      "load_order": 1
+      "load_order": 2
     },
     {
       "id": "agents",
@@ -19,7 +27,7 @@
       "type": "contract",
       "owner": "SOL",
       "mutable": false,
-      "load_order": 2
+      "load_order": 3
     },
     {
       "id": "intent-deploy-binding",
@@ -27,7 +35,7 @@
       "type": "agent_router",
       "owner": "SEGREDO/CHEFE",
       "mutable": true,
-      "load_order": 3
+      "load_order": 4
     },
     {
       "id": "centraldark-live-editing-fabric",
@@ -35,7 +43,7 @@
       "type": "operational_default",
       "owner": "SEGREDO/CHEFE",
       "mutable": true,
-      "load_order": 4
+      "load_order": 5
     },
     {
       "id": "main-pinned-runtime-fast-path",
@@ -43,7 +51,7 @@
       "type": "runtime_microdeploy_mechanism",
       "owner": "SEGREDO/CHEFE",
       "mutable": true,
-      "load_order": 5
+      "load_order": 6
     },
     {
       "id": "hub-credential-control-plane",
@@ -51,7 +59,7 @@
       "type": "hub_provider_secret_control_plane",
       "owner": "SEGREDO/CHEFE",
       "mutable": true,
-      "load_order": 6
+      "load_order": 7
     },
     {
       "id": "soul-sol",
@@ -59,7 +67,7 @@
       "type": "identity",
       "owner": "SEGREDO/CHEFE",
       "mutable": false,
-      "load_order": 7
+      "load_order": 8
     },
     {
       "id": "root-file-registry-json",
@@ -67,7 +75,7 @@
       "type": "root_file_catalog",
       "owner": "SOL",
       "mutable": true,
-      "load_order": 8
+      "load_order": 9
     },
     {
       "id": "root-file-registry-md",
@@ -75,7 +83,7 @@
       "type": "root_file_catalog_human",
       "owner": "SOL",
       "mutable": true,
-      "load_order": 9
+      "load_order": 10
     },
     {
       "id": "root-file-binding-yaml",
@@ -83,7 +91,7 @@
       "type": "root_file_binding",
       "owner": "SOL",
       "mutable": true,
-      "load_order": 10
+      "load_order": 11
     }
   ],
   "intent_system": {

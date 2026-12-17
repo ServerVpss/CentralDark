@@ -232,6 +232,12 @@ https://www.kernel.org/pub/software/scm/git/docs/gitmergeconflicts.html
 
 ## Primary-source-first — contrato executável da COSTURA
 
+<!-- CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
+**Intenção antes da composição.** A [referência arquivada de Matt Pocock](https://github.com/mattpocock/skills/blob/main/docs/engineering/resolving-merge-conflicts.md) (blob `4b277f95`) orienta a consultar o commit, PR ou issue que explica cada lado. Em cada bloco, preserve os dois deltas quando compatíveis; se forem incompatíveis, mantenha o que atende ao objetivo e registre o que ficou de fora. Reutilize uma composição já provada se os blobs continuarem iguais. Rode apenas os testes existentes que distinguem perda de intenção, duplicação ou quebra no trecho; não aguarde CI comum para gravar uma resolução validada, nem dispense gates obrigatórios. Não instale a referência nem importe suas regras de aborto ou autorização.
+
+**Fechar com efeito, não com marcação.** No fluxo do navegador, **Mark as resolved** habilita a etapa seguinte; **Commit merge** grava na branch. Sem disputa real e com requisitos satisfeitos, execute o controle e faça readback de HEAD e estado. Em erro de revisão, preserve o candidato e revalide só HEAD/blobs mudados. No [#2190](https://github.com/ServerVpss/CentralDark/commit/d3c26e7741df88a550bd681f9e07f1d497af456e), o CHEFE fez o clique, os hashes coincidiram com a bancada e o PR permaneceu aberto e sem conflito. Isso prova a conclusão manual; execução automática integral continua separada. Mantêm-se a trava da COSTURA, o escritor único, a proteção do rascunho e a separação entre atualizar a branch e mesclar na main.
+<!-- /CENTRALDARK_COSTURA_CONTRAPROVA_2190_20261203 -->
+
 ```text
 PRIMARY_SOURCE_REQUIRED_BEFORE_RESOLUTION=true
 PRIMARY_SOURCE_SCOPE=CONFLICTED_FILE_HISTORY
@@ -275,13 +281,15 @@ PR abre/atualiza  ->  workflow dispara
                   ->  main avança
 ```
 
-Na mão, quando o runner estiver fora:
+Na mão, quando o runner estiver fora: resolver a bancada autorizada e o owner Git real. Na Casa, F:\CentralDark é o checkout medido em 16/12; não usar K: nem um checkout ocupado por outro escritor. O motor existente fica em scripts/dependabot/resolve-conflicts.sh relativo ao Core; localizar a raiz do owner no monorepo e preservar o modo dry-run antes de aplicar.
 
-```bash
-ssh Segredo-VPS "cd /root/CentralDark && bash scripts/dependabot/resolve-conflicts.sh --dry-run <PR>"
-# Somente apos autorizacao e contraprova:
-ssh Segredo-VPS "cd /root/CentralDark && bash scripts/dependabot/resolve-conflicts.sh --apply <PR>"
+Para Contabo, provar o SSH primeiro pelo mesmo cliente do YAML Hermes:
+
+```powershell
+& 'C:\Windows\System32\OpenSSH\ssh.exe' -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'
 ```
+
+O alias Segredo-VPS e /root/CentralDark eram bindings históricos de outro alvo. Não executar a receita antiga por inferência. Resolver o checkout de desenvolvimento, container/usuário e branch exatos; não aplicar o motor sobre PROD nem sobre checkout alheio. Usar a mesma opção dry-run do motor e --apply somente sob autorização, contraprova e gates aplicáveis. [Mapa SSH efetivo](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026).
 
 ## Regras de ferro
 

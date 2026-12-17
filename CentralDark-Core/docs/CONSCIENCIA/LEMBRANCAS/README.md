@@ -7,6 +7,89 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
+<!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+**Lembrança prioritária do CHEFE (14/12/2026) — distribuição e custo:** recuperar [RULES — escopo de distribuição e CI](../../../RULES.md#escopo-de-distribuição-e-ci-da-centraldark-14122026) e [aprendizado correspondente](../APRENDIZADOS.md#aprendizado--distinguir-runtime-linux-desktop-e-mobile-14122026). Windows: aplicativo completo e instalador unificado; Linux: Hermes, gateway, scripts e runtime, sem Desktop GUI; macOS Desktop: SKIP; iOS/iPhone, Android e clientes móveis pertinentes preservados, inclusive runner macOS indispensável ao iOS, sem Blacksmith. Runner próprio nas rotas confiáveis e GitHub-hosted elegível como fallback. Não inventar verde, artefato, feed ou teste. Ordem CHEFE: governança → Olympus #2275 → instalador (fio #2199/#2243/#2285/#2291/#2296) → contraprova Codex do candidato exato → MAIN e readback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Recuperar último PASS, roadmap, checkpoint e NEXT_CURSOR; não apagar pendências anteriores. Decisão registrada, implantação a comprovar.
+<!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+ 
+**Intenção prioritária do CHEFE — Core privado e Hermes nativo (09/12/2026):** recuperar sempre que pertinente a [visão do item 62](../../PENDENCIAS.md#62-centraldark--os--distribuição-adaptativa-desktop-integrado-e-infraestrutura-comercial-futura---futuro-30112026) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`): um produto, Hermes nativo, scripts e skills nos owners corretos, Core exclusivo no GitHub privado e acesso externo por API/MCP autorizada como direção futura. Trazer essa intenção à conversa antes de sugerir arquitetura, aprendizado ou distribuição; não confundir desejo com implantação comprovada.
+
+<!-- CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+**Lembrança prioritária do CHEFE — edição viva com isolamento por caso (12/12/2026):** “Isolamos o caso, não o produto.” Uma arquitetura canônica, PROD CONTABO como ambiente principal e DEV CASA como bancada sob demanda autorizada. Antes de sugerir ambientes DEV/PROD duplicados ou rebuild integral, recuperar o [aprendizado de isolamento por caso](../APRENDIZADOS.md#complemento-do-chefe--edição-viva-com-isolamento-por-caso-12122026) e o [Live Editing Fabric](../MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md). Editar somente o componente necessário, testar e corrigir em tempo real, aplicar micro-deploy quando necessário e reconciliar a MAIN; preservar último verde, escritor único, dados, autenticação, acesso administrativo, rollback e gates vigentes. Erros transitórios da interface durante intervenção interna autorizada são aceitáveis; não são prova de sucesso nem autorização genérica para interrupções ou alterações de alto impacto. Recuperar o caso e o NEXT_CURSOR antes de agir; não iniciar WSL/DEV CASA sem autorização. Esta lembrança preserva a intenção, não comprova implantação ou consumo automático.
+
+**Ponte prática — quatro campos, sem formulário:** Alvo → Trava → Prova → Onde. A IA resolve o alvo, limites, critério e ambiente/caminho reais a partir da intenção e do checkpoint. Recuperar o complemento do aprendizado e o Live Editing Fabric: `RUNTIME_IS_NOT_SCRATCH=true`, `CASA_IS_NOT_SCRATCH=true`, delta rápido rastreável/refinado, backcheck adaptativo 20/5 e efeito real antes de declarar PASS. Preservar o fluxo de promoção e gates, separar preview, deploy e prova, não duplicar ambiente nem misturar missões. PROD CONTABO admite somente o caso isolado autorizado; intervenções sensíveis seguem o contrato completo. A Casa/WSL permanece sob demanda.
+<!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+
+<!-- CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+**Lembrança prioritária do CHEFE — uma intenção, múltiplas frentes, uma entrega (12/12/2026):** recuperar o [EXECUTION_FIRST_PROTOCOL](../../../RULES.md#centraldark_execution_first_protocol) e o [aprendizado correspondente](../APRENDIZADOS.md#aprendizado--decomposição-autônoma-da-intenção-e-reuso-de-consultas-12122026). Decompor autonomamente a ordem em todas as frentes necessárias; paralelizar o que for independente quando possível, serializar dependências e escritas compartilhadas, resolver erros recuperáveis, preservar checklist cumulativo e consolidar uma entrega. Reutilizar inventários de PRs e provas por revisão/cobertura, atualizar metadados em lote e consultar apenas mudanças ou lacunas. Não reiniciar diagnóstico válido, não criar microautorizações ou caches paralelos, não inventar simultaneidade nem omitir proteção obrigatória. [Rastro #2282](https://github.com/ServerVpss/CentralDark/pull/2282). Decisão permanente no owner canônico; adoção real deve ser conferida no consumidor.
+<!-- /CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+
+<!-- CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
+**Lembrança de comunicação do CHEFE (12/12/2026):** aproveitar a revisão manual de SOL, Gemini e Hydrogen para extrair apenas a contribuição útil, sem tratar concordância como prova. Recuperar o [aprendizado de comunicação demonstrada](../APRENDIZADOS.md#comunicação-demonstrada-não-anunciada--chefe-04122026) e o [Padrão de Resposta](../PADRAO-RESPOSTA-SEGREDO-CHEFE.md). Falar simples, em PT-BR com baianês natural, resenha e referências bíblicas verdadeiras quando pertinentes; narrar brevemente cada ação útil observada durante a execução, sem inventar resultado, expor raciocínio privado ou criar burocracia. Preservar a precisão das provas e termos técnicos nos registros. CHEFE decide; funções de revisão, coordenação e execução são contextuais. 1 Tessalonicenses 5:21 — examinar tudo e reter o bem. Não criar personalidade, memória, integração ou método paralelo.
+<!-- /CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
+
+**Lembrança de continuidade — qualquer alteração de arquivo (09/12/2026):** recuperar a [regra em RULES](../../../RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Conferir MAIN, PRs, conflitos reais e escritor; completar listagens em lotes com cursor e Git nativo Casa/Forja DEV quando preciso. Ler o [checkpoint do módulo](../../../apps/modulos/checkpoint/), atualizar o mesmo arquivo e preservar o último estado CONCLUÍDO na MAIN antes de renovar o bloco ativo. Reusar receitas funcionais e aprendizado comprovado, sem arquitetura ou memória paralela.
+
+**Lembrança prioritária de continuidade (10/12/2026):** o CHEFE formulou “Compactai o texto, mas preservai a intenção.” Recuperar a [regra !COMPACTAR](../../../RULES.md#compactar) e o aprendizado [compactar preservando intenção](../APRENDIZADOS.md#aprendizado--compactar-preservando-a-intenção-10122026) ao trocar chat/agente, atingir limite de contexto ou retomar missão. Resolver checkpoint do módulo, RASTRO e HUD pelo BOOT; recuperar o mesmo objetivo, provas, critérios, último PASS e NEXT_CURSOR. Não presumir persistência automática do chat ou estado atual por memória histórica. <!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+**Lembrança prioritária — !MCCC (CHEFE, 12/12/2026):** reproduzir a lógica de trabalho do CHEFE sem precisar receber novamente toda a instrução. Recuperar o [aprendizado !MCCC](../APRENDIZADOS.md#aprendizado--mccc-assimilação-contextual-e-propagação-12122026), a [Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md) e a [decisão no rastro](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7652856742). Aplicar a receita existente: recuperar a intenção, comparar, cooperar, executar, preservar provas válidas, corrigir, contraprovar, cristalizar e continuar. Não confundir lembrança recuperada com comportamento comprovado. FULLSYNC e propagação por consumidor exigem suas provas próprias; manter o NEXT_CURSOR do mesmo fio.
+<!-- /CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**Lembrança operacional do CHEFE (10/12/2026):** “CHEFE PEDIU!” — executar o delta autorizado e demonstrar efeito, sem confundir ordem com resultado. Ao receber !HUD VISUAL DA MISSAO ATUAL, !HUD, !RASTRO ou retorno de delegação, recuperar [o HUD por checkpoints](../../HUD/README.md#hud-visual-da-missao-atual) e o [aprendizado](../APRENDIZADOS.md#aprendizado--hud-por-checkpoints-delegação-por-necessidade-e-células-10122026). Mesmos Cnn por missão; verde com prova, amarelo/vermelho com motivo, owner e ação, branco futuro; último PASS, NEXT_CURSOR, FIXED_POINT. Visão global/selecionada/grupos/células sem fundir checkpoints. Observar agentes autorizados, preservar geração/ACK e delegar só quando houver necessidade material. Recuperar por BOOT/LEIA em chat novo; não tomar lembrança histórica como CURRENT.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
+
+
+**Ponte de recuperação — restart MCP (08/12/2026 BRT):** recuperar o [aprendizado de cofres](../APRENDIZADOS.md#aprendizado--localizar-cofres-por-âncoras-relativas-e-observações-verificadas-09122026) e o [mapa EasyPanel](../../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt). Próximo cursor: integrar o resolvedor ao consumidor Docker/EasyPanel real, não ao PM2 legado. Fio [PR #1977](https://github.com/ServerVpss/CentralDark/pull/1977).
+
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+### Lembranca util — o ultimo verde vira base da proxima cristalizacao (08/12/2026)
+
+O CHEFE confirmou nas dez rodadas SOL/DOT que a evolucao precisa herdar a receita aprovada, nao redescobrir o metodo. Em falha de foco, recuperar a ultima receita antes de pedir intervencao; papel pelo monitor designado, chat vivo confirmado, lista vazia nao prova ausencia. Retomar checklist/NEXT_CURSOR, eliminar verificacoes e avisos redundantes, manter envio unico, guardas essenciais, readback e cleanup. R01-R10: 10/10 retornos textuais; 50 ms nominal nao e latencia total (71,52 ms de intervalo medio observado na R10). Consulte [Aprendizados](../APRENDIZADOS.md#aprendizado--cada-cristalizacao-herda-o-ultimo-metodo-aprovado-08122026), [skill](../../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md), [receita executavel](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194). Ponte de memoria, nao prova de consumo universal ou autonomia continua.
+
+
+**Ponte de recuperacao:** lembrar dos quatro destinos da evolucao de Segredo Agente Remoto, inclusive a entrada instalada @SEGREDO AGENTE REMOTO no ChatGPT. Antes de fechar, executar o guardrail da secao 7; pacote preparado nao comprova instalacao. Ausencia ou divergencia => PENDENTE.
+
+
+**Ponte do verificador para !EVOLVE:** recuperar finding_id e ultimo verde; toda falha material detectada exige tratamento, teste e aprendizado no owner existente. Nao fechar achado antigo por um PASS novo. Bloqueio real conserva cursor, sem ampliar permissoes.
+
+**Ponte de recuperação:** !MUTAÇÃO e #MUTAÇÃO entram no !CENTRALDARK; [receita e bancada da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Usar teste isolado de eficácia da suite, baseline, mutante por execução, causa, regressão e !EVOLVE. Primeiro cristal: 5/12 detectados; sete lacunas a tratar, não aprovação inventada.
+
+**Ponte !MULTIBÚSSOLA:** antes de !MUTAÇÃO, recuperar o último verde e medir MAIN/Casa/WSL/VPS/CI/logs pelo owner real; comparar identidade e caminho relativo ao root correto. Falso verde SHA ausente nunca sincronizado. Reusar classificador e replay 12/12 dirigido, não varredura genérica ou reset. Consulte a receita MUTACAO.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+
+<!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+**Lembrança de recuperação — coordenação SOL ↔ DOT comprovada (09/12/2026):** quando o CHEFE pedir coordenação, delegação viva, verificação de agente ou continuidade CentralDark, recuperar o [cristal comprovado](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572562122) e a [receita existente](../../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md). SOL investiga e propõe o menor delta; RASTRO conserva evidências/owner/parent receipt; Halo delimita contexto; Cua aponta o compositor real; SetValue → SetFocus → 50 ms → Enter uma vez → readback → ACK correlacionado → cleanup. DOT executa e devolve provas; SOL contraprova e retoma NEXT_CURSOR. Leitura pura não exige Cua. Reusar fingerprint e verdes enquanto válidos; não pedir ao CHEFE microcomandos nem repetir uma entrega incerta. ACK de 09/12 confirmou DOT no lote UTC #2275 e SOL no Memory Linker #2271; não confundir aceite de comunicação com conclusão técnica. Esta lembrança aponta para o aprendizado e a receita, não cria outro método ou prova de consumo.
+<!-- /CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+
+
+<!-- CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
+### Lembrança útil — conferir a sintaxe do contêiner, não só o texto (06/12/2026)
+
+Na contraprova da PR #2246 foram encontrados dois defeitos reais: uma chave `labels:` duplicada no mapa YAML da Gramática SOL e crases Markdown sem escape dentro da template literal JavaScript do handshake MCP. A primeira foi corrigida no mapa existente e protegida por teste de unicidade; a segunda foi escapada no texto MCP. Ao editar instrução embutida, validar o arquivo hospedeiro no parser/consumidor real. Reutilizar a [skill YAML existente](../../../.agents/skills/yaml-validation-house-standard/SKILL.md) para chaves duplicadas e a [regra da Skill Mãe](../../../.agents/skills/centraldark-operational-method/SKILL.md#contraprova-da-sintaxe-no-contexto-real-do-arquivo). O aprendizado completo e os limites estão em [APRENDIZADOS](../APRENDIZADOS.md). Esta lembrança é só uma ponte de recuperação; não duplica a regra nem declara teste de runtime aprovado. A PR #2247 já foi integrada e os quatro arquivos foram relidos na `main`; os workflows CI/Nix/Docker/COSTURA retornaram `startup_failure` sem jobs, então a nova contraprova `node --check` continua PENDENTE até execução real.
+<!-- /CENTRALDARK_LEMBRANCA_CONTRAPROVA_SINTAXE_20261206 -->
+
+
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+### Lembrança útil — !EVOLVE (04/12/2026)
+
+O CHEFE definiu que a próxima execução deve herdar o melhor já comprovado, sem esperar que toda a missão termine. Revisar a cristalização pertinente, comparar com realidade e baseline, registrar ganho/erro útil ou NOOP e continuar no mesmo fio. A lei é [RULES.md — EVOLVE](../../../RULES.md#evolve); o método e as cinco fontes de pesquisa estão na [receita EVOLVE da Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Esta lembrança é uma ponte, não uma segunda regra nem prova de consumo pelo runtime.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+### Lembrança útil — recuperar lote sem repetir escrita (04/12/2026)
+
+O CHEFE determinou cristalizar a solução que funcionou quando o conector atingiu o limite de chamadas: verificar o ref e recibos, dividir o trabalho faltante em lotes menores e reunir o mesmo commit/PR sem force. Respeitar cotas e autorização. [Aprendizado](../APRENDIZADOS.md#limite-de-chamadas-do-conector--recuperar-por-lotes-menores-04122026) e [RULES.md](../../../RULES.md#retomada-em-lotes-seguros). Ponte de recuperação; o método único está na [Skill Mãe](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros).
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+### Lembrança útil — especificar antes de multiplicar agentes (04/12/2026)
+
+O CHEFE ensinou: confiança e PR bonito não garantem que a tarefa certa foi resolvida. Antes de delegar, decompor em escopos pequenos e escrever o aceite do mesmo GOAL; testar automaticamente no candidato antes de merge. Não preencher ambiguidade material com invenção. Preservar fronteiras humanas de segredo, migração em produção e exclusão. [Aprendizado](../APRENDIZADOS.md#especificação-antes-da-delegação--teste-como-juiz-04122026) e [lei](../../../RULES.md#especificação-antes-da-delegação), herança #176. Reusar os owners e revisar com !EVOLVE.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ### 🪬 Lembrança útil — modernidade herdada (24/11/2026)
@@ -46,6 +129,11 @@ sobrevive à recorrência, prova e promoção vai para o owner canônico; o que 
 permanecer expira e não engorda a Casa.
 
 ---
+
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**Lembrança operacional — 13/12/2026:** quando a missão exigir alternar terminal, MCP, API, navegador, UIA, Casa ou Hermes, recuperar [aprendizado de transição](../APRENDIZADOS.md#aprendizado--transição-entre-ferramentas-com-prova-e-antecipar-13122026) e [receita !EVOLVE](../../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação). Não repetir ações incertas, nem esperar passivamente se há frente independente autorizada. Reutilizar último PASS e checkpoint; distinguir save visual, bytes, runtime e efeito. Sem prova atual, marcar lacuna e próximo cursor.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
 
 ## Como funciona (o fluxo)
 

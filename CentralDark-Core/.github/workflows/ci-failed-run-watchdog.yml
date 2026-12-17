@@ -1,4 +1,4 @@
-name: "CI — revisão de runs falhos a cada 5 minutos"
+name: "🚨 CI — revisão de runs falhos a cada 5 minutos"
 
 on:
   # Cadência */5 registrada em WORKFLOW-FAMILIES.json sob o clock owner único.

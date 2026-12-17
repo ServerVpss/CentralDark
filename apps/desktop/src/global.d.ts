@@ -460,6 +460,17 @@ declare global {
       endPreviewGuestActivity?: (token: number) => Promise<void>
       executePreviewGuestScript?: (token: number, code: string) => Promise<unknown>
       openExternal: (url: string) => Promise<void>
+      gramHost?: {
+        attach: (payload: {rect:{x:number;y:number;width:number;height:number}})=>Promise<{ok:boolean;error?:string;hwnd?:number;pid?:number;parent?:number}>
+        rect: (payload:{x:number;y:number;width:number;height:number})=>Promise<{ok:boolean}>
+        status: ()=>Promise<{ok:boolean;visible?:boolean;parent?:number}>
+        detach: ()=>Promise<{ok:boolean}>
+      }
+      openCentralDarkUnigram?: () => Promise<{
+        status: 'REQUESTED' | 'UNAVAILABLE'
+        capability: 'UNIGRAM'
+        reason?: 'WINDOWS_ONLY'
+      }>
       onExternalOpenFailed?: (callback: (payload: ExternalOpenFailedPayload) => void) => () => void
       /** The free tier's browser challenge (electron/challenge-window.ts): load
        *  the account service's page in a hidden window, revealed only if the
@@ -755,6 +766,7 @@ declare global {
       onBootstrapEvent: (callback: (payload: DesktopBootstrapEvent) => void) => () => void
       getVersion: (scope?: { connectionId?: string; profile?: string }) => Promise<DesktopVersionInfo>
       getMachineProfile?: () => Promise<DesktopMachineProfile>
+      getInfrastructureTelemetry?: () => Promise<import('../electron/infrastructure-telemetry').InfrastructureTelemetry>
       /** The latest pm/venv/plugin-operation receipt (machine-readable):
        *  bisect disables, failed rebuilds, update-check results. null when
        *  no venv operation has run yet. */

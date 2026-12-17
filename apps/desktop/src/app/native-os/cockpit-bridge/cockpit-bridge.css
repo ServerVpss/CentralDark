@@ -1,0 +1,329 @@
+/* Original Cockpit compiled root, default skin and radius tokens; local scope. */
+.cdos-shell > .cdos-sidebar,
+.cdos-shell .bridge-brand-mark,
+:root[data-cdos-pele]:has(.cdos-shell),
+body:has(.cdos-shell) :is(.cdos-update-dialog,[data-centraldark-brand-lockup="official"]),
+.cdos-page:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)),
+.cdos-page:not(:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor))) > .cdos-breadcrumb,
+.cdos-cockpit-bridge .ws-skin.cockpit-pele,
+.cdos-top-colors [data-pele-cockpit] {
+  --radius: .75rem;
+  --background: oklch(12% .012 260);
+  --foreground: oklch(95% .008 90);
+  --surface: oklch(16% .016 265);
+  --surface-2: oklch(20% .02 268);
+  --card: oklch(16.5% .016 265);
+  --card-foreground: oklch(95% .008 90);
+  --popover: oklch(18% .018 266);
+  --popover-foreground: oklch(95% .008 90);
+  --gold: oklch(82% .15 88);
+  --gold-soft: oklch(68% .12 84);
+  --ember: oklch(67% .21 39);
+  --forge-light: oklch(93% .08 88);
+  --neon-blue: oklch(72% .17 245);
+  --neon-green: oklch(79% .19 155);
+  --neon-purple: oklch(68% .2 305);
+  --primary: oklch(82% .15 88);
+  --primary-foreground: #0a0906;
+  --secondary: oklch(22% .02 268);
+  --secondary-foreground: oklch(95% .008 90);
+  --muted: oklch(21% .018 266);
+  --muted-foreground: oklch(72% .015 265);
+  --accent: oklch(72% .17 245);
+  --accent-foreground: oklch(13% .012 260);
+  --destructive: oklch(65% .21 25);
+  --destructive-foreground: oklch(97% .008 90);
+  --border: oklch(32% .02 265/.55);
+  --input: oklch(30% .02 265/.65);
+  --ring: color-mix(in oklab, var(--primary) 60%, transparent);
+  --gradient-gold: linear-gradient(120deg, oklch(90% .1 95), oklch(82% .15 88) 45%, oklch(62% .11 78));
+  --gradient-neon: linear-gradient(120deg, var(--neon-blue), var(--neon-purple) 50%, var(--neon-green));
+  --gradient-surface: linear-gradient(160deg, var(--surface-2), var(--surface));
+  --shadow-neon: 0 0 0 1px oklch(82% .15 88/.18), 0 18px 60px -24px oklch(82% .15 88/.35);
+  --shadow-blue: 0 0 0 1px oklch(72% .17 245/.25), 0 18px 60px -26px oklch(72% .17 245/.4);
+  --shadow-deep: 0 30px 90px -40px oklch(0% 0 0/.85);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-display: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+.cdos-page:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)) {
+  --cdos-bg: var(--background);
+  --cdos-nav: var(--surface);
+  --cdos-panel: var(--card);
+  --cdos-inset: var(--surface);
+  --cdos-border: var(--border);
+  --cdos-ink: var(--foreground);
+  --cdos-muted: var(--muted-foreground);
+  --cdos-gold: var(--gold);
+  --cdos-goldbg: var(--surface-2);
+}
+
+/* Cockpit content mounted under existing NativeShell; no second shell. */
+/* Shared source-Cockpit skin: one owner for all integrated sectors.
+   Scoped to the existing Harness bridge; native Hermes chrome stays untouched. */
+.cdos-cockpit-bridge {
+  container: cockpit-layout / inline-size;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 15px;
+  color: var(--foreground);
+  font-family: var(--font-display);
+}
+/* The real monitor 3 reference uses four KPI cards and the chart/agents pair
+   in a ~812px content area. React to content width, not outer Electron width. */
+/* Geral uses its existing hero as the page title; keep native utility
+   actions accessible in a compact row instead of repeating the page heading. */
+.cdos-cockpit-bridge[data-cockpit-route="geral"] > .cdos-cockpit-bridge-heading {
+  order: 2;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+.cdos-cockpit-bridge[data-cockpit-route="geral"] > .cdos-cockpit-bridge-content {
+  order: 0;
+}
+.cdos-cockpit-bridge[data-cockpit-route="geral"] > .cdos-cockpit-bridge-foot {
+  order: 3;
+}
+.cdos-cockpit-bridge[data-cockpit-route="geral"] > .cdos-cockpit-bridge-heading > div:first-child {
+  display: none;
+}
+/* Match the reference Cockpit's body backdrop in DEV, without touching
+   Hermes sessions, sidebar, terminal surface, or other native pages. */
+.cdos-page:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)) {background:var(--background);color: var(--foreground);
+}
+.cdos-page-body:has(> :is(.cdos-cockpit-bridge, .cdos-constructor)) {
+  background: transparent;
+}
+/* In the 1584px reference window the Cockpit workspace is 1218px.
+   Keep the imported dashboard at that proportion, centered at larger widths. */
+.cdos-page-body > .cdos-cockpit-bridge {
+  width: 100%;
+  max-width: calc(1550px - 60px);
+  margin-inline: auto;
+}
+.cdos-page-body > .cdos-constructor {
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+}
+.cdos-cockpit-bridge-foot button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 9px; color: var(--foreground); background: var(--surface);
+  font-size: 12px;
+}
+.cdos-cockpit-bridge-foot button:hover {
+  color: var(--gold); border-color: var(--gold);
+}
+.cdos-cockpit-bridge-content { min-width: 0; }
+.cdos-cockpit-bridge-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px; padding: 12px 2px 2px;
+  font-size: 10px; color: var(--muted-foreground);
+  border-top: 1px solid var(--border);
+}
+.cdos-cockpit-bridge-foot a {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--gold); text-decoration: none;
+}
+.cdos-cockpit-bridge .ws-root,
+.cdos-cockpit-bridge .cr-root { max-width: 100%; min-width: 0; }
+/* Native sector controls share the same source palette as the imported cards. */
+.cdos-cockpit-bridge .cdos-cockpit-visual-label,
+.cdos-cockpit-bridge .cdos-cockpit-native-results button {
+  background: var(--surface); color: var(--muted-foreground); border-color: var(--border);
+}
+.cdos-cockpit-bridge .cdos-cockpit-native-searchbox,
+.cdos-cockpit-bridge .cdos-cockpit-native-connections .detail-drawer {
+  background: var(--card); color: var(--foreground); border-color: var(--border);
+}
+.cdos-cockpit-bridge .cdos-cockpit-native-searchbox input,
+.cdos-cockpit-bridge .cdos-cockpit-native-task-columns > section,
+.cdos-cockpit-bridge .cdos-cockpit-toast {
+  background: var(--surface); color: var(--foreground); border-color: var(--border);
+}
+.cdos-cockpit-bridge .cdos-cockpit-native-task { color: var(--foreground); border-color: var(--border); }
+.cdos-cockpit-bridge .cdos-cockpit-native-task button,
+.cdos-cockpit-bridge .cdos-cockpit-native-task-columns h3 span,
+.cdos-cockpit-bridge .cdos-cockpit-native-results button:hover { color: var(--gold); }
+.cdos-cockpit-bridge .cdos-cockpit-native-tasks form button,
+.cdos-cockpit-bridge .cdos-cockpit-native-notes button {
+  background: var(--primary); color: var(--primary-foreground); border-color: var(--primary);
+}
+.cdos-cockpit-bridge :where(button,a,input,textarea,select):focus-visible {
+  outline: 2px solid var(--ring); outline-offset: 2px;
+}
+@media(max-width: 680px) {
+}
+
+/* Exact original primitive rules, scoped to the Cockpit. */
+@layer utilities{.cdos-cockpit-bridge .flex,.cdos-top-tools .flex{display:flex}.cdos-cockpit-bridge .inline-flex,.cdos-top-tools .inline-flex{display:inline-flex}.cdos-cockpit-bridge .h-8,.cdos-top-tools .h-8{height:calc(var(--spacing) * 8)}.cdos-cockpit-bridge .h-9,.cdos-top-tools .h-9{height:calc(var(--spacing) * 9)}.cdos-cockpit-bridge .h-10,.cdos-top-tools .h-10{height:calc(var(--spacing) * 10)}.cdos-cockpit-bridge .w-9,.cdos-top-tools .w-9{width:calc(var(--spacing) * 9)}.cdos-cockpit-bridge .cursor-pointer,.cdos-top-tools .cursor-pointer{cursor:pointer}.cdos-cockpit-bridge .flex-col,.cdos-top-tools .flex-col{flex-direction:column}.cdos-cockpit-bridge .items-center,.cdos-top-tools .items-center{align-items:center}.cdos-cockpit-bridge .justify-center,.cdos-top-tools .justify-center{justify-content:center}.cdos-cockpit-bridge .gap-2,.cdos-top-tools .gap-2{gap:calc(var(--spacing) * 2)}.cdos-cockpit-bridge .rounded-md,.cdos-top-tools .rounded-md{border-radius:calc(var(--radius) - 2px)}.cdos-cockpit-bridge .rounded-xl,.cdos-top-tools .rounded-xl{border-radius:calc(var(--radius) + 4px)}.cdos-cockpit-bridge .border,.cdos-top-tools .border{border-style:var(--tw-border-style);border-width:1px}.cdos-cockpit-bridge .border-input,.cdos-top-tools .border-input{border-color:var(--input)}.cdos-cockpit-bridge .bg-background,.cdos-top-tools .bg-background{background-color:var(--background)}.cdos-cockpit-bridge .bg-card,.cdos-top-tools .bg-card{background-color:var(--card)}.cdos-cockpit-bridge .bg-destructive,.cdos-top-tools .bg-destructive{background-color:var(--destructive)}.cdos-cockpit-bridge .bg-primary,.cdos-top-tools .bg-primary{background-color:var(--primary)}.cdos-cockpit-bridge .bg-secondary,.cdos-top-tools .bg-secondary{background-color:var(--secondary)}.cdos-cockpit-bridge .p-6,.cdos-top-tools .p-6{padding:calc(var(--spacing) * 6)}.cdos-cockpit-bridge .px-3,.cdos-top-tools .px-3{padding-inline:calc(var(--spacing) * 3)}.cdos-cockpit-bridge .px-4,.cdos-top-tools .px-4{padding-inline:calc(var(--spacing) * 4)}.cdos-cockpit-bridge .px-8,.cdos-top-tools .px-8{padding-inline:calc(var(--spacing) * 8)}.cdos-cockpit-bridge .py-2,.cdos-top-tools .py-2{padding-block:calc(var(--spacing) * 2)}.cdos-cockpit-bridge .pt-0,.cdos-top-tools .pt-0{padding-top:0}.cdos-cockpit-bridge .text-sm,.cdos-top-tools .text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.cdos-cockpit-bridge .text-xs,.cdos-top-tools .text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.cdos-cockpit-bridge .leading-none,.cdos-top-tools .leading-none{--tw-leading:1;line-height:1}.cdos-cockpit-bridge .font-medium,.cdos-top-tools .font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.cdos-cockpit-bridge .font-semibold,.cdos-top-tools .font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.cdos-cockpit-bridge .tracking-tight,.cdos-top-tools .tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.cdos-cockpit-bridge .whitespace-nowrap,.cdos-top-tools .whitespace-nowrap{white-space:nowrap}.cdos-cockpit-bridge .text-card-foreground,.cdos-top-tools .text-card-foreground{color:var(--card-foreground)}.cdos-cockpit-bridge .text-destructive-foreground,.cdos-top-tools .text-destructive-foreground{color:var(--destructive-foreground)}.cdos-cockpit-bridge .text-muted-foreground,.cdos-top-tools .text-muted-foreground{color:var(--muted-foreground)}.cdos-cockpit-bridge .text-primary,.cdos-top-tools .text-primary{color:var(--primary)}.cdos-cockpit-bridge .text-primary-foreground,.cdos-top-tools .text-primary-foreground{color:var(--primary-foreground)}.cdos-cockpit-bridge .text-secondary-foreground,.cdos-top-tools .text-secondary-foreground{color:var(--secondary-foreground)}.cdos-cockpit-bridge .underline-offset-4,.cdos-top-tools .underline-offset-4{text-underline-offset:4px}.cdos-cockpit-bridge .shadow,.cdos-top-tools .shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.cdos-cockpit-bridge .shadow-sm,.cdos-top-tools .shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.cdos-cockpit-bridge .transition-colors,.cdos-top-tools .transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}@media (hover:hover){.cdos-cockpit-bridge .hover\:bg-accent:hover,.cdos-top-tools .hover\:bg-accent:hover{background-color:var(--accent)}}@media (hover:hover){.cdos-cockpit-bridge .hover\:bg-destructive\/90:hover,.cdos-top-tools .hover\:bg-destructive\/90:hover{background-color:var(--destructive)}}@media (hover:hover){@supports (color:color-mix(in lab, red, red)){.cdos-cockpit-bridge .hover\:bg-destructive\/90:hover,.cdos-top-tools .hover\:bg-destructive\/90:hover{background-color:color-mix(in oklab, var(--destructive) 90%, transparent)}}}@media (hover:hover){.cdos-cockpit-bridge .hover\:bg-primary\/90:hover,.cdos-top-tools .hover\:bg-primary\/90:hover{background-color:var(--primary)}}@media (hover:hover){@supports (color:color-mix(in lab, red, red)){.cdos-cockpit-bridge .hover\:bg-primary\/90:hover,.cdos-top-tools .hover\:bg-primary\/90:hover{background-color:color-mix(in oklab, var(--primary) 90%, transparent)}}}@media (hover:hover){.cdos-cockpit-bridge .hover\:bg-secondary\/80:hover,.cdos-top-tools .hover\:bg-secondary\/80:hover{background-color:var(--secondary)}}@media (hover:hover){@supports (color:color-mix(in lab, red, red)){.cdos-cockpit-bridge .hover\:bg-secondary\/80:hover,.cdos-top-tools .hover\:bg-secondary\/80:hover{background-color:color-mix(in oklab, var(--secondary) 80%, transparent)}}}@media (hover:hover){.cdos-cockpit-bridge .hover\:text-accent-foreground:hover,.cdos-top-tools .hover\:text-accent-foreground:hover{color:var(--accent-foreground)}}@media (hover:hover){.cdos-cockpit-bridge .hover\:underline:hover,.cdos-top-tools .hover\:underline:hover{text-decoration-line:underline}}.cdos-cockpit-bridge .focus-visible\:ring-1:focus-visible,.cdos-top-tools .focus-visible\:ring-1:focus-visible{--tw-ring-shadow:var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.cdos-cockpit-bridge .focus-visible\:ring-ring:focus-visible,.cdos-top-tools .focus-visible\:ring-ring:focus-visible{--tw-ring-color:var(--ring)}.cdos-cockpit-bridge .focus-visible\:outline-none:focus-visible,.cdos-top-tools .focus-visible\:outline-none:focus-visible{--tw-outline-style:none;outline-style:none}.cdos-cockpit-bridge .disabled\:pointer-events-none:disabled,.cdos-top-tools .disabled\:pointer-events-none:disabled{pointer-events:none}.cdos-cockpit-bridge .disabled\:cursor-not-allowed:disabled,.cdos-top-tools .disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.cdos-cockpit-bridge .disabled\:opacity-50:disabled,.cdos-top-tools .disabled\:opacity-50:disabled{opacity:.5}.cdos-cockpit-bridge .\[\&_svg\]\:pointer-events-none svg,.cdos-top-tools .\[\&_svg\]\:pointer-events-none svg{pointer-events:none}.cdos-cockpit-bridge .\[\&_svg\]\:size-4 svg,.cdos-top-tools .\[\&_svg\]\:size-4 svg{width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.cdos-cockpit-bridge .\[\&_svg\]\:shrink-0 svg,.cdos-top-tools .\[\&_svg\]\:shrink-0 svg{flex-shrink:0}}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) button, :where(.cdos-cockpit-bridge,.cdos-top-tools) input, :where(.cdos-cockpit-bridge,.cdos-top-tools) textarea{font:inherit}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) button{cursor:pointer}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) button:disabled{cursor:not-allowed}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) button:focus-visible, :where(.cdos-cockpit-bridge,.cdos-top-tools) a:focus-visible, :where(.cdos-cockpit-bridge,.cdos-top-tools) input:focus-visible, :where(.cdos-cockpit-bridge,.cdos-top-tools) textarea:focus-visible{outline:2px solid var(--ring);outline-offset:3px}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) button:active:not(:disabled){transform:translateY(1px)}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) kbd{display:inline-flex;font:10px var(--font-mono);border:1px solid var(--border);border-radius:4px;padding:2px 4px;white-space:nowrap;color:var(--muted-foreground)}
+:where(.cdos-cockpit-bridge,.cdos-top-tools) h1{font-size:clamp(28px,calc(var(--cockpit-reference-viewport) * 0.032),43px);letter-spacing:-.045em;font-weight:650;line-height:1.12;margin:9px 0 9px}
+
+.cdos-page-body:has(> .cdos-cockpit-bridge){padding:27px 30px 30px;}
+.cdos-page-body > .cdos-cockpit-bridge{max-width:calc(1550px - 2 * 30px);}
+@media (max-width:1250px){.cdos-page-body:has(> .cdos-cockpit-bridge){padding:23px 24px;}}
+@media (max-width:930px){.cdos-page-body:has(> .cdos-cockpit-bridge){padding:20px;}}
+@media (max-width:700px){.cdos-page-body:has(> .cdos-cockpit-bridge){padding:15px 12px;}}
+
+
+/* Original Cockpit topbar material; preserve the Windows caption clearance and native handlers. */
+.cdos-page > .cdos-breadcrumb{height:64px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--border);background:color-mix(in oklab,var(--background) 94%,transparent);backdrop-filter:blur(16px);padding:0 156px 0 28px;min-height:64px;font-size:12px;color:var(--muted-foreground);font-family:var(--font-display);font-weight:400;letter-spacing:normal;}
+.cdos-page > .cdos-breadcrumb > span:first-child,.cdos-page > .cdos-breadcrumb > b{color:var(--muted-foreground);}
+.cdos-page > .cdos-breadcrumb > strong{color:var(--foreground);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cdos-page .cdos-top-tools{display:flex;align-items:center;gap:11px;min-width:0;font-size:14px;font-family:var(--font-display);font-weight:400;}
+.cdos-page .cdos-top-tools .command-trigger{color:var(--muted-foreground);border:1px solid var(--border);background:var(--surface);}
+.cdos-page .cdos-top-tools .cdos-top-avatar{width:32px;height:32px;border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;color:var(--gold);background:var(--surface-2);font:11px var(--font-mono);}
+.cdos-page .cdos-top-tools > button{-webkit-app-region:no-drag;}
+
+/* Original Cockpit shell motion, with its later control-room transition rules. */
+.cdos-cockpit-bridge button,.cdos-cockpit-bridge a,.cdos-top-tools button,.cdos-top-tools a{transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,transform 180ms ease,box-shadow 180ms ease}
+.cr-segment>button{padding:5px 10px;white-space:nowrap;font-size:11px;border:1px solid transparent;border-radius:var(--radius-sm);color:var(--muted-foreground);transition:background .16s,color .16s}.cdos-page[data-pele-cockpit="ouro"]:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)),
+.cdos-page[data-pele-cockpit="ouro"]:not(:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor))) > .cdos-breadcrumb,
+.cdos-shell[data-pele-cockpit="ouro"] > .cdos-sidebar,
+.cdos-shell[data-pele-cockpit="ouro"] .bridge-brand-mark,
+:root[data-cdos-pele="ouro"]:has(.cdos-shell),
+body:has(.cdos-shell[data-pele-cockpit="ouro"]) :is(.cdos-update-dialog,[data-centraldark-brand-lockup="official"]),
+.cdos-cockpit-bridge .ws-skin.cockpit-pele[data-pele-cockpit="ouro"],
+.cdos-top-colors [data-pele-cockpit="ouro"]{--background:#0a0906;--foreground:#dcc9a2;--surface:#15120c;--surface-2:#1e1a11;--card:#15120c;--card-foreground:#dcc9a2;--popover:#15120c;--popover-foreground:#dcc9a2;--primary:#c0902b;--accent:#c0902b;--gold:#c0902b;--gold-soft:#e9b44c;--neon-green:#7bc96f;--destructive:#7c1f12;--muted:#1e1a11;--muted-foreground:#5b4a32;--border:#c0902b2e;--input:#c0902b38;--gradient-gold:linear-gradient(120deg, #f6e1a4, #b7862a 45%, #6a4b12)}.cdos-page[data-pele-cockpit="ops"]:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)),
+.cdos-page[data-pele-cockpit="ops"]:not(:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor))) > .cdos-breadcrumb,
+.cdos-shell[data-pele-cockpit="ops"] > .cdos-sidebar,
+.cdos-shell[data-pele-cockpit="ops"] .bridge-brand-mark,
+:root[data-cdos-pele="ops"]:has(.cdos-shell),
+body:has(.cdos-shell[data-pele-cockpit="ops"]) :is(.cdos-update-dialog,[data-centraldark-brand-lockup="official"]),
+.cdos-cockpit-bridge .ws-skin.cockpit-pele[data-pele-cockpit="ops"],
+.cdos-top-colors [data-pele-cockpit="ops"]{--background:#060d14;--foreground:#d0e8f5;--surface:#0c1a28;--surface-2:#11243a;--card:#0c1a28;--card-foreground:#d0e8f5;--popover:#0c1a28;--popover-foreground:#d0e8f5;--primary:#00eaff;--accent:#00eaff;--gold:#00eaff;--gold-soft:#9fd8e6;--neon-blue:#00eaff;--neon-green:#00ffa3;--destructive:#f24;--muted:#11243a;--muted-foreground:#5a7a8f;--border:#00eaff26;--input:#00eaff38;--gradient-gold:linear-gradient(120deg, #bfe6f2, #00eaff 45%, #1e4550)}.cdos-page[data-pele-cockpit="esmeralda"]:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)),
+.cdos-page[data-pele-cockpit="esmeralda"]:not(:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor))) > .cdos-breadcrumb,
+.cdos-shell[data-pele-cockpit="esmeralda"] > .cdos-sidebar,
+.cdos-shell[data-pele-cockpit="esmeralda"] .bridge-brand-mark,
+:root[data-cdos-pele="esmeralda"]:has(.cdos-shell),
+body:has(.cdos-shell[data-pele-cockpit="esmeralda"]) :is(.cdos-update-dialog,[data-centraldark-brand-lockup="official"]),
+.cdos-cockpit-bridge .ws-skin.cockpit-pele[data-pele-cockpit="esmeralda"],
+.cdos-top-colors [data-pele-cockpit="esmeralda"]{--background:#05090b;--foreground:#d7eadf;--surface:#0b1416;--surface-2:#152126;--card:#0e181b;--card-foreground:#d7eadf;--popover:#101b1e;--popover-foreground:#d7eadf;--primary:#0f8;--accent:#0f8;--gold:#0f8;--gold-soft:#80ffb8;--neon-green:#0f8;--destructive:#f45;--muted:#182428;--muted-foreground:#92aba2;--border:#88dfb03d;--input:#88dfb047;--ring:#00ff888a;--gradient-gold:linear-gradient(120deg, #b6ffe0, #0f8 45%, #114633);--gradient-surface:linear-gradient(155deg, #263537f5 0%, #0f191cfa 36%, #070d10fc 100%);--shadow-deep:0 24px 65px -34px #000000eb, inset 0 1px 0 #daf5e414;--shadow-neon:0 0 0 1px #00ff8838, 0 18px 55px -28px #00ff883d}.cdos-page[data-pele-cockpit="esmeralda"]:has(> .cdos-page-body > :is(.cdos-cockpit-bridge, .cdos-constructor)) {background-color:var(--background);background-image:radial-gradient(55rem 34rem at 85% 0,#00ff8812,#0000 70%),linear-gradient(150deg,#10191d 0%,#05090b 52%,#080f11 100%);background-repeat:no-repeat;
+}.cdos-top-colors .cdos-color-dot {
+  background: var(--gold);
+}/* Shared presentation imported from the original Cockpit. Exact declarations; native mount selectors only. */:where(.cdos-cockpit-bridge) .icon-frame{flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-2);color:var(--gold);width:35px;height:35px;box-shadow:0 1px 2px color-mix(in oklab,var(--background) 75%,transparent)}:where(.cdos-cockpit-bridge) .rov{width:26px;height:26px}:where(.cdos-cockpit-bridge) .rov:where(.big){width:105px;height:105px;color:var(--gold)}:where(.cdos-cockpit-bridge) .eyebrow{display:flex;align-items:center;gap:7px;font:10px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);line-height:1.6}:where(.cdos-cockpit-bridge) .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px color-mix(in oklab,var(--gold) 50%,transparent)}:where(.cdos-cockpit-bridge) .dim{color:var(--muted-foreground);font-size:11px}:where(.cdos-cockpit-bridge) .event{display:flex;gap:11px;padding:9px 0;align-items:flex-start;border-bottom:1px solid var(--border)}:where(.cdos-cockpit-bridge) .event:last-child{border:0}:where(.cdos-cockpit-bridge) .event strong{font-size:12px;font-weight:500;display:block}:where(.cdos-cockpit-bridge) .event small{font-size:10px;color:var(--muted-foreground)}:where(.cdos-cockpit-bridge) .star-filled{fill:var(--gold);color:var(--gold)}:where(.cdos-cockpit-bridge) .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}:where(.cdos-cockpit-bridge) .step.done .step-num{background:color-mix(in oklab,var(--neon-green) 12%,var(--surface));color:var(--neon-green);border-color:var(--neon-green)}:where(.cdos-cockpit-bridge) .large{width:52px;height:52px}:where(.cdos-cockpit-bridge) .skin-option.selected{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}:where(.cdos-cockpit-bridge) .halo-screen{min-height:230px;position:relative;display:grid;place-items:center;background:var(--background);border:1px solid var(--border);border-radius:var(--radius-lg);color:var(--gold);overflow:hidden}:where(.cdos-cockpit-bridge) .halo-screen .rov{z-index:1}:where(.cdos-cockpit-bridge) .halo-screen.off .rov,:where(.cdos-cockpit-bridge) .halo-screen.off .halo-orbit{opacity:0}:where(.cdos-cockpit-bridge) .halo-orbit{position:absolute;width:160px;height:160px;border:1px dashed color-mix(in oklab,var(--gold) 45%,var(--border));border-radius:50%}:where(.cdos-cockpit-bridge) .halo-screen>span{position:absolute;bottom:16px;color:var(--muted-foreground);font:12px var(--font-mono)}:where(.cdos-cockpit-bridge) .overlay{position:fixed;inset:0;z-index:50;background:color-mix(in oklab,var(--background) 76%,transparent);backdrop-filter:blur(5px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 18px 18px}:where(.cdos-cockpit-bridge) .drawer-overlay{justify-content:flex-end;padding:0;align-items:stretch}:where(.cdos-cockpit-bridge) .detail-drawer{width:min(450px,100%);border-radius:var(--radius-xl) 0 0 var(--radius-xl);background:var(--card);color:var(--foreground);box-shadow:var(--shadow-deep);overflow:auto}:where(.cdos-cockpit-bridge) .drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}:where(.cdos-cockpit-bridge) .detail-meta{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;font-size:12px;padding-bottom:16px;border-bottom:1px solid var(--border)}:where(.cdos-cockpit-bridge) .detail-meta span{color:var(--muted-foreground)}:where(.cdos-cockpit-bridge) .detail-meta strong{font-weight:550}:where(.cdos-cockpit-bridge) .toast{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;align-items:center;gap:9px;background:var(--popover);color:var(--foreground);border:1px solid var(--ring);padding:12px 17px;border-radius:var(--radius-lg);box-shadow:var(--shadow-deep);font-size:12px}:where(.cdos-cockpit-bridge) .toast svg{color:var(--gold)}.cdos-cockpit-bridge-heading .cdos-eyebrow,.cdos-constructor .cdos-builder-eyebrow{display:flex;align-items:center;gap:7px;font:10px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);line-height:1.6}.cdos-cockpit-bridge-heading p{color:var(--muted-foreground);line-height:1.6;margin:0}.cdos-cockpit-bridge-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.cdos-cockpit-bridge-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:3px 0 7px}.cdos-cockpit-bridge-heading h1{margin:7px 0 8px}.cdos-cockpit-bridge-actions{margin-bottom:2px}.cdos-cockpit-bridge-tabs{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 0 7px;border-bottom:1px solid var(--border);scrollbar-width:thin;scrollbar-color:var(--border) transparent;color-scheme:dark}.cdos-cockpit-bridge-tabs:hover{scrollbar-color:color-mix(in oklab,var(--gold) 32%,var(--muted-foreground)) transparent}.cdos-cockpit-bridge-tabs::-webkit-scrollbar{height:5px}.cdos-cockpit-bridge-tabs::-webkit-scrollbar-track{background:transparent}.cdos-cockpit-bridge-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}.cdos-cockpit-bridge-tabs:hover::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--gold) 32%,var(--muted-foreground))}.cdos-cockpit-bridge-tabs button{border:1px solid transparent;background:none;color:var(--muted-foreground);font-size:12px;font-weight:550;padding:9px 11px;white-space:nowrap;border-radius:var(--radius-md);transition:background .18s,color .18s}.cdos-cockpit-bridge-tabs button[aria-selected=true]{color:var(--gold);background:color-mix(in oklab,var(--primary) 11%,var(--surface));border-color:color-mix(in oklab,var(--primary) 25%,var(--border))}.cdos-cockpit-bridge-tabs button:hover{background:var(--surface)}@media (prefers-reduced-motion:no-preference) {:where(.cdos-cockpit-bridge) .toast{animation:enter .18s ease-out}:where(.cdos-cockpit-bridge) .detail-drawer{animation:slide .23s ease-out}:where(.cdos-cockpit-bridge) .halo-screen.moving .rov-pupil{animation:rov-look 5s ease-in-out infinite}:where(.cdos-cockpit-bridge) .halo-screen.moving .halo-orbit{animation:turn 28s linear infinite}:where(.cdos-cockpit-bridge) .icon-frame svg{transition:transform 180ms ease-out}@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes slide{from{transform:translateX(25px);opacity:.5}to{transform:translateX(0);opacity:1}}@keyframes rov-look{0%,100%{transform:translateX(0)}35%{transform:translateX(-2px)}70%{transform:translateX(2px)}}@keyframes turn{to{transform:rotate(360deg)}}
+}@layer base {:where(.cdos-cockpit-bridge *, .cdos-top-tools *) {
+  border-color: var(--border);
+}
+}/* Source responsive coordinate binding: original source viewport = usable content width + original sidebar + original workspace padding + measured browser scrollbar. Original clamp coefficients and component dimensions are unchanged. */.cdos-cockpit-bridge > *, .cdos-constructor > * {
+  --cockpit-reference-viewport: calc(100cqw + 39px);
+}@container cockpit-layout (min-width: 402px) {
+  .cdos-cockpit-bridge > *, .cdos-constructor > * {
+    --cockpit-reference-viewport: calc(100cqw + 299px);
+  }
+}@container cockpit-layout (min-width: 632px) {
+  .cdos-cockpit-bridge > *, .cdos-constructor > * {
+    --cockpit-reference-viewport: calc(100cqw + 343px);
+  }
+}@container cockpit-layout (min-width: 908px) {
+  .cdos-cockpit-bridge > *, .cdos-constructor > * {
+    --cockpit-reference-viewport: calc(100cqw + 381px);
+  }
+}.cdos-constructor .cdos-builder-heading h1{font-size:clamp(28px,calc(var(--cockpit-reference-viewport) * 0.032),43px);letter-spacing:-.045em;font-weight:650;line-height:1.12;margin:9px 0 9px}.cdos-constructor {
+  container: cockpit-layout / inline-size;
+  font-family: var(--font-display);
+}.cdos-builder-heading p{color:var(--muted-foreground);line-height:1.6;margin:0}.cdos-builder-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:3px 0 7px}.cdos-builder-heading h1{margin:7px 0 8px}.cdos-builder-tabs{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 0 7px;border-bottom:1px solid var(--border);scrollbar-width:thin;scrollbar-color:var(--border) transparent;color-scheme:dark}.cdos-builder-tabs:hover{scrollbar-color:color-mix(in oklab,var(--gold) 32%,var(--muted-foreground)) transparent}.cdos-builder-tabs::-webkit-scrollbar{height:5px}.cdos-builder-tabs::-webkit-scrollbar-track{background:transparent}.cdos-builder-tabs::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}.cdos-builder-tabs:hover::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--gold) 32%,var(--muted-foreground))}.cdos-builder-tabs button{border:1px solid transparent;background:none;color:var(--muted-foreground);font-size:12px;font-weight:550;padding:9px 11px;white-space:nowrap;border-radius:var(--radius-md);transition:background .18s,color .18s}.cdos-builder-tabs button[aria-selected=true]{color:var(--gold);background:color-mix(in oklab,var(--primary) 11%,var(--surface));border-color:color-mix(in oklab,var(--primary) 25%,var(--border))}.cdos-builder-tabs button:hover{background:var(--surface)}@media (max-width:700px) {.cdos-cockpit-bridge-heading{align-items:flex-start}.cdos-cockpit-bridge-actions{width:100%}
+}
+
+/* Original Cockpit sidebar material: inherit active Cockpit skin without altering native navigation. */
+.cdos-shell > .cdos-sidebar {
+  border-right:1px solid var(--border);
+  background:linear-gradient(155deg,color-mix(in oklab,var(--surface) 92%,var(--neon-blue)),var(--background) 48%);
+}
+
+/* Native Update portal: consume the existing Cockpit skin even outside NativePage. No independent palette. */
+body:has(.cdos-shell) .cdos-update-dialog {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --ui-chat-bubble-background: var(--popover);
+  --ui-text-primary: var(--foreground);
+  --ui-text-secondary: var(--muted-foreground);
+  --ui-text-tertiary: var(--muted-foreground);
+  --chrome-action-hover: var(--surface-2);
+  --stroke-nous: var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-deep);
+  font-family: var(--font-display);
+}
+body:has(.cdos-shell) [data-centraldark-brand-lockup="official"] { color:var(--foreground); font-family:var(--font-display); }
+body:has(.cdos-shell) [data-centraldark-brand-lockup="official"] > span > strong { color:var(--foreground); }
+body:has(.cdos-shell) [data-centraldark-brand-lockup="official"] > span > small { color:var(--muted-foreground); }
+body:has(.cdos-shell) .cdos-update-dialog [data-slot="dialog-title"] { color:var(--foreground); }
+body:has(.cdos-shell) .cdos-update-dialog [data-slot="dialog-description"] { color:var(--muted-foreground); }
+body:has(.cdos-shell) .cdos-update-dialog button[data-variant="default"] { background:var(--primary); color:var(--primary-foreground); border-radius:var(--radius-md); }
+body:has(.cdos-shell) .cdos-update-dialog button[data-variant="default"]:hover:not(:disabled) { background:color-mix(in oklab,var(--primary) 90%,transparent); }
+body:has(.cdos-shell) .cdos-update-dialog a.text-primary { color:var(--primary); }
+
+/* CentralDark: shared skin inheritance for Hermes renderer and portals.
+   Reuse the four existing Cockpit palettes; adapt the existing Hermes token chain.
+   Inline ThemeProvider seeds require scoped priority. No new palette or store. */
+:root[data-cdos-pele]:has(.cdos-shell) {
+  --theme-foreground: var(--foreground) !important;
+  --theme-primary: var(--primary) !important;
+  --theme-midground: var(--primary) !important;
+  --theme-warm: var(--gold) !important;
+  --theme-secondary: var(--surface-2) !important;
+  --theme-accent-soft: var(--surface-2) !important;
+  --theme-background-seed: var(--background) !important;
+  --theme-sidebar-seed: var(--surface) !important;
+  --theme-card-seed: var(--card) !important;
+  --theme-elevated-seed: var(--popover) !important;
+  --theme-bubble-seed: var(--surface-2) !important;
+  --theme-mix-chrome: 100% !important;
+  --theme-mix-sidebar: 100% !important;
+  --theme-mix-card: 100% !important;
+  --theme-mix-elevated: 100% !important;
+  --theme-mix-bubble: 100% !important;
+  --dt-primary-foreground: var(--primary-foreground) !important;
+  --dt-primary-solid: var(--primary) !important;
+  --dt-primary-solid-foreground: var(--primary-foreground) !important;
+  --dt-midground-foreground: var(--primary-foreground) !important;
+  --dt-secondary-foreground: var(--foreground) !important;
+  --dt-accent-foreground: var(--foreground) !important;
+  --dt-border: var(--border) !important;
+  --dt-input: var(--input) !important;
+  --dt-ring: var(--ring) !important;
+  --dt-composer-ring: var(--ring) !important;
+  --dt-sidebar-border: var(--border) !important;
+  --dt-user-bubble-border: var(--border) !important;
+  --dt-muted: var(--muted) !important;
+  --dt-popover: var(--popover);
+  --dt-popover-foreground: var(--popover-foreground);
+  --ui-bg-input: var(--surface-2);
+  --ui-terminal-surface-background: var(--background);
+  --cdos-bg: var(--background);
+}
+:root[data-cdos-pele]:has(.cdos-shell) .cdos-shell {
+  --cdos-bg: var(--background);
+  --cdos-nav: var(--surface);
+  --cdos-panel: var(--card);
+  --cdos-inset: var(--surface);
+  --cdos-border: var(--border);
+  --cdos-ink: var(--foreground);
+  --cdos-muted: var(--muted-foreground);
+  --cdos-gold: var(--gold);
+  --cdos-goldbg: var(--surface-2);
+}
+:root[data-cdos-pele]:has(.cdos-shell) [data-slot="button"][data-variant="default"]:not([data-size^="icon"]) {
+  border-radius: var(--radius-md);
+}

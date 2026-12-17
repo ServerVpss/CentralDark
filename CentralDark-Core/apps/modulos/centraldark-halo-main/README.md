@@ -191,3 +191,11 @@ dados separados em LocalAppData/CentralDark/AgenteRemoto.
 Paths NOMINAIS, mapa CURRENT/TARGET e gates: docs/INSTALLATION.md.
 Nenhum motor Rust integrado ou instalador 0.1.9 foi comprovado.
 <!-- /CENTRALDARK_AGENT_WINDOWS_TREE_20261115 -->
+
+## Avisos nativos privados no Windows
+
+O canal privado já existente por conta só habilita avisos para o dispositivo autenticado e pareado. A inscrição não reinicia por renderizações do painel; perda de autenticação ou pareamento encerra a inscrição. Os diagnósticos recebem apenas estados conhecidos, sem log de payload. O texto do teste é fixo e não inicia atendimento.
+
+**Recibo CD-NOTIFICACAO-ESTAVEL-20261208.** No pacote de desenvolvimento instalado, o teste neutro de 08/12/2026 registrou: publicação 14:11:03.847Z, recebimento no Agente 14:11:04.909Z e entrada na Central de Notificações até 14:11:06.300Z. Binário instalado SHA-256: cedf88cf3c65be58cb1bc9cbc779188d01f5e68535f5e93de59a46d8ace5b913. A atribuição do Windows usou o nome do produto e o olho oficial. Banner flutuante, recepção offline e distribuição não foram comprovados. A prova de instalação é da bancada; não é prova de instalação deste commit.
+
+**Troca controlada já autorizada.** Confirmar PID, caminho, sessão, atividade e backup; tentar a saída nativa do Agente. Se a saída nativa não estiver acessível e não houver trabalho local a preservar, encerrar somente o PID comprovado, conferir a saída e executar o instalador validado uma vez. Não interromper serviços ou agentes independentes. Confirmar SHA instalado, janela e resultado do teste. Pedir intervenção apenas se a segurança ou a autorização necessária não puder ser estabelecida.

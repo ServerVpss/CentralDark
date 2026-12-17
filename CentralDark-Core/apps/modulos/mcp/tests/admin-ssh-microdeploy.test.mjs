@@ -76,6 +76,32 @@ test("dry_run prepara somente inputs, sem bypass do executor destrutivo", async 
   } finally { globalThis.fetch=previous; }
 });
 
+test("planejador exige pares Casa e device-pairing em src e dist", async () => {
+  const { githubTools: distTools } = await import("../dist/tools/github/github-tools.js");
+  const planners = [tool, distTools.find(x => x.name === "admin_ssh_microdeploy")];
+  const previous = globalThis.fetch;
+  globalThis.fetch = () => { throw new Error("NETWORK_MUST_NOT_BE_USED"); };
+  try {
+    for (const planner of planners) {
+      assert.ok(planner);
+      for (const unit of ["tools/casa/casa-private", "device-pairing"]) {
+        const src = "apps/modulos/mcp/src/" + unit + ".js";
+        const dist = "apps/modulos/mcp/dist/" + unit + ".js";
+        for (const file of [src, dist]) {
+          const result = unpack(await planner.handler({mode:"dry_run", owner:"mcp", sourceSha:sha, file}, admin));
+          assert.equal(result.ok, false);
+          assert.equal(result.status, "MCP_SOURCE_DIST_PAIR_REQUIRED");
+          assert.equal(result.unit, unit);
+        }
+        const plan = unpack(await planner.handler({mode:"dry_run", owner:"mcp", sourceSha:sha, file:src+","+dist}, admin));
+        assert.equal(plan.status, "NATIVE_PLAN_PREPARED_NOT_EXECUTED");
+        assert.equal(plan.runtimeDeployProven, false);
+        assert.deepEqual(plan.input.files, [src, dist]);
+      }
+    }
+  } finally { globalThis.fetch = previous; }
+});
+
 test("rota aposentada é bloqueada em todas as entradas, sem acessar GitHub", async () => {
   const prior=globalThis.fetch;
   globalThis.fetch=()=>{throw new Error("NETWORK_MUST_NOT_BE_USED");};

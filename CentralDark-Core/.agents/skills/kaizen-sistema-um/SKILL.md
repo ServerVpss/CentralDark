@@ -28,6 +28,10 @@ Esta skill não cria outro sistema: consulta e alimenta o que já existe.
 
 ## Gatilho semântico de resposta — reconvocar a intenção (pré-saída)
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE:** alias semântico explícito da revisão incremental do mesmo Kaizen; não é um novo loop. Aplicar [RULES.md — EVOLVE](../../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve), preservando Goal/Loop/owner e o último verde. Cada execução material aprende com o delta provado e continua, mesmo com outros escopos pendentes. Sem prova de ganho, não substituir o método aprovado.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 **Aplicação:** antes de qualquer resposta **material** elaborada com esta skill, inclusive ao retomar um Goal, interpretar print, receber Oracle/Claude/Hermes ou propor código. É um gate semântico no owner existente, **não** um novo agente, hook global, roteador ou autorização. Perguntas triviais mantêm resposta breve; não repetir preâmbulos sem valor.
 
 **Fonte da intenção:** recuperar primeiro a última intenção explícita do CHEFE e o Goal vigente. Reusar o OWNER raiz `docs/CONSCIENCIA/PROGRAMAS/INTENCAO-DEVOLVIDA-LOOP-MESTRE-20260923.md`, o satélite Kaizen/Crystal e o último receipt válido só quando materialmente pertinentes. A fala nova é `DELTA` da mesma intenção por padrão; `OVERRIDE` ou novo objetivo só quando o CHEFE realmente mudar de direção. Histórico não pode prevalecer contra intenção atual nem realidade medida.

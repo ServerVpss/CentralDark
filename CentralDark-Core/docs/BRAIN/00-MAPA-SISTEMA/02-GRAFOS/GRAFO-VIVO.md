@@ -6,6 +6,7 @@ tags: ["grafo", "arquitetura", "saude", "tempo-real", "mermaid", "sistema"]
 updated: 2026-10-01
 source: "apps/modulos/status/graph-data.json"
 source_class: "RUNTIME_DERIVED"
+snapshot_scope: "HISTORICAL_LAST_PROJECTED_NOT_LIVE"
 source_rule: "LIVE_GRAPH_DATA -> BRAIN_PROJECTION; GRAPH != AUTHORITY"
 owner: "scripts/grafo-vivo/obsidian-nota.mjs"
 writer: "CentralDark-GrafoVivo/cron-grafo-unificado"
@@ -18,6 +19,7 @@ legacy_compat_mirror: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"
 
 > Nota **gerada automaticamente** a partir de `graph-data.json`.
 > **Mermaid não é verdade:** é uma projeção visual derivada do estado observado. O desenho nunca sobrescreve o canônico.
+> **SNAPSHOT HISTÓRICO — não é saúde atual:** este desenho representa a última nota projetada em 30/09/2026 (cabeçalho UTC 01/10). Os números e semáforos PM2 abaixo não foram revalidados em 06/12. Para executar, consultar [mapa SSH CURRENT](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md) e [API Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md). O `graph-data.json` pertence ao runtime e não estava disponível na MAIN; não fabricar nova topologia/estado nem substituir o gerador existente.
 
 ```
 ┌────────────────────────────────────────────────────────┐

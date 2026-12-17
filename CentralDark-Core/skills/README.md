@@ -34,6 +34,8 @@ node scripts/render.mjs \
 ```
 
 **Exemplo gerado:** `skills/pretty-mermaid/examples/centraldark-arquitetura.{mmd,svg,png}`
+
+**CURRENT 06/12:** a fonte `.mmd` foi reconciliada com EasyPanel/Contabo e WSL2. Os `.svg` e `.png` antigos permanecem snapshots de exemplo até nova renderização validada; não usar como mapa de produção. Consultar a fonte Mermaid e os owners SSH/EasyPanel.
 — Arquitetura Casa ↔ GitHub ↔ VPS com tema tokyo-night.
 
 ## Como escolher

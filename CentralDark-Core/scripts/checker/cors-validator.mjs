@@ -118,5 +118,9 @@ for (const r of results) {
   for (const issue of r.issues) console.log(`     ⚠️  ${issue}`);
 }
 
-console.log(`\nResumo: ${results.length - failed}/${results.length} OK\n`);
+const passed = results.filter(r => r.ok).length;
+const optionalWarnings = results.filter(r => !r.ok && r.optional).length;
+const verdict = failed > 0 ? "FAIL" : optionalWarnings > 0 ? "DEGRADED" : "PASS";
+console.log("Resumo: " + passed + "/" + results.length + " OK; " + optionalWarnings + " avisos opcionais; " + failed + " falhas obrigatorias");
+console.log("CORS_STATUS=" + verdict);
 process.exit(failed === 0 ? 0 : 1);

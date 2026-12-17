@@ -741,6 +741,103 @@ def verify_text(text: str, repo: str, backend: Any) -> FiscalResult:
 
 
 
+
+# Jornada: readback only. Nao cria writer, diario ou scheduler.
+JOURNEY_SCHEMA = "centraldark.rastro-journey.v1"
+DAILY_CHECKLIST_PATH = "CentralDark-Core/docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md"
+JOURNEY_STATES = {"PASS", "FAIL", "IN_PROGRESS", "PENDING", "BLOCKED", "UNKNOWN", "FUTURE"}
+
+
+def verify_journey_receipt(payload: dict[str, Any], repo: str, backend: Any,
+                           local_checklist: Optional[bytes] = None) -> dict[str, Any]:
+    checks: list[Check] = []
+
+    def add(name: str, ok: Optional[bool], detail: str) -> None:
+        checks.append(Check(name, "PASS" if ok is True else "FAIL" if ok is False else "UNKNOWN", detail))
+
+    def result() -> dict[str, Any]:
+        return {"schema": JOURNEY_SCHEMA, "repo": repo, "verdict": _aggregate(checks),
+                "checks": [asdict(c) for c in checks], "mission_fixed_point": "NOT_EVALUATED",
+                "modified_repository": False, "modified_note": False,
+                "proof_scope": "journey_structure_and_readback_only"}
+
+    def nonempty(v: Any) -> bool:
+        return isinstance(v, str) and bool(v.strip())
+
+    def match(v: Any, pattern: str) -> bool:
+        return isinstance(v, str) and bool(re.fullmatch(pattern, v))
+
+    if not isinstance(payload, dict):
+        add("journey_structure", False, "receipt must be JSON object")
+        return result()
+    phases = ("check_in", "journey", "check_out", "next_cursor", "learning", "recipe")
+    refs = ("mission_pr", "mission_comment_id", "hud_pr", "hud_comment_id")
+    items = payload.get("checklist")
+    cp = payload.get("checkpoint")
+    cp_ok = isinstance(cp, dict) and isinstance(cp.get("state"), str) and cp["state"] in {
+        "WIP_PUBLISHED", "VERIFIED", "NO_CODE_CHANGE", "LOCAL_PENDING", "UNKNOWN"
+    } and nonempty(cp.get("reference"))
+    if cp_ok and cp["state"] in {"WIP_PUBLISHED", "VERIFIED"}:
+        cp_ok = match(cp.get("commit_sha"), r"[0-9a-f]{40}")
+    shape = (
+        payload.get("schema") == JOURNEY_SCHEMA
+        and all(match(payload.get(k), r"[A-Za-z0-9_.:-]{1,120}") for k in ("journey_id", "mission_id"))
+        and all(nonempty(payload.get(k)) for k in phases)
+        and nonempty(payload.get("observed_at")) and _timezone_timestamp(payload["observed_at"])
+        and all(type(payload.get(k)) is int and payload[k] > 0 for k in refs)
+        and match(payload.get("main_sha"), r"[0-9a-f]{40}")
+        and match(payload.get("checklist_sha256"), r"[0-9a-f]{64}")
+        and isinstance(items, list) and bool(items)
+        and all(isinstance(i, dict) and isinstance(i.get("state"), str) and i["state"] in JOURNEY_STATES
+                and all(nonempty(i.get(k)) for k in ("item", "evidence", "next_cursor")) for i in items)
+        and cp_ok
+    )
+    add("journey_structure", bool(shape), "required phases, checklist, checkpoint, identities and evidence")
+    if not shape: return result()
+    marker = "<!-- CENTRALDARK_DAILY_JOURNEY:" + payload["journey_id"] + " -->"
+    mission = "<!-- CENTRALDARK_HUD_MISSION_ID:" + payload["mission_id"] + " -->"
+    links = {k: f"https://github.com/{repo}/pull/{payload[k + '_pr']}#issuecomment-{payload[k + '_comment_id']}" for k in ("mission", "hud")}
+    remote = None
+    try:
+        main = backend.current_main()
+        add("journey_current_main", None if not main else main == payload["main_sha"], "live main matches")
+        remote = backend.file_at(DAILY_CHECKLIST_PATH, payload["main_sha"])
+        if remote is None:
+            add("journey_checklist_remote", False, "canonical checklist missing")
+        else:
+            add("journey_checklist_remote", hashlib.sha256(remote.encode()).hexdigest() == payload["checklist_sha256"], "remote note hash")
+            entry = remote.partition(marker)[2].split("<!-- CENTRALDARK_DAILY_JOURNEY:", 1)[0]
+            add("journey_checklist_entry", bool(entry) and payload["mission_id"] in entry and all(v in entry for v in links.values()), "same journey and exact comment links")
+    except BackendUnavailable:
+        add("journey_checklist_remote", None, "main/note unavailable")
+    try:
+        funnel = backend.resolve_active_funnel_issue()
+        add("journey_active_funnel", None if funnel is None else funnel == payload["hud_pr"], "dynamic active funnel")
+    except BackendUnavailable:
+        add("journey_active_funnel", None, "funnel unavailable or ambiguous")
+    for k in ("mission", "hud"):
+        try:
+            obj = backend.issue_comment(payload[k+"_comment_id"])
+            body = str(obj.get("body") or "") if isinstance(obj, dict) else ""
+            issue = str(obj.get("issue_url") or "") if isinstance(obj, dict) else ""
+            expected = f"https://api.github.com/repos/{repo}/issues/{payload[k+'_pr']}"
+            add("journey_"+k+"_comment", issue.lower() == expected.lower() and marker in body and mission in body and payload["next_cursor"] in body, "exact PR/comment, mission, journey and cursor")
+        except BackendUnavailable:
+            add("journey_"+k+"_comment", None, "comment unavailable")
+    if cp["state"] in {"WIP_PUBLISHED", "VERIFIED"}:
+        try:
+            obj = backend.commit(cp["commit_sha"])
+            add("journey_checkpoint_commit", bool(obj and obj.get("sha") == cp["commit_sha"]), "checkpoint object exists; not runtime approval")
+        except BackendUnavailable:
+            add("journey_checkpoint_commit", None, "checkpoint unavailable")
+    elif cp["state"] in {"LOCAL_PENDING", "UNKNOWN"}:
+        add("journey_checkpoint_commit", None, "local checkpoint not remotely preserved")
+    else:
+        add("journey_checkpoint_commit", True, "no code change declared")
+    add("journey_obsidian_readback", None if local_checklist is None or remote is None else local_checklist == remote.encode(), "actual local bytes compared to remote note")
+    return result()
+
+
 # Reproduz fatos históricos de escrita e exclusão sem executar novas mutações.
 ACTIVE_FUNNEL_MARKER = "CENTRALDARK_HUD_FUNNEL_CONTINUITY"
 
@@ -870,12 +967,29 @@ def main(argv: Optional[list[str]] = None) -> int:
     src = parser.add_mutually_exclusive_group()
     src.add_argument("--text")
     src.add_argument("--file")
+    src.add_argument("--journey-receipt", help="Verify mission journey against GitHub and vault")
+    parser.add_argument("--checklist-local-file", help="Actual checklist from Obsidian vault")
     parser.add_argument("--note-file", help="Read-only metadata verification for touched Markdown notes")
     parser.add_argument("--pretty", action="store_true")
     parser.add_argument("--replay-receipt", help="Reexecuta recibo histórico sem modificar arquivos")
     parser.add_argument("--replay-digest", action="store_true", help="Exibe veredito e hash canônico para comparar ambientes")
     parser.add_argument("--replay-execution-metadata", action="store_true", help="Inclui horário e sistema fora de REPLAY_RESULT")
     args = parser.parse_args(argv)
+
+    if args.checklist_local_file and not args.journey_receipt:
+        parser.error("--checklist-local-file requires --journey-receipt")
+    if args.journey_receipt:
+        if args.note_file or args.replay_receipt:
+            parser.error("--journey-receipt does not combine with note/replay modes")
+        try:
+            payload = json.loads(Path(args.journey_receipt).read_text(encoding="utf-8"))
+            local = Path(args.checklist_local_file).read_bytes() if args.checklist_local_file else None
+        except (OSError, UnicodeError, ValueError):
+            print(json.dumps({"schema": JOURNEY_SCHEMA, "verdict": "UNKNOWN", "reason": "JOURNEY_OR_LOCAL_NOTE_NOT_READABLE"}))
+            return 2
+        result = verify_journey_receipt(payload, args.repo, GitHubBackend(args.repo), local)
+        print(json.dumps(result, ensure_ascii=False, indent=2 if args.pretty else None))
+        return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result["verdict"]]
 
 
     if args.replay_receipt:

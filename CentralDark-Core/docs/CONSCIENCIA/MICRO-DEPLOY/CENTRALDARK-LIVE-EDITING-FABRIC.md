@@ -27,6 +27,24 @@ CHEFE_EDITA
 → PONTO_FIXO
 ```
 
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+## Edição viva do Desktop e convergência DEV → MAIN → atualização
+
+**Decisão do CHEFE (06/12/2026):** trabalhar no próprio CentralDark Harness OS em modo desenvolvedor, editando, visualizando o efeito real, identificando o erro e corrigindo no menor cone causal, sem interromper o ciclo por verificações repetidas. Reutilizar HMR/reload e os testes nativos pertinentes; quando o efeito exigir rebuild ou reinício, coordenar somente o componente necessário e preservar as sessões e o trabalho das outras frentes. A fonte canônica continua `ServerVpss/CentralDark@main`, com o fluxo de promoção autorizado e os gates obrigatórios existentes.
+
+```text
+DEV_VIVO → EDITAR → VISUALIZAR → IDENTIFICAR_ERRO → CORRIGIR → TESTAR
+→ COMMIT/PUBLICAR_DELTA_APROVADO_NA_MAIN → ATUALIZADOR_EXISTENTE
+→ CONVERGENCIA_DA_INSTALACAO → READBACK_DO_EFEITO → REPETIR
+```
+
+A Casa é a bancada viva do mesmo produto que será distribuído. O aviso de atualização pode surgir porque o próprio CHEFE/agente acabou de publicar na MAIN o que já está visível no DEV. Pode incluir também commits válidos de outras frentes que ainda não estão no checkout local. **Aviso de atualização não significa, isoladamente, defeito, regressão ou divergência funcional.** Não travar a edição para aplicar cada commit imediatamente nem reiniciar a investigação por esse sintoma. Distinguir o conteúdo efetivamente carregado no DEV (inclusive alterações ainda não commitadas), o SHA local, a MAIN remota, a revisão oferecida e a instalação/processo efetivamente atualizado. HMR/prova visual não comprova publicação; commit/merge não comprova distribuição, instalação nem saúde.
+
+Quando o CHEFE encerrar a sessão DEV ou acionar a atualização, reutilizar o mecanismo nativo do artefato instalado; conferir revisão-alvo, preservar WIP, backups/perfis/sessões e deltas concorrentes, sem sobrescrever ou resetar o checkout ativo. Com conteúdo equivalente, a instalação converge para o que já foi comprovado no DEV; mudanças adicionais exigem validação proporcional. Se houver falha real, identificar a causa, preservar o último verde, corrigir e retestar no mesmo trilho. Não confundir falha do atualizador com atualização disponível nem usar atualização como autorização de deploy em produção. O adaptador fonte [centraldark-fork-auto-update.sh](../../../../scripts/centraldark-fork-auto-update.sh) protege alterações rastreadas e histórico não fast-forward; não presumir que todos os consumidores GUI já reproduzem a mesma proteção sem prova.
+
+**Proveniência:** [decisão registrada e relida no PR #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Reutilizar esta receita em vez de criar outro método. O aviso observado comprova oferta de atualização no momento capturado, não equivalência de todos os SHAs nem instalação concluída.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+
 ## Relação com CI/CD
 
 ```text

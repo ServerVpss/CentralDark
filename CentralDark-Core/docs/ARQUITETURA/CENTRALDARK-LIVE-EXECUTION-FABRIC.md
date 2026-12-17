@@ -11,6 +11,12 @@ truth_rule: REALIDADE_IS_JUDGE
 
 # CentralDark Live Execution Fabric
 
+> **CURRENT 06/12/2026 — infraestrutura:** o delta visual abaixo distingue vínculos atuais, históricos e não provados; ler o [mapa SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md#snapshot-current--06122026) e [API Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md#current--06122026). Cinza = referência histórica/conceitual, não destino de execução. Verde = prova datada; âmbar = pendente/UNKNOWN. Não confundir a seta lógica com execução comprovada.
+>
+> **Reconciliação 16/12/2026 — Forja local:** openKylin WSL2 da Casa removido; Linux próprio opcional pelo instalador, terminal ou modo visual homologado. Demais dados do diagrama continuam snapshot datado, não novo probe. [Recibo](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742).
+
+O fluxo original e sua sequência permanecem como arquitetura lógica de 25/09; endpoint Omni, execução automática e root antigos não foram revalidados pela leitura de 06/12.
+
 Esta arquitetura cristaliza um fluxo unico para o CHEFE iniciar, observar e continuar execucoes reais da CentralDark pelo painel admin, pelo Hermes Desktop/CASA ou por qualquer agente autorizado.
 
 O objetivo nao e criar um segundo painel, segundo router ou segundo MCP. O objetivo e ligar o painel existente `admin.centralldark.com/omni` a uma rota viva: API CentralDark -> MCP -> alvos reais -> receipts -> grafo vivo -> consumidores de inteligencia.
@@ -83,6 +89,42 @@ flowchart LR
     API --> GRAFO
     GRAFO --> ADMIN
     GRAFO --> HERMES
+
+    %% Snapshot 06/12; Forja local reconciliada em 16/12/2026. Recibo https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742
+    subgraph CD26_INFRA["Snapshot 06/12 - Forja local atualizada 16/12"]
+        CD26_WIN["Windows SEGREDO"]
+        CD26_FORJA["Forja local: Linux proprio WSL2 opcional<br/>registrado, parado; homologacao pendente"]
+        CD26_SSH["ssh.exe contabo - Windows nativo<br/>exit 0, root, sem senha"]
+        CD26_VPS["Contabo vmi3790535<br/>IP documentado: 144.91.114.42"]
+        CD26_EP["EasyPanel / Docker<br/>Compose base + override"]
+        CD26_MCP["MCP producao :9100<br/>health 200"]
+        CD26_HERMES["Hermes Swarm :8642<br/>container UP; API pendente"]
+        CD26_DEV["MCP DEV<br/>separado da producao"]
+        CD26_WIN --> CD26_FORJA
+        CD26_OLDWSL["openKylin WSL2 Casa<br/>removido em 16/12"]
+        CD26_WIN -. "binding historico, nao reativar" .-> CD26_OLDWSL
+        CD26_WIN --> CD26_SSH
+        CD26_SSH --> CD26_VPS
+        CD26_VPS --> CD26_EP
+        CD26_EP --> CD26_MCP
+        CD26_EP --> CD26_HERMES
+        CD26_EP --> CD26_DEV
+        CD26_MCP -. "DNS ENOTFOUND; URL ausente" .-> CD26_HERMES
+    end
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_HERMES,CD26_FORJA cd26pending
+    class CD26_OLDWSL cd26hist
+    CD26_LEGACY["K: e /root/CentralDark<br/>caminhos historicos; resolver owner"]
+    CD26_LEGACY -.-> CASA
+    CD26_LEGACY -.-> VPS
+    CASA -. "host local atual" .-> CD26_WIN
+    VPS -. "alvo externo atual" .-> CD26_VPS
+    MCP -. "runtime medido" .-> CD26_MCP
+    HERMES -. "motor; API nao provada" .-> CD26_HERMES
+    class CASA,VPS,CD26_LEGACY cd26hist
 ```
 
 ## Fluxo de execucao

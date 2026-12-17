@@ -29,6 +29,42 @@ links:
 
 # 🫀 RECEIPTS — índice vivo
 
+## 📚 CentralDark · Biblioteca Viva de Provas
+
+Este índice é a entrada de consulta da **CENTRALDARK_BIBLIOTECA_VIVA_DE_PROVAS**. Os arquivos ficam nos owners atuais. A entrada operacional continua sendo [BOOT](../../CENTRALDARK_AI_BOOT.yaml) → [LEIA](../../LEIA-ME-IA.md); para pesquisar por intenção, use o [índice da Skill Mãe](../../.agents/skills/centraldark-operational-method/catalogo/INDICE-PESQUISA.md). A [Biblioteca Cognitiva](../BRAIN/03-DOCUMENTACAO/02-BIBLIOTECA/README.md) e seu catálogo mantêm seu próprio escopo de fontes e proveniência.
+
+### 01 · CONTRATOS
+
+O que deve ser cumprido. Consulte o [contrato canônico do Trigger Fabric](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml) ou o contrato do owner específico.
+
+### 02 · ROV
+
+Como verificar o cumprimento. A [ROV de reconciliação de PR](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PR-MERGE-RECONCILIATION-ROV.yml) é um exemplo com critérios próprios; não se aplica automaticamente a outro escopo.
+
+### 03 · CLAIMS
+
+Afirmações registradas com prova. Consulte o [registro PROVEN-CLAIMS](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-CLAIMS.lock.json). Um teste parcial não cria um novo selo ou substitui os critérios do registro.
+
+### 04 · RECEITAS
+
+Métodos reproduzíveis no owner que os mantém. Comece pela [pesquisa por intenção](../../.agents/skills/centraldark-operational-method/catalogo/INDICE-PESQUISA.md) e siga a receita correspondente, como o [preflight x64 do Visual Studio](../../.agents/skills/centraldark-operational-method/Skills/centraldark-visual-studio-build/SKILL.md#preflight-do-compilador-x64-somente-o-ambiente-do-processo).
+
+### 05 · RECEIPTS
+
+Evidência de uma execução identificada por ambiente, revisão, data e efeito. Use a hierarquia viva abaixo e o rastro do owner; exemplo: [recibo Main Pulse](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RECEIPTS/2026-09-28-main-pulse-live-proof.md). Prova histórica não é uma medição atual.
+
+### 06 · CRISTAIS
+
+Aprendizados reutilizáveis com prova e limites preservados. Consulte [APRENDIZADOS](../CONSCIENCIA/APRENDIZADOS.md) e, no escopo Trigger Fabric, [Autocorreção cristalizada](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/AUTOCORRECAO-CRISTALIZADA.md).
+
+### Como consultar e manter
+
+Siga **intenção → owner → contrato → ROV → claim → receipt → receita → cristal**. Volte do receipt ao seu owner quando houver vínculo no rastro; deixe a lacuna como **PENDENTE** quando a ligação não existir. Preserve caminhos relativos e verifique referências na revisão publicada. Não replique o catálogo, o motor nem o arquivo de origem. Antes de qualquer movimentação, confira dependências de leitura e escrita e compare caminhos completos e blobs nas duas plataformas.
+
+### Primeira verificação: preflight x64 da Casa
+
+A intenção “verificar compilador Visual Studio x64” levou da pesquisa na Skill Mãe à receita e aos [critérios B02/B04 e evidência histórica](../../.agents/skills/centraldark-operational-method/Skills/centraldark-visual-studio-build/criterios/CHECKLIST.md) do mesmo owner. Em 08/12/2026, a Casa reexecutou o bloco de preflight da Skill (blob `2ba192e9090d` na MAIN `9fa28237af17`) em processo efêmero `amd64`. Foram encontrados `MSBuild.exe`, `cl.exe` e `link.exe` no host/alvo x64; MSVC `14.51.36231`, Windows SDK `10.0.26100.0`, saída 0. Essa contraprova atual é de **descoberta do ambiente**, não de compilação, linkedição ou carregamento pelo Hermes. Não foi criado claim selado.
+
 ## 🧠 Regra da Casa
 
 Os recibos **atuais** usam nome estável. A data fica nas propriedades do cabeçalho, não no nome do arquivo vivo.

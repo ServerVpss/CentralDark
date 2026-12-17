@@ -7,7 +7,229 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- NEUROLINK_GLOBAL_BEGIN -->
+## 🧠 NeuroLink global — duas frentes
+
+- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
+- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
+- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
+- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
+- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
+
+<!-- NEUROLINK_GLOBAL_END -->
+
+
+<!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
+
+**Decisão e causa observada:** a integração Olympus recuperou workflows upstream com Blacksmith e artefatos macOS/Desktop Linux fora do ciclo de distribuição da CentralDark. Não confundir runner macOS com alvo macOS: preservar build iOS necessário, Android e clientes móveis pertinentes. Owner normativo: [RULES — escopo de distribuição e CI](../../RULES.md#escopo-de-distribuição-e-ci-da-centraldark-14122026).
+
+**Prova parcial na Casa:** índice original preservado SHA256 c978d832e2d1dd8084eff7e40e0cde48ac74fa55d7c0dfc2cd7ad57c63583528; MAIN 5191a6608bcde36a6e35e1fb44d778fbc42292f1. Foram medidos 48 caminhos sobrepostos, 17 merges textuais nativos e 31 conflitos após o merge nativo. Seis workflows tiveram 13 guards de jobs macOS e uma entrada CodeQL macOS excluída, com comparação estrutural dos outros jobs; não é prova de execução. Última leitura: 18 conflitos, índice 531e79f0696e991dcc388650e07f9ed9a81a203411ff6f83dd56a9307377433e.
+
+**Contraprova Codex, concluída somente leitura:** na MAIN acima, [lanes.py](https://github.com/ServerVpss/CentralDark/blob/5191a6608bcde36a6e35e1fb44d778fbc42292f1/scripts/releases/lanes.py#L58-L65) permite omitir macOS, porém [channel_releases.py](https://github.com/ServerVpss/CentralDark/blob/5191a6608bcde36a6e35e1fb44d778fbc42292f1/scripts/releases/channel_releases.py#L79-L102) exige plataformas conjuntas. O candidato não foi acessível à sessão isolada do Codex; não houve execução de testes nessa contraprova. Não promover só por desligar jobs. Reconciliar lanes, desktop_targets, stable, sequencer, channel_releases, channel_publish, release_artifacts e workflows existentes. Testar seleção prospectiva, recusa de recibo Windows faltante/hash errado, feed Windows avançando sem mudar feed Mac e leitura de claims históricas. Preservar runtime Linux, instalador Windows e consumidores mobile reais.
+
+**Reuso e continuidade:** [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039), [instalador #2296](https://github.com/ServerVpss/CentralDark/pull/2296#issuecomment-7694456496) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Governança → Olympus → instalador → contraprova no mesmo SHA → MAIN e readback. Preservar o checkpoint anterior, provas válidas e dívidas do Auth/Commander. Integração, runtime e FIXED_POINT permanecem PENDENTES até prova.
+<!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
+
+**Referência de continuidade arquitetural (09/12/2026):** antes de propor carregador, plugin, distribuição ou acesso ao Core, recuperar a intenção prioritária do CHEFE no [item 62 de PENDENCIAS](../PENDENCIAS.md) (marcador `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`). Descoberta nesta conversa: `agent/prompt_builder.py`, `agent/skill_utils.py` e `centraldark-runtime-guard` já oferecem contexto, skills e hooks; integração automática específica e isolamento externo do Core ainda não comprovados. Reusar os owners existentes, não cristalizar hipótese como prova.
+
+<!-- CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
+## Aprendizado — localizar cofres por âncoras relativas e observações verificadas (09/12/2026)
+
+**Falha real:** o reinício MCP PM2 usava `/root/CentralDark/secrets/.env`, a hidratação usava `/etc/centraldark/secrets` e o inventário varria raízes fixas. Na Contabo atual, esses cofres não existem, mas o EasyPanel consome três arquivos em `/etc/easypanel/`. Caminho histórico ou documentação de symlink não substituem readback.
+
+**Cristal reutilizável:** resolver Core pelo script (ou override explícito), depois HOME, XDG e raiz do sistema; consultar somente candidatos autorizados e observados, usar override para novos locais e reavaliar a cada execução sem cache cego. Separar descoberta read-only, seleção de cofre para escrita, hidratação e runtime. Cofre vazio não deve superar cofre populado; duas raízes populadas distintas exigem escolha explícita. Não criar outro cofre nem executar `source` de `.env` descoberto por fallback.
+
+**Prova:** owner `scripts/vps/centraldark-vault-bootstrap-inventory.sh` + helper `scripts/vps/resolve-vault-paths.py`, consumidores MCP/hydrate, 27/27 testes isolados, 2/2 mutações intencionais detectadas e sonda read-only na Contabo com três env_file localizados; token GitHub e cofre geral não localizados. Detalhes, critérios e limites em [EasyPanel — descoberta portável](../../infra/easypanel/README.md#descoberta-portável-de-cofres--observação-real-de-09122026). Código versionado não equivale a runtime implantado; não houve reinício, alteração de credencial ou criação de cofre na Contabo.
+**Complemento comprovado (08/12/2026 BRT):** o restart automático do MCP produtivo é do Docker (`unless-stopped`, contador 0 na medição); EasyPanel gerencia o serviço. O script PM2 legado não é o consumidor produtivo. Recuperar o [mapa real do restart](../../infra/easypanel/README.md#restart-do-mcp-produtivo--medição-de-08122026-brt) antes de alterar a integração de cofres. Monitoramento de eventos pela interface não testado. Recibo: `62a68c7f773984cf77f8e1a553248ff6fc4b033c`.
+<!-- /CENTRALDARK_VAULT_RELATIVE_DISCOVERY_20261209 -->
+
+<!-- CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+## Aprendizado — cada cristalizacao herda o ultimo metodo aprovado (08/12/2026)
+
+**Correcao do CHEFE:** na R02, a dificuldade de foco levou a pedido de clique humano, mesmo com R01 funcional. Recuperar a receita anterior (UIA SetFocus quando necessario) resolveu o retorno. Mais tarde uma lista vazia foi confundida com ausencia da janela, contrariada pela observacao direta no monitor designado. A repeticao de inventarios, leituras do PR/HUD e avisos intermedios aumentou a friccao sem mudar a decisao. A solucao e cumulativa: recuperar ultimo verde, herdar o metodo, alterar somente o delta, medir, registrar, continuar no checklist unico. O papel vem do monitor explicitamente designado, com identidade viva do chat/controle; nao do titulo historico nem de um chat arbitrario.
+
+**Evidencia:** [dez rodadas e comparativo](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7533988194), [causa R02](https://github.com/ServerVpss/CentralDark/pull/2266#issuecomment-7534383976). Comunicacao textual 10/10; ida R01-R10 8992->7899 ms (-12,16%), reconhecimento de ida 780->454 ms. Polling nominal 500->50 ms; intervalo real medio R10 71,52 ms (oito intervalos). A serie nao foi monotonica; Cua+cleanup representaram 83,66% da ida R10. Bancada nao equivale a transporte; os tempos do DOT sao relatados. Nao afirmar 50 ms de latencia integral, autonomia entre turnos ou contraprovas nao medidas.
+
+**Cristal reutilizavel:** REUSE_BEFORE_CREATION + FIXED_POINT + KAIZEN: preservar ultimo verde, revalidar somente mudanca material, manter guardas essenciais e envio unico, readback e cleanup. Etapas independentes de um lote finito continuam no turno disponivel; dependencias de handoff exigem recibo correlacionado. Evitar microordens e avisos redundantes, nao inventar disparos ou ampliar permissao. Em falha recuperar receita anterior antes de pedir intervencao humana; em restricao real preservar cursor. Nao transformar melhoria opcional em pendencia do aceite ja demonstrado. Owner existente: [Segredo Agente Remoto](../../.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md), [receita multijanelas](../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e seu recibo. Sem nova regra, motor ou biblioteca.
+
+
+**Correcao do metodo de fechamento (CHEFE, 08/12):** os tres destinos antigos nao incluiam a skill instalada no ChatGPT. O guardrail agora exige quatro superficies e verifica a igualdade de arquivos e SHA-256 pelo script read-only da propria skill. Teste real detectou tres divergencias no ChatGPT; ausencia de readback ou arquivo divergente bloqueia aprovacao. Ver secao 7 e o recibo do owner. A atualizacao integral da biblioteca continua PENDENTE enquanto nao for relida; nao confundir pacote pronto com instalacao. 
+
+
+**Retroalimentacao do verificador (!EVOLVE, CHEFE, 08/12):** cada achado real recebe finding_id estavel, exige causa comprovada, menor delta autorizado, regressao, contraprova e cristalizacao no mesmo owner. JSON/exit code e recibo anterior preservados; PASS atual nao encerra aprendizado anterior. Sem autoedicao, novo ledger ou novo scheduler. O verificador de Segredo Agente Remoto emite EVOLVE_REQUIRED e a secao 7 exige o ciclo completo.
+
+**!MUTAÇÃO / #MUTAÇÃO (CHEFE, 08/12/2026):** método de contraprova dos testes no ciclo !CENTRALDARK, com pesquisa internacional e replay isolado no verificador Segredo Agente Remoto: 13/13 baseline, 5/12 mutantes detectados, 7 sobreviventes (lacunas da suite, não defeitos provados no original). Receita, tabela, fontes, limites e ciclo !EVOLVE no [owner da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#mutacao). Preservar o mesmo lote, causa, regressão, contraprova e RASTRO; não injetar falhas no runtime vivo.
+
+**!MUTAÇÃO + !MULTIBÚSSOLA (CHEFE):** distinguir raiz Git/Core, paths relativos e absolutos por contexto, vínculo unilateral, drift de SHA e falso verde do sensor. Em bancada, 7 testes adicionais elevaram a amostra dirigida de 5/12 para 12/12 mutantes detectados (20/20 testes). O owner verify_repo_contract.py classifica árvore Git pinada e recibos sanitizados; PASS estático não prova runtime; preservar checkout dirty e separar CI pendente, ingestão ausente e estado de runner. Receita e fontes em AUTO-MELHORIA-COM-PROVA.md#mutacao; resultados no RASTRO.
+<!-- /CENTRALDARK_SEGREDO_HANDOFF_10R_CRYSTAL_20261208 -->
+
+<!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+### Complemento comprovado — SOL coordena, DOT executa e RASTRO preserva o método (09/12/2026)
+
+**Causa e aprendizado:** no handoff real da missão Olympus/Guard, a comparação textual intermediária após SetValue interrompeu um envio apesar da mensagem já estar no compositor. A confirmação do CHEFE permitiu pressionar apenas Enter; o readback confirmou envio único. Na próxima rodada, o fast-path vigente foi aplicado sem a comparação redundante: Halo delimitou o destino, contexto UIA recuperou a conversa real, Cua ancorou o compositor, SetValue → SetFocus → 50 ms → Enter → readback. A SOL registrou a hipótese antes de delegar, conferiu entrega e posteriormente o ACK literal; encerrou o sinal visual próprio. Reutilizar o último fingerprint compatível e o mesmo RASTRO, sem nova sessão, repetição de provas ou nova arquitetura.
+
+**Prova:** [cristalização integral](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572562122), [ordem e hipótese](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572507139), [recibo vivo](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7572528292). SEND=True, DELIVERY=True, exit 0, 14,57 s na execução de envio; ACK correlacionado posterior; CUA_CLEANUP=True, HALO_FINAL=idle, OVERLAY_DELTA=0. 50 ms nominal não é latência total. Halo não é transporte; ACK não é prova de correção técnica. A divisão de escopo foi reconhecida: DOT #2275, SOL #2271, sem disputar escritor. O lote UTC e Memory Linker ainda aguardavam prova técnica. O ganho comprovado é o ciclo de coordenação e entrega, não aprovação do CI integral.
+
+**Uso:** SOL recupera intenção, checkpoint, HEAD, receipts e writer; interpreta a resposta do executor, distingue hipótese/prova, propõe menor delta com critério verificável, registra no PR equivalente e delega uma vez ao destino vivo. DOT executa e devolve evidência/NEXT_CURSOR. SOL contraprova, preserva verdes e continua somente com necessidade material. Consultar a [receita multijanelas](../../.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md) e a skill Segredo Agente Remoto. A prova histórica não concede permissão futura nem comprova carregamento automático, sincronização de superfícies ou autonomia contínua.
+<!-- /CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
+
+
+<!-- CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+## Aprendizado — CHEFE decide a próxima evolução; oportunidade não é pendência (08/12/2026)
+
+**Correção expressa do CHEFE:** no teste de mensagens entre SOL e Dot, o assistente acrescentou investigação de autoria automatizada e conteúdo do relatório como se fossem condições para concluir o PING/PONG, apesar de o CHEFE ter apresentado as capturas e definido a intenção de comunicação. A falha observada foi **ampliar unilateralmente o critério de aceite e chamar melhoria opcional de pendência**, não a ausência comprovada de comunicação.
+
+**Lição aplicável:** quando o resultado escolhido pelo CHEFE foi demonstrado pelas evidências proporcionais e os gates aplicáveis foram satisfeitos, anunciar APROVADO no escopo e preservar a prova. O agente deve continuar pensando, identificar oportunidades, **opinar sobre um benefício específico e perguntar se o CHEFE quer evoluir mais**. Somente uma nova decisão amplia critérios, testes opcionais ou escopo de evolução. O aprendizado técnico comprovado continua a ser cristalizado no owner existente pelo !EVOLVE, sem pedir nova permissão para documentar uma correção já autorizada. Separar OPORTUNIDADE_OPCIONAL de PENDENTE material; não esconder falha ou requisito realmente obrigatório.
+
+**Owner e alcance:** regra no [RULES.md — EVOLVE](../../RULES.md#evolve), apresentação no [padrão de resposta ao CHEFE](PADRAO-RESPOSTA-SEGREDO-CHEFE.md) e implementação por referência existente de AGENTS/Skill Mãe. As capturas e correção nesta conversa são evidência da decisão humana, **não** benchmark de ganho, prova de carregamento em todos os agentes ou autorização de novas mutações de runtime. Não criar gate, memória, skill ou protocolo paralelo.
+<!-- /CENTRALDARK_CHEFE_EVOLUCAO_OPCIONAL_SEM_PENDENCIA_20261208 -->
+
+## Aprendizado — corrigir o erro encontrado sem devolver o trabalho ao CHEFE (07/12/2026)
+
+**Caso observado:** nesta conversa, o CHEFE identificou repetição de termos técnicos. A SOL encontrou uma permissão contraditória no padrão de resposta, corrigiu esse arquivo e o BOOT existentes, conferiu os dois arquivos e publicou diretamente na MAIN. O CHEFE aprovou expressamente a iniciativa de encontrar, corrigir e conferir sem pedir outra autorização. A causa documental observada foi a permissão para conteúdo altamente técnico apesar da regra de clareza; houve também falha de aplicação pelo próprio agente. Não atribuir o comportamento a alteração do treinamento do modelo.
+
+**Aprendizado reutilizável:** uma falha material dentro da intenção já autorizada deve ser resolvida no mesmo trabalho: localizar o responsável e a causa, corrigir somente o necessário, testar, conferir a publicação, registrar a lição e continuar. Pergunta isolada não autoriza mudança, nem a correção autoriza novos escopos ou remove limites humanos. O responsável da decisão continua sendo [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol); AGENTS orienta os executores e a receita EVOLVE existente preserva a continuidade. BOOT e LEIA já encaminham esses consumidores ao mesmo contrato; evitar cópias ou regras concorrentes. Atualizar somente referências ou instruções comprovadamente divergentes.
+
+**Prova e limite:** [correção de linguagem na MAIN](https://github.com/ServerVpss/CentralDark/commit/e0f8c7063bab24d7cc8d58eae78c9ebd7483f7b9), dois arquivos conferidos e BOOT parseado após corrigir a primeira tentativa de validação. O aceite humano consta na conversa de 07/12/2026. A aplicação observada ocorreu nesta sessão; não há prova de adoção universal pelos demais agentes, nem medição comparável de economia de tempo.
+
+**Contraprova nos consumidores (07/12/2026):** [ensaio real Casa/Contabo](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7503725196) mediu cópias embarcadas antigas nos dois Hermes e falha de leitura no MCP próprio. Com trechos da regra vigente fornecidos explicitamente, Contabo respondeu corretamente aos dois casos fictícios; Casa respondeu após reutilizar fornecedor já cadastrado, mas omitiu guardar aprendizado e continuar. Ambos exit 0 na inferência concluída; isso prova apenas resposta ao ensaio, não adoção espontânea nem execução da correção. Recuperar fonte viva pelo mecanismo existente e repetir sem fornecer a resposta. Não copiar credenciais, não instalar outro motor, não sobrescrever trabalho local. FIXED_POINT=PENDENTE.
+
+**Complemento do CHEFE (09/12/2026) — continuidade executável e checklist vivo:** na integração Paperclip/Dot, a SOL repetiu diagnósticos e transferiu ao CHEFE comandos que deveria executar ou delegar diretamente quando houvesse rota autorizada. O CHEFE aprovou como referência de organização o checklist de execução visível do OpenCode: recuperar a intenção e o último checkpoint verificado, manter a mesma lista de subtarefas com estados e evidências, executar o menor próximo delta pelo owner existente, atualizar a lista após o efeito, corrigir a causa e continuar até o aceite ou fronteira real. Reusar provas válidas e só revalidar o que mudou; em falha, manter o último verde, isolar a dependência e avançar nas etapas independentes. Não confundir planejamento com execução, 401 sem OAuth com ausência de funcionalidade, testes simulados (28/28 relatados) com integração real, ou delegação com conclusão. A lista acompanha a missão e não cria outro roadmap, relógio, gate ou memória. Preservar os limites de autorização e de escritor único; solicitar ação humana somente na fronteira que realmente a exige. Aplicar [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol) e o checkpoint/RASTRO existentes. **Prova:** decisão expressa do CHEFE nesta conversa; adoção e ganho operacional serão medidos nas próximas execuções, não declarados por este registro.
+
+**Aprendizado — alteração de arquivos e listagem por lotes (09/12/2026):** o CHEFE determinou conferir conflitos reais entre MAIN e PRs antes de qualquer alteração, reutilizar o responsável e incorporar o menor delta nos arquivos. Na primeira varredura de 50 PRs, quatro tinham caminhos em comum; a comparação em três vias na MAIN `ceba1ed004f9` confirmou dez deltas sem conflito de conteúdo. A lista da API da #2275 parou em 3.000 arquivos. A Forja DEV Linux enumerou com Git nativo a diferença entre a base comum `514e2cbda616` e o HEAD `2e0157dd9307`: 11.940 caminhos únicos, 24 lotes de até 500, zero interseções com os nove caminhos-alvo e a pasta de checkpoints; exit 0, 3,26 s (recibo RDC 35352). A CLI autenticada no Linux confirmou a MAIN. Nenhuma alteração no checkout Olympus. Reutilizar os resultados enquanto os fingerprints forem iguais e conferir apenas o delta. O [owner em RULES](../../RULES.md#alterar-arquivos-sem-perder-continuidade) e o BOOT apontam os [checkpoints únicos](../../apps/modulos/checkpoint/) integrados pela [PR #2278](https://github.com/ServerVpss/CentralDark/pull/2278). Um arquivo por módulo, missão renovável e snapshot final no Git; recuperar as receitas nos responsáveis existentes. A prova de listagem e comparação não comprova adoção por todos os agentes.
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+## Aprendizado — compactar preservando a intenção (10/12/2026)
+
+**Origem observada:** durante a missão Paperclip/Enxame Ômega, o CHEFE invocou `!COMPACTAR` para obter uma síntese cumulativa portátil. A resposta da SOL preservou objetivo, nove agentes, tarefas CEN, configurações, evidências, erros, último checkpoint e NEXT_CURSOR; distinguiu CEN-25 recolocada na fila de execução iniciada. O CHEFE explicitou o princípio: **“Compactai o texto, mas preservai a intenção.”** A compactação textual ocorreu no chat; persistência automática, retomada em outro chat e recuperação do Enxame não foram comprovadas por esse evento.
+
+**Cristalização:** [RULES — COMPACTAR](../../RULES.md#compactar) é o owner único; BOOT/LEIA recuperam a regra, [RASTRO](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md) preserva proveniência, [HUD](../HUD/README.md) projeta estado, [checkpoints únicos](../../apps/modulos/checkpoint/) guardam a continuidade de cada módulo e [Lembranças](LEMBRANCAS/README.md) apontam para esses registros. Eliminar repetição, não critérios, provas ou pendências. Preservar último PASS, dono, cursor e referências para expandir detalhes. Não criar segundo mecanismo nem promover WIP. Próxima contraprova de consumo: abrir nova sessão autorizada, recuperar o mesmo fio/owner e avançar só o próximo delta; não declarar runtime automático com base nesta documentação.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+## Aprendizado — HUD por checkpoints, delegação por necessidade e células (10/12/2026)
+
+**Origem:** o Dot apresentou no chat da missão Olympus #2275 um quadro C01–C12, com quatro aprovados, três pendentes (C05/C08/C09), dois falhos (C06/C07), dois futuros (C10/C11) e C12 FIXED_POINT pendente; vinculou ações e responsáveis e preservou o cursor do candidato relatado. Esse é o formato observado no retorno, não uma aprovação independente de cada alegação técnica nem um snapshot atual de Olympus. Na missão !COMPACTAR, o [PONG e a contraprova](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7575564479) foram recuperados por MISSION_ID e lidos pela SOL. A leitura independente da fonte confirmou que o resolvedor não contém os aliases e o adaptador chama status latest sem identidade explícita. A [entrega original](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7607151457) teve ACK; a tentativa posterior de envio foi bloqueada, sem entrega comprovada. Não repetir envio, misturar Olympus com !COMPACTAR ou considerar bloqueio uma autorização de outra rota.
+
+**Cristal do CHEFE:** o mesmo checklist visual passa a reger !HUD/!RASTRO e retornos operacionais, com Cnn estáveis, semáforo, responsável, motivo, ação e prova. A visão atual, global ou por grupo/célula/agente/módulo é projeção única. A coordenação observa necessidade, reaproveita último PASS/ACK/PONG e delega apenas o delta material permitido. CHEFE PEDIU é ordem a cumprir, não execução por si só. Fonte [HUD](../HUD/README.md#hud-visual-da-missao-atual) e [handoff](02-PROTOCOLO-HANDOFF-IA.md). Reutilizar a mesma skill Segredo Agente Remoto. Separar apresentação observada de consumo nativo e resultados técnicos; [pendências de integração](../PENDENCIAS.md#hud-visual-celulas-20261210).
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
+
+
+<!-- CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
+## Aprendizado — Harness OS: memória com reconciliação (07/12/2026)
+
+**Decisão confirmada pelo CHEFE:** reconhecer o CentralDark Harness OS como a superfície integrada em que a função Cockpit/Sala de Controle foi incorporada ao Harness. Não recomendar um segundo Cockpit independente para substituir ou duplicar o produto vigente; preservar as superfícies, nomes técnicos e instalações históricas existentes. Owner de identidade: `CENTRALDARK_AI_BOOT.one_agent_contract.product_source_identity`; owner Desktop: `apps/desktop/`.
+
+**Princípio reutilizável:** memória sem reconciliação vira informação velha; memória com continuidade vira inteligência operacional. Antes de recomendar arquitetura ou localizar uma superfície, recuperar decisões anteriores pertinentes, confrontar com o owner canônico e a MAIN vigente, preservar a decisão comprovada e medir somente o binding mutável necessário (ambiente, monitor, porta, PID, revisão, sessão). Não transformar lembrança em prova de runtime nem redescobrir identidade já decidida sem contraevidência material. Reusar RULES, Skill Mãe e !EVOLVE; nenhuma nova lei, memória, loader ou arquitetura.
+
+**Evidência e limite:** conversa de 07/12/2026: o CHEFE aprovou o reconhecimento da unificação e solicitou este registro. BOOT `01600a508a7a` e LEIA `3b5ec5ebe78d` consultados pela conexão GitHub. Localização visual, PID, porta e revisão da instância não foram medidos nesse turno; não são invariantes. Aceite conversacional não prova consumo automático intersuperfícies. Referência de preservação do código DEV: [PR #2251](https://github.com/ServerVpss/CentralDark/pull/2251); aprendizado complementar à convergência pelo atualizador abaixo.
+<!-- /CENTRALDARK_HARNESS_IDENTIDADE_MEMORIA_RECONCILIADA_20261207 -->
+
+<!-- CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+## Aprendizado — edição viva e convergência pelo atualizador (06/12/2026)
+
+**Ensinamento do CHEFE:** editar e visualizar o CentralDark Harness OS no DEV, localizar e corrigir a falha em tempo real, testar e publicar o delta aprovado na MAIN. A oferta de atualização pode ser consequência do próprio trabalho que já está visível no DEV, somada às contribuições válidas de outras frentes. Não confundir oferta de atualização com defeito ou divergência funcional, nem interromper o ciclo para instalar cada commit.
+
+**Aplicação:** distinguir conteúdo DEV/WIP, SHA local, MAIN remota, revisão ofertada e artefato instalado. Reutilizar o atualizador nativo no momento adequado, preservar alterações não publicadas e sessões; em erro real, corrigir e retestar o menor cone causal, preservando o último verde e os gates existentes. Publicação e aplicação no runtime têm provas diferentes.
+
+**Owner único:** [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), publicado na MAIN em [3686e60d](https://github.com/ServerVpss/CentralDark/commit/3686e60d6fff5a941e86c0ac4f3bda4ab298c15b); [recibo da decisão #2236](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7469908565). Este registro é aprendizado operacional e não prova igualdade das revisões, atualização concluída ou adoção por todos os agentes.
+<!-- /CENTRALDARK_LIVE_DEV_UPDATE_CONVERGENCIA_20261206 -->
+
+<!-- CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+### Complemento do CHEFE — edição viva com isolamento por caso (12/12/2026)
+
+**Intenção aprovada pelo CHEFE:** “Isolamos o caso, não o produto.” Manter uma arquitetura e fonte de código canônicas, sem exigir duas instalações completas e permanentes de DEV e PROD. A PROD CONTABO é o ambiente principal; a DEV CASA é bancada sob demanda para o caso que realmente exige isolamento. Trabalhar diretamente no componente necessário, visualizar, testar, corrigir e repetir em tempo real. O CHEFE aceita erros transitórios do site/interface durante intervenções internas autorizadas; isso não dispensa recuperação nem autoriza indisponibilidade indiscriminada a terceiros.
+
+**Receita:** recuperar o [Live Editing Fabric](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md), owner, checkpoint, último verde, base/HEAD, dependências e raio de impacto; delimitar o caso e o escritor único; preservar o estado anterior recuperável; editar o menor delta no owner existente; usar HMR quando suportado ou micro-deploy/reload/restart somente do componente afetado; conferir efeito real, corrigir/regredir e repetir até o FIXED_POINT; versionar e reconciliar a MAIN e o runtime, com recibo, rollback e readback. Evitar rebuild integral, ambiente duplicado, lockfile, gateway, serviço ou executor paralelo sem necessidade comprovada. A Casa/WSL só deve ser iniciada sob demanda autorizada; preparação e compilação pesada podem usar a bancada ou o runner autorizado.
+
+**Limites:** alterações estruturais, dados, migrações, autenticação, permissões, segredos e operações de alto impacto exigem isolamento e gates proporcionais já vigentes, incluindo aprovação humana quando aplicável. Preservar dados, acesso administrativo, sessões, reversibilidade, branch protection e ONE_WRITER. Não expor HMR de desenvolvimento publicamente nem substituir validação por erro tolerado. Não confundir alteração visível, commit, deploy e prova do runtime. O método amplia a intenção de uso do Live Editing Fabric sem criar outro owner nem revogar regras superiores.
+
+**Evidência e próximo cursor:** decisão explícita do CHEFE nesta conversa de 12/12/2026; BOOT `1ae5dbb697ef`, LEIA `83aa6b6680be`, owner Live Editing Fabric `92c3e457773a` na MAIN `0f9e30d7d92f`. Registro de intenção e aprendizado; nenhum teste HMR em produção, deploy, indisponibilidade ou adoção automática foi comprovado por este registro. Reutilizar a receita e validar o próximo caso real autorizado antes de declarar FIXED_POINT. Complemento ao aprendizado de 06/12, sem nova numeração NeuroLink.
+
+**Complemento prático — ajuste cirúrgico em quatro campos (12/12/2026):** o molde curto é uma projeção do Live Editing Fabric e da especificação antes da delegação, não outro método. A proposta inicial de três linhas foi refinada pelo CHEFE para explicitar o destino da escrita. Resolver:
+
+- **Alvo:** arquivo/componente exato e efeito desejado.
+- **Trava:** o que preservar, inclusive dados, autenticação, rotas, sessões, outros componentes e alterações alheias fora do escopo.
+- **Prova:** teste observável na mesma superfície real, log/health ou aceite proporcional; corrigir o menor cone causal ou recuperar o último verde.
+- **Onde:** ambiente, owner e caminho efetivos; DEV vivo, PROD CONTABO com caso isolado autorizado, staging existente quando pertinente, ou scratch canônico descartável. Identificar o destino e conferir o realpath antes de escrever; runtime/Casa/checkout ativo não são scratch. Reset/clean somente no scratch canônico com os cadeados existentes.
+
+A IA extrai os quatro campos da fala natural do CHEFE, do checkpoint e do contexto comprovado; não exigir formulário, repetir perguntas respondidas ou ampliar autorização. Reutilizar visualização/preview isolado quando suportado no ambiente existente. A referência ao ritmo iterativo do Lovable não cria dependência nem comprova integração. Não instalar outro motor, criar novo protocolo ou duplicar permanentemente ambientes.
+
+**Loop rápido ≠ promoção:** no owner vigente, `GROSS_DELTA_ALLOWED_IN_FAST_LOOP=true` admite rascunho rastreável, `GROSS_DELTA_MUST_BE_TRACKED_AND_REFINED=true` exige refino e `RUNTIME_EFFECT_REQUIRED_FOR_RUNTIME_CLAIM=true` exige prova do efeito. Herdar o backcheck adaptativo: `FORWARD_WINDOW_DEFAULT=20`, `BACKCHECK_WINDOW_DEFAULT=5`, `REWIND_ON_LOCAL_ERROR_DEFAULT=1`, `WINDOWS_ARE_ADAPTIVE=true`; são referências, não contagens rígidas nem reauditoria integral. Corrigir e retestar apenas a fronteira causal, manter o mesmo fio e receipt. Preview/teste, promoção versionada, deploy e efeito real são provas distintas. Para mudanças sensíveis (Auth, cofre, produção de alto impacto, A08 e merge), o molde curto não substitui especificação, checkpoint, gates, aprovações e evidências pertinentes; usar YAML/HUD completo quando o contrato da missão exigir. Não registrar segredo ou token opaco. A missão de pareamento #2236 e o rebase A08 permanecem separados; este aprendizado não declara PAIRED_VERIFIED nem executa nenhum desses casos.
+
+Referências: [owner canônico](MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md) (blob `92c3e457773a`); material apresentado pelo CHEFE: [Preview e teste](https://docs.lovable.dev/features/projects/preview) e [práticas de prompting](https://docs.lovable.dev/prompting/prompting-one).
+<!-- /CENTRALDARK_LIVE_EDITING_CASE_ISOLATION_20261212 -->
+
+<!-- CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+### Aprendizado — decomposição autônoma da intenção e reuso de consultas (12/12/2026)
+
+**Decisão do CHEFE:** uma única ordem deve produzir todas as frentes úteis necessárias à entrega, não uma sucessão de microautorizações. Recuperar contexto e owner → distribuir frentes independentes conforme capacidade real → resolver e integrar dependências sob ONE_WRITER → conferir e entregar resultado consolidado. Reutilizar o roadmap, o checklist e as provas já existentes. Pergunta ou observação não amplia autorização.
+
+**Caso observado:** na revisão do EXECUTION_FIRST_PROTOCOL, a SOL recuperou BOOT/LEIA, conferiu o owner, enumerou 54 PRs abertas, reconciliou sobreposição de arquivos, reutilizou o PR #2282, publicou o delta de entrega visual de 14 linhas sem exclusões no commit `77e5055a66d56b12a53d50657dd6b4c9c4b9bfb9` e conferiu seu conteúdo. O CHEFE aprovou a execução de múltiplas frentes numa rodada. Houve consultas em lotes; simultaneidade de agentes e merge na MAIN não foram comprovados.
+
+**Melhoria incorporada:** reduzir o custo das consultas reutilizando resultados completos por revisão e escopo. Guardar no rastro existente repositório, MAIN, número da PR, base comum/HEAD, cobertura dos caminhos, conclusão de paginação, fonte e momento. Atualizar metadados em lote e revalidar só deltas, lacunas e conflitos reais. A retomada deste registro encontrou a mesma MAIN `0f9e30d7d92f`, 54 PRs abertas e nenhuma atualização posterior ao commit anterior fora do próprio #2282; aproveitou o inventário anterior e releu os quatro PRs com caminhos em comum (#2271, #2237, #2236, #2171), confirmando trechos distintos. A relação anterior não continha todos os HEADs em formato reutilizável; não alegar identidade exata de todo o inventário antigo apenas pela data. Guardar o snapshot atual de referências no mesmo rastro para comparação futura. Sem repetir varredura integral ou criar infraestrutura de cache. Ganho em tempo e custo monetário não medidos.
+
+**Owner e limites:** [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol) e [preflight existente](../../RULES.md#alterar-arquivos-sem-perder-continuidade); [rastro #2282](https://github.com/ServerVpss/CentralDark/pull/2282). Aplicar a projetos presentes e futuros que consumam o método, preservar gates obrigatórios, escopo, consentimento e trabalho alheio. Prova documental não demonstra adoção por todos os agentes. Não criar numeração, sistema de memória ou governança concorrentes.
+<!-- /CENTRALDARK_EXECUTION_FIRST_FANOUT_REUSE_20261212 -->
+
+<!-- CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+### Aprendizado — !MCCC: assimilação contextual e propagação (12/12/2026)
+
+**Intenção do CHEFE:** reproduzir a lógica de trabalho sem precisar receber novamente toda a instrução. O método recebe o nome !MCCC — Método Cooperativo, Comparativo e Cumulativo; integra as receitas existentes, não cria outro sistema. Recuperar/inventariar → comparar → reutilizar → corrigir → executar → contraprovar → cristalizar → continuar.
+
+**Evidência delimitada:** o CHEFE identificou a recuperação espontânea da lógica e da estrutura de continuidade nesta conversa. A comparação Casa × MAIN do Update Tauri e o trabalho cooperativo do MCP #2236 foram registrados no [rastro mestre](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7652856742) como exemplos pontuais. O aprendizado não prova alteração de pesos, consciência, persistência entre sessões ou adoção geral. Reconhecer a solução não equivale a executá-la. Falha de readback exige reconciliar o efeito antes de repetir a ação.
+
+**Cristal e validação:** aplicar [RULES — Execution First](../../RULES.md#centraldark_execution_first_protocol), [Skill Mãe](../../.agents/skills/centraldark-operational-method/SKILL.md) e !EVOLVE; recuperar o método sem recolagem, provar tarefa inédita, preservação do último verde diante de falha, retomada em sessão nova, transferência de aprendizado e regressão por consumidor autorizado. Medir intervenções e diagnósticos repetidos somente com denominador e condições definidos. DOCUMENTED, SYNCED, LOADED e EFFECT_PROVEN são estados distintos; nenhuma sincronização é automaticamente assimilação. A [incorporação candidata na Skill Mãe](https://github.com/ServerVpss/CentralDark/commit/70977657f212346ab91b1c32642271156070358d) teve readback e contraprova de escopo; MAIN, FULLSYNC e efeitos por consumidor continuam pendentes. DELTA_ID=CD-MCCC-PROPAGACAO-20261212.
+<!-- /CENTRALDARK_MCCC_PROPAGACAO_20261212 -->
+
+<!-- CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
+## Contraprova de sintaxe — YAML duplicado e template literal JavaScript (06/12/2026)
+
+**Origem comprovada:** revisão e correção da PR [#2246](https://github.com/ServerVpss/CentralDark/pull/2246), integrada pelo commit [8a3bcd2835c9](https://github.com/ServerVpss/CentralDark/commit/8a3bcd2835c9f76735346ab76820dce58b295b76).
+
+- **Caso YAML:** na Gramática SOL, o mapa `mapa_visual_semantico_20261119` recebeu uma segunda chave `labels:` no mesmo nível. Chaves duplicadas podem fazer o parser sobrescrever silenciosamente o primeiro mapa. A correção colocou os campos de continuidade sob `continuity:` e preservou um único `labels:`. O teste existente passou a exigir exatamente uma chave `labels:` nesse mapa e a presença de `continuity:`. Correção registrada no commit [d9032169ad52](https://github.com/ServerVpss/CentralDark/commit/d9032169ad52f229b38daf27e1e28e24109e22c5).
+- **Caso JavaScript:** as instruções MCP `PIVETE_BOOT_INSTRUCTIONS` são conteúdo de uma template literal. Crases Markdown inseridas sem escape poderiam encerrar a string antes do fim e quebrar a sintaxe do arquivo. As crases literais foram escapadas no próprio texto da instrução; correção registrada no commit [266f5a197f85](https://github.com/ServerVpss/CentralDark/commit/266f5a197f8586819eb8bd593aa1e7b950452531).
+- **Regra reutilizável:** durante a contraprova, olhar também o contêiner que interpreta o conteúdo. Texto Markdown dentro de JavaScript continua precisando respeitar JavaScript; YAML precisa rejeitar chaves duplicadas, além de passar por estrutura e contrato do consumidor. Reutilizar a [skill yaml-validation-house-standard](../../.agents/skills/yaml-validation-house-standard/SKILL.md) para YAML e a Skill Mãe para a validação do arquivo hospedeiro. Não criar parser ou gate paralelo.
+- **Teste de regressão:** o teste existente `test_operational_closure_uses_emoji_first_and_hides_machine_cursor` protege a unicidade de `labels:` e a separação `continuity:`. Esta evolução acrescenta uma contraprova de sintaxe JavaScript: o arquivo MCP correto deve passar em `node --check`, e uma cópia de teste com uma crase literal sem escape deve falhar. O resultado dessa nova contraprova depende da execução do teste no candidato/CI; não declarar PASS antes do recibo.
+- **Limite:** o merge da PR #2246 comprova que as correções documentais chegaram à main, mas não comprova por si só compilação/handshake do MCP em produção nem adoção por todos os consumidores.
+- **Readback desta cristalização (06/12/2026, Bahia):** a PR #2247 foi integrada; merge commit `6c53c5c5b9477b1a786dbe7850cbb0c3228b700b`; a `main` foi relida em 4/4 arquivos. Os workflows CI, Nix, Docker e COSTURA terminaram `startup_failure` sem jobs retornados; portanto, o novo teste `node --check`/contraprova negativa ainda não tem execução comprovada e permanece PENDENTE. Não declarar compilação, handshake ou consumo em runtime.
+
+**Mnemônico:** `VALIDAR O TEXTO + VALIDAR O CONTÊINER + TESTAR O CONSUMIDOR`.
+<!-- /CENTRALDARK_CONTRAPROVA_YAML_TEMPLATE_LITERAL_20261206 -->
+
+
+<!-- CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
+## Aprendizado — CentralDark Desktop Commander próprio, Casa e Contabo (06/12/2026)
+
+**Decisão do CHEFE:** conhecer a localização, função, dependências e estado de cada peça antes de criar qualquer componente. Reconciliar o owner existente, preservar o que funciona, não criar arquitetura, catálogo, motor, memória ou rotina paralela.
+
+**Mapa de recuperação (snapshot histórico; medir CURRENT antes de operar):**
+- Fonte oficial: `ServerVpss/CentralDark@main`. Módulo `CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/` (sem sufixo -main); motor em `src/`, entrada compilada `dist/index.js`, CLI `centraldark/cli.mjs`, web `web/`, dependências `package.json` e `package-lock.json`. O fornecedor original permanece referência de melhorias seletivas, não autoridade sobre o produto.
+- Casa: checkout `F:\CentralDark`, entrada do fork em `CentralDark-Core\apps\modulos\mcp\CentralDark-DesktopCommanderMCP\dist\index.js`. CentralDark Casa Commander em `%LOCALAPPDATA%\CentralDark\Casa-Commander`, launcher existente `Launch-Casa-Commander.ps1`, agente `CentralDark-Casa-Agent.mjs`, binding `CENTRALDARK_CASA_ENGINE_ENTRY`, loopback 9101. Agente Remoto v0.1.8 é superfície do mesmo produto; pareamento não equivale a autorização de execução.
+- Contabo: acesso pelo SSH nativo Windows `ssh.exe contabo`, checkout `/srv/centraldark/source`; MCP PROD `centraldark_mcp-mcp-1` porta 9100, DEV `centraldark_mcp_dev-mcp-1` porta 9102; instalação anterior `/srv/centraldark/desktop-commander` não é fonte canônica. Gateway central distribui chamadas ao executor autorizado na Casa; não precisa duplicar executor Windows na VPS.
+- Web DEV `https://dev.centralldark.com`; MCP DEV `https://mcp-dev.centralldark.com`; produção `https://mcp.centralldark.com`. DEV e PROD são ambientes do mesmo produto, não projetos independentes. Referências de infraestrutura: `infra/easypanel/README.md`, `docs/CONSCIENCIA/05-SSH-VPS.md`, `docs/DOMINIOS/API-CENTRALDARK.md`.
+
+**Receita e contraprovas já registradas:** Zod 4 incompatível com schemas existentes; restaurar Zod 3 conforme lockfile comprovado, não reescrever todos os schemas. Build isolado Node 22.23.5 e 17/17 testes; commit [424b4164b5c5](https://github.com/ServerVpss/CentralDark/commit/424b4164b5c51f1e90f85f8217ecadce910725cf). Agente antigo reutilizado na porta 9101 ocultava binding novo; troca controlada com mesma autenticação, PowerShell 7 para DPAPI e rollback preparado. Recibo [7451713524](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451713524): PID histórico 25628, fork próprio identificado, 10 ferramentas locais em tools/list, engine_connected=true e chamada real list_processes via MCP Contabo, catálogo central 159 preservado. Não confundir catálogo central com catálogo local nem atribuir todas as capacidades ao teste de leitura. [7451732549](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7451732549): tarefa CentralDark-Casa-Commander registrada AtLogOn, sem relógio extra. [Diário Casa](https://github.com/ServerVpss/CentralDark/pull/2210#issuecomment-7451732974): anomalias e correções.
+
+**Ganhos:** controle do código próprio, redução da dependência operacional do fornecedor, desenvolvimento separado da produção, recuperação por recibos, base para atendimento remoto comercial autorizado. Não há prova de economia, latência, escala comercial ou faturamento realizado.
+
+**Limites:** rota comprovada ainda CASA_TAILSCALE_NATIVE; MQTT desativado; autostart após login real não testado; fallback legado e tarefa do fornecedor ainda preservados; paridade de todas as ferramentas, múltiplos clientes e isolamento de sessões precisam de testes. Não tratar PID histórico como constante, HTTP 200 como prova de execução, pareamento como autorização, commit como deploy ou documentação como consumo por todos os agentes. Não registrar segredos.
+
+**NEXT_CURSOR:** recuperar PR #2236 e seus recibos, conferir runtime afetado, consolidar fallback no owner existente, validar pós-login, aposentar contingência somente após prova, reconciliar transporte e catálogo por menor delta. FIXED_POINT integral PENDENTE. PROMPT_SELF_CACHE_P15=UNKNOWN; KV_CACHE_P16=UNKNOWN (sem telemetria). Registro complementar sem renumerar NeuroLink.
+<!-- /CENTRALDARK_COMMANDER_OWN_FORK_E2E_20261206 -->
+
+
 <!-- CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+### Aprendizado — transição entre ferramentas com prova e !ANTECIPAR (13/12/2026)
+
+CHEFE determinou cristalizar integralmente a execução que atravessou GitHub, terminal, UIA, navegador, Casa e Hermes; preservar a intenção, selecionar capacidade autorizada, reconciliar o efeito antes de retry, recuperar último verde e prosseguir nas frentes independentes. A [receita existente de !EVOLVE](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) concentra F01–F17 e C01–C30 (não representa 30 testes executados). Feridas reais: leitura parcial, foco/picker, navegação involuntária, marcadores literais, save sem readback nativo, diagnóstico prematuro de cache e de dependência Hermes, espera de CI. A correção deve fechar efeito no alvo e registrar erro/recuperação, sem duplicar métodos nem contornar autorização. #2280 [F04](https://github.com/ServerVpss/CentralDark/pull/2280#issuecomment-7665642235) preserva o histórico; nova sonda encontrou Contabo ociosa porém sem elegibilidade para porta-de-entrada e ruamel presente na geração PM selecionada; dois replays skill_view passaram (9,406s e 4,078s, available, exit 0), com busca recursiva como etapa lenta observada. Ainda faltam execução individual dos casos, gate do novo HEAD, readback final e consumo por sessão. Evoluir L238 e !MCCC existentes, sem fabricar identificador de linhagem.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## Comunicação demonstrada, não anunciada — CHEFE (04/12/2026)
 
 - **Observação:** rigor visível demais transforma conversa em papelada; mudar apenas o estilo de escrita não muda a qualidade de compreensão, construção ou entrega.
@@ -16,7 +238,56 @@ updated: 2026-08-27
 - **Limite:** publicação documental não prova consumo por todos os clientes. Cada consumidor deve ser testado pelo mecanismo existente antes de ser declarado atualizado.
 - **Anti-receita:** não recitar princípios, não elogiar por reflexo, não substituir execução por plano, não despejar telemetria em conversa normal e não fabricar resultado.
 - **Owners:** SOUL-SOL para identidade; Gramática SOL para adaptação linguística; Padrão de Resposta para apresentação; Skill Mãe para execução. Nenhum owner novo.
+
+<!-- CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
+**Complemento do CHEFE — inteligência técnica por dentro, linguagem humana por fora (12/12/2026):** o CHEFE relatou que conduz manualmente uma mesa de revisão entre ChatGPT/SOL, Gemini e a superfície identificada por ele como 4 Hydrogen. Encaminha a resposta técnica de uma IA para outra simplificar, questionar a intenção e devolver sugestões úteis. O CHEFE conserva a direção e a decisão final; a SOL aproveita somente o delta útil, verifica o fundamento no owner e executa/contraprova quando autorizado. Gemini e Hydrogen foram usados como exemplos contextuais de tradução, revisão e refinamento da intenção, não como papéis rígidos ou integrações comprovadas. Não confundir consenso entre modelos com verdade nem inventar acesso, delegação, ACK, identidade técnica de modelo ou autonomia.
+
+**Comunicação:** aplicar o [Padrão de Resposta](PADRAO-RESPOSTA-SEGREDO-CHEFE.md), a Gramática SOL e o [Baianês e resenha regional](BAIANES-E-RESENHA-REGIONAL.md) existentes. Falar PT-BR natural, cadência baiana, humor contextual, referências bíblicas verdadeiras com paráfrase identificável, emojis semânticos e inteligência técnica. Não repetir bordões nem forçar metáforas. Em ações úteis de pesquisa, leitura, execução, diagnóstico, correção e teste, narrar brevemente os fatos observáveis durante o trabalho, sem expor raciocínio privado, inventar versículos/provas, repetir avisos ou atrapalhar o ritmo. Pergunta simples recebe resposta simples; ordem clara recebe ação e resultado primeiro. Preservar literalmente caminhos, comandos, IDs, logs, evidências, limites e autorização nos registros técnicos. Explicar ao CHEFE em palavras comuns e manter a profundidade técnica na execução.
+
+**Auréola / princípio do CHEFE:** 1 Tessalonicenses 5:21 — “Examinai tudo. Retende o bem.” Aproveitar a contribuição útil de cada IA, descartar redundâncias, corrigir o que falhar e preservar o que funciona. A narrativa é comunicação, não prova. Este registro é aprendizado declarado nesta conversa; não comprova integração automática entre os modelos, mudança de personalidade, instalação ou consumo por todos os agentes. Reutilizar os owners existentes, sem nova skill, sistema ou memória paralela.
+<!-- /CHEFE_COMUNICACAO_MULTIMODELO_CLAREZA_20261212 -->
 <!-- /CHEFE_COMUNICACAO_DEMONSTRADA_20261204 -->
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+## EVOLVE — cristalização incremental por execução (04/12/2026)
+
+- **Decisão humana:** registrar aprendizado material a cada execução, ainda que a missão permaneça incompleta; revisar cristais anteriores, preservar ganhos, identificar regressões, melhorar o método existente somente com prova.
+- **Exemplo observado:** na integração Desktop, Hermes CLI e Codex leram em paralelo com SOL como escritora; a rodada anterior registrou 111/113 e a reexecução focada 17/17 (não uma suíte global única), com diagnóstico de tradução e rótulos. [Rastro #2172](https://github.com/ServerVpss/CentralDark/pull/2172#issuecomment-7426941773). É exemplo de aprendizado parcial, não série longitudinal comprovada.
+- **Lei/owner:** [RULES.md — EVOLVE](../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve); A-Evolve, AlphaEvolve, Evo-Harness, MUSE-Autoskill e comércio agêntico referenciados na receita. Preservar as provas anteriores e não confundir documentação, teste e deploy.
+- **Continuidade (06/12/2026):** aprendizado útil validado não termina no registro. A mesma [receita !EVOLVE](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve) define a recuperação sem a conversa original, a contraprova por consumidor e a conferência do relógio existente. Sem evidência nova, preservar o último estado; sem prova de execução, não marcar herança ativa.
+- **Estado:** decisão documentada em candidato do PR #2235, consumo por runtime e série de evolução real pendentes. Entrada complementar não numerada; não alterar a linhagem NeuroLink por ritual.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
+<!-- CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
+## Alertas operacionais com transição e evidência (06/12/2026)
+
+**Quando usar:** alertas de manutenção CentralDark destinados ao CHEFE. Vale para todo consumidor autorizado, independentemente de agente, modelo ou provedor. BOOT → LEIA → Skill Mãe encaminham para a [Gramática SOL](01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml), que decide quando emitir, e o [Padrão de Resposta](PADRAO-RESPOSTA-SEGREDO-CHEFE.md#-apresentação-do-alerta-operacional), que define apresentação e conteúdo. Não aplicar a conversas casuais. Preservar Sentinela, Guardião, memória, responsabilidades, permissões e o mesmo relógio de 10 minutos. Nenhuma Skill, memória ou monitor paralelo.
+
+- **Reconciliar antes de alertar:** mesma entidade, ambiente e revisão; comparar último estado verificado → atual. Só notificar descoberta, agravamento, recuperação, bloqueio material novo ou decisão necessária. Se a releitura repetir o estado, registrar quando útil e não alertar. Sem leitura atual, rotular **última medição**, sem apresentar como diagnóstico atual.
+- **Lição:** medir sem confundir sintoma, linha que emite erro e causa. Referência e horário ausentes não viram PASS. O estado anterior → atual só vale quando a comparação é pertinente ao mesmo alvo.
+- **Contraprova recuperável:** no [recibo das 19h29](https://github.com/ServerVpss/CentralDark/pull/2237#issuecomment-7466247569) e na [medição seguinte das 19h43](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7466396697), Hermes Contabo permaneceu **0/1 → 0/1**. Essa repetição, sozinha, não dispara alerta. O erro `hermes-not-found` do [launcher SSH, linhas 240 e 271](https://github.com/ServerVpss/CentralDark/blob/c666dd44402fb13ee33dfe65ab9fc2158040dd23/apps/desktop/electron/remote-lifecycle.ts#L235-L272) é outro sintoma e não prova a causa da réplica. Retomar com erro do Swarm ou linha causal da tarefa exata, sem repetir alerta nem abrir outro Hermes.
+
+**Recibo e limite:** [PR #2245 e contraprova 3/3 da primeira revisão](https://github.com/ServerVpss/CentralDark/pull/2245#issuecomment-7466784464). Relógio existente relido; bancada e herança documental não confirmam alerta real nem carregamento por todo consumidor. Para fechar, reler o ref integrado pelos consumidores existentes e verificar a saída ou a supressão de um caso, com caminho, linhas, SHA e recibo por consumidor.
+<!-- /CENTRALDARK_ALERTAS_OPERACIONAIS_EVIDENCIA_20261206 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+## Limite de chamadas do conector — recuperar por lotes menores (04/12/2026)
+
+- **Falha observada:** na preparação da cristalização !EVOLVE, o conector retornou `Code Mode exceeded the maximum number of tool calls` antes de atualizar a branch. Não confundir interrupção do despacho com falha de todos os objetos ou com quota de API.
+- **Correção executada:** HEAD preservado, preparação em dois lotes de seis, árvore e commit únicos com base esperada, atualização sem force e readback 12/12 (+94/-0) no commit `be9f0f75fc21b4d761a141737da1241476300bfa`. [Recibo comprovado](https://github.com/ServerVpss/CentralDark/pull/2235#issuecomment-7427084834).
+- **Cristalização:** em futuros limites por despacho, dividir operações autorizadas em lotes menores, reaproveitar resultados confirmados, conferir o efeito e ref antes de repetir escrita e enviar apenas o restante. Respeitar Retry-After, cotas globais, aprovações e um escritor por escopo; tamanho é adaptativo. Não trocar identidade para burlar limites.
+- **Reuso obrigatório:** [RULES.md](../../RULES.md#retomada-em-lotes-seguros), [receita da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#retomada-em-lotes-seguros), BOOT delta_util_contract.connector_batch_recovery e LEIA. Registro complementar, sem renumerar NeuroLink. Prova de um despacho GitHub; aplicação por outros conectores exige contraprova própria.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+## Especificação antes da delegação — teste como juiz (04/12/2026)
+
+- **Fonte:** ensinamento trazido pelo CHEFE: agentes podem errar com confiança e abrir PRs atraentes que resolvem outro problema; ambiguidade escalada pelo gerente multiplica retrabalho. Esta é uma lição de experiência apresentada pelo humano, não um incidente ou estatística CentralDark comprovados.
+- **Decisão:** quatro controles: tarefa pequena (porte aproximado de meio dia humano), aceite escrito antes de delegação, teste automatizado pertinente como juiz antes de merge, fronteiras humanas para segredos, migrações em produção e exclusões operacionais. O trabalho humano desloca-se para decomposição, critérios, decisão e revisão.
+- **Reuso:** aperfeiçoar aprendizado #176 / HEREDITARY_CRITERION_DNA, com [RULES.md](../../RULES.md#especificação-antes-da-delegação), [receita herdada](../../.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente) e BOOT. Não criar outro gerente, gate, formulário ou fluxo de aceitação. Não exigir microaprovação de tarefa clara. Se persistir ambiguidade que muda o resultado, reconciliar antes da mutação dependente.
+- **Contraprova futura:** comparar especificação/aceite com efeito, testar no mesmo HEAD, conferir retrabalho e ausência de regressões. Revisão humana de exclusões inclui rastro, alvo e preservação; a nova condição prevalece sobre faxina operacional automática sem aprovação. Agente não executa migração em produção nem manipula valores de segredo; uso opaco autorizado pelo runtime permanece.
+- **Estado:** ensinamento registrado como decisão candidata no PR #2235; consumo e enforcement por runtime ainda requerem testes próprios. Entrada complementar, sem renumerar NeuroLink.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 
 <!-- CENTRALDARK_APRENDIZADO_DIRETORIOS_PONTO_20261205 -->
 ## Aprendizado — diretórios com ponto, configuração e memória dos agentes (05/12/2026)
@@ -38,18 +309,16 @@ updated: 2026-08-27
 - **NEXT_CURSOR:** reconciliar referências e receitas existentes e provar o replay na próxima operação autorizada.
 <!-- /CENTRALDARK_MICHELIN_EXCELENCIA_CONSISTENTE_20261206 -->
 
-<!-- NEUROLINK_GLOBAL_BEGIN -->
-## 🧠 NeuroLink global — duas frentes
+<!-- CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
+## Aprendizado — mapa de infraestrutura deve resolver cliente, alvo e runtime (06/12/2026)
 
-- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
-- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
-- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
-- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
-- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
-
-<!-- NEUROLINK_GLOBAL_END -->
-
-
+- **Erro causal:** `AGENTS.md` ainda elevava a prova SSH Git de 11/10 (alias Segredo-VPS / servidor antigo) a instrução ativa genérica. Outras receitas diziam apenas ssh contabo, sem fixar a superfície Windows que detinha a identidade autorizada. A execução iniciou SSH de dentro do openKylin, recebeu Permission denied e criou atrito de senha desnecessário.
+- **Contraprova real:** PowerShell nativo Windows SEGREDO, `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` → vmi3790535 / root / /root, exit 0 sem prompt. Não alterou SSH nem chaves. Reusar cliente, alias, identidade e alvo existentes; não trocar rota por semelhança de nome.
+- **Aprendizado aplicado:** atualizar instruções vigentes, não somente adicionar lembrança. [Owner SSH](05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026), [Hermes API](../../infra/api/hermes/README.md#current--06122026) são mapas especializados existentes. BOOT, LEIA, AGENTS, RULES, SOUL e Skill Mãe apontam para eles; recibos antigos ficam históricos. Não confundir Forja WSL2 com Contabo, alias/IP legado com destino vigente, snapshot de Docker com configuração autorizada.
+- **Achado subsequente:** SSH PASS, MCP HTTP 200, Hermes container UP; URL privada MISSING e DNS EAI_AGAIN/ENOTFOUND. A autenticação SSH não implica API autenticada ou deploy. Compose produtivo usa dois arquivos, não substituir pelo snapshot antigo.
+- **Limites:** nenhum segredo, porta, serviço, SSH config ou runtime alterado na reconciliação; prova de consumo da nova documentação pelos executores locais ainda pendente. Registrar esta seção complementar sem renumerar NeuroLink ou criar outra Skill/owner.
+- **NEXT_CURSOR:** validar consumo do mapa por agentes e corrigir DNS/binding Hermes pela rota administrativa autorizada, sem repetir a sondagem bloqueada nem promover o PR implicitamente.
+<!-- /CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
 
@@ -1207,6 +1476,14 @@ O validador agora exige checksum externo, manifest único, metadados internos, c
 - **Contraprova:** se o executor apenas reformula o que o CHEFE acabou de dizer, repete ressalva já absorvida, volta a uma regra anterior sem delta ou força o CHEFE a ensinar novamente conhecimento já cristalizado, o ciclo falhou.
 - **Sinal de sucesso:** uma fala do CHEFE gera hipóteses/caminhos úteis, o sistema elimina o que não se sustenta, incorpora o que se torna verdadeiro e o próximo executor começa desse ponto mais alto.
 
+
+<!-- CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
+**Complemento do aprendizado 115 — continuidade entre mensagens e prevenção de ressalva repetitiva (07/12/2026).**
+- **Caso real:** no fork OpenBot, o [PR #1 mergeado](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/1) preservou as alterações de integração; MAIN `c32800dd25d215b2408bd9e2915acf8a9c0ee3e6`. Após provar que a worktree de reconciliação não tinha delta exclusivo rastreado, o agente a removeu. Ao atualizar o checkout principal, criou o stash `377683d204ce46ca8327d77a3be8335dadb31c93` antes da comparação semântica, apesar de já conhecer a integração publicada. O CHEFE precisou cobrar a limpeza. A comparação final confirmou a mesma finalidade e lógica de atualização e janela nativa nos dois stashes (`377683d204ce`, `4440fd142e9d`); ambos foram removidos, com readback `STASH_COUNT=0`, `TRACKED_DIRTY_COUNT=0`, MAIN local igual à remota e diretório de dados locais preservado.
+- **Causa:** precaução automática aplicada antes de recuperar a prova pertinente e discriminar a diferença real entre os checkouts. Verificar o novo checkout era legítimo; repetir a conclusão e criar uma pendência sem testar sua necessidade não era.
+- **Receita:** recuperar a conclusão e sua evidência no fio → conferir somente mudança material de alvo/SHA/condições → reutilizar o que continua válido → preservar apenas o conteúdo realmente exclusivo ou ainda desconhecido → executar → fechar resíduo autorizado → readback. Aplicar [EXECUTION_FIRST_PROTOCOL](../../RULES.md#centraldark_execution_first_protocol), complemento `CENTRALDARK_CONTINUIDADE_PROVA_20261207`. Não transformar leitura obrigatória de governança em reinício de diagnóstico, nem memória em prova de estado vivo.
+- **Limite da prova:** sincronização do código e limpeza dos stashes foram observadas; build e funcionamento da versão 0.85.0 não foram certificados por essa operação. Registro da regra não prova consumo universal.
+<!-- /CENTRALDARK_CONTINUIDADE_PROVA_20261207 -->
 
 ### 116. Hermes local Casa vira corpo de controle da mesma CentralDark; VPS entra por capability provada, não por endpoint presumido
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L116`; `PREV_GLOBAL_UID=L115`; `NEXT_GLOBAL_UID=L117`; `LEGACY_LEARNING_NUMBER=116`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
@@ -3177,6 +3454,18 @@ TAMO JUNTO NA FORJA, MEU PIVETE! 🦜🤝💎💚
 - **Aprendizado:** Regra: `action_required` em `gh run list`/`actions/runs` é um portão de aprovação do GitHub, não um resultado de execução; nunca reportar "sem CI" ou "travado" sem primeiro medir o `conclusion` real dos runs — pode estar represado esperando `POST .../actions/runs/{id}/approve`. Antes de mergear qualquer PR com fails visíveis, cruzar o nome exato da falha contra pelo menos um PR independente (ou a própria main via `commits/main/check-runs`); falha idêntica em contexto não relacionado é baseline, não regressão introduzida. Mergear em lote (squash + delete-branch) é seguro quando cada PR passa por essa checagem individual — não decidir "todos parecem verdes" sem o receipt por PR. Sequência provada nesta sessão: #1822→#1821→#1820→#1808→#1774, main avançou de `a356b18a` para `88f49b8b`, 4 branches deletadas, zero regressão nova introduzida (confirmado via `mergedAt`/`mergeCommit` reais pós-merge, não suposição).
 
 
+<!-- CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+## Aprendizado — prévia leve e integração cumulativa do Grafo Vivo (15/12/2026)
+
+**Causa medida:** Vite da prévia encerrou com FATAL ERROR: Zone Allocation failed - process out of memory; porta 4173 sem listener. Grafo 4178 continuou HTTP 200. Não confundir falha local de compilação com gateway/Hermes ou falha da fonte HTTPS. RAM livre medida na recuperação: 4,06 GiB de 23,91 GiB; não presumir causa global de memória.
+
+**Correção provada, restrita à bancada:** esbuild gerou bundle estático (exit 0), reaproveitando CSS do Desktop. A primeira contraprova revelou iframe em coluna de 218 px; a geometria mediu viewport de 209 px. Corrigir o grid do shell de teste, sem mudar o shell do produto por essa causa isolada. Reexecutar Playwright: seis abas, 260 nós de amostra, busca demo-001, 2D, navegação Estação Dot/Checklist; PAGE_ERRORS [], BROWSER_EXIT=0. O build estático não é o pipeline definitivo Olympus; não fixar portas de bancada em release.
+
+**Recibo preservado na Casa:** F:/.tmp/cd-graph-lens-preview-m0yivrdu/desktop-integration-candidate/desktop-obsidian.png SHA-256 842b257c96a694d297f5391c0f262ec22a4969b3c34c606e948723853b8caaea; static/app.js SHA-256 5d1d58f4b1ecea9432ce615a81c05af7a28eb7520e688ab84cb5120e53aeede3; browser-check.cjs SHA-256 a25efb64369c00a3165e231d1c2bff966119f157d07f7a468a060b3726bf0053. Releitura 06:04 Bahia: 4173 e 4178 HTTP 200, 4177 sem listener; fonte grafo.centralldark.com ainda 525.
+
+**Aprendizado arquitetural:** 2D e 3D são visões da mesma fonte; Estado visual não prova telemetria. O núcleo representa foco, não consciência/atividade. Reutilizar página Obsidian, Estação e Checklist e os owners docs/BRAIN, docs/CONSCIENCIA, graph-panel e plugin; não duplicar autoridade nem simular voz do Dot. O contrato !MCCC/29 campos já existe e continua obrigatório. Aplicar somente o delta com prova; não criar outra skill/checkpoint. Handoff cumulativo pelo [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275) e [checkpoint](../../apps/modulos/checkpoint/obsidian-plugin-grafo-vivo.md). Sem novo UID de linhagem por inferência. [RASTRO com 29 campos](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7729573869).
+<!-- /CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+
 ### 194. Grafo Vivo quebrado 32h por escrita não atômica — causa raiz corrigida com tmp+renameSync
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L194`; `PREV_GLOBAL_UID=L193`; `NEXT_GLOBAL_UID=L195`; `LEGACY_LEARNING_NUMBER=194`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
 - **NeuroLink:** `LEARNING_ID=194`; `PREV_LEARNING_REF=193`; `NEXT_LEARNING_REF=195`.
@@ -3576,6 +3865,16 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
 - **Data:** 2026-11-13
 - **Contexto:** Na atualização do fork ServerVpss/hermes-agent, uma melhoria isolada de WhatsApp foi reaplicada sobre a main atual por cherry-pick. O clone completo do histórico foi maior que o necessário, mas a integração ficou limitada ao commit autorizado, com patch-id idêntico e testes verdes. Depois o repositório teve allow_auto_merge habilitado via gh CLI e o PR foi integrado.
 - **Aprendizado:** Aplicar REUSE_BEFORE_CREATE + KAIZEN: manter Hermes upstream como motor, o fork como camada controlada, e absorver apenas deltas úteis. Para mudanças isoladas, preferir fetch/partial clone mínimo em vez de baixar histórico completo; aplicar somente o commit/delta autorizado, verificar patch-id/diff, testar o cone afetado e só então promover. AUTO_MERGE deve ser política do repo + PR elegível, com readback do merge SHA. DOWNLOAD_SCOPE não deve exceder o necessário; INTEGRATION_SCOPE deve permanecer mínimo e provado.
+
+<!-- CENTRALDARK_FORK_UPSTREAM_FIRST_20261207 -->
+**Complemento do CHEFE — 07/12/2026 (aplicável a todos os forks e dependências herdadas):**
+
+> Qualquer problema que der conosco, você pega direto da fonte oficial, porque se a fonte oficial já passou por esse problema, a gente não precisa repetir esse problema.
+
+**Receita:** a cada falha, identificar o owner original e a versão afetada; consultar primeiro a `main`, releases, PRs, commits, issues e advisories oficiais pertinentes. Se o upstream já corrigiu o problema, reaproveitar o delta oficial comprovado (incluindo manifesto/lockfile, quando aplicável), preservar os deltas CentralDark e verificar compatibilidade, testes afetados e readback. Se a origem ainda não corrigiu, registrar a lacuna e só então aplicar o menor delta próprio no owner existente. Se o erro for específico do fork, adaptar apenas configuração/integração local. Não reinventar correções já existentes, não importar mudanças não relacionadas em uma correção isolada e não reduzir gates para fabricar PASS. A pesquisa oficial é precondição proporcional, não espera passiva por upstream. `UPSTREAM_FIX_FOUND != FORK_FIX_VERIFIED`.
+
+**Caso concreto — OpenBot 0.85.0:** [fork PR #2](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/2), HEAD observado `8641e3dba81052f1037e67e0b592d835c609b124`; [OpenBot oficial](https://github.com/nightly-labs/openbot/tree/311281b6162f4d27af0d4d79c77055ada2f2531e). [Vue I18n v11.4.14](https://github.com/intlify/vue-i18n/releases/tag/v11.4.14) e [correção oficial #2681](https://github.com/intlify/vue-i18n/pull/2681) já precedem v11.4.26; [advisory oficial](https://github.com/github/advisory-database/blob/main/advisories/github-reviewed/2026/12/GHSA-mp7h-j8pr-w35w/GHSA-mp7h-j8pr-w35w.json) apresenta faixa legada 7.x sem limite superior no evento e metadado `< 9.0.0`. Distinguir falha de cadastro do scanner e defeito de código; alerta OSV permanece falhando, não é PASS. Nova homologação nativa e merge do PR #2 pendentes. Casa preservada. 
+<!-- /CENTRALDARK_FORK_UPSTREAM_FIRST_20261207 -->
 
 ### 229. Feedback + readback fecham a ação; capability bloqueada não encerra a missão
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L229`; `PREV_GLOBAL_UID=L228A`; `NEXT_GLOBAL_UID=L230`; `LEGACY_LEARNING_NUMBER=229`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.

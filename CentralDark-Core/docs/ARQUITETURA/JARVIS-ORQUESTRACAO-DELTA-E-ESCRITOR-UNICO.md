@@ -133,6 +133,8 @@ MESMAS_FERRAMENTAS_FISICAS=NAO_GARANTIDO
 
 Leitura, busca e testes podem ocorrer em paralelo. Mutação concorrente no mesmo alvo permanece bloqueada até handoff explícito.
 
+**Cooperação e responsabilidade dinâmica (CHEFE, 11/12/2026):** uma escrita por escopo é uma condição temporária de execução, não propriedade de agente. Identificar sempre equipe/frente, agente e função, sessão quando pertinente, missão, escopo, responsável atual, estado, prova e próximo passo. Preservar execução ativa e cooperar em deltas independentes; se o escopo autorizado estiver parado e comprovadamente disponível, qualquer integrante capaz assume pelo handoff/lock existente e continua o mesmo método até o aceite. Nome histórico, silêncio ou ausência de ACK não prova disponibilidade. Resolver bloqueios e continuar frentes livres sem disputa de autoria, sem verificações redundantes, sem segundo owner, versões ou arquitetura paralela. [Decisão do CHEFE](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7608795210).
+
 **Execução por setores:** o agente coordenador autorizado (Hermes, Dot, SOL ou outro consumidor compatível) distribui somente tarefas independentes, reutilizando subagentes disponíveis. Cada tarefa recebe objetivo, alvo, escopo, responsável, dependências, critério de aceitação e recibo esperado. Setores de revisão e contraprova não editam o alvo do escritor. Alterações e testes usam ambiente isolado; produção e permissões não se ampliam por delegação. O coordenador cruza os recibos e registra no HUD vigente o que foi comprovado, relatado, falhou ou ficou pendente. Sem delegação, declarar a limitação e seguir com a execução autorizada, sem simular agentes. Retomar o menor delta pendente, não reiniciar o relatório.
 
 <!-- CENTRALDARK_CONTINUIDADE_MULTIAGENTE_UNIVERSAL_20261127 -->
@@ -194,6 +196,8 @@ CHEFE (INTENT_ID / GOAL / AUTORIZAÇÃO)
  → KAIZEN + RECIBO + APRENDIZADO COM PROVENIÊNCIA
  → NEXT_CURSOR → #ACORDAR E CONTINUAR A MESMA INTENÇÃO
 ```
+
+**SMART_ACK — costura recíproca:** aplicar a [receita de handoff existente](../CONSCIENCIA/02-PROTOCOLO-HANDOFF-IA.md#smart_ack--costura-recíproca-no-pr-equivalente). O PR equivalente e o RASTRO coordenam frentes disjuntas, revisão cruzada e convergência à MAIN. ACK pendente não paralisa trabalho independente; antes de mutar, reler HEAD, claims e lease real. Comentário não adquire lock, não aprova CI nem autoriza nova execução. Sem loop de mensagens ou promotor paralelo.
 
 **Handoff obrigatório entre abas/contas:** transportar o envelope mínimo acima e evidência verificável (caminho, SHA, horário, resultado, código de saída). Se não houver canal automático entre contas, recuperar pelo repositório e pelo recibo existente; não declarar que duas conversas compartilham sessão. Mudou HEAD? Reconciliar antes de escrever; outra caneta ativa no mesmo owner? Somente leitura. Ausência de prova significa UNKNOWN, nunca PASS. Novo erro: agrupar por causa raiz, não repetir 250 correções independentes. Bloqueio de uma rota não invalida canais saudáveis.
 

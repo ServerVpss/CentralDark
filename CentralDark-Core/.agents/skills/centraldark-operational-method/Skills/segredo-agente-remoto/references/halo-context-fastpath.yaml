@@ -1,0 +1,231 @@
+schema: centraldark.segredo.halo-context-fastpath/v1
+owner: segredo-agente-remoto
+updated: "2026-12-15"
+status:
+  recipe: PROVED_CASA_M1
+  native_runtime_loader: NOT_PROVEN
+  note: "Contrato legivel por maquina para o adaptador; YAML por si so nao executa input."
+
+entry:
+  sequence:
+    - CASA_ACCESS
+    - DEVICE_SEGREDO_RESPONDS
+    - REUSE_LAST_VERIFIED_FINGERPRINT
+    - HALO_CONTEXT_SCOPE
+    - READ_OR_ACT
+  do_not_repeat_when_fingerprint_valid:
+    - full_monitor_inventory
+    - full_window_inventory
+    - conversation_rediscovery
+    - control_rediscovery
+    - skill_rediscovery
+
+first_binding:
+  required_when:
+    - no_prior_receipt
+    - fingerprint_missing
+    - material_target_change
+  actions:
+    - resolve_authorized_device
+    - resolve_monitor_and_role
+    - resolve_app_window_conversation
+    - resolve_control_and_rectangle
+    - prove_halo_target
+    - prove_uia_patterns
+    - persist_runtime_fingerprint_and_receipt
+
+read:
+  halo_first: true
+  halo_state: working
+  scope: halo_target_bounds
+  reuse_cached_root_only_if_inside_scope: true
+  patterns:
+    - ValuePattern
+    - TextPattern
+  cua_required: false
+  cleanup: idle
+  rule: "Ler somente o cone necessario dentro do alvo Halo."
+
+act:
+  prerequisites:
+    - authorized_action
+    - cached_target_still_valid
+    - control_enabled
+    - empty_or_placeholder_or_exact_authorized_owned_draft
+    - no_uncertain_previous_delivery
+  cua_required: true
+  cua_anchor: cached_verified_control
+  poll_ms: 50
+  send_selector:
+    fingerprint_scope: [app_identity, window_identity, conversation_identity, control_identity]
+    pre_input: [authorized, focus_and_hit_test_if_applicable, known_draft_state, unique_target, deduplicate_in_history, no_uncertain_prior_effect]
+    prefer: enter_when_proven_for_fingerprint
+    live_composer_readback:
+      scope: current_prompt_and_footer_not_scrollback
+      require_current_fingerprint_and_anchor: true
+      textpattern_may_join_visual_rows: true
+    hermes_desktop_enter:
+      recipe: ENTER_ONCE_SAME_COMPOSER
+      reuse_verified_fingerprint: true
+      insert_once: true
+      exact_existing_draft: reuse_without_reinserting
+      readback_poll_ms: 50
+      polling_is_nominal_not_total_latency: true
+      no_fixed_extra_sleep: true
+      anchor: exact_editor_or_descendant_with_same_editor_runtime_id_and_root_hwnd
+      refresh_rectangle_only_if_changed: true
+      focus_settle_ms: 50
+      send: one_enter_after_exact_draft_focus_and_deduplication_guards
+      find_send_button: false
+      delayed_readback: preserve_unknown_and_reconcile_read_only_without_resend
+      delivery_requires: [round_marker_outside_editor, editor_empty]
+      separate: [send_attempt, delivery_readback, ack_readback, execution_started, mission_result]
+      continuation: distinct_correlated_delta_only_when_required_and_authorized
+      safety_review: use_native_review_for_exact_blocked_call
+      evidence:
+        first_dispatch_chars: 3270
+        enter_attempts: 1
+        delayed_delivery_and_ack: PASS
+        continuation_chars: 568
+        continuation_enter_attempts: 1
+        execution_ui: OPENCODE_COMMAND_AND_HERMES_WORKING_OBSERVED
+        immediate_insert_to_enter_latency: NOT_PROVEN
+        mission_result: PENDING
+    compacted_paste:
+      status: NATIVE_PRESENTATION_NOT_REFUSAL
+      scope: any_chat_with_verified_native_representation
+      do_not_classify_as: [policy_denial, empty_field, failed_paste, delivery]
+      require: [authorized_payload_known, initial_field_free, owned_clipboard_verified, one_paste_observed, new_indicator_same_composer, native_representation_verified, expected_count_if_exposed, target_focus_reconfirmed, no_foreign_draft, no_pending_approval, no_uncertain_previous_delivery, proven_send_route]
+      count_alone_is_proof: false
+      incomplete_provenance: preserve_and_read_only_reconcile
+      retry_paste: false
+      send_once_when_proven: true
+      post_send: [correlated_history_marker, draft_or_indicator_removed, independent_ack_when_required]
+      evidence: {codex_native_indicator_chars: 1016, human_enter_authorized: true, delivery_readback: true, automatic_without_human_confirmation: NOT_PROVEN}
+    fallback:
+      method: InvokePattern
+      max_invocations: 1
+      requires: [proven_non_delivery, proven_for_same_fingerprint, unique_enabled_send, exact_authorized_text]
+      forbid_on: [previous_delivery, previous_effect_unknown, timeout, rendering_delay]
+    readback:
+      draft: DRAFT_INSERTED
+      send: SEND_ATTEMPT
+      delivery: history_marker_present_and_not_in_composer
+      ack: independent_correlated_reply
+    cleanup: [own_cua_off, own_halo_idle, zero_own_overlays]
+    completed_requires: ack_for_handoff
+  chatgpt_desktop_send_when_previously_proven:
+    sequence:
+      - SetValue
+      - SetFocus
+      - Sleep50ms
+      - Enter
+      - DeliveryReadback
+    no_redundant_check_between_setvalue_and_enter: true
+  dual_target_draft:
+    target_scope: two_disjoint_authorized_fingerprints
+    cua_sessions_live_together: true
+    commands: serialized
+    keyboard: serialized
+    focus: revalidate_per_target_before_input
+    foreground_fallback_requires: [background_unavailable_explicit, authorized_foreground, exact_target_and_focus_reconfirmed, editor_empty, no_pending_approval]
+    draft_only_cleanup: [read_both_drafts, clear_own_text, read_both_empty, own_cua_off, own_halo_idle]
+    evidence: {draft_readback: "2/2", empty_after_cleanup: "2/2", sends: 0, input_during_generation: NOT_PROVEN}
+
+    real_handoff_evidence: {delivery_readback: "2/2", correlated_receipt: "2/2", cleanup: "2/2", enter_per_target: 1, receipt: 7649736807}
+    shared_input_resources: [daemon, keyboard, focus, clipboard, halo]
+  generation_active:
+    invalidates_map: false
+    chefe_delta_rule: "Nova ordem explicita do CHEFE continua a intencao vigente se a superficie aceitar input sem sobrescrever rascunho real."
+
+fingerprint:
+  reusable_fields:
+    - device_alias
+    - monitor_role
+    - app_identity
+    - window_identity
+    - conversation_identity
+    - control_identity
+    - rectangle_layout_dpi
+    - permission_scope
+    - last_verified_receipt
+  runtime_ephemeral_not_git:
+    - pid
+    - hwnd
+    - absolute_coordinates
+
+invalidate_on:
+  - monitor_or_topology_changed
+  - app_or_window_changed
+  - conversation_changed
+  - control_or_rectangle_changed
+  - layout_or_dpi_changed
+  - relevant_occlusion
+  - authorization_changed
+  - unexpected_real_draft
+  - contradictory_identity
+  - uncertain_previous_effect
+
+proof:
+  casa_m1_dot_2026_12_09:
+    monitor_rescan: 0
+    halo_ms: 239.46
+    context_ms: 324.88
+    cleanup_ms: 25.23
+    total_ms: 640.60
+    textpattern_chars: 25865
+    textpattern_lines: 982
+    editor_enabled: true
+    valuepattern_length: 19
+    exit_code: 0
+    technical_result: PASS
+  visual:
+    halo_m1: PASS_BY_CHEFE
+    halo_plus_blinkcursor_m1: PASS_BY_CHEFE
+    note: "BlinkCursor demonstra monitor; ancora de interacao real continua Cua/UIA."
+
+invariants:
+  - REUSE_BEFORE_VERIFICATION
+  - ONE_WRITER_PER_SCOPE
+  - UNKNOWN_NE_PASS
+  - SEND_ONCE
+  - READBACK_AFTER_EFFECT
+  - PRESERVE_REAL_DRAFT
+  - REVALIDATE_AFFECTED_CONE_ONLY
+
+multi_target_handoff:
+  recipe: CENTRALDARK_DUAL_VISUAL_HANDOFF_20261212
+  status: PROVED_CASA_CODEX_DOT
+  cursor_sessions: independent_coexisting
+  halo_writer: single_serialized
+  daemon_calls: serialized
+  keyboard_focus_clipboard: serialized_per_target
+  preserve_physical_pointer: true
+  per_target_guards: [authorized, same_fingerprint, editable_empty_field, no_approval_prompt, no_uncertain_prior_effect]
+  draft_test:
+    text: oi
+    readback_both_before_clear: true
+    clear_only_own_exact_draft: true
+    send_count: 0
+  real_handoff:
+    distinct_delta_and_disjoint_scope: true
+    enter_per_target: 1
+    require: [exact_paste_or_correlated_native_compacted_paste, confirmed_focus, delivery_readback, correlated_ack, cleanup]
+  fallback_foreground_requires: [explicit_background_unavailable, revalidated_target, empty_field, authorization]
+  never_retry_on: [policy_denial, uncertain_effect, timeout]
+  proofs:
+    draft_receipt: 7649713690
+    real_receipt: 7649736807
+    human_visual: PASS_BY_CHEFE
+    active_generation_draft: NOT_PROVEN
+    runtime_loader: NOT_PROVEN
+
+local_dev_install:
+  authorized_by: CHEFE
+  scope: existing_casa_and_hermes_skill_only
+  remote_ci_required: false
+  distributed_pr_lease_required: false
+  require: [validated_full_package, scoped_local_owner_lock, no_independent_drift, verified_backup, reversible_write, exact_hash_readback]
+  preserve: [active_writer, publication_gates, main_runtime_seal, production_boundaries]
+  local_install_is_canonical_fullsync: false
+  local_install_is_runtime_load: false

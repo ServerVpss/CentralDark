@@ -1,1 +1,1 @@
-K:/scripts/remote-bridge/canonical/CentralDark-Casa-Agent.mjs
+canonical/CentralDark-Casa-Agent.mjs

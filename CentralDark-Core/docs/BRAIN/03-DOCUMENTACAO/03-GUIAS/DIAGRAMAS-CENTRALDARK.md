@@ -14,6 +14,8 @@ owner: docs/BRAIN/03-DOCUMENTACAO/03-GUIAS/
 
 # Diagramas CentralDark — visão derivada do canônico
 
+> **CURRENT 06/12/2026 — infraestrutura:** o delta visual abaixo distingue vínculos atuais, históricos e não provados; ler o [mapa SSH](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia), [EasyPanel](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md#snapshot-current--06122026) e [API Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md#current--06122026). Cinza = referência histórica/conceitual, não destino de execução. Verde = prova datada; âmbar = pendente/UNKNOWN. Não confundir a seta lógica com execução comprovada.
+
 > Estes diagramas são uma **visualização derivada**, não fonte da verdade.
 > Estado físico/runtime que não foi medido nesta rodada permanece `UNKNOWN|UNPROVEN`.
 > Histórico anterior continua preservado no Git.
@@ -564,6 +566,17 @@ flowchart TD
     L --> N["ONE WRITER<br/>menor delta"]
     M --> N
     N --> G
+    CD26_ROOT["CURRENT: checkout Contabo observado 29/11<br/>/srv/centraldark/source; remedir antes de usar"]
+    CD26_FORJA["Forja local: openKylin WSL2"]
+    CD26_DRIVER["EasyPanel / Docker: resolver owner"]
+    CD26_OLD["/root/CentralDark: binding historico"]
+    D -. "fonte canonica" .-> CD26_FORJA
+    D -. "promocao autorizada" .-> CD26_ROOT
+    CD26_ROOT --> CD26_DRIVER
+    CD26_DRIVER -. "resolve runtime" .-> F
+    CD26_OLD -. "nao usar como default" .-> E
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class E,CD26_OLD cd26hist
 ```
 
 ### 9.3 Como uma IA deve usar este mapa
@@ -821,6 +834,21 @@ flowchart TD
     GIT --> BOUND["PROJECAO READ-ONLY, sem prova de invocação"]
     REMOTE --> VPSPROOF["VPS: replay e readback próprios, pendentes"]
     COMMANDER["Casa Commander: 127.0.0.1:9101"] --> INDEPENDENT["Outro owner; não substituir Omni Router"]
+    CD26_LEGACY["8099 / Caddy: projeto ou binding anterior<br/>nao confirmado na Contabo"]
+    CD26_VPS["Contabo: EasyPanel / Traefik"]
+    CD26_MCP["MCP prod :9100<br/>loopback health 200 em 06/12"]
+    CD26_HERMES["Hermes Swarm :8642<br/>URL MISSING / DNS ENOTFOUND"]
+    CD26_PUBLIC["api.centralldark.com<br/>rota publica: medir separadamente"]
+    CD26_LEGACY -.-> VPS
+    CD26_LEGACY -.-> EDGE
+    CD26_VPS --> CD26_MCP
+    CD26_VPS --> CD26_HERMES
+    CD26_PUBLIC -. "contrato de dominio, nao health" .-> CD26_VPS
+    CD26_MCP -. "vinculo pendente" .-> CD26_HERMES
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    class VPS,EDGE,CD26_LEGACY cd26hist
+    class CD26_HERMES cd26pending
 ```
 
 **Prova Casa nesta rodada:** Router em loopback 8099 respondeu HTTP 200 em rotas canônicas, com FastAPI em venv isolado no mesmo owner. O sensor Cockpit consulta loopback por padrão. **VPS ainda não testada:** LOCAL_HTTP_PASS != VPS_DEPLOY_PASS; DERIVED_GRAPH != FULL_EXECUTION_GRAPH; HEARTBEAT_ROUTER != HERMES_INVOCATION.

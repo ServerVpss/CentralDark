@@ -8,6 +8,8 @@ mod state;
 mod tray;
 mod watcher;
 
+mod hermes_chat;
+
 use settings::AppSettings;
 use state::{HaloEvent, HaloState, HaloTarget, unix_time_ms};
 use std::collections::HashSet;
@@ -20,6 +22,16 @@ use tauri::{
 use tauri_plugin_notification::NotificationExt;
 
 const OVERLAY_PREFIX: &str = "overlay-";
+const BACKGROUND_ARG: &str = "--background";
+
+fn requested_background<I, S>(args: I) -> bool
+where
+    I: IntoIterator<Item = S>,
+    S: AsRef<std::ffi::OsStr>,
+{
+    args.into_iter().skip(1).any(|arg| arg.as_ref() == std::ffi::OsStr::new(BACKGROUND_ARG))
+}
+
 const CONTROL_LABEL: &str = "agent-control";
 
 /// !RASTRO: abre ou restaura a UNICA janela interativa agent-control.
@@ -496,14 +508,25 @@ pub fn run() {
         timeout_tx: timeout_tx.clone(),
     };
 
+    let background_start = requested_background(std::env::args_os());
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|_, _, _| {
-            log::info!("Uma segunda inicialização do Segredo Agente Remoto foi ignorada");
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if !requested_background(&args) {
+                let handle = app.clone();
+                if let Err(error) = app.run_on_main_thread(move || {
+                    if let Err(error) = show_agent_control(&handle) {
+                        log::warn!("Agente Remoto: nao foi possivel reabrir a janela: {error}");
+                    }
+                }) {
+                    log::warn!("Agente Remoto: nao foi possivel solicitar foco: {error}");
+                }
+            }
         }))
         .plugin(tauri_plugin_notification::init())
         .plugin(
             tauri_plugin_autostart::Builder::new()
                 .app_name("Segredo Agente Remoto")
+                .arg(BACKGROUND_ARG)
                 .build(),
         )
         .on_window_event(|window, event| {
@@ -522,11 +545,11 @@ pub fn run() {
             ragnarok_cursor::spawn_ragnarok_cursor();
             log::info!("Sobreposições prontas para {} monitor(es)", overlays.len());
             tray::create_tray(app.handle())?;
-            // O DEV abre a MESMA janela React automaticamente para personalização;
-            // o release mantém o fluxo original de bandeja, sem segunda interface.
-            #[cfg(debug_assertions)]
-            if let Err(error) = show_agent_control(app.handle()) {
-                log::warn!("Agente Remoto DEV: janela indisponível: {error}");
+            // Abertura manual foca a janela existente; autostart continua silencioso.
+            if !background_start {
+                if let Err(error) = show_agent_control(app.handle()) {
+                    log::warn!("Agente Remoto: janela indisponivel: {error}");
+                }
             }
             start_timeout_worker(app.handle().clone(), current.clone(), timeout_rx);
             // !RASTRO: mesma janela Halo acompanha a aplicacao (sem novo processo).
@@ -589,6 +612,10 @@ pub fn run() {
             session_vault::approve_remote_pairing,
             session_vault::record_remote_diagnostic,
             session_vault::local_bridge_health,
+            session_vault::start_local_health_stream,
+            session_vault::stop_local_health_stream,
+            hermes_chat::hermes_chat_reply,
+            hermes_chat::hermes_typed_mode,
             session_vault::remote_network_status,
             session_vault::open_cockpit_in_browser,
             get_state,

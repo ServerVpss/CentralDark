@@ -3,6 +3,8 @@
 > **Documento âncora.** Cada link abaixo está escrito dentro do diagrama.
 > Regra da Casa: **UNKNOWN != PASS · ACTION != PROOF · DOCUMENTED != EXECUTED**
 
+**Leitura CURRENT (06/12/2026):** a cadeia PM2, contagens, status de setembro e links de recibo são snapshot histórico. O delta visual identifica os owners atuais, sem revalidar aqueles serviços ou substituir os cliques originais.
+
 ## 1. Diagrama (Mermaid, nós clicáveis)
 
 ```mermaid
@@ -38,6 +40,27 @@ graph TD
     click B1 "https://github.com/ServerVpss/CentralDark/blob/main/docs/HIPOTESES-CONSOLIDADAS-20260924.md" "Documento de hipóteses"
     click C1 "https://github.com/ServerVpss/CentralDark/blob/main/docs/centraldark-arquitetura.svg" "Diagrama vetorial"
     click G1 "https://github.com/ServerVpss/CentralDark/commit/45387c34b5d4f7777a07c4fe1c6eb35eb629ced3" "Commit âncora 45387c34"
+    CD26_LEGACY["Snapshot 24/09 - PM2, contagens e exits<br/>nao estado atual"]
+    CD26_LEGACY -.-> E1
+    CD26_LEGACY -.-> D1
+    CD26_SSH["Casa Windows / ssh.exe contabo<br/>autenticado"]
+    CD26_EP["Contabo EasyPanel / Docker"]
+    CD26_MCP["MCP :9100 / health 200"]
+    CD26_H["Hermes nativo :8642 / API pendente"]
+    A2 -. "rota autorizada" .-> CD26_SSH
+    CD26_SSH --> CD26_EP
+    CD26_EP --> CD26_MCP
+    CD26_EP --> CD26_H
+    CD26_MCP -. "DNS / URL pendentes" .-> CD26_H
+    click CD26_SSH "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md" "Mapa SSH"
+    click CD26_EP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "EasyPanel"
+    click CD26_H "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md" "API Hermes"
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class B1,D1,E1,F1,F2,F3,CD26_LEGACY cd26hist
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_H cd26pending
 ```
 
 ## 2. Âncoras

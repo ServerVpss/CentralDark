@@ -86,6 +86,10 @@ Toda nota Markdown viva tocada ou criada em `docs/` deve convergir para este cab
 
 Um arquivo atual sem nenhuma ligação deve ser tratado como candidato a nó órfão e revisado antes de ganhar autoridade.
 
+## Freshness das projeções do Grafo Vivo — 06/12/2026
+
+O `scripts/grafo-vivo/obsidian-nota.mjs` é o writer existente dos dois espelhos `GRAFO-VIVO.md`. Distinguir o timestamp declarado pelo `graph-data.json` (`updatedAt` ou `stats.gerado_em`) da data de geração Markdown. Timestamp ausente/inválido = UNKNOWN. Fingerprint semântico inalterado não equivale a nova medição; alteração no schema de apresentação força regeneração no mesmo writer. Sem processos PM2 reportados, saúde de runtime UNKNOWN. Mesmo um PM2 online não comprova Docker/EasyPanel ou uma API autenticada. Ler os [owners de SSH](05-SSH-VPS.md), [EasyPanel](../../infra/easypanel/README.md) e [Hermes](../../infra/api/hermes/README.md) para bindings atuais. Não inventar `graph-data.json` na main nem regravar manualmente topologia gerada a partir de um snapshot antigo.
+
 ## 🕰️ Histórico sem virar segunda verdade
 
 Data no nome pode permanecer apenas quando **a data é parte da identidade histórica**, por exemplo snapshot, handoff, relatório ou auditoria imutável.

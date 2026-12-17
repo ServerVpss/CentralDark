@@ -365,5 +365,66 @@ class RastroFiscalTests(unittest.TestCase):
 
 
 
+
+class JourneyFiscalTests(unittest.TestCase):
+    def fixture(self):
+        marker = "<!-- CENTRALDARK_DAILY_JOURNEY:J1 -->"
+        mission = "<!-- CENTRALDARK_HUD_MISSION_ID:M1 -->"
+        note = marker+"\nM1\nhttps://github.com/"+REPO+"/pull/10#issuecomment-101\nhttps://github.com/"+REPO+"/pull/20#issuecomment-202\n"
+        p={"schema":M.JOURNEY_SCHEMA,"journey_id":"J1","mission_id":"M1","observed_at":"2026-12-06T20:00:00Z",
+           "check_in":"measured","journey":"WIP","checklist":[{"item":"runtime","state":"PENDING","evidence":"not tested","next_cursor":"RENDER"}],
+           "checkpoint":{"state":"WIP_PUBLISHED","reference":"PR 10","commit_sha":FULL},"check_out":"unfinished",
+           "next_cursor":"RENDER","learning":"NO_NEW_LEARNING","recipe":"NO_NEW_RECIPE","main_sha":FULL,
+           "checklist_sha256":hashlib.sha256(note.encode()).hexdigest(),"mission_pr":10,"mission_comment_id":101,"hud_pr":20,"hud_comment_id":202}
+        class B(M.FakeBackend):
+            def resolve_active_funnel_issue(self):
+                self._guard()
+                return 20
+        b=B(commits={FULL:{M.DAILY_CHECKLIST_PATH:note}},main=FULL,comments={
+            101:{"issue_url":f"https://api.github.com/repos/{REPO}/issues/10","body":marker+"\n"+mission+"\nRENDER"},
+            202:{"issue_url":f"https://api.github.com/repos/{REPO}/issues/20","body":marker+"\n"+mission+"\nRENDER"}})
+        return p,b,note.encode()
+
+    def test_wip_preserved_without_mission_pass(self):
+        p,b,n=self.fixture()
+        r=M.verify_journey_receipt(p,REPO,b,n)
+        self.assertEqual("PASS",r["verdict"])
+        self.assertEqual("NOT_EVALUATED",r["mission_fixed_point"])
+        self.assertFalse(r["modified_repository"])
+
+    def test_missing_checkout(self):
+        p,b,n=self.fixture()
+        del p["check_out"]
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+
+    def test_wrong_mission_or_pr(self):
+        p,b,n=self.fixture()
+        b.comments[202]["body"]=b.comments[202]["body"].replace("MISSION_ID:M1","MISSION_ID:M2")
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+        p,b,n=self.fixture()
+        b.comments[101]["issue_url"]=f"https://api.github.com/repos/{REPO}/issues/999"
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+
+    def test_stale_main(self):
+        p,b,n=self.fixture()
+        b.main="b"*40
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+
+    def test_missing_or_different_vault(self):
+        p,b,n=self.fixture()
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n+b"dirty")["verdict"])
+        self.assertEqual("UNKNOWN",M.verify_journey_receipt(p,REPO,b)["verdict"])
+
+    def test_local_only_wip(self):
+        p,b,n=self.fixture()
+        p["checkpoint"]={"state":"LOCAL_PENDING","reference":"local"}
+        self.assertEqual("UNKNOWN",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+
+    def test_missing_commit(self):
+        p,b,n=self.fixture()
+        p["checkpoint"]["commit_sha"]="b"*40
+        self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
+
+
 if __name__ == "__main__":
     unittest.main()

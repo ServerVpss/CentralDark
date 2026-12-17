@@ -1,18 +1,27 @@
 import { z } from "zod";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import { config } from "../../../config.js";
 const pexec = promisify(execFile);
-const REPO = "/root/CentralDark";
+const REPO = config.vps.repoPath;
 function ok(data) {
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }
 async function git(args, timeoutMs = 30000) {
+    try {
+        await stat(join(REPO, ".git"));
+    } catch (error) {
+        if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
+        throw new Error("RUNTIME_GIT_CHECKOUT_MISSING: checkout Git nao esta disponivel no runtime MCP");
+    }
     return pexec("git", ["-C", REPO, ...args], { timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
 }
 export const adminGitTools = [
     {
         name: "admin_git_status",
-        description: "ADMIN: mostra git status curto, branch atual e ultimo commit do repo /root/CentralDark.",
+        description: "ADMIN: mostra git status curto, branch atual e ultimo commit do checkout Git validado do runtime MCP.",
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false, title: "Admin git status" },
         inputSchema: z.object({}),
         handler: async () => {
@@ -32,7 +41,7 @@ export const adminGitTools = [
     },
     {
         name: "admin_git_pull",
-        description: "ADMIN DESTRUTIVO: executa git pull --ff-only no repo /root/CentralDark. Exige confirmAdmin=CONFIRMO ADMIN.",
+        description: "ADMIN DESTRUTIVO: executa git pull --ff-only no checkout Git validado do runtime MCP. Exige confirmAdmin=CONFIRMO ADMIN.",
         annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Admin git pull" },
         inputSchema: z.object({
             rebase: z.boolean().optional().describe("Se true, usa --rebase. Default false (--ff-only)."),

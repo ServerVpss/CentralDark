@@ -1,6 +1,8 @@
 # CENTRALDARK CAS CLOUD — VPS Runtime
 
-status: ATIVO_2026-10-06
+status: SNAPSHOT_HISTORICO_2026-10-06; RUNTIME_CONTABO_CAS_UNKNOWN
+
+> **Reconciliação 06/12/2026:** bindings, instalação CAS, IP `89.117.78.124`, alias `Segredo-VPS`, raiz `/root/CentralDark`, Tailscale e cron deste documento são histórico do alvo de outubro. Não usar como mapa de produção atual. Acesso vigente: [mapa SSH](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia); runtime Contabo: [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026). A existência de CAS na Contabo atual não foi medida; preservar capacidade sem instalar/reiniciar automaticamente.
 owner: CENTRALDARK
 capability: REMOTE_AGENT_ORCHESTRATION
 

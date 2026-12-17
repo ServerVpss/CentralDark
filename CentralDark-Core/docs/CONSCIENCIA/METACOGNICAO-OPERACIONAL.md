@@ -9,6 +9,10 @@ scope: "Aprendizado do scaffold operacional; não altera autoridade humana nem p
 
 # Metacognição operacional
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — cristalização incremental:** [RULES.md — EVOLVE](../../RULES.md#evolve) aponta para [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Aprendizado do scaffold não exige conclusão da missão: rever o último cristal pertinente, medir e contraprovar no mesmo alvo, preservar o último verde e persistir somente o delta útil com proveniência. Para alegação longitudinal, aplicar os verificadores de evolução já existentes na META-LUPA. Não confundir uma sequência de mudanças com uma sequência de ganhos.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+
 ```text
 METACOGNITION_IS_TOOL_NOT_GATE=true
 META_GRILL=ON_DEMAND
@@ -101,6 +105,11 @@ Reutiliza-se a lei do método `.agents/skills/centraldark-operational-method/SKI
 **Permissão de evoluir ≠ permissão de promover:** experiências reversíveis e implementações em escopo autorizado estão liberadas; o selo protege o último estado comprovado. Reabrir o mesmo `CLAIM_KEY + OWNER` exige causa, plano de contraprova e objetivo de ganho; o `reseal-fingerprint` só grava nova impressão digital com `--gain-metric`, `--gain-before`, `--gain-after`, `--gain-evidence-ref` e `--regression-evidence-ref`, junto de receipt e contraprova positiva. Métrica superior ou inferior deve corresponder à direção declarada; capacidade nova pode ser medida `0→1`. Valor idêntico ou pior, sem baseline, sem recibo ou sem contraprova independente não troca o selo. **O CLI devolve `declared_comparison_not_independent_verification` e valida estrutura e comparação declaradas: não transforma por si só o número informado pelo agente em medição externa.** Exigir confirmação independente no CI/ambiente correto.
 
 **Visual e funcionalidade:** a casca Esmeralda pode evoluir aparência e demonstrar ganho de legibilidade/fidelidade por testes visuais, sem reivindicar que o runtime ganhou novas capacidades. Código funcional existente permanece no mesmo owner. O último selo segue válido caso um experimento não demonstre ganho.
+
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+**!ANTECIPAR aplicado à transição de ferramentas (13/12/2026):** manter o mesmo objetivo e contrato ao mudar rota, sessão ou executor; classificar causa e dependência, preservar último verde, medir o próximo discriminante e continuar frentes independentes autorizadas. Usar [receita EVOLVE existente](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) e suas 30 condições de replay; não abrir scheduler, nova memória ou executor concorrente. Uma fila não autoriza bypass; uma hipótese não é diagnóstico. A reflexão vira menor delta verificável com readback e contraprova.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
 
 ## Antecipação de intenção
 

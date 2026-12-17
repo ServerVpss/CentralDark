@@ -57,6 +57,12 @@ Stable Release completed (failed) → stable-release-publication.yml (rerun fail
 
 ---
 
+## CentralDark autonomy promotion binding
+
+`autonomia-promocao.yml` is the root GitHub entry point of the existing `CentralDark-Core/.github/workflows/autonomia-promocao.yml` definition. It uses the same Core scripts and requires the same workflow names, authority receipt, judge, same-HEAD guard and normal squash. The root binding explicitly sets the Core working directory and local action path and limits normalization to the canonical repository/main and same-repository pull requests. The nested definition is not a second active workflow. Its existence is not proof of a registered or successful run.
+
+The eight required gate definitions have root bindings on this candidate: `porta-de-entrada.yml`, `centraldark-validate.yml`, `lupa-conformance.yml`, `lupa-drift-guard.yml`, `trigger-fabric-package.yml`, `pr-title-contract.yml`, `pr-auto-review.yml`, and `pipeline-notify.yml`. The review name now matches the engine. The heavy package retains manual dispatch and requires the existing `run-e2e` label for PR-bound execution; without opt-in it fails closed. A manual run alone is not a same-PR proof. Runner availability and successful execution of all eight still require evidence. The inherited gate list must not be replaced by generic CI success; absence, pending checks and startup failure stay blocking. The existing Core location verifier reports the physical binding independently of execution.
+
 ## Things to know first
 
 ### Entry points vs reusable workflows
@@ -147,16 +153,17 @@ events made with the default `GITHUB_TOKEN`. `workflow_dispatch` and
 
 ### Runners
 
-`blacksmith-*` labels are Blacksmith runners (`4vcpu` for small jobs,
-`32vcpu` for test suites and builds, `-arm` for native arm64). `macos-15`,
-`windows-latest` (standard, free on a public repository), `windows-latest-32-core`
-and `windows-latest-32-arm-core` (larger, billed) are GitHub-hosted. The Windows
-install/update legs (`install-e2e-windows-run.yml`'s `e2e` job) use `windows-latest`.
-No workflow runs on Intel macOS. Jobs that only run `docker buildx imagetools`
-(manifest lists, alias promotion) set up buildx with `docker/setup-buildx-action`
-and `driver: docker`, never `useblacksmith/setup-docker-builder`: its no-`cache-key`
-fallback builder marks docker.io plain-HTTP, so the manifest PUT is redirected into a
-GET and the commit 404s.
+Use standard GitHub-hosted runners for isolated jobs and pull requests.
+Trusted MAIN-only routes may use the existing CentralDark - Execução Contabo
+runner group, label micro, with its repository/workflow/ref authorization unchanged.
+Use ubuntu-24.04 for Linux x64 and windows-2025 for Windows x64.
+The existing release artifact contracts retain their platform-specific lanes
+(ubuntu-24.04-arm, windows-11-arm, macos-15); changing the supported release
+platforms requires a separate artifact-contract change.
+Standard runners are free for public repositories under GitHub policy; do not
+select larger billed runners. Use the official checkout and Docker actions pinned
+to immutable SHAs. Manifest-list and alias operations keep the existing
+docker/setup-buildx-action with driver: docker to preserve registry behavior.
 
 ---
 

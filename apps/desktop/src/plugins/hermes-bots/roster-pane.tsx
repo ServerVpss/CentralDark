@@ -1,4 +1,4 @@
-import { host, useI18n, useValue } from '@hermes/plugin-sdk'
+import { connectionLabelForDisplay, host, useI18n, useValue } from '@hermes/plugin-sdk'
 import { useEffect, useRef, useState } from 'react'
 
 import { BotRow } from './bot-row'
@@ -324,7 +324,10 @@ export function BotsPane() {
     activeBots(roster, workingOwner, turnBusy, Date.now(), activeConnectionId, groupKeys).map(botRosterKey)
   )
 
-  const gatewayOptions = rosterGatewayOptions(sourceSnapshot, roster)
+  const gatewayOptions = rosterGatewayOptions(sourceSnapshot, roster).map(option => ({
+    ...option,
+    label: connectionLabelForDisplay({ kind: option.kind, label: option.label || option.connectionId }, t.catalog?.thisComputer ?? b.bot.thisDevice)
+  }))
   const selectedGateway = gatewayOptions.find(option => option.connectionId === gatewayFilter)
   const gatewayFilterExists = gatewayFilter === 'all' || Boolean(selectedGateway)
   useEffect(() => {

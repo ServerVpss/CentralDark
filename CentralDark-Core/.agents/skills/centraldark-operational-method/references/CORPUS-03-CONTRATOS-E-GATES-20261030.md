@@ -542,6 +542,20 @@ a prova dependente e exige remediação, nova contraprova, readback e receipt pr
 Cada nó continua até `FIXED_POINT` ou até um `HUMAN_ONLY_BLOCKER` exato; etapas de
 entrega e deploy são intermediários, nunca `DONE`.
 
+
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+### Aceite escrito e decomposição antes da delegação (04/12/2026)
+
+Aprimorar o #176 conforme a [lei do RULES](../../../../RULES.md#especificação-antes-da-delegação): a autonomia para propor critérios técnicos não autoriza inventar requisitos. Uma especificação errada multiplicada por dez especialistas continua errada. Reusar o GOAL e receipt/PR atuais, sem outro formulário ou motor.
+
+**Antes de despachar:** escrever no registro existente uma frase de objetivo, alvo/owner, fora de escopo, estado atual, resultado que deve ser observável, teste automatizado e fronteiras. Quebrar trabalho grande em unidades do porte aproximado de meio dia humano. Enviar o mesmo aceite pai aos subagentes, cada qual com subescopo e prova próprios. Leituras/contraprovas em paralelo; um escritor por escopo. Se a fonte não resolver ambiguidade material, interromper somente a mutação dependente e obter decisão humana; não votar requisito nem usar confiança como prova. Sem burocracia para intenção inequívoca.
+
+**Antes de merge:** testar no mesmo HEAD o comportamento que expressa o aceite, inclusive falha controlada/regressão quando pertinente; reconciliar com a intenção, não com a beleza do PR. Sem teste automatizado pertinente ou gate obrigatório, promoção pendente. O teste não substitui revisão humana de decisões e efeitos críticos. Agente não manipula valores de segredos, não roda migração em produção e não realiza exclusão operacional sem revisão/aprovação humana do alvo. Runtime autorizado pode usar credencial opaca. Reusar handoff humano proativo e faxina segura; sem revisão, preservar.
+
+**Exemplo:** pedido "trocar o texto de versão" → aceite: botão original abre mesmo Update, versão/commits reais, link antigo ausente; não instalar atualização nem criar novo updater. Testar clique/readback e regressão, sem escrever em segredo ou promover código só porque o modal parece bonito. Exemplo ilustrativo de decomposição, não novo recibo de execução.
+
+**!EVOLVE:** avaliar desvio entre problema pedido e entregue, retrabalho de revisão, cobertura de aceite e regressões. Registrar resultado real ou pendência no mesmo owner e manter o último verde.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
 ### Teste e proveniência
 
 A formulação executável vive em `contracts/TLC23-RUNTIME-GATE.yml` sob
@@ -607,6 +621,10 @@ Owner do catálogo: `.agents/skills/`. Owner da seleção por capability:
 `.agents/skills/capability-contract-router/SKILL.md`. Skills locais/Hermes são
 fontes candidatas; reconciliar com a main atual antes de importar ou substituir.
 Agente é executor, skill é receita/capacidade; um não substitui o outro.
+
+**Reuso de solução comprovada no upstream.** Quando uma capacidade ou falha vier do Hermes, consulte primeiro o responsável pelo código e o workflow oficial no SHA ou tag de origem. Confira os jobs e os passos que realmente rodaram, os que usaram cache, os pulados e as exceções registradas. Compare as versões, o ambiente, as dependências e os gates com o destino CentralDark. Reutilize o trecho compatível, adapte só o necessário no responsável existente e comprove o resultado no candidato de destino. Sem execução oficial verificável, registre `UNKNOWN` e teste o trecho antes de tratá-lo como comprovado. Crie uma receita só se demonstrar a lacuna e a impossibilidade de estender uma existente.
+
+**Caso de referência:** [Olympus #2275, comparação oficial](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7549228153) e [contraprova no Windows da Casa](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7549327928). Reutilizamos a sequência de preparação, validação e testes, não o cache Linux nem as exceções de release. A prova vale para o Web naquele candidato, não para o hook completo, merge ou deploy.
 
 ```text
 SKILL_NEED_EVALUATED_BEFORE_MATERIAL_ACTION=true

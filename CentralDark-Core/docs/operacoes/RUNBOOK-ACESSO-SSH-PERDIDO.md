@@ -13,7 +13,18 @@ problema não é o servidor, é o comando digitado errado.
 
 ---
 
-## ⚡ Diagnóstico em 3 passos
+## Diagnóstico CURRENT — Contabo, revalidado 16/12/2026
+
+1. Ler [mapa SSH vigente](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia). Na Casa, executar a sonda BatchMode com `& 'C:\Windows\System32\OpenSSH\ssh.exe' -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` no PowerShell nativo Windows. O executável é o mesmo de `desktop.ssh_path` no YAML efetivo do Hermes na Casa; o alias vem de `%USERPROFILE%\.ssh\config`. A prova de 16/12 retornou `vmi3790535 / root / /root`, exit 0 sem prompt. Reutilizar sessão/identidade existente.
+2. Se falhar, separar resolução do alias/DNS, TCP, autenticação, permissão e execução. O openKylin WSL2 da Casa foi removido; não reinstalar nem usar o antigo alias como alternativa. O checkout Windows observado é `F:\CentralDark`; K: não estava montado. Falha de um cliente antigo não é falha do alias Windows. Porta 443 aberta e 22 fechada não provam ban: medir a causa antes de tocar firewall/fail2ban.
+3. Se a rota correta estiver realmente indisponível, usar apenas console administrativo autorizado do provedor atual Contabo e/ou mecanismo EasyPanel do owner existente conforme escopo; não pedir senha por tentativa no cliente errado. Não usar hPanel Hostinger, bot, IP legado ou whitelist permanente como default. Confirmar a identidade do host, preservar credenciais e fazer readback de SSH. SSH PASS não confirma health/autenticação Hermes.
+4. Para Docker/EasyPanel conferir o [mapa atual de runtime](../../infra/easypanel/README.md#snapshot-current--06122026); não reiniciar PM2, Caddy ou processos de outro alvo.
+
+## Registro histórico — recuperação Hostinger, 27/07/2026
+
+Todo o procedimento a seguir, incluindo Guardião, hPanel, aliases antigos, IP allowlist, PM2 e portas de gateway, pertence ao incidente de julho. Preservado como evidência, **não é receita atual da Contabo**. Não executar desbloqueios, alterações de firewall, whitelist ou restart a partir deste registro sem medir o owner real e obter a autorização aplicável.
+
+## ⚡ Diagnóstico em 3 passos (histórico)
 
 Rode na sua máquina, nessa ordem. Cada passo elimina uma causa.
 

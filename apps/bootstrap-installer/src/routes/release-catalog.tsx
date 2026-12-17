@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { openUrl } from '@tauri-apps/plugin-opener'
 
 import { HackeryButton } from '../components/hackery-button'
 import { fetchReleaseCatalog, comparePublishedVersion, upstreamReviewLinks, type InstalledComponent, type ReleaseResult } from '../lib/release-catalog'
 
-export default function ReleaseCatalog({ onBack, loadInventory }: { onBack: () => void; loadInventory: (() => Promise<InstalledComponent[]>) | undefined }) {
+export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: { onBack: () => void; loadInventory: (() => Promise<InstalledComponent[]>) | undefined; openExternal?: (url: string) => Promise<void> }) {
   const [rows, setRows] = useState<ReleaseResult[]>([])
   const [loading, setLoading] = useState(true)
   const [refresh, setRefresh] = useState(0)
@@ -13,8 +12,8 @@ export default function ReleaseCatalog({ onBack, loadInventory }: { onBack: () =
   const [linkError, setLinkError] = useState(false)
   const openReview = (url: string) => {
     setLinkError(false)
-    if ('__TAURI_INTERNALS__' in window) {
-      void openUrl(url).catch(() => setLinkError(true))
+    if (openExternal) {
+      void openExternal(url).catch(() => setLinkError(true))
     } else {
       window.open(url, '_blank', 'noopener,noreferrer')
     }

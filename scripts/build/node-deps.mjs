@@ -219,7 +219,12 @@ function installedLockMatches(lockText, installedLock, selected) {
 function dependencyInputs({ source, workspaces, env, nativeToolchain, electron }) {
   const lockText = readFileSync(join(source, 'pnpm-lock.yaml'), 'utf8')
   const projects = Object.keys(lockImporters(lockText)).sort()
-  const selected = [...new Set(workspaces.map(workspace => {
+  // The native Desktop embeds the installer's Forja and release catalog sources.
+  // Preserve the workspace union on source launch/update and package preparation.
+  const requested = workspaces.includes('apps/desktop')
+    && existsSync(join(source, 'apps/desktop/src/app/native-os/ForjaIntegrated.tsx'))
+    ? [...workspaces, 'apps/bootstrap-installer'] : workspaces
+  const selected = [...new Set(requested.map(workspace => {
     // pnpm ignores a filter that matches nothing, so an unknown path must fail here.
     if (workspace === '.' || !projects.includes(workspace) || !existsSync(join(source, workspace, 'package.json'))) {
       throw new Error(`Unknown or missing locked workspace: ${workspace}`)

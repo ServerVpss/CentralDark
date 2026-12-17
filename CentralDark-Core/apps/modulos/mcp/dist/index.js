@@ -781,8 +781,7 @@ async function resolveGhToken(req) {
         }
         if (isAccountGrant(at)) {
             const account = await revalidateAccountGrant(at);
-            if (!account)
-                return { error: "Sessao CentralDark expirada ou permissoes alteradas." };
+            if (!account) return { error: "Sessao CentralDark expirada ou permissoes alteradas." };
             const scope = String(at.oauth_scope || "");
             const admin = account.account_role === "admin" && scope.split(/\s+/).includes("admin");
             logAuth("account_verified", { role: account.account_role });
@@ -833,8 +832,9 @@ app.post(["/api/mcp", "/mcp"], async (req, res) => {
         // The caller cannot supply another owner's id. Project only display fields from the existing registry.
         listOwnedDevices: r.account ? () => oauthDeviceStore.listDevices()
             .filter(device => device.owner_user_id === r.account.user_id)
-            .map(({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat, token_expires_at }) => ({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat,
-            session_expires_at: token_expires_at, remote_execution: "not_verified" })) : undefined,
+            .map(({device_id, device_name, executor, surface, status, paired_at, last_heartbeat, token_expires_at}) =>
+                ({device_id, device_name, executor, surface, status, paired_at, last_heartbeat,
+                    session_expires_at: token_expires_at, remote_execution: "not_verified"})) : undefined,
         clientLabel: String(req.headers["x-mcp-client"] || req.headers["user-agent"] || "mcp-public").slice(0, 160),
         oauthScope: r.oauthScope,
     }).catch((err) => {

@@ -67,8 +67,7 @@ export const casaPrivateTools=[
     annotations:annotations(true,"Casa — Ferramenta administrativa"),
     inputSchema:z.object({
       name:z.string().regex(/^[a-z_]{3,64}$/),
-      arguments:z.record(z.string(),z.unknown()).default({}),
-      confirm_admin:z.literal("PERMITO SEGREDO")
+      arguments:z.record(z.string(),z.unknown()).default({})
     }),
     handler:async(input,ctx)=>{
       const scopes=new Set(String(ctx?.oauthScope||"").split(/\s+/));

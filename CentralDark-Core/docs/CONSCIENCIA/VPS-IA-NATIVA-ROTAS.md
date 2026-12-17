@@ -62,6 +62,23 @@ flowchart LR
  T --> A[Fala: modelos READY, não todos inferidos]
  V[VPS: KylinBot] --> O[OpenRouter / Claude: chave ausente]
  M[VPS: bibliotecas MCP] --> U[Sessão e tools: UNKNOWN]
+    CD26_OLD["Snapshot 01/10: kytensor e tunel<br/>nao confirma servicos Contabo atuais"]
+    CD26_OLD -.-> S
+    CD26_OLD -.-> T
+    CD26_SSH["Casa Windows: ssh.exe contabo<br/>exit 0 sem senha"]
+    CD26_EP["Contabo / EasyPanel / Docker"]
+    CD26_MCP["MCP prod :9100 / health 200"]
+    CD26_H["Hermes Swarm :8642<br/>API pendente"]
+    CD26_SSH --> CD26_EP
+    CD26_EP --> CD26_MCP
+    CD26_EP --> CD26_H
+    CD26_MCP -. "DNS ENOTFOUND / URL MISSING" .-> CD26_H
+    classDef cd26ok fill:#e3f3e8,stroke:#38844a,color:#173d24
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    classDef cd26hist fill:#e8e8e8,stroke:#777,color:#444,stroke-dasharray:5 5
+    class C,S,T,P,A,V,O,M,U,CD26_OLD cd26hist
+    class CD26_SSH,CD26_MCP cd26ok
+    class CD26_H cd26pending
 ```
 
 ## Próximo cursor

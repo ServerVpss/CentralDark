@@ -83,7 +83,7 @@ export function CentralDarkEye({ size = 25, className, animated = false }: {
   const iris = (
     <>
         <path d="M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z" />
-        <circle cx="16" cy="16" r={animated && focused ? 3.45 : 3.7} style={animated ? { transform: `translateX(${gaze}px)`, transition: "transform 700ms ease-in-out, r 450ms ease-in-out" } : undefined} />
+        <circle className="rov-pupil" cx="16" cy="16" r={animated && focused ? 3.45 : 3.7} style={animated ? { transform: `translateX(${gaze}px)`, transition: "transform 700ms ease-in-out, r 450ms ease-in-out" } : undefined} />
     </>
   );
 
@@ -108,15 +108,17 @@ export function CentralDarkBrandMark({ className, ...props }: React.ComponentPro
   return (
     <span
       aria-label="CentralDark — CentralDark OS"
+      data-centraldark-brand-lockup="official"
       className={cn('inline-flex max-w-full items-center gap-[11px] text-left', className)}
       role="img"
       {...props}
     >
       <span
         aria-hidden="true"
-        className="grid size-[43px] shrink-0 place-items-center rounded-[11px] border border-[#7e643b] bg-[#221c14] text-[#e6bd75]"
+        data-centraldark-brand-frame="official"
+        className="grid shrink-0 place-items-center"
       >
-        <CentralDarkEye size={29} className="size-[29px]" />
+        <CentralDarkEye size={26} className="rov" />
       </span>
       <span className="flex min-w-0 flex-col">
         <strong className="text-[20px] leading-[1.2] font-semibold tracking-[-.045em] text-foreground">

@@ -31,6 +31,18 @@ AVISOS HUMANOS DE BOT: dizer "Consegui recuperar o projeto pelo GitHub", "O prim
 **VERIFICACAO DE ADOCAO:** o teste do repositorio deve validar este contrato no `AGENTS.md`, owner de resposta, Skill Mae e `docs/HUD/README.md`; cada consumidor vivo so fica `APROVADO` apos carregar o owner e emitir resposta real conferida. Commit/PR != ChatGPT global configurado != Hermes runtime carregado != usuario recebeu HUD.
 <!-- /CENTRALDARK_MISSION_HUD_AUTO_PRESENTATION_20261124 -->
 
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — continuidade por execução:** aplicar [RULES.md — EVOLVE](RULES.md#evolve) e [receita EVOLVE da Skill Mãe](.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Na saída material, rever cristais pertinentes, medir ganho/regressão com baseline comparável, reconciliar leituras paralelas com um escritor e guardar aprendizado útil comprovado; registrar pendência localizada e próximo cursor. Sem ganho, NOOP_JUSTIFIED. Não repetir provas válidas nem transformar hipóteses em PASS.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+**Agente dentro ou fora do repositório:** checkout, GitHub e MCP próprio usam o mesmo BOOT → LEIA → RULES → Skill Mãe pertinente. Reusar a [retomada em lotes seguros](RULES.md#retomada-em-lotes-seguros) em limites de despacho: reconciliar HEAD e recibos, fracionar só trabalho faltante, confirmar ref/arquivos; preservar autoridade e quotas.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Decomposição e aceite antes do enxame:** aplicar [RULES.md — especificação](RULES.md#especificação-antes-da-delegação) e [DNA de critérios](.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente). O coordenador responde pela especificação fiel e entrega aos especialistas o aceite pai escrito; eles podem refinar, não mudar o problema. Tarefas pequenas, owner/escritor único, teste automatizado pertinente antes de merge no mesmo HEAD. Respeitar as fronteiras humanas de segredo, migração de produção e exclusão. Sem ambiguidade material, executar diretamente, sem microaprovação.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
 <!-- CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
 **🗺️ Mapa visual semântico — 19/11/2026:** O método da Gramática SOL rege os textos humanos de todos os agentes: 🧾 COMPROVANTE, 🧪 TESTES, 🔎 CONFERÊNCIA, ⛔ O QUE ESTÁ IMPEDINDO, 👉 O QUE FAZER AGORA, etc., conforme pertinência. Não expor NEXT_CURSOR como título. Fonte de como formular: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`; apresentação: `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`; símbolos: `docs/CONSCIENCIA/PADRAO-EMOJIS.md`. `UNKNOWN` não vira aprovação. Aplicar só as seções necessárias e preservar formatos técnicos.
 <!-- /CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
@@ -360,7 +372,7 @@ Receita de diagnóstico da VPS (read-only): resolver o driver do owner antes de 
 
 Para ferramentas de sistema, prefira capabilities pequenas e explícitas (`status`, `read`, `restart`, `write` no owner autorizado) a uma função genérica irrestrita de execução. Capacidade ampla só existe quando o owner e o escopo realmente exigirem.
 
-**Casa → VPS externa, seleção de rota antes do probe (CURRENT 06/12/2026):** consultar o [owner do mapa SSH](docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e a [infraestrutura EasyPanel](infra/easypanel/README.md#snapshot-current--06122026). Para Contabo a partir da Casa `SEGREDO`, reutilizar o **SSH nativo Windows (`ssh.exe` no PowerShell) + alias `contabo`**, com a identidade já configurada. Receita medida: `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` retornou `vmi3790535`, `root`, `/root`, exit 0, sem prompt de senha. Preservar verificação de host, alias, credenciais e sessão existente. O SSH de dentro do openKylin falhou nesta rodada; não pedir senha nem trocar chave por falha de cliente errado. Forja local usa WSL2/alias `openkylin` e config separado; `Segredo-VPS`, `segredo-vpss`, Git OpenSSH e IP antigo são bindings históricos de outro alvo ([prova de outubro](docs/CONSCIENCIA/VPS-IA-NATIVA-ROTAS.md)), nunca default Contabo. Não substituir alias por IP, não confundir SSH Casa→VPS com execução reversa. `MCP_PONG` comprova transporte MCP; `TCP_22_OPEN` comprova porta; `SSH_EXIT=0` comprova autenticação do alvo medido, não deploy ou Hermes API. Reutilizar prova atual enquanto alvo/identidade não mudarem; se a rota correta falhar, medir camada exata e usar somente próximo braço autorizado, sem adivinhar credencial nem contornar controles.
+**Casa → VPS externa, seleção de rota antes do probe (CURRENT 16/12/2026):** consultar o [owner do mapa SSH](docs/CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e a [infraestrutura EasyPanel](infra/easypanel/README.md#snapshot-current--06122026). Para Contabo a partir da Casa `SEGREDO`, reutilizar o **SSH nativo Windows (`ssh.exe` no PowerShell) + alias `contabo`**, com a identidade já configurada. Receita medida: `ssh.exe -o BatchMode=yes -o ConnectTimeout=8 contabo 'hostname; id -un; pwd'` retornou `vmi3790535`, `root`, `/root`, exit 0, sem prompt de senha. Preservar verificação de host, alias, credenciais e sessão existente. O SSH de dentro do openKylin falhou nesta rodada; não pedir senha nem trocar chave por falha de cliente errado. O openKylin WSL2 local foi removido em 16/12; suas rotas são históricas. Forja local resolve o Linux próprio pelo instalador e inventário WSL, conforme [decisão vigente](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742), sem iniciar distro parada automaticamente; `Segredo-VPS`, `segredo-vpss`, Git OpenSSH e IP antigo são bindings históricos de outro alvo ([prova de outubro](docs/CONSCIENCIA/VPS-IA-NATIVA-ROTAS.md)), nunca default Contabo. Não substituir alias por IP, não confundir SSH Casa→VPS com execução reversa. `MCP_PONG` comprova transporte MCP; `TCP_22_OPEN` comprova porta; `SSH_EXIT=0` comprova autenticação do alvo medido, não deploy ou Hermes API. Reutilizar prova atual enquanto alvo/identidade não mudarem; se a rota correta falhar, medir camada exata e usar somente próximo braço autorizado, sem adivinhar credencial nem contornar controles.
 
 <!-- CENTRALDARK_SECRET_MVP_POLICY_V1 -->
 ## 🔐 Secrets — regra global
@@ -666,6 +678,8 @@ antes de editar; sem sobrescrever outro writer. VPS offline não impede
 editar GitHub: SSH da VPS e deploy/readback ficam PENDENTES, nunca PASS.
 Segurança mínima e sintaxe/testes locais pertinentes continuam obrigatórios.
 
+**Triagem contínua (CHEFE, 06/12/2026) — TRIAGEM_CONTINUA_SEM_ESPERA_CI_20261206:** executar os testes locais do owner e corrigir o delta comprovado imediatamente, sem esperar o CI hospedado. Ler os resultados já disponíveis; distinguir falha do código/diagrama, falha de infraestrutura/runner, baseline conhecido e pendência de prova. Reusar o último verde compatível; repetir apenas testes afetados pela correção. Para Mermaid, executar o verificador canônico de preservação e a validação/renderização disponível; não apagar elementos, afrouxar gates ou declarar render/runtime PASS por simples commit. Se o CI revelar regressão causal posteriormente, reconciliar no mesmo owner; se houver proteção obrigatória de uma promoção, respeitar o gate. Provar também o consumo dos mapas pelos executores sem sobrescrever worktrees ou cópias independentes. `CI_PENDING != BLOCKER_FOR_LOCAL_TRIAGE`; `DOCUMENTED != LOADED`; `UNKNOWN != PASS`.
+
 ## Modo atual de evolução — filho compatível obrigatório quando já existe
 
 ```text
@@ -758,7 +772,24 @@ NO_NEW_PR_MOTHER=true
 
 Fluxo CURRENT: CURRENT_MAIN -> REUSE_PROVEN -> OWNER_EXISTENTE -> FIND_MATCHING_CHILD(OWNER+SCOPE+CAPABILITY) -> CHILD_HEALTHY?REUSE_CHILD:CHILD_STALE?CHILD_TRACE_BLOCKED:NO_CHILD -> DIRECT_MAIN_IF_ALLOWED_ELSE_CREATE_EPHEMERAL_BRANCH_WITH_READY_PR -> DELTA_MINIMO -> PROVA -> CONTRAPROVA -> CHILD_SAME_HEAD_SQUASH_OR_ALLOWED_DIRECT_MAIN -> DELETE_EPHEMERAL_BRANCH_AFTER_MERGE -> MAIN_READBACK -> RECEIPT_REPOSITORY_WHEN_MATERIAL -> HUD_CURRENT_READBACK -> FIXED_POINT.
 
-Branch remota não é estacionamento de intenção. Trabalho ainda não pronto permanece em worktree/local isolado quando isso for suficiente; branch remota nova só existe quando uma necessidade material exige transporte/CI/handoff/isolamento e já nasce com owner, escopo e destino de fechamento. PR autônomo com intenção já autorizada nasce `draft=false`; se uma superfície o criar como Draft sem causa explícita, o normalizador canônico o promove a Ready. `KEEP_DRAFT` explícito continua soberano para rascunho humano/material real.
+Branch remota não é estacionamento de intenção. Trabalho ainda não pronto permanece em worktree/local isolado quando isso for suficiente; branch remota nova só existe quando uma necessidade material exige transporte/CI/handoff/isolamento e já nasce com owner, escopo e destino de fechamento.
+
+**Decisão antes da ferramenta (ressalva do CHEFE, 07/12/2026):** antes de qualquer chamada que crie branch ou PR (GitHub genérico, MCP CentralDark, `gh`, Git ou outra superfície), aplicar `MASTER-CYCLE.yml#current_delivery_policy`: reutilizar PR saudável compatível quando existir; caso contrário, se a main direta estiver autorizada e for aplicável, editar/testar o menor delta e publicar um commit coerente na main com base atual, sem branch/PR/squash. Correções documentais simples e reversíveis são exemplo desse caminho, não autorização irrestrita. Se uma branch realmente for necessária, identificar a causa material, o owner, escopo, destino e ciclo de vida **antes de criar**. Hábito de usar Branch → PR → Merge, conveniência do conector, CI opcional ou simples necessidade de testar não são causas suficientes. A ferramenta aceitar nome/base não significa que a criação foi autorizada. Preservar proteção de branch, revisão/testes obrigatórios, autorização vigente, um writer e PR compatível existente. Se não puder publicar na main, não contornar proteção nem criar branch automaticamente sem a causa aplicável.
+
+**Antes de alterar qualquer arquivo:** aplicar a [regra geral de RULES](RULES.md#alterar-arquivos-sem-perder-continuidade), não apenas antes de criar PR. Comparar MAIN, base comum e PRs no caminho afetado; resolver conflito real e escritor, completar listagens limitadas em lotes, ler o [checkpoint único do módulo](apps/modulos/checkpoint/) pelo mapa do BOOT. Aplicar o menor delta nos arquivos, testar, contraprovar e conferir a MAIN. Atualizar o mesmo arquivo de checkpoint; preservar o snapshot concluído antes de renovar a missão. Nenhuma segunda arquitetura, roadmap, checklist ou caneta.
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**Continuidade entre chats, agentes e superfícies:** consumir [RULES — COMPACTAR](RULES.md#compactar) quando o CHEFE solicitar `!COMPACTAR`, ao retomar ou ao transferir missão. Reduzir redundância, preservar intenção e critérios, evidências, último PASS, owner e NEXT_CURSOR. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os checkpoints vigentes pelo BOOT; RASTRO mantém histórico e HUD projeta CURRENT. Revalidar só o delta afetado; não reiniciar investigação, duplicar memória ou simular execução. Persistência exige autorização e readback no owner existente.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**HUD visual por necessidade (decisão do CHEFE, 10/12/2026):** em `!RASTRO`, `!HUD`, `!HUD VISUAL DA MISSAO ATUAL`, pedido de todas/selecionadas/grupos/células, ou retorno material da execução/delegação, aplicar [o mesmo owner](docs/HUD/README.md#hud-visual-da-missao-atual). Renderizar cartões/tabela quando suportados, Markdown equivalente caso contrário; esta decisão específica prevalece sobre a preferência geral pelo quadro monoespaçado. Preservar Cnn/critério por MISSION_ID, semáforo com prova, motivo/owner/ação em pendências e falhas, último PASS, cursor e FIXED_POINT. Em supervisão autorizada, ler o estado vivo pertinente e decidir CONTINUE/WAIT/UNBLOCK/DELEGATE/DONE, sem reenviar trabalho já entregue ou misturar missões. CHEFE PEDIU não equivale a executado; não inventar progresso nem agir sobre consulta somente informativa. Conversa simples continua breve.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
+
+
+**Aprendizado comprovado:** na correção dos rótulos da interface A2A, foi criada a branch `fix/clareza-rotulos-interface` por hábito, embora a entrega direta estivesse disponível. A comparação mostrou zero commits exclusivos; o CHEFE autorizou a exclusão, e a leitura posterior retornou HTTP 404. A alteração foi integrada em um único commit direto `5d6042b39fa7d6ea69f34aa7ceac2ef62dd9b7e7`, com quatro arquivos conferidos. Evitar esse retrabalho decidindo a rota antes da chamada, sem novo gate narrativo ou novo owner. PR autônomo com intenção já autorizada nasce `draft=false`; se uma superfície o criar como Draft sem causa explícita, o normalizador canônico o promove a Ready. `KEEP_DRAFT` explícito continua soberano para rascunho humano/material real.
 
 Toda novidade real do sistema alimenta a projeção CURRENT do HUD no mesmo ciclo em que for observada. PASS, FAIL, UNKNOWN, BLOCKED, filhos/lanes, fingerprints e NEXT_CURSOR são derivados da realidade medida; receipts duráveis continuam no repositório. #1562 e #1757 permanecem somente como provenance histórica. Segredos nunca entram na projeção.
 
@@ -1714,6 +1745,8 @@ Quando útil para confirmar entendimento antes de uma ação material, responder
 
 Fluxo normal: CHEFE dá intenção → recuperar contexto aplicável → alinhar por confiança → medir → executar o mínimo → provar → se houver bloqueio corrigível, corrigir e continuar → devolver resultado curto → parar.
 
+Aplicar a decisão de **correção assumida no mesmo trabalho** do [EXECUTION_FIRST_PROTOCOL](RULES.md#centraldark_execution_first_protocol): falha comprovada e corrigível dentro do escopo autorizado é trabalho do agente, não nova pergunta ao CHEFE. Usar a Skill Mãe e !EVOLVE existentes para corrigir, testar, registrar e aproveitar o aprendizado nos consumidores pertinentes; preservar os limites da autorização e não alegar adoção sem prova. Na conversa, dizer o resultado, o que falta e a ação seguinte em português comum, conforme o padrão de resposta vigente.
+
 Modo profundo é acionado pela intenção do CHEFE (por exemplo: `me ajuda`, `analisa`, `investiga`, `rigor máximo`): usar profundidade proporcional sem abandonar o mesmo owner, contexto ou regras já válidas.
 
 ### Continuidade semântica da intenção
@@ -2627,6 +2660,8 @@ A **🧹** aponta exclusivamente para a skill já existente `.agents/skills/main
 Ao encontrar ganho verificável, dizer **🍒🎰🎲 Outra melhoria antecipada** e informar `O QUE / POR QUÊ / PROVA / NEXT_CURSOR`, preferencialmente no mesmo bloco contínuo. Um evento descrito no chat não equivale a evento ingestido no funil. `SOURCE != BUILD != PACKAGE != INSTALLED != UI_PROVEN`, e FIXED_POINT anterior não deve ser reaberto por um delta ainda não provado.
 
 
+**Fonte oficial primeiro em forks e dependências (CHEFE, 07/12/2026):** antes de implementar correção própria, consultar o owner upstream e reaproveitar a solução oficial existente, preservando o delta CentralDark e os gates. Só adaptar o que diverge do upstream ou ainda não possui correção oficial; não repetir trabalho já resolvido. Receita, evidências e limites no [aprendizado 228](docs/CONSCIENCIA/APRENDIZADOS.md#228-hermes-fork-delta-mínimo-teste-isolado-e-promoção-segura), complemento `CENTRALDARK_FORK_UPSTREAM_FIRST_20261207`.
+
 **Correção direta de dependências (CHEFE, 2026-10-15):** se uma incompatibilidade estiver comprovada e houver versão corrigida compatível, o **agente principal/owner existente** deve aplicar o delta mínimo no manifesto + lockfile, testar instalação reproduzível, build e regressões, registrar SHA/receipt e promover pela **esteira autorizada** de main e produção sem pedir decisões redundantes. Referência canônica: seção `DEPENDENCY_FIX_FAST_PATH` de `.agents/skills/centraldark-operational-method/SKILL.md`. A promoção **não** contorna checks, aprovações, locks, permissões ou proteção da branch; `UNKNOWN/BLOCKED` preserva produção e requer relato de causa e NEXT_CURSOR. `COMMITTED != MAIN != DEPLOYED != PROD_PASS`; confirmar health e efeito funcional, rollback quando necessário, e 🧹 somente depois de preservação.
 
 
@@ -2763,6 +2798,8 @@ NO_V1_V2_V3=true
 ```
 
 Consumidores operacionais devem resolver a raiz via `git rev-parse --show-toplevel` ou equivalente, validando identidade do repo (remote + HEAD). Caminhos fixos registrados em documentos, recibos e histórico são preservados como proveniência, sem virar bindings operacionais.
+
+**Compatibilidade do identificador legado `WINDOWS_LINUX_OPENKYLIN_CASA_DOCKER_VPS_PARITY`:** preservado para não quebrar consumidores; desde 16/12/2026 não significa dependência do openKylin nem paridade comprovada. Aplicar a paridade ao Linux próprio e ao ambiente autorizado, com testes e readback. Não reinstalar openKylin por esta flag.
 
 Bot AI CentralDark (owner: AGENTS.md + .agents/skills/centraldark-operational-method/SKILL.md) herda esta regra: descobrir raiz dinamicamente, validar, não criar bot paralelo.
 

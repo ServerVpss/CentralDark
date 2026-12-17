@@ -11,6 +11,9 @@ import { config } from "../../config.js";
 import * as gh from "../github/github.js";
 import { runShell } from "../vps/vps.js";
 import { centraldarkCapabilityTools } from "./centraldark-capabilities.js";
+function validCommitSha(value) {
+    return typeof value === "string" && /^[0-9a-f]{40}$/i.test(value) && !/^0{40}$/.test(value);
+}
 function ok(data) {
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }
@@ -41,9 +44,11 @@ export const deployTools = [
             let githubCommit = {};
             try {
                 const commits = (await gh.listCommits(ctx.token, owner, repo, { branch, perPage: 1 }));
+                if (!validCommitSha(commits[0]?.sha)) throw new Error("GITHUB_COMMIT_SHA_UNVERIFIED");
                 if (commits[0]) {
                     githubCommit = {
                         sha: commits[0].sha.slice(0, 7),
+                        fullSha: commits[0].sha.toLowerCase(),
                         message: commits[0].commit.message.split("\n")[0].slice(0, 100),
                         date: commits[0].commit.author.date,
                     };
@@ -78,16 +83,26 @@ export const deployTools = [
             // 3. Commit atual na VPS
             let vpsCommit = {};
             try {
-                const res = await runShell(`git log -1 --format='%h|%s' && echo '---' && git rev-list --count HEAD..origin/${branch} 2>/dev/null || echo 0`, { cwd: config.vps.repoPath, timeoutMs: 15_000 });
-                const lines = res.stdout.trim().split("\n");
-                const [sha, ...msgParts] = (lines[0] ?? "").split("|");
-                vpsCommit.sha = sha;
-                vpsCommit.message = msgParts.join("|").slice(0, 100);
-                const behindLine = lines[lines.length - 1] ?? "0";
-                const behind = parseInt(behindLine, 10) || 0;
-                vpsCommit.behind = behind > 0;
-                if (behind > 0) {
-                    alerts.push(`VPS está ${behind} commit(s) atrás da branch ${branch}`);
+                // HEAD identity is mandatory. Never turn a failed Git command into "0".
+                const res = await runShell("git rev-parse --verify HEAD && git log -1 --format=%s", { cwd: config.vps.repoPath, timeoutMs: 15_000 });
+                if (res.exitCode !== 0) throw new Error(`VPS_GIT_PROBE_FAILED_EXIT_${res.exitCode}`);
+                const [fullSha, ...messageLines] = res.stdout.trim().split(/\r?\n/);
+                if (!validCommitSha(fullSha)) throw new Error("VPS_COMMIT_SHA_UNVERIFIED");
+                vpsCommit = { sha: fullSha.slice(0, 7), fullSha: fullSha.toLowerCase(), message: messageLines.join(" ").slice(0, 100), behind: null };
+                if (validCommitSha(githubCommit.fullSha)) {
+                    // Only use the verified SHA as the Git argument, not an interpolated branch.
+                    if (vpsCommit.fullSha === githubCommit.fullSha) vpsCommit.behind = false;
+                    else {
+                        const distance = await runShell(`git rev-list --count HEAD..${githubCommit.fullSha}`, { cwd: config.vps.repoPath, timeoutMs: 15_000 });
+                        const value = distance.stdout.trim();
+                        if (distance.exitCode === 0 && /^\d+$/.test(value)) {
+                            const behind = Number(value);
+                            if (Number.isSafeInteger(behind)) {
+                                vpsCommit.behind = behind > 0;
+                                if (behind > 0) alerts.push(`VPS está ${behind} commit(s) atrás do SHA GitHub observado`);
+                            }
+                        }
+                    }
                 }
             }
             catch (e) {
@@ -135,12 +150,11 @@ export const deployTools = [
                 errors.push(`vps_pm2: ${String(e)}`);
             }
             // 5. Sync GitHub ↔ VPS
-            const synced = githubCommit.sha && vpsCommit.sha && githubCommit.sha.startsWith(vpsCommit.sha) === false
-                ? !vpsCommit.behind
-                : true;
-            if (githubCommit.sha && vpsCommit.sha && vpsCommit.behind) {
-                // já adicionado acima
-            }
+            const haveIdentity = validCommitSha(githubCommit.fullSha) && validCommitSha(vpsCommit.fullSha);
+            const syncState = !haveIdentity ? "UNKNOWN" : githubCommit.fullSha === vpsCommit.fullSha ? "MATCH" : "DIVERGENT";
+            const synced = syncState === "MATCH";
+            if (syncState === "UNKNOWN") errors.push("SYNC_SHA_UNVERIFIED");
+            if (syncState === "DIVERGENT") alerts.push("SHA GitHub e HEAD VPS divergentes (sincronização não comprovada)");
             const status = errors.length > 0 ? "ERRO" : alerts.length > 0 ? "ALERTA" : "OK";
             return ok({
                 status,
@@ -162,6 +176,7 @@ export const deployTools = [
                     pm2: pm2Summary,
                 },
                 sincronizado: synced,
+                sync_state: syncState,
                 verificadoEm: new Date().toISOString(),
             });
         },

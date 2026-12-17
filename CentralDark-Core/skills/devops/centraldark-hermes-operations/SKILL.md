@@ -14,6 +14,8 @@ related_skills: [centraldark-ops, reconciliacao-diaria-centraldark, github-actio
 
 # CentralDark Hermes Operations
 
+> **Cópia de referência — reconciliação 16/12/2026:** o owner ativo é a [Skill Hermes Operations da Skill Mãe](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-operations/SKILL.md). O openKylin WSL2 da Casa foi removido; não reativar gateway/endpoint, aliases ou comandos antigos por este histórico. Casa SEGREDO: Git `F:\CentralDark`, `terminal.backend=local`, `desktop.ssh_path=C:\Windows\System32\OpenSSH\ssh.exe`, alias `contabo` no config protegido. K: ausente na medição. Ler o [mapa canônico SSH/Hermes](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md#binding-efetivo-do-hermes-na-casa--medição-16122026) antes de operar. As receitas antigas abaixo dependem de revalidação do alvo; esta cópia não é segunda instalação ou autoridade de runtime.
+
 Use this when CHEFE asks to update Hermes, create Hermes cron jobs, verify Hermes on the VPS, prove SSH/port access for CentralDark infrastructure, or pastes Hermes Desktop/backend logs such as `completing source-update dependencies`, `Timed out waiting for Hermes backend port announcement`, `Desktop boot failed`, `refreshProfiles failed`, `bootstrap reset`, or `ssh connection closed (no-mux tunnels killed)`. Keep responses dense: answer SIM/NAO or the operational state first, then receipts.
 
 ## Paired operational skill

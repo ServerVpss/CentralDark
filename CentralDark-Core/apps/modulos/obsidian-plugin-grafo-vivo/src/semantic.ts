@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import path from "node:path";
+import { statSync } from "node:fs";
 import readline from "node:readline";
 
 export type SemanticAdapterSettings = {
@@ -25,20 +26,45 @@ export class SemanticClient {
   private reader: readline.Interface | null = null;
   private readonly pending = new Map<string, Pending>();
 
-  constructor(private readonly settings: SemanticAdapterSettings) {}
+  constructor(
+    private readonly settings: SemanticAdapterSettings,
+    private readonly vaultRoot?: string,
+  ) {}
 
-  private repoRoot(): string {
-    const configured = this.settings.semanticRepoRoot.trim() || process.env.CENTRALDARK_REPO_ROOT || "";
-    if (!configured) throw new Error("SEMANTIC_REPO_ROOT_NOT_CONFIGURED");
-    return configured;
+  private coreRoot(): string {
+    const configured = this.settings.semanticRepoRoot.trim()
+      || process.env.CENTRALDARK_ROOT?.trim()
+      || process.env.CENTRALDARK_REPO_ROOT?.trim();
+    const start = configured || this.vaultRoot;
+    if (!start || !path.isAbsolute(start)) throw new Error("SEMANTIC_REPO_ROOT_NOT_CONFIGURED");
+
+    let current = path.normalize(start);
+    for (;;) {
+      // Same BOOT/LEIA markers as the CentralDark root contract. Only the
+      // ancestor chain is inspected; never search other vaults or drives.
+      for (const core of [path.join(current, "CentralDark-Core"), current]) {
+        if (["CENTRALDARK_AI_BOOT.yaml", "LEIA-ME-IA.md"].every(
+          (marker) => statSync(path.join(core, marker), { throwIfNoEntry: false })?.isFile(),
+        )) return core;
+      }
+      const parent = path.dirname(current);
+      if (configured || parent === current) break;
+      current = parent;
+    }
+    throw new Error("SEMANTIC_CORE_ROOT_NOT_FOUND");
   }
 
   private python(): string {
     return this.settings.semanticPython.trim() || process.env.SEMANTIC_PYTHON || (process.platform === "win32" ? "python" : "python3");
   }
 
-  private bridgePath(): string {
-    return process.env.SEMANTIC_BRIDGE_PATH || path.join(this.repoRoot(), "infra", "mcp", "semantic_bridge.py");
+  private bridgePath(core: string): string {
+    const configured = process.env.SEMANTIC_BRIDGE_PATH?.trim();
+    const bridge = configured || path.join(core, "infra", "mcp", "semantic_bridge.py");
+    if (!path.isAbsolute(bridge) || !statSync(bridge, { throwIfNoEntry: false })?.isFile()) {
+      throw new Error("SEMANTIC_BRIDGE_NOT_FOUND");
+    }
+    return bridge;
   }
 
   private rejectAll(error: Error): void {
@@ -51,8 +77,9 @@ export class SemanticClient {
 
   private ensureBridge(): ChildProcessWithoutNullStreams {
     if (this.child && !this.child.killed) return this.child;
-    const child = spawn(this.python(), [this.bridgePath(), "--serve"], {
-      cwd: this.repoRoot(),
+    const core = this.coreRoot();
+    const child = spawn(this.python(), [this.bridgePath(core), "--serve"], {
+      cwd: core,
       env: process.env,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,

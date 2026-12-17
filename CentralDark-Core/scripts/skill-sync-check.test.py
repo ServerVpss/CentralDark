@@ -74,6 +74,93 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(p.returncode, expected, p.stdout)
         return p.stdout
 
+
+    def seed_full_package(self):
+        self.seed("CentralDark-Core/.agents/skills")
+        rel = "centraldark-operational-method/Skills/segredo-agente-remoto"
+        self.package_project = self.repo / self.prefix / rel
+        self.package_runtime = self.runtime / rel
+        files = {
+            "SKILL.md": "---\nname: segredo-agente-remoto\n---\nprevious\n",
+            "agents/openai.yaml": "metadata\n",
+            "assets/icon.svg": "<svg/>\n",
+            "paperclip/Invoke-Paperclip.ps1": "# inert fixture\n",
+            "paperclip/README.md": "readme\n",
+            "paperclip/RECEIPT.md": "proof\n",
+            "paperclip/catalog.json": "{}\n",
+            "paperclip/test_catalog.py": "# inert fixture\n",
+            "references/halo-context-fastpath.yaml": "{}\n",
+            "references/owners-e-recibo.md": "owner\n",
+            "scripts/smart_ack.py": "# inert fixture\n",
+            "scripts/verify_evolution.py": "# inert fixture\n",
+        }
+        for path, content in files.items():
+            self.put(self.prefix + "/" + rel + "/" + path, content)
+        self.previous_package = self.commit()
+        shutil.copytree(self.package_project, self.package_runtime)
+        (self.package_project / "SKILL.md").write_text(files["SKILL.md"].replace("previous", "current"))
+        self.package_pin = self.commit()
+        remote = self.base / "package-origin.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+        self.git("remote", "add", "origin", str(remote))
+        self.git("push", "-q", "origin", "main")
+        (self.package_project / "SKILL.md").write_text(files["SKILL.md"])
+        shim_dir = self.base / "package-bin"
+        shim_dir.mkdir()
+        shim = shim_dir / "git"
+        shim.write_text(
+            '#!/bin/sh\n'
+            'if [ "$#" -eq 3 ] && [ "$1 $2 $3" = "remote get-url origin" ]; then\n'
+            '  printf "%s\\n" https://github.com/ServerVpss/CentralDark.git\n'
+            'else\n  exec "$FIXTURE_GIT" "$@"\nfi\n'
+        )
+        shim.chmod(0o755)
+        self.package_env = os.environ | dict(
+            CENTRALDARK_ROOT=str(self.repo), HERMES_HOME=str(self.home),
+            CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
+            CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
+            PATH=str(shim_dir) + os.pathsep + os.environ["PATH"], FIXTURE_GIT=shutil.which("git"),
+        )
+        return files
+
+    def run_package(self, mode, expected, pin=None, trusted=True):
+        env = self.package_env | {"CENTRALDARK_SKILL_SYNC_REF": pin or self.package_pin}
+        if not trusted:
+            env["PATH"] = os.environ["PATH"]
+        proc = subprocess.run(
+            ["bash", str(SCRIPT), mode, "--package", "segredo-agente-remoto"],
+            env=env, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+        return proc.stdout
+
+    def test_full_package_is_scoped_and_backs_up_main_ancestor(self):
+        files = self.seed_full_package()
+        before = files["SKILL.md"]
+        self.assertIn("PACKAGE_FULL=PENDING", self.run_package("--check", 2))
+        self.assertEqual((self.package_project / "SKILL.md").read_text(), before)
+        out = self.run_package("--apply", 0)
+        self.assertIn("basis=main_ancestor", out)
+        self.assertIn("PACKAGE_FILES=12", out)
+        self.assertIn("PACKAGE_BACKUP=PASS", out)
+        self.assertIn("PACKAGE_FULL=PASS", out)
+        self.assertNotIn("MAIN_RUNTIME_LOCK=PASS", out)
+        for name, payload in files.items():
+            expected = payload.replace("previous", "current") if name == "SKILL.md" else payload
+            for d in (self.package_project, self.package_runtime):
+                self.assertEqual((d / name).read_text(), expected)
+        self.assertFalse(self.mirror.exists())
+        self.assertIn("PACKAGE_FULL=PASS", self.run_package("--check", 0))
+
+    def test_full_package_blocks_origin_pin_and_local_drift(self):
+        files = self.seed_full_package()
+        self.assertIn("BLOCKED_PACKAGE_ORIGIN", self.run_package("--apply", 65, trusted=False))
+        self.assertIn("BLOCKED_PACKAGE_NON_MAIN_REF", self.run_package("--apply", 65, self.previous_package))
+        (self.package_runtime / "assets/icon.svg").write_text("independent change")
+        self.assertIn("PACKAGE_FULL=BLOCKED", self.run_package("--apply", 20))
+        self.assertEqual((self.package_project / "SKILL.md").read_text(), files["SKILL.md"])
+        self.assertEqual((self.package_runtime / "assets/icon.svg").read_text(), "independent change")
+
     def assert_counts(self, output, **items):
         for k, v in items.items():
             self.assertIn(f"{k}={v}\n", output, output)

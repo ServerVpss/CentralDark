@@ -22,6 +22,8 @@ links: ["docs/BRAIN/00-MAPA-SISTEMA/01-HUB/BRAIN.md"]
 
 ## 🌌 Grafo principal
 
+> **CURRENT 06/12:** os nós de infraestrutura abaixo apontam para os owners reconciliados; MOC PM2 é categoria de navegação, não prova de que PM2 seja o driver da Contabo. O Grafo Vivo de setembro é snapshot histórico, não health atual.
+
 ```mermaid
 flowchart TD
     BRAIN["🧠 BRAIN"]
@@ -74,6 +76,22 @@ flowchart TD
     GV -. "runtime observado" .-> PM2
     CASA -. "sync físico separado" .-> BRAIN
     GH -. "estado vivo" .-> BRAIN
+    CD26_SSH["Mapa SSH CURRENT<br/>Windows / Forja / Contabo"]
+    CD26_EP["Infra EasyPanel / Docker<br/>snapshot 06/12"]
+    CD26_H["API Hermes nativa<br/>DNS / URL pendentes"]
+    CD26_DOMAIN["Mapa de dominios oficiais"]
+    MAPA --> CD26_SSH
+    MAPA --> CD26_EP
+    MCP --> CD26_H
+    ARQ --> CD26_DOMAIN
+    CD26_SSH -. "owner do acesso" .-> CD26_EP
+    CD26_EP -. "vinculo privado pendente" .-> CD26_H
+    click CD26_SSH "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md" "Mapa SSH"
+    click CD26_EP "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/easypanel/README.md" "EasyPanel"
+    click CD26_H "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/infra/api/hermes/README.md" "Hermes"
+    click CD26_DOMAIN "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/docs/DOMINIOS/API-CENTRALDARK.md" "Dominios"
+    classDef cd26pending fill:#fff3d4,stroke:#aa791e,color:#543b13
+    class CD26_H cd26pending
 ```
 
 ## 🌀 Caracol semântico → núcleo runtime
