@@ -582,7 +582,9 @@ def tool_row_emoji(tool_name: str, args: dict | None = None, default: str = "⚡
 
 # Human presentation only: never rename tools, arguments, results or lifecycle events.
 _PT_ACTIVITY_STYLES = {
-    "web_search": ("search", "🔍", "#38BDF8"),
+    "web_search": ("web_search", "🔎", "#38BDF8"),
+    "web_extract": ("fetch", "🌐", "#38BDF8"),
+    "computer_use": ("computer_use", "🖥️", "#A78BFA"),
     "search_files": ("find", "🔍", "#38BDF8"),
     "read_file": ("read", "📖", "#38BDF8"),
     "write_file": ("write", "✍️", "#A78BFA"),
@@ -619,14 +621,18 @@ def pt_activity_style(tool_name: str, args: dict | None = None) -> tuple[str, st
                 key, emoji, shade = "test", "🧪", "#FBBF24"
             elif re.match(r"(?:git\s+(?:diff\s+--check|status|rev-parse|hash-object)|sha256sum|Get-FileHash)(?:\s|$)", command, re.IGNORECASE):
                 key, emoji, shade = "verify", "🔬", "#FBBF24"
-    return emoji, t(f"display.cute.verb.{key}"), shade, key
+    catalog = "display.verb" if key in {"web_search", "computer_use"} else "display.cute.verb"
+    return emoji, t(f"{catalog}.{key}"), shade, key
 
 
 
 def get_tool_verb(tool_name: str) -> str | None:
     """Friendly verb for a built-in tool, or None (labels disabled / no curated verb);
     callers compose ``f"{verb}{tool_verb_connector(tool)}{preview}"`` themselves."""
-    return _tool_verb(tool_name) if _friendly_tool_labels else None
+    if not _friendly_tool_labels:
+        return None
+    activity = pt_activity_style(tool_name) if tool_name == "computer_use" else None
+    return activity[1] if activity else _tool_verb(tool_name)
 
 
 def tool_verb_connector(tool_name: str) -> str:
