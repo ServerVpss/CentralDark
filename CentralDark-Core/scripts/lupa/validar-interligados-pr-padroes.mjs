@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// #OBSERVACOES# | @owner: MetaLupa/INTERLIGADOS
+// @doc_ref: docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/README.md
+// @last_updated: 2026-12-17T10:41:03.000Z
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -119,7 +122,17 @@ if (registry) {
   const patterns = Array.isArray(registry.patterns) ? registry.patterns : [];
   if (patterns.length === 0) errors.push("INTERLIGADOS_PATTERNS_EMPTY");
   if (registry.refresh?.pattern_count !== patterns.length) errors.push(`INTERLIGADOS_PATTERN_COUNT_DRIFT:declared=${registry.refresh?.pattern_count ?? "missing"}:actual=${patterns.length}`);
-  if (!Array.isArray(registry.refresh?.latest_prs_reconciled) || !registry.refresh.latest_prs_reconciled.includes(1633)) errors.push("INTERLIGADOS_LATEST_SWEEP_DOES_NOT_REACH_PR1633");
+  // The recent sweep is a moving window, not the permanent PR provenance catalog.
+  const recentPrs = registry.refresh?.latest_prs_reconciled;
+  if (!Array.isArray(recentPrs) || recentPrs.length === 0 || recentPrs.some((pr) => !Number.isSafeInteger(pr) || pr <= 0) || new Set(recentPrs).size !== recentPrs.length) {
+    errors.push("INTERLIGADOS_LATEST_SWEEP_INVALID");
+  }
+  for (const id of ["MEASURE_BEFORE_CREATION", "REUSE_BEFORE_CREATE"]) {
+    const historicalPattern = patterns.find((pattern) => pattern?.id === id);
+    if (!Array.isArray(historicalPattern?.pr_refs) || !historicalPattern.pr_refs.includes(1633)) {
+      errors.push(`INTERLIGADOS_HISTORICAL_PROVENANCE_MISSING:PR1633:${id}`);
+    }
+  }
 
   const ids = new Set();
   for (const pattern of patterns) {

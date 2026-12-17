@@ -1,6 +1,6 @@
 # CENTRALDARK — TRIGGER FABRIC FULL PACKAGE
 
-<!-- #OBSERVACOES# | CENTRALDARK.AUREOLA_TRIGGER_DEBUGGER | @code_ref: scripts/trigger-fabric/centraldark_master_cycle.py | @code_ref: scripts/trigger-fabric/test_centraldark_master_cycle.py | @last_updated: 2026-11-02T02:20:39.000Z -->
+<!-- #OBSERVACOES# | CENTRALDARK.AUREOLA_TRIGGER_DEBUGGER | @code_ref: scripts/trigger-fabric/centraldark_master_cycle.py | @code_ref: scripts/trigger-fabric/test_centraldark_master_cycle.py | @code_ref: scripts/lupa/validar-interligados-pr-padroes.mjs | @last_updated: 2026-12-17T10:41:03.000Z -->
 
 ## Auréola acionável e depuração visual
 
@@ -303,3 +303,7 @@ de estado atual.
 - commit direto na `main` → receipt no #1562 no mesmo turno;
 - resposta sem rastro → inválida;
 - todos os engines herdam o mesmo contrato.
+
+## INTERLIGADOS: janela recente e proveniencia permanente
+
+`refresh.latest_prs_reconciled` representa a janela movel de revisoes, com IDs inteiros positivos e sem duplicacao. O PR historico #1633 deve permanecer explicitamente ligado aos padroes `MEASURE_BEFORE_CREATION` e `REUSE_BEFORE_CREATE` em `patterns[].pr_refs`, mesmo depois de sair da janela recente. O fiscal verifica ambas as condicoes separadamente, sem fabricar uma revisao antiga nem dispensar a origem dos padroes. Nenhuma regra de runtime, autorizacao ou promocao e alterada. Prova de origem: https://github.com/ServerVpss/CentralDark/pull/1633. Rastro: https://github.com/ServerVpss/CentralDark/pull/2287#issuecomment-7802974735.
