@@ -3771,9 +3771,15 @@ display:
     clarify: "Question"
     memory: "Mise à jour de la mémoire"
     todo_list: "Mise à jour des tâches"
+    computer_use: "Computer Use"
   verb_connector:
     search: " : "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "un appel d'outil"
     tool_search: "une recherche d'outil"

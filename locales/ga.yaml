@@ -3457,9 +3457,15 @@ display:
     clarify: "ag fiafraí"
     memory: "ag nuashonrú cuimhne"
     todo_list: "ag nuashonrú tascanna"
+    computer_use: "Computer Use"
   verb_connector:
     search: " le haghaidh "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "glao uirlise"
     tool_search: "cuardach uirlisí"
