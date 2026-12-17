@@ -463,3 +463,36 @@ FIXED_POINT: "PENDENTE: MAIN/CI e consumidores não comprovados."
 O primeiro candidato aceitou `TESTE: UNKNOWN` sem justificativa, assim como outros campos de prova, e rejeitou uma string escalar válida entre aspas iniciada por `!MCCC`. Dois testes novos executados contra o blob anterior produziram exit 1 (7 falhas de asserção, incluindo subtestes). O menor delta exige motivo para marcadores nus fora de STATUS/FIXED_POINT, mantém UNKNOWN quando TESTE, RESULTADO_T1, CONTRAPROVA, ULTIMO_PASS, CAUSA ou BASELINE_T0 registram falta de prova e distingue conteúdo de string entre aspas de YAML não escalar. Não interpreta ou executa o texto.
 
 T1 na Casa: **50/50 testes**, exit 0. Fiscal blob `32f6621167771369d45f4ee7deabc9f0b14b2c3f` SHA-256 `b3b3148b977f7efe74318f1744d8e62bf6a9b79c04367ea45538c9e45f061512`; testes blob `5301963f74dca34eaabfdff189bc47486ac788c9` SHA-256 `27e5f18570dff1e194f2c88c3295c18b7aa16d5096b4dc3eff40d00dac88b512`. Replay independente do mesmo documento Bot: 2/2 registros, structure PASS, evidence UNKNOWN, exit 2, mesmo SHA-256 pendente na linha 147. Replay do próprio RASTRO anterior `ac2398755dcae9fa0768ca5feb97802b505a31ab`: 1/1 registro, estrutura e proveniência PASS, exit 0. FIXED_POINT da missão não avaliado. [PR do fiscal #2309](https://github.com/ServerVpss/CentralDark/pull/2309). Sem alterações na Contabo.
+
+
+```yaml
+MISSION_ID: "CD-RASTRO-MCCC-29-20261217"
+CHECKPOINT_ID: "CD-RASTRO-FISCAL-OWNER"
+DELTA_ID: "D02-FISCAL-CONTRAPROVA"
+FINDING_ID: "F02-FALSO-VERDE-E-ESCALAR"
+DATA_ISO: "2026-12-17T23:06:22.613Z"
+AGENTE: "ChatGPT"
+OWNER: "scripts/trigger-fabric/rastro_fiscal.py + RASTRO.md"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "feat/rastro-fiscal-mccc-29-20261217"
+MAIN_SHA: "cf9bd4e206642125c646d94b6f2837de20a5a7fe"
+HEAD_SHA: "b9d4c0662e7359bf722cb5c5311e33ba25aabdb6"
+BLOB_SHA: "32f6621167771369d45f4ee7deabc9f0b14b2c3f"
+ARQUIVO: "CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py"
+LINHA: "573–670: interpretação escalar e prova não resolvida"
+DESCOBERTA: "Contraprova do primeiro candidato detectou 7 falhas de asserção em dois testes novos."
+HIPOTESE: "Exigir motivo de ausência de prova e distinguir string literal de estrutura YAML elimina os dois defeitos."
+CAUSA: "Validador inicial aceitava marcadores nus fora de estado e descartava prefixos especiais mesmo em strings citadas."
+BASELINE_T0: "48/48 testes originais do candidato; novos testes exit 1, 7 falhas de asserção."
+MENOR_DELTA: "Regras focais no mesmo parser/fiscal e dois testes de regressão; nenhum gate removido."
+TESTE: "Casa, Python 3.14.7, test_rastro_fiscal.py -q: 50/50, exit 0."
+RESULTADO_T1: "Piloto Bot 29/29 x2, exit 2 por evidência histórica pendente; owner RASTRO anterior 29/29 x1, exit 0."
+CONTRAPROVA: "Novos testes falharam contra b6e2c0cb6769 e passaram contra o novo blob; regressão completa verde."
+EVIDENCIA_SHA256: "b3b3148b977f7efe74318f1744d8e62bf6a9b79c04367ea45538c9e45f061512"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/b9d4c0662e7359bf722cb5c5311e33ba25aabdb6/CentralDark-Core/scripts/trigger-fabric/rastro_fiscal.py ; https://github.com/ServerVpss/CentralDark/pull/2309"
+STATUS: "PASS_FOCAL; PENDENTE CI e consumo obrigatório."
+DEPENDENCIAS: "CI vigente, MAIN, prova de chamada nos consumidores e efeito real."
+ULTIMO_PASS: "50/50 testes e replay do próprio recibo com exit 0."
+NEXT_CURSOR: "Reler PR #2309, registrar piloto no checkpoint Bot, integrar a chamada obrigatória nas superfícies existentes."
+FIXED_POINT: "PENDENTE: integração e consumo por superfície não provados."
+```
