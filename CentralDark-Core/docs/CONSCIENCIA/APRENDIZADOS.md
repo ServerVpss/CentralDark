@@ -17,6 +17,7 @@ updated: 2026-08-27
 - **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
 
 <!-- NEUROLINK_GLOBAL_END -->
+
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 ## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
 
