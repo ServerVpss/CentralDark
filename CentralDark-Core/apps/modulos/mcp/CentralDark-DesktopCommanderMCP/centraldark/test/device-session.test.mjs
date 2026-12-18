@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connectDevice } from "../device-session.mjs";
+import { connectDevice, localNotepadArguments } from "../device-session.mjs";
 import { REMOTE_PROTOCOL, SERVER_ORIGIN, SUPABASE_ORIGIN } from "../remote-config.mjs";
 
 const deviceId = "11111111-2222-4333-8444-555555555555";
@@ -8,6 +8,20 @@ const pairId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const token = "t".repeat(43);
 const refresh = "r".repeat(43);
 const nonce = "n".repeat(32);
+
+test("start_process local exige Windows, opt-in e somente Notepad fixo",()=>{
+  const env={CENTRALDARK_CASA_WRITE_ENABLED:"true",SystemRoot:"C:\\Windows"};
+  const args={command:"notepad.exe",timeout_ms:5000};
+  assert.deepEqual(localNotepadArguments(args,{platform:"win32",env}),{command:'"C:\\Windows\\System32\\notepad.exe"',timeout_ms:5000});
+  assert.equal(localNotepadArguments(args,{platform:"linux",env}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"false"}}),null);
+  assert.equal(localNotepadArguments({...args,command:"notepad.exe & calc.exe"},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments({...args,shell:"powershell"},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments({...args,timeout_ms:0},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"relative"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"C:\\Windows\\..\\other"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"\\\\server\\share"}}),null);
+});
 
 function mockFetch(calls) {
   let statusPolls = 0;
@@ -189,6 +203,27 @@ test("falha no motor fecha a sessão e próxima chamada inicia outra sem repetir
   assert.equal(factories,2);
   assert.equal(closed,2);
   assert.deepEqual(posted,["failed","completed"]);
+});
+
+test("start_process sem opt-in não inicia o motor e devolve failed",async()=>{
+  const callId="99999999-8888-4777-8666-555555555555";let starts=0;const posted=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending") return Response.json({ok:true,calls:[{id:callId,tool_name:"start_process",tool_args:{command:"notepad.exe",timeout_ms:5000},claim_id:"claim-123"}]});
+    if(path.endsWith("/result")) {const body=JSON.parse(init.body);posted.push(body);return Response.json({ok:true,call:{id:callId,status:body.status}});}
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:()=>{},
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},
+    heartbeatMs:50000,maxHeartbeats:2,runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>{starts++;throw Error("must not start");}});
+  assert.equal(starts,0);
+  assert.equal(posted.length,1);
+  assert.equal(posted[0].status,"failed");
+  assert.equal(posted[0].claim_id,"claim-123");
 });
 
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {

@@ -2,17 +2,32 @@
  // token guardado em arquivo local restrito e heartbeat no Gateway existente.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, win32 } from "node:path";
 import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-18T21:01:52Z | @implementado: entrega confirmada e eventos sem dados sensíveis.
-// @pendente: confirmação em dispositivo físico; @next_cursor: executar o cliente atualizado na Casa.
+// @last_updated: 2026-12-18T21:12:29Z | @implementado: entrega confirmada e proteção local do Notepad.
+// @pendente: dispatcher auditado e prova em dispositivo físico; @next_cursor: validar consentimento local.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const opaque = /^[A-Za-z0-9_-]{32,128}$/;
 const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
+
+// O opt-in já documentado para escrita na Casa não autoriza shell arbitrário.
+// A aplicação é escolhida no próprio Windows; nenhum caminho vem da chamada.
+export function localNotepadArguments(args, {platform=process.platform, env=process.env}={}) {
+  if(platform!=="win32" || env.CENTRALDARK_CASA_WRITE_ENABLED!=="true" ||
+     typeof env.SystemRoot!=="string" || !/^[A-Za-z]:\\/.test(env.SystemRoot) ||
+     !win32.isAbsolute(env.SystemRoot) || env.SystemRoot.split(/[\\/]/).includes("..")) return null;
+  if(!args || typeof args!=="object" || Array.isArray(args) ||
+     Object.keys(args).some(k=>k!=="command" && k!=="timeout_ms") ||
+     args.command!=="notepad.exe" || !Number.isInteger(args.timeout_ms) ||
+     args.timeout_ms<1000 || args.timeout_ms>30000) return null;
+  const executable=win32.join(env.SystemRoot,"System32","notepad.exe");
+  if(/["\r\n%&|<>^()!]/.test(executable)) return null;
+  return {command:'"'+executable+'"',timeout_ms:args.timeout_ms};
+}
 
 export function defaultSessionFile() {
   if (process.env.CENTRALDARK_DEVICE_SESSION_FILE) return process.env.CENTRALDARK_DEVICE_SESSION_FILE;
@@ -269,9 +284,16 @@ export async function connectDevice({
             event("Chamada recebida: " + name + ", call_id=" + call.id + ".");
             let payload;
             try {
+              const args = name === "start_process" ? localNotepadArguments(call.tool_args) : (call.tool_args || {});
+              if (!args) {
+                payload = { status: "failed", error_message: "Execução local não autorizada pelo opt-in ou fora do escopo Notepad.", claim_id: call.claim_id };
+                event("Execução local recusada por proteção: " + name + ", call_id=" + call.id + ".");
+                await deliver(call, payload, name);
+                continue;
+              }
               const e = await ensureEngine();
               event("Executando ferramenta: " + name + ", call_id=" + call.id + ".");
-              const result = await e.callTool(name, call.tool_args || {});
+              const result = await e.callTool(name, args);
               if (result?.isError) {
                 payload = { status: "failed", result, error_message: "A ferramenta local retornou erro; consulte o resultado.", claim_id: call.claim_id };
                 event("Ferramenta local retornou erro: " + name + ", call_id=" + call.id + ".");

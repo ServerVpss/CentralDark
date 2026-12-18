@@ -27,6 +27,13 @@ no arquivo, a proteção original mascara UUIDs, enquanto o terminal mostra o
 call_id. Pareamento não é encaminhado ao logger persistente. A validação no
 dispositivo físico e a compilação integral permanecem dependentes do ambiente.
 
+Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
+2026-12-18T21:12:29Z: a preparação local de `start_process` é restrita ao
+Notepad do diretório de sistema do Windows e exige o opt-in de escrita
+`CENTRALDARK_CASA_WRITE_ENABLED=true` no processo local. Argumentos extras e
+outros comandos são recusados. O Gateway ainda bloqueia a ferramenta: essa
+preparação não é autorização nem prova de execução remota.
+
 ## Consolidação do motor MCP — catálogo de capacidades
 
 Owner de destino único: este fork. Core conserva governança, memória e domínios; MCP atual permanece ativo até paridade integral comprovada. [Inventário de migração medido](mcp-migration-baseline.json): 164 ferramentas/27 famílias, 163 nomes ausentes no registro do fork, coincidência read_file ainda não equivalente (VPS versus filesystem local). O JSON é snapshot de trabalho, não segundo catálogo executável. O registro real continua em src/server.ts. A matriz deve cobrir também contratos OAuth, dispositivo/conta, recursos, rotas, eventos, stores, política, auditoria e consumidores.
