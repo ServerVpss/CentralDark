@@ -67,7 +67,7 @@ async function runTests() {
   async function test(name, fn) {
     const standIn = await startRemoteStandIn({ hostedSupabase: true });
     const testEnv = createTestEnv();
-    const env = { ...testEnv.env, MCP_SERVER_URL: standIn.url };
+    const env = { ...testEnv.env, NODE_ENV: 'test', MCP_SERVER_URL: standIn.url };
     const devices = [];
     const start = () => {
       const device = startDevice(env);
