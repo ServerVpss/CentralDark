@@ -1,6 +1,6 @@
 export const DESKTOP_SURFACE = "centraldark-desktop-commander";
 export const DESKTOP_ORIGIN = "https://mcp.centralldark.com";
-export const SUPABASE_ORIGIN = "https://lyoigsqluyktoclwdaft.supabase.co";
+export const SUPABASE_ORIGIN = "https://supabase.centralldark.com";
 export const DESKTOP_PROTOCOL = "centraldark-device-v1";
 
 export function getDesktopPairingConfig(env = process.env) {
@@ -16,7 +16,7 @@ export function getCentralDarkSupabaseAuthConfig(env = process.env) {
       const parts = key.split(".");
       if (parts.length !== 3) return null;
       const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
-      if (claims.role !== "anon" || claims.ref !== "lyoigsqluyktoclwdaft") return null;
+      if (claims.role !== "anon") return null;
     } catch { return null; }
   }
   return { protocol: DESKTOP_PROTOCOL, supabaseUrl: SUPABASE_ORIGIN, supabasePublishableKey: key, pairingOnly: true };

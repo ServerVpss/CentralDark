@@ -87,7 +87,7 @@ function unwrapDispatcherResult(result) {
   try { return JSON.parse(text); } catch { return { ok: false, status: "PROVIDER_DISPATCH_RESULT_UNSTRUCTURED" }; }
 }
 
-export async function providerAdminBridge(req, res) {
+export async function providerAdminBridge(req, res, { readOnly = false } = {}) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Pragma", "no-cache");
 
@@ -103,7 +103,7 @@ export async function providerAdminBridge(req, res) {
     return res.status(413).json({ ok: false, status: "PROVIDER_ADMIN_INPUT_TOO_LARGE" });
   }
   const toolName = String(body.tool || "").trim();
-  if (!PROVIDER_TOOLS.has(toolName)) {
+  if (!PROVIDER_TOOLS.has(toolName) || (readOnly && toolName === "provider_mutate")) {
     return res.status(403).json({ ok: false, status: "PROVIDER_TOOL_NOT_ALLOWED" });
   }
 
