@@ -37,3 +37,11 @@ test("validator cannot send service credential to another project",async()=>{
  assert.equal((await handler(request("a".repeat(64)))).status,503);
  assert.equal(calls.length,before);
 });
+test("validator accepts the own Supabase internal gateway",async()=>{
+ env.set("SUPABASE_URL","http://api-gw:8000");
+ reply={valid:false};
+ const response=await handler(request("a".repeat(64)));
+ assert.equal(response.status,200);
+ assert.deepEqual(await response.json(),{valid:false});
+ assert.equal(calls.at(-1).url,"http://api-gw:8000/rest/v1/rpc/mcp_validate_session_binding");
+});

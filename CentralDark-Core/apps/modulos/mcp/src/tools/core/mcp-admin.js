@@ -637,7 +637,12 @@ export const mcpAdminTools = [
                             : "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."),
                 });
             }
-            return withDelegatedCapability(await tool.handler(parsed.data, ctx), tool, recipeFirst);
+            // #OBSERVACOES# @owner: dispatcher | @doc_ref: apps/modulos/mcp/README.md
+            // @last_updated: 2026-12-18T21:16:02Z | @implementado: prova de guarda ao candidato Notepad.
+            // @pendente: gates de quarentena | @next_cursor: comprovar compensação.
+            const handlerContext = input.tool === "centraldark_device_start_notepad"
+                ? { ...ctx, authorizedDestructiveTool: input.tool } : ctx;
+            return withDelegatedCapability(await tool.handler(parsed.data, handlerContext), tool, recipeFirst);
         },
     },
 ];
