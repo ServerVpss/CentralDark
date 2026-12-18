@@ -7,7 +7,8 @@ const exe="C:\\Windows\\System32\\notepad.exe";
 const shell={pid:100,created_at:"638000000000000000"};
 const old={hwnd:"10",pid:200,created_at:"637000000000000000",executable:exe};
 const created={hwnd:"11",pid:201,created_at:"638000000000000001",executable:exe,parent_pid:100,parent_created_at:shell.created_at};
-const correlate=(overrides={})=>correlateNotepadWindow({callId,before:[old],after:[old,created],shell,expectedExecutable:exe,...overrides});
+const correlate=(overrides={})=>correlateNotepadWindow({callId,before:[old],
+  beforeProcesses:[{pid:old.pid,created_at:old.created_at}],after:[old,created],shell,expectedExecutable:exe,...overrides});
 const receipt=()=>correlate().receipt;
 function fixture(initial=receipt()) {
   let saved=structuredClone(initial),current=structuredClone(created),previousOpen=true,posts=0;
@@ -37,9 +38,11 @@ test("reuso de processo ou janela, múltiplos candidatos e outra origem são ind
   assert.equal(correlate({after:[old,{...created,parent_pid:999}]}).status,"JANELA_INDETERMINADA");
   assert.equal(correlate({after:[old,{...created,parent_created_at:"639000000000000000"}]}).status,"JANELA_INDETERMINADA");
   assert.equal(correlate({after:[old,{...created,created_at:"637999999999999999"}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({beforeProcesses:[{pid:created.pid,created_at:created.created_at}]}).status,"JANELA_INDETERMINADA");
 });
 test("evidência incompleta ou executável diferente não é aprovada",()=>{
   assert.equal(correlate({before:null}).status,"EVIDENCIA_INVALIDA");
+  assert.equal(correlate({beforeProcesses:null}).status,"EVIDENCIA_INVALIDA");
   assert.equal(correlate({shell:{pid:100}}).status,"EVIDENCIA_INVALIDA");
   assert.equal(correlate({after:[old,{...created,executable:"C:\\Other\\notepad.exe"}]}).status,"JANELA_INDETERMINADA");
   assert.equal(correlate({callId:"../bad"}).status,"EVIDENCIA_INVALIDA");

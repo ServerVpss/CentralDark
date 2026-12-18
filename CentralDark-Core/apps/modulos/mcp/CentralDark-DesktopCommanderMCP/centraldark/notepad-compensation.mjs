@@ -29,9 +29,10 @@ function validSnapshot(snapshot) {
 
 // shell deve ser identificado pelo adaptador local por PID E hora de criação;
 // o PID retornado pelo motor sozinho não identifica o Notepad.
-export function correlateNotepadWindow({callId,before,after,shell,expectedExecutable}) {
+export function correlateNotepadWindow({callId,before,beforeProcesses,after,shell,expectedExecutable}) {
   const expected=normalizedPath(expectedExecutable);
   if (!uuid.test(callId || "") || !validSnapshot(before) || !validSnapshot(after) ||
+      !Array.isArray(beforeProcesses) || !beforeProcesses.every(p=>pid(p?.pid) && ticks.test(p?.created_at || "")) ||
       !pid(shell?.pid) || !ticks.test(shell?.created_at || "") ||
       !expected || win32.basename(expected)!=="notepad.exe")
     return invalid("EVIDENCIA_INVALIDA");
@@ -39,11 +40,15 @@ export function correlateNotepadWindow({callId,before,after,shell,expectedExecut
     const id=identity(w);
     return id.executable===expected && BigInt(id.created_at)>BigInt(shell.created_at) && w.parent_pid===shell.pid &&
       w.parent_created_at===shell.created_at &&
-      !before.some(old=>old.hwnd===id.hwnd ||
-        (old.pid===id.pid && old.created_at===id.created_at));
+      !before.some(old=>old.hwnd===id.hwnd) &&
+      !beforeProcesses.some(old=>old.pid===id.pid && old.created_at===id.created_at);
   });
   if(candidates.length!==1) return invalid("JANELA_INDETERMINADA");
-  const baseline=before.map(identity).sort((a,b)=>a.hwnd.localeCompare(b.hwnd));
+  const baseline={
+    windows:before.map(identity).sort((a,b)=>a.hwnd.localeCompare(b.hwnd)),
+    processes:beforeProcesses.map(p=>({pid:p.pid,created_at:p.created_at}))
+      .sort((a,b)=>a.pid-b.pid || a.created_at.localeCompare(b.created_at))
+  };
   return {ok:true,receipt:{
     version:1,call_id:callId,state:"identified",window:identity(candidates[0]),
     shell:{pid:shell.pid,created_at:shell.created_at},

@@ -44,7 +44,7 @@ sujeito ao manifesto de destrutivas; o anúncio não prova execução.
 `@code_ref` `centraldark/notepad-compensation.mjs` · `@last_updated`
 2026-12-18T22:12:59Z. O candidato correlaciona snapshots por `call_id`, HWND,
 PID, criação do processo e identidade do shell; recusa reutilização ou múltiplos
-candidatos. Para compensar, exige adaptador local confiável, recibo com troca
+candidatos, inclusive processos anteriores sem janelas visíveis. Para compensar, exige adaptador local confiável, recibo com troca
 atômica de estado e fechamento normal com revalidação da identidade; jamais
 envia um segundo fechamento enquanto o primeiro está pendente. Um diálogo de
 salvamento não é confirmado nem descartado automaticamente.
