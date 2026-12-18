@@ -163,3 +163,26 @@ continuam pendentes. A atualização do cliente e o readback pelo MCP próprio
 devem conservar seus recibos no
 [PR existente](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1).
 Cliente manual primeiro; FIXED_POINT geral: PENDENTE.
+
+Atualização `@code_ref` `test/test-notepad-context.js` · `@last_updated`
+2026-12-18T23:59:02Z: a fixture de contexto também precisava expandir
+o alias 8.3 de TEMP antes de criar seu diretório. A recusa
+`LOCALSTATE_PATH_NOT_ALLOWED` foi reproduzida no Windows; somente a fixture
+foi corrigida com `realpath(os.tmpdir())`. Reteste: 7 PASS, 1 SKIP de symlink,
+zero falhas. O runtime e suas validações por arquivo permanecem iguais.
+Esses casos usam conteúdo sintético, não os rascunhos pessoais.
+
+O cliente manual da Casa recebeu 22 arquivos de fonte e o dist compilado,
+preservou os bytes da sessão durante a atualização e recuperou o dispositivo
+`6260b886-7226-4770-aa78-1707f864af38` sem novo pareamento. O MCP próprio
+concluiu `list_processes`, call_id `9a1142d4-b8ca-49be-ac1b-ed9c81750417`,
+com 364 processos. O log local confirmou o mesmo call_id e o ACK completed.
+O inventário parcial local observou um processo e uma janela Notepad.
+
+A tentativa autenticada de `centraldark_device_start_notepad` retornou
+`TOOL_NAO_ENCONTRADA`, classe CATALOGO. Esse retorno medido prevalece
+sobre a expectativa de quarentena derivada apenas da fonte: o catálogo
+publicado não comprovou a disponibilidade dessa ferramenta. Não houve
+abertura ou fechamento de Notepad nesta contraprova. Próximo delta:
+reconciliar a disponibilidade no Gateway e implementar/provar o adaptador
+físico no cliente manual antes de integrar ao Agente Remoto.

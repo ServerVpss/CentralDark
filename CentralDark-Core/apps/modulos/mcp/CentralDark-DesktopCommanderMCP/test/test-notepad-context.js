@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, symlink, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, symlink, rm, realpath } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { notepadContextEnabled, parseNotepadContextInput, searchNotepadTabState } from '../dist/tools/windows-notepad.js';
 // #OBSERVACOES# @owner: DesktopCommanderMCP | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-18T23:14:11Z | @implementado: contraprova UTF-16LE sintético e acesso negado.
+// @last_updated: 2026-12-18T23:59:02Z | @implementado: fixture com TEMP canônico no Windows; UTF-16LE sintético e acesso negado.
 // @pendente: teste no Windows com TabState real e transporte remoto privado.
 const a = '11111111-1111-1111-1111-111111111111';
 const b = '22222222-2222-2222-2222-222222222222';
 const c = '33333333-3333-3333-3333-333333333333';
 async function fixture(fn) {
-    const root = await mkdtemp(path.join(os.tmpdir(), 'notepad-fixture-'));
+    const root = await mkdtemp(path.join(await realpath(os.tmpdir()), 'notepad-fixture-'));
     try { await fn(root); } finally { await rm(root, {recursive:true, force:true}); }
 }
 const authorize = async p => p;
