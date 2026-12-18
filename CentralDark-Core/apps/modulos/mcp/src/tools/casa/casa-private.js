@@ -36,6 +36,26 @@ const annotations=(write,title)=>({
   openWorldHint:false,title
 });
 const filePath=z.string().min(1).max(2048);
+// #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
+// @last_updated: 2026-12-18T20:22:19Z | @implementado: retorno limitado por conta e chamada.
+// @pendente: capacidades mutantes exigem o dispatcher auditado; @next_cursor: provar HTTP OAuth.
+export async function awaitDeviceResult({base,key,userId,deviceId,callId,fetchImpl=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),attempts=12}) {
+  const query=new URLSearchParams({id:"eq."+callId,user_id:"eq."+userId,device_id:"eq."+deviceId,select:"status,result,error_message"});
+  for(let i=0;i<attempts;i++){
+    const response=await fetchImpl(base+"/rest/v1/mcp_remote_calls?"+query,{
+      headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(10000)
+    });
+    if(!response.ok) return {ok:false,status:"DEVICE_CALL_READ_FAILED",httpStatus:response.status,call_id:callId};
+    const rows=await response.json();
+    if(!Array.isArray(rows)||rows.length!==1) return {ok:false,status:"DEVICE_CALL_NOT_FOUND",call_id:callId};
+    const row=rows[0];
+    if(row.status==="completed") return {ok:true,status:"completed",call_id:callId,result:row.result};
+    if(["failed","cancelled","timed_out"].includes(row.status))
+      return {ok:false,status:row.status,call_id:callId,error_message:row.error_message||null};
+    if(i+1<attempts) await wait(1000);
+  }
+  return {ok:true,status:"pending",call_id:callId};
+}
 export const casaPrivateTools=[
   {name:"centraldark_casa_status",
     description:"Estado atual do adapter CentralDark Casa Commander pelo Tailscale; online não substitui prova de comando.",
@@ -82,8 +102,8 @@ export const casaPrivateTools=[
     }
   },
   {name:"centraldark_device_call",
-    description:"Enfileira uma chamada de ferramenta para um dispositivo pareado (mcp_remote_calls; device_id é o id em mcp_devices); o cliente conectado busca, executa no motor local e devolve o resultado. Exige OAuth admin verificado.",
-    annotations:annotations(true,"Dispositivo — enfileirar chamada"),
+    description:"Executa list_processes no dispositivo pareado e aguarda brevemente o resultado. Exige OAuth admin verificado; demais ferramentas aguardam proteção administrativa apropriada.",
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false,title:"Dispositivo — enfileirar chamada"},
     inputSchema:z.object({
       device_id:z.string().uuid(),
       tool_name:z.string().regex(/^[a-z_]{3,64}$/),
@@ -94,6 +114,10 @@ export const casaPrivateTools=[
       if(ctx?.admin!==true||!scopes.has("admin")||!ctx?.callerUser||!ctx?.correlationId||
         ctx?.autoMission===true||ctx?.authProvenance!=="verified_oauth_admin")
         return json({ok:false,status:"DEVICE_CALL_ADMIN_OAUTH_REQUIRED",executed:false});
+      if(input.tool_name!=="list_processes")
+        return json({ok:false,status:"DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE",executed:false});
+      if(!ctx.account?.user_id || ctx.account.user_id!==ctx.callerUser)
+        return json({ok:false,status:"DEVICE_CALL_ACCOUNT_REQUIRED",executed:false});
       const audit=await auditStartupSnapshot(getDispatcherRuntimeTools());
       if(audit?.ready!==true)
         return json({ok:false,status:"AUDITORIA_STARTUP_INDISPONIVEL",executed:false});
@@ -102,6 +126,14 @@ export const casaPrivateTools=[
       if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
       const userId=ctx.account?.user_id||ctx.callerUser;
       try{
+        const deviceQuery=new URLSearchParams({id:"eq."+input.device_id,user_id:"eq."+userId,select:"id"});
+        const device=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_devices?"+deviceQuery,{
+          headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(10000)
+        });
+        if(!device.ok) return json({ok:false,status:"DEVICE_LOOKUP_FAILED",httpStatus:device.status,executed:false});
+        const owned=await device.json();
+        if(!Array.isArray(owned)||owned.length!==1)
+          return json({ok:false,status:"DEVICE_NOT_OWNED",executed:false});
         const response=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_remote_calls",{
           method:"POST",
           headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},
@@ -116,7 +148,7 @@ export const casaPrivateTools=[
         const data=await response.json().catch(()=>null);
         if(!response.ok||!Array.isArray(data)||!data[0]?.id)
           return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
-        return json({ok:true,status:"pending",call_id:data[0].id,device_id:input.device_id,tool_name:input.tool_name});
+        return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId,deviceId:input.device_id,callId:data[0].id}));
       }catch(error){
         return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
       }
