@@ -83,7 +83,7 @@ export const casaPrivateTools=[
   },
   {name:"centraldark_device_call",
     description:"Enfileira uma chamada de ferramenta para um dispositivo pareado (mcp_remote_calls; device_id é o id em mcp_devices); o cliente conectado busca, executa no motor local e devolve o resultado. Exige OAuth admin verificado.",
-    annotations:annotations(true,"Dispositivo — enfileirar chamada"),
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false,title:"Dispositivo — enfileirar chamada"},
     inputSchema:z.object({
       device_id:z.string().uuid(),
       tool_name:z.string().regex(/^[a-z_]{3,64}$/),
