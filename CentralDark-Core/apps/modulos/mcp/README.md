@@ -85,3 +85,14 @@ apps/modulos/mcp/
 > **Nota técnica importante:** hoje o código vive no `dist/` (JavaScript compilado), que é a
 > única cópia. A fonte TypeScript (`src/`) será reconstruída numa etapa futura. Por isso o
 > `dist/` é versionado no Git — ver [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+## Retorno de chamadas do dispositivo
+
+`@code_ref`: `src/tools/casa/casa-private.js` · `@last_updated`: 2026-12-18T20:22:19Z
+
+`centraldark_device_call` aguarda por tempo limitado o resultado da chamada
+enfileirada, filtrando a leitura por chamada, conta e dispositivo. Um retorno
+`pending` não significa execução concluída. Por segurança, enquanto não houver
+proteção administrativa comprovada para ferramentas mutantes, esta rota aceita
+somente `list_processes`. O fluxo HTTP autenticado e o retorno ao ChatGPT ainda
+precisam de prova no ambiente publicado.
