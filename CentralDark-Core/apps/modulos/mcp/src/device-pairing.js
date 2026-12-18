@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, statSync, w
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join } from "node:path";
 import express from "express";
-import { DESKTOP_SURFACE, getDesktopPairingConfig } from "./desktop-pairing-config.js";
+import { DESKTOP_SURFACE, getCentralDarkSupabaseAuthConfig, getDesktopPairingConfig } from "./desktop-pairing-config.js";
 
 const DEFAULT_TTL_MS = 2 * 60_000;
 const DEFAULT_STALE_MS = 45_000;
@@ -234,7 +234,14 @@ export function createDevicePairingStore(options = {}) {
     if (removed) writeRegistry(registry);
     return { ok: true, removed };
   }
-  return { start, approve, pendingConsent, approveWeb, status, checkDesktopSession, heartbeat, refresh, revoke, revokeSelf, listDevices, listAccountDevices, revokeAccountDevices, registryPath };
+  function authenticateDevice(token) {
+    const hash = sha256(token || "");
+    const device = readRegistry().devices.find((entry) => safeEqual(entry.token_hash || "", hash));
+    if (!device || device.surface === DESKTOP_SURFACE) return null;
+    if (device.token_expires_at && Date.parse(device.token_expires_at) <= now()) return null;
+    return device;
+  }
+  return { start, approve, pendingConsent, approveWeb, status, checkDesktopSession, heartbeat, refresh, revoke, revokeSelf, listDevices, listAccountDevices, revokeAccountDevices, authenticateDevice, registryPath };
 }
 
 export function createDevicePairingRouter(options = {}) {
@@ -304,6 +311,73 @@ export function createDevicePairingRouter(options = {}) {
   router.post("/heartbeat", (req, res) => {
     const result = store.heartbeat({ token: bearerFrom(req), capabilities: req.body?.capabilities });
     res.status(result.ok ? 200 : 401).json(result);
+  });
+  // Canal de chamadas existente (Supabase mcp_remote_calls): o cliente pareado
+  // busca pendentes, executa no motor local e devolve o resultado.
+  const callsFetch = options.fetchImpl || ((...args) => fetch(...args));
+  async function supabaseRest(path, { method, body } = {}) {
+    const cfg = getCentralDarkSupabaseAuthConfig();
+    const key = String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    if (!cfg || !key) return null;
+    const response = await callsFetch(cfg.supabaseUrl + path, {
+      method, signal: AbortSignal.timeout(10000),
+      headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    });
+    return { status: response.status, data: await response.json().catch(() => null) };
+  }
+  async function resolveSupabaseDeviceId(device) {
+    if (!device.owner_user_id) return null;
+    const out = await supabaseRest(`/rest/v1/mcp_devices?user_id=eq.${device.owner_user_id}&device_name=eq.${encodeURIComponent(device.device_name)}&select=id&order=created_at.desc&limit=1`, { method: "GET" }).catch(() => null);
+    return out?.data?.[0]?.id || null;
+  }
+  router.get("/calls/pending", async (req, res) => {
+    const device = store.authenticateDevice(bearerFrom(req));
+    if (!device) return res.status(401).json({ ok: false, error: "invalid_device_token" });
+    const supabaseDeviceId = await resolveSupabaseDeviceId(device);
+    if (!supabaseDeviceId) return res.json({ ok: true, calls: [] });
+    let out;
+    try { out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&select=*&order=created_at.asc&limit=5`, { method: "GET" }); }
+    catch { return res.status(502).json({ ok: false, error: "remote_calls_unavailable" }); }
+    if (!out) return res.status(503).json({ ok: false, error: "remote_calls_not_configured" });
+    if (out.status >= 400) return res.status(502).json({ ok: false, error: "remote_calls_unavailable" });
+    // Claim at poll time: pending -> executing com recibo; só o detentor executa.
+    const calls = [];
+    for (const row of Array.isArray(out.data) ? out.data : []) {
+      const claimId = randomUUID();
+      const claimed = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${row.id}&device_id=eq.${supabaseDeviceId}&status=eq.pending`, {
+        method: "PATCH",
+        body: { status: "executing", claim_id: claimId, claimed_at: new Date().toISOString() },
+      }).catch(() => null);
+      if (claimed?.data?.[0]) calls.push(claimed.data[0]);
+    }
+    return res.json({ ok: true, calls });
+  });
+  router.post("/calls/:callId/result", async (req, res) => {
+    const device = store.authenticateDevice(bearerFrom(req));
+    if (!device) return res.status(401).json({ ok: false, error: "invalid_device_token" });
+    const status = req.body?.status;
+    if (status !== "completed" && status !== "failed") return res.status(400).json({ ok: false, error: "invalid_call_status" });
+    const supabaseDeviceId = await resolveSupabaseDeviceId(device);
+    if (!supabaseDeviceId) return res.status(404).json({ ok: false, error: "call_not_found_or_not_pending" });
+    // Contrato do banco: executing (com o claim da busca) -> completed/failed.
+    const claimId = typeof req.body?.claim_id === "string" ? req.body.claim_id : "";
+    if (!claimId) return res.status(400).json({ ok: false, error: "claim_id_required" });
+    let out;
+    try {
+      out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=eq.executing&claim_id=eq.${encodeURIComponent(claimId)}`, {
+        method: "PATCH",
+        body: {
+          status,
+          result: req.body?.result ?? null,
+          error_message: typeof req.body?.error_message === "string" ? req.body.error_message.slice(0, 500) : null,
+        },
+      });
+    } catch { return res.status(502).json({ ok: false, error: "remote_calls_unavailable" }); }
+    if (!out) return res.status(503).json({ ok: false, error: "remote_calls_not_configured" });
+    if (out.status >= 400) return res.status(502).json({ ok: false, error: "remote_calls_unavailable" });
+    if (!Array.isArray(out.data) || !out.data.length) return res.status(409).json({ ok: false, error: "call_submit_failed" });
+    return res.json({ ok: true, call: out.data[0] });
   });
   router.post("/devices/self/revoke", (req, res) => {
     const result = store.revokeSelf({ token: bearerFrom(req), deviceId: req.body?.device_id });

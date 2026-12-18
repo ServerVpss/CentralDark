@@ -21,7 +21,10 @@ const MCP_PUBLIC_METHODS = new Map([
   ["/device/devices/self/revoke", ["POST", "OPTIONS"]],
   ["/device/desktop/start", ["POST", "OPTIONS"]],
   ["/device/desktop/session/check", ["POST", "OPTIONS"]],
+  ["/device/calls/pending", ["GET", "OPTIONS"]],
 ]);
+
+const CALL_RESULT_RE = /^\/device\/calls\/[^/]+\/result$/;
 
 function routeError(status, error, extraHeaders = {}) {
   return new Response(JSON.stringify({ error }), {
@@ -43,7 +46,7 @@ async function proxy(request) {
   if (incoming.origin !== "https://mcp.centralldark.com") {
     return routeError(404, "route_not_forwarded");
   }
-  const allowed = MCP_PUBLIC_METHODS.get(incoming.pathname);
+  const allowed = MCP_PUBLIC_METHODS.get(incoming.pathname) || (CALL_RESULT_RE.test(incoming.pathname) ? ["POST", "OPTIONS"] : null);
   if (!allowed) return routeError(404, "route_not_forwarded");
   if (!allowed.includes(request.method)) {
     return routeError(405, "method_not_allowed", { Allow: allowed.join(", ") });
