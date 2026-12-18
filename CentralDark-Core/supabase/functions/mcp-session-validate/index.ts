@@ -1,7 +1,10 @@
 // Dedicated server-to-server session validator for the existing MCP OAuth.
 // No user refresh token, service role key or session credential is returned.
 import { timingSafeEqual } from "node:crypto";
-const project = "https://lyoigsqluyktoclwdaft.supabase.co";
+// #OBSERVACOES# @owner: MCP OAuth | @doc_ref: docs/DOMINIOS/API-CENTRALDARK.md
+// @last_updated: 2026-12-18T20:37:14Z | @implementado: destino interno do Supabase próprio.
+// @pendente: comprovar a sessão OAuth publicada; @next_cursor: testar autorização do conector.
+const projects = new Set(["https://lyoigsqluyktoclwdaft.supabase.co", "http://api-gw:8000"]);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hex = /^[a-f0-9]{64}$/;
 const json = (status:number, value:unknown) => new Response(JSON.stringify(value), {
@@ -25,7 +28,7 @@ Deno.serve(async (req:Request) => {
       return json(400,{error:"INVALID_BINDING"});
     const url=(Deno.env.get("SUPABASE_URL") || "").replace(/\/$/,"");
     const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-    if(url!==project || !service) return json(503,{error:"VALIDATOR_NOT_CONFIGURED"});
+    if(!projects.has(url) || !service) return json(503,{error:"VALIDATOR_NOT_CONFIGURED"});
     const headers:Record<string,string>={apikey:service,"Content-Type":"application/json","Content-Profile":"public",Accept:"application/json"};
     if(!service.startsWith("sb_secret_")) headers.Authorization="Bearer "+service;
     const res=await fetch(url+"/rest/v1/rpc/mcp_validate_session_binding",{
