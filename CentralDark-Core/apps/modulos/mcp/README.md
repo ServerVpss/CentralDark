@@ -96,3 +96,9 @@ enfileirada, filtrando a leitura por chamada, conta e dispositivo. Um retorno
 proteção administrativa comprovada para ferramentas mutantes, esta rota aceita
 somente `list_processes`. O fluxo HTTP autenticado e o retorno ao ChatGPT ainda
 precisam de prova no ambiente publicado.
+
+Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
+2026-12-18T20:46:49Z: o ID do registro de pareamento online é resolvido para
+o ID da fila pela mesma conta e nome, somente quando ambos os lados são únicos.
+O ID direto da fila continua aceito com conferência de propriedade. Registros
+offline ou ambíguos não são resolvidos por nome.

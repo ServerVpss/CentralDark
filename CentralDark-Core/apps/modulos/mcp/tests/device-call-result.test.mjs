@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 await import("../src/tools/core/mcp-admin.js");
-const { awaitDeviceResult, casaPrivateTools } = await import("../src/tools/casa/casa-private.js");
+const { awaitDeviceResult, resolveOwnedDevice, casaPrivateTools } = await import("../src/tools/casa/casa-private.js");
 
 const ids={base:"https://example.invalid",key:"test",userId:"user",deviceId:"device",callId:"call"};
 const response=(rows,status=200)=>({ok:status===200,status,json:async()=>rows});
@@ -30,4 +30,25 @@ test("requires account and blocks mutating tool before enqueue",async()=>{
   assert.equal((await run({tool_name:"execute_command"},ctx)).status,"DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE");
   assert.equal((await run({tool_name:"list_processes"},{...ctx,account:{user_id:"other"}})).status,"DEVICE_CALL_ACCOUNT_REQUIRED");
   assert.equal((await run({tool_name:"list_processes"},{...ctx,admin:false})).status,"DEVICE_CALL_ADMIN_OAUTH_REQUIRED");
+});
+test("resolves an online owned registry id to exactly one database id",async()=>{
+  const devices=[{device_id:"registry",device_name:"SEGREDO",status:"online"},
+    {device_id:"old",device_name:"SEGREDO",status:"offline"}];
+  let url;
+  const result=await resolveOwnedDevice({...ids,deviceId:"registry",ownedDevices:devices,fetchImpl:async u=>{
+    url=new URL(u);return response([{id:"database"}]);
+  }});
+  assert.deepEqual(result,{ok:true,deviceId:"database"});
+  assert.equal(url.searchParams.get("user_id"),"eq.user");
+  assert.equal(url.searchParams.get("device_name"),"eq.SEGREDO");
+  assert.equal(url.searchParams.has("id"),false);
+});
+test("rejects foreign, offline, and ambiguous device mappings",async()=>{
+  const devices=[{device_id:"registry",device_name:"SEGREDO",status:"online"}];
+  const lookup=(ownedDevices,deviceId,rows)=>resolveOwnedDevice({...ids,deviceId,ownedDevices,fetchImpl:async()=>response(rows)});
+  assert.equal((await lookup(devices,"foreign",[])).status,"DEVICE_NOT_OWNED");
+  assert.equal((await lookup([{...devices[0],status:"offline"}],"registry",[])).status,"DEVICE_NOT_ONLINE");
+  assert.equal((await lookup([...devices,{...devices[0],device_id:"second"}],"registry",[])).status,"DEVICE_ID_AMBIGUOUS");
+  assert.equal((await lookup(devices,"registry",[{id:"one"},{id:"two"}])).status,"DEVICE_ID_AMBIGUOUS");
+  assert.deepEqual(await lookup([],"database",[{id:"database"}]),{ok:true,deviceId:"database"});
 });

@@ -37,8 +37,30 @@ const annotations=(write,title)=>({
 });
 const filePath=z.string().min(1).max(2048);
 // #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
-// @last_updated: 2026-12-18T20:22:19Z | @implementado: retorno limitado por conta e chamada.
+// @last_updated: 2026-12-18T20:46:49Z | @implementado: retorno e resolução de dispositivo limitados à conta.
 // @pendente: capacidades mutantes exigem o dispatcher auditado; @next_cursor: provar HTTP OAuth.
+export async function resolveOwnedDevice({base,key,userId,deviceId,ownedDevices,fetchImpl=fetch}) {
+  const registry=Array.isArray(ownedDevices)?ownedDevices:[];
+  const entry=registry.find(d=>d.device_id===deviceId);
+  const query=new URLSearchParams({user_id:"eq."+userId,select:"id"});
+  if(entry) {
+    if(entry.status!=="online" || !entry.device_name)
+      return {ok:false,status:"DEVICE_NOT_ONLINE",executed:false};
+    if(registry.filter(d=>d.device_name===entry.device_name && d.status==="online").length!==1)
+      return {ok:false,status:"DEVICE_ID_AMBIGUOUS",executed:false};
+    query.set("device_name","eq."+entry.device_name);
+  } else query.set("id","eq."+deviceId);
+  const response=await fetchImpl(base+"/rest/v1/mcp_devices?"+query,{
+    headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(10000)
+  });
+  if(!response.ok) return {ok:false,status:"DEVICE_LOOKUP_FAILED",httpStatus:response.status,executed:false};
+  const rows=await response.json();
+  if(!Array.isArray(rows)||rows.length===0)
+    return {ok:false,status:"DEVICE_NOT_OWNED",executed:false};
+  if(rows.length!==1||!rows[0]?.id)
+    return {ok:false,status:"DEVICE_ID_AMBIGUOUS",executed:false};
+  return {ok:true,deviceId:rows[0].id};
+}
 export async function awaitDeviceResult({base,key,userId,deviceId,callId,fetchImpl=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),attempts=12}) {
   const query=new URLSearchParams({id:"eq."+callId,user_id:"eq."+userId,device_id:"eq."+deviceId,select:"status,result,error_message"});
   for(let i=0;i<attempts;i++){
@@ -126,19 +148,14 @@ export const casaPrivateTools=[
       if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
       const userId=ctx.account?.user_id||ctx.callerUser;
       try{
-        const deviceQuery=new URLSearchParams({id:"eq."+input.device_id,user_id:"eq."+userId,select:"id"});
-        const device=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_devices?"+deviceQuery,{
-          headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(10000)
-        });
-        if(!device.ok) return json({ok:false,status:"DEVICE_LOOKUP_FAILED",httpStatus:device.status,executed:false});
-        const owned=await device.json();
-        if(!Array.isArray(owned)||owned.length!==1)
-          return json({ok:false,status:"DEVICE_NOT_OWNED",executed:false});
+        const device=await resolveOwnedDevice({base:cfg.supabaseUrl,key,userId,deviceId:input.device_id,
+          ownedDevices:typeof ctx.listOwnedDevices==="function"?ctx.listOwnedDevices():[]});
+        if(!device.ok) return json(device);
         const response=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_remote_calls",{
           method:"POST",
           headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},
           body:JSON.stringify({
-            user_id:userId, device_id:input.device_id, tool_name:input.tool_name,
+            user_id:userId, device_id:device.deviceId, tool_name:input.tool_name,
             tool_args:input.arguments, status:"pending",
             timeout_at:new Date(Date.now()+10*60_000).toISOString(),
             metadata:{via:"gateway-device-call"},
@@ -148,7 +165,7 @@ export const casaPrivateTools=[
         const data=await response.json().catch(()=>null);
         if(!response.ok||!Array.isArray(data)||!data[0]?.id)
           return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
-        return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId,deviceId:input.device_id,callId:data[0].id}));
+        return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId,deviceId:device.deviceId,callId:data[0].id}));
       }catch(error){
         return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
       }
