@@ -12,6 +12,33 @@ O Supabase Auth da aplicação web permanece no projeto existente. Não há cred
 
 Backend proposto no PR https://github.com/ServerVpss/CentralDark/pull/2191. Após deploy coordenado e feature flag habilitada, use `npm run start:centraldark -- remote --pair-test`. A CLI abre somente a tela do domínio MCP, preenche o código exibido no terminal para conferência e clique explícito do administrador autenticado no Supabase, recebe uma sessão opaca exclusiva de cinco minutos, confirma via API e revoga. Não salva credenciais e não marca o dispositivo online. Não há chamadas de ferramenta. Falha na revogação é reportada como pendência. CI usa fixtures, não prova o login real.
 
+## Cliente manual — confirmação de resultado
+
+`@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
+`@last_updated` 2026-12-18T21:01:52Z. O cliente distingue execução local de
+confirmação do Gateway, verifica HTTP e resposta da mesma chamada e repete até
+três vezes somente a entrega transitória com o mesmo claim, sem reexecutar a
+ferramenta. HTTP 409 após falha de comunicação é indeterminado, não confirmação.
+IDs repetidos no mesmo processo são ignorados; depois de erro do motor, uma
+chamada posterior cria nova sessão, sem executar novamente a chamada anterior.
+O terminal informa horário, ferramenta, call_id e duração sem argumentos ou
+resultado. Eventos seguros usam o `DeviceLog` já existente do fork 0.3.6;
+no arquivo, a proteção original mascara UUIDs, enquanto o terminal mostra o
+call_id. Pareamento não é encaminhado ao logger persistente. A validação no
+dispositivo físico e a compilação integral permanecem dependentes do ambiente.
+
+Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
+2026-12-18T21:12:29Z: a preparação local de `start_process` é restrita ao
+Notepad do diretório de sistema do Windows e exige o opt-in de escrita
+`CENTRALDARK_CASA_WRITE_ENABLED=true` no processo local. Argumentos extras e
+outros comandos são recusados. O Gateway ainda bloqueia a ferramenta: essa
+preparação não é autorização nem prova de execução remota.
+
+Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
+2026-12-18T21:16:02Z: o heartbeat anuncia um booleano de aptidão do Notepad
+quando o teste local de Windows, opt-in e caminho passa. O dispatcher continua
+sujeito ao manifesto de destrutivas; o anúncio não prova execução.
+
 ## Consolidação do motor MCP — catálogo de capacidades
 
 Owner de destino único: este fork. Core conserva governança, memória e domínios; MCP atual permanece ativo até paridade integral comprovada. [Inventário de migração medido](mcp-migration-baseline.json): 164 ferramentas/27 famílias, 163 nomes ausentes no registro do fork, coincidência read_file ainda não equivalente (VPS versus filesystem local). O JSON é snapshot de trabalho, não segundo catálogo executável. O registro real continua em src/server.ts. A matriz deve cobrir também contratos OAuth, dispositivo/conta, recursos, rotas, eventos, stores, política, auditoria e consumidores.
