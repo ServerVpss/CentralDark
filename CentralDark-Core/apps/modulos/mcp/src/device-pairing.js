@@ -337,11 +337,21 @@ export function createDevicePairingRouter(options = {}) {
     const supabaseDeviceId = await resolveSupabaseDeviceId(device);
     if (!supabaseDeviceId) return res.json({ ok: true, calls: [] });
     let out;
-    try { out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&select=*&order=created_at.asc`, { method: "GET" }); }
+    try { out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&select=*&order=created_at.asc&limit=5`, { method: "GET" }); }
     catch { return res.status(502).json({ ok: false, error: "remote_calls_unavailable" }); }
     if (!out) return res.status(503).json({ ok: false, error: "remote_calls_not_configured" });
     if (out.status >= 400) return res.status(502).json({ ok: false, error: "remote_calls_unavailable" });
-    return res.json({ ok: true, calls: Array.isArray(out.data) ? out.data : [] });
+    // Claim at poll time: pending -> executing com recibo; só o detentor executa.
+    const calls = [];
+    for (const row of Array.isArray(out.data) ? out.data : []) {
+      const claimId = randomUUID();
+      const claimed = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${row.id}&device_id=eq.${supabaseDeviceId}&status=eq.pending`, {
+        method: "PATCH",
+        body: { status: "executing", claim_id: claimId, claimed_at: new Date().toISOString() },
+      }).catch(() => null);
+      if (claimed?.data?.[0]) calls.push(claimed.data[0]);
+    }
+    return res.json({ ok: true, calls });
   });
   router.post("/calls/:callId/result", async (req, res) => {
     const device = store.authenticateDevice(bearerFrom(req));
@@ -350,21 +360,23 @@ export function createDevicePairingRouter(options = {}) {
     if (status !== "completed" && status !== "failed") return res.status(400).json({ ok: false, error: "invalid_call_status" });
     const supabaseDeviceId = await resolveSupabaseDeviceId(device);
     if (!supabaseDeviceId) return res.status(404).json({ ok: false, error: "call_not_found_or_not_pending" });
+    // Contrato do banco: executing (com o claim da busca) -> completed/failed.
+    const claimId = typeof req.body?.claim_id === "string" ? req.body.claim_id : "";
+    if (!claimId) return res.status(400).json({ ok: false, error: "claim_id_required" });
     let out;
     try {
-      out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=in.(pending,executing)`, {
+      out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=eq.executing&claim_id=eq.${encodeURIComponent(claimId)}`, {
         method: "PATCH",
         body: {
           status,
           result: req.body?.result ?? null,
           error_message: typeof req.body?.error_message === "string" ? req.body.error_message.slice(0, 500) : null,
-          completed_at: new Date().toISOString(),
         },
       });
     } catch { return res.status(502).json({ ok: false, error: "remote_calls_unavailable" }); }
     if (!out) return res.status(503).json({ ok: false, error: "remote_calls_not_configured" });
     if (out.status >= 400) return res.status(502).json({ ok: false, error: "remote_calls_unavailable" });
-    if (!Array.isArray(out.data) || !out.data.length) return res.status(404).json({ ok: false, error: "call_not_found_or_not_pending" });
+    if (!Array.isArray(out.data) || !out.data.length) return res.status(409).json({ ok: false, error: "call_submit_failed" });
     return res.json({ ok: true, call: out.data[0] });
   });
   router.post("/devices/self/revoke", (req, res) => {

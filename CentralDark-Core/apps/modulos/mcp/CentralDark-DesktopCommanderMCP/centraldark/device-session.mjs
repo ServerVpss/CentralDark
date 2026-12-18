@@ -224,10 +224,10 @@ export async function connectDevice({
               const result = await e.callTool(call.tool_name, call.tool_args || {});
               const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
               if (result?.isError) throw new Error(text.slice(0, 200) || "ferramenta falhou");
-              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "completed", result }, session.token).catch(() => {});
+              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "completed", result, claim_id: call.claim_id }, session.token).catch(() => {});
               notify("Motor local: " + call.tool_name + " concluído.");
             } catch (error) {
-              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "failed", error_message: String(error?.message || error).slice(0, 500) }, session.token).catch(() => {});
+              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "failed", error_message: String(error?.message || error).slice(0, 500), claim_id: call.claim_id }, session.token).catch(() => {});
             }
           }
         }

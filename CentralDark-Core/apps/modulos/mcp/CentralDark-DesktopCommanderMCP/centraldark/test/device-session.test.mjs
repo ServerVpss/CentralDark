@@ -104,7 +104,7 @@ test("chamada pendente do Gateway é executada no motor e devolve completed", as
     }), { status: 200, headers: { "Content-Type": "application/json" } });
     if (u.pathname === "/device/heartbeat") return new Response(JSON.stringify({ ok: true, device_id: deviceId }), { status: 200, headers: { "Content-Type": "application/json" } });
     if (u.pathname === "/device/calls/pending") return new Response(JSON.stringify({
-      ok: true, calls: [{ id: callId, tool_name: "list_processes", tool_args: {} }],
+      ok: true, calls: [{ id: callId, tool_name: "list_processes", tool_args: {}, claim_id: "claim-123" }],
     }), { status: 200, headers: { "Content-Type": "application/json" } });
     if (u.pathname === `/device/calls/${callId}/result`) {
       posted.push(JSON.parse(init.body));
@@ -125,6 +125,7 @@ test("chamada pendente do Gateway é executada no motor e devolve completed", as
   assert.deepEqual(engineCalls, [{ name: "list_processes", args: {} }, { name: "list_processes", args: {} }]);
   assert.equal(posted.length, 1);
   assert.equal(posted[0].status, "completed");
+  assert.equal(posted[0].claim_id, "claim-123");
 });
 
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {
