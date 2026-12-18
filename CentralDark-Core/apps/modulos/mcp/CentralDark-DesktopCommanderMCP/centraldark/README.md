@@ -58,9 +58,16 @@ o adaptador após essa avaliação e revalida o alvo contra o recibo. Entradas
 devem vir do adaptador local, nunca do cliente MCP remoto.
 
 **Limite:** apenas o núcleo de decisão foi testado com estados simulados. Ainda
-não existe adaptador Win32 de inventário/`WM_CLOSE` ligado ao cliente, nem
+não existe adaptador Win32 de geração/`WM_CLOSE` ligado à compensação, nem
 armazenamento CAS de recibos ou teste físico de preservação de rascunhos. O
 candidato não é chamado pelo dispatcher e a quarentena permanece ativa.
+
+Atualização `@code_ref` `centraldark/notepad-windows.mjs`, `centraldark/cli.mjs`
+· `@last_updated` 2026-12-18T22:41:14Z: `remote --notepad-inventory` usa
+`EnumWindows` e `GetWindowThreadProcessId` na sessão Windows local e exibe
+somente contagens. É observação parcial, sem títulos ou conteúdo dos documentos;
+não comprova geração de HWND, rascunhos ou fechamento e não habilita a ação.
+O inventário ainda depende de teste físico e continua `complete:false`.
 
 ## Consolidação do motor MCP — catálogo de capacidades
 

@@ -29,6 +29,7 @@
     "centraldark/device-session.mjs",
     "centraldark/notepad-compensation.mjs",
     "centraldark/notepad-assessment.mjs",
+    "centraldark/notepad-windows.mjs",
     "centraldark/pairing-test.mjs"
   ],
   "scripts": {
