@@ -30,6 +30,7 @@
     "centraldark/notepad-compensation.mjs",
     "centraldark/notepad-assessment.mjs",
     "centraldark/notepad-windows.mjs",
+    "centraldark/notepad-receipts.mjs",
     "centraldark/pairing-test.mjs"
   ],
   "scripts": {

@@ -59,7 +59,7 @@ devem vir do adaptador local, nunca do cliente MCP remoto.
 
 **Limite:** apenas o núcleo de decisão foi testado com estados simulados. Ainda
 não existe adaptador Win32 de geração/`WM_CLOSE` ligado à compensação, nem
-armazenamento CAS de recibos ou teste físico de preservação de rascunhos. O
+teste físico de preservação de rascunhos. O
 candidato não é chamado pelo dispatcher e a quarentena permanece ativa.
 
 Atualização `@code_ref` `centraldark/notepad-windows.mjs`, `centraldark/cli.mjs`
@@ -68,6 +68,16 @@ Atualização `@code_ref` `centraldark/notepad-windows.mjs`, `centraldark/cli.mj
 somente contagens. É observação parcial, sem títulos ou conteúdo dos documentos;
 não comprova geração de HWND, rascunhos ou fechamento e não habilita a ação.
 O inventário ainda depende de teste físico e continua `complete:false`.
+
+Atualização `@code_ref` `centraldark/notepad-receipts.mjs`,
+`centraldark/notepad-compensation.mjs` · `@last_updated` 2026-12-18T22:46:48Z:
+o candidato pode usar recibos locais ao lado da sessão, sem alterar a sessão.
+O arquivo é sincronizado antes da troca de estado e uma trava exclusiva limita
+a transição a um escritor. O fechamento continua indisponível sem um adaptador
+Win32 confiável. Durabilidade após falha e permissões ACL no Windows ainda
+exigem teste físico; o código não promove esses gates. Se a plataforma não
+oferecer `O_NOFOLLOW`, o armazenamento recusa acesso até existir uma
+implementação nativa comprovada.
 
 ## Consolidação do motor MCP — catálogo de capacidades
 

@@ -1,6 +1,10 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {correlateNotepadWindow,compensateNotepadWindow} from "../notepad-compensation.mjs";
+import {correlateNotepadWindow,compensateNotepadWindow,createLocalNotepadCompensationAdapter} from "../notepad-compensation.mjs";
+import {mkdtemp,writeFile,readFile} from "node:fs/promises";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {constants} from "node:fs";
 
 const callId="11111111-2222-4333-8444-555555555555";
 const exe="C:\\Windows\\System32\\notepad.exe";
@@ -104,4 +108,21 @@ test("sem geração verificada ou janela sem rascunhos comprovada não envia fec
   const g=fixture();g.adapter.captureEvidence=async()=>{const x=evidence();x.current.windows[0].windowGenerationId="reused";return x;};
   assert.equal((await compensateNotepadWindow(callId,g.adapter)).status,"WINDOW_IDENTITY_CHANGED");
   assert.equal(g.posts,0);
+});
+test("candidato usa recibo em disco sem duplicar fechamento ou alterar sessão",
+  {skip:!constants.O_NOFOLLOW && "O_NOFOLLOW indisponível"},async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"cd-notepad-e2e-")),sessionFile=join(dir,"session.json");
+  await writeFile(sessionFile,"existing-session");
+  let current=structuredClone(created),posts=0;
+  const windows={captureEvidence:async()=>structuredClone(evidence()),
+    inspect:async()=>current && structuredClone(current),
+    postClose:async window=>{assert.equal(window.hwnd,"11");posts++;current=null;return true;}};
+  const adapter=createLocalNotepadCompensationAdapter({sessionFile,windows});
+  const r=receipt();r.window_created_at=createdMs+1;
+  assert.equal(await adapter.create(r),true);
+  assert.equal((await compensateNotepadWindow(callId,adapter)).status,"FECHADA");
+  assert.equal((await compensateNotepadWindow(callId,adapter)).status,"JA_COMPENSADA");
+  assert.equal(posts,1);
+  assert.equal((await adapter.load(callId)).state,"closed");
+  assert.equal(await readFile(sessionFile,"utf8"),"existing-session");
 });

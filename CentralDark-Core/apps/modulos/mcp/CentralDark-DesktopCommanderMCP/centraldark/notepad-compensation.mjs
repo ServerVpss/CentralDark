@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import { win32 } from "node:path";
 import { assessNotepadCompensation } from "./notepad-assessment.mjs";
+import { createNotepadReceiptStore } from "./notepad-receipts.mjs";
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ticks = /^[0-9]{10,24}$/;
@@ -26,6 +27,18 @@ function sameWindow(a,b) {
 }
 function validSnapshot(snapshot) {
   return Array.isArray(snapshot) && snapshot.every(w=>identity(w)!==null);
+}
+// Composição local apenas; não cria rota nem admite evidência do chamador MCP.
+export function createLocalNotepadCompensationAdapter({sessionFile,windows}={}) {
+  if(!windows || ["captureEvidence","inspect","postClose"].some(k=>typeof windows[k]!=="function"))
+    throw new Error("WINDOWS_ADAPTER_REQUIRED");
+  const receipts=createNotepadReceiptStore({sessionFile});
+  return {
+    ...receipts,
+    captureEvidence:callId=>windows.captureEvidence(callId),
+    inspect:handle=>windows.inspect(handle),
+    postClose:identity=>windows.postClose(identity),
+  };
 }
 
 // shell deve ser identificado pelo adaptador local por PID E hora de criação;
