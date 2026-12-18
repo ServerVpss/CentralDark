@@ -56,6 +56,25 @@ function mockFetch(calls) {
   };
 }
 
+test("heartbeat não anuncia opt-in de Notepad por padrão",async()=>{
+  const previous=process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+  delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+  let capabilities;
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") {capabilities=JSON.parse(init.body).capabilities;return Response.json({ok:true,device_id:deviceId});}
+    return Response.json({},{status:404});
+  };
+  try {
+    await connectDevice({fetchImpl,notify:()=>{},storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},maxHeartbeats:1});
+    assert.equal(capabilities.notepad_start_optin,false);
+  } finally {
+    if(previous===undefined) delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+    else process.env.CENTRALDARK_CASA_WRITE_ENABLED=previous;
+  }
+});
+
 test("Gateway indisponível no início: a mesma sessão reconecta sem novo pareamento", async () => {
   let beats = 0;
   let pairStarts = 0;

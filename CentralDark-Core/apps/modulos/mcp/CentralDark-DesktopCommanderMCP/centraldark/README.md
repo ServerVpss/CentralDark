@@ -34,6 +34,11 @@ Notepad do diretório de sistema do Windows e exige o opt-in de escrita
 outros comandos são recusados. O Gateway ainda bloqueia a ferramenta: essa
 preparação não é autorização nem prova de execução remota.
 
+Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
+2026-12-18T21:16:02Z: o heartbeat anuncia um booleano de aptidão do Notepad
+quando o teste local de Windows, opt-in e caminho passa. O dispatcher continua
+sujeito ao manifesto de destrutivas; o anúncio não prova execução.
+
 ## Consolidação do motor MCP — catálogo de capacidades
 
 Owner de destino único: este fork. Core conserva governança, memória e domínios; MCP atual permanece ativo até paridade integral comprovada. [Inventário de migração medido](mcp-migration-baseline.json): 164 ferramentas/27 famílias, 163 nomes ausentes no registro do fork, coincidência read_file ainda não equivalente (VPS versus filesystem local). O JSON é snapshot de trabalho, não segundo catálogo executável. O registro real continua em src/server.ts. A matriz deve cobrir também contratos OAuth, dispositivo/conta, recursos, rotas, eventos, stores, política, auditoria e consumidores.

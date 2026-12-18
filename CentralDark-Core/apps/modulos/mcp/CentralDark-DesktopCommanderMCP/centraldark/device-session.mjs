@@ -7,7 +7,7 @@ import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-18T21:12:29Z | @implementado: entrega confirmada e proteção local do Notepad.
+// @last_updated: 2026-12-18T21:16:02Z | @implementado: proteção e anúncio local restrito do Notepad.
 // @pendente: dispatcher auditado e prova em dispositivo físico; @next_cursor: validar consentimento local.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -79,7 +79,7 @@ async function createLocalEngineSession() {
   const enginePath = fileURLToPath(new URL("../dist/index.js", import.meta.url));
   const transport = new StdioClientTransport({
     command: process.execPath, args: [enginePath],
-    env: { ...process.env, DC_REMOTE_DEVICE: "1" }, stderr: "pipe",
+    env: { ...process.env, DC_REMOTE_DEVICE: "true" }, stderr: "pipe",
   });
   const client = new Client({ name: "centraldark-remote", version: "0.3.6" }, { capabilities: {} });
   await client.connect(transport);
@@ -113,7 +113,8 @@ export async function connectDevice({
   await checkRemoteConfig(fetchImpl);
   let session = storage.load();
   if (session) event("Sessão local encontrada; verificando conexão.");
-  const capabilities = { runtime: "node", remote_execution: "not_verified" };
+  const capabilities = { runtime: "node", remote_execution: "not_verified",
+    notepad_start_optin: Boolean(localNotepadArguments({command:"notepad.exe",timeout_ms:5000})) };
 
   // "ok" | "auth" (sessão rejeitada; renovar/parear) | "unavailable" (Gateway fora; aguardar e repetir)
   async function heartbeatAttempt() {

@@ -37,8 +37,8 @@ const annotations=(write,title)=>({
 });
 const filePath=z.string().min(1).max(2048);
 // #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
-// @last_updated: 2026-12-18T20:52:20Z | @implementado: retorno e consulta por chamada limitados à conta.
-// @pendente: capacidades mutantes exigem o dispatcher auditado; @next_cursor: homologar ambas as rotas.
+// @last_updated: 2026-12-18T21:16:02Z | @implementado: candidato Notepad pelo dispatcher auditado.
+// @pendente: candidato em quarentena; @next_cursor: provar consentimento e compensação na Casa.
 export async function resolveOwnedDevice({base,key,userId,deviceId,ownedDevices,fetchImpl=fetch}) {
   const registry=Array.isArray(ownedDevices)?ownedDevices:[];
   const entry=registry.find(d=>d.device_id===deviceId);
@@ -169,6 +169,45 @@ export const casaPrivateTools=[
         if(!response.ok||!Array.isArray(data)||!data[0]?.id)
           return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
         return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId,deviceId:device.deviceId,callId:data[0].id}));
+      }catch(error){
+        return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
+      }
+    }
+  },
+  {name:"centraldark_device_start_notepad",
+    description:"Candidato administrativo para iniciar somente o Notepad do sistema no dispositivo autorizado. Em revisão; exige auditoria e opt-in local comprovado.",
+    annotations:annotations(true,"Dispositivo — iniciar Notepad"),
+    inputSchema:z.object({device_id:z.string().uuid()}),
+    handler:async(input,ctx)=>{
+      const scopes=new Set(String(ctx?.oauthScope||"").split(/\s+/));
+      if(ctx?.authorizedDestructiveTool!=="centraldark_device_start_notepad" ||
+         ctx?.admin!==true || !scopes.has("admin") || ctx?.authProvenance!=="verified_oauth_admin" ||
+         ctx?.autoMission===true || !ctx?.callerUser || !ctx?.correlationId ||
+         !ctx.account?.user_id || ctx.account.user_id!==ctx.callerUser)
+        return json({ok:false,status:"DEVICE_CALL_ADMIN_OAUTH_REQUIRED",executed:false});
+      const owned=typeof ctx.listOwnedDevices==="function"?ctx.listOwnedDevices():[];
+      const device=Array.isArray(owned)?owned.find(x=>x.device_id===input.device_id):null;
+      if(!device || device.status!=="online" || device.notepad_start_optin!==true)
+        return json({ok:false,status:"DEVICE_NOTEPAD_OPTIN_REQUIRED",executed:false});
+      const cfg=getCentralDarkSupabaseAuthConfig();
+      const key=String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"").trim();
+      if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
+      try{
+        const resolved=await resolveOwnedDevice({base:cfg.supabaseUrl,key,userId:ctx.account.user_id,
+          deviceId:input.device_id,ownedDevices:owned});
+        if(!resolved.ok) return json(resolved);
+        const response=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_remote_calls",{
+          method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},
+          body:JSON.stringify({user_id:ctx.account.user_id,device_id:resolved.deviceId,
+            tool_name:"start_process",tool_args:{command:"notepad.exe",timeout_ms:5000},status:"pending",
+            timeout_at:new Date(Date.now()+10*60_000).toISOString(),metadata:{via:"gateway-notepad-admin"}}),
+          signal:AbortSignal.timeout(15000)
+        });
+        const rows=await response.json().catch(()=>null);
+        if(!response.ok||!Array.isArray(rows)||!rows[0]?.id)
+          return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
+        return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId:ctx.account.user_id,
+          deviceId:resolved.deviceId,callId:rows[0].id}));
       }catch(error){
         return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
       }

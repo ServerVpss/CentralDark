@@ -47,6 +47,16 @@ test("requires account and blocks mutating tool before enqueue",async()=>{
   assert.equal((await run({tool_name:"list_processes"},{...ctx,account:{user_id:"other"}})).status,"DEVICE_CALL_ACCOUNT_REQUIRED");
   assert.equal((await run({tool_name:"list_processes"},{...ctx,admin:false})).status,"DEVICE_CALL_ADMIN_OAUTH_REQUIRED");
 });
+test("Notepad requires dispatcher authorization and live local opt-in",async()=>{
+  const tool=casaPrivateTools.find(t=>t.name==="centraldark_device_start_notepad");
+  assert.equal(tool.annotations.destructiveHint,true);
+  const ctx={admin:true,oauthScope:"mcp admin",callerUser:"user",correlationId:"cid",
+    authProvenance:"verified_oauth_admin",account:{user_id:"user"},listOwnedDevices:()=>[]};
+  const run=async c=>JSON.parse((await tool.handler({device_id:"00000000-0000-4000-8000-000000000001"},c)).content[0].text);
+  assert.equal((await run(ctx)).status,"DEVICE_CALL_ADMIN_OAUTH_REQUIRED");
+  assert.equal((await run({...ctx,authorizedDestructiveTool:"centraldark_device_start_notepad"})).status,"DEVICE_NOTEPAD_OPTIN_REQUIRED");
+  assert.equal((await run({...ctx,authorizedDestructiveTool:"centraldark_device_start_notepad",account:{user_id:"other"}})).status,"DEVICE_CALL_ADMIN_OAUTH_REQUIRED");
+});
 test("resolves an online owned registry id to exactly one database id",async()=>{
   const devices=[{device_id:"registry",device_name:"SEGREDO",status:"online"},
     {device_id:"old",device_name:"SEGREDO",status:"offline"}];
