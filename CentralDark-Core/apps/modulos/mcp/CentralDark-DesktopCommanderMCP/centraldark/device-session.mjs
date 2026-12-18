@@ -98,7 +98,7 @@ export async function connectDevice({
     const authorize = new URL("/authorize", SERVER_ORIGIN);
     authorize.searchParams.set("client_id", CLIENT);
     authorize.searchParams.set("pair_id", pair.pair_id);
-    const page = await fetchImpl(authorize, { redirect: "manual", signal: AbortSignal.timeout(10000) });
+    const page = await fetchImpl(authorize, { redirect: "manual", signal: AbortSignal.timeout(10000), headers: { "x-centraldark-pairing-route": "mcp-v1" } });
     if (page.status !== 302) throw new Error("Página de autorização indisponível (HTTP " + page.status + ").");
     const url = validateConsentLocation(page.headers.get("Location"), pair.pair_id);
     const browserUrl = new URL(url);
