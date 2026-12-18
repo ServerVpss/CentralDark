@@ -10,7 +10,7 @@ import { handleMcpRequest, PUBLIC_CALLABLE_MCP_TOOLS } from "./mcp-server.js";
 import { getAccessToken, getSession, getStateStats } from "./sessions.js";
 import { createDevicePairingRouter, createDevicePairingStore } from "./device-pairing.js";
 import { getDesktopPairingConfig } from "./desktop-pairing-config.js";
-import { getAuthorizationServerMetadata, getProtectedResourceMetadata, handleAuthorize, handleIssueKey, handleOAuthCallback, handleOAuthStart, postRegister, postToken, configureDevicePairingForOAuth, isAccountGrant, revalidateAccountGrant, getOwnerToolToken, } from "./oauth.js";
+import { getAuthorizationServerMetadata, getProtectedResourceMetadata, handleAuthorize, handleIssueKey, handleOAuthCallback, handleOAuthStart, postRegister, postToken, configureDevicePairingForOAuth, verifySupabaseAccount, isAccountGrant, revalidateAccountGrant, getOwnerToolToken, } from "./oauth.js";
 import { getStatusJson } from "./tools/status.js";
 import { getCatalogSummary, CATALOG_VERSION } from "./tools/core/tools-catalog.js";
 import { handleSkillsList, handleSkillManifest, handleSkillRaw, handleSkillInstaller, } from "./skills-public.js";
@@ -488,6 +488,8 @@ app.get("/admin/api/e2e/publico", adminE2EPublico);
 app.get("/admin/logs/stream", adminLogsStream);
 app.post("/admin/api/testar-sse", adminTestarSse);
 app.post("/admin/provider", providerAdminBridge);
+// Public portal uses the same bridge with mutations disabled; preserve legacy route.
+app.post("/admin/provider/read", (req, res) => providerAdminBridge(req, res, { readOnly: true }));
 // Emissão administrativa de chave (autenticada por senha) — usada pelo painel
 // /admin (aba Chaves) e pelo fluxo "Entrar com GitHub" da Ponte MCP.
 app.post("/admin/api/issue-key", handleIssueKey);
@@ -647,7 +649,7 @@ app.get("/api/mcp-info", (_req,res) => {
 });
 const oauthDeviceStore = createDevicePairingStore();
 configureDevicePairingForOAuth(oauthDeviceStore);
-app.use("/device", createDevicePairingRouter({ store: oauthDeviceStore, cookieAdmin: isCockpitAdmin }));
+app.use("/device", createDevicePairingRouter({ store: oauthDeviceStore, cookieAdmin: isCockpitAdmin, verifyAccount: verifySupabaseAccount }));
 // ───────────────────────── OAuth endpoints (MCP) ─────────────────────────
 app.post("/register", postRegister);
 app.get("/authorize", handleAuthorize);
