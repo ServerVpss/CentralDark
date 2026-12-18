@@ -69,6 +69,29 @@ test("Gateway indisponível no início: a mesma sessão reconecta sem novo parea
   assert.ok(beats >= 3);
 });
 
+test("motor local é executado uma vez após ONLINE, sem derrubar o heartbeat", async () => {
+  const notices = [];
+  let engineCalls = 0;
+  const saved0 = { device_id: deviceId, token, refresh_token: refresh, device_name: "SEGREDO" };
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    if (u.pathname === "/api/mcp-info") return new Response(JSON.stringify({
+      protocol: REMOTE_PROTOCOL, supabaseUrl: SUPABASE_ORIGIN, supabasePublishableKey: "sb_publishable_example", pairingOnly: true,
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.pathname === "/device/heartbeat") return new Response(JSON.stringify({ ok: true, device_id: deviceId }), { status: 200, headers: { "Content-Type": "application/json" } });
+    return new Response("{}", { status: 404 });
+  };
+  const result = await connectDevice({
+    fetchImpl, openBrowser: async () => {}, notify: (msg) => notices.push(msg), delay: async () => {},
+    deviceName: "SEGREDO", storage: { load: () => saved0, save: () => {} },
+    heartbeatMs: 1, maxHeartbeats: 1, runEngineOnce: true,
+    engineRunner: async () => { engineCalls++; return "list_processes executou neste dispositivo (3 processos)."; },
+  });
+  assert.equal(result.connected, true);
+  assert.equal(engineCalls, 1);
+  assert.ok(notices.some((msg) => msg.includes("Motor local: list_processes")));
+});
+
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {
   const calls = [];
   let saved = null;

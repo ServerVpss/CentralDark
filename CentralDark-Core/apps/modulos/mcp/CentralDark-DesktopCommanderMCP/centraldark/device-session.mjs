@@ -52,6 +52,30 @@ async function json(response, label) {
   try { return await response.json(); } catch { throw new Error(label + ": resposta inválida."); }
 }
 
+// Motor existente do pacote (dist/index.js): sobe como servidor MCP local por
+// stdio e executa uma leitura real neste dispositivo, sem novo protocolo.
+async function runLocalEngineProof() {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
+  const { fileURLToPath } = await import("node:url");
+  const enginePath = fileURLToPath(new URL("../dist/index.js", import.meta.url));
+  const transport = new StdioClientTransport({
+    command: process.execPath, args: [enginePath],
+    env: { ...process.env, DC_REMOTE_DEVICE: "1" }, stderr: "pipe",
+  });
+  const client = new Client({ name: "centraldark-remote", version: "0.3.6" }, { capabilities: {} });
+  await client.connect(transport);
+  try {
+    const result = await client.callTool({ name: "list_processes", arguments: {} }, undefined, { timeout: 30000 });
+    const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+    if (result?.isError) throw new Error(text.slice(0, 200) || "list_processes falhou");
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    return "list_processes executou neste dispositivo (" + lines.length + " processos).";
+  } finally {
+    await client.close().catch(() => {});
+  }
+}
+
 export async function connectDevice({
   fetchImpl = globalThis.fetch,
   openBrowser = async (url) => { const { default: open } = await import("open"); await open(url, { wait: false }); },
@@ -63,6 +87,8 @@ export async function connectDevice({
   heartbeatMs = 20000,
   maxWaitMs = 180000,
   maxHeartbeats = Infinity,
+  runEngineOnce = false,
+  engineRunner = null,
   signal,
 } = {}) {
   const aborted = () => signal?.aborted === true;
@@ -156,6 +182,14 @@ export async function connectDevice({
   }
 
   notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
+  if (runEngineOnce && !aborted()) {
+    try {
+      const summary = await (engineRunner || runLocalEngineProof)();
+      if (summary) notify("Motor local: " + summary);
+    } catch (error) {
+      notify("Motor local indisponível: " + (error?.message || "erro desconhecido"));
+    }
+  }
   let beats = 1;
   while (!aborted() && beats < maxHeartbeats) {
     await delay(heartbeatMs);
