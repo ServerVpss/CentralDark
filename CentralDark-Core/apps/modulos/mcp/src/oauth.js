@@ -82,8 +82,12 @@ export async function verifySupabaseAccount(authorization) {
         if (!response.ok) return null;
         const user = await response.json();
         const claims = JSON.parse(Buffer.from(bearer.split(".")[1], "base64url").toString("utf8"));
+        // Self-hosted GoTrue issues tokens with its internal issuer; /auth/v1/user
+        // above already verified the signature, so accept that configured issuer too.
+        const trustedIssuers = new Set([base + "/auth/v1", process.env.SUPABASE_JWT_ISSUER,
+            process.env.GOTRUE_JWT_ISSUER, "http://localhost:8000/auth/v1"].filter(Boolean));
         if (!ACCOUNT_ID.test(user?.id || "") || user.is_anonymous === true || claims.sub !== user.id ||
-            claims.iss !== base + "/auth/v1" || claims.role !== "authenticated" ||
+            !trustedIssuers.has(claims.iss) || claims.role !== "authenticated" ||
             !ACCOUNT_ID.test(claims.session_id || "") || !Number.isFinite(claims.exp) ||
             claims.exp * 1000 <= Date.now()) return null;
         const roles = new URL(base + "/rest/v1/user_roles");

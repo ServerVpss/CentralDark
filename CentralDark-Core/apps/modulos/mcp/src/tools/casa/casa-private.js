@@ -2,6 +2,7 @@
 // HTTP interno: VPS MCP -> tailnet privada -> CentralDark Casa Agent (MIT engine).
 import { z } from "zod";
 import { auditStartupSnapshot } from "../../lib/admin-guard.js";
+import { getCentralDarkSupabaseAuthConfig } from "../../desktop-pairing-config.js";
 import { getDispatcherRuntimeTools } from "../core/mcp-admin.js";
 const json = (value) => ({content:[{type:"text",text:JSON.stringify(value,null,2)}]});
 function url(path) {
@@ -78,6 +79,47 @@ export const casaPrivateTools=[
       if(audit?.ready!==true)
         return json({ok:false,status:"AUDITORIA_STARTUP_INDISPONIVEL",executed:false});
       return json(await callCasa("POST","/tool",{name:input.name,arguments:input.arguments}));
+    }
+  },
+  {name:"centraldark_device_call",
+    description:"Enfileira uma chamada de ferramenta para um dispositivo pareado (mcp_remote_calls; device_id é o id em mcp_devices); o cliente conectado busca, executa no motor local e devolve o resultado. Exige OAuth admin verificado.",
+    annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false,title:"Dispositivo — enfileirar chamada"},
+    inputSchema:z.object({
+      device_id:z.string().uuid(),
+      tool_name:z.string().regex(/^[a-z_]{3,64}$/),
+      arguments:z.record(z.string(),z.unknown()).default({})
+    }),
+    handler:async(input,ctx)=>{
+      const scopes=new Set(String(ctx?.oauthScope||"").split(/\s+/));
+      if(ctx?.admin!==true||!scopes.has("admin")||!ctx?.callerUser||!ctx?.correlationId||
+        ctx?.autoMission===true||ctx?.authProvenance!=="verified_oauth_admin")
+        return json({ok:false,status:"DEVICE_CALL_ADMIN_OAUTH_REQUIRED",executed:false});
+      const audit=await auditStartupSnapshot(getDispatcherRuntimeTools());
+      if(audit?.ready!==true)
+        return json({ok:false,status:"AUDITORIA_STARTUP_INDISPONIVEL",executed:false});
+      const cfg=getCentralDarkSupabaseAuthConfig();
+      const key=String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"").trim();
+      if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
+      const userId=ctx.account?.user_id||ctx.callerUser;
+      try{
+        const response=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_remote_calls",{
+          method:"POST",
+          headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},
+          body:JSON.stringify({
+            user_id:userId, device_id:input.device_id, tool_name:input.tool_name,
+            tool_args:input.arguments, status:"pending",
+            timeout_at:new Date(Date.now()+10*60_000).toISOString(),
+            metadata:{via:"gateway-device-call"},
+          }),
+          signal:AbortSignal.timeout(15000),
+        });
+        const data=await response.json().catch(()=>null);
+        if(!response.ok||!Array.isArray(data)||!data[0]?.id)
+          return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
+        return json({ok:true,status:"pending",call_id:data[0].id,device_id:input.device_id,tool_name:input.tool_name});
+      }catch(error){
+        return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
+      }
     }
   }
 ];
