@@ -97,13 +97,13 @@ try {
     assert.equal(getRemoteDeviceConfigPath(os.tmpdir()), path.join(os.tmpdir(), directory, 'device.json'));
   }
 
-  const savedProd = { serverOrigin: DEFAULT_REMOTE_SERVER_URL, supabaseUrl: 'https://lyoigsqluyktoclwdaft.supabase.co' };
+  const savedProd = { serverOrigin: DEFAULT_REMOTE_SERVER_URL, supabaseUrl: 'https://supabase.centralldark.com' };
   delete process.env.DC_ENV;
   assert.equal(savedSessionMatchesContext(savedProd, savedProd), true);
   process.env.DC_ENV = 'development';
   assert.equal(savedSessionMatchesContext(savedProd, savedProd), false);
 
-  const savedDev = { serverOrigin: DEVELOPMENT_REMOTE_SERVER_URL, supabaseUrl: 'https://lyoigsqluyktoclwdaft.supabase.co' };
+  const savedDev = { serverOrigin: DEVELOPMENT_REMOTE_SERVER_URL, supabaseUrl: 'https://supabase.centralldark.com' };
   assert.equal(savedSessionMatchesContext(savedDev, savedDev), true);
 } finally {
   if (originalDcEnv === undefined) delete process.env.DC_ENV;
