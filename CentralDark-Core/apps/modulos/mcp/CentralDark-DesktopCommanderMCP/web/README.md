@@ -66,3 +66,7 @@ Base testada: 64e0556f6f6e064933de203357547b39a422815d. Base de publicacao: 64e0
 Prova: TypeScript PASS; 16/16 testes de login e retorno OAuth PASS; Vite PASS em staging isolado; cinco SVGs presentes no build e HTTP 200 na Forja 5175. Sessao autenticada e painel conferidos no navegador local antes da publicacao.
 CODE_REF: src/routes/account.tsx, src/routes/landing.tsx, src/main.tsx, src/lib/return-to.ts, src/styles.css, public/icons/clients.
 NEXT_CURSOR: integrar dados reais da conta ao catalogo existente (dispositivos, uso e cobranca), mantendo escopos e autorizacao server-side. Deploy publico e sincronizacao completa da Casa nao executados neste delta.
+
+
+### Administração MCP — 18/12/2026
+A rota /conta#administracao reutiliza a sessão atual e consulta o papel admin da própria conta em user_roles sob RLS. A área fica oculta para papéis não comprovados; a ponte /admin/provider aplica autorização novamente no servidor. Exibe apenas catálogo e estado das credenciais, sem mutações ou valores secretos. A administração global permanece no Harness OS. A origem Auth e a configuração de produção não mudam neste delta. Prova na Casa: typecheck exit 0 e 16/16 testes existentes. A consulta autenticada no endpoint e o aceite visual exigem readback; não se presume deploy pelo commit.

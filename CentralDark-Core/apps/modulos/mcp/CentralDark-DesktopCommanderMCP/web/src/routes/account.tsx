@@ -1,5 +1,6 @@
 // #OBSERVACOES# Owner: Commander Web; doc_ref: ../README.md.
 // VISUAL_ONLY for devices, usage and billing until the account-scoped backend is wired.
+// #OBSERVACOES# Commander Web, 2026-12-18: menu admin reuses user_roles and read-only provider bridge. DEV candidate; no new identity or deployment.
 // Reuse the existing account session, eye and visual tokens; no additional login or token store.
 import React from "react";
 import type { User } from "@supabase/supabase-js";
@@ -16,9 +17,10 @@ const items = [
   { id: "configuracoes", label: "Configurações", icon: Settings },
   { id: "ajuda", label: "Central de ajuda", icon: CircleHelp },
 ] as const;
-type Section = typeof items[number]["id"];
+type Section = typeof items[number]["id"] | "administracao";
 type Appearance = "dark" | "light";
 const sectionTitles: Record<Section, [string, string]> = {
+  administracao: ["Administração", "Gerencie as capacidades e integrações do MCP CentralDark."],
   dispositivos: ["Dispositivos", "Gerencie os computadores que seus agentes de IA podem acessar pelo MCP CentralDark."],
   uso: ["Uso", "Acompanhe as chamadas de ferramentas da sua conta."],
   planos: ["Planos e cobrança", "Gerencie seu plano, os limites de uso e a cobrança da sua conta."],
@@ -27,7 +29,7 @@ const sectionTitles: Record<Section, [string, string]> = {
 };
 function currentSection(): Section {
   const value = window.location.hash.slice(1);
-  return items.some((item) => item.id === value) ? value as Section : "dispositivos";
+  return value === "administracao" || items.some((item) => item.id === value) ? value as Section : "dispositivos";
 }
 function readAppearance(): Appearance {
   try { return localStorage.getItem("centraldark.commander.account.appearance") === "light" ? "light" : "dark"; }
@@ -111,6 +113,81 @@ function Help() {
     ["Como acesso minha conta?","Use o login CentralDark existente. Em Configurações, você pode consultar o perfil, alterar a senha e sair."],
   ].map(([q,a])=><details className="cd-account-faq" key={q}><summary>{q}<ChevronDown size={16}/></summary><p>{a}</p></details>)}<div className="cd-account-help-endpoint"><h3>Endpoint MCP</h3><Endpoint/></div></Card>;
 }
+
+type ProviderCapability = { provider: string; capability: string; status: string };
+type ProviderFields = Record<string, Record<string, "CONFIGURED" | "MISSING">>;
+
+function Administration({ user }: { user: User }) {
+  const [catalog, setCatalog] = React.useState<ProviderCapability[] | null>(null);
+  const [fields, setFields] = React.useState<ProviderFields | null>(null);
+  const [provider, setProvider] = React.useState("contabo");
+  const [loading, setLoading] = React.useState(true);
+  const [notice, setNotice] = React.useState("");
+  const generation = React.useRef(0);
+  const refresh = React.useCallback(async () => {
+    const id = ++generation.current;
+    setLoading(true); setNotice(""); setCatalog(null); setFields(null);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token || data.session.user.id !== user.id) throw new Error("AUTH_REQUIRED");
+      const token = data.session.access_token;
+      const read = async (tool: "provider_capabilities" | "provider_credentials_status") => {
+        const response = await fetch("https://mcp.centralldark.com/admin/provider", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ tool, input: {} }),
+          signal: AbortSignal.timeout(10000),
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("HTTP_" + response.status);
+        const payload = await response.json();
+        if (payload?.ok !== true) throw new Error("CONSULTA_NAO_CONFIRMADA");
+        return payload;
+      };
+      const [capabilities, credentials] = await Promise.allSettled([read("provider_capabilities"), read("provider_credentials_status")]);
+      if (id !== generation.current) return;
+      if (capabilities.status === "fulfilled" && Array.isArray(capabilities.value.capabilities)) {
+        setCatalog(capabilities.value.capabilities.filter((item: ProviderCapability) =>
+          item && typeof item.provider === "string" && typeof item.capability === "string" && typeof item.status === "string"));
+      }
+      if (credentials.status === "fulfilled" && credentials.value.credentials && typeof credentials.value.credentials === "object") {
+        const clean: ProviderFields = Object.create(null);
+        for (const [name, row] of Object.entries(credentials.value.credentials)) {
+          if (!row || typeof row !== "object" || Array.isArray(row)) continue;
+          const entries = Object.entries(row).filter(([, value]) => value === "CONFIGURED" || value === "MISSING");
+          clean[name] = Object.fromEntries(entries) as ProviderFields[string];
+        }
+        setFields(clean);
+      }
+      if (capabilities.status === "rejected" || credentials.status === "rejected") setNotice("Consulta ao Gateway pendente. Tente atualizar.");
+    } catch {
+      if (id === generation.current) setNotice("Sessão ou consulta administrativa não confirmada.");
+    } finally {
+      if (id === generation.current) setLoading(false);
+    }
+  }, [user.id]);
+  React.useEffect(() => { void refresh(); return () => { ++generation.current; }; }, [refresh]);
+  const providers = Array.from(new Set(["contabo", "cloudflare", ...(catalog || []).map(item => item.provider), ...Object.keys(fields || {})]));
+  const rows = Object.entries(fields?.[provider] || {});
+  const capabilities = catalog?.filter(item => item.provider === provider);
+  return <>
+    <Card>
+      <div className="cd-account-card-heading"><div><h2>Conta administrativa</h2><p>{user.email || "Conta CentralDark"}</p></div><span className="cd-account-session"><ShieldCheck size={18}/> Administrador</span></div>
+      <p className="cd-account-muted">Papel reconhecido na conta. O Gateway confirma a autorização de cada consulta.</p>
+    </Card>
+    <Card>
+      <div className="cd-account-card-heading"><div><h2>Catálogo MCP e provedores</h2><p>Controlador existente · somente leitura.</p></div><AccountButton disabled={loading} onClick={() => void refresh()}><RefreshCw size={16}/> {loading ? "Consultando" : "Atualizar"}</AccountButton></div>
+      {notice && <p role="status" className="cd-account-muted">{notice}</p>}
+      <div className="cd-account-switch mt-4 flex-wrap" role="group" aria-label="Provedores">{providers.map(name => <button key={name} type="button" aria-pressed={provider === name} onClick={() => setProvider(name)}>{name === "contabo" ? "Contabo" : name === "cloudflare" ? "Cloudflare" : name}</button>)}</div>
+      <div className="cd-account-card-heading mt-5"><div><h3>Credenciais</h3><p>{fields === null ? "Consulta pendente" : rows.length ? rows.filter(([, value]) => value === "CONFIGURED").length + "/" + rows.length + " configuradas" : "Nenhum campo retornado."}</p></div><KeyRound size={18}/></div>
+      {rows.map(([name,value]) => <div key={name} className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-3 text-sm"><code className="break-all">{name}</code><span className="cd-account-muted">{value === "CONFIGURED" ? "Configurada" : "Ausente"}</span></div>)}
+      <div className="cd-account-card-heading mt-5"><div><h3>Capacidades</h3><p>{capabilities ? capabilities.length + " retornadas pelo Gateway" : "Consulta pendente"}</p></div></div>
+      {capabilities?.map(item => <div key={item.capability} className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-3 text-sm"><code className="break-all">{item.capability}</code><span className="cd-account-muted">{item.status}</span></div>)}
+    </Card>
+    <Card><h2>Usuários, permissões e auditoria</h2><p className="cd-account-muted">A administração global permanece no CentralDark Harness OS. Este portal reutiliza a identidade e o Gateway existentes, sem exibir segredos.</p></Card>
+  </>;
+}
+
 export default function Account() {
   const [section,setSection] = React.useState<Section>(currentSection);
   const [appearance,setAppearance] = React.useState<Appearance>(readAppearance);
@@ -118,6 +195,21 @@ export default function Account() {
   const [state,setState] = React.useState<"loading"|"ready"|"signed-out"|"error">("loading");
   const [busy,setBusy] = React.useState(false);
   const [error,setError] = React.useState("");
+  const [adminUserId, setAdminUserId] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    let active = true;
+    setAdminUserId(null);
+    if (state === "ready" && user) {
+      const id = user.id;
+      void (async () => {
+        try {
+          const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", id).eq("role", "admin").maybeSingle<{ role: string }>();
+          if (active && !error && data?.role === "admin") setAdminUserId(id);
+        } catch { /* Fail closed when the role cannot be confirmed. */ }
+      })();
+    }
+    return () => { active = false; };
+  }, [state, user?.id]);
   const generation = React.useRef(0);
   const verify = React.useCallback(async () => {
     const id=++generation.current;
@@ -159,11 +251,12 @@ export default function Account() {
     finally{setBusy(false);}
   };
   if(state!=="ready" || !user) return <main className="grid min-h-dvh place-items-center px-4"><section className="panel-gold w-full max-w-md p-7"><CentralDarkEyeFrame/><h1 className="mt-5 text-2xl font-semibold">Minha conta</h1><p className="mt-3 text-sm text-muted-foreground">{state==="loading"?"Verificando a sessão da sua conta…":state==="signed-out"?"Entre com sua conta CentralDark para continuar.":"Não foi possível confirmar sua sessão. Tente novamente."}</p><div className="mt-6 flex gap-2">{state!=="loading"&&<Button asChild><a href="/auth">Entrar</a></Button>}{state==="error"&&<AccountButton onClick={()=>void verify()}><RefreshCw/> Tentar novamente</AccountButton>}<Button asChild variant="outline"><a href="/">Voltar ao site</a></Button></div></section></main>;
+  const isAdmin = adminUserId === user.id;
   const [title,description] = sectionTitles[section];
   return <div className="cd-account" data-appearance={appearance}>
     <aside className="cd-account-sidebar">
       <a className="cd-account-brand" href="/conta"><CentralDarkEyeFrame/><div><strong>CENTRALDARK</strong><small>Commander MCP</small></div></a>
-      <nav aria-label="Minha conta" className="cd-account-nav">{items.map(({id,label,icon:Icon})=><a key={id} href={"/conta#"+id} aria-current={id===section?"page":undefined}><Icon size={18}/><span>{label}</span></a>)}</nav>
+      <nav aria-label="Minha conta" className="cd-account-nav">{items.map(({id,label,icon:Icon})=><a key={id} href={"/conta#"+id} aria-current={id===section?"page":undefined}><Icon size={18}/><span>{label}</span></a>)}{isAdmin && <a href="/conta#administracao" aria-current={section === "administracao" ? "page" : undefined}><ShieldCheck size={18}/><span>Administração</span></a>}</nav>
       <div className="cd-account-sidebar-bottom"><div className="cd-account-quota"><div><strong>Chamadas de ferramentas</strong><span>—</span></div><div className="cd-account-track"><span/></div><p>Consumo e limite não consultados.</p><a href="/conta#planos" className="cd-account-plan-link">Consultar planos <ArrowUpRight size={15}/></a></div><div className="cd-account-sidebar-profile"><span className="cd-account-avatar">{(user.email||"CD").slice(0,2).toUpperCase()}</span><div><strong title={user.email||"Conta CentralDark"}>{user.email||"Conta CentralDark"}</strong><small><ShieldCheck size={12}/> Sessão autenticada</small></div></div><a className="cd-account-back" href="/"><ArrowLeft size={15}/> Voltar ao site</a></div>
     </aside>
     <main className="cd-account-main" id="account-main">
@@ -172,6 +265,7 @@ export default function Account() {
         {error&&<p role="alert" className="text-destructive">{error}</p>}
         {section==="dispositivos"&&<Devices/>}{section==="uso"&&<Usage/>}{section==="planos"&&<Billing/>}{section==="configuracoes"&&<Preferences user={user} appearance={appearance} setAppearance={setAppearance} onSignOut={()=>void signOut()} busy={busy}/>}
         {section==="ajuda"&&<Help/>}
+        {section === "administracao" && (isAdmin ? <Administration key={user.id} user={user}/> : <Card><h2>Acesso administrativo não confirmado</h2><p className="cd-account-muted">Somente contas autorizadas podem acessar esta área.</p></Card>)}
       </div>
     </main>
   </div>;
