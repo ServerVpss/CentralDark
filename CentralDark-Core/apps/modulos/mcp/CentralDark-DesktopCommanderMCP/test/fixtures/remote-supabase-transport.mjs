@@ -2,7 +2,7 @@
 // Supabase URL. Requests for the supabase2 project reach only the loopback stand-in.
 function localTransportUrl(input) {
   const url = new URL(input);
-  if (url.hostname !== 'xnalhwxchxhthlmzkhal.supabase.co') return url.href;
+  if (url.hostname !== 'xnalhwxchxhthlmzkhal.supabase.co' && url.hostname !== 'supabase.centralldark.com') return url.href;
   const local = new URL(process.env.MCP_SERVER_URL);
   if (local.protocol !== 'http:' || local.hostname !== '127.0.0.1' || !local.port ||
       url.port || !['https:', 'wss:'].includes(url.protocol)) {
