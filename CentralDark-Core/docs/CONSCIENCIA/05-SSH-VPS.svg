@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1028.0164166666664 575.1" width="1028.0164166666664" height="575.1" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Arial:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Arial', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="WIN" data-to="CONTABO" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ssh.exe contabo / exit 0" points="329.3686666666666,101.9 329.3686666666666,142.9 124.49999999999989,142.9 124.49999999999989,427.40000000000003 196.48883333333322,427.40000000000003 196.48883333333322,439.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WIN" data-to="FORJA" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="wsl.exe -d openKylin --exec" points="374.15133333333324,101.9 374.15133333333324,154.9 254.6679999999999,154.9 254.6679999999999,240.20000000000005 301.65133333333324,240.20000000000005 301.65133333333324,252.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WIN" data-to="FORJA" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="config_openkylin / alias openkylin" points="418.9339999999999,101.9 418.9339999999999,240.20000000000005 371.95066666666656,240.20000000000005 371.95066666666656,252.20000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FORJA" data-to="CONTABO" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="SSH Contabo dentro do WSL: Permission denied" points="336.80099999999993,289.1 336.80099999999993,427.40000000000003 264.81216666666654,427.40000000000003 264.81216666666654,439.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WIN" data-to="LEGACY" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="historico, nao fallback" points="463.7166666666666,101.9 463.7166666666666,154.9 607.9319166666666,154.9 607.9319166666666,252.2" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WIN" data-to="VM" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="historico, remedir" points="508.4993333333332,101.9 508.4993333333332,113.9 863.4954166666665,113.9 863.4954166666665,211.2" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="WIN" data-to="CONTABO" data-label="ssh.exe contabo / exit 0">
+  <rect x="61.00000000000001" y="349.1" width="126.35200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="124.17600000000002" y="364.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ssh.exe contabo / exit 0</text>
+</g>
+<g class="edge-label" data-from="WIN" data-to="FORJA" data-label="wsl.exe -d openKylin --exec">
+  <rect x="182.1679999999999" y="161.90000000000003" width="144.76600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="254.5509999999999" y="177.05000000000004" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">wsl.exe -d openKylin --exec</text>
+</g>
+<g class="edge-label" data-from="WIN" data-to="FORJA" data-label="config_openkylin / alias openkylin">
+  <rect x="330.9339999999999" y="161.9" width="175.654" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="418.7609999999999" y="177.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">config_openkylin / alias openkylin</text>
+</g>
+<g class="edge-label" data-from="FORJA" data-to="CONTABO" data-label="SSH Contabo dentro do WSL: Permission denied">
+  <rect x="215.30099999999993" y="349.1" width="242.77599999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="336.6889999999999" y="364.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">SSH Contabo dentro do WSL: Permission denied</text>
+</g>
+<g class="edge-label" data-from="WIN" data-to="LEGACY" data-label="historico, nao fallback">
+  <rect x="547.9319166666666" y="161.9" width="119.81800000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="607.8409166666665" y="177.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">historico, nao fallback</text>
+</g>
+<g class="edge-label" data-from="WIN" data-to="VM" data-label="historico, remedir">
+  <rect x="812.9954166666666" y="120.9" width="100.21600000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="863.1034166666666" y="136.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">historico, remedir</text>
+</g>
+<g class="node" data-id="WIN" data-label="Casa SEGREDO / PowerShell Windows" data-shape="rectangle">
+  <rect x="284.58599999999996" y="65" width="268.6959999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="418.9339999999999" y="83.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Casa SEGREDO / PowerShell Windows</text>
+</g>
+<g class="node" data-id="CONTABO" data-label="Contabo vmi3790535
+root / /root
+IP documentado: 144.91.114.42" data-shape="rectangle">
+  <rect x="128.1654999999999" y="439.40000000000003" width="204.96999999999994" height="70.7" rx="0" ry="0" fill="#e3f3e8" stroke="#38844a" stroke-width="0.75" />
+  <text x="230.65049999999985" y="474.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="#173d24"><tspan x="230.65049999999985" dy="-12.350000000000001">Contabo vmi3790535</tspan><tspan x="230.65049999999985" dy="16.900000000000002">root / /root</tspan><tspan x="230.65049999999985" dy="16.900000000000002">IP documentado: 144.91.114.42</tspan></text>
+</g>
+<g class="node" data-id="FORJA" data-label="Forja local / WSL2 openKylin" data-shape="rectangle">
+  <rect x="231.35199999999992" y="252.20000000000005" width="210.898" height="36.900000000000006" rx="0" ry="0" fill="#e3f3e8" stroke="#38844a" stroke-width="0.75" />
+  <text x="336.80099999999993" y="270.65000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#173d24" dy="4.55">Forja local / WSL2 openKylin</text>
+</g>
+<g class="node" data-id="LEGACY" data-label="Segredo-VPS / segredo-vpss
+89.117.78.124:22 / Hostinger
+Git SSH historico" data-shape="rectangle">
+  <rect x="499.8894166666666" y="252.2" width="216.08499999999998" height="70.7" rx="0" ry="0" fill="#e8e8e8" stroke="#777" stroke-width="0.75" />
+  <text x="607.9319166666666" y="287.55" text-anchor="middle" font-size="13" font-weight="500" fill="#444"><tspan x="607.9319166666666" dy="-12.350000000000001">Segredo-VPS / segredo-vpss</tspan><tspan x="607.9319166666666" dy="16.900000000000002">89.117.78.124:22 / Hostinger</tspan><tspan x="607.9319166666666" dy="16.900000000000002">Git SSH historico</tspan></text>
+</g>
+<g class="node" data-id="VM" data-label="VMware / openkylin-vm
+binding historico separado" data-shape="rectangle">
+  <rect x="763.9744166666665" y="211.2" width="199.042" height="53.800000000000004" rx="0" ry="0" fill="#e8e8e8" stroke="#777" stroke-width="0.75" />
+  <text x="863.4954166666664" y="238.1" text-anchor="middle" font-size="13" font-weight="500" fill="#444"><tspan x="863.4954166666664" dy="-3.9000000000000012">VMware / openkylin-vm</tspan><tspan x="863.4954166666664" dy="16.900000000000002">binding historico separado</tspan></text>
+</g>
+</svg>

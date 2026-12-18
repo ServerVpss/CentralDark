@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2333.081 502.2875" width="2333.081" height="502.2875" style="--bg:#ffffff;--fg:#1f2328;--line:#d1d9e0;--accent:#0969da;--muted:#59636e;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Arial:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Arial', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="CASA" data-label=" Casa Local ">
+  <rect x="65" y="254.48749999999998" width="495.33" height="110.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="65" y="254.48749999999998" width="495.33" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="77" y="268.48749999999995" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999"> Casa Local </text>
+</g>
+<g class="subgraph" data-id="GITHUB" data-label=" ServerVpss/CentralDark ">
+  <rect x="596.3299999999999" y="88.725" width="486.43800000000005" height="118.125" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="596.3299999999999" y="88.725" width="486.43800000000005" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="608.3299999999999" y="102.725" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999"> ServerVpss/CentralDark </text>
+</g>
+<g class="subgraph" data-id="VPS" data-label=" VPS Produção ">
+  <rect x="1463.8240000000003" y="65" width="527.193" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1463.8240000000003" y="65" width="527.193" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1475.8240000000003" y="79" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999"> VPS Produção </text>
+</g>
+<polyline class="edge" data-from="CASA" data-to="CD26_FORJA" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="runtime local" points="560.3299999999999,343.9375 578.3300000000002,343.9375 578.3300000000002,418.8375 723.7860000000003,418.8375" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CASA" data-to="CD26_WIN" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="administracao" points="560.3299999999999,333.9375 925.6145000000001,333.9375" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_WIN" data-to="CD26_EP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1189.8645,333.9375 1234.804,333.9375 1234.804,300.2125 1246.804,300.2125" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_EP" data-to="CD26_MCP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1457.702,294.0625 1469.2325,294.0625 1469.2325,295.68749999999994 1522.702,295.68749999999994" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_EP" data-to="CD26_H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1457.702,294.0625 1469.2325,294.0625 1469.2325,317.98749999999995 2017.1689999999999,317.98749999999995" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_EP" data-to="CD26_DEV" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1457.702,294.0625 1469.2325,294.0625 1469.2325,210.78749999999997 1480.7630000000004,210.78749999999997" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_MCP" data-to="CD26_H" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="DNS ENOTFOUND / URL ausente" points="1722.485,295.6875 2005.1689999999999,295.6875 2005.1689999999999,311.8375 2017.1689999999999,311.8375" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="WORKTREES" data-to="PR" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="544.3299999999999,323.93749999999994 578.3299999999999,323.93749999999994 578.3299999999999,165.39999999999995 612.3299999999999,165.39999999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ACTIONS" data-to="VPS" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="deploy" points="1058.7075000000002,151.175 1141.7680000000003,151.17499999999998 1141.7680000000003,81.34999999999997 1445.8240000000003,81.34999999999997 1445.8240000000003,117.44999999999996 1463.8240000000003,117.44999999999996" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="CD26_OLD" data-to="PM2" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="1392.8240000000003,166.55 1445.8240000000003,166.55 1445.8240000000003,127.44999999999999 1480.7630000000004,127.44999999999999" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MAIN" data-to="CD26_EP" data-style="dotted" data-arrow-start="false" data-arrow-end="true" data-label="promocao autorizada" points="868.675,173.88333333333333 880.675,173.88333333333333 880.675,179.625 1100.768,179.62499999999997 1100.768,252.44999999999996 1234.804,252.44999999999996 1234.804,287.91249999999997 1246.804,287.91249999999997" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NUCLEO" data-to="WORKTREES" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="374.395,323.9375 439.395,323.9375" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="AUTO" data-to="NUCLEO" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="214.09300000000002,323.9375 279.093,323.9375" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PR" data-to="MAIN" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="735.049,165.4 800.049,165.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MAIN" data-to="ACTIONS" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="868.675,156.91666666666666 880.675,156.91666666666666 880.675,151.175 925.6145000000001,151.175" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PM2" data-to="MCP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1619.0430000000003,127.45 1683.1040000000003,127.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="MCP" data-to="WEBUI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="1830.2760000000003,127.45 1895.2760000000003,127.45" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="CASA" data-to="CD26_FORJA" data-label="runtime local">
+  <rect x="586.3300000000002" y="402.8375" width="76.456" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="624.5580000000001" y="417.98749999999995" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">runtime local</text>
+</g>
+<g class="edge-label" data-from="CASA" data-to="CD26_WIN" data-label="administracao">
+  <rect x="772.3760000000002" y="317.9375" width="84.178" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="814.4650000000001" y="333.0875" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">administracao</text>
+</g>
+<g class="edge-label" data-from="CD26_MCP" data-to="CD26_H" data-label="DNS ENOTFOUND / URL ausente">
+  <rect x="1783.4849999999997" y="279.6875" width="172.68399999999997" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1869.8269999999998" y="294.8375" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">DNS ENOTFOUND / URL ausente</text>
+</g>
+<g class="edge-label" data-from="ACTIONS" data-to="VPS" data-label="deploy">
+  <rect x="1347.0980000000002" y="65.35" width="49.726000000000006" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1371.9610000000002" y="80.5" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">deploy</text>
+</g>
+<g class="edge-label" data-from="MAIN" data-to="CD26_EP" data-label="promocao autorizada">
+  <rect x="1108.768" y="236.45000000000002" width="118.03600000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1167.786" y="251.60000000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">promocao autorizada</text>
+</g>
+<g class="node" data-id="CD26_OLD" data-label="PM2 e deploy do exemplo anterior
+historico, nao prova Contabo" data-shape="rectangle">
+  <rect x="1153.7680000000003" y="139.65" width="239.05599999999998" height="53.800000000000004" rx="0" ry="0" fill="#e8e8e8" stroke="#777" stroke-width="0.75" />
+  <text x="1273.2960000000003" y="166.55" text-anchor="middle" font-size="13" font-weight="500" fill="#444"><tspan x="1273.2960000000003" dy="-3.9000000000000012">PM2 e deploy do exemplo anterior</tspan><tspan x="1273.2960000000003" dy="16.900000000000002">historico, nao prova Contabo</tspan></text>
+</g>
+<g class="node" data-id="CD26_WIN" data-label="Windows SEGREDO / ssh.exe contabo" data-shape="rectangle">
+  <rect x="925.6145000000001" y="315.4875" width="264.2499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1057.7395000000001" y="333.9375" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Windows SEGREDO / ssh.exe contabo</text>
+</g>
+<g class="node" data-id="CD26_FORJA" data-label="Forja openKylin WSL2" data-shape="rectangle">
+  <rect x="723.7860000000003" y="400.3875" width="174.58899999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="811.0805000000003" y="418.8375" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Forja openKylin WSL2</text>
+</g>
+<g class="node" data-id="CD26_EP" data-label="Contabo / EasyPanel Docker" data-shape="rectangle">
+  <rect x="1246.804" y="275.6125" width="210.89799999999997" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1352.2530000000002" y="294.0625" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Contabo / EasyPanel Docker</text>
+</g>
+<g class="node" data-id="CD26_MCP" data-label="MCP prod :9100 / HTTP 200" data-shape="rectangle">
+  <rect x="1522.702" y="277.23749999999995" width="199.783" height="36.900000000000006" rx="0" ry="0" fill="#e3f3e8" stroke="#38844a" stroke-width="0.75" />
+  <text x="1622.5935" y="295.68749999999994" text-anchor="middle" font-size="13" font-weight="500" fill="#173d24" dy="4.55">MCP prod :9100 / HTTP 200</text>
+</g>
+<g class="node" data-id="CD26_H" data-label="Hermes Swarm :8642 / API pendente" data-shape="rectangle">
+  <rect x="2017.1689999999999" y="299.53749999999997" width="250.91199999999995" height="36.900000000000006" rx="0" ry="0" fill="#fff3d4" stroke="#aa791e" stroke-width="0.75" />
+  <text x="2142.625" y="317.98749999999995" text-anchor="middle" font-size="13" font-weight="500" fill="#543b13" dy="4.55">Hermes Swarm :8642 / API pendente</text>
+</g>
+<g class="node" data-id="CD26_DEV" data-label="MCP DEV separado" data-shape="rectangle">
+  <rect x="1480.7630000000004" y="192.33749999999998" width="159.769" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1560.6475000000005" y="210.78749999999997" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MCP DEV separado</text>
+</g>
+<g class="node" data-id="NUCLEO" data-label="NUCLEO" data-shape="cylinder">
+  <rect x="279.093" y="305.48749999999995" width="95.30199999999999" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="279.093" y1="305.48749999999995" x2="279.093" y2="342.38749999999993" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="374.395" y1="305.48749999999995" x2="374.395" y2="342.38749999999993" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="326.744" cy="342.38749999999993" rx="47.650999999999996" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="326.744" cy="305.48749999999995" rx="47.650999999999996" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="326.744" y="323.93749999999994" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">NUCLEO</text>
+</g>
+<g class="node" data-id="WORKTREES" data-label="Worktrees" data-shape="rectangle">
+  <rect x="439.395" y="305.48749999999995" width="104.93499999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="491.86249999999995" y="323.93749999999994" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Worktrees</text>
+</g>
+<g class="node" data-id="AUTO" data-label="Auto-Destilador" data-shape="rectangle">
+  <rect x="81" y="305.48749999999995" width="133.09300000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="147.5465" y="323.93749999999994" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Auto-Destilador</text>
+</g>
+<g class="node" data-id="MAIN" data-label="main" data-shape="cylinder">
+  <rect x="800.049" y="146.95" width="68.626" height="36.900000000000006" fill="var(--_node-fill)" stroke="none" />
+  <line x1="800.049" y1="146.95" x2="800.049" y2="183.85" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <line x1="868.675" y1="146.95" x2="868.675" y2="183.85" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="834.362" cy="183.85" rx="34.313" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <ellipse cx="834.362" cy="146.95" rx="34.313" ry="7" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="834.362" y="165.39999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">main</text>
+</g>
+<g class="node" data-id="PR" data-label="Pull Requests" data-shape="rectangle">
+  <rect x="612.3299999999999" y="146.95" width="122.71900000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="673.6895" y="165.39999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Pull Requests</text>
+</g>
+<g class="node" data-id="ACTIONS" data-label="Actions Runner" data-shape="rectangle">
+  <rect x="925.6145000000001" y="132.725" width="133.09300000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="992.1610000000002" y="151.175" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Actions Runner</text>
+</g>
+<g class="node" data-id="PM2" data-label="PM2 Processes" data-shape="rectangle">
+  <rect x="1480.7630000000004" y="109" width="138.28" height="36.900000000000006" rx="0" ry="0" fill="#e8e8e8" stroke="#777" stroke-width="0.75" />
+  <text x="1549.9030000000005" y="127.45" text-anchor="middle" font-size="13" font-weight="500" fill="#444" dy="4.55">PM2 Processes</text>
+</g>
+<g class="node" data-id="MCP" data-label="CentralDark-MCP" data-shape="rectangle">
+  <rect x="1683.1040000000003" y="109" width="147.172" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1756.6900000000003" y="127.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">CentralDark-MCP</text>
+</g>
+<g class="node" data-id="WEBUI" data-label="WebUI" data-shape="rectangle">
+  <rect x="1895.2760000000003" y="109" width="79.74100000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="1935.1465000000003" y="127.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">WebUI</text>
+</g>
+</svg>

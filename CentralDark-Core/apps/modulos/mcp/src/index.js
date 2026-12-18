@@ -16,6 +16,7 @@ import { getCatalogSummary, CATALOG_VERSION } from "./tools/core/tools-catalog.j
 import { handleSkillsList, handleSkillManifest, handleSkillRaw, handleSkillInstaller, } from "./skills-public.js";
 import { correlationMiddleware, withCid } from "./correlation.js";
 import { healthDeep } from "./health-deep.js";
+import { healthFamilies } from "./health-families.js";
 import { getOperationalSnapshot } from "./operational-telemetry.js";
 import { startHubMissionConsumer, getHubMissionConsumerStatus } from "./hub-mission-consumer.js";
 import { providerAdminBridge } from "./provider-admin-bridge.js";
@@ -321,6 +322,7 @@ app.get("/health/routes", async (_req, res) => {
 });
 // V2: healthcheck profundo (Health Score consumido pelo painel /admin)
 app.get("/health/deep", healthDeep);
+app.get("/api/health", healthFamilies);
 app.get("/linear/status", async (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
     const status = await getLinearPublicStatus();

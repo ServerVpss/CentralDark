@@ -2,7 +2,17 @@
   "http": {
     "routers": {
       "cd-api-mcp": {
-        "rule": "Host(`api.centralldark.com`) && Path(`/api/mcp`)",
+        "rule": "Host(`api.centralldark.com`) && (Path(`/api/mcp`) || (Path(`/api/health`) && (Method(`GET`) || Method(`HEAD`))))",
+        "entryPoints": [
+          "https",
+          "cdapi"
+        ],
+        "priority": 300,
+        "tls": {},
+        "service": "cd-api-mcp"
+      },
+      "cd-api-mcp-webhook": {
+        "rule": "Host(`api.centralldark.com`) && Path(`/webhook`) && Method(`POST`)",
         "entryPoints": [
           "https",
           "cdapi"

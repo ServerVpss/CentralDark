@@ -16,6 +16,9 @@
 7. Em handoff, gravar e reler o mesmo checkpoint e o RASTRO/HUD correspondente. A nova sessão lê o arquivo e continua pela primeira pendência causal; não troca de método por mudança de agente. Se MAIN ou gates estiverem bloqueados, preservar o candidato, registrar a fronteira e manter a missão PENDENTE. A publicação de documento não comprova integração do consumidor nem deploy.
 
 
+8. **Checklist vivo e inventário incremental (decisão do CHEFE, 12/12/2026):** o ROADMAP ordena as fases e suas dependências; o CHECKLIST deste mesmo arquivo contém os itens executáveis e candidatos descobertos; o CHECKPOINT conserva a posição, último PASS, prova e NEXT_CURSOR. Não são três inventários. Antes de agir, ler o item e registrar escritor/ambiente; ao encontrar candidato material, anexá-lo ao item responsável com ID estável, arquivo/linha ou referência verificável, SHA/ambiente, motivo, evidência, dependência, estado e próximo passo. Deduplicar pelo owner e ID; referenciar de outro módulo sem duplicar a tarefa. 🟢 APROVADO = prova aplicável; 🟡 PENDENTE = descoberto, em execução, bloqueado ou sem prova (explicitar subestado); 🔴 FALHOU = falha observada, conservar causa/prova até correção e contraprova; ⚪ FUTURO = não iniciado. Candidato não validado não é falha nem PASS. Registrar descarte motivado com prova, não excluir silenciosamente. Atualizar após cada descoberta/delta/teste e antes de entrega ou handoff, sem depender do encerramento da missão. Respeitar sequência causal; paralelismo apenas entre itens independentes, um escritor por escopo. Informar CHEFE de bloqueios materiais e avanço consolidado, não esperar autorização redundante. A mesma versão lógica do checklist deve existir no caminho do owner em DEV CASA/DEV VPS aplicável e GitHub pelo PR equivalente; registrar ref/SHA e reler ambos, não criar arquivo concorrente nem substituir o RASTRO. Divergência de publicação, sincronização ou prova fica PENDENTE com cursor; preservar WIP e último verde. O PR registra recibos e referencia IDs/revisões do checklist, não mantém uma segunda lista autônoma. Contar critérios-pai e candidatos separadamente; só concluir o pai com todos os critérios aplicáveis comprovados.
+
+
 Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/modulos/checkpoint/mcp.md` e `git show <SHA-final>:CentralDark-Core/apps/modulos/checkpoint/mcp.md`. Não usar reset destrutivo, force push ou apagar commits para iniciar outro ciclo.
 
 ## Missão corrente — continuidade do owner existente
@@ -38,7 +41,10 @@ LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
 LAST_RELEVANT_COMMIT: c056877dd743df7e27c4a322badcd01d6b323e70
 CHECKLIST_PROVED: 3/13
 FIXED_POINT: PENDENTE
-NEXT_CURSOR: "Recuperar o escritor e HEAD do #2236; validar o intervalo de presença autenticada e a paridade src/dist antes de promover qualquer delta."
+R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
+R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
+R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
+NEXT_CURSOR: "M05.3.05–11 reconciliar 7 candidatos preservados; M05.1 paridade fork; A10.1/M07 diagnóstico seguro; M08 presença e M09 despacho no mesmo filho. M12.2 gates em paralelo; M12.3.3.2 reconciliar despacho por SHA/digest; M12.3.4 corrigir gate Nix, promover MAIN e publicar Contabo com ping real; conjunto receptor/rota já no PR. Preservar hook inativo até prova."
 ```
 
 Prioridade inicial: 23 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
@@ -54,31 +60,100 @@ A localização física deve ser resolvida no ambiente autorizado. Na Casa, mant
 | Fase | Entrega | Estado |
 | --- | --- | --- |
 | 01 | Identificar fonte, artefato, contratos e últimos recibos | APROVADO_DOCUMENTAL |
-| 02 | Recuperar o RASTRO/HEAD ativo e reconciliar mudanças src/dist | PENDENTE |
-| 03 | Corrigir compatibilidade do motor, presença e pareamento no owner | PENDENTE |
-| 04 | Provar catálogo, OAuth, autorização, tools/list e chamadas autorizadas | PENDENTE |
-| 05 | Validar DEV, contraprova, publicação e readback do runtime | FUTURO |
+| 02 | Recuperar o RASTRO/HEAD ativo e reconciliar mudanças src/dist (M04–M05) | 🟡 EM_ANDAMENTO |
+| 03 | Corrigir compatibilidade do motor, presença e pareamento no owner (M06–M08) | 🟡 EM_ANDAMENTO; teste local verde |
+| 04 | Provar catálogo, OAuth, autorização, tools/list e chamadas autorizadas (M09–M10) | 🟡 PENDENTE |
+| 05 | Validar DEV, contraprova, publicação e readback do runtime (M11–M13) | 🟡 EM_ANDAMENTO |
 
 ### Checklist cumulativo (3/13 comprovados)
 
 #### Fonte e continuidade
-- [x] Identificar owner mcp e árvore na MAIN fixada.
-- [x] Ler README, arquitetura e package.json; distinguir fonte de runtime.
-- [x] Recuperar referência dos deltas históricos #2236 e #2255.
-- [ ] Revalidar HEAD, escritor e cursor de cada frente no RASTRO correspondente.
+- [x] 🟢 **M01** — Identificar owner mcp e árvore na MAIN fixada.
+- [x] 🟢 **M02** — Ler README, arquitetura e package.json; distinguir fonte de runtime.
+- [x] 🟢 **M03** — Recuperar referência dos deltas históricos #2236 e #2255.
+- [ ] 🟡 **M04** — Revalidar HEAD, escritor e cursor de cada frente no RASTRO correspondente.
+  - M04.1 🟢 **HEAD/recibo R6 recuperados:** MAIN 9f3be54e9e07, PR #2236 HEAD 88882e3c8911; [R6 PASS e PONGs](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455). Sincronização do checklist comprovada em M12.1; publicação do delta de código continua PENDENTE.
 
 #### Contrato técnico
-- [ ] Reconciliar pares src/dist e entradas reais do servidor.
-- [ ] Provar compatibilidade do DesktopCommanderMCP (schemas, Zod e versão consumida).
-- [ ] Validar OAuth, isolamento por proprietário, pareamento, consentimento e revogação.
-- [ ] Validar heartbeat autenticado com expiração e recuperação.
-- [ ] Validar catálogo e chamadas permitidas; preservar guardas de ações destrutivas.
+- [ ] 🟡 **M05** — Reconciliar pares src/dist e entradas reais do servidor.
+  - M05.1 🟡 **Candidato — revisão divergente:** fork [ServerVpss/CentralDarkDesktopCommanderMCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/tree/5d849e9b6d0f1198455e8a60544508ce31c90f57) HEAD 5d849e9b6d0f; DEV CASA checkout em `CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP/` HEAD 238f0e96a656. Comparar deltas e paridade src/dist/versão efetiva sem resetar a Casa; divergência não é regressão comprovada.
+  - M05.2 🟢 **Paridade dirigida src/dist — correção local comprovada:** [CI run 49049684094/job 150875475502](https://github.com/ServerVpss/CentralDark/actions/runs/49049684094/job/150875475502) falhou no passo `git diff --exit-code`, após testes e build verdes. No HEAD cc447673f6f6, DEV CASA verificou 251/251 blobs (208 reutilizados, 43 recuperados), `npm ci` e `npm run build` exit 0. Reconstituição de dependências relativas/markers pelo SHA, sem modificar teste. PID 47864 exit 0: fonte 24/24, compilado 3/3 (CENTRALDARK_PAIRING_TEST_TARGET=dist). Três artefatos regenerados coincidem com hashes do CI: desktop-pairing-config.js 19cecd5e437b31eb459462a52ccec077893c267d; index.js 0a3ec83fca4a669159520a2023d17619cc3768c0; oauth.js e9dcb402b7eb4f6fa9e0765cbb88fe1e3b564683. device-pairing.js e oauth-redirect-match.js preservados. [Falha e recibo causal](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663455286). Contraprova GitHub no HEAD 94b33517983e: [job pairing SUCCESS](https://github.com/ServerVpss/CentralDark/actions/runs/49050278678/job/150877452038). Paridade global, integração MAIN e transporte autenticado permanecem PENDENTES; não extrapolar teste local.
+  - M05.3 🟡 **!BUSCA + !PEGATUDO — antecipação incremental (CHEFE 12/12):** frente causal resolve conflito textual → contrato/build/teste → aprovação/entrega em ordem de dependência; frente antecipatória busca a mesma invariante em arquivos/serviços semelhantes, termos em português e inglês, reutilizando o owner e o lote já medido. Registrar todo candidato antes de concluir, sem tratar similaridade como falha; preservar PASS e não bloquear trabalho independente. PID 46464: 91 artefatos rastreados, 80 iguais após M05.2, 11 divergências; 91 sourcemaps gerados não rastreados são excluídos pelo `.gitignore` vigente (`dist/**/*.map`). PID 48272: comparação pelo printer TypeScript sem comentários, 6 representações normalizadas iguais e 5 diferentes; isto não é prova universal de equivalência semântica. 56 PRs conferidos, dois caminhos sobrepostos no #2237. Lote independente isolado PID 46516 exit 0: 60/60 saúde/Hermes/guardas e 3/3 pareamento compilado; 4/11 regenerados, 7/11 pendentes. Provas do lote de 6 também preservadas (PID 37648, 60/60).
+    - M05.3.01 🟢 `dist/config.js` — normalizado igual; blob regenerado 1e80cae62b04b73e63c08e5a68b8ac09e9480622.
+    - M05.3.02 🟢 `dist/health-families.js` — normalizado igual; blob 44e1f6026cd80414391c3341b62d7594ec99df46.
+    - M05.3.03 🟢 `dist/sessions.js` — normalizado igual; blob 2a8ff58bac3fd7d6ce86e251ac151251795eadbc.
+    - M05.3.04 🟢 `dist/tools/core/mcp-policy.js` — normalizado igual; blob b1cec31bc727667c003804b3bb03c15adf1b0204.
+    - M05.3.05 🟡 `dist/tools/core/hermes_delegar_tarefa.js` — normalizado igual no #2236; candidato 5e6fccb2964babe1b0b1a5094231340dcbee6b5a; #2237 HEAD 8f1535c7b7bb blob diferente 6432befa3b2227ff4132584f79f4a5a627cbdc18. Reconciliar escritor/merge-base, não sobrescrever.
+    - M05.3.06 🟡 `dist/tools/core/mcp-admin.js` — normalizado igual no #2236; candidato 69df9c481ed3be82de58acf881b012f5fc3fea3c; #2237 blob diferente 3bcb9821a07f0e378866aa212a8d663a31ef2386. Mesma dependência.
+    - M05.3.07 🟡 `dist/events.js` — diferença normalizada, primeira linha 4; candidato 964729ffc7aad7f64e49078d89e845143fc1617f. Comparar src/dist e contratos de eventos, testar.
+    - M05.3.08 🟡 `dist/mcp-server.js` — diferença normalizada, linha 92; candidato c5c4a5174665a847480412d1edca98501d27cdf1. Testar catálogo e autorização.
+    - M05.3.09 🟡 `dist/tools/aprendizado/aprendizado.js` — diferença normalizada, linha 69; candidato fa1adf8c02a6d89ea0ca9961ed072ea2eb5688c5. Testar persistência e contrato.
+    - M05.3.10 🟡 `dist/tools/deploy/centraldark-capabilities.js` — diferença normalizada, linha 18; candidato c7eb3209c7eead4e7776d2f5fc0a1bad2305f58f. Testar autorização/receitas, sem deploy.
+    - M05.3.11 🟡 `dist/tools/deploy/deploy.js` — diferença normalizada, linha 6; candidato d5a4821820f0ded9d1a556193b3d5460ddeb34be. Testar prova de deploy e guardas, sem deploy.
+    - As sete versões geradas ainda não promovidas foram preservadas por hash em `F:/.tmp/cd-mcp-api-motor-20261212/pairing-parity-cc44767-root/deferred-generated-candidates-94b3351/`; o candidato de quatro mantém os sete blobs publicados originais. NEXT_CURSOR: reconciliar M05.3.05–06 com #2237 e M05.3.07–11 em ordem causal; avançar A10.1/M07/M08/M09.1 sem aguardar fila independente.
+- [ ] 🟡 **M06** — Provar compatibilidade do DesktopCommanderMCP (schemas, Zod e versão consumida).
+  - M06.1 🟢 **Motor local comprovado no candidato isolado**, 25/25 ferramentas, um filho, chamada e encerramento reais, 1/1 Rust PASS. Prova e alterações pertencem ao [checklist A17](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), não duplicar executor. Ainda falta paridade fonte/artefato e pin Zod.
+  - M06.2 🟡 **Referência única A17.4:** [falha e protocolo de 29 campos no checkpoint Agente Remoto](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716214474). Release e integridade PASS, handshake Tauri FALHOU; probe isolado initialize/list 25 PASS. CLI local privada `@centraldark/desktop-commander@0.3.3` confirmou `remote --check` exit 0; isso não prova pareamento, transporte ou publicação NPM. Preservar sessões e source/dist; causa e correção no owner A17.4, sem duplicar achado, checkpoint ou executor. M06/M09 permanecem pendentes de provas aplicáveis.
+- [ ] 🟡 **M07** — Validar OAuth, isolamento por proprietário, pareamento, consentimento e revogação.
+  - M07.1 🟡 **Candidato — identidade persistente:** `src/device-pairing.js:151-180` no HEAD 88882e3; preview `pairing_only` não autoriza heartbeat/refresh/execução. Reutilizar DPAPI do Tauri (A21) e conta/owner/consentimento; validar isolamento, revogação e ausência de escalada. Diagnóstico do worker em A10.1.
+  - M07.2 🟢 **CLI-PAIR-TEST-20261214 — teste temporário observado:** [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716787178). Reutilizar fluxo no Agente Remoto A10 e logs A09.1; M07 pai permanece PENDENTE.
+
+    ```yaml
+    MISSION_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON"
+    CHECKPOINT_ID: "CentralDark-Core/apps/modulos/checkpoint/mcp.md"
+    DELTA_ID: "CD-CLI-PAIR-20261214"
+    FINDING_ID: "M07.2/CLI-PAIR-TEST-20261214"
+    DATA_ISO: "2026-12-14 (data da evidência; hora UTC exata UNKNOWN)"
+    AGENTE: "CHEFE (execução e evidência visual); ChatGPT (revisão e registro)"
+    OWNER: "CentralDark-Core/apps/modulos/mcp/CentralDark-DesktopCommanderMCP"
+    REPO: "ServerVpss/CentralDark"
+    BRANCH: "fix/casa-own-engine-binding-20261204"
+    MAIN_SHA: "8c42f91632ce0d9eef4bbcdce63f16a08a20afdc"
+    HEAD_SHA: "26b507e22371642d9b92dc8ada826ee4d2430995"
+    BLOB_SHA: "91f4d44a641771e78ac3b211c671c4a2f8486a7a (fonte revisada; blob local executado UNKNOWN)"
+    ARQUIVO: "centraldark/pairing-test.mjs"
+    LINHA: "67–94"
+    DESCOBERTA: "CHEFE executou CLI 0.3.3 remote --pair-test; navegador confirmou autorização; terminal exibiu aprovação, sessão revogada e execução remota desabilitada."
+    HIPOTESE: "Reutilizar protocolo existente no botão Vincular dispositivo e eventos PT-BR A09.1; integração nativa ainda não comprovada."
+    CAUSA: "NAO_APLICAVEL ao teste aprovado; ausência de integração persistente e handshake A17.4 permanecem abertas."
+    BASELINE_T0: "M06.2 remote --check confirmado; M07 pendente."
+    MENOR_DELTA: "Registro no checkpoint existente; nenhum código, sessão ou permissão alterados."
+    TESTE: "npm run start:centraldark -- remote --pair-test; confirmação humana e saída APROVADO observadas na imagem."
+    RESULTADO_T1: "PASS_EVIDENCIA_VISUAL do pareamento temporário; sem comprovar conexão durável."
+    CONTRAPROVA: "Fonte revisada exige pairing_only=true, revogação bem-sucedida e HTTP 401 antes de emitir APROVADO; respostas HTTP brutas e hash local não coletados."
+    EVIDENCIA_SHA256: "facead5b4aa68c3d16010fd7ba26ad12fc0c7b79382298f3074b2add418691c9 (imagem original da conversa, não publicada)"
+    RECIBO: "https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7716787178"
+    STATUS: "APROVADO — teste temporário observado; integração nativa PENDENTE"
+    DEPENDENCIAS: "A09.1/A10/A17.4/A18; M07.1/M08/M09; consentimento, owner e revogação preservados."
+    ULTIMO_PASS: "CLI próprio: autorização temporária e revogação observadas; A17.1 offline preservado."
+    NEXT_CURSOR: "Reutilizar o fluxo no app nativo; código temporário real, confirmação autorizada e logs PT-BR por evento. Provar sessão de produção persistente em armazenamento seguro, presença, chamada permitida e revogação; não reutilizar token de teste para execução."
+    FIXED_POINT: "PENDENTE"
+    ```
+
+  - M07.2 🟡 **Referência única A10.2 — PAIRING-UX-01:** [checkpoint Agente Remoto](segredo-agente-remoto.md#checklist-cumulativo-936-comprovados), [recibo atualizado #2236/7664679859](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664679859). CHEFE quer edição viva do candidato com backend e vínculo persistente de produção. Tauri dev --release iniciado na Casa, Vite loopback pronto; janela nativa, vínculo e motor ainda pendentes. Preservar fluxo CLI/VS Code/OAuth, consentimento, owner e cofre. Não converter teste temporário em credencial permanente nem criar outro executor. A10.2 é o único owner da tarefa.
+- [ ] 🟡 **M08** — Validar heartbeat autenticado com expiração e recuperação.
+  - M08.1 🟡 **Candidato — presença:** intervalo histórico de manutenção 60 s versus janela 45 s (recibo #2236/7539601561); medir heartbeat autenticado no runtime autorizado, expiração e recuperação; não assumir 30 s aprovado.
+- [ ] 🟡 **M09** — Validar catálogo e chamadas permitidas; preservar guardas de ações destrutivas.
+  - M09.1 🟡 **Candidato — despacho existente:** no fork `src/remote-device/device.ts:821-824` (callClientTool) e `remote-channel.ts:1048-1100` (claim). Reusar API CentralDark, mcp_devices/mcp_remote_calls, Realtime e mesmo filho Tauri (A17.3); validar owner, escopo, consentimento, claim único, replay, timeout, resultado isError e revogação. Referências conferidas no PR 88882e3, parecer A04; sem prova E2E ainda.
+  - M09.2 🟡 **Candidato — rota legada:** `src/tools/casa/casa-private.js:8` e `src/tools/core/mcp-admin.js:79`. Não retirar Tailscale/fallback antes de contraprovar substituição autenticada pela API existente.
+  - M09.3 🔴 **Última falha observada no conector ChatGPT:** catálogo no servidor não equivale a tools expostas ao cliente; mcp_status indisponível na última observação (R5/R6). CURRENT remoto não revalidado. Retomar após presença/dispatch; não usar outro conector como prova.
 
 #### Provas e entrega
-- [ ] Executar suites pertinentes ao HEAD, casos negativos e contraprova.
-- [ ] Provar runtime DEV CASA, imagem/artefato e transporte; distinguir health de autorização.
-- [ ] Promover pelo fluxo vigente, conferir MAIN e runtime alvo.
-- [ ] Testar rollback, consolidar receitas no owner, concluir ROADMAP/CHECKLIST e preservar SHA final.
+- [ ] 🟡 **M10** — Executar suites pertinentes ao HEAD, casos negativos e contraprova.
+  - M10.1 🟡 **Contraprova integrada a executar:** casos positivos/negativos/adversariais, usuário/owner diferente, token preview, revogação, claim duplicado, timeout e erro de ferramenta. A03/A04 são revisões estáticas, não E2E.
+- [ ] 🟡 **M11** — Provar runtime DEV CASA, imagem/artefato e transporte; distinguir health de autorização.
+  - M11.1 🟡 **DEV CASA:** teste nativo do motor aprovado, transporte autenticado ainda não. Produção permanece no último estado comprovado; não promover candidato isolado por compilação.
+- [ ] 🟡 **M12** — Promover pelo fluxo vigente, conferir MAIN e runtime alvo.
+  - M12.1 🟢 **Sincronização DEV CASA ↔ GitHub comprovada:** PID 24468 exit 0, HEAD 87acbc91d647, blob 0f86524a833348b16abc27d40cfc3ba381947fc6, EXACT_BYTES=True, 2/2 arquivos. Cópia local no caminho canônico; branch CASA main anterior preservada, arquivos ainda não rastreados nessa revisão. Cada novo delta exige novo readback. DEV VPS não executou esta frente; publicação MAIN e runtime continuam PENDENTES.
+  - M12.2 🟡 **Gates de promoção — fila, não falha nova:** HEAD 94b33517983e, 8 jobs queued com labels `self-hosted`, `Linux`. PID 46708: runner de organização `centraldark-runner-contabo-1` online e busy; `centraldark-hostinger-1` legado offline. Não atribuir fila à indisponibilidade da Contabo, não desativar proteção. Verificar próximo HEAD e manter checks obrigatórios; pareamento anterior verde comprovado. MAIN ainda 9f3be54e9e07.
+  - M12.3 🟡 **INF04.3 — webhook ingress / edição viva:** candidato DEV validado, publicação e distribuição pendentes. [Recibo estruturado #2236/7664251683](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664251683), MISSION_ID CD-INFRA-SUPABASE-20261212, DELTA_ID CD-WEBHOOK-INGRESS-20261212, FINDING_ID INF04.3.1, DATA_ISO 2026-12-13T02:15:48.6816883Z. Owner `src/github-deploy-webhook.js`, base blob 5b623d43f6c8dca67d8beb69dc4416574a135645, candidato bdddc97b66bf2c6740d72a5112de9c87f8a0cf1f (linhas 14,52,67,83,102), MAIN 9f3be54e9e07, HEAD 37e0cb209af4.
+    - M12.3.1 🟢 T0 HTTP401 → T1 HTTP200 ping Commander em DEV, chaves sintéticas; 20/20 verificações HTTP/Express reais em loopback, PID 47408 exit0. HMAC por origem, repository.id/full_name, rejeição cruzada, duplicada, adulteração, ref não autorizada e SHA inválido; Commander push MAIN recebe 503 e não executa sync. Ping canônico 200. Candidato `F:/.tmp/cd-mcp-api-motor-20261212/webhook-ingress-37e0cb2`, fonte SHA256 f3846d81ebd98f92c9d8c485dba2e96a0e023ad0c823f576ca7c5fd433b1e94b, teste `tests/github-deploy-webhook.test.mjs` SHA256 22597f932511c2af5b297919815dfe40b53fa3e2ba5aa99895507d6bb0f3177a. PID 38876 exit0 confirmou hashes e 56 PRs (sem outro PR no checkpoint ou arquivos do candidato); A12 PONG exit0, A13 revisão read-only PID 33496 ainda sem parecer final recuperado. Não confundir com assinatura real GitHub nem deploy.
+    - M12.3.2 🟢 **Rota seletiva comprovada em DEV isolado:** `CentralDark-Core/infra/easypanel/traefik/centraldark-api.yaml` base 7a1cf1bab1873b61c0e0e3cd2de14da00eb9bdbe → candidato 0e34f27026c7fd8389559ad1550c91a142d14115, SHA256 20db73c0d161c4768aaca3d4d75d19f8eeba1fc185e2733ff97359a4262b09bd. Novo router apenas Host api.centralldark.com + Path /webhook + Method POST, backend MCP e TLS/entrypoints existentes. PID 45968: harness falhou ao remover newline de resposta vazia, cleanup PASS; corrigido parser, PID 42960 exit0: Traefik real 3.7.13 em network none, backend e certificado sintéticos, T0 418 → T1 200 em ambos entrypoints, GET/PUT e caminhos/host adjacentes negados, rotas MCP existentes preservadas, 13/13 e cleanup PASS. Não é publicação ou ping GitHub real.
+    - M12.3.3 🟡 **Suíte original e despacho por SHA:** A13 PID 33496 PONG exit0 confirmou vínculo de identidade; suíte original `src/github-deploy-webhook.test.js` ampliada (blob 5f4f9a35350b0e4dc1e71f98c8fbdf6416692201, SHA256 c7bb3c551c06e7c851302be82dc6b911576ccb7793f52817c6d7b39635721448). PID 39776 exit0: 11/11 fonte + tsc do cone isolado exit0 + 11/11 dist (blob 251bd1ee2fb7425ce95d41fc70972c3616f28db2, SHA256 8b15c6ee24cc17d812b92ff1877b19ea8c70d93c159085bfa55a60de81fa285d); 20/20 HTTP anterior preservado no mesmo blob de fonte. PID 30944 exit0: 56 PRs, nenhum outro writer nos cinco caminhos; readback dos quatro artefatos. A14 PID 41312 e A15 PID 47504 revisões independentes iniciadas, pareceres finais ainda não recuperados. [Recibo completo #2236/7664335494](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664335494), DATA_ISO 2026-12-13T02:22:30.439Z, DELTA_ID CD-WEBHOOK-TRAEFIK-20261212. Candidato no mesmo DEV CASA `F:/.tmp/cd-mcp-api-motor-20261212/webhook-ingress-37e0cb2`.
+      - **Bloqueio material do dispatcher:** fork Commander Compose blob 51d92c717de51dcfce1d72e632884ecc09bcfe4e referencia imagem fixa `centraldark/mcp:prod-dual-protocol-20261212`, sem build. `auto-sync-main.sh` prova checkout e mantém runtime UNKNOWN; `deploy-guards-dispatcher.sh` exige origin monorepo e TARGET_SHA=current main. Não chamar o sincronizador do monorepo por evento do fork, nem confundir SHA recebido com digest executado. Próximo delta: vincular SHA promovido/digest ao owner da imagem, deduplicação e recibo de despacho no mecanismo existente. Hook 724379253 permanece inativo; publicar conjunto coerente, ping GitHub real e só então distribuição. Código/rota ainda no candidato DEV; nenhuma alteração de produção. FIXED_POINT=PENDENTE.
+    - M12.3.3.1 🟢 **WEBHOOK-PIN-01 — SHA do checkout vinculado ao evento em DEV:** [recibo estruturado #2236/7664957811](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7664957811), 2026-12-13T03:11:25Z, MAIN c107faa8c5e8, HEAD 40de39bd38b3. Reutiliza `scripts/vps/auto-sync-main.sh` e main-pulse; --target-sha, SHA divergente/branch/lock rejeitados, recibo exato de checkout e runtime UNKNOWN; não confundir sync com deploy. PID 20140 exit0: 7 cenários de evento e regressões da suíte shell em repositórios descartáveis. PID 40680 exit0: 13/13 src, tsc do cone isolado, 13/13 dist; hashes no recibo. Erro inicial de interpolação e incompatibilidade ESM Node18 da fixture preservados no RASTRO e corrigidos. A15 PONG exit0; A14 sessão indisponível; A18 PONG recuperado e confirma lacuna source SHA/digest. Candidato no mesmo webhook-ingress-37e0cb2, backups pin-delta-baseline/pin-receipt-test-baseline. Próximo cursor M12.3.3.2: owner/digest do Commander, entrega/replay e seleção de serviços. Commander push 503 até prova; hook inativo. Publicação no PR comprovada em M12.3.4; FIXED_POINT=PENDENTE.
+    - M12.3.4 🟡 **WEBHOOK-PROMOTION-01 — publicação solicitada pelo CHEFE:** [registro permanente de 29 campos #2236/7665419941](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7665419941), [commit df39b1594e39](https://github.com/ServerVpss/CentralDark/commit/df39b1594e395b357fbb1c2afabc0f1b792bb6ba). PID 46828 exit0, 57 PRs, sem escritor concorrente nos sete caminhos; sete blobs conferidos após criação e HEAD/branch confirmados pela API. Auto Merge squash preservado. PID 41396 exit0: Contabo MCP healthy/HTTP200, SSL verify 0, hook 724379253 inativo, URL e JSON/push confirmados; GET /webhook 418 não comprova POST. [Falha Nix do HEAD anterior](https://github.com/ServerVpss/CentralDark/actions/runs/49058988913/job/150906049240): import release-feed-dev ausente no recorte `nix/webapp.nix:7-18`; A19 PID 28684 em revisão, PONG final pendente. Corrigida perda de caracteres observada na linha M12.3.3.1, sem apagar a prova anterior. MAIN, imagem/digest e publicação Contabo ainda PENDENTES; manter hook inativo, não ativar antes de ping e despacho aprovados. INF04.3 do [owner de infraestrutura](../../../infra/easypanel/README.md) referencia esta frente. Próximo passo: aplicar delta Nix no owner após verificar concorrência, promover pelo gate existente, microdeploy e prova real. FIXED_POINT=PENDENTE.
+- [ ] ⚪ **M13** — Testar rollback, consolidar receitas no owner, concluir ROADMAP/CHECKLIST e preservar SHA final.
 
 ### Checkpoint técnico recuperável
 
