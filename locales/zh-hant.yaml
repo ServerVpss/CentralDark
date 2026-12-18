@@ -3457,9 +3457,15 @@ display:
     clarify: "詢問中"
     memory: "更新記憶中"
     todo_list: "更新任務中"
+    computer_use: "Computer Use"
   verb_connector:
     search: "："
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "工具呼叫"
     tool_search: "工具搜尋"

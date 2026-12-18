@@ -23,6 +23,88 @@ const DESTRUCTIVE_ANNOT = {
     openWorldHint: true,
 };
 const CENTRALDARK_REPO = "ServerVpss/CentralDark";
+// Reuse the approved destructive action and its existing dispatcher. A
+// promotion is a mode of the same writer, not a second privileged tool.
+const promotionSha = z.string().regex(/^[0-9a-f]{40}$/i).transform(value => value.toLowerCase());
+const promotionPaths = z.array(z.string().min(1).max(1200)
+    .refine(value => !value.startsWith("/") && !value.includes("\\") &&
+        value.split("/").every(part => part && part !== "." && part !== ".."), "Invalid repo-relative path")).max(40);
+const promotionWriters = new Set();
+function requirePromotionAdmin(ctx) {
+    const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/));
+    if (ctx?.admin !== true || !scopes.has("admin") || ctx?.autoMission === true ||
+        !ctx?.callerUser || !ctx?.correlationId ||
+        !["verified_oauth_admin", "verified_hub_admin"].includes(ctx?.authProvenance)) {
+        throw new Error("AUTHENTICATED_INTERACTIVE_ADMIN_REQUIRED");
+    }
+}
+function promotionRepo(input) {
+    const normalized = gh.normalizeRepoRef(input.owner ?? config.github.owner, input.repo ?? config.github.repo);
+    if (normalized.fullName.toLowerCase() !== "servervpss/centraldark") throw new Error("CENTRALDARK_REPO_REQUIRED");
+    return normalized;
+}
+async function executePromotion(input, ctx) {
+    requirePromotionAdmin(ctx);
+    const { owner, repo } = promotionRepo(input);
+    if (!input.expectedHeadSha || !input.expectedBaseSha) throw new Error("EXPECTED_HEAD_AND_MAIN_SHA_REQUIRED");
+    if (input.mode === "admin" && !input.adminReason?.trim()) throw new Error("EXPLICIT_ADMIN_REASON_REQUIRED");
+    const target = input.candidateSha ?? input.expectedHeadSha;
+    const key = owner.toLowerCase() + "/" + repo.toLowerCase() + "#main";
+    if (promotionWriters.has(key)) return ok({ ok: false, status: "PROMOTION_WRITER_BUSY" });
+    promotionWriters.add(key);
+    try {
+        let state = await gh.promotionState(ctx.token, owner, repo, input.pullNumber);
+        const validScope = current => current.baseRef === "main" &&
+            current.baseRepo?.toLowerCase() === "servervpss/centraldark" &&
+            current.headRepo?.toLowerCase() === "servervpss/centraldark" && current.headRef !== "main";
+        if (!validScope(state)) return ok({ ok: false, status: "PR_SCOPE_MISMATCH", ...state });
+        if (state.merged && state.headSha === target) {
+            return ok(await gh.promotionVerify(ctx.token, owner, repo, input.pullNumber, target, input.paths ?? []));
+        }
+        if (state.state !== "open" || state.baseSha !== input.expectedBaseSha ||
+            (state.headSha !== input.expectedHeadSha && state.headSha !== target)) {
+            return ok({ ok: false, status: "EXPECTED_REFS_CHANGED", ...state });
+        }
+        // Probe administrative authority before changing even the PR branch.
+        if (input.mode === "admin") {
+            const routes = await gh.promotionRoutes(ctx.token, owner, repo);
+            if (!routes.administrativeMerge) return ok({ ok: false, status: "ADMIN_ROUTE_UNAVAILABLE", routes });
+        }
+        if (state.headSha !== target) {
+            const candidate = await gh.promotionCommit(ctx.token, owner, repo, target);
+            if (candidate.parents?.length !== 1 || candidate.parents[0].sha !== input.expectedHeadSha) {
+                return ok({ ok: false, status: "CANDIDATE_NOT_EXACT_CHILD" });
+            }
+            try {
+                await gh.promotionAdvanceHead(ctx.token, owner, repo, state.headRef, target);
+            } catch {
+                // No blind retry: read GitHub to distinguish rejected and uncertain writes.
+            }
+        }
+        state = await gh.promotionState(ctx.token, owner, repo, input.pullNumber);
+        if (!validScope(state) || state.state !== "open" || state.headSha !== target ||
+            state.baseSha !== input.expectedBaseSha || state.mergeable === false) {
+            return ok({ ok: false, status: "PR_NOT_READY_AFTER_READBACK", ...state });
+        }
+        const mergeInput = { sha: target, merge_method: input.mergeMethod ?? "squash",
+            commit_title: input.commitTitle, commit_message: input.commitMessage };
+        const route = input.mode === "admin" ? "GH_CLI_ADMIN" : "GITHUB_REST_OR_BOUND_CLI";
+        let mutationOutcome = "RETURNED";
+        try {
+            if (input.mode === "admin") await gh.promotionAdminMerge(ctx.token, owner, repo, input.pullNumber, mergeInput);
+            else await gh.mergePullRequest(ctx.token, owner, repo, input.pullNumber, mergeInput);
+        } catch {
+            mutationOutcome = "ERROR_OR_UNCERTAIN";
+        }
+        // The readback is authoritative even if the mutation command returned an error.
+        const proof = await gh.promotionVerify(ctx.token, owner, repo, input.pullNumber, target, input.paths ?? []);
+        return ok({ ...proof, route, mutationOutcome, adminOverride: input.mode === "admin",
+            writerScope: key, correlationId: ctx.correlationId });
+    } finally {
+        promotionWriters.delete(key);
+    }
+}
+
 export const CENTRALDARK_BRANCH_PURPOSES = Object.freeze([
     "PR_REQUIRED",
     "REMOTE_CI_REQUIRED",
@@ -245,8 +327,8 @@ export const githubWriteTools = [
     },
     {
         name: "github_merge_pull_request",
-        description: "Faz merge de um pull request (padrão: squash). DESTRUTIVO — altera o histórico da branch de destino.",
-        annotations: { ...DESTRUCTIVE_ANNOT, title: "Merge de pull request" },
+        description: "Merge GitHub (squash padrão). Para promover candidato na MAIN use expectedHeadSha, expectedBaseSha e candidateSha. mode=admin somente por ordem administrativa explícita, com adminReason, OAuth/Hub admin verificado, GH CLI nativo e readback; use mcp_admin_call.",
+        annotations: { ...DESTRUCTIVE_ANNOT, title: "Merge e promoção de candidato" },
         inputSchema: z.object({
             pullNumber: z.number().int().positive(),
             commitTitle: z.string().optional(),
@@ -254,12 +336,45 @@ export const githubWriteTools = [
             mergeMethod: z.enum(["merge", "squash", "rebase"]).optional(),
             owner: z.string().optional(),
             repo: z.string().optional(),
+            mode: z.enum(["normal", "admin"]).default("normal"),
+            expectedHeadSha: promotionSha.optional(),
+            expectedBaseSha: promotionSha.optional(),
+            candidateSha: promotionSha.optional(),
+            adminReason: z.string().min(3).max(500).optional(),
+            paths: promotionPaths.optional(),
         }),
-        handler: async (input, ctx) => ok(await gh.mergePullRequest(ctx.token, input.owner ?? config.github.owner, input.repo ?? config.github.repo, input.pullNumber, {
-            commit_title: input.commitTitle,
-            commit_message: input.commitMessage,
-            merge_method: input.mergeMethod ?? "squash",
-        })),
+        handler: async (input, ctx) => {
+            if (input.mode === "admin" || input.candidateSha || input.expectedBaseSha) return executePromotion(input, ctx);
+            return ok(await gh.mergePullRequest(ctx.token, input.owner ?? config.github.owner, input.repo ?? config.github.repo, input.pullNumber, {
+                commit_title: input.commitTitle,
+                commit_message: input.commitMessage,
+                merge_method: input.mergeMethod ?? "squash",
+                ...(input.expectedHeadSha ? { sha: input.expectedHeadSha } : {}),
+            }));
+        },
+    },
+    {
+        name: "github_execution_routes",
+        description: "Mede API GitHub e GH CLI com a mesma credencial autorizada; informa permissão administrativa e fallback somente de leitura. Não altera refs.",
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true, title: "Rotas de execução GitHub" },
+        inputSchema: z.object({ owner: z.string().optional(), repo: z.string().optional() }),
+        handler: async (input, ctx) => {
+            requirePromotionAdmin(ctx);
+            const { owner, repo } = promotionRepo(input);
+            return ok(await gh.promotionRoutes(ctx.token, owner, repo));
+        },
+    },
+    {
+        name: "github_verify_promotion",
+        description: "Confere HEAD esperado, merge na MAIN, ancestralidade, árvore Git e hashes opcionais dos arquivos. Não executa merge, não declara CI ou deploy.",
+        annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true, title: "Conferir promoção na MAIN" },
+        inputSchema: z.object({ pullNumber: z.number().int().positive(), expectedHeadSha: promotionSha,
+            paths: promotionPaths.optional(), owner: z.string().optional(), repo: z.string().optional() }),
+        handler: async (input, ctx) => {
+            requirePromotionAdmin(ctx);
+            const { owner, repo } = promotionRepo(input);
+            return ok(await gh.promotionVerify(ctx.token, owner, repo, input.pullNumber, input.expectedHeadSha, input.paths ?? []));
+        },
     },
     {
         name: "github_create_or_update_file",

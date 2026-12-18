@@ -37,6 +37,13 @@ Owner: Skill-Mãe em K:. Decisão do CHEFE em 30/10/2026. Reutilizar recursos ex
 6. Cache operacional entre chats = índices/receitas/contexto sanitizado/recibos. Prompt/Self-Cache P15 = otimização real do provedor/runtime quando medida. KV Cache P16 = tensores internos do modelo compatível, não um arquivo persistente entre chats. Sem telemetria: UNKNOWN, não PASS.
 7. Melhoria antecipada 🍒+1 apenas quando comprovada por FILE -> LOADER -> CONSUMER -> TRIGGER -> EXECUTION -> EVIDENCE -> COUNTERPROOF. Catálogo escrito isoladamente não prova que o agente o leu. Sem diferença comprovada, NOOP.
 
+
+<!-- CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+### Transições de janela e editor — 13/12/2026
+
+Aplicar [cristal !MCCC/!EVOLVE](AUTO-MELHORIA-COM-PROVA.md#cristal-transição-entre-ferramentas-e-antecipação) (F01–F10/F17; C01–C10). PID não basta: revalidar HWND, conta/workspace, controle e foco; lista vazia não prova inexistência. Restaurar só janela alvo, preservar guias/rascunhos alheios; escolher patterns suportados e manter Halo+Cua no controle antes da ação visual conforme owner. UIA de leitura não é input. Documento virtualizado: não substituir texto integral sem prova de começo/fim e readback completo. Colagem inválida: undo próprio e verificar bytes/linhas. Picker: validar foco dentro do diálogo, não escrever na barra do navegador. Save desativado e screenshot não provam conteúdo persistido. Reabrir a mesma entrada, comparar revisão/manifesto; divergência não é automaticamente cache. Encerrar apenas recursos próprios e preservar clipboard/ponteiro/drafts. A rodada de #2280 usou UIA/teclado sem ciclo Halo+Cua integral; essa lacuna não é PASS visual do método.
+<!-- /CENTRALDARK_MCCC_TRANSICAO_FERRAMENTAS_20261213 -->
+
 ## CDP / DevTools MCP: seletor da rota operacional ja instalada
 
 Prova local 30/10/2026: Codex e Claude Code executam chrome-devtools-mcp v1.12.0. Codex ja possui mcp_servers.chrome-devtools na configuracao existente. No pacote instalado, click usa uid vindo do snapshot/AX com getElementByUid + asLocator().click; click_at usa pptrPage.mouse.click(x,y). Chrome dessa instancia usa remote-debugging-pipe e perfil dedicado .cache/chrome-devtools-mcp/chrome-profile, observada janela about:blank. Isso nao comprova acesso ao Edge logado, ao Classic ou ao Cockpit em outra sessao.
@@ -190,12 +197,12 @@ Melhoria antecipada de selecao: para pagina listada pela instancia MCP, fazer li
 <!-- CENTRALDARK_SOL_DOT_LIVE_COORDINATION_20261209 -->
 ### Uso comprovado no ChatGPT Desktop — coordenação viva SOL ↔ DOT (09/12/2026)
 
-Aplicar como variante do handoff existente quando a superfície, a conversa, o compositor e o envio por Enter estiverem comprovados; para outras superfícies, preservar a receita específica já validada. Não substituir genericamente InvokePattern.
+Aplicar como variante do handoff existente quando a superfície, a conversa, o compositor e o envio por Enter estiverem comprovados; para outras superfícies, preservar a receita específica já validada. Aplicar o [seletor único da Skill remota, seção 6](../Skills/segredo-agente-remoto/SKILL.md): Enter comprovado é preferencial; InvokePattern é fallback comprovado no mesmo alvo somente após confirmar não envio. Efeito incerto bloqueia qualquer nova ação de envio.
 
 1. SOL recupera BOOT/LEIA, intenção/HEAD, RASTRO, último verde e writer. Confronta retorno do executor com fonte e CI, separa hipóteses e fatos; registra menor delta autorizado, critério de prova, parent receipt e NEXT_CURSOR no PR equivalente.
 2. Com fingerprint válido, acionar Test-State.ps1 -State working -Monitor <monitor designado> (ou seletor de janela válido); confirmar scope/consumo pelo renderer. Ler apenas contexto pertinente por UIA/ValuePattern/TextPattern. Leitura pura: sem Cua.
 3. Para ação, verificar identidade, autorização, editor livre, deduplicação e âncora/hit-test atuais; usar owner blink_cursor.py::call e move_cursor(scope=window). Cua e Halo no mesmo destino.
-4. ChatGPT Desktop com Enter comprovado: ValuePattern.SetValue(texto autorizado) → editor.SetFocus() → Start-Sleep -Milliseconds 50 → SendKeys.SendWait('{ENTER}') uma única vez → readback de entrega pelo marcador/estado do compositor. Não inserir uma comparação exata redundante entre SetValue e Enter. Se o texto correto já está no campo e CHEFE autoriza apenas Enter, preservar o texto; não reinserir. Não enviar nem reenviar sob dúvida de identidade, rascunho ou efeito.
+4. ChatGPT Desktop com Enter comprovado: ValuePattern.SetValue(texto autorizado) → editor.SetFocus() → Start-Sleep -Milliseconds 50 → SendKeys.SendWait('{ENTER}') uma única vez → readback de entrega por mensagem real correlacionada no histórico, separado do rascunho e do ACK. Não inserir uma comparação exata redundante entre SetValue e Enter. Se o texto correto já está no campo e CHEFE autoriza apenas Enter, preservar o texto; não reinserir. Não enviar nem reenviar sob dúvida de identidade, rascunho ou efeito.
 5. Registrar SEND_ONCE e DELIVERY_READBACK separados de ACK; encerrar Cua próprio e Halo idle após entrega. Na leitura posterior autorizada, recuperar o mesmo fio; só emitir completed após ACK literal/PONG correlacionado conforme SMART_ACK e encerrar idle próprio. Verificar OVERLAY_DELTA=0. Não criar timer, watcher ou novo transporte.
 6. DOT executa no writer acordado e devolve RASTRO/evidência/NEXT_CURSOR; SOL confronta o resultado com a prova real, preserva escopos e verdes, só delega novo delta material autorizado. Sem ACK, não reenviar; continuar somente frentes independentes autorizadas.
 

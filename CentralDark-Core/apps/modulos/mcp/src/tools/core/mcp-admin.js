@@ -75,16 +75,19 @@ const CASA_COMMANDER_READ_TOOLS = Object.freeze([
     "list_searches", "read_process_output",
 ]);
 function casaCommanderTarget() {
-    // Configurado pelo operador no MCP da Forja. Default é a rota Serve privada já existente.
+    // O operador pode usar o FQDN atual ou o IP privado exato; nunca uma faixa ampla.
     const raw = process.env.CENTRALDARK_CASA_COMMANDER_URL?.trim()
-        || "http://windows-casa.tail6d7aa4.ts.net:9100";
+        || "http://segredo-chefe-pc.tail89b909.ts.net:9100";
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
+    const allowedPrivateCommander = url.port === "9100" && (
+        host === "segredo-chefe-pc.tail89b909.ts.net" || host === "100.122.246.22"
+    );
+    const allowedLoopbackCommander = url.port === "9101" &&
+        (host === "127.0.0.1" || host === "localhost");
     if (url.username || url.password || url.pathname !== "/" || url.search || url.hash ||
-        url.protocol !== "http:" || !(
-            (host === "windows-casa.tail6d7aa4.ts.net" && url.port === "9100") ||
-            ((host === "127.0.0.1" || host === "localhost") && url.port === "9101")
-        )) throw Error("CASA_COMMANDER_PRIVATE_TARGET_INVALID");
+        url.protocol !== "http:" || !(allowedPrivateCommander || allowedLoopbackCommander))
+        throw Error("CASA_COMMANDER_PRIVATE_TARGET_INVALID");
     return url.origin;
 }
 async function casaCommanderRequest(route, payload) {
