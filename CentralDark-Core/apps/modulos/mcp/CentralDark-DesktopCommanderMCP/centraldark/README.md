@@ -134,3 +134,32 @@ executável. O helper gerado é ignorado pelo Git e incluído no pacote Windows.
 O `prepack` exige Windows para não produzir silenciosamente um pacote sem helper.
 Essa ligação de build ainda precisa ser executada e verificada no Windows;
 os oito testes físicos anteriores são do candidato, não do pacote final.
+
+## Contraprova do build e pacote Windows — 18/12/2026
+
+`#OBSERVACOES#` · `@owner`: cliente manual · `@code_ref`:
+`centraldark/test/notepad-receipts.test.mjs` · `@last_updated`:
+2026-12-18T23:55:15Z · missão `MCP-REMOTE-PARITY-20261218`.
+
+Build completo executado no SEGREDO, Windows 10.0.26200, Node 26.5.1 e npm
+11.17.0, usando o owner da MAIN `58c0ae20d20dde8665895046883e38e4eaed1806`:
+exit 0. Oito testes físicos de recibos passaram; os três testes de integração
+do build são simulados. A regressão do cliente passou com 66 PASS, 9 SKIP e
+zero falhas após corrigir a expectativa legada: a recusa por ausência de
+`O_NOFOLLOW` pertence ao fallback não Windows. O backend Win32 continua coberto
+pela suíte física; nenhuma guarda do runtime foi relaxada.
+
+`npm pack` produziu `centraldark-desktop-commander-0.3.6.tgz`, 331 arquivos e
+1.836.464 bytes. SHA256:
+`8a5fe54c2d10dfa673489767d21c151157e939227d5dc5d0a1082ed3ec5d20bc`.
+O helper extraído desse pacote passou os mesmos oito casos físicos, e a CLI
+empacotada respondeu a `remote --help` com exit 0. O teste foi repetido por
+Shell.Application, mas o token observado permaneceu elevado; isso não é
+prova de sessão não elevada.
+
+Esses resultados comprovam build, pacote e armazenamento local. Adaptador
+físico de janela, composição de recibos na execução remota e compensação
+continuam pendentes. A atualização do cliente e o readback pelo MCP próprio
+devem conservar seus recibos no
+[PR existente](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1).
+Cliente manual primeiro; FIXED_POINT geral: PENDENTE.

@@ -75,7 +75,9 @@ testStore("composição exige adaptador Windows e mantém sessão intacta",async
   assert.equal((await adapter.load(id)).state,"identified");
   assert.equal(await readFile(f.sessionFile,"utf8"),"existing-session-do-not-change");
 });
-test("plataforma sem no-follow recusa armazenamento",{skip:Boolean(constants.O_NOFOLLOW)},async()=>{
+// Win32 usa o helper nativo; a recusa abaixo pertence apenas ao fallback POSIX.
+// A cobertura Windows permanece em centraldark/notepad-receipts-win32.test.mjs.
+test("fallback não Windows sem no-follow recusa armazenamento",{skip:process.platform==="win32" || Boolean(constants.O_NOFOLLOW)},async()=>{
   const f=await fixture();
   await assert.rejects(f.store.create(receipt()),/RECEIPT_NOFOLLOW_UNAVAILABLE/);
 });
