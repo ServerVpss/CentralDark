@@ -107,3 +107,23 @@ test("não sobrescreve structuredContent que já existe e limita o tamanho espel
   assert.equal(grande.structuredContent.result_truncated, true);
   assert.equal("result" in grande.structuredContent, false);
 });
+
+for (const layer of ["src", "dist"]) {
+    test(`${layer}: ENOENT identifies delegated tool and runtime scope without leaking arguments or paths`, async () => {
+        const { diagnoseRuntimeMissing } = await import(`../${layer}/tool-result-envelope.js`);
+        const error = Object.assign(new Error("fixture private path"), { code: "ENOENT", syscall: "stat", path: "/fixture/private/file" });
+        const result = diagnoseRuntimeMissing(error, "admin_read_file");
+        assert.equal(result.error_code, "RUNTIME_RESOURCE_NOT_FOUND");
+        assert.equal(result.target_tool, "admin_read_file");
+        assert.equal(result.filesystem_scope, "MCP_EXECUTING_PROCESS");
+        assert.equal(result.operation, "stat");
+        assert.equal(JSON.stringify(result).includes(error.path), false);
+        const failed = decorateToolResult({ isError: true, structuredContent: result }, { errorCode: result.error_code });
+        assert.equal(failed.isError, true);
+        assert.equal(failed.structuredContent.centraldark.activity.state, "FALHOU");
+        assert.equal(diagnoseRuntimeMissing({ code: "EACCES", syscall: "stat" }, "admin_read_file"), null);
+        assert.equal(diagnoseRuntimeMissing({ code: "ENOENT", syscall: "spawn gh" }, "github_comment_issue").error_code, "RUNTIME_SPAWN_TARGET_OR_CWD_MISSING");
+        assert.equal(diagnoseRuntimeMissing({ code: "ENOTDIR", syscall: "open" }, "read_file").error_code, "RUNTIME_PATH_NOT_DIRECTORY");
+        assert.equal(diagnoseRuntimeMissing({ code: "ENOENT", syscall: "stat" }, "invalid name").target_tool, "UNKNOWN");
+    });
+}
