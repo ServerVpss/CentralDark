@@ -1,0 +1,82 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {correlateNotepadWindow,compensateNotepadWindow} from "../notepad-compensation.mjs";
+
+const callId="11111111-2222-4333-8444-555555555555";
+const exe="C:\\Windows\\System32\\notepad.exe";
+const shell={pid:100,created_at:"638000000000000000"};
+const old={hwnd:"10",pid:200,created_at:"637000000000000000",executable:exe};
+const created={hwnd:"11",pid:201,created_at:"638000000000000001",executable:exe,parent_pid:100,parent_created_at:shell.created_at};
+const correlate=(overrides={})=>correlateNotepadWindow({callId,before:[old],after:[old,created],shell,expectedExecutable:exe,...overrides});
+const receipt=()=>correlate().receipt;
+function fixture(initial=receipt()) {
+  let saved=structuredClone(initial),current=structuredClone(created),previousOpen=true,posts=0;
+  return {
+    adapter:{
+      load:async()=>structuredClone(saved),
+      inspect:async()=>current && structuredClone(current),
+      claimClose:async(_id,r)=>{if(saved.state!=="identified"||saved.window.hwnd!==r.window.hwnd)return false;saved.state="close_requested";return true;},
+      postClose:async window=>{assert.equal(window.hwnd,"11");posts++;current=null;return true;},
+      markClosed:async()=>{saved.state="closed";return true;}
+    },
+    get posts(){return posts;},get state(){return saved.state;},get previousOpen(){return previousOpen;},
+    change:w=>{current=w;}
+  };
+}
+test("correlaciona somente janela e processo novos ao call_id",()=>{
+  const out=correlate();
+  assert.equal(out.ok,true);
+  assert.equal(out.receipt.call_id,callId);
+  assert.deepEqual(out.receipt.window,{hwnd:"11",pid:201,created_at:created.created_at,executable:exe.toLowerCase()});
+  assert.match(out.receipt.baseline_sha256,/^[a-f0-9]{64}$/);
+});
+test("reuso de processo ou janela, múltiplos candidatos e outra origem são indeterminados",()=>{
+  assert.equal(correlate({after:[old,{...created,pid:old.pid,created_at:old.created_at}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({after:[old,{...created,hwnd:old.hwnd}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({after:[old,created,{...created,hwnd:"12",pid:202}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({after:[old,{...created,parent_pid:999}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({after:[old,{...created,parent_created_at:"639000000000000000"}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({after:[old,{...created,created_at:"637999999999999999"}]}).status,"JANELA_INDETERMINADA");
+});
+test("evidência incompleta ou executável diferente não é aprovada",()=>{
+  assert.equal(correlate({before:null}).status,"EVIDENCIA_INVALIDA");
+  assert.equal(correlate({shell:{pid:100}}).status,"EVIDENCIA_INVALIDA");
+  assert.equal(correlate({after:[old,{...created,executable:"C:\\Other\\notepad.exe"}]}).status,"JANELA_INDETERMINADA");
+  assert.equal(correlate({callId:"../bad"}).status,"EVIDENCIA_INVALIDA");
+});
+test("fecha uma única vez a janela correlacionada e não toca na anterior",async()=>{
+  const f=fixture();
+  assert.deepEqual(await compensateNotepadWindow(callId,f.adapter),{ok:true,status:"FECHADA"});
+  assert.deepEqual(await compensateNotepadWindow(callId,f.adapter),{ok:true,status:"JA_COMPENSADA"});
+  assert.equal(f.posts,1);assert.equal(f.state,"closed");assert.equal(f.previousOpen,true);
+});
+test("PID reutilizado, HWND divergente ou janela ausente não são fechados",async()=>{
+  for(const changed of [{...created,created_at:"639000000000000000"},{...created,hwnd:"99"},null]){
+    const f=fixture();f.change(changed);
+    const out=await compensateNotepadWindow(callId,f.adapter);
+    assert.equal(out.ok,false);assert.equal(f.posts,0);
+  }
+});
+test("recusa concorrência e não confirma diálogo pendente nem reenvia fechamento",async()=>{
+  const f=fixture();let sent=0;
+  f.adapter.postClose=async()=>{sent++;return true;};
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"AGUARDANDO_FECHAMENTO");
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"AGUARDANDO_FECHAMENTO");
+  assert.equal(sent,1);
+  const g=fixture();g.adapter.claimClose=async()=>false;
+  assert.equal((await compensateNotepadWindow(callId,g.adapter)).status,"RECIBO_OCUPADO");
+  assert.equal(g.posts,0);
+});
+test("erro ao enviar não provoca reenvio automático",async()=>{
+  const f=fixture();let sent=0;
+  f.adapter.postClose=async()=>{sent++;throw Error("transport");};
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"OPERACAO_INDETERMINADA");
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"AGUARDANDO_FECHAMENTO");
+  assert.equal(sent,1);
+});
+test("sem adaptador e sem recibo confiável falha fechado",async()=>{
+  assert.equal((await compensateNotepadWindow(callId,null)).status,"ADAPTADOR_INDISPONIVEL");
+  const f=fixture({...receipt(),call_id:"22222222-2222-4222-8222-222222222222"});
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"RECIBO_INVALIDO");
+  assert.equal(f.posts,0);
+});

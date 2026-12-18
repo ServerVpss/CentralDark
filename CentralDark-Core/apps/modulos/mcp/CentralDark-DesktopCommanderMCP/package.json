@@ -27,6 +27,7 @@
     "centraldark/cli.mjs",
     "centraldark/remote-config.mjs",
     "centraldark/device-session.mjs",
+    "centraldark/notepad-compensation.mjs",
     "centraldark/pairing-test.mjs"
   ],
   "scripts": {

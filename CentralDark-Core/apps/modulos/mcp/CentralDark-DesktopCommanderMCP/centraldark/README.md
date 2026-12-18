@@ -39,6 +39,21 @@ Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
 quando o teste local de Windows, opt-in e caminho passa. O dispatcher continua
 sujeito ao manifesto de destrutivas; o anúncio não prova execução.
 
+## Candidato de compensação do Notepad
+
+`@code_ref` `centraldark/notepad-compensation.mjs` · `@last_updated`
+2026-12-18T22:12:59Z. O candidato correlaciona snapshots por `call_id`, HWND,
+PID, criação do processo e identidade do shell; recusa reutilização ou múltiplos
+candidatos. Para compensar, exige adaptador local confiável, recibo com troca
+atômica de estado e fechamento normal com revalidação da identidade; jamais
+envia um segundo fechamento enquanto o primeiro está pendente. Um diálogo de
+salvamento não é confirmado nem descartado automaticamente.
+
+**Limite:** apenas o núcleo de decisão foi testado com estados simulados. Ainda
+não existe adaptador Win32 de inventário/`WM_CLOSE` ligado ao cliente, nem
+armazenamento CAS de recibos ou teste físico de preservação de rascunhos. O
+candidato não é chamado pelo dispatcher e a quarentena permanece ativa.
+
 ## Consolidação do motor MCP — catálogo de capacidades
 
 Owner de destino único: este fork. Core conserva governança, memória e domínios; MCP atual permanece ativo até paridade integral comprovada. [Inventário de migração medido](mcp-migration-baseline.json): 164 ferramentas/27 famílias, 163 nomes ausentes no registro do fork, coincidência read_file ainda não equivalente (VPS versus filesystem local). O JSON é snapshot de trabalho, não segundo catálogo executável. O registro real continua em src/server.ts. A matriz deve cobrir também contratos OAuth, dispositivo/conta, recursos, rotas, eventos, stores, política, auditoria e consumidores.
