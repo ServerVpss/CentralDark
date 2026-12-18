@@ -125,3 +125,12 @@ Resultado observado: compilação C# PASS, 8/8 testes, exit 0, limpeza confirmad
 RASTRO: https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7856294904 . Fonte e falhas anteriores: https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7856282687 .
 
 Pendências antes de ativação: integrar compilação e artefato ao build Windows existente, verificar pacote, regressão Linux e testes em usuário não elevado, recuperação após interrupção e durabilidade, prova de adaptador físico e chamada autenticada pelo MCP próprio. Não garantir proteção contra processo malicioso do mesmo usuário/administrador. Preservar a quarentena, o builder e o Agente Remoto. Cliente manual primeiro. FIXED_POINT: PENDENTE.
+
+Atualização `@code_ref` `centraldark/build-notepad-receipts.mjs`, `package.json`
+· `@last_updated` 2026-12-18T23:32:39Z: o build e o prepack do cliente
+compilam o helper no Windows usando PowerShell local e `Add-Type`; erro de
+compilação bloqueia o comando. Em outras plataformas a etapa não compila o
+executável. O helper gerado é ignorado pelo Git e incluído no pacote Windows.
+O `prepack` exige Windows para não produzir silenciosamente um pacote sem helper.
+Essa ligação de build ainda precisa ser executada e verificada no Windows;
+os oito testes físicos anteriores são do candidato, não do pacote final.
