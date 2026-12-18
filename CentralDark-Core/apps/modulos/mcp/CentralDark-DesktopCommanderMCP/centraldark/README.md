@@ -85,7 +85,15 @@ Owner de destino único: este fork. Core conserva governança, memória e domín
 
 ### Setor Windows — primeira capacidade candidata
 
-`notepad_search_context`: consulta literal local de TabState, somente leitura e metadados, sem abrir janela. Opt-in por processo local Windows (CENTRALDARK_NOTEPAD_CONTEXT_LOCAL=1); excluído do child DC_REMOTE_DEVICE=true e recusado para calls com metadata remote. Usa validatePath/allowedDirectories, verifica identidade/tamanho/mtime, não segue links, limita arquivos/bytes/resultados, deduplica por ID; não afirma que a aba está ativa ou nunca salva. O caminho deriva do LOCALAPPDATA do próprio usuário; nenhuma opção de caminho arbitrário. Não retorna texto bruto, não grava args/resultado no histórico genérico. O comportamento completo de privacidade/telemetria e a leitura autorizada de trechos exigem provas adicionais.
+`notepad_search_context`: consulta literal local de TabState, somente leitura, sem abrir janela. Opt-in por processo local Windows (CENTRALDARK_NOTEPAD_CONTEXT_LOCAL=1); excluído do child DC_REMOTE_DEVICE=true e recusado para calls com metadata remote. Usa validatePath/allowedDirectories, verifica identidade/tamanho/mtime, não segue links, limita arquivos/bytes/resultados, deduplica por ID; não afirma que a aba está ativa ou nunca salva. O caminho deriva do LOCALAPPDATA do próprio usuário; nenhuma opção de caminho arbitrário. Por padrão não retorna texto bruto e não grava args/resultado no histórico genérico. O comportamento completo de privacidade/telemetria e a leitura autorizada de trechos exigem provas adicionais.
+
+Atualização `@code_ref` `src/tools/windows-notepad.ts`, `src/server.ts` ·
+`@last_updated` 2026-12-18T23:11:08Z: `include_snippets: true` solicita
+trechos limitados em volta da consulta literal; a opção padrão continua sem
+texto. Trechos podem conter informação privada e são heurísticos: o formato
+binário não foi reconstruído nem validado com notas reais. As restrições de
+acesso local e a exclusão remota permanecem. A leitura de dados reais e a
+privacidade em todos os transportes seguem pendentes de prova.
 
 Leitor em [src/tools/windows-notepad.ts](../src/tools/windows-notepad.ts) e teste [test/test-notepad-context.js](../test/test-notepad-context.js). Compilação TypeScript isolada e 6/6 testes sintéticos aprovados; blobs testados 4f92d590d02fb671204262ab5212aee22d76ca1d / ba49236cd977e14cfd5b7b296d15c766bed098d4. Registro integrado no source em 90bd39949d844390ea87902bf01881e7f9e52e1b. Rodar npm run build e node --test test/test-notepad-context.js no fork completo. Build integral, list/call autenticados no runtime, empacotamento e exposição remota ainda não provados. Não habilitar o recurso remotamente antes da prova do isolamento e autorização por conta/dispositivo.
 

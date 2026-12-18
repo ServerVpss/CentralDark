@@ -43,6 +43,18 @@ test('limit and literal matching', async () => fixture(async root => {
     assert.equal(result.matching_tab_ids,2); assert.equal(result.returned,1);
     assert.equal((await searchNotepadTabState(root,{query:'a*b'},authorize)).matching_tab_ids,0);
 }));
+test('optional bounded excerpts contain only a printable run around the match', async () => fixture(async root => {
+    await writeFile(path.join(root,a+'.bin'),Buffer.concat([Buffer.from([0]),Buffer.from('x'.repeat(100)+' cache '+ 'y'.repeat(100)),Buffer.from([0])]));
+    const hidden=await searchNotepadTabState(root,{query:'cache'},authorize);
+    assert.equal(hidden.raw_text_returned,false);
+    assert.equal(hidden.matches[0].snippet,undefined);
+    const result=await searchNotepadTabState(root,{query:'cache',include_snippets:true},authorize);
+    assert.equal(result.raw_text_returned,true);
+    assert.match(result.matches[0].snippet,/cache/);
+    assert.ok(result.matches[0].snippet.length<=165);
+    assert.ok(!result.matches[0].snippet.includes('\0'));
+    assert.throws(()=>parseNotepadContextInput({query:'cache',include_snippets:'true'}));
+}));
 test('honors root and per-file authorization, size bounds', async () => fixture(async root => {
     await assert.rejects(searchNotepadTabState(root,{query:'cache'},async()=>{throw Error('denied')}));
     await writeFile(path.join(root,a+'.bin'),'cache');
