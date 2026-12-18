@@ -6,6 +6,9 @@ import { dirname, join } from "node:path";
 import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
+// #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
+// @last_updated: 2026-12-18T21:01:52Z | @implementado: entrega confirmada e eventos sem dados sensíveis.
+// @pendente: confirmação em dispositivo físico; @next_cursor: executar o cliente atualizado na Casa.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const opaque = /^[A-Za-z0-9_-]{32,128}$/;
@@ -75,6 +78,7 @@ export async function connectDevice({
   fetchImpl = globalThis.fetch,
   openBrowser = async (url) => { const { default: open } = await import("open"); await open(url, { wait: false }); },
   notify = console.log,
+  event = () => {},
   delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   monotonicNow = () => performance.now(),
   deviceName = process.env.CENTRALDARK_DEVICE_NAME || (process.platform === "win32" ? process.env.COMPUTERNAME : "") || "SEGREDO",
@@ -90,8 +94,10 @@ export async function connectDevice({
   signal,
 } = {}) {
   const aborted = () => signal?.aborted === true;
+  event("Inicializando cliente remoto e configuração.");
   await checkRemoteConfig(fetchImpl);
   let session = storage.load();
+  if (session) event("Sessão local encontrada; verificando conexão.");
   const capabilities = { runtime: "node", remote_execution: "not_verified" };
 
   // "ok" | "auth" (sessão rejeitada; renovar/parear) | "unavailable" (Gateway fora; aguardar e repetir)
@@ -128,6 +134,7 @@ export async function connectDevice({
       if (result === "auth") return false;
       attempt++;
       const wait = Math.min(1000 * 2 ** attempt, 30000);
+      event("Gateway indisponível; reconexão em " + Math.round(wait / 1000) + "s.");
       notify("Gateway indisponível; tentando reconectar em " + Math.round(wait / 1000) + "s (sessão do dispositivo preservada).");
       await delay(wait);
     }
@@ -152,9 +159,8 @@ export async function connectDevice({
     const browserUrl = new URL(url);
     browserUrl.hash = "pair_code=" + pair.code;
     notify("Entre na sua conta CentralDark, confira o código do terminal e clique em Confirmar.");
-    notify(url);
     notify("Código de pareamento: " + pair.code);
-    try { await openBrowser(browserUrl.href); } catch { notify("Não foi possível abrir o navegador automaticamente. Use o endereço acima e digite o código."); }
+    try { await openBrowser(browserUrl.href); } catch { notify("Não foi possível abrir o navegador automaticamente. Reinicie o pareamento neste dispositivo."); }
 
     const deadline = monotonicNow() + maxWaitMs;
     let approved = null;
@@ -180,9 +186,14 @@ export async function connectDevice({
   }
 
   notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
+  event("Sessão conectada; heartbeat confirmado a cada " + Math.round(heartbeatMs / 1000) + "s.");
   let engine = null;
   const ensureEngine = async () => {
-    if (!engine) engine = engineSessionFactory ? await engineSessionFactory() : await createLocalEngineSession();
+    if (!engine) {
+      event("Inicializando motor MCP local.");
+      engine = engineSessionFactory ? await engineSessionFactory() : await createLocalEngineSession();
+      event("Motor MCP local conectado.");
+    }
     return engine;
   };
   if (runEngineOnce && !aborted()) {
@@ -197,13 +208,36 @@ export async function connectDevice({
         if (result?.isError) throw new Error(text.slice(0, 200) || "list_processes falhou");
         notify("Motor local: list_processes executou neste dispositivo (" + text.split(/\r?\n/).filter(Boolean).length + " processos).");
       }
-    } catch (error) {
-      notify("Motor local indisponível: " + (error?.message || "erro desconhecido"));
+    } catch {
+      notify("Motor local indisponível. Confira a instalação local.");
+      event("Motor MCP local indisponível.");
     }
   }
-  // Canal de chamadas do Gateway: busca pendentes, executa no motor local e
-  // devolve o resultado; em indisponibilidade, apenas aguarda a próxima rodada.
+  // A mesma execução e claim são usados em cada tentativa de entrega. Um 409
+  // após perda de resposta é indeterminado: não repetir a execução nem afirmar falha.
+  async function deliver(call, payload, name) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      let response;
+      try { response = await post(fetchImpl, `/device/calls/${call.id}/result`, payload, session.token); }
+      catch {
+        event("Entrega não confirmada: falha de comunicação; tentativa " + attempt + "/3, call_id=" + call.id + ".");
+        if (attempt < 3 && !dispatchAborted()) { await delay(1000 * attempt); continue; }
+        return false;
+      }
+      const body = await response.json().catch(() => null);
+      if (response.ok && body?.ok === true && body.call?.id === call.id && body.call?.status === payload.status) {
+        event("Gateway confirmou resultado " + payload.status + ": " + name + ", call_id=" + call.id + ".");
+        return true;
+      }
+      event("Entrega não confirmada: HTTP " + response.status + ", call_id=" + call.id + (response.status === 409 ? "; estado da entrega indeterminado." : "."));
+      if (response.status >= 500 && attempt < 3 && !dispatchAborted()) { await delay(1000 * attempt); continue; }
+      return false;
+    }
+    return false;
+  }
   const dispatchAbort = new AbortController();
+  // Mesmo princípio do rememberCallId upstream, além do claim persistido no Gateway.
+  const seenCallIds = new Set();
   signal?.addEventListener?.("abort", () => dispatchAbort.abort(), { once: true });
   const dispatchAborted = () => aborted() || dispatchAbort.signal.aborted;
   const dispatchPromise = (async () => {
@@ -215,29 +249,54 @@ export async function connectDevice({
           method: "GET", redirect: "error", signal: AbortSignal.timeout(10000),
           headers: { Authorization: "Bearer " + session.token, Accept: "application/json" },
         });
-        if (response.status === 401) return;
-        if (response.ok) {
+        if (response.status === 401) event("Busca de chamadas recusada: HTTP 401; aguardando renovação do heartbeat.");
+        else if (response.ok) {
           const data = await response.json().catch(() => null);
           for (const call of Array.isArray(data?.calls) ? data.calls : []) {
+            if (!uuid.test(call.id || "") || typeof call.claim_id !== "string" ||
+                !/^[a-z_]{3,64}$/.test(call.tool_name || "")) {
+              event("Chamada recebida inválida; execução recusada.");
+              continue;
+            }
+            if (seenCallIds.has(call.id)) {
+              event("Chamada duplicada ignorada: call_id=" + call.id + ".");
+              continue;
+            }
+            seenCallIds.add(call.id);
+            if (seenCallIds.size > 1000) seenCallIds.delete(seenCallIds.values().next().value);
+            const name = call.tool_name;
+            const started = monotonicNow();
+            event("Chamada recebida: " + name + ", call_id=" + call.id + ".");
+            let payload;
             try {
               const e = await ensureEngine();
-              const result = await e.callTool(call.tool_name, call.tool_args || {});
-              const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
-              if (result?.isError) throw new Error(text.slice(0, 200) || "ferramenta falhou");
-              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "completed", result, claim_id: call.claim_id }, session.token).catch(() => {});
-              notify("Motor local: " + call.tool_name + " concluído.");
+              event("Executando ferramenta: " + name + ", call_id=" + call.id + ".");
+              const result = await e.callTool(name, call.tool_args || {});
+              if (result?.isError) {
+                payload = { status: "failed", result, error_message: "A ferramenta local retornou erro; consulte o resultado.", claim_id: call.claim_id };
+                event("Ferramenta local retornou erro: " + name + ", call_id=" + call.id + ".");
+              } else {
+                payload = { status: "completed", result, claim_id: call.claim_id };
+                event("Execução local concluída: " + name + ", call_id=" + call.id + ", duração=" + Math.max(0, Math.round(monotonicNow() - started)) + "ms; aguardando confirmação.");
+              }
             } catch (error) {
-              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "failed", error_message: String(error?.message || error).slice(0, 500), claim_id: call.claim_id }, session.token).catch(() => {});
+              if (engine) await engine.close().catch(() => {});
+              engine = null; // A próxima chamada cria outra sessão; esta não é reexecutada.
+              const code = /^[A-Za-z0-9_]{1,48}$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
+              payload = { status: "failed", error_message: "Falha na execução local: " + code, claim_id: call.claim_id };
+              event("Falha na execução local (" + code + "): " + name + ", call_id=" + call.id + ".");
             }
+            await deliver(call, payload, name);
           }
-        }
-      } catch { /* Gateway indisponível: próxima rodada reutiliza a mesma sessão. */ }
+        } else event("Busca de chamadas falhou: HTTP " + response.status + ".");
+      } catch { event("Busca de chamadas indisponível; próxima tentativa reutiliza a sessão."); }
       polls++;
       if (polls >= maxDispatchPolls) return;
       await delay(dispatchPollMs);
     }
   })();
   let beats = 1;
+  try {
   while (!aborted() && beats < maxHeartbeats) {
     await delay(heartbeatMs);
     if (aborted()) break;
@@ -247,6 +306,7 @@ export async function connectDevice({
     while (result === "unavailable" && !aborted()) {
       attempt++;
       const wait = Math.min(1000 * 2 ** attempt, 30000);
+      event("Gateway indisponível; reconexão em " + Math.round(wait / 1000) + "s.");
       notify("Gateway indisponível; tentando reconectar em " + Math.round(wait / 1000) + "s (sessão do dispositivo preservada).");
       await delay(wait);
       result = await heartbeatAttempt();
@@ -254,9 +314,13 @@ export async function connectDevice({
     }
     if (aborted()) break;
     beats++;
+    event("Heartbeat confirmado pelo Gateway.");
   }
-  dispatchAbort.abort();
-  await Promise.allSettled([dispatchPromise]);
-  if (engine) await engine.close().catch(() => {});
+  } finally {
+    dispatchAbort.abort();
+    await Promise.allSettled([dispatchPromise]);
+    if (engine) await engine.close().catch(() => {});
+    event("Cliente remoto encerrado; motor local desconectado.");
+  }
   return { connected: true, device_id: session.device_id, heartbeats: beats };
 }
