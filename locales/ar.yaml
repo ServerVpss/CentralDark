@@ -3457,9 +3457,15 @@ display:
     clarify: "يسأل"
     memory: "يحدّث الذاكرة"
     todo_list: "يحدّث المهام"
+    computer_use: "Computer Use"
   verb_connector:
     search: " عن "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "استدعاء أداة"
     tool_search: "بحث عن أداة"
