@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connectDevice } from "../device-session.mjs";
+import { connectDevice, localNotepadArguments } from "../device-session.mjs";
 import { REMOTE_PROTOCOL, SERVER_ORIGIN, SUPABASE_ORIGIN } from "../remote-config.mjs";
 
 const deviceId = "11111111-2222-4333-8444-555555555555";
@@ -8,6 +8,20 @@ const pairId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const token = "t".repeat(43);
 const refresh = "r".repeat(43);
 const nonce = "n".repeat(32);
+
+test("start_process local exige Windows, opt-in e somente Notepad fixo",()=>{
+  const env={CENTRALDARK_CASA_WRITE_ENABLED:"true",SystemRoot:"C:\\Windows"};
+  const args={command:"notepad.exe",timeout_ms:5000};
+  assert.deepEqual(localNotepadArguments(args,{platform:"win32",env}),{command:'"C:\\Windows\\System32\\notepad.exe"',timeout_ms:5000});
+  assert.equal(localNotepadArguments(args,{platform:"linux",env}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"false"}}),null);
+  assert.equal(localNotepadArguments({...args,command:"notepad.exe & calc.exe"},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments({...args,shell:"powershell"},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments({...args,timeout_ms:0},{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"relative"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"C:\\Windows\\..\\other"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"\\\\server\\share"}}),null);
+});
 
 function mockFetch(calls) {
   let statusPolls = 0;
@@ -41,6 +55,25 @@ function mockFetch(calls) {
     return new Response("{}", { status: 404 });
   };
 }
+
+test("heartbeat não anuncia opt-in de Notepad por padrão",async()=>{
+  const previous=process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+  delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+  let capabilities;
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") {capabilities=JSON.parse(init.body).capabilities;return Response.json({ok:true,device_id:deviceId});}
+    return Response.json({},{status:404});
+  };
+  try {
+    await connectDevice({fetchImpl,notify:()=>{},storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},maxHeartbeats:1});
+    assert.equal(capabilities.notepad_start_optin,false);
+  } finally {
+    if(previous===undefined) delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+    else process.env.CENTRALDARK_CASA_WRITE_ENABLED=previous;
+  }
+});
 
 test("Gateway indisponível no início: a mesma sessão reconecta sem novo pareamento", async () => {
   let beats = 0;
@@ -108,7 +141,7 @@ test("chamada pendente do Gateway é executada no motor e devolve completed", as
     }), { status: 200, headers: { "Content-Type": "application/json" } });
     if (u.pathname === `/device/calls/${callId}/result`) {
       posted.push(JSON.parse(init.body));
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true, call: { id: callId, status: "completed" } }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     return new Response("{}", { status: 404 });
   };
@@ -126,6 +159,90 @@ test("chamada pendente do Gateway é executada no motor e devolve completed", as
   assert.equal(posted.length, 1);
   assert.equal(posted[0].status, "completed");
   assert.equal(posted[0].claim_id, "claim-123");
+});
+
+for (const scenario of [
+  {label:"retry HTTP 503 and confirm",statuses:[503,200],confirmed:true},
+  {label:"retry network failure and confirm",statuses:["network",200],confirmed:true},
+  {label:"duplicate call is not reexecuted",statuses:[200],confirmed:true,duplicate:true},
+  {label:"exhausted HTTP retries stay unconfirmed",statuses:[503,503,503],confirmed:false},
+  {label:"HTTP 403 is not confirmed",statuses:[403],confirmed:false},
+  {label:"HTTP 409 is indeterminate",statuses:[409],confirmed:false},
+  {label:"malformed HTTP 200 is not confirmed",statuses:[200],confirmed:false,malformed:true},
+]) test("entrega: "+scenario.label,async()=>{
+  const callId="99999999-8888-4777-8666-555555555555";
+  const saved={device_id:deviceId,token,refresh_token:refresh,device_name:"SEGREDO"};
+  const events=[],posts=[],engineCalls=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending") {
+      const call={id:callId,tool_name:"list_processes",tool_args:{secret:"private"},claim_id:"claim-123"};
+      return Response.json({ok:true,calls:scenario.duplicate?[call,call]:[call]});
+    }
+    if(path===`/device/calls/${callId}/result`){
+      posts.push(JSON.parse(init.body));
+      const status=scenario.statuses[posts.length-1]??500;
+      if(status==="network") throw new TypeError("fetch failed with private details");
+      return Response.json(status===200&&!scenario.malformed?{ok:true,call:{id:callId,status:"completed"}}:{ok:false},{status});
+    }
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:x=>events.push(x),
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>saved,save:()=>{}},heartbeatMs:50000,maxHeartbeats:2,
+    runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>({callTool:async name=>{engineCalls.push(name);return {content:[{type:"text",text:"private result"}]};},close:async()=>{}})});
+  assert.equal(engineCalls.length,1);
+  assert.equal(posts.length,scenario.statuses.length);
+  assert.ok(posts.every(p=>p.claim_id==="claim-123"&&p.status==="completed"));
+  assert.equal(events.some(x=>x.includes("Gateway confirmou resultado")),scenario.confirmed);
+  if(scenario.duplicate) assert.ok(events.some(x=>x.includes("duplicada ignorada")));
+  assert.ok(!events.join("\n").includes(token));
+  assert.ok(!events.join("\n").includes("private"));
+});
+
+test("falha no motor fecha a sessão e próxima chamada inicia outra sem repetir a primeira",async()=>{
+  const first="99999999-8888-4777-8666-555555555555",second="99999999-8888-4777-8666-666666666666";
+  let factories=0,closed=0;const posted=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending") return Response.json({ok:true,calls:[first,second].map(id=>({id,tool_name:"list_processes",tool_args:{},claim_id:"claim-123"}))});
+    if(path.endsWith("/result")) {const body=JSON.parse(init.body);posted.push(body.status);return Response.json({ok:true,call:{id:path.split("/")[3],status:body.status}});}
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:()=>{},
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},
+    heartbeatMs:50000,maxHeartbeats:2,runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>{const n=++factories;return {callTool:async()=>{if(n===1) throw Error("private");return {content:[]};},close:async()=>{closed++;}};}});
+  assert.equal(factories,2);
+  assert.equal(closed,2);
+  assert.deepEqual(posted,["failed","completed"]);
+});
+
+test("start_process sem opt-in não inicia o motor e devolve failed",async()=>{
+  const callId="99999999-8888-4777-8666-555555555555";let starts=0;const posted=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat") return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending") return Response.json({ok:true,calls:[{id:callId,tool_name:"start_process",tool_args:{command:"notepad.exe",timeout_ms:5000},claim_id:"claim-123"}]});
+    if(path.endsWith("/result")) {const body=JSON.parse(init.body);posted.push(body);return Response.json({ok:true,call:{id:callId,status:body.status}});}
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:()=>{},
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},
+    heartbeatMs:50000,maxHeartbeats:2,runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>{starts++;throw Error("must not start");}});
+  assert.equal(starts,0);
+  assert.equal(posted.length,1);
+  assert.equal(posted[0].status,"failed");
+  assert.equal(posted[0].claim_id,"claim-123");
 });
 
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {
