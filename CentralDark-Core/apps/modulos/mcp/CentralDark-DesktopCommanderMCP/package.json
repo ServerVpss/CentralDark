@@ -31,6 +31,8 @@
     "centraldark/notepad-assessment.mjs",
     "centraldark/notepad-windows.mjs",
     "centraldark/notepad-receipts.mjs",
+    "centraldark/notepad-receipts-win32.cs",
+    "centraldark/notepad-receipts-win32.exe",
     "centraldark/pairing-test.mjs"
   ],
   "scripts": {

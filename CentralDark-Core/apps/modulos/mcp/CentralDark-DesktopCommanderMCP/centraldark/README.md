@@ -107,3 +107,21 @@ Rastro: [CentralDark #2172](https://github.com/ServerVpss/CentralDark/pull/2172)
 ## Compatibilidade de build — 2026-12-06T04:35:20.648Z
 
 O codigo de schemas e o conversor `zod-to-json-schema@3.x` exigem Zod 3. A dependencia direta foi reconciliada para `zod@^3.24.1` (lock `3.25.76`) sem alterar as APIs ou autorizacoes remotas. Contraprova no DEV Contabo, Node 22.23.5, em contêiner temporario: build PASS, 3 testes de isolamento DEV/PROD, 6 testes de contexto Windows e 8 testes da CLI/pareamento (17/17 PASS). Nao comprova deploy, conta real, transporte de ferramentas ou pareamento remoto produtivo. Proximo passo: consumir o artefato no DEV e validar a sessao de ferramenta autorizada; preservar o MCP e o Agente Remoto existentes.
+
+
+## Candidato Win32 de armazenamento de recibos — 18/12/2026
+
+Preserva `createNotepadReceiptStore`, `load`, `create`, `claimClose` e `markClosed`. Backend local `notepad-receipts-win32.cs`, compilado para `notepad-receipts-win32.exe` ao lado do módulo. Não é uma ferramenta MCP adicional, não abre ou fecha janelas, não muda o manifesto de ações, não instala serviço nem altera a sessão. Linux permanece no caminho existente. O helper não deve aceitar caminhos de argumentos MCP: a base vem exclusivamente da configuração local confiável do cliente.
+
+Bancada física autorizada SEGREDO, Node 26.5.1 win32 e PowerShell 5.1, dados sintéticos. Na raiz `centraldark`, em cópia isolada:
+
+```powershell
+Add-Type -TypeDefinition (Get-Content -Raw .\notepad-receipts-win32.cs) -Language CSharp -OutputAssembly .\notepad-receipts-win32.exe -OutputType ConsoleApplication -ErrorAction Stop
+node --test .\notepad-receipts-win32.test.mjs
+```
+
+Resultado observado: compilação C# PASS, 8/8 testes, exit 0, limpeza confirmada. Primeira integração encontrou proprietário Administradores em arquivos criados por token elevado; correção usa descritor explícito com usuário e SYSTEM. A fixture usa `realpath(tmpdir())` porque a pasta temporária tinha alias; a guarda de caminhos do runtime permanece. Hashes dos arquivos ensaiados: C# `ee884508f0e43f546ac94b6bf86478cdfdc048989e8c4118cff02b4bf8ffc013`, módulo `6e690c1cc4465965c75ad1cc1aef0211e97371cf631359f1c6fcf23bdef2ff4b`, teste `3627ee0b158db34e1cf75b0e9602525d0369c8327cee50ff62674815ae2ded29`.
+
+RASTRO: https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7856294904 . Fonte e falhas anteriores: https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7856282687 .
+
+Pendências antes de ativação: integrar compilação e artefato ao build Windows existente, verificar pacote, regressão Linux e testes em usuário não elevado, recuperação após interrupção e durabilidade, prova de adaptador físico e chamada autenticada pelo MCP próprio. Não garantir proteção contra processo malicioso do mesmo usuário/administrador. Preservar a quarentena, o builder e o Agente Remoto. Cliente manual primeiro. FIXED_POINT: PENDENTE.

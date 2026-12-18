@@ -37,6 +37,7 @@ export function createNotepadReceiptStore({sessionFile}={}) {
   if(typeof sessionFile!=="string" || !isAbsolute(sessionFile))
     throw new Error("SESSION_PATH_INVALID");
   const base=dirname(sessionFile),dir=join(base,"notepad-receipts");
+  if(process.platform==="win32")return windowsStore(base);
   const pathFor=id=>join(dir,id.toLowerCase()+".json");
   async function prepare() {
     // Sem no-follow nativo não há garantia contra troca concorrente de link.
@@ -109,4 +110,63 @@ export function createNotepadReceiptStore({sessionFile}={}) {
   return {load,create,
     claimClose:(id,receipt)=>transition(id,receipt,"identified","close_requested"),
     markClosed:(id,receipt)=>transition(id,receipt,"close_requested","closed")};
+}
+
+
+// Native transport is local-only, fixed executable, no shell or remote path arguments.
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const winExe=fileURLToPath(new URL("./notepad-receipts-win32.exe",import.meta.url));
+function nativeCall(base,id,op,expected,next){
+  const b64=b=>Buffer.from(b).toString("base64");
+  const input=[op,b64(base),id,...(op==="cas"?[expected===null?"-":b64(expected),b64(next)]:[])].join("\n")+"\n";
+  return new Promise((resolve,reject)=>{
+    const child=spawn(winExe,[],{windowsHide:true,stdio:["pipe","pipe","pipe"],shell:false});
+    let out="",errText="",finished=false;
+    const done=(err,value)=>{if(finished)return;finished=true;clearTimeout(timer);if(err)reject(err);else resolve(value)};
+    const timer=setTimeout(()=>{child.kill();done(new Error("RECEIPT_NATIVE_INDETERMINATE"))},10000);
+    child.on("error",()=>done(new Error("RECEIPT_NATIVE_UNAVAILABLE")));
+    child.stdout.on("data",b=>{out+=b.toString("ascii");if(out.length>23000){child.kill();done(new Error("RECEIPT_NATIVE_OUTPUT_LIMIT"))}});
+    child.stderr.on("data",b=>{if(errText.length<256)errText+=b.toString("ascii").slice(0,256-errText.length)});
+    child.stdin.on("error",()=>{});
+    child.on("close",code=>{if(code!==0){const reason=errText.trim();return done(new Error("RECEIPT_NATIVE_REFUSED"+(/^[A-Z0-9_]{3,80}$/.test(reason)?" "+reason:"")))}done(null,out.trim())});
+    child.stdin.end(input,"ascii");
+  });
+}
+function windowsStore(base){
+  async function readRaw(id){
+    if(typeof id!=="string"||!uuid.test(id))return null;
+    const r=await nativeCall(base,id,"read");
+    if(r==="MISSING")return null;
+    if(r==="BUSY")throw new Error("RECEIPT_BUSY");
+    if(!/^DATA [A-Za-z0-9+/]*={0,2}$/.test(r))throw new Error("RECEIPT_NATIVE_RESULT_INVALID");
+    return Buffer.from(r.slice(5),"base64");
+  }
+  function parse(raw,id){
+    if(!raw||raw.length>16384)return null;
+    try{const value=JSON.parse(raw.toString("utf8"));return validReceipt(value,id)?value:null}catch{return null}
+  }
+  async function load(id){return parse(await readRaw(id),id)}
+  async function cas(id,expected,next){
+    const bytes=Buffer.from(JSON.stringify(next)+"\n");
+    if(bytes.length>16384)return false;
+    const r=await nativeCall(base,id,"cas",expected,bytes);
+    if(r==="OK")return true;
+    if(r==="BUSY"||r==="CONFLICT")return false;
+    throw new Error("RECEIPT_NATIVE_RESULT_INVALID");
+  }
+  async function create(receipt){
+    const id=receipt?.call_id;
+    if(typeof id!=="string"||!uuid.test(id)||!validReceipt(receipt,id)||receipt.state!=="identified")return false;
+    return cas(id,null,receipt);
+  }
+  async function transition(id,expected,from,to){
+    if(typeof id!=="string"||!uuid.test(id)||!validReceipt(expected,id))return false;
+    let raw;
+    try{raw=await readRaw(id)}catch(e){if(e.message==="RECEIPT_BUSY")return false;throw e}
+    const current=parse(raw,id);
+    if(!current||current.state!==from||!sameReceipt(current,expected))return false;
+    return cas(id,raw,{...current,state:to});
+  }
+  return {load,create,claimClose:(id,r)=>transition(id,r,"identified","close_requested"),markClosed:(id,r)=>transition(id,r,"close_requested","closed")};
 }
