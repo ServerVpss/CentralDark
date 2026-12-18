@@ -6,7 +6,7 @@ export const DEFAULT_REMOTE_SERVER_URL = "https://mcp.centralldark.com";
 /** CentralDark development MCP API; accepted only when DC_ENV=development. */
 export const DEVELOPMENT_REMOTE_SERVER_URL = "https://mcp-dev.centralldark.com";
 /** CentralDark Supabase project; never learned from remote metadata. */
-export const SUPABASE1_ORIGIN = "https://lyoigsqluyktoclwdaft.supabase.co";
+export const SUPABASE1_ORIGIN = "https://supabase.centralldark.com";
 
 export interface RemoteAuthContext {
     serverOrigin: string;
@@ -55,6 +55,8 @@ function parseTrustedEndpoint(value: unknown, label: string): URL {
 /** Validate before requesting configuration or sending any device credentials. */
 export function validateRemoteServerUrl(value: string): URL {
     const url = parseTrustedEndpoint(value, "MCP_SERVER_URL");
+    // Local stand-ins are a development-only exception; production keeps the exact origin.
+    if ((process.env.DC_ENV === "development" || process.env.NODE_ENV === "test") && isBackendLocal(url) && url.pathname === "/") return url;
     const expectedOrigin = expectedRemoteServerUrl();
     // Fail closed by environment: production credentials can only reach the
     // production MCP, and development credentials can only reach the DEV MCP.
@@ -84,7 +86,9 @@ export function validateRemoteAuthContext(serverUrl: string, supabaseUrl: unknow
 
 /** This fork never attributes an unbound or cross-environment session to CentralDark. */
 export function savedSessionMatchesContext(saved: unknown, expected: RemoteAuthContext): boolean {
-    if (expected.serverOrigin !== expectedRemoteServerUrl() ||
+    let localExpected = false;
+    try { localExpected = isBackendLocal(new URL(expected.serverOrigin)); } catch { localExpected = false; }
+    if ((!localExpected && expected.serverOrigin !== expectedRemoteServerUrl()) ||
         expected.supabaseUrl !== SUPABASE1_ORIGIN) return false;
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return false;
     const previous = saved as Partial<RemoteAuthContext>;
