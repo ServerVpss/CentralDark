@@ -1,0 +1,143 @@
+// Persistente e somente no dispositivo: pareamento aprovado pelo dono,
+ // token guardado em arquivo local restrito e heartbeat no Gateway existente.
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
+import { validateConsentLocation } from "./pairing-test.mjs";
+
+const CLIENT = "centraldark.remote-bridge";
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const opaque = /^[A-Za-z0-9_-]{32,128}$/;
+const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
+
+export function defaultSessionFile() {
+  if (process.env.CENTRALDARK_DEVICE_SESSION_FILE) return process.env.CENTRALDARK_DEVICE_SESSION_FILE;
+  const base = process.platform === "win32" && process.env.LOCALAPPDATA
+    ? join(process.env.LOCALAPPDATA, "CentralDark")
+    : join(homedir(), ".centraldark");
+  return join(base, "desktop-commander-device.json");
+}
+
+export function fileStorage(file = defaultSessionFile()) {
+  return {
+    load() {
+      try {
+        if (!existsSync(file)) return null;
+        const data = JSON.parse(readFileSync(file, "utf8"));
+        return data && typeof data === "object" && uuid.test(data.device_id || "") && opaque.test(data.token || "") ? data : null;
+      } catch { return null; }
+    },
+    save(data) {
+      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+      const tmp = file + ".tmp";
+      writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+      try { chmodSync(tmp, 0o600); } catch {}
+      renameSync(tmp, file);
+      try { chmodSync(file, 0o600); } catch {}
+    },
+  };
+}
+
+async function post(fetchImpl, path, body, token) {
+  return fetchImpl(new URL(path, SERVER_ORIGIN), {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+    headers: { "Content-Type": "application/json", Accept: "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: JSON.stringify(body),
+  });
+}
+
+async function json(response, label) {
+  if (!response.ok) throw new Error(label + " (HTTP " + response.status + ").");
+  try { return await response.json(); } catch { throw new Error(label + ": resposta inválida."); }
+}
+
+export async function connectDevice({
+  fetchImpl = globalThis.fetch,
+  openBrowser = async (url) => { const { default: open } = await import("open"); await open(url, { wait: false }); },
+  notify = console.log,
+  delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  monotonicNow = () => performance.now(),
+  deviceName = process.env.CENTRALDARK_DEVICE_NAME || (process.platform === "win32" ? process.env.COMPUTERNAME : "") || "SEGREDO",
+  storage = fileStorage(),
+  heartbeatMs = 20000,
+  maxWaitMs = 180000,
+  maxHeartbeats = Infinity,
+  signal,
+} = {}) {
+  const aborted = () => signal?.aborted === true;
+  await checkRemoteConfig(fetchImpl);
+  let session = storage.load();
+  const capabilities = { runtime: "node", remote_execution: "not_verified" };
+
+  async function heartbeatOnce() {
+    const response = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
+    const body = await response.json().catch(() => null);
+    if (response.ok && body?.ok === true && body.device_id === session.device_id) return true;
+    if (response.status === 401 && session.refresh_token) {
+      const refreshed = await post(fetchImpl, "/device/token/refresh", {}, session.refresh_token);
+      const data = await refreshed.json().catch(() => null);
+      if (!refreshed.ok || data?.ok !== true || data.device_id !== session.device_id || !opaque.test(data.token || "")) return false;
+      session = { ...session, token: data.token, token_expires_at: data.token_expires_at || session.token_expires_at };
+      storage.save(session);
+      const retry = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
+      const retryBody = await retry.json().catch(() => null);
+      return retry.ok && retryBody?.ok === true && retryBody.device_id === session.device_id;
+    }
+    return false;
+  }
+
+  if (!session || !(await heartbeatOnce().catch(() => false))) {
+    const pair = await json(await post(fetchImpl, "/device/pair/start", {
+      device_name: String(deviceName).slice(0, 160), executor: "remote-bridge", surface: "tauri-windows-tray",
+    }), "Não foi possível iniciar o pareamento");
+    if (pair?.ok !== true || !uuid.test(pair.pair_id || "") || !opaque.test(pair.pair_secret || "") ||
+        !codePattern.test(pair.code || "") || !Number.isFinite(Date.parse(pair.expires_at))) {
+      throw new Error("Solicitação de pareamento inválida.");
+    }
+    const authorize = new URL("/authorize", SERVER_ORIGIN);
+    authorize.searchParams.set("client_id", CLIENT);
+    authorize.searchParams.set("pair_id", pair.pair_id);
+    const page = await fetchImpl(authorize, { redirect: "manual", signal: AbortSignal.timeout(10000), headers: { "x-centraldark-pairing-route": "mcp-v1" } });
+    if (page.status !== 302) throw new Error("Página de autorização indisponível (HTTP " + page.status + ").");
+    const url = validateConsentLocation(page.headers.get("Location"), pair.pair_id);
+    const browserUrl = new URL(url);
+    browserUrl.hash = "pair_code=" + pair.code;
+    notify("Entre na sua conta CentralDark, confira o código do terminal e clique em Confirmar.");
+    notify(url);
+    notify("Código de pareamento: " + pair.code);
+    try { await openBrowser(browserUrl.href); } catch { notify("Não foi possível abrir o navegador automaticamente. Use o endereço acima e digite o código."); }
+
+    const deadline = monotonicNow() + maxWaitMs;
+    let approved = null;
+    while (!aborted() && monotonicNow() < deadline) {
+      await delay(2000);
+      if (aborted() || monotonicNow() >= deadline) break;
+      const result = await json(await post(fetchImpl, "/device/pair/status", { id: pair.pair_id, secret: pair.pair_secret }), "Falha na consulta de pareamento");
+      if (result?.status === "pending") continue;
+      if (result?.status === "expired") throw new Error("Código expirado. Inicie novamente.");
+      if (result?.status !== "approved" || !uuid.test(result.device_id || "") || !opaque.test(result.token || "") || !opaque.test(result.refresh_token || "")) {
+        throw new Error("Não foi possível concluir o pareamento.");
+      }
+      approved = result;
+      break;
+    }
+    if (!approved) throw new Error("Tempo de pareamento encerrado.");
+    session = {
+      device_id: approved.device_id, token: approved.token, refresh_token: approved.refresh_token,
+      token_expires_at: approved.token_expires_at || null, device_name: String(deviceName).slice(0, 160),
+    };
+    storage.save(session);
+    if (!(await heartbeatOnce())) throw new Error("O servidor não confirmou o heartbeat do dispositivo.");
+  }
+
+  notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
+  let beats = 1;
+  while (!aborted() && beats < maxHeartbeats) {
+    await delay(heartbeatMs);
+    if (aborted()) break;
+    if (!(await heartbeatOnce().catch(() => false))) throw new Error("Heartbeat não confirmado. Verifique a conexão e inicie novamente.");
+    beats++;
+  }
+  return { connected: true, device_id: session.device_id, heartbeats: beats };
+}
