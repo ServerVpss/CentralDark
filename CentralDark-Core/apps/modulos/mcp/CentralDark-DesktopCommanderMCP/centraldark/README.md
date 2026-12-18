@@ -95,6 +95,11 @@ binário não foi reconstruído nem validado com notas reais. As restrições de
 acesso local e a exclusão remota permanecem. A leitura de dados reais e a
 privacidade em todos os transportes seguem pendentes de prova.
 
+Atualização `@code_ref` `test/test-notepad-context.js` · `@last_updated`
+2026-12-18T23:14:11Z: fixtures sintéticas cobrem UTF-16LE nos alinhamentos
+par e ímpar, pesquisa com acentos e maiúsculas, trechos opcionais e recusa
+por arquivo. Não são arquivos TabState reais nem prova de leitura no Windows.
+
 Leitor em [src/tools/windows-notepad.ts](../src/tools/windows-notepad.ts) e teste [test/test-notepad-context.js](../test/test-notepad-context.js). Compilação TypeScript isolada e 6/6 testes sintéticos aprovados; blobs testados 4f92d590d02fb671204262ab5212aee22d76ca1d / ba49236cd977e14cfd5b7b296d15c766bed098d4. Registro integrado no source em 90bd39949d844390ea87902bf01881e7f9e52e1b. Rodar npm run build e node --test test/test-notepad-context.js no fork completo. Build integral, list/call autenticados no runtime, empacotamento e exposição remota ainda não provados. Não habilitar o recurso remotamente antes da prova do isolamento e autorização por conta/dispositivo.
 
 Rastro: [CentralDark #2172](https://github.com/ServerVpss/CentralDark/pull/2172) · [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977) · [fork #1](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1). Sem novo serviço, novo catálogo autoritativo ou corte de produção.
