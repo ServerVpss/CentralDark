@@ -119,3 +119,16 @@ test("upstream transport errors are 502 and do not expose exception data", async
   assert.equal(response.status, 502);
   assert.deepEqual(await response.json(), { error: "upstream_unavailable" });
 });
+
+test("only scoped device account paths and read-only provider bridge are newly forwarded", async () => {
+  const h = harness(() => new Response('{"ok":false,"status":"AUTH_REQUIRED"}', {status:401}));
+  for (const [path,method] of [["/admin/provider/read","POST"],["/device/account/devices","GET"],["/device/account/devices/revoke","POST"]]) {
+    assert.equal((await h.request(path,{method,headers:{Authorization:"Bearer fixture-only"}})).status,401);
+  }
+  assert.equal(h.calls.length,3);
+  assert.equal((await h.request("/admin/provider",{method:"POST"})).status,404);
+  assert.equal((await h.request("/device/devices/revoke",{method:"POST"})).status,404);
+  assert.equal((await h.request("/device/account/devices",{method:"POST"})).status,405);
+  assert.equal((await h.request("/admin/provider/read",{method:"GET"})).status,405);
+  assert.equal(h.calls.length,3);
+});
