@@ -30,12 +30,38 @@ if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
     console.error("PENDENTE: "+msg);process.exitCode=1;
   }
 } else if (args.length === 1 && args[0] === "remote") {
+  // Reutiliza a rotação e o mascaramento upstream, sem interceptar mensagens
+  // de pareamento (que podem conter código ou endereço de consentimento).
+  let deviceLog;
+  let stopTimestamps = () => {};
+  let timestampsActive = false;
+  try {
+    const { DeviceLog } = await import("../dist/remote-device/diagnostics/device-log.js");
+    deviceLog = new DeviceLog();
+  } catch {
+    console.error("Aviso: log persistente indisponível; eventos continuam no terminal.");
+  }
+  try {
+    const { startTerminalTimestamps } = await import("../dist/utils/terminal-timestamps.js");
+    stopTimestamps = startTerminalTimestamps();
+    timestampsActive = true;
+  } catch {
+    console.error("Aviso: horário original indisponível; usando horário simplificado.");
+  }
+  const event = (message) => {
+    const color = process.stdout.isTTY && !process.env.NO_COLOR
+      ? (/falha|recusada|indisponível|não confirmada/i.test(message) ? "\x1b[33m"
+        : /confirmou|conectad[oa]/i.test(message) ? "\x1b[32m" : "\x1b[36m") : "";
+    const reset = color ? "\x1b[0m" : "";
+    console.log(color + (timestampsActive ? "" : "[" + new Date().toISOString() + "] ") + message + reset);
+    deviceLog?.record([message]);
+  };
   const controller = new AbortController();
   const stop = () => controller.abort();
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
   try {
-    await connectDevice({ signal: controller.signal, runEngineOnce: true });
+    await connectDevice({ signal: controller.signal, runEngineOnce: true, event });
   } catch (error) {
     if (!controller.signal.aborted) {
       const msg = error instanceof Error && !["TypeError","SyntaxError","TimeoutError","AbortError"].includes(error.name) ? error.message : "Não foi possível conectar o dispositivo.";
@@ -45,6 +71,7 @@ if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
   } finally {
     process.off("SIGINT", stop);
     process.off("SIGTERM", stop);
+    stopTimestamps();
   }
 } else if (args[0] === "remote" && args.length === 2 && args[1] === "--check") {
   try {
