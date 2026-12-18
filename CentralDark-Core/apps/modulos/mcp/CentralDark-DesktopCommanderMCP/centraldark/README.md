@@ -49,6 +49,14 @@ atômica de estado e fechamento normal com revalidação da identidade; jamais
 envia um segundo fechamento enquanto o primeiro está pendente. Um diálogo de
 salvamento não é confirmado nem descartado automaticamente.
 
+Atualização `@code_ref` `centraldark/notepad-assessment.mjs`,
+`centraldark/notepad-compensation.mjs` · `@last_updated` 2026-12-18T22:20:47Z:
+a avaliação recebida exige vínculo causal por handle direto, geração observada
+da janela e prova local de que não há edição, outras abas ou diálogo modal.
+Ela retorna apenas `CANDIDATE_ONLY`/`NONE`; o núcleo de compensação só consulta
+o adaptador após essa avaliação e revalida o alvo contra o recibo. Entradas
+devem vir do adaptador local, nunca do cliente MCP remoto.
+
 **Limite:** apenas o núcleo de decisão foi testado com estados simulados. Ainda
 não existe adaptador Win32 de inventário/`WM_CLOSE` ligado ao cliente, nem
 armazenamento CAS de recibos ou teste físico de preservação de rascunhos. O

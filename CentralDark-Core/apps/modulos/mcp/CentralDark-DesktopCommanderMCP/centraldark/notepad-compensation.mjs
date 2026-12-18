@@ -4,6 +4,7 @@
 // @pendente: adaptador Win32 e homologação física | @next_cursor: conectar EnumWindows/WM_CLOSE.
 import { createHash } from "node:crypto";
 import { win32 } from "node:path";
+import { assessNotepadCompensation } from "./notepad-assessment.mjs";
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const ticks = /^[0-9]{10,24}$/;
@@ -62,7 +63,8 @@ export function correlateNotepadWindow({callId,before,beforeProcesses,after,shel
 export async function compensateNotepadWindow(callId, adapter) {
   if(!uuid.test(callId || "") || !adapter || typeof adapter.load!=="function" ||
      typeof adapter.inspect!=="function" || typeof adapter.claimClose!=="function" ||
-     typeof adapter.postClose!=="function" || typeof adapter.markClosed!=="function")
+     typeof adapter.postClose!=="function" || typeof adapter.markClosed!=="function" ||
+     typeof adapter.captureEvidence!=="function")
     return invalid("ADAPTADOR_INDISPONIVEL");
   try {
   const receipt=await adapter.load(callId);
@@ -73,6 +75,22 @@ export async function compensateNotepadWindow(callId, adapter) {
   if(receipt.state==="closed") return {ok:true,status:"JA_COMPENSADA"};
   if(receipt.state!=="identified" && receipt.state!=="close_requested")
     return invalid("ESTADO_INDETERMINADO");
+  if(receipt.state==="identified") {
+    // O avaliador não autoriza por si só: exige observação local completa e
+    // recente, com geração da janela, identidade e estado dos documentos.
+    const evidence=await adapter.captureEvidence(callId);
+    const assessment=assessNotepadCompensation(evidence);
+    if(!assessment.eligible || assessment.callId!==callId)
+      return invalid(assessment.status || "EVIDENCIA_INVALIDA");
+    const target=assessment.target;
+    const createdMs=Number(BigInt(receipt.window.created_at)/10000n-62135596800000n);
+    if(target.hwnd!==receipt.window.hwnd || target.pid!==receipt.window.pid ||
+       target.createdAt!==createdMs ||
+       normalizedPath(target.imagePath)!==normalizedPath(receipt.window.executable) ||
+       target.windowGenerationId!==receipt.window_generation_id ||
+       target.windowCreatedAt!==receipt.window_created_at || target.sessionId!==receipt.session_id)
+      return invalid("IDENTIDADE_DIVERGENTE");
+  }
   const observed=await adapter.inspect(receipt.window.hwnd);
   if(observed===null) {
     if(receipt.state!=="close_requested") return invalid("JANELA_NAO_IDENTIFICAVEL");

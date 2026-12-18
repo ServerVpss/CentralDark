@@ -9,12 +9,26 @@ const old={hwnd:"10",pid:200,created_at:"637000000000000000",executable:exe};
 const created={hwnd:"11",pid:201,created_at:"638000000000000001",executable:exe,parent_pid:100,parent_created_at:shell.created_at};
 const correlate=(overrides={})=>correlateNotepadWindow({callId,before:[old],
   beforeProcesses:[{pid:old.pid,created_at:old.created_at}],after:[old,created],shell,expectedExecutable:exe,...overrides});
-const receipt=()=>correlate().receipt;
+const receipt=()=>({...correlate().receipt,window_generation_id:"generation-1",window_created_at:1,
+  session_id:"session-1"});
+const createdMs=Number(BigInt(created.created_at)/10000n-62135596800000n);
+function evidence() {
+  const process={pid:created.pid,createdAt:createdMs,sessionId:"session-1",imagePath:exe};
+  const window={...process,hwnd:created.hwnd,windowGenerationId:"generation-1",windowCreatedAt:createdMs+1,
+    windowGenerationVerified:true,pristineTestWindowVerified:true,noOtherDocumentsVerified:true,noModalDialogVerified:true};
+  const snap=(capturedAt,processes,windows)=>({complete:true,capturedAt,sessionId:"session-1",
+    processes:structuredClone(processes),windows:structuredClone(windows)});
+  const before=snap(createdMs-1,[],[]),after=snap(createdMs+2,[process],[window]),current=snap(createdMs+3,[process],[window]);
+  return {callId,before,after,current,launch:{...process,callId,attribution:"DIRECT_PROCESS_HANDLE",
+    executableVerified:true,ownerVerified:true},expectedImage:exe,now:createdMs+3};
+}
 function fixture(initial=receipt()) {
+  initial.window_created_at=createdMs+1;
   let saved=structuredClone(initial),current=structuredClone(created),previousOpen=true,posts=0;
   return {
     adapter:{
       load:async()=>structuredClone(saved),
+      captureEvidence:async()=>structuredClone(evidence()),
       inspect:async()=>current && structuredClone(current),
       claimClose:async(_id,r)=>{if(saved.state!=="identified"||saved.window.hwnd!==r.window.hwnd)return false;saved.state="close_requested";return true;},
       postClose:async window=>{assert.equal(window.hwnd,"11");posts++;current=null;return true;},
@@ -82,4 +96,12 @@ test("sem adaptador e sem recibo confiável falha fechado",async()=>{
   const f=fixture({...receipt(),call_id:"22222222-2222-4222-8222-222222222222"});
   assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"RECIBO_INVALIDO");
   assert.equal(f.posts,0);
+});
+test("sem geração verificada ou janela sem rascunhos comprovada não envia fechamento",async()=>{
+  const f=fixture();f.adapter.captureEvidence=async()=>{const x=evidence();x.current.windows[0].pristineTestWindowVerified=false;return x;};
+  assert.equal((await compensateNotepadWindow(callId,f.adapter)).status,"DOCUMENT_STATE_UNPROVEN");
+  assert.equal(f.posts,0);
+  const g=fixture();g.adapter.captureEvidence=async()=>{const x=evidence();x.current.windows[0].windowGenerationId="reused";return x;};
+  assert.equal((await compensateNotepadWindow(callId,g.adapter)).status,"WINDOW_IDENTITY_CHANGED");
+  assert.equal(g.posts,0);
 });
