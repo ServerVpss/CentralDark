@@ -102,3 +102,8 @@ Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
 o ID da fila pela mesma conta e nome, somente quando ambos os lados são únicos.
 O ID direto da fila continua aceito com conferência de propriedade. Registros
 offline ou ambíguos não são resolvidos por nome.
+
+Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
+2026-12-18T20:52:20Z: `centraldark_device_call_result` consulta uma chamada
+existente por `call_id` e conta autenticada, sem criar outra chamada ou
+reexecutar a ferramenta. Estados `pending` e `executing` permanecem distintos.

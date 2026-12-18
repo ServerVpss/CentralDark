@@ -22,6 +22,22 @@ test("fails closed for missing rows and reports terminal errors",async()=>{
   assert.equal((await awaitDeviceResult({...ids,fetchImpl:async()=>response(null,503)})).httpStatus,503);
   assert.equal((await awaitDeviceResult({...ids,fetchImpl:async()=>response([{status:"failed",error_message:"engine error"}])})).status,"failed");
   assert.equal((await awaitDeviceResult({...ids,attempts:1,fetchImpl:async()=>response([{status:"pending"}])})).status,"pending");
+  assert.equal((await awaitDeviceResult({...ids,attempts:1,fetchImpl:async()=>response([{status:"executing"}])})).status,"executing");
+});
+test("result lookup filters by owner without enqueueing",async()=>{
+  let method,query;
+  const r=await awaitDeviceResult({...ids,deviceId:undefined,attempts:1,fetchImpl:async(url,opts)=>{
+    method=opts.method||"GET";query=new URL(url).searchParams;
+    return response([{status:"completed",result:{content:[]}}]);
+  }});
+  assert.equal(method,"GET");
+  assert.equal(query.get("user_id"),"eq.user");
+  assert.equal(query.get("id"),"eq.call");
+  assert.equal(query.has("device_id"),false);
+  assert.equal(r.status,"completed");
+  const handler=casaPrivateTools.find(t=>t.name==="centraldark_device_call_result").handler;
+  const out=await handler({call_id:"00000000-0000-4000-8000-000000000001"},{});
+  assert.equal(JSON.parse(out.content[0].text).status,"DEVICE_CALL_ADMIN_OAUTH_REQUIRED");
 });
 test("requires account and blocks mutating tool before enqueue",async()=>{
   const handler=casaPrivateTools.find(t=>t.name==="centraldark_device_call").handler;

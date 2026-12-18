@@ -37,8 +37,8 @@ const annotations=(write,title)=>({
 });
 const filePath=z.string().min(1).max(2048);
 // #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
-// @last_updated: 2026-12-18T20:46:49Z | @implementado: retorno e resolução de dispositivo limitados à conta.
-// @pendente: capacidades mutantes exigem o dispatcher auditado; @next_cursor: provar HTTP OAuth.
+// @last_updated: 2026-12-18T20:52:20Z | @implementado: retorno e consulta por chamada limitados à conta.
+// @pendente: capacidades mutantes exigem o dispatcher auditado; @next_cursor: homologar ambas as rotas.
 export async function resolveOwnedDevice({base,key,userId,deviceId,ownedDevices,fetchImpl=fetch}) {
   const registry=Array.isArray(ownedDevices)?ownedDevices:[];
   const entry=registry.find(d=>d.device_id===deviceId);
@@ -62,7 +62,9 @@ export async function resolveOwnedDevice({base,key,userId,deviceId,ownedDevices,
   return {ok:true,deviceId:rows[0].id};
 }
 export async function awaitDeviceResult({base,key,userId,deviceId,callId,fetchImpl=fetch,wait=ms=>new Promise(r=>setTimeout(r,ms)),attempts=12}) {
-  const query=new URLSearchParams({id:"eq."+callId,user_id:"eq."+userId,device_id:"eq."+deviceId,select:"status,result,error_message"});
+  const query=new URLSearchParams({id:"eq."+callId,user_id:"eq."+userId,select:"status,result,error_message"});
+  if(deviceId) query.set("device_id","eq."+deviceId);
+  let lastStatus="pending";
   for(let i=0;i<attempts;i++){
     const response=await fetchImpl(base+"/rest/v1/mcp_remote_calls?"+query,{
       headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(10000)
@@ -71,12 +73,13 @@ export async function awaitDeviceResult({base,key,userId,deviceId,callId,fetchIm
     const rows=await response.json();
     if(!Array.isArray(rows)||rows.length!==1) return {ok:false,status:"DEVICE_CALL_NOT_FOUND",call_id:callId};
     const row=rows[0];
+    lastStatus=row.status;
     if(row.status==="completed") return {ok:true,status:"completed",call_id:callId,result:row.result};
     if(["failed","cancelled","timed_out"].includes(row.status))
       return {ok:false,status:row.status,call_id:callId,error_message:row.error_message||null};
     if(i+1<attempts) await wait(1000);
   }
-  return {ok:true,status:"pending",call_id:callId};
+  return {ok:true,status:lastStatus,call_id:callId};
 }
 export const casaPrivateTools=[
   {name:"centraldark_casa_status",
@@ -166,6 +169,27 @@ export const casaPrivateTools=[
         if(!response.ok||!Array.isArray(data)||!data[0]?.id)
           return json({ok:false,status:"DEVICE_CALL_INSERT_FAILED",httpStatus:response.status,executed:false});
         return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId,deviceId:device.deviceId,callId:data[0].id}));
+      }catch(error){
+        return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
+      }
+    }
+  },
+  {name:"centraldark_device_call_result",
+    description:"Consulta o estado e resultado de uma chamada já enviada ao dispositivo, pelo call_id, sem executar novamente. Exige OAuth admin da conta proprietária.",
+    annotations:annotations(false,"Dispositivo — consultar resultado"),
+    inputSchema:z.object({call_id:z.string().uuid()}),
+    handler:async(input,ctx)=>{
+      const scopes=new Set(String(ctx?.oauthScope||"").split(/\s+/));
+      if(ctx?.admin!==true||!scopes.has("admin")||!ctx?.callerUser||!ctx?.correlationId||
+        ctx?.autoMission===true||ctx?.authProvenance!=="verified_oauth_admin"||
+        !ctx.account?.user_id||ctx.account.user_id!==ctx.callerUser)
+        return json({ok:false,status:"DEVICE_CALL_ADMIN_OAUTH_REQUIRED",executed:false});
+      const cfg=getCentralDarkSupabaseAuthConfig();
+      const key=String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"").trim();
+      if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
+      try{
+        return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId:ctx.account.user_id,
+          callId:input.call_id,attempts:1}));
       }catch(error){
         return json({ok:false,status:"DEVICE_CALL_UNAVAILABLE",reason:String(error?.message||error).slice(0,220),executed:false});
       }
