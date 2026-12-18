@@ -238,3 +238,40 @@ test("owner Supabase vincula dispositivo e permite revogacao propria sem chave a
     f.cleanup();
   }
 });
+
+test("account device routes isolate owners, hide secrets and revoke only selected account", async () => {
+  const { default: express } = await import("express");
+  const { createDevicePairingRouter } = await import("../src/device-pairing.js");
+  const f = fixture(); let server;
+  try {
+    const add = (name, owner) => {
+      const pair = f.store.start({ deviceName: name });
+      const consent = f.store.pendingConsent(pair.pairId);
+      assert.equal(f.store.approveWeb({ pairId: pair.pairId, code: pair.code, nonce: consent.nonce, ownerUserId: owner }).ok, true);
+      return f.store.status({ pairId: pair.pairId, pairSecret: pair.pairSecret });
+    };
+    const a = add("a", "owner-a"), b = add("b", "owner-b");
+    assert.equal(f.store.heartbeat({ token: a.token }).ok, true);
+    const app = express(); app.use(express.json());
+    app.use("/device", createDevicePairingRouter({ store: f.store, verifyAccount: async auth =>
+      auth === "Bearer fixture-a" ? { account_id: "owner-a" } : auth === "Bearer fixture-b" ? { account_id: "owner-b" } : null }));
+    server = app.listen(0, "127.0.0.1");
+    await new Promise(resolve => server.once("listening", resolve));
+    const base = "http://127.0.0.1:" + server.address().port + "/device/account/devices";
+    const headers = { Authorization: "Bearer fixture-a", "Content-Type": "application/json" };
+    assert.equal((await fetch(base)).status, 401);
+    const list = await (await fetch(base, { headers })).json();
+    assert.equal(list.devices.length, 1);
+    assert.equal(list.devices[0].device_id, a.device_id);
+    assert.equal(list.devices[0].status, "online");
+    assert.equal("owner_user_id" in list.devices[0], false);
+    assert.equal("token_hash" in list.devices[0], false);
+    assert.equal("refresh_token_hash" in list.devices[0], false);
+    const revoke = body => fetch(base + "/revoke", { method: "POST", headers, body: JSON.stringify(body) });
+    assert.equal((await revoke({ device_id: b.device_id })).status, 404);
+    assert.equal((await revoke({ all: true, owner_user_id: "owner-b" })).status, 400);
+    assert.equal((await revoke({ all: true })).status, 200);
+    assert.equal(f.store.heartbeat({ token: a.token }).ok, false);
+    assert.equal(f.store.listAccountDevices("owner-b")[0].device_id, b.device_id);
+  } finally { if (server) await new Promise(resolve => server.close(resolve)); f.cleanup(); }
+});
