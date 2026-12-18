@@ -52,9 +52,9 @@ async function json(response, label) {
   try { return await response.json(); } catch { throw new Error(label + ": resposta inválida."); }
 }
 
-// Motor existente do pacote (dist/index.js): sobe como servidor MCP local por
-// stdio e executa uma leitura real neste dispositivo, sem novo protocolo.
-async function runLocalEngineProof() {
+// Motor existente do pacote (dist/index.js): conexão MCP persistente por
+// stdio, reutilizada pela prova inicial e pelas chamadas do Gateway.
+async function createLocalEngineSession() {
   const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
   const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
   const { fileURLToPath } = await import("node:url");
@@ -65,15 +65,10 @@ async function runLocalEngineProof() {
   });
   const client = new Client({ name: "centraldark-remote", version: "0.3.6" }, { capabilities: {} });
   await client.connect(transport);
-  try {
-    const result = await client.callTool({ name: "list_processes", arguments: {} }, undefined, { timeout: 30000 });
-    const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
-    if (result?.isError) throw new Error(text.slice(0, 200) || "list_processes falhou");
-    const lines = text.split(/\r?\n/).filter(Boolean);
-    return "list_processes executou neste dispositivo (" + lines.length + " processos).";
-  } finally {
-    await client.close().catch(() => {});
-  }
+  return {
+    callTool: (name, args) => client.callTool({ name, arguments: args || {} }, undefined, { timeout: 30000 }),
+    close: async () => { await client.close().catch(() => {}); },
+  };
 }
 
 export async function connectDevice({
@@ -89,6 +84,9 @@ export async function connectDevice({
   maxHeartbeats = Infinity,
   runEngineOnce = false,
   engineRunner = null,
+  engineSessionFactory = null,
+  dispatchPollMs = 3000,
+  maxDispatchPolls = Infinity,
   signal,
 } = {}) {
   const aborted = () => signal?.aborted === true;
@@ -182,14 +180,63 @@ export async function connectDevice({
   }
 
   notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
+  let engine = null;
+  const ensureEngine = async () => {
+    if (!engine) engine = engineSessionFactory ? await engineSessionFactory() : await createLocalEngineSession();
+    return engine;
+  };
   if (runEngineOnce && !aborted()) {
     try {
-      const summary = await (engineRunner || runLocalEngineProof)();
-      if (summary) notify("Motor local: " + summary);
+      if (engineRunner) {
+        const summary = await engineRunner();
+        if (summary) notify("Motor local: " + summary);
+      } else {
+        const e = await ensureEngine();
+        const result = await e.callTool("list_processes", {});
+        const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+        if (result?.isError) throw new Error(text.slice(0, 200) || "list_processes falhou");
+        notify("Motor local: list_processes executou neste dispositivo (" + text.split(/\r?\n/).filter(Boolean).length + " processos).");
+      }
     } catch (error) {
       notify("Motor local indisponível: " + (error?.message || "erro desconhecido"));
     }
   }
+  // Canal de chamadas do Gateway: busca pendentes, executa no motor local e
+  // devolve o resultado; em indisponibilidade, apenas aguarda a próxima rodada.
+  const dispatchAbort = new AbortController();
+  signal?.addEventListener?.("abort", () => dispatchAbort.abort(), { once: true });
+  const dispatchAborted = () => aborted() || dispatchAbort.signal.aborted;
+  const dispatchPromise = (async () => {
+    if (!runEngineOnce) return;
+    let polls = 0;
+    while (!dispatchAborted()) {
+      try {
+        const response = await fetchImpl(new URL("/device/calls/pending", SERVER_ORIGIN), {
+          method: "GET", redirect: "error", signal: AbortSignal.timeout(10000),
+          headers: { Authorization: "Bearer " + session.token, Accept: "application/json" },
+        });
+        if (response.status === 401) return;
+        if (response.ok) {
+          const data = await response.json().catch(() => null);
+          for (const call of Array.isArray(data?.calls) ? data.calls : []) {
+            try {
+              const e = await ensureEngine();
+              const result = await e.callTool(call.tool_name, call.tool_args || {});
+              const text = (result?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("\n");
+              if (result?.isError) throw new Error(text.slice(0, 200) || "ferramenta falhou");
+              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "completed", result }, session.token).catch(() => {});
+              notify("Motor local: " + call.tool_name + " concluído.");
+            } catch (error) {
+              await post(fetchImpl, `/device/calls/${call.id}/result`, { status: "failed", error_message: String(error?.message || error).slice(0, 500) }, session.token).catch(() => {});
+            }
+          }
+        }
+      } catch { /* Gateway indisponível: próxima rodada reutiliza a mesma sessão. */ }
+      polls++;
+      if (polls >= maxDispatchPolls) return;
+      await delay(dispatchPollMs);
+    }
+  })();
   let beats = 1;
   while (!aborted() && beats < maxHeartbeats) {
     await delay(heartbeatMs);
@@ -208,5 +255,8 @@ export async function connectDevice({
     if (aborted()) break;
     beats++;
   }
+  dispatchAbort.abort();
+  await Promise.allSettled([dispatchPromise]);
+  if (engine) await engine.close().catch(() => {});
   return { connected: true, device_id: session.device_id, heartbeats: beats };
 }

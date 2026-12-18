@@ -92,6 +92,41 @@ test("motor local é executado uma vez após ONLINE, sem derrubar o heartbeat", 
   assert.ok(notices.some((msg) => msg.includes("Motor local: list_processes")));
 });
 
+test("chamada pendente do Gateway é executada no motor e devolve completed", async () => {
+  const callId = "99999999-8888-4777-8666-555555555555";
+  const saved0 = { device_id: deviceId, token, refresh_token: refresh, device_name: "SEGREDO" };
+  const posted = [];
+  const engineCalls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const u = new URL(url);
+    if (u.pathname === "/api/mcp-info") return new Response(JSON.stringify({
+      protocol: REMOTE_PROTOCOL, supabaseUrl: SUPABASE_ORIGIN, supabasePublishableKey: "sb_publishable_example", pairingOnly: true,
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.pathname === "/device/heartbeat") return new Response(JSON.stringify({ ok: true, device_id: deviceId }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.pathname === "/device/calls/pending") return new Response(JSON.stringify({
+      ok: true, calls: [{ id: callId, tool_name: "list_processes", tool_args: {} }],
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.pathname === `/device/calls/${callId}/result`) {
+      posted.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response("{}", { status: 404 });
+  };
+  const result = await connectDevice({
+    fetchImpl, openBrowser: async () => {}, notify: () => {}, delay: async () => {},
+    deviceName: "SEGREDO", storage: { load: () => saved0, save: () => {} },
+    heartbeatMs: 1, maxHeartbeats: 1, runEngineOnce: true, maxDispatchPolls: 1,
+    engineSessionFactory: async () => ({
+      callTool: async (name, args) => { engineCalls.push({ name, args }); return { content: [{ type: "text", text: "p1\np2" }] }; },
+      close: async () => {},
+    }),
+  });
+  assert.equal(result.connected, true);
+  assert.deepEqual(engineCalls, [{ name: "list_processes", args: {} }, { name: "list_processes", args: {} }]);
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].status, "completed");
+});
+
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {
   const calls = [];
   let saved = null;
