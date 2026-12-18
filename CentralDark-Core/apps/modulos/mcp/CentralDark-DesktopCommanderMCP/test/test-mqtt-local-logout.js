@@ -57,6 +57,7 @@ async function runTests() {
     const fixture = createTestEnv();
     const standIn = await startRemoteStandIn({ hostedSupabase: true });
     fixture.env.MCP_SERVER_URL = standIn.url;
+    fixture.env.NODE_ENV = 'test';
     mock.method(os, 'homedir', () => fixture.home);
     try {
       await run({ ...fixture, standIn });

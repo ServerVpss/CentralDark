@@ -62,7 +62,7 @@ function startServer() {
 
         if (req.url === '/api/mcp-info') {
             res.end(JSON.stringify({
-                supabaseUrl: 'https://example.supabase.co',
+                supabaseUrl: 'https://supabase.centralldark.com',
                 supabasePublishableKey: 'test-anon-key'
             }));
             return;
@@ -125,6 +125,7 @@ async function test(name, fn) {
 }
 
 const { server, url } = await startServer();
+process.env.DC_ENV = 'development';
 process.env.MCP_SERVER_URL = url;
 
 // Imported after MCP_SERVER_URL is set: MCPDevice reads it in its constructor.
