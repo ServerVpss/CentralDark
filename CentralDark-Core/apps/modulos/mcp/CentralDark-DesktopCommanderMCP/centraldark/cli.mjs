@@ -16,7 +16,8 @@ Supabase: ${SUPABASE_ORIGIN}
 
 O primeiro uso pede a confirmação do dono no navegador. Depois, a sessão local
 do dispositivo é reutilizada e o heartbeat mantém o dispositivo ONLINE.
-Ctrl+C encerra a conexão. Nenhum comando remoto é executado por este cliente.`;
+Ctrl+C encerra a conexão. Ao conectar, o motor local é iniciado e uma leitura
+(list_processes) é executada neste dispositivo como prova.`;
 
 const args = process.argv.slice(2);
 if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
@@ -34,7 +35,7 @@ if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
   try {
-    await connectDevice({ signal: controller.signal });
+    await connectDevice({ signal: controller.signal, runEngineOnce: true });
   } catch (error) {
     if (!controller.signal.aborted) {
       const msg = error instanceof Error && !["TypeError","SyntaxError","TimeoutError","AbortError"].includes(error.name) ? error.message : "Não foi possível conectar o dispositivo.";
