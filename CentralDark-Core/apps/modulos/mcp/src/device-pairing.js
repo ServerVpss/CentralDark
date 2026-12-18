@@ -207,7 +207,34 @@ export function createDevicePairingStore(options = {}) {
       status: device.last_heartbeat && t - Date.parse(device.last_heartbeat) <= staleMs ? "online" : "offline",
     }));
   }
-  return { start, approve, pendingConsent, approveWeb, status, checkDesktopSession, heartbeat, refresh, revoke, revokeSelf, listDevices, registryPath };
+  // #OBSERVACOES# MCP-ADMIN-PARITY-01: reuse the same registry; browser account
+  // operations are restricted to the identity verified by the server.
+  function listAccountDevices(ownerUserId) {
+    if (!ownerUserId || typeof ownerUserId !== "string") return [];
+    return listDevices().filter(device => device.owner_user_id === ownerUserId).map(device => ({
+      device_id: device.device_id,
+      device_name: device.device_name,
+      surface: device.surface,
+      last_heartbeat: device.last_heartbeat || null,
+      paired_at: device.paired_at,
+      status: device.surface === DESKTOP_SURFACE || !Number.isFinite(Date.parse(device.last_heartbeat))
+        ? "unknown" : device.status,
+    }));
+  }
+  function revokeAccountDevices({ ownerUserId, deviceId, all = false }) {
+    if (!ownerUserId || typeof ownerUserId !== "string" ||
+        (all !== true && (typeof deviceId !== "string" || !deviceId)) ||
+        (all === true && deviceId !== undefined)) return { ok: false, error: "invalid_account_device_target" };
+    const registry = readRegistry();
+    const before = registry.devices.length;
+    registry.devices = registry.devices.filter(device =>
+      !(device.owner_user_id === ownerUserId && (all === true || device.device_id === deviceId)));
+    const removed = before - registry.devices.length;
+    if (!removed && all !== true) return { ok: false, error: "device_not_found" };
+    if (removed) writeRegistry(registry);
+    return { ok: true, removed };
+  }
+  return { start, approve, pendingConsent, approveWeb, status, checkDesktopSession, heartbeat, refresh, revoke, revokeSelf, listDevices, listAccountDevices, revokeAccountDevices, registryPath };
 }
 
 export function createDevicePairingRouter(options = {}) {
@@ -286,6 +313,25 @@ export function createDevicePairingRouter(options = {}) {
     if (!authorized(req)) return res.status(401).json({ ok: false, error: "admin_auth_required" });
     const result = store.revoke({ deviceId: req.body?.device_id });
     res.status(result.ok ? 200 : 404).json(result);
+  });
+  // Never accept an account ID from the browser. The OAuth verifier supplies it.
+  router.get("/account/devices", async (req, res) => {
+    const account = await options.verifyAccount?.(req.headers.authorization);
+    if (!account?.account_id) return res.status(401).json({ ok: false, error: "account_auth_required" });
+    return res.json({ ok: true, devices: store.listAccountDevices(account.account_id) });
+  });
+  router.post("/account/devices/revoke", async (req, res) => {
+    const account = await options.verifyAccount?.(req.headers.authorization);
+    if (!account?.account_id) return res.status(401).json({ ok: false, error: "account_auth_required" });
+    const body = req.body;
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).some(key => key !== "device_id" && key !== "all") ||
+        !((typeof body.device_id === "string" && body.all === undefined) ||
+          (body.all === true && body.device_id === undefined))) {
+      return res.status(400).json({ ok: false, error: "invalid_account_device_target" });
+    }
+    const result = store.revokeAccountDevices({ ownerUserId: account.account_id, deviceId: body.device_id, all: body.all === true });
+    return res.status(result.ok ? 200 : 404).json(result);
   });
   router.get("/devices", (req, res) => {
     if (!authorized(req)) return res.status(401).json({ ok: false, error: "admin_auth_required" });
