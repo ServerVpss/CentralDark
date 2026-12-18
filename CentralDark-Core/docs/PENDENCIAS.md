@@ -3,6 +3,24 @@
 Fonte ÚNICA de pendências do projeto. Qualquer item novo entra aqui.
 Status: 🔴 alta · 🟡 média · 🟢 baixa · ✅ concluído
 
+<!-- CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+## 🟡 Continuidade — Consciência Externalizada no Olympus / Obsidian (15/12/2026)
+
+Reabertura explícita pelo CHEFE da intenção BRAIN/Obsidian antes registrada como FUTURO em 01/10. Reconciliar itens históricos #17, #22, #23, #34 e extensão de domínio #58; não criar watcher, vault, motor gráfico, banco de memória ou produto concorrente. Reaproveitar a página Obsidian do Harness, NativeShell, plugin original, graph-panel e Knowledge Hub. O grafo é projeção reconstruível de docs/BRAIN e docs/CONSCIENCIA, não autoridade.
+
+- [x] Prévia isolada da Casa: seis abas, Celestial 3D, busca, investigação 2D e navegação Estação Dot/Checklist; Playwright exit 0, PAGE_ERRORS []. Não equivale a Desktop instalado.
+- [x] Prévia antiga 4177 encerrada intencionalmente; 4173 e 4178 HTTP 200 na releitura 06:04 Bahia. Não reativar 4177. Dados de amostra, não telemetria.
+- [ ] Incorporar o menor delta dos componentes CockpitBridge e CockpitWorkspaceArea ao candidato Olympus do PR #2275, preservar cinco abas, tema e isolamento. Reutilizar bancada local 40b0a5087d00f38091a71ba57c28ec2416f0cb7f; validar build, execução Windows, gates e regressões.
+- [ ] Reconciliar plugin instalado 0.5.0 com source/bundle, traduzir reset/labels/ON/OFF, testar cofre real e release/rollback. Não sobrescrever Hermes Live/HUD.
+- [ ] Resolver HTTP 525 da origem do grafo no serviço/rota/certificado existente; admin protegido deve continuar autenticado. Conectar dados reais e verificar proveniência, sem usar amostra para ocultar falha.
+- [ ] Integrar Orb à voz original do Dot somente por capacidade autorizada disponível; sem voz simulada nem promessa de API.
+- [ ] Validar no mesmo HEAD Olympus e demais deltas ativos (incluindo #2303 pelo seu owner), publicar pelos gates e reler. Nenhum merge/deploy comprovado.
+
+Projeção do checklist do owner, não outra fonte de estado. [Recibo de 29 campos](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967) e [HUD](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7729573869).
+
+Owner e continuidade: [checkpoint do plugin](../apps/modulos/checkpoint/obsidian-plugin-grafo-vivo.md), [PR #2275](https://github.com/ServerVpss/CentralDark/pull/2275), [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977). NEXT_CURSOR: writer Olympus absorver candidato isolado, confrontar MAIN/HEAD e provar no produto; frente de dados reais segue no owner graph-panel. FIXED_POINT=PENDENTE.
+<!-- /CD-OLYMPUS-CONSCIENCIA-EXTERNALIZADA-20261215 -->
+
 <!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
 ## HUD visual celulas 20261210
 
@@ -634,6 +652,7 @@ Regra: fica rodando só até o Hub ficar pronto. Depois desliga e remove.
 Onde mexer quando remover: pm2 delete CentralDark-SyncDrive, pm2 save, apagar o script sync-loop.sh.
 
 🟡 #17 — Radar Visual de Atividade IA (Obsidian Graph) — 🟡 ABERTO (01/07/2026)
+- **Atualização 15/12 — plano histórico superado, efeito pendente:** não criar outro watcher/REST/tagging; reutilizar graph-panel e plugin existentes. Prévia 3D/2D usa amostra; atividade real exige telemetria. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 🎯 Objetivo
 Habilitar a visualização em tempo real da "locomoção" das IAs dentro da sua estrutura de pensamento (Graph View), utilizando o motor visual do Obsidian.
 
@@ -726,10 +745,12 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 ### 20. DARKAI_URL não configurada na VPS — Hermes cai direto no Elite Sonnet 4.5 — 🔴 ABERTO (03/07/2026, 20:23 BRT)
 ### 21. Hermes Grok Watcher — subir no PM2 com token do bot — 🟡 ABERTO (04/07/2026, 04:04 BRT)
 ### 22. Plugin Obsidian v0.4 — vista Grafo 3D embutida + camada BRAIN — 🟡 ABERTO (04/07/2026, 18:35 BRT)
+- **Atualização 15/12 — PARCIAL:** fonte 2D/3D localizada, plugin 0.5.0 instalado. Não criar outra view. Reconciliar bundle, resolver 525, provar cofre real, release e rollback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** Grafo Jarvis 3D já no ar em grafo.centralldark.com/3d.html, mas o Obsidian ainda só tem a vista 2D do plugin v0.3.0 (conecta via Supabase edge functions graph-data/plugin-release).
 - **Onde mexer:** apps/modulos/obsidian-plugin-grafo-vivo/src + graph-panel (porta 3030)
 - **Critério pra fechar:** Vista 3D abre dentro do Obsidian via plugin (WorkspaceLeaf/iframe pra grafo.centralldark.com/3d.html) com comando dedicado; release publicado via edge function plugin-release; opcional: modo brain no /api/graph lendo docs/BRAIN.
 ### 23. Painel Jarvis v2 — grafo 3D tempo real (ícones IA, setores, agentes se movendo) — 🔴 ABERTO (04/07/2026, 19:21 BRT)
+- **Atualização 15/12 — PARCIAL:** Celestial 3D, busca, inspeção e Lens 2D aprovados somente na bancada. Telemetria e movimento real pendentes; não simular atividade. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** Auditoria enxame 04/07: faltam ícone IA nos nós, labels sempre visíveis, agrupamento por setor/módulo, partículas pulsando nas arestas, tempo real (polling/ws) e movimento visível dos agentes. Pivete vai coordenar o sistema por esse painel.
 - **Onde mexer:** apps/modulos — source não-minificado do grafo/painel; rascunho de patch em /tmp/enxame/painel-patch.md (Gemini Pro)
 - **Critério pra fechar:** Painel exibindo em tempo real: nós com label+ícone IA agrupados por setor, arestas pulsando com partículas, agentes se movendo entre nós — validado visualmente pelo Pivete
@@ -768,6 +789,7 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 - **Onde mexer:** apps/modulos/grupo-evolucao/ + PM2
 - **Critério pra fechar:** Ligar grupo-evolucao no PM2, processar 1 missão de teste da fila, confirmar card no grupo -5365750004, e definir modo (só fila / contínuo). Usar padrão NOTIFY_CHAT_ID.
 ### 34. Arquitetura do Grafo — fonte única viva (bússola do sistema pra IAs) — 🔴 ABERTO (06/07/2026, 07:14 BRT)
+- **Atualização 15/12 — decisão registrada, efeito pendente:** BRAIN/CONSCIENCIA e Knowledge Hub existentes; grafo como projeção reconstruível. Confirmar fonte comum realmente consumida por Desktop, plugin e API. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** 3 fontes de grafo desconectadas: edge function Supabase (25 nós curados estáticos, sem status), graph-data.json local (vivo com status PM2 mas só na VPS), e /api/graph do site (318 nós sem status). Plugin, site e IAs veem mapas diferentes. Falta fonte única viva atualizada pelo Hermes que sirva de bússola pra qualquer IA ao conectar.
 - **Onde mexer:** scripts/grafo-vivo/gerar-grafo-vivo.mjs + HERMES-CORE/agents/GraphRAG-Master + edge function graph-data + apps/modulos/status/graph-data.json
 - **Critério pra fechar:** Definir: (1) fonte única de verdade do grafo (Supabase realtime vs graph-data.json vivo vs fusão); (2) GraphRAG-Master do Hermes fazer upsert do grafo a cada missão/mudança; (3) mapa de DIREÇÃO que qualquer IA (inclusive ao conectar no MCP) lê pra saber onde está cada coisa — 'mapa pro tesouro'. Site, plugin e edge function devem consumir a MESMA fonte.### 35. Evoluir gateway público EliteHTTP (elite.centralldark.com) — 🟡 ABERTO (07/07/2026)
@@ -1018,15 +1040,17 @@ CHEFE
 
 ### 🟢 PENDÊNCIA FUTURA — BRAIN/OBSIDIAN · ESPINHA DORSAL ANATÔMICA DA CENTRALDARK
 
-**Status:** 🟢 **FUTURO / LEMBRANÇA / NÃO EXECUTAR AGORA**  
+**Status atual (15/12/2026): REABERTA / EM_ANDAMENTO** — ordem explícita do CHEFE; preservar a arquitetura existente. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
+
+**Status histórico (01/10/2026, não vigente):** 🟢 **FUTURO / LEMBRANÇA / NÃO EXECUTAR AGORA**
 **Data:** 01/10/2026  
 **Classe:** mesma fila de exploração futura; não vira missão ativa enquanto o foco atual for Hermes Casa → VPS.
 
 **Intenção do CHEFE:** futuramente organizar o Obsidian/BRAIN como representação anatômica navegável da CentralDark, com uma **espinha dorsal canônica** e regiões especializadas ligadas por relações explícitas, sem criar segunda memória ou segunda fonte de verdade.
 
 ```text
-DO_NOT_EXECUTE_NOW=true
-FUTURE_EXPLORATION=true
+DO_NOT_EXECUTE_NOW=true # histórico de 01/10; reabertura autorizada em 15/12
+FUTURE_EXPLORATION=true # histórico; ver status atual
 REUSE_BEFORE_CREATE=true
 ONE_SYSTEM_ONLY=true
 OBSIDIAN_IS_VISUAL_KNOWLEDGE_SURFACE_NOT_AUTHORITY=true
@@ -1054,6 +1078,7 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 ---
 
 ### 58. Extensão de domínio da mente do CHEFE — memória persistente viva + Hermes melhorando o acervo — 🟡 ABERTO (04/10/2026, 07:39 BRT)
+- **Atualização 15/12 — PARCIAL:** decisões e provas da integração registradas. Falta provar o ciclo integral de recuperação e evolução contextual pelo Hermes. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Intenção:** cristalizar dentro da CentralDark o conhecimento do CHEFE como extensão operacional da própria mente, preservando conhecimento bom, ruim, péssimo, melhor, pior, antigo, corrigido e contraditório sem achatar tudo em “verdade”.
 - **Núcleo da ideia:** a inteligência local permanece como corpo durável; modelos externos como ChatGPT/Claude/Grok entram apenas como motores/percepções substituíveis quando úteis. Hermes mantém, reorganiza, compara, melhora e evolui o acervo ao longo do tempo.
 - **Onde encaixa:** memória persistente/BRAIN/Obsidian, Hermes, modelo local, owners de conhecimento e proveniência temporal.
@@ -1124,7 +1149,7 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 - Rancher Desktop/Docker Desktop: infraestrutura WSL2 administrada por interface desktop; referência estrutural para Windows + VPS local.
 - Kali Win-KeX/WSLg e Weaselway: convivência de desktop/aplicações Linux e Windows, integração de teclado/mouse, áudio e GPU; priorizar WSLg existente. Wayland/X11 conforme compatibilidade e Mesa/OpenGL via D3D12 quando comprovado. O isolamento WSL2 não é equivalente a uma VM independente por cliente.
 - SteamOS/Bazzite/Gamescope: experiência de videogame, Cockpit em tela cheia como shell de navegação, transição para desktop, animações e integração de janelas/aplicações; WebGL/WebGPU para gráficos do Cockpit conforme suporte. Não substituir Electron/Tauri nem adotar Gamescope por mera referência.
-- NixOS/NixOS-WSL: filosofia de geração reproduzível de WSL e ISO. Manter openKylin/Forja atual; Debian Stable é somente candidato comercial a avaliar, não decisão de migração.
+- NixOS/NixOS-WSL: filosofia de geração reproduzível de WSL e ISO. A referência à Forja openKylin é histórica: aposentada em 16/12/2026. Para Linux próprio, a direção vigente é Ubuntu 24.04 LTS; Debian Stable permanece referência de pesquisa, não decisão de migração.
 - ZimaOS: referência de Cockpit de infraestrutura, aplicações, armazenamento, serviços, administração, acesso remoto e máquinas virtuais.
 - Kasm Workspaces: referência de aplicações/desktops Linux acessíveis pelo navegador e sessões remotas; avaliar reaproveitamento quando a fase comercial chegar.
 - Links de referência: [Rancher Desktop](https://docs.rancherdesktop.io/references/architecture/), [Docker WSL](https://docs.docker.com/desktop/features/wsl/), [Kali Win-KeX](https://www.kali.org/docs/wsl/win-kex/), [Weaselway](https://github.com/weaselway/weaselway), [Gamescope](https://github.com/ValveSoftware/gamescope), [Bazzite](https://bazzite.gg/), [NixOS-WSL](https://github.com/nix-community/NixOS-WSL), [ZimaOS](https://github.com/IceWhaleTech/zimaos), [Kasm](https://www.kasmweb.com/), [WSLg](https://github.com/microsoft/wslg). São referências discutidas, não comprovação de integração no produto.
@@ -1263,19 +1288,23 @@ Reutilizar [CHECK-LIST-DIARIO](BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md), [RAS
 
 
 <!-- CENTRALDARK_HARNESS_WSL_MINIMAL_INTENCAO_20261211 -->
-##### CentralDark · OS — Harness Windows e Linux mínimo em segundo plano — ⚪ FUTURO (11/12/2026)
+##### CentralDark · OS — Harness Windows e Linux mínimo em segundo plano (11/12/2026; reconciliado 16/12/2026)
 
 **Intenção do CHEFE:** evoluir a CentralDark · OS privada para aproveitar a interface React existente do Harness/Cockpit no Windows, mantendo a casca atual Electron + Chromium no Windows e dispensando um ambiente gráfico Linux completo. O Linux próprio deve funcionar em segundo plano no WSL2, com base Ubuntu 24.04 LTS limpa, identidade CentralDark-Minimal e somente as dependências necessárias. O Harness existente deverá controlar instalação/importação, inicialização, parada controlada, atualização, terminal, arquivos, serviços e monitoramento de CPU/RAM/disco por meio das capacidades nativas do WSL, API e MCP já existentes. Os botões e funcionalidades atuais permanecem na interface Windows; preservar Hermes nativo, Core privado, Cockpit, Forja, dados, sessões, segurança, permissões e os owners dos serviços. Não criar outro Harness, motor Hermes, gateway, gerenciador Docker ou catálogo paralelo. **Decisão do CHEFE (11/12/2026, refinamento):** manter Electron + Chromium, React e as integrações nativas do Hermes Desktop nesta etapa. A retirada do Chromium empacotado por uma migração para Tauri 2/Rust/WebView2 fica adiada, como possibilidade futura condicionada a benefício medido e paridade funcional. A base WSL mínima não depende dessa migração. Na leitura do código vigente, `apps/desktop/electron/preload.ts` (blob `acf379eb5975080548b4e67a14e5e7a669aad4f7`) apresentou 283 canais IPC distintos identificados por inspeção de chamadas literais, e `apps/desktop/electron/main.ts` (blob `ee64a68d8650b70576fa5cdd190a88241ae9e0bc`) apresentou 17.905 linhas na contagem da leitura. Esses números indicam superfície de adaptação, não quantidade definitiva de mudanças; preservar a compatibilidade upstream.
 
-**Inventário observado na Casa em 11/12/2026:** openKylin WSL2 com VHDX de 66.564 MiB (aprox. 65 GiB); CentralDark-Minimal WSL2 com VHDX de 1.132 MiB e 719 MiB utilizados internamente; rootfs.tar original de 76,98 MiB, Ubuntu 24.04.5 LTS. O Minimal instalado contém bibliotecas gráficas LLVM/Mesa/WebKitGTK/GTK, temas ukui-white e dark-sense (8,7 MiB em conjunto), instalador Hermes-Setup e referências antigas ao openKylin em scripts de teste/integração. Não foram encontrados pacotes Kylin/UKUI pelo APT nem repositórios Kylin na inspeção. O rootfs original não apresentou caminhos Kylin/UKUI. Esses números são armazenamento, não RAM; não representam o peso de uma base nova ou de todos os serviços migrados. Nenhum pacote removido, nenhum openKylin desligado ou apagado.
+**Decisão vigente do CHEFE (16/12/2026):** openKylin WSL2 da Casa foi aposentado e removido definitivamente. Não iniciar, reinstalar ou restaurar essa distribuição por referências antigas. O Linux local próprio da CentralDark (base Ubuntu 24.04 LTS, família `CentralDark-Minimal`) deve ser integrado ao instalador existente e ao Harness, conforme necessidade: terminal interno ou aplicações/interface gráfica integrada quando homologada, sem exigir desktop Linux completo. Windows continua superfície nativa; Linux local é opcional para perfis que não o necessitem. Na medição pós-exclusão, `CentralDark-Minimal-Clean` (padrão WSL), `CentralDark-Minimal` e `docker-desktop` estavam registrados e parados. Resolver a distribuição e o owner reais antes de executar; não iniciar automaticamente nem presumir equivalência dos dois Minimal. A embalagem do instalador, o uso visual e a paridade funcional ainda exigem prova. Trabalhos Linux podem usar o workspace autorizado do Hermes na Contabo, em bancada isolada, sem alterar produção. Sem novo instalador, Harness, motor ou serviço paralelo. [Recibo da decisão e exclusão](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742).
+
+**Recibo de execução (16/12/2026, Casa SEGREDO):** `wsl.exe --terminate openKylin` e `wsl.exe --unregister openKylin` retornaram exit 0. Readback: distribuição, `D:\WSL\openKylin\ext4.vhdx` e pasta original ausentes; espaço livre D: 353668046848 → 438685540352 bytes (85017493504 bytes recuperados, 85,02 GB). Nenhum backup novo; nenhuma alteração na Contabo ou início das distribuições preservadas. A exclusão não prova migração dos dados/serviços nem independência operacional do Harness. Manter o inventário de 11/12 abaixo como baseline histórico.
+
+**Inventário observado na Casa em 11/12/2026:** openKylin WSL2 com VHDX de 66.564 MiB (aprox. 65 GiB); CentralDark-Minimal WSL2 com VHDX de 1.132 MiB e 719 MiB utilizados internamente; rootfs.tar original de 76,98 MiB, Ubuntu 24.04.5 LTS. O Minimal instalado contém bibliotecas gráficas LLVM/Mesa/WebKitGTK/GTK, temas ukui-white e dark-sense (8,7 MiB em conjunto), instalador Hermes-Setup e referências antigas ao openKylin em scripts de teste/integração. Não foram encontrados pacotes Kylin/UKUI pelo APT nem repositórios Kylin na inspeção. O rootfs original não apresentou caminhos Kylin/UKUI. Esses números são armazenamento, não RAM; não representam o peso de uma base nova ou de todos os serviços migrados. Na medição de 11/12 nenhum pacote foi removido, nenhum openKylin desligado ou apagado; esta situação histórica foi superada pelo recibo de 16/12 acima.
 
 - [ ] Reutilizar o instalador, a interface React e o catálogo do [Harness existente](ARQUITETURA/INSTINTO-SUPERIOR-HARNESS-MODULOS.md); preservar Electron/IPC e inventariar rotas WSL, scripts de serviços, dados e dependências reais para integrar o Linux mínimo à casca existente.
 - [ ] Validar em DEV CASA uma imagem oficial Ubuntu Base 24.04 LTS limpa, sem GTK/UKUI/WebKitGTK/Mesa quando dispensáveis, com identificação, hash e versão; importar em WSL2 de forma isolada, sem substituir a instância vigente. Medir rootfs, VHDX, RAM/CPU em repouso e sob carga; 200–500 MB para base enxuta e até 1 GB como metas exploratórias, não promessa de peso para Hermes, Docker ou toolchains completos.
 - [ ] Reutilizar a interface Windows existente (React + Electron + Chromium) e a API/MCP/WSL nativos para ciclo de vida do Linux e serviços. Provar estado real, logs, readiness, cancelamento, recuperação e autorização por ação; não expor shell irrestrito ao renderer nem duplicar serviço Docker existente.
-- [ ] Migrar apenas serviços/dados necessários, preservar a instalação atual e comprovar autonomia sem openKylin (incluindo referências legadas, dependências, sessão, rede e reinício). Comparar a paridade do Harness, Hermes, Cockpit, MCP e Forja; manter rollback antes de qualquer troca definitiva ou exclusão.
+- [ ] Reconciliar dependências, dados e serviços necessários a partir de fontes/owners preservados e comprovar autonomia sem openKylin (referências legadas, sessão, rede, reinício, terminal e modo visual opcional). Comparar a paridade do Harness, Hermes, Cockpit, MCP e Forja; testar rollback da integração própria, sem restaurar automaticamente a distribuição já excluída.
 - [ ] Avaliar o empacotamento empresarial futuro: produto privado primeiro, ganhos reais de instalação, custo, RAM/disco, suporte e manutenção; distribuição a terceiros somente por decisão posterior, recorte/licenças aplicáveis e proteção do Core proprietário. Não incluir segredos nem métodos privados em artefato comercial.
 
-**Estado:** intenção registrada, implementação futura; não altera prioridades vigentes nem autoriza instalação, migração, desligamento, exclusão ou distribuição. Mantém a decisão empresarial de 10/12 e a [lembrança empresarial](CONSCIENCIA/LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). `BASE_LIMPA=FUTURE | ELECTRON_CHROMIUM=KEEP_CURRENT | TAURI_MIGRATION=DEFERRED | TAURI_PARITY=UNPROVEN | WSL_INDEPENDENCE=UNPROVEN | ONE_SYSTEM_ONLY=true | CORE_PRIVATE=true | FIXED_POINT_FUTURE=NOT_PROVEN`. **NEXT_CURSOR:** inventário de dependências do Harness atual → bancada Ubuntu Base limpa → medição comparativa → migração isolada com Electron preservado → contraprova sem openKylin → decisão de promoção do CHEFE. Tauri não é pré-requisito.
+**Estado atualizado (16/12/2026):** aposentadoria do openKylin da Casa comprovada; integração e empacotamento da distribuição própria seguem pendentes de homologação. Mantém a decisão empresarial de 10/12 e a [lembrança empresarial](CONSCIENCIA/LEMBRANCAS/01-cabeca-intencao/2026-11-30-FOCO-EMPRESARIAL-REINVESTIMENTO.md). `OPENKYLIN_CASA=REMOVIDO | DISTROS_PROPRIAS=REGISTRADAS_PARADAS | BASE_LIMPA=VALIDACAO_PENDENTE | ELECTRON_CHROMIUM=KEEP_CURRENT | TAURI_MIGRATION=DEFERRED | WSL_INDEPENDENCE=UNPROVEN | ONE_SYSTEM_ONLY=true | CORE_PRIVATE=true | FIXED_POINT_MIGRACAO=NOT_PROVEN`. **NEXT_CURSOR:** inventário de referências ativas e owners → validar seleção/artefato do instalador → testar terminal e visual opcional → contraprovar dependências e paridade sem openKylin → promover delta aprovado. Tauri não é pré-requisito.
 <!-- /CENTRALDARK_HARNESS_WSL_MINIMAL_INTENCAO_20261211 -->
 
 
@@ -1322,7 +1351,7 @@ Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBR
 - [ ] Academia e arena para prática deliberada, simulação, avaliação, correção e evolução. Aprender a consultar fontes, interpretar, planejar, executar, contraprovar e reaplicar. Não prometer retreinamento de pesos: memória, skills e experiências externas ao modelo são mecanismos distintos; eventual fine-tuning exige decisão e avaliação próprias.
 
 ##### F — Forja, criação e programação
-- [ ] Setor Forja como representação e acesso ao ambiente real de desenvolvimento: IDE/editor, terminal, arquivos, GitHub, CI, sites, aplicativos, ferramentas, construção, testes e deploy autorizado. Integrar Casa/Forja openKylin/VPS de acordo com capacidade, mantendo os owners, Git e evidências reais.
+- [ ] Setor Forja como representação e acesso ao ambiente real de desenvolvimento: IDE/editor, terminal, arquivos, GitHub, CI, sites, aplicativos, ferramentas, construção, testes e deploy autorizado. Integrar DEV CASA/Linux próprio/VPS de acordo com capacidade, mantendo os owners, Git e evidências reais.
 - [ ] Missões de programação podem nascer no mundo virtual e terminar em código, PR, commit, build ou serviço comprovado. A apresentação não substitui revisão, testes, autorização e verificação. Não transformar cada mudança em um novo projeto.
 
 ##### G — Game, mundo persistente e RPG cooperativo
@@ -1347,7 +1376,7 @@ Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBR
 - [ ] Registrar contexto, precondições, comandos, entradas/saídas, versões, limitações e exemplos negativos; distinguir receita candidata de skill homologada. Avaliar retenção entre sessões e consumo real. Transferência jogo→vida real exige teste independente em tarefa real autorizada; XP não comprova competência por si só.
 
 ##### L — Linux, virtualização e laboratório Nebula
-- [ ] Avaliar arquitetura observada do Ragnarok Offline: casca Electron, cliente WebGL/roBrowser, servidor Linux rAthena/MariaDB em microVM Nebula, host Windows via WHP; distinguir jogo web de transporte de desktop Linux. Usar como referência de empacotamento leve, isolamento e execução local/remota, não como obrigação de trocar WSL2/openKylin.
+- [ ] Avaliar arquitetura observada do Ragnarok Offline: casca Electron, cliente WebGL/roBrowser, servidor Linux rAthena/MariaDB em microVM Nebula, host Windows via WHP; distinguir jogo web de transporte de desktop Linux. Usar como referência de empacotamento leve, isolamento e execução local/remota, não como obrigação de trocar WSL2 ou reativar o openKylin histórico.
 - [ ] Avaliar Nebula v0.2.7, viewer nativo, framebuffer e input, GPU/driver, latência, áudio, persistência, boot/restart e isolamento versus WSLg. Reusar perfis adaptativos e distribuição WSL/ISO/remota do item 62. Não assumir compatibilidade entre glibc/musl, que preview React equivale a Tauri integral ou que VM de laboratório prova capacidade comercial.
 
 ##### M — Modos de experiência em uma interface
@@ -1355,7 +1384,7 @@ Referência de intenção: [Foco empresarial e reinvestimento](CONSCIENCIA/LEMBR
 - [ ] Exemplo: alternar de jogo para atendimento técnico, depois para chat com agente, navegador/site ou administração sem trocar de produto; cliente não precisa instalar tudo. Integrar capacidades progressivamente em vez de colocar todos os módulos obrigatoriamente na mesma janela.
 
 ##### N — Nuvem, Casa, Forja e distribuição adaptativa
-- [ ] Mesmo Core e catálogo lógico nos perfis Windows Lite/Native, WSL2/openKylin, Linux nativo/ISO, Web, VPS própria e infraestrutura CentralDark. Roteamento por hardware, conexão, autorização e ferramenta real, preservando limites locais/remotos. Usar o item 62 para provisionamento, VMs por cliente, GPU, recursos, RAM, custo e reinvestimento; sem outro owner.
+- [ ] Mesmo Core e catálogo lógico nos perfis Windows Lite/Native, WSL2/Linux próprio CentralDark, Linux nativo/ISO, Web, VPS própria e infraestrutura CentralDark. Roteamento por hardware, conexão, autorização e ferramenta real, preservando limites locais/remotos. Usar o item 62 para provisionamento, VMs por cliente, GPU, recursos, RAM, custo e reinvestimento; sem outro owner.
 - [ ] Clientes com PCs leves podem operar pela URL/app; avaliar streaming/renderização local/remota e disponibilização de servidores Linux do jogo na Forja/VPS sem instalar outro motor quando o existente servir. Medir uso simultâneo de jogo, agentes e serviços, recuperação após falha e custos antes de escalar.
 
 ##### O — OpenBot, coordenação de tarefas e rotinas

@@ -3457,9 +3457,15 @@ display:
     clarify: "질문 중"
     memory: "메모리 업데이트 중"
     todo_list: "작업 업데이트 중"
+    computer_use: "Computer Use"
   verb_connector:
     search: " — "
     default: " "
+  bridge_labels:
+    tool_search: "Searching tools"
+    tool_describe: "Reading tool details"
+    count_one: "{count} tool"
+    count_many: "{count} tools"
   bridge_generating:
     tool_call: "도구 호출"
     tool_search: "도구 검색"
