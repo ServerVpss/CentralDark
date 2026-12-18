@@ -3481,12 +3481,12 @@ cli:
     discarded: "Worktree removida e alterações descartadas: {path}"
 display:
   verb:
-    web_search: "Garimpando"
-    web_extract: "Bebendo da fonte"
+    web_search: "Garimpando na internet"
+    web_extract: "Extraindo informações da internet"
     browser_navigate: "Navegando"
     browser_click: "Clicando"
     browser_type: "Digitando"
-    read_file: "Bebendo da fonte"
+    read_file: "Lendo arquivos"
     write_file: "Escrevendo a parada"
     patch: "Curando a ferida"
     search_files: "Garimpando"
@@ -3505,9 +3505,15 @@ display:
     clarify: "Perguntando"
     memory: "Atualizando memória"
     todo_list: "Traçando a resenha"
+    computer_use: "Pilotando a bancada"
   verb_connector:
     search: " por "
     default: " "
+  bridge_labels:
+    tool_search: "Garimpando ferramentas"
+    tool_describe: "Lendo detalhes das ferramentas"
+    count_one: "{count} ferramenta"
+    count_many: "{count} ferramentas"
   bridge_generating:
     tool_call: "uma chamada de ferramenta"
     tool_search: "uma busca de ferramentas"
@@ -3545,9 +3551,9 @@ display:
   cute:
     verb:
       search: "Garimpando"
-      fetch: "Bebendo da fonte"
+      fetch: "Extraindo informações da internet"
       terminal: "Botando pra torar"
-      read: "Bebendo da fonte"
+      read: "Lendo arquivos"
       write: "Escrevendo a parada"
       patch: "Curando a ferida"
       find: "Garimpando"
