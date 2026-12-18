@@ -70,24 +70,48 @@ export async function connectDevice({
   let session = storage.load();
   const capabilities = { runtime: "node", remote_execution: "not_verified" };
 
-  async function heartbeatOnce() {
-    const response = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
+  // "ok" | "auth" (sessão rejeitada; renovar/parear) | "unavailable" (Gateway fora; aguardar e repetir)
+  async function heartbeatAttempt() {
+    let response;
+    try { response = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token); }
+    catch { return "unavailable"; }
     const body = await response.json().catch(() => null);
-    if (response.ok && body?.ok === true && body.device_id === session.device_id) return true;
+    if (response.ok && body?.ok === true && body.device_id === session.device_id) return "ok";
     if (response.status === 401 && session.refresh_token) {
-      const refreshed = await post(fetchImpl, "/device/token/refresh", {}, session.refresh_token);
+      let refreshed;
+      try { refreshed = await post(fetchImpl, "/device/token/refresh", {}, session.refresh_token); }
+      catch { return "unavailable"; }
       const data = await refreshed.json().catch(() => null);
-      if (!refreshed.ok || data?.ok !== true || data.device_id !== session.device_id || !opaque.test(data.token || "")) return false;
+      if (!refreshed.ok || data?.ok !== true || data.device_id !== session.device_id || !opaque.test(data.token || "")) return "auth";
       session = { ...session, token: data.token, token_expires_at: data.token_expires_at || session.token_expires_at };
       storage.save(session);
-      const retry = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
-      const retryBody = await retry.json().catch(() => null);
-      return retry.ok && retryBody?.ok === true && retryBody.device_id === session.device_id;
+      try {
+        const retry = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
+        const retryBody = await retry.json().catch(() => null);
+        return retry.ok && retryBody?.ok === true && retryBody.device_id === session.device_id ? "ok" : "auth";
+      } catch { return "unavailable"; }
+    }
+    return response.status >= 500 ? "unavailable" : "auth";
+  }
+
+  // Reinício do Gateway não encerra o cliente: a mesma sessão é reutilizada
+  // com espera crescente (backoff) até o Gateway responder ou a sessão ser rejeitada.
+  async function heartbeatWithRetry() {
+    let attempt = 0;
+    while (!aborted()) {
+      const result = await heartbeatAttempt();
+      if (result === "ok") return true;
+      if (result === "auth") return false;
+      attempt++;
+      const wait = Math.min(1000 * 2 ** attempt, 30000);
+      notify("Gateway indisponível; tentando reconectar em " + Math.round(wait / 1000) + "s (sessão do dispositivo preservada).");
+      await delay(wait);
     }
     return false;
   }
 
-  if (!session || !(await heartbeatOnce().catch(() => false))) {
+  if (!session || !(await heartbeatWithRetry())) {
+    if (aborted()) return { connected: false, device_id: session?.device_id || null, heartbeats: 0 };
     const pair = await json(await post(fetchImpl, "/device/pair/start", {
       device_name: String(deviceName).slice(0, 160), executor: "remote-bridge", surface: "tauri-windows-tray",
     }), "Não foi possível iniciar o pareamento");
@@ -128,7 +152,7 @@ export async function connectDevice({
       token_expires_at: approved.token_expires_at || null, device_name: String(deviceName).slice(0, 160),
     };
     storage.save(session);
-    if (!(await heartbeatOnce())) throw new Error("O servidor não confirmou o heartbeat do dispositivo.");
+    if (!(await heartbeatWithRetry())) throw new Error("O servidor não confirmou o heartbeat do dispositivo.");
   }
 
   notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
@@ -136,7 +160,18 @@ export async function connectDevice({
   while (!aborted() && beats < maxHeartbeats) {
     await delay(heartbeatMs);
     if (aborted()) break;
-    if (!(await heartbeatOnce().catch(() => false))) throw new Error("Heartbeat não confirmado. Verifique a conexão e inicie novamente.");
+    let result = await heartbeatAttempt();
+    if (result === "auth") throw new Error("Sessão do dispositivo expirada ou revogada; inicie novamente para parear.");
+    let attempt = 0;
+    while (result === "unavailable" && !aborted()) {
+      attempt++;
+      const wait = Math.min(1000 * 2 ** attempt, 30000);
+      notify("Gateway indisponível; tentando reconectar em " + Math.round(wait / 1000) + "s (sessão do dispositivo preservada).");
+      await delay(wait);
+      result = await heartbeatAttempt();
+      if (result === "auth") throw new Error("Sessão do dispositivo expirada ou revogada; inicie novamente para parear.");
+    }
+    if (aborted()) break;
     beats++;
   }
   return { connected: true, device_id: session.device_id, heartbeats: beats };

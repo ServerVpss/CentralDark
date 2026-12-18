@@ -42,6 +42,33 @@ function mockFetch(calls) {
   };
 }
 
+test("Gateway indisponível no início: a mesma sessão reconecta sem novo pareamento", async () => {
+  let beats = 0;
+  let pairStarts = 0;
+  const saved0 = { device_id: deviceId, token, refresh_token: refresh, device_name: "SEGREDO" };
+  const fetchImpl = async (url, init = {}) => {
+    const u = new URL(url);
+    if (u.pathname === "/api/mcp-info") return new Response(JSON.stringify({
+      protocol: REMOTE_PROTOCOL, supabaseUrl: SUPABASE_ORIGIN, supabasePublishableKey: "sb_publishable_example", pairingOnly: true,
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (u.pathname === "/device/pair/start") { pairStarts++; return new Response("{}", { status: 500 }); }
+    if (u.pathname === "/device/heartbeat") {
+      beats++;
+      if (beats <= 2) throw new TypeError("fetch failed");
+      return new Response(JSON.stringify({ ok: true, device_id: deviceId }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    return new Response("{}", { status: 404 });
+  };
+  const result = await connectDevice({
+    fetchImpl, openBrowser: async () => {}, notify: () => {}, delay: async () => {},
+    deviceName: "SEGREDO", storage: { load: () => saved0, save: () => {} },
+    heartbeatMs: 1, maxHeartbeats: 1,
+  });
+  assert.equal(result.device_id, deviceId);
+  assert.equal(pairStarts, 0);
+  assert.ok(beats >= 3);
+});
+
 test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens", async () => {
   const calls = [];
   let saved = null;
