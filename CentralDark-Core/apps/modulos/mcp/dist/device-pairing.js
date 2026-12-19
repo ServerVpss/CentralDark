@@ -6,6 +6,7 @@ import express from "express";
 import { DESKTOP_SURFACE, getCentralDarkSupabaseAuthConfig, getDesktopPairingConfig } from "./desktop-pairing-config.js";
 const DEFAULT_TTL_MS = 2 * 60_000;
 const DEFAULT_STALE_MS = 45_000;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_DEVICE_TOKEN_TTL_MS = Number(process.env.CENTRALDARK_DEVICE_TOKEN_TTL_MS || 30 * 24 * 60 * 60_000);
 const DEFAULT_REGISTRY_PATH = process.env.CENTRALDARK_DEVICE_REGISTRY_PATH || join(homedir(), ".centraldark", "mcp-device-registry.json");
 const sha256 = (value) => createHash("sha256").update(String(value)).digest("hex");
@@ -389,19 +390,20 @@ export function createDevicePairingRouter(options = {}) {
             return null;
         if (row.bound_session_id === undefined)
             return null;
-        return row.id;
+        return { id: row.id, boundSessionId: row.bound_session_id };
     }
     router.get("/calls/pending", async (req, res) => {
         const device = store.authenticateDevice(bearerFrom(req));
         if (!device)
             return res.status(401).json({ ok: false, error: "invalid_device_token" });
-        const supabaseDeviceId = await resolveSupabaseDeviceId(device);
-        if (!supabaseDeviceId)
+        const binding = await resolveSupabaseDeviceId(device);
+        if (!binding)
             return res.json({ ok: true, calls: [] });
+        const supabaseDeviceId = binding.id;
         let out;
         // #OBSERVACOES# @owner: MCP pairing | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
-        // @last_updated: 2026-12-19T21:00:03Z | @implementado: claim legado exclui chamadas vinculadas a sessão.
-        // @pendente: rota RPC; @next_cursor: integrar autenticação, claim e resultado RPC.
+        // @last_updated: 2026-12-19T21:18:46Z | @implementado: claim legado isolado e claim RPC de leitura.
+        // @pendente: bind e enqueue no Gateway; @next_cursor: provar integração real autorizada.
         try {
             out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&request_session_id=is.null&select=*&order=created_at.asc&limit=5`, { method: "GET" });
         }
@@ -431,6 +433,37 @@ export function createDevicePairingRouter(options = {}) {
             if (claimed?.data?.[0])
                 calls.push(claimed.data[0]);
         }
+        if (binding.boundSessionId && calls.length < 5) {
+            const query = new URLSearchParams({ device_id: `eq.${supabaseDeviceId}`, user_id: `eq.${device.owner_user_id}`,
+                status: "eq.pending", request_session_id: "not.is.null", tool_name: "eq.list_processes",
+                select: "id,tool_name", order: "created_at.asc", limit: String(5 - calls.length) });
+            const pending = await supabaseRest(`/rest/v1/mcp_remote_calls?${query}`, { method: "GET" }).catch(() => null);
+            if (!pending || pending.status >= 400 || !Array.isArray(pending.data)) {
+                if (calls.length)
+                    return res.json({ ok: true, calls, warning: "remote_rpc_pending_unavailable" });
+                return res.status(502).json({ ok: false, error: "remote_rpc_pending_unavailable" });
+            }
+            for (const row of pending.data) {
+                if (row.tool_name !== "list_processes" || !UUID_PATTERN.test(row.id || ""))
+                    continue;
+                const claimed = await supabaseRest("/rest/v1/rpc/mcp_commander_claim", { method: "POST",
+                    body: { p_user: device.owner_user_id, p_session: binding.boundSessionId,
+                        p_device: supabaseDeviceId, p_call: row.id } }).catch(() => null);
+                if (!claimed || claimed.status >= 400) {
+                    if (calls.length)
+                        return res.json({ ok: true, calls, warning: "remote_rpc_claim_unavailable" });
+                    return res.status(502).json({ ok: false, error: "remote_rpc_claim_unavailable" });
+                }
+                if (claimed.data === null)
+                    continue;
+                const result = claimed.data;
+                if (result?.call_id !== row.id || result?.device_id !== supabaseDeviceId ||
+                    result?.tool_name !== "list_processes" || !UUID_PATTERN.test(result?.claim_id || ""))
+                    return calls.length ? res.json({ ok: true, calls, warning: "remote_rpc_claim_invalid" })
+                        : res.status(502).json({ ok: false, error: "remote_rpc_claim_invalid" });
+                calls.push({ ...result, id: result.call_id });
+            }
+        }
         return res.json({ ok: true, calls });
     });
     router.post("/calls/:callId/result", async (req, res) => {
@@ -440,13 +473,35 @@ export function createDevicePairingRouter(options = {}) {
         const status = req.body?.status;
         if (status !== "completed" && status !== "failed")
             return res.status(400).json({ ok: false, error: "invalid_call_status" });
-        const supabaseDeviceId = await resolveSupabaseDeviceId(device);
-        if (!supabaseDeviceId)
+        const binding = await resolveSupabaseDeviceId(device);
+        if (!binding)
             return res.status(404).json({ ok: false, error: "call_not_found_or_not_pending" });
+        const supabaseDeviceId = binding.id;
         // Contrato do banco: executing (com o claim da busca) -> completed/failed.
         const claimId = typeof req.body?.claim_id === "string" ? req.body.claim_id : "";
         if (!claimId)
             return res.status(400).json({ ok: false, error: "claim_id_required" });
+        if (binding.boundSessionId) {
+            const query = new URLSearchParams({ id: `eq.${req.params.callId}`, device_id: `eq.${supabaseDeviceId}`,
+                user_id: `eq.${device.owner_user_id}`, request_session_id: "not.is.null", select: "id,tool_name", limit: "1" });
+            const lookup = await supabaseRest(`/rest/v1/mcp_remote_calls?${query}`, { method: "GET" }).catch(() => null);
+            if (!lookup || lookup.status >= 400 || !Array.isArray(lookup.data))
+                return res.status(502).json({ ok: false, error: "remote_rpc_lookup_unavailable" });
+            if (lookup.data.length) {
+                if (lookup.data.length !== 1 || lookup.data[0].id !== req.params.callId || lookup.data[0].tool_name !== "list_processes")
+                    return res.status(403).json({ ok: false, error: "remote_rpc_tool_unavailable" });
+                const finish = await supabaseRest("/rest/v1/rpc/mcp_commander_finish", { method: "POST", body: {
+                        p_user: device.owner_user_id, p_session: binding.boundSessionId, p_device: supabaseDeviceId,
+                        p_call: req.params.callId, p_claim: claimId, p_status: status, p_result: req.body?.result ?? null,
+                        p_error: typeof req.body?.error_message === "string" ? req.body.error_message.slice(0, 500) : null
+                    } }).catch(() => null);
+                if (!finish || finish.status >= 400)
+                    return res.status(502).json({ ok: false, error: "remote_rpc_finish_unavailable" });
+                if (finish.data !== true)
+                    return res.status(409).json({ ok: false, error: "call_submit_failed" });
+                return res.json({ ok: true, call: { id: req.params.callId, status } });
+            }
+        }
         let out;
         try {
             out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=eq.executing&claim_id=eq.${encodeURIComponent(claimId)}&request_session_id=is.null`, {

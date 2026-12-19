@@ -15,7 +15,7 @@ sem revogação e com validade futura. Nomes duplicados no registro local ou
 banco são recusados. Para registros legados sem grant, o mapeamento único por
 nome permanece compatível; não é prova de vínculo nem de autorização RPC.
 O contrato `mcp_commander_bind` do PR #2236 aceita o UUID de pareamento como
-`p_device`, mas a API ainda não cria esse vínculo nem despacha chamadas RPC.
+`p_device`, mas a API ainda não cria esse vínculo nem enfileira chamadas RPC.
 
 `@code_ref`: `src/device-pairing.js` · `@last_updated`: 2026-12-19T21:12:07Z.
 Autenticação para fila e heartbeat exigem expiração de token válida e futura.
@@ -26,7 +26,7 @@ novo pareamento depende do contrato já existente, não é uma execução remota
 A consulta de resultado para conta com sessão verificada usa o RPC
 `mcp_commander_result`, limitado à mesma conta, sessão e chamada; se a chamada
 não existir no RPC, consulta a fila legada isolada. Erro do RPC não vira
-resultado legado. Bind, enqueue, claim e finish continuam pendentes.
+resultado legado. Bind e enqueue continuam pendentes.
 
 `@code_ref`: `src/oauth.js`, `src/index.js` · `@last_updated`: 2026-12-19T20:57:34Z.
 Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
@@ -37,10 +37,17 @@ concessão para ferramentas ou dispositivos. A integração dos RPCs continua pe
 O polling e a conclusão legados aceitam apenas chamadas com
 `request_session_id` nulo. Chamadas vinculadas a sessão RPC não podem ser
 reivindicadas, consultadas ou concluídas pela rota legada. O esquema precisa incluir essa
-coluna; se não incluir, o acesso falha fechado. A rota RPC permanece pendente.
+coluna; se não incluir, o acesso falha fechado.
 Falha durante o claim retorna erro se nenhuma chamada foi reivindicada; se
 outras já foram reivindicadas, entrega-as com aviso para não perdê-las. Uma
 falha de comunicação não prova se o claim afetado ocorreu.
+
+`@code_ref`: `src/device-pairing.js` · `@last_updated`: 2026-12-19T21:18:46Z.
+Para um dispositivo pareado com UUID e grant compatíveis, o polling pode usar
+`mcp_commander_claim` e `mcp_commander_finish` exclusivamente para chamadas
+`list_processes` já presentes na fila RPC. O cliente recebe `id`, `claim_id`
+e o contrato de resultado existente. A API não cria grants ou chamadas RPC;
+`start_process` continua bloqueado. Testes locais não provam runtime publicado.
 
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
