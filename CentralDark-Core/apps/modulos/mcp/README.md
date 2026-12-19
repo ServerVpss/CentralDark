@@ -113,3 +113,15 @@ Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
 ao dispatcher administrativo existente. Exige conta proprietária, dispositivo
 online e opt-in anunciado no heartbeat. Permanece em revisão no manifesto:
 sem os gates e a compensação reais, não pode ser executado.
+
+## Reconciliação do Gateway — 2026-12-19
+
+`@code_ref` `dist/`, `tests/account-oauth.test.mjs`,
+`tests/admin-guard-core.test.mjs`, `tests/mcp-readonly-dispatch.test.mjs`,
+`tests/pairing-consent-flow.test.mjs` · `@last_updated` 2026-12-19T00:23:55Z:
+o build recompila o `dist` a partir do `src` na revisão base `1e38f052`.
+As fixtures de teste acompanham a origem Supabase atual, a verificação de
+conta no pareamento e as contagens atuais do manifesto. O teste administrativo
+também exige que `centraldark_device_start_notepad` permaneça em quarentena;
+nenhuma aprovação foi alterada. Testes locais de OAuth, auditoria, catálogo,
+pareamento e dispatcher não demonstram deploy ou chamada autenticada real.
