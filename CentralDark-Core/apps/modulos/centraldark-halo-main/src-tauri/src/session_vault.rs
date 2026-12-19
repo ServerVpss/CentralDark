@@ -92,10 +92,16 @@ fn session_file() -> Result<PathBuf, String> {
     let mut path = dirs::data_local_dir().ok_or("LOCAL_DATA_UNAVAILABLE")?;
     path.push("CentralDark");
     path.push("AgenteRemoto");
-    path.push("supabase-session.dpapi");
+    path.push(SESSION_FILE_NAME);
     Ok(path)
 }
 
+/// #OBSERVACOES# @owner: Agente Remoto / cofre DPAPI
+/// @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
+/// @last_updated: 2026-12-19T04:39:17.968Z
+/// @implementado: cofre self-hosted separado; preserva a sessao legada do projeto hospedado.
+/// @pendente: confirmar login e refresh com a mesma identidade do MCP.
+/// @next_cursor: validar user.id, refresh e consentimento do dispositivo.
 /// !RASTRO: verifica presenca do formato minimo de sessao Supabase.
 /// LIMITE: formato valido nao significa token ainda autentico; refresh e obrigatorio.
 fn valid_session(value: &Value) -> bool {
@@ -187,6 +193,8 @@ use serde_json::json;
 use std::sync::Mutex as PairMutex;
 use std::time::Duration;
 
+const AUTH_ORIGIN: &str = "https://supabase.centralldark.com";
+const SESSION_FILE_NAME: &str = "supabase-session.selfhost.dpapi";
 const MCP_ORIGIN: &str = "https://mcp.centralldark.com";
 const MCP_PAIR_CONSENT_PATH: &str = "/mcp-autorizar";
 const MCP_PAIRING_ROUTE_HEADER: &str = "x-centraldark-pairing-route";
@@ -215,6 +223,37 @@ mod mcp_pair_consent_tests {
         assert!(!is_mcp_pair_consent(&base.join("/mcp-autorizar#fragment").unwrap()));
     }
 }
+
+#[cfg(test)]
+mod shared_supabase_auth_tests {
+    use super::{AUTH_ORIGIN, SESSION_FILE_NAME};
+    use serde_json::Value;
+
+    #[test]
+    fn embedded_auth_config_matches_the_mcp_gateway() {
+        let raw = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../public/centraldark-auth-public.json"));
+        let config: Value = serde_json::from_str(raw).expect("public auth config must be valid JSON");
+        assert_eq!(config.get("url").and_then(Value::as_str), Some(AUTH_ORIGIN));
+        let key = config.get("publishableKey").and_then(Value::as_str).unwrap_or_default();
+        assert!(key.starts_with("eyJ") || key.starts_with("sb_publishable_"));
+        assert!(!key.starts_with("sb_secret_"));
+    }
+
+    #[test]
+    fn selfhost_session_file_does_not_overwrite_the_legacy_vault() {
+        assert_eq!(SESSION_FILE_NAME, "supabase-session.selfhost.dpapi");
+        assert_ne!(SESSION_FILE_NAME, "supabase-session.dpapi");
+    }
+
+    #[test]
+    fn tauri_csp_uses_the_same_supabase_host_for_https_and_realtime() {
+        let csp = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.conf.json"));
+        assert!(csp.contains("https://supabase.centralldark.com"));
+        assert!(csp.contains("wss://supabase.centralldark.com"));
+        assert!(!csp.contains("lyoigsqluyktoclwdaft.supabase.co"));
+    }
+}
+
 const PAIR_CLIENT: &str = "centraldark.remote-bridge";
 const DEVICE_REPAIR_REQUIRED: &str = "DEVICE_REPAIR_REQUIRED";
 
@@ -349,7 +388,6 @@ pub(crate) async fn agent_supabase_auth_request(
     let public_config: Value = serde_json::from_str(include_str!(
         concat!(env!("CARGO_MANIFEST_DIR"), "/../public/centraldark-auth-public.json")
     )).map_err(|_| "SUPABASE_AUTH_CONFIG_INVALID")?;
-    const AUTH_ORIGIN: &str = "https://lyoigsqluyktoclwdaft.supabase.co";
     if public_config.get("url").and_then(Value::as_str) != Some(AUTH_ORIGIN) {
         return Err("SUPABASE_AUTH_ORIGIN_INVALID".into());
     }
