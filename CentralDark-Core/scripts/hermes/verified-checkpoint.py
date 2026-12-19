@@ -166,7 +166,7 @@ def atomic(path, payload):
         if os.path.exists(tmp):
             os.unlink(tmp)
 
-def read_chain(folder):
+def read_chain(folder, plan_events=None):
     journal = folder / "events.jsonl"
     previous = "0" * 64
     current, failed = None, None
@@ -184,6 +184,8 @@ def read_chain(folder):
                     stop("JOURNAL_HASH_CHAIN_INVALID_LINE_%s" % count, 3)
                 event["sha256"] = hash_value
                 previous = hash_value
+                if plan_events is not None:
+                    plan_events.append(event)
                 if event.get("outcome") == "VERIFIED":
                     current = event
                     passed += 1
@@ -283,6 +285,94 @@ def step(folder, mission, step_id, cursor, argv, expect, verifier, intent, timeo
                       "receipt_sha256": record["sha256"], "log_id": ident}, ensure_ascii=False))
     return passed
 
+# #OBSERVACOES# | owner: scripts/hermes/verified-checkpoint.py
+# RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL | 2026-12-19
+# Opt-in dependency plans use the existing journal and executable plan authority.
+# Each declared dependency must be backed by an actual verified step in this plan.
+def execute_dependency_plan(folder, args, obj, steps, plan_hash):
+    import importlib.util
+
+    known = set()
+    for item in steps:
+        deps = item.get("depends_on")
+        argv, check = item.get("argv"), item.get("verify_argv")
+        expect = item.get("expect")
+        if (not isinstance(deps, list) or any(not isinstance(d, str) or d not in known for d in deps)
+                or len(set(deps)) != len(deps)):
+            stop("PLAN_DEPENDENCIES_INVALID")
+        if not isinstance(argv, list) or not argv or not all(isinstance(x, str) for x in argv) or not argv[0]:
+            stop("PLAN_ARGV_INVALID")
+        if check is not None and (not isinstance(check, list) or not check or not all(isinstance(x, str) for x in check)):
+            stop("PLAN_VERIFY_ARGV_INVALID")
+        if expect is not None and not isinstance(expect, str):
+            stop("PLAN_EXPECT_INVALID")
+        if not expect and not check:
+            stop("PROOF_REQUIRED_EXPECT_OR_VERIFY")
+        if not isinstance(obj.get("attribution", {}), dict) or not isinstance(item.get("attribution", {}), dict):
+            stop("PLAN_ATTRIBUTION_INVALID")
+        normalize_attribution({**obj.get("attribution", {}), **item.get("attribution", {})})
+        known.add(item["id"])
+
+    events = []
+    read_chain(folder, events)
+    verified = {}
+    indices = {item["id"]: idx for idx, item in enumerate(steps)}
+    for event in events:
+        sid = event.get("step")
+        if (event.get("plan_sha256") != plan_hash or sid not in indices
+                or event.get("step_index") != indices[sid]
+                or event.get("cwd") != str(Path(args.cwd).resolve())
+                or sid in verified):
+            stop("PLAN_CHECKPOINT_SCOPE_MISMATCH", 3)
+        if event.get("outcome") == "VERIFIED":
+            verified[sid] = event["sha256"]
+
+    resolver = Path(__file__).resolve().parent.parent / "trigger-fabric" / "centraldark_master_cycle.py"
+    if not resolver.is_file():
+        stop("CONTINUITY_RESOLVER_UNAVAILABLE")
+    spec = importlib.util.spec_from_file_location("centraldark_master_cycle", resolver)
+    master = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(master)
+    atomic(folder / "active-plan.json", obj)
+
+    for idx, item in enumerate(steps):
+        sid = item["id"]
+        if sid in verified:
+            continue
+        requirements = [
+            {"id": d, "required": True, "status": "PASS", "evidence": verified[d]}
+            if d in verified else
+            {"id": d, "required": True, "status": "PENDING",
+             "evidence": "plan:" + plan_hash + ":unverified:" + d,
+             "resume_condition": "verified step " + d}
+            for d in item["depends_on"]
+        ]
+        # The resolver only restricts the already-invoked plan; it grants no permissions.
+        front = {"id": sid, "action": sid, "authorized": True, "requirements_complete": True,
+                 "requirements": requirements,
+                 "routes": [{"id": "verified-checkpoint", "authorized": True, "available": True,
+                             "evidence": "existing plan executor:" + plan_hash}]}
+        decision = master.resolve_execution_continuity([front], active=True, intent_ok=True)
+        print(json.dumps({"step": sid, "continuity_decision": decision}, ensure_ascii=False))
+        if decision["ready_fronts"] != [sid]:
+            continue
+        remaining = [other["id"] for other in steps if other["id"] != sid and other["id"] not in verified]
+        cursor = remaining[0] if remaining else "COMPLETO"
+        if step(folder, args.mission, sid, cursor, item["argv"], item.get("expect"),
+                item.get("verify_argv"), obj.get("intent", ""), args.timeout, args.cwd,
+                plan_hash, idx, {**obj.get("attribution", {}), **item.get("attribution", {})}):
+            _, latest, _, _, _ = read_chain(folder)
+            if not latest or latest.get("step") != sid or latest.get("plan_sha256") != plan_hash:
+                stop("PLAN_STEP_PROOF_MISSING", 3)
+            verified[sid] = latest["sha256"]
+
+    pending = [item["id"] for item in steps if item["id"] not in verified]
+    print(json.dumps({"ok": not pending, "status": "PLAN_PENDING" if pending else "PLAN_COMPLETE",
+                      "mission": args.mission, "verified": len(verified), "pending": pending,
+                      "next_cursor": pending[0] if pending else "COMPLETO", "plan_sha256": plan_hash}))
+    return not pending
+
+
 def main():
     cli = argparse.ArgumentParser(description="CentralDark Hermes: executar -> contraprovar -> checkpoint -> retomar")
     subs = cli.add_subparsers(dest="action", required=True)
@@ -344,6 +434,10 @@ def main():
             _, current, _, _, _ = read_chain(folder)
             if current and current.get("plan_sha256") != plan_hash:
                 stop("PLAN_CHANGED_USE_NEW_MISSION_OR_RECONCILE", 3)
+            if any("depends_on" in item for item in steps):
+                if not execute_dependency_plan(folder, args, obj, steps, plan_hash):
+                    raise SystemExit(1)
+                return
             start = current["step_index"] + 1 if current else 0
             atomic(folder / "active-plan.json", obj)
             if start > len(steps):

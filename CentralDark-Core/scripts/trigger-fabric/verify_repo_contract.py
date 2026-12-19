@@ -2568,6 +2568,38 @@ if tracked:
       'inheritance':'BY_CONTAINMENT_FROM_CANONICAL_OWNER',
     })
 
+# #OBSERVACOES# | @owner: scripts/trigger-fabric/verify_repo_contract.py
+# @doc_ref: RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL
+# @last_updated: 2026-12-19T17:48:16.624349+00:00
+# @escopo: vinculo global de continuidade; prova de contrato, nao de consumo runtime.
+check('RULES.md',[
+ 'dependency_isolation:',
+ 'wait_requires: ["EXACT_DEPENDENT_ACTION","APPLICABLE_MATERIAL_DEPENDENCY_OR_REQUIRED_GATE","CURRENT_EVIDENCE","RESUME_CONDITION"]',
+ 'optional_or_unrelated_pending_blocks_action: false',
+ 'block_only_dependent_action: true',
+ 'continue_independent_fronts: true',
+ 'pending_is_pass: false',
+ 'preserve_required_gates_and_permissions: true',
+], classification='UNIVERSAL_DEPENDENCY_ISOLATION_OWNER')
+check('CENTRALDARK_AI_BOOT.yaml',[
+ 'dependency_isolation_owner: "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL"',
+ 'dependency_isolation_field: "EXECUTION_FIRST_PROTOCOL.autonomous_resolution.dependency_isolation"',
+ 'wait_requires_material_dependency: true',
+ 'block_only_dependent_action: true',
+ 'continue_independent_fronts: true',
+ 'ESPERA_SEM_DEPENDENCIA_MATERIAL_COMPROVADA',
+], classification='UNIVERSAL_DEPENDENCY_ISOLATION_BOOT_BINDING')
+check('docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml',[
+ 'execution_continuity:',
+ 'owner: "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL"',
+ 'owner_field: "EXECUTION_FIRST_PROTOCOL.autonomous_resolution.dependency_isolation"',
+ 'wait_requires_material_dependency: true',
+ 'block_only_dependent_action: true',
+ 'continue_independent_fronts: true',
+ 'pending_is_pass: false',
+ 'preserve_required_gates_and_permissions: true',
+], classification='UNIVERSAL_DEPENDENCY_ISOLATION_MASTER_BINDING')
+
 # Derivacao de indice Jukebox pelo MESMO gate canonico de PR/push, sem workflow novo.
 # Reprova desordem A-Z, lacunas J001..JNNN, links, titulo/identidade e duplicatas.
 check_command(
