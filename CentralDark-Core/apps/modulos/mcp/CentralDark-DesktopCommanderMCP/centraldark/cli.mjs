@@ -8,6 +8,7 @@ const help = `CentralDark Desktop Commander MCP
 Uso:
   desktop-commander remote --check   Verificar configuração remota
   desktop-commander remote --pair-test  Confirmar pareamento e revogar sessão de teste
+  desktop-commander remote --notepad-inventory  Observar janelas locais sem alterá-las
   desktop-commander remote --help    Exibir esta ajuda
   desktop-commander remote           Conectar este dispositivo (pareamento + heartbeat)
 
@@ -23,6 +24,14 @@ const args = process.argv.slice(2);
 if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
     args[0] === "remote" && args.length === 2 && ["--help", "-h"].includes(args[1])) {
   console.log(help);
+} else if (args.length === 2 && args[0] === "remote" && args[1] === "--notepad-inventory") {
+  const { observeNotepadWindows } = await import("./notepad-windows.mjs");
+  const result = await observeNotepadWindows();
+  if (!result.ok) { console.error("PENDENTE: " + result.status); process.exitCode = 1; }
+  else {
+    console.log("Notepad local: " + result.processes.length + " processo(s), " + result.windows.length + " janela(s) visível(is).");
+    console.log("Observação parcial: não comprova geração de janela nem segurança de fechamento.");
+  }
 } else if (args.length === 2 && args[0] === "remote" && args[1] === "--pair-test") {
   try { await runPairingTest(); }
   catch (error) {

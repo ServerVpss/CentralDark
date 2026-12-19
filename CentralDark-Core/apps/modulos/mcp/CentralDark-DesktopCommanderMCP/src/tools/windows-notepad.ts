@@ -1,27 +1,31 @@
 import path from 'node:path';
 import { open, readdir, lstat, realpath } from 'node:fs/promises';
+// #OBSERVACOES# @owner: DesktopCommanderMCP | @doc_ref: centraldark/README.md
+// @last_updated: 2026-12-18T23:11:08Z | @implementado: trechos heurísticos locais opcionais.
+// @pendente: validação de TabState real e transporte remoto autorizado.
 
 const TAB_FILE = /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?:\.[01])?\.bin$/i;
 const MAX_FILES = 512;
 const MAX_FILE_BYTES = 1024 * 1024;
 const MAX_TOTAL_BYTES = 16 * 1024 * 1024;
 type AuthorizePath = (candidate: string) => Promise<string>;
-type Match = { tab_id: string; file: string; modified_at: string; count: number };
+type Match = { tab_id: string; file: string; modified_at: string; count: number; snippet?: string };
 
 export function notepadContextEnabled(platform = process.platform, env = process.env): boolean {
     return platform === 'win32' && env.CENTRALDARK_NOTEPAD_CONTEXT_LOCAL === '1' && env.DC_REMOTE_DEVICE !== 'true';
 }
 
-export function parseNotepadContextInput(raw: unknown): {query: string; limit: number} {
+export function parseNotepadContextInput(raw: unknown): {query: string; limit: number; include_snippets: boolean} {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('INVALID_INPUT');
     const value = raw as Record<string, unknown>;
-    if (Object.keys(value).some(k => k !== 'query' && k !== 'limit')) throw new Error('INVALID_INPUT');
+    if (Object.keys(value).some(k => k !== 'query' && k !== 'limit' && k !== 'include_snippets')) throw new Error('INVALID_INPUT');
     if (typeof value.query !== 'string') throw new Error('INVALID_QUERY');
     const query = value.query.trim().toLowerCase();
     if (query.length < 3 || query.length > 120 || /[\u0000-\u001f\u007f]/.test(query)) throw new Error('INVALID_QUERY');
     const limit = value.limit === undefined ? 10 : value.limit;
     if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1 || limit > 10) throw new Error('INVALID_LIMIT');
-    return {query, limit};
+    if (value.include_snippets !== undefined && typeof value.include_snippets !== 'boolean') throw new Error('INVALID_INPUT');
+    return {query, limit, include_snippets: value.include_snippets === true};
 }
 
 function samePath(a: string, b: string): boolean {
@@ -46,8 +50,26 @@ function countMatches(buffer: Buffer, term: string): number {
     return max;
 }
 
+function findSnippet(buffer: Buffer, term: string): string | undefined {
+    // Binary TabState is undocumented here: only return a bounded printable
+    // run around a literal match, never claim it reconstructs a document.
+    for (const text of [buffer.toString('utf8'), buffer.toString('utf16le'), buffer.toString('utf16le', 1)]) {
+        const found = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu').exec(text);
+        const index = found?.index ?? -1;
+        if (index < 0) continue;
+        const printable = (c: string) => !/[\u0000-\u001f\u007f-\u009f\ufffd]/.test(c);
+        const matchLength = found![0].length;
+        let start = index, end = index + matchLength;
+        if (![...text.slice(start, end)].every(printable)) continue;
+        while (start > 0 && index - start < 80 && printable(text[start - 1])) start--;
+        while (end < text.length && end - index - matchLength < 80 && printable(text[end])) end++;
+        return text.slice(start, end);
+    }
+    return undefined;
+}
+
 export async function searchNotepadTabState(root: string, raw: unknown, authorizePath: AuthorizePath) {
-    const {query, limit} = parseNotepadContextInput(raw);
+    const {query, limit, include_snippets} = parseNotepadContextInput(raw);
     const absolute = path.resolve(root);
     const authorized = await authorizePath(absolute);
     if (!samePath(absolute, authorized) || !samePath(absolute, await realpath(absolute))) throw new Error('LOCALSTATE_PATH_NOT_ALLOWED');
@@ -82,7 +104,11 @@ export async function searchNotepadTabState(root: string, raw: unknown, authoriz
                 if (!count) continue;
                 matchingFiles++;
                 const id = TAB_FILE.exec(entry.name)![1].toLowerCase();
-                const candidate = {tab_id: id, file: entry.name, modified_at: new Date(after.mtimeMs).toISOString(), count};
+                const candidate: Match = {tab_id: id, file: entry.name, modified_at: new Date(after.mtimeMs).toISOString(), count};
+                if (include_snippets) {
+                    const snippet = findSnippet(buffer, query);
+                    if (snippet !== undefined) candidate.snippet = snippet;
+                }
                 const previous = matches.get(id);
                 if (!previous || candidate.modified_at > previous.modified_at) matches.set(id, candidate);
             } finally { await handle.close(); }
@@ -101,7 +127,7 @@ export async function searchNotepadTabState(root: string, raw: unknown, authoriz
         matching_tab_ids: results.length,
         returned: Math.min(limit, results.length),
         matches: results.slice(0, limit),
-        raw_text_returned: false,
+        raw_text_returned: include_snippets && results.slice(0, limit).some(x => x.snippet !== undefined),
         active_or_unsaved_status: 'UNKNOWN',
     };
 }
