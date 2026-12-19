@@ -9,8 +9,8 @@ import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-19T20:47:32Z | @implementado: proteção local, reconexão, eventos restritos e guarda diagnóstica inativa.
-// @pendente: contrato e persistência do opt-in diagnóstico, dispatcher auditado e prova física.
+// @last_updated: 2026-12-19T20:48:55Z | @implementado: políticas locais independentes e guarda diagnóstica inativa.
+// @pendente: contrato diagnóstico do Gateway, dispatcher auditado e prova física.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const opaque = /^[A-Za-z0-9_-]{32,128}$/;
@@ -20,7 +20,7 @@ const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
 const logTool = name => ["start_process", "list_processes"].includes(name) ? name : "outra ferramenta";
 const logError = code => ["EPIPE", "ECONNRESET", "ETIMEDOUT", "ERR_MCP_REQUEST_TIMEOUT"].includes(code) ? code : "ERRO_LOCAL";
 
-// Preparação apenas: ainda não há concessão do Gateway nem writer de política.
+// Preparação apenas: ainda não há concessão do Gateway nem despacho.
 // Exigir propriedade própria impede herdar consentimento de protótipos ou do Notepad.
 export function nodeVersionDiagnosticAllowed(args, session) {
   if (!args || typeof args !== "object" || Object.getPrototypeOf(args) !== Object.prototype ||
@@ -162,9 +162,12 @@ async function connectDeviceSession({
   dispatchPollMs = 3000,
   maxDispatchPolls = Infinity,
   notepadPolicy,
+  nodeDiagnosticPolicy,
   signal,
 } = {}) {
-  if (notepadPolicy !== undefined && typeof notepadPolicy !== "boolean") throw new Error("Política local inválida.");
+  if ((notepadPolicy !== undefined && typeof notepadPolicy !== "boolean") ||
+      (nodeDiagnosticPolicy !== undefined && typeof nodeDiagnosticPolicy !== "boolean") ||
+      (notepadPolicy !== undefined && nodeDiagnosticPolicy !== undefined)) throw new Error("Política local inválida.");
   const aborted = () => signal?.aborted === true;
   event("Inicializando cliente remoto e configuração.");
   await checkRemoteConfig(fetchImpl);
@@ -219,7 +222,7 @@ async function connectDeviceSession({
   }
 
   if (!session || !(await heartbeatWithRetry())) {
-    if (notepadPolicy !== undefined) throw new Error("Sessão local não confirmada; política não alterada.");
+    if (notepadPolicy !== undefined || nodeDiagnosticPolicy !== undefined) throw new Error("Sessão local não confirmada; política não alterada.");
     if (aborted()) return { connected: false, device_id: session?.device_id || null, heartbeats: 0 };
     const pair = await json(await post(fetchImpl, "/device/pair/start", {
       device_name: String(deviceName).slice(0, 160), executor: "remote-bridge", surface: "tauri-windows-tray",
@@ -271,6 +274,14 @@ async function connectDeviceSession({
       session = updated;
     }
     if (!(await heartbeatWithRetry())) throw new Error("Política local salva; atualização do Gateway não confirmada.");
+  }
+  if (nodeDiagnosticPolicy !== undefined) {
+    if (aborted()) throw new Error("Política local não alterada: operação interrompida.");
+    if (session.node_version_diagnostic_optin !== nodeDiagnosticPolicy) {
+      const updated = { ...session, node_version_diagnostic_optin: nodeDiagnosticPolicy };
+      storage.save(updated);
+      session = updated;
+    }
   }
 
   notify("Dispositivo ONLINE. Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");

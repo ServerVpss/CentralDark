@@ -35,5 +35,11 @@ test("ajuda em português não inicia rede nem utiliza a CLI original", () => {
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /CentralDark Desktop Commander MCP/);
   assert.match(run.stdout, /pareamento/);
+  assert.match(run.stdout, /--node-diagnostic-policy allow\|deny/);
   assert.match(run.stdout, /mcp.centralldark.com/);
+});
+test("política diagnóstica rejeita valor inválido sem conectar", () => {
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL("../cli.mjs", import.meta.url)), "remote", "--node-diagnostic-policy", "yes"], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /Comando indisponível/);
 });

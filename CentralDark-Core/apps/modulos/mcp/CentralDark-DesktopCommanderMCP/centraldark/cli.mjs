@@ -3,6 +3,9 @@ import { SERVER_ORIGIN, SUPABASE_ORIGIN, checkRemoteConfig } from "./remote-conf
 import { runPairingTest } from "./pairing-test.mjs";
 import { connectDevice } from "./device-session.mjs";
 
+// #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
+// @last_updated: 2026-12-19T20:48:55Z | @implementado: política local do diagnóstico; despacho permanece inativo.
+
 const help = `CentralDark Desktop Commander MCP
 
 Uso:
@@ -10,6 +13,7 @@ Uso:
   desktop-commander remote --pair-test  Confirmar pareamento e revogar sessão de teste
   desktop-commander remote --notepad-inventory  Observar janelas locais sem alterá-las
   desktop-commander remote --notepad-policy allow|deny  Gravar política local do Notepad uma vez (cliente parado)
+  desktop-commander remote --node-diagnostic-policy allow|deny  Gravar política local do diagnóstico (cliente parado)
   desktop-commander remote --help    Exibir esta ajuda
   desktop-commander remote           Conectar este dispositivo (pareamento + heartbeat)
 
@@ -38,6 +42,14 @@ if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
   else {
     try { await connectDevice({ notepadPolicy: args[2] === "allow", maxHeartbeats: 1, runEngineOnce: false }); console.log("Política local do Notepad gravada; remote reutiliza a decisão. A quarentena do Gateway permanece independente."); }
     catch (error) { console.error("PENDENTE: " + (error instanceof Error ? error.message : "Não foi possível confirmar a política local.")); process.exitCode = 1; }
+  }
+} else if (args.length === 3 && args[0] === "remote" && args[1] === "--node-diagnostic-policy" && ["allow","deny"].includes(args[2])) {
+  try {
+    await connectDevice({ nodeDiagnosticPolicy: args[2] === "allow", maxHeartbeats: 1, runEngineOnce: false });
+    console.log("Política local do diagnóstico gravada. O diagnóstico continua desativado; a quarentena do Gateway permanece independente.");
+  } catch (error) {
+    console.error("PENDENTE: " + (error instanceof Error ? error.message : "Não foi possível confirmar a política local."));
+    process.exitCode = 1;
   }
 } else if (args.length === 2 && args[0] === "remote" && args[1] === "--pair-test") {
   try { await runPairingTest(); }

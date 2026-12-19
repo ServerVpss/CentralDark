@@ -107,6 +107,60 @@ test("local policy persists on authenticated device without new pairing",async()
   assert.equal(pairs,0);
 });
 
+test("política diagnóstica persiste e revoga separadamente no armazenamento real",async()=>{
+  if(!["win32","linux"].includes(process.platform))return;
+  const dir=mkdtempSync(join(tmpdir(),"cd-node-policy-"));
+  const storage=fileStorage(join(dir,"device.json"));
+  let pairs=0; const capabilities=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat"){capabilities.push(JSON.parse(init.body).capabilities);return Response.json({ok:true,device_id:deviceId});}
+    if(path==="/device/pair/start")pairs++;
+    return Response.json({},{status:404});
+  };
+  try{
+    storage.save({device_id:deviceId,token,refresh_token:refresh,notepad_start_optin:true});
+    const opts={storage,fetchImpl,notify:()=>{},maxHeartbeats:1};
+    await connectDevice({...opts,nodeDiagnosticPolicy:true});
+    let readback=fileStorage(join(dir,"device.json")).load();
+    assert.equal(readback.node_version_diagnostic_optin,true);
+    assert.equal(readback.notepad_start_optin,true);
+    assert.equal(nodeVersionDiagnosticAllowed({command:"node --version"},readback),true);
+    await connectDevice({...opts,nodeDiagnosticPolicy:false});
+    readback=fileStorage(join(dir,"device.json")).load();
+    assert.equal(readback.node_version_diagnostic_optin,false);
+    assert.equal(readback.notepad_start_optin,true);
+    assert.equal(nodeVersionDiagnosticAllowed({command:"node --version"},readback),false);
+    assert.equal(pairs,0);
+    assert.ok(capabilities.every(x=>!("node_version_diagnostic_optin" in x)));
+    const release=await storage.acquire();
+    try { await assert.rejects(connectDevice({...opts,nodeDiagnosticPolicy:true}),/Sessao local em uso/); }
+    finally { await release(); }
+    assert.equal(storage.load().node_version_diagnostic_optin,false);
+  }finally{rmSync(dir,{recursive:true,force:true});}
+});
+
+test("política diagnóstica não altera sessão ausente, rejeitada ou interrompida",async()=>{
+  let saves=0,pairs=0;
+  const fetchImpl=async url=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/pair/start")pairs++;
+    return Response.json({},{status:401});
+  };
+  const base={fetchImpl,notify:()=>{},maxHeartbeats:1,nodeDiagnosticPolicy:true};
+  for(const initial of [null,{device_id:deviceId,token,refresh_token:refresh}]){
+    await assert.rejects(connectDevice({...base,storage:{load:()=>initial,save:()=>{saves++;}}}),/Sessão local não confirmada/);
+  }
+  const controller=new AbortController();controller.abort();
+  await assert.rejects(connectDevice({...base,signal:controller.signal,storage:{load:()=>({device_id:deviceId,token}),save:()=>{saves++;}}}),/política não alterada/i);
+  await assert.rejects(connectDevice({...base,nodeDiagnosticPolicy:"true",storage:{load:()=>null,save:()=>{saves++;}}}),/Política local inválida/);
+  await assert.rejects(connectDevice({...base,notepadPolicy:true,storage:{load:()=>null,save:()=>{saves++;}}}),/Política local inválida/);
+  assert.equal(saves,0);
+  assert.equal(pairs,0);
+});
+
 function mockFetch(calls) {
   let statusPolls = 0;
   return async (url, init = {}) => {
@@ -394,6 +448,7 @@ test("pareamento novo confirma heartbeat e persiste a sessão sem exibir tokens"
   assert.equal(result.heartbeats, 2);
   assert.equal(saved.device_id, deviceId);
   assert.equal(saved.token, token);
+  assert.equal(saved.node_version_diagnostic_optin, undefined);
   assert.ok(calls.some((c) => c.path === "/device/heartbeat" && c.auth.includes(token)));
   assert.ok(!notices.join("\n").includes(token));
   assert.ok(notices.some((msg) => msg.includes("ONLINE")));

@@ -42,6 +42,14 @@ executa o diagnóstico. A futura integração deve definir persistência,
 revogação e contrato de concessão, manter a quarentena e testar o motor real;
 fixtures não são prova física.
 
+Atualização `@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
+`@last_updated` 2026-12-19T20:48:55Z: `remote --node-diagnostic-policy
+allow|deny` grava ou revoga a decisão específica na sessão existente, sob a
+mesma trava de escritor e somente após heartbeat autenticado. Não cria
+pareamento para alterar política, não modifica consentimento do Notepad e não
+anuncia a decisão ao Gateway. A afirmação anterior de ausência de gravação é
+histórica; despacho e capacidade continuam desativados até integração autorizada.
+
 `@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
 `@last_updated` 2026-12-18T21:01:52Z. O cliente distingue execução local de
 confirmação do Gateway, verifica HTTP e resposta da mesma chamada e repete até
