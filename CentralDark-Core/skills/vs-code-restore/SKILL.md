@@ -518,3 +518,17 @@ NEXT_CURSOR: compilar extens?o, empacotar VSIX do mesmo owner, instalar no VS Co
 - Sem criação automática de workers, seleção de modelos, distribuição de escopo, chat paralelo ou novo orquestrador. Futuras sessões ficam sob Hermes e regras de writer único.
 - Gate de promoção: `npm run compile`, prova do comando visual, leitura e testes de autenticação/replay/consentimento do receptor e readback da extensão realmente instalada. Fonte publicada ≠ instalação. Não iniciar deploy automático.
 - NEXT_CURSOR: validar typescript e comportamento visual no mesmo VS Code, comprovar Hermes ACP → receptor privado, então testar um modelo de worker autorizado.
+
+
+## 17/12/2026 - CD-VSCODE-ACTIVE-SSH-20261217 (v0.2.7)
+
+@owner: skills/vs-code-restore
+@code_ref: src/extension.ts; src/ssh-routes.ts; test/ssh-routes.test.cjs
+@doc_ref: docs/CONSCIENCIA/05-SSH-VPS.md
+@scope: teste SSH, conectar e atualizador da mesma extensao.
+@baseline: MAIN 0062b7111aa9f86a4769f257f09964d1a2bcbf35; v0.2.6 em Casa.
+@causa: os dois aliases historicos do Hostinger retornavam 255; contabo autenticou com host key estrita e exit 0.
+@delta: resolver autoridade SSH ativa; na janela local, alias canonico contabo. Autoridade remota invalida/ambigua falha fechada. O atualizador usa o mesmo resolvedor. Preservados SSH config, chaves, consentimento MCP, identidade da extensao e sessoes.
+@prova: TypeScript PASS; regressao Node 15/15 (inclui quatro testes da rota, consentimento, terminal e integridade VSIX).
+@status: candidato testado; release e readback da interface sao provas separadas.
+@next_cursor: empacotar, publicar pelos gates aplicaveis, instalar sem apagar pareamento; conferir botao de teste e atualizador no mesmo VS Code.
