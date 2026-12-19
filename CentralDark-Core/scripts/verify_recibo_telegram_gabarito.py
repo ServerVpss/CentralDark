@@ -60,6 +60,27 @@ def main(argv: list[str]) -> int:
         print("usage: verify_recibo_telegram_gabarito.py <receipt.md|->", file=sys.stderr)
         return 2
 
+def has_absence_scope(text: str) -> bool:
+    # A receipt's own file anchor and owner/repo are not the search scope.
+    # Accept an explicit search field, a path on the claim line, or a file
+    # field after the claim. Never borrow the receipt header as evidence.
+    if any(line.strip()[match.end():].strip()
+           for line in text.splitlines()
+           if (match := SEARCH_SCOPE.search(line.strip()))):
+        return True
+    for claim in ABSENCE_CLAIM.finditer(text):
+        tail = text[claim.end():]
+        claim_line = tail.split("\n", 1)[0]
+        claim_line = re.split(r"\b(?:repositório|repo|branch|ramo)\s*[:=]", claim_line, maxsplit=1, flags=re.I)[0]
+        if FILE_PATH.search(claim_line):
+            return True
+        for line in tail.splitlines()[1:]:
+            field = re.match(r"^[ \t]*(?:[-*][ \t]+)?(?:arquivo|caminho)(?:[ \t]+(?:pesquisado|consultado|verificado))?[ \t]*[:=][ \t]*(.+)$", line, re.I)
+            if field and FILE_PATH.search(field.group(1)):
+                return True
+    return False
+
+
 def validate(text: str) -> list[str]:
     failures: list[str] = []
     for emoji, meaning in REQUIRED_ALWAYS.items():
@@ -86,7 +107,7 @@ def validate(text: str) -> list[str]:
             failures.append("absence claim missing repository address (owner/repo)")
         if not BRANCH.search(text):
             failures.append("absence claim missing branch address")
-        if not (FILE_PATH.search(text) or SEARCH_SCOPE.search(text)):
+        if not has_absence_scope(text):
             failures.append("absence claim missing file path or explicit search scope")
         if not ZERO_RESULT.search(text):
             failures.append("absence search missing explicit result count/outcome")

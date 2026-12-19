@@ -98,6 +98,15 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 from hermes_agent.compat.paths import current_path, original_path
 
 _FRONTEND = ("ui-tui/", "web/", "apps/")  # TS typecheck-matrix packages
+# Standalone CentralDark MCP package; legacy checks remain during migration.
+_CENTRALDARK_MCP_PATHS = (
+    "CentralDark-Core/apps/modulos/mcp/",
+    "CentralDark-Core/apps/bot-telegram/",
+    "CentralDark-Core/scripts/diagnostics/",
+    "CentralDark-Core/scripts/mcp/",
+    "CentralDark-Core/scripts/set-bot-profile.",
+    "CentralDark-Core/.github/workflows/centraldark-validate.yml",
+)
 # Shipped page outside those packages, exercised by the desktop Electron suite. The desktop cache
 # key owner is checked by tests-js/desktop-build-cache-inputs.test.mjs against the Node graph.
 _FRONTEND_FILES = {"scripts/desktop-update/ui.html", "scripts/ci/desktop_build_cache.py"}
@@ -671,7 +680,7 @@ def classify(files: list[str], run_e2e: bool = False) -> dict[str, bool]:
     python = any(not _py_irrelevant(f) for f in code)
     python_prod = any(not _py_irrelevant(f) and not _py_test_only(f) for f in code)
     frontend = any(
-        f.startswith(_FRONTEND) or f in _ROOT_NPM or f in _FRONTEND_FILES
+        f.startswith(_FRONTEND + _CENTRALDARK_MCP_PATHS) or f in _ROOT_NPM or f in _FRONTEND_FILES
         or f.startswith(("tests-js/",) + _WHATSAPP_BRIDGE)
         or (f.startswith("scripts/build/") and f.endswith((".mjs", ".js", ".ts")))
         for f in files
