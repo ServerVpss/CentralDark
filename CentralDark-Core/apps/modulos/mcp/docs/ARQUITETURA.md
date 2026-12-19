@@ -8,6 +8,11 @@ zero ou mais de um registro na mesma conta. Em caso ambíguo não há claim nem
 entrega. Isso não constitui concessão persistente nem autoriza `start_process`:
 a integração de sessão, grant e RPCs existentes permanece pendente.
 
+`@code_ref`: `src/oauth.js`, `src/index.js` · `@last_updated`: 2026-12-19T20:57:34Z.
+Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
+junto à conta e ao papel. A projeção não transporta o bearer e não cria uma
+concessão para ferramentas ou dispositivos. A integração dos RPCs continua pendente.
+
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
 

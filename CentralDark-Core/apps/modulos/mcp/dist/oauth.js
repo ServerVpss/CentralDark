@@ -184,6 +184,12 @@ export async function revalidateAccountGrant(grant) {
         return null;
     return account;
 }
+// #OBSERVACOES# @owner: MCP OAuth | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+// @last_updated: 2026-12-19T20:57:34Z | @implementado: projeta sessão verificada ao contexto interno.
+// @pendente: integração de concessão por dispositivo; @next_cursor: validar vínculo e claim antes de habilitar diagnóstico.
+export function verifiedAccountContext(account) {
+    return Object.freeze({ user_id: account.account_id, role: account.account_role, session_id: account.account_session_id });
+}
 function isLoopbackCallback(value) {
     try {
         const url = new URL(value);

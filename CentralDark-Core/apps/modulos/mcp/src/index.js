@@ -10,7 +10,7 @@ import { handleMcpRequest, PUBLIC_CALLABLE_MCP_TOOLS } from "./mcp-server.js";
 import { getAccessToken, getSession, getStateStats } from "./sessions.js";
 import { createDevicePairingRouter, createDevicePairingStore } from "./device-pairing.js";
 import { getDesktopPairingConfig } from "./desktop-pairing-config.js";
-import { getAuthorizationServerMetadata, getProtectedResourceMetadata, handleAuthorize, handleIssueKey, handleOAuthCallback, handleOAuthStart, postRegister, postToken, configureDevicePairingForOAuth, verifySupabaseAccount, isAccountGrant, revalidateAccountGrant, getOwnerToolToken, } from "./oauth.js";
+import { getAuthorizationServerMetadata, getProtectedResourceMetadata, handleAuthorize, handleIssueKey, handleOAuthCallback, handleOAuthStart, postRegister, postToken, configureDevicePairingForOAuth, verifySupabaseAccount, isAccountGrant, revalidateAccountGrant, verifiedAccountContext, getOwnerToolToken, } from "./oauth.js";
 import { getStatusJson } from "./tools/status.js";
 import { getCatalogSummary, CATALOG_VERSION } from "./tools/core/tools-catalog.js";
 import { handleSkillsList, handleSkillManifest, handleSkillRaw, handleSkillInstaller, } from "./skills-public.js";
@@ -797,7 +797,7 @@ async function resolveGhToken(req) {
             const admin = account.account_role === "admin" && scope.split(/\s+/).includes("admin");
             logAuth("account_verified", { role: account.account_role });
             return { token: admin ? getOwnerToolToken() : "", callerUser: account.account_id,
-                oauthScope: scope, account: Object.freeze({ user_id: account.account_id, role: account.account_role }) };
+                oauthScope: scope, account: verifiedAccountContext(account) };
         }
         logAuth("found_in_store", { ttl_ms: at.expiresAt - Date.now(), gh_login: at.gh_login });
         return {
