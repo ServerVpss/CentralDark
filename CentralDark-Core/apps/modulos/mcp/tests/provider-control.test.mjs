@@ -338,7 +338,7 @@ test("dist matches src Tailscale credential precedence and rejects non-API kinds
   }
   const dist = readFileSync(new URL("../dist/modes/admin/tools/admin-provider-control.js", import.meta.url), "utf8");
   assert.match(dist, /TAILSCALE_WRONG_CREDENTIAL_KIND/);
-  assert.match(dist, /vault: parseEnvFile\("\/root\/CentralDark\/secrets\/tailscale.env"\)/);
+  assert.match(dist, /vault: parseEnvFile\(path\.join\(SECRETS_DIR, "tailscale\.env"\)\)/);
 });
 
 test("Casa e VPS possuem node IDs medidos, separados de Remote Desktop", () => {
