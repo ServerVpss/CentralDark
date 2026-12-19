@@ -76,6 +76,11 @@ execution_continuity:
   owner_field: "EXECUTION_FIRST_PROTOCOL.autonomous_resolution.dependency_isolation"
   boot_binding: "CENTRALDARK_AI_BOOT.yaml#anti_friction_current"
   scope: UNIVERSAL
+  resolver: scripts/trigger-fabric/centraldark_master_cycle.py#resolve_execution_continuity
+  input: phase_status.EXECUTION_FRONTS
+  output: guided_telemetry.execution_continuity
+  decision_is_authority: false
+  decision_is_execution_proof: false
   wait_requires_material_dependency: true
   block_only_dependent_action: true
   continue_independent_fronts: true
