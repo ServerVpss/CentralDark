@@ -413,12 +413,15 @@ test('Expired pair cannot be confirmed; code alone never issues token',()=>{
   assert.equal(isolated.approveWeb({pairId:p.pairId,code:p.code,nonce:consent.nonce}).ok,false);
 });
 
+// #OBSERVACOES# @owner: MCP pareamento | @doc_ref: README.md
+// @last_updated: 2026-12-19T00:23:55Z | @implementado: confirma store e verificação de conta.
+// @pendente: prova autenticada do runtime implantado.
 test('Integracao /device e /authorize tem um unico store no src e dist',async()=>{
   const {readFileSync}=await import('node:fs');
   for(const f of ['../src/index.js','../dist/index.js']){
     const source=readFileSync(new URL(f,import.meta.url),'utf8');
     assert.equal((source.match(/app\.use\("\/device", createDevicePairingRouter/g)||[]).length,1);
-    assert.match(source,/createDevicePairingRouter\(\{ store: oauthDeviceStore, cookieAdmin: isCockpitAdmin \}\)/);
+    assert.match(source,/createDevicePairingRouter\(\{ store: oauthDeviceStore, cookieAdmin: isCockpitAdmin, verifyAccount: verifySupabaseAccount \}\)/);
     assert.match(source,/configureDevicePairingForOAuth\(oauthDeviceStore\)/);
   }
 });
