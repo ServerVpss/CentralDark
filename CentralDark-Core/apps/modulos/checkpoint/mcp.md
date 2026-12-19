@@ -103,6 +103,13 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   diferença é temporal e a igualdade exata não é afirmada sem a saída local
   bruta. Nenhuma segunda chamada foi criada e nenhum conteúdo de processo foi
   publicado. Quarentena do Notepad e das demais ferramentas mantida.
+- **Adaptador Win32 do cliente manual (2026-12-19):** `notepad-windows.mjs`
+  ganhou `createWindowsNotepadAdapter` com captura por handle direto e hook de
+  criação de janela, inspeção de identidade e `WM_CLOSE` revalidado; sem kill
+  forçado. Estado de documentos só é marcado quando uma única aba/documento,
+  texto vazio e ausência de diálogo modal são observados. A suíte do cliente
+  passou com 79 testes e 1 ignorado; o bloco C# embutido e o uso contra Notepad
+  real continuam sem prova física Windows, e a quarentena permanece.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
