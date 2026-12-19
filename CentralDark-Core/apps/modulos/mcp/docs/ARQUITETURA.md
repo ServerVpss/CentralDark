@@ -18,6 +18,9 @@ O polling e a conclusão legados aceitam apenas chamadas com
 `request_session_id` nulo. Chamadas vinculadas a sessão RPC não podem ser
 reivindicadas, consultadas ou concluídas pela rota legada. O esquema precisa incluir essa
 coluna; se não incluir, o acesso falha fechado. A rota RPC permanece pendente.
+Falha durante o claim retorna erro se nenhuma chamada foi reivindicada; se
+outras já foram reivindicadas, entrega-as com aviso para não perdê-las. Uma
+falha de comunicação não prova se o claim afetado ocorreu.
 
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.

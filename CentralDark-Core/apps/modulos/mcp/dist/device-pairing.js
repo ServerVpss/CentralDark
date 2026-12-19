@@ -404,6 +404,12 @@ export function createDevicePairingRouter(options = {}) {
                 method: "PATCH",
                 body: { status: "executing", claim_id: claimId, claimed_at: new Date().toISOString() },
             }).catch(() => null);
+            if (!claimed || claimed.status >= 400 || !Array.isArray(claimed.data)) {
+                // Keep already-claimed calls deliverable; this failed claim may be indeterminate.
+                if (calls.length)
+                    return res.json({ ok: true, calls, warning: "remote_calls_claim_unavailable" });
+                return res.status(502).json({ ok: false, error: "remote_calls_claim_unavailable" });
+            }
             if (claimed?.data?.[0])
                 calls.push(claimed.data[0]);
         }
