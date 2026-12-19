@@ -26,6 +26,17 @@ MCP_BUILD_UNITS=(
   "tools/github/github-tools"
   "tools/github/github-write"
 )
+# Conjunto causal fixado da reconciliação do Gateway 729fdcf: sem glob.
+# #OBSERVACOES# @owner: MCP deploy | @doc_ref: docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.md
+# @last_updated: 2026-12-19T00:45:16Z | @pendente: provar promoção integral e rollback no runtime autorizado.
+MCP_GATEWAY_UNITS=(
+  "config" "desktop-pairing-config" "device-pairing" "events" "index"
+  "mcp-server" "modes/admin/tools/admin-git" "oauth" "sessions"
+  "tool-result-envelope" "tools/aprendizado/aprendizado" "tools/casa/casa-private"
+  "tools/core/mcp-admin" "tools/core/mcp-policy" "tools/deploy/centraldark-capabilities"
+  "tools/deploy/deploy" "tools/github/github-write" "tools/github/github"
+  "tools/vps/vps-lazy"
+)
 FILES=()
 RUNTIME_FILES=()
 SOURCE_ONLY_FILES=()
@@ -90,9 +101,37 @@ allowed_file() {
 }
 for rel in "${FILES[@]}"; do allowed_file "$rel" || { echo "FILE_OUTSIDE_OWNER_SCOPE=$rel"; exit 5; }; done
 
+# O conjunto expandido é indivisível: 19 pares exatos e duas sourcemaps.
+# Nenhum arquivo adicional pode ser misturado nesta transação.
+GATEWAY_GROUP=0
+if [[ "$OWNER" == mcp && ${#FILES[@]} -eq 40 ]]; then
+  GATEWAY_GROUP=1
+  for unit in "${MCP_GATEWAY_UNITS[@]}"; do
+    for kind in src dist; do
+      wanted="apps/modulos/mcp/$kind/$unit.js"
+      count=0
+      for rel in "${FILES[@]}"; do [[ "$rel" != "$wanted" ]] || ((count+=1)); done
+      [[ "$count" == 1 ]] || { GATEWAY_GROUP=0; break; }
+    done
+  done
+  for wanted in apps/modulos/mcp/dist/index.js.map apps/modulos/mcp/dist/device-pairing.js.map; do
+    count=0
+    for rel in "${FILES[@]}"; do [[ "$rel" != "$wanted" ]] || ((count+=1)); done
+    [[ "$count" == 1 ]] || GATEWAY_GROUP=0
+  done
+  [[ "$SOURCE" == "729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54" ]] || GATEWAY_GROUP=0
+fi
+if [[ "$OWNER" == mcp && "$SOURCE" == "729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54" && "$GATEWAY_GROUP" != 1 ]]; then
+  echo "MCP_GATEWAY_GROUP_REQUIRED"; exit 6
+fi
+
 # The native systemd runtime is intentionally narrow until each additional
 # runtime dependency receives its own measured promotion contract.
 if [[ "$OWNER" == "mcp" ]]; then
+  if [[ "$GATEWAY_GROUP" == 1 ]]; then
+    MCP_NEEDS_BUILD=1
+    MCP_BUILD_UNITS=("${MCP_GATEWAY_UNITS[@]}")
+  else
   for rel in "${FILES[@]}"; do
     case "$rel" in
       apps/modulos/mcp/src/index.js|apps/modulos/mcp/dist/index.js) ;;
@@ -114,6 +153,7 @@ if [[ "$OWNER" == "mcp" ]]; then
       *) echo "MCP_NATIVE_FILESET_NOT_APPROVED=$rel"; exit 6 ;;
     esac
   done
+  fi
 fi
 
 has_file() {
@@ -154,7 +194,8 @@ SOURCE="${SOURCE:-$MAIN_SHA}"
 [[ "$SOURCE" =~ ^[0-9a-f]{40}$ ]] || { echo "SOURCE_SHA_INVALID"; exit 22; }
 git merge-base --is-ancestor "$SOURCE" "$MAIN_SHA" || { echo "SOURCE_NOT_IN_MAIN"; exit 23; }
 
-# Trava ANTES de qualquer reset/clean. Nao apagar paths nao registrados como worktree.
+# O scratch só pode ser usado se estiver registrado, limpo e no SHA solicitado.
+# Não limpar nem descartar trabalho desconhecido.
 [[ "$SCRATCH" == /* && "$REPO" == /* && "$TARGET_ROOT" == /* ]] || { echo "SCRATCH_ABSOLUTE_PATH_REQUIRED"; exit 24; }
 [[ ! -L "$SCRATCH" ]] || { echo "SCRATCH_SYMLINK_BLOCKED"; exit 24; }
 REPO_REAL="$(readlink -f "$REPO")"
@@ -176,8 +217,10 @@ else
   git worktree add --detach "$SCRATCH" "$SOURCE" >/dev/null
 fi
 [[ "$(readlink -f "$SCRATCH")" == "$SCRATCH_REAL" ]] || { echo "SCRATCH_REALPATH_CHANGED"; exit 27; }
-git -C "$SCRATCH" reset --hard "$SOURCE" >/dev/null
-git -C "$SCRATCH" clean -fdx >/dev/null
+[[ "$(git -C "$SCRATCH" rev-parse --show-toplevel)" == "$SCRATCH_REAL" ]] || { echo "SCRATCH_GIT_ROOT_MISMATCH"; exit 27; }
+[[ "$(git -C "$SCRATCH" rev-parse HEAD)" == "$SOURCE" ]] || { echo "SCRATCH_HEAD_MISMATCH"; exit 27; }
+[[ -z "$(git -C "$SCRATCH" status --porcelain --untracked-files=all --ignored)" ]] || { echo "SCRATCH_NOT_CLEAN"; exit 27; }
+MCP_BUILD_LINK=""
 
 # BUILD NA VPS: somente worktree versionada. Nunca npm install ou build no runtime dirty.
 if [[ "$MCP_NEEDS_BUILD" == 1 ]]; then
@@ -186,13 +229,29 @@ if [[ "$MCP_NEEDS_BUILD" == 1 ]]; then
   [[ -d "$MCP_MODULES" && -x "$MCP_TSC" ]] || { echo "MCP_BUILD_DEPS_MISSING"; exit 28; }
   [[ ! -e "$SOURCE_CORE/apps/modulos/mcp/node_modules" ]] || { echo "SCRATCH_BUILD_DEPS_COLLISION"; exit 28; }
   ln -s "$MCP_MODULES" "$SOURCE_CORE/apps/modulos/mcp/node_modules"
+  MCP_BUILD_LINK="$SOURCE_CORE/apps/modulos/mcp/node_modules"
   # Compila todas as dependencias no scratch; --noResolve deixava imports sem prova.
   for unit in "${MCP_BUILD_UNITS[@]}"; do
     node --check "$SOURCE_CORE/apps/modulos/mcp/src/$unit.js"
   done
-  "$MCP_TSC" --project "$SOURCE_CORE/apps/modulos/mcp/tsconfig.json"
+  # Gera em irmão de dist para conservar os caminhos relativos das sourcemaps,
+  # sem alterar os blobs versionados. O diretório permanece para auditoria.
+  MCP_BUILD_OUTPUT="$(mktemp -d "$SOURCE_CORE/apps/modulos/mcp/.mcp-pinned-build.XXXXXX")"
+  "$MCP_TSC" --project "$SOURCE_CORE/apps/modulos/mcp/tsconfig.json" --outDir "$MCP_BUILD_OUTPUT"
+  if [[ "$GATEWAY_GROUP" == 1 ]]; then
+    for unit in "${MCP_GATEWAY_UNITS[@]}"; do
+      git -C "$SCRATCH" show "$SOURCE:${SOURCE_GIT_PREFIX}apps/modulos/mcp/dist/$unit.js" | cmp -s - "$MCP_BUILD_OUTPUT/$unit.js" || {
+        echo "MCP_BUILD_PINNED_MISMATCH=$unit"; exit 28;
+      }
+    done
+    for unit in index device-pairing; do
+      git -C "$SCRATCH" show "$SOURCE:${SOURCE_GIT_PREFIX}apps/modulos/mcp/dist/$unit.js.map" | cmp -s - "$MCP_BUILD_OUTPUT/$unit.js.map" || {
+        echo "MCP_BUILD_PINNED_MAP_MISMATCH=$unit"; exit 28;
+      }
+    done
+  fi
   for unit in "${MCP_BUILD_UNITS[@]}"; do
-    node --check "$SOURCE_CORE/apps/modulos/mcp/dist/$unit.js"
+    node --check "$MCP_BUILD_OUTPUT/$unit.js"
   done
   node --test \
     "$SOURCE_CORE/apps/modulos/mcp/tests/admin-ssh-microdeploy.test.mjs" \
@@ -272,6 +331,18 @@ select_runtime_files() {
   RUNTIME_LAYOUT="$(runtime_layout_read)" || { echo "MCP_RUNTIME_LAYOUT_UNPROVED"; return 1; }
   case "$RUNTIME_LAYOUT" in FULL|DIST_ONLY) ;; *) return 1 ;; esac
   for rel in "${FILES[@]}"; do
+    if [[ "${GATEWAY_GROUP:-0}" == 1 && "$rel" == apps/modulos/mcp/src/* ]]; then
+      case "$rel" in
+        apps/modulos/mcp/src/index.js|apps/modulos/mcp/src/tools/casa/casa-private.js|apps/modulos/mcp/src/tools/core/mcp-admin.js) ;;
+        *)
+          target_exists "$rel" || { echo "TARGET_FILE_MISSING=$rel"; return 1; }
+          [[ "$(target_sha256 "$rel")" == "$(sha256sum "$SOURCE_CORE/$rel" | cut -d' ' -f1)" ]] || {
+            echo "MCP_UNCHANGED_SOURCE_DRIFT=$rel"; return 1;
+          }
+          SOURCE_ONLY_FILES+=("$rel")
+          continue ;;
+      esac
+    fi
     if [[ "$RUNTIME_LAYOUT" == "DIST_ONLY" && "$OWNER" == "mcp" &&
           "$RUNTIME_DRIVER" == "docker" && "$MCP_NEEDS_BUILD" == "1" &&
           "$rel" == "apps/modulos/mcp/src/device-pairing.js" ]] &&
@@ -344,6 +415,9 @@ require_mcp_runtime_owner() {
     command -v docker >/dev/null 2>&1 || { echo "MCP_DOCKER_CLI_MISSING"; exit 31; }
     docker inspect "$DOCKER_CONTAINER" >/dev/null 2>&1 || { echo "MCP_DOCKER_CONTAINER_MISSING"; exit 32; }
     docker inspect "$DOCKER_CONTAINER" | python3 -c 'import json,sys; x=json.load(sys.stdin)[0]; wd=sys.argv[1]; cmd=sys.argv[2]; assert x["State"]["Running"] is True; assert x["Config"].get("WorkingDir")==wd; assert " ".join(x["Config"].get("Cmd") or [])==cmd' "$RUNTIME_DIR" "$EXPECTED_EXEC" || { echo "MCP_DOCKER_RUNTIME_MISMATCH"; exit 33; }
+    if [[ "${GATEWAY_GROUP:-0}" == 1 ]]; then
+      docker inspect "$DOCKER_CONTAINER" | python3 -c 'import json,sys; x=json.load(sys.stdin)[0]; l=x["Config"].get("Labels") or {}; ports=x["NetworkSettings"].get("Ports") or {}; assert l.get("com.docker.compose.project")=="centraldark_centraldark-mcp-commander"; assert l.get("com.docker.compose.service")=="mcp"; assert x["Config"].get("Image")=="centraldark/mcp:prod-device-dispatch"; assert {"HostIp":"127.0.0.1","HostPort":"9100"} in (ports.get("9100/tcp") or [])' || { echo "MCP_GATEWAY_BINDING_MISMATCH"; exit 33; }
+    fi
   elif [[ "$RUNTIME_DRIVER" == "systemd" ]]; then
     [[ -d "$RUNTIME_DIR" ]] || { echo "MCP_NATIVE_RUNTIME_MISSING"; exit 31; }
     local show
@@ -527,8 +601,9 @@ rollback() {
     [[ -f "$RECEIPT" ]] && echo "FAILURE_RECEIPT=$RECEIPT"
   fi
   rm -rf "$TMP_MERGE"
-  git -C "$SCRATCH" reset --hard origin/main >/dev/null 2>&1 || true
-  git -C "$SCRATCH" clean -fdx >/dev/null 2>&1 || true
+  if [[ -n "${MCP_BUILD_LINK:-}" && -L "$MCP_BUILD_LINK" && "$(readlink "$MCP_BUILD_LINK")" == "$MCP_MODULES" ]]; then
+    rm -- "$MCP_BUILD_LINK"
+  fi
   exit "$rc"
 }
 trap rollback EXIT ERR
@@ -598,12 +673,18 @@ write_receipt "PREPARED" "0" "NOT_REQUIRED" "prepared"
 CURRENT_PHASE="snapshot"
 mkdir -p "$BACKUP"
 for rel in "${RUNTIME_FILES[@]}"; do
+  planned="$(awk -F '\t' -v f="$rel" '$1==f {print $2}' "$BASELINE_TSV")"
+  [[ -n "$planned" && "$(target_sha256 "$rel")" == "$planned" ]] || { echo "TARGET_DRIFT_BEFORE_BACKUP=$rel"; exit 47; }
   target_backup "$rel" || { echo "BACKUP_FAILED=$rel"; exit 37; }
   [[ "$(backup_sha256 "$rel")" == "$(target_sha256 "$rel")" ]] || { echo "BACKUP_HASH_MISMATCH=$rel"; exit 37; }
 done
 # Fase 2: ativar rollback ANTES da primeira cópia; falha parcial restaura todos.
 CURRENT_PHASE="promotion"
 runtime_identity_verify && runtime_layout_verify || { echo "RUNTIME_LAYOUT_OR_IDENTITY_DRIFT_BEFORE_PROMOTION"; exit 47; }
+for rel in "${RUNTIME_FILES[@]}"; do
+  planned="$(awk -F '\t' -v f="$rel" '$1==f {print $2}' "$BASELINE_TSV")"
+  [[ -n "$planned" && "$(target_sha256 "$rel")" == "$planned" ]] || { echo "TARGET_DRIFT_BEFORE_PROMOTION=$rel"; exit 47; }
+done
 promoted=1
 for rel in "${RUNTIME_FILES[@]}"; do target_promote "$rel" "$SOURCE_CORE/$rel" || { echo "PROMOTION_HASH_MISMATCH=$rel"; exit 41; }; done
 runtime_layout_verify || { echo "RUNTIME_LAYOUT_DRIFT_AFTER_PROMOTION"; exit 47; }
@@ -646,7 +727,8 @@ echo "RUNTIME_FILESET_COUNT=${#RUNTIME_FILES[@]}"
 echo "SOURCE_ONLY_FILESET_COUNT=${#SOURCE_ONLY_FILES[@]}"
 promoted=0
 rm -rf "$TMP_MERGE"
-git -C "$SCRATCH" reset --hard origin/main >/dev/null
-git -C "$SCRATCH" clean -fdx >/dev/null
-[[ -z "$(git -C "$SCRATCH" status --porcelain)" ]] || { echo "SCRATCH_DIRTY_AFTER"; exit 45; }
+if [[ -n "${MCP_BUILD_LINK:-}" && -L "$MCP_BUILD_LINK" && "$(readlink "$MCP_BUILD_LINK")" == "$MCP_MODULES" ]]; then
+  rm -- "$MCP_BUILD_LINK"
+fi
+echo "SCRATCH_BUILD_ARTIFACT_PRESERVED=${MCP_BUILD_OUTPUT:-none}"
 trap - EXIT ERR
