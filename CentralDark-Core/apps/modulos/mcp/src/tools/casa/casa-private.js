@@ -105,6 +105,44 @@ export async function readCommanderResult({base,key,userId,sessionId,callId,fetc
       status:row.status,call_id:row.call_id,result:row.result??null,error_message:row.error_message??null};
   } catch {return {ok:false,status:"DEVICE_RPC_RESULT_UNAVAILABLE"};}
 }
+// #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+// @last_updated: 2026-12-19T21:27:57Z | @implementado: enqueue RPC de list_processes com grant existente.
+// @pendente: bind consentido no Gateway; @next_cursor: provar origem e escopo da concessão.
+export async function enqueueCommanderRead({base,key,userId,sessionId,deviceId,pairedDeviceId,arguments:toolArgs,fetchImpl=fetch,now=Date.now}) {
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if(![userId,deviceId].every(v=>typeof v==="string"&&uuid.test(v)))
+    return {ok:false,status:"DEVICE_RPC_IDENTITY_REQUIRED"};
+  try {
+    const query=new URLSearchParams({id:`eq.${deviceId}`,user_id:`eq.${userId}`,
+      select:"id,user_id,bound_session_id,revoked_at,grant_expires_at,allowed_tools",limit:"2"});
+    const response=await fetchImpl(base+"/rest/v1/mcp_devices?"+query,{
+      headers:{apikey:key,Authorization:"Bearer "+key},redirect:"error",signal:AbortSignal.timeout(10000)});
+    if(!response.ok) return {ok:false,status:"DEVICE_RPC_GRANT_UNAVAILABLE"};
+    const rows=await response.json();
+    if(!Array.isArray(rows)||rows.length!==1||rows[0].id!==deviceId||rows[0].user_id!==userId)
+      return {ok:false,status:"DEVICE_RPC_GRANT_INVALID"};
+    const grant=rows[0];
+    if(grant.revoked_at!==null) return {ok:false,status:"DEVICE_RPC_GRANT_INVALID"};
+    if(grant.bound_session_id===null) return null;
+    if(typeof grant.bound_session_id!=="string"||!uuid.test(grant.bound_session_id)||
+      typeof sessionId!=="string"||!uuid.test(sessionId)||pairedDeviceId!==deviceId||
+      !Array.isArray(grant.allowed_tools)||!grant.allowed_tools.includes("list_processes")||
+      !toolArgs||typeof toolArgs!=="object"||Array.isArray(toolArgs)||Object.keys(toolArgs).length!==0)
+      return {ok:false,status:"DEVICE_RPC_GRANT_INVALID"};
+    const expires=Date.parse(grant.grant_expires_at), current=now();
+    if(!Number.isFinite(expires)||expires<=current+1000) return {ok:false,status:"DEVICE_RPC_GRANT_INVALID"};
+    const sent=await fetchImpl(base+"/rest/v1/rpc/mcp_commander_enqueue",{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+      body:JSON.stringify({p_user:userId,p_session:sessionId,p_device:deviceId,p_tool:"list_processes",
+        p_args:{},p_metadata:{via:"gateway-device-call"},p_timeout:new Date(Math.min(current+60000,expires-1)).toISOString()})
+    });
+    if(!sent.ok) return {ok:false,status:"DEVICE_RPC_ENQUEUE_REJECTED"};
+    const callId=await sent.json();
+    if(typeof callId!=="string"||!uuid.test(callId)) return {ok:false,status:"DEVICE_RPC_ENQUEUE_UNCONFIRMED"};
+    return {ok:true,status:"pending",call_id:callId};
+  } catch {return {ok:false,status:"DEVICE_RPC_ENQUEUE_UNCONFIRMED"};}
+}
 export const casaPrivateTools=[
   {name:"centraldark_casa_status",
     description:"Estado atual do adapter CentralDark Casa Commander pelo Tailscale; online não substitui prova de comando.",
@@ -175,15 +213,21 @@ export const casaPrivateTools=[
       if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
       const userId=ctx.account?.user_id||ctx.callerUser;
       try{
+        const owned=typeof ctx.listOwnedDevices==="function"?ctx.listOwnedDevices():[];
         const device=await resolveOwnedDevice({base:cfg.supabaseUrl,key,userId,deviceId:input.device_id,
-          ownedDevices:typeof ctx.listOwnedDevices==="function"?ctx.listOwnedDevices():[]});
+          ownedDevices:owned});
         if(!device.ok) return json(device);
+        const found=Array.isArray(owned)?owned.find(d=>d.device_id===input.device_id&&d.status==="online"):null;
+        const paired=found&&owned.filter(d=>d.device_name===found.device_name).length===1?found:null;
+        const rpc=await enqueueCommanderRead({base:cfg.supabaseUrl,key,userId,sessionId:ctx.account.session_id,
+          deviceId:device.deviceId,pairedDeviceId:paired?.device_id,arguments:input.arguments});
+        if(rpc!==null) return json(rpc);
         const response=await fetch(cfg.supabaseUrl+"/rest/v1/mcp_remote_calls",{
           method:"POST",
           headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json",Prefer:"return=representation"},
           body:JSON.stringify({
             user_id:userId, device_id:device.deviceId, tool_name:input.tool_name,
-            tool_args:input.arguments, status:"pending",
+            tool_args:input.arguments,
             timeout_at:new Date(Date.now()+10*60_000).toISOString(),
             metadata:{via:"gateway-device-call"},
           }),

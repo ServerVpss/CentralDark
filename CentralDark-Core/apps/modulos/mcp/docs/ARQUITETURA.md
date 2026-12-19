@@ -15,7 +15,7 @@ sem revogação e com validade futura. Nomes duplicados no registro local ou
 banco são recusados. Para registros legados sem grant, o mapeamento único por
 nome permanece compatível; não é prova de vínculo nem de autorização RPC.
 O contrato `mcp_commander_bind` do PR #2236 aceita o UUID de pareamento como
-`p_device`, mas a API ainda não cria esse vínculo nem enfileira chamadas RPC.
+`p_device`, mas a API ainda não cria esse vínculo.
 
 `@code_ref`: `src/device-pairing.js` · `@last_updated`: 2026-12-19T21:12:07Z.
 Autenticação para fila e heartbeat exigem expiração de token válida e futura.
@@ -26,7 +26,7 @@ novo pareamento depende do contrato já existente, não é uma execução remota
 A consulta de resultado para conta com sessão verificada usa o RPC
 `mcp_commander_result`, limitado à mesma conta, sessão e chamada; se a chamada
 não existir no RPC, consulta a fila legada isolada. Erro do RPC não vira
-resultado legado. Bind e enqueue continuam pendentes.
+resultado legado. Bind no Gateway continua pendente.
 
 `@code_ref`: `src/oauth.js`, `src/index.js` · `@last_updated`: 2026-12-19T20:57:34Z.
 Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
@@ -46,8 +46,25 @@ falha de comunicação não prova se o claim afetado ocorreu.
 Para um dispositivo pareado com UUID e grant compatíveis, o polling pode usar
 `mcp_commander_claim` e `mcp_commander_finish` exclusivamente para chamadas
 `list_processes` já presentes na fila RPC. O cliente recebe `id`, `claim_id`
-e o contrato de resultado existente. A API não cria grants ou chamadas RPC;
+e o contrato de resultado existente. A API não cria grants;
 `start_process` continua bloqueado. Testes locais não provam runtime publicado.
+
+`@code_ref`: `src/tools/casa/casa-private.js` · `@last_updated`: 2026-12-19T21:27:57Z.
+Com grant previamente existente para `list_processes`, a API usa
+`mcp_commander_enqueue` com conta, sessão e UUID pareado; aceita apenas
+argumentos vazios e devolve `pending` com o ID da chamada. Registro legado sem
+grant mantém a rota legada; grant inválido, revogado, expirado ou falha não promove
+fallback. Não cria consentimento ou grants, nem permite `start_process`.
+Uma resposta perdida após o envio deixa a criação indeterminada; não repetir
+automaticamente. Não há chave de idempotência para dois enqueues independentes.
+
+As fixtures `tests/device-rpc-postgrest.integration.mjs` e
+`tests/device-legacy-postgrest.integration.mjs` são opt-in e exigem PostgREST
+e PostgreSQL isolados em loopback, inicializados com o contrato e identidades
+sintéticas do PR #2236. Exercitam o handler e as rotas do dispositivo com
+PostgREST/SQL reais, mas passam o contexto administrativo como fixture: não
+testam login OAuth/GoTrue real. Após revogação a fixture deve ser recriada
+para outra execução; ela não deve apontar para qualquer banco de produção.
 
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
