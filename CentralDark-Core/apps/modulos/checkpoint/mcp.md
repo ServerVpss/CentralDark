@@ -31,6 +31,11 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
 - Próximo passo: promover o artefato pelos gates e rota autorizada existentes,
   confirmar catálogo e heartbeat reais, e preservar quarentena. Rastro anterior:
   [investigação e primeiro resultado dos gates](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857222111).
+- Candidato de deploy integral: grupo fixo de 40 entradas, SHA da base fixado,
+  comparação de build com blobs e preservação de 16 fontes. Teste integrado com
+  Docker/Git simulados restaurou 24 alvos após falha parcial e recusou container
+  incorreto. Microdeploy continua em quarentena; sem prova de runtime nem
+  autorização para contornar o dispatcher. [Rastro anterior](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857835544).
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
