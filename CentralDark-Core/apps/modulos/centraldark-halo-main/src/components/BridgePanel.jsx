@@ -8,10 +8,10 @@
 // #OBSERVACOES#
 // @owner scripts/remote-bridge/ui/src/App.jsx
 // @doc_ref scripts/remote-bridge/CORPO-UNICO-CAPACIDADES.md
-// @last_updated 2026-11-09T02:43:17Z
-// @implementado HUD com codigo de pareamento MCP e estados pending/verified sem falso PASS
+// @last_updated 2026-12-19T05:15:00Z
+// @implementado HUD sem código duplicado; desafio pendente reutilizado; confirmação humana preservada
 // @estado SOURCE_EDITED_BUILD_PENDING
-// @next_cursor testar novo pacote, autorizar somente com clique humano
+// @next_cursor testar prefill por fragmento, desafio pendente e confirmação humana no pacote
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
@@ -502,7 +502,7 @@ export default function BridgePanel({ centralDark }) {
       setAction({
         name,
         state: complete ? "pass" : "running",
-        text: result.state === "AUTH_RESULT_PENDING" ? "Digite o código na página do MCP para vincular o dispositivo."
+        text: result.state === "AUTH_RESULT_PENDING" ? "Confirmação enviada. Aguardando o dispositivo concluir o vínculo."
           : result.code ? "Confira o código e confirme o vínculo no MCP."
           : result.state === "LOCAL_TOKEN_UNVERIFIED" ? "Estamos verificando o dispositivo."
           : result.state === "PAIRED_VERIFIED" ? "Dispositivo vinculado." : complete ? "Ação concluída." : "Aguardando confirmação.",
@@ -646,7 +646,8 @@ export default function BridgePanel({ centralDark }) {
           className={`primary-action ${pairingVerified ? "pairing-verified" : ""}`}
           onClick={() => {
             setPairingDialogOpen(true);
-            runAction("pair", () => centralDark.pairCasa());
+            if (["WAITING_OWNER_CONSENT", "PAIRING_PENDING"].includes(status.pairing?.state)) return;
+            void runAction("pair", () => centralDark.pairCasa());
           }}
           disabled={pairingVerified || !centralDark.canPair}
           title={!centralDark.canPair ? "Entre na sua conta e ative Permanecer conectado para vincular este dispositivo." : "Autorizar este dispositivo"}
@@ -690,7 +691,7 @@ export default function BridgePanel({ centralDark }) {
           {pairingVerified ? <AnimatedDoneIcon size={18} /> : <KeyRound size={18} />}
           <span>
             {pairingVerified ? "Pareamento verificado com sucesso" : status.pairing.state === "DEVICE_REPAIR_REQUIRED" ? "Vínculo anterior rejeitado. Clique em Vincular dispositivo para confirmar um novo vínculo." : status.pairing.state === "LOCAL_TOKEN_UNVERIFIED" ? "Verificação do dispositivo pendente" : ["WAITING_OWNER_CONSENT", "PAIRING_PENDING"].includes(status.pairing.state) ? "Aguardando sua confirmação" : "Verificando pareamento"}
-            {!pairingVerified && status.pairing.code ? ` · código ${status.pairing.code}` : ""}
+            {!pairingVerified && !pairingDialogOpen && status.pairing.code ? ` · código ${status.pairing.code}` : ""}
             {!pairingVerified && status.pairing.error && status.pairing.error !== status.pairing.state ? ` · ${status.pairing.error === "LOCAL_TOKEN_UNVERIFIED" ? "Verificação do dispositivo pendente" : status.pairing.error}` : ""}
           </span>
         </div>

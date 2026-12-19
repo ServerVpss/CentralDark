@@ -138,6 +138,28 @@ Aprendizado: sessão no Cockpit não se torna automaticamente cookie de outro do
 **Menor delta no mesmo owner:** capturar `event.currentTarget`, validar `instanceof HTMLFormElement` e serializar `FormData` antes do primeiro `await`. Preservados os campos OAuth, o JWT, `redirect_uri`, PKCE, o owner `/authorize` e o consentimento explícito. Regressão acrescentada no teste existente para travar a ordem das operações. Prova local: TSX parse 0 erros; `pairing-consent-flow.test.mjs` **10 PASS / 0 FAIL**. Deploy e autorização humana pós-rebuild: UNKNOWN.
 <!-- /CENTRALDARK_OAUTH_FORMDATA_AWAIT_FIX_20261117 -->
 
+<!-- REMOTE_BRIDGE_PAIR_CODE_PREFILL_20261219 -->
+### 19/12/2026 — prefill do código e apresentação única no pareamento Remote Bridge
+
+#OBSERVACOES#
+@owner: apps/instinto-superior/src/routes/mcp-autorizar.tsx + centraldark-halo-main/BridgePanel.jsx
+@code_ref: apps/instinto-superior/src/routes/mcp-autorizar.tsx
+@code_ref: apps/modulos/centraldark-halo-main/src/components/BridgePanel.jsx
+@doc_ref: docs/RECEIPTS/2026-10-25-MCP-VSCODE-PAIRING-UNIFIED-CONSENT.md
+@last_updated: 2026-12-19T05:15:00Z
+@escopo: reaproveitar o desafio pendente, recuperar o código público do fragmento local e eliminar a apresentação duplicada no painel
+@implementado: rota aceita o código query legado ou o fragmento #pair_code validado por client_id, pair_id, nonce e scope; consome o fragmento uma vez e limpa o endereço; BridgePanel não repete start enquanto WAITING_OWNER_CONSENT e mostra o código uma vez quando o diálogo está aberto
+@invariantes: clique humano obrigatório; sem aprovação automática, segredo no navegador, nova store, novo executor ou alteração de tokens/nonce/TTL
+@pendente: teste local, build do Cockpit, deploy e readback do mesmo SHA; consentimento humano ao vivo
+@next_cursor: executar pairing-consent-flow.test.mjs, build da rota e conferir prefill e um único clique no pacote publicado
+
+A captura de 19/12 mostrou uma janela de navegador com o campo manual vazio e o mesmo código repetido no aviso e no diálogo local. A fonte lia pair_code somente da query e não consumia #pair_code; o helper de retorno do fluxo Bridge já preservava o fragmento local. O botão de vínculo também chamava start_remote_pairing mesmo quando a UI já tinha um desafio pendente. O backend já torna o start idempotente; a UI agora reutiliza o estado pendente e não repete a chamada.
+
+O código continua visível no painel local e é recuperado do fragmento somente após validar o cliente, o UUID do pareamento, o nonce e o escopo. O fragmento é removido do endereço após a captura. O fallback manual e o código legado em query permanecem para compatibilidade. O consentimento continua a exigir clique humano no formulário do Cockpit; nenhum fluxo foi aprovado automaticamente.
+
+A linha de estado não repete o código enquanto o diálogo de confirmação está aberto. O status AUTH_RESULT_PENDING informa que a confirmação foi enviada e que o dispositivo ainda precisa concluir o vínculo; não orienta digitação redundante.
+<!-- /REMOTE_BRIDGE_PAIR_CODE_PREFILL_20261219 -->
+
 <!-- MCP_JSON_NO_REDIRECT_PKCE_20261117 -->
 ### 17/11/2026 — resposta JSON no erro de PKCE para o consentimento do Cockpit
 **Diagnóstico público com navegador real em origem admin:** preflight `OPTIONS /authorize` = HTTP 204, cabeçalhos `Authorization,Content-Type` permitidos, e Chrome cross-origin leu HTTP 400 JSON de cliente inexistente. Logo, CORS/TLS/DNS não explicam todos os `Failed to fetch` observados. A causa comprovada no **código** de uma classe de falhas: `redirectWithOAuthError()` ainda emitia HTTP 302 para callback em `POST` JSON de PKCE inválido, enquanto o Cockpit usa `fetch(..., redirect: "error")`, que rejeita redirecionamentos com TypeError. O caso concreto do CHEFE ainda exige tentativa autenticada real para provar a causa final.
