@@ -87,3 +87,67 @@ rm "$RUNTIME_DIR/src"
 FAIL_PROBE=1
 if select_runtime_files >/dev/null; then exit 87; fi
 printf 'DOCKER_PROBE_FAILURE_BLOCK=PASS\n'
+
+# Grupo fixo: fixture FULL independente, sem executar o entrypoint de deploy.
+FAIL_PROBE=0
+GATEWAY_GROUP=1
+SOURCE_CORE="$T/source"
+RUNTIME_DIR="$T/gateway-runtime"
+BACKUP="$T/gateway-backup"
+units=(
+  config desktop-pairing-config device-pairing events index mcp-server
+  modes/admin/tools/admin-git oauth sessions tool-result-envelope
+  tools/aprendizado/aprendizado tools/casa/casa-private tools/core/mcp-admin
+  tools/core/mcp-policy tools/deploy/centraldark-capabilities tools/deploy/deploy
+  tools/github/github-write tools/github/github tools/vps/vps-lazy
+)
+FILES=()
+for unit in "${units[@]}"; do
+  for kind in src dist; do FILES+=("apps/modulos/mcp/$kind/$unit.js"); done
+done
+FILES+=(apps/modulos/mcp/dist/index.js.map apps/modulos/mcp/dist/device-pairing.js.map)
+[[ ${#FILES[@]} == 40 ]]
+for rel in "${FILES[@]}"; do
+  runtime_file="$RUNTIME_DIR/${rel#apps/modulos/mcp/}"
+  mkdir -p "$(dirname "$runtime_file")" "$(dirname "$SOURCE_CORE/$rel")"
+  printf 'original:%s\n' "$rel" > "$runtime_file"
+  cp "$runtime_file" "$SOURCE_CORE/$rel"
+  case "$rel" in
+    apps/modulos/mcp/src/index.js|apps/modulos/mcp/src/tools/casa/casa-private.js|apps/modulos/mcp/src/tools/core/mcp-admin.js|apps/modulos/mcp/dist/*)
+      printf 'candidate:%s\n' "$rel" > "$SOURCE_CORE/$rel" ;;
+  esac
+done
+select_runtime_files
+[[ "$RUNTIME_LAYOUT" == FULL && ${#RUNTIME_FILES[@]} == 24 && ${#SOURCE_ONLY_FILES[@]} == 16 ]]
+declare -A baseline
+for rel in "${FILES[@]}"; do baseline["$rel"]="$(target_sha256 "$rel")"; done
+for rel in "${RUNTIME_FILES[@]}"; do
+  target_backup "$rel"
+  [[ "$(backup_sha256 "$rel")" == "${baseline[$rel]}" ]]
+done
+# Simula erro de cópia depois de sete promoções; todos os backups devem existir.
+for rel in "${RUNTIME_FILES[@]:0:7}"; do target_promote "$rel" "$SOURCE_CORE/$rel"; done
+for rel in "${RUNTIME_FILES[@]:0:7}"; do
+  [[ "$(target_sha256 "$rel")" != "${baseline[$rel]}" ]]
+done
+for rel in "${RUNTIME_FILES[@]:7}"; do
+  [[ "$(target_sha256 "$rel")" == "${baseline[$rel]}" ]]
+done
+for rel in "${SOURCE_ONLY_FILES[@]}"; do
+  [[ "$(target_sha256 "$rel")" == "${baseline[$rel]}" && ! -e "$BACKUP/$rel" ]]
+done
+for pass in 1 2; do
+  for rel in "${RUNTIME_FILES[@]}"; do
+    target_restore "$rel"
+    verify_restored_file "$rel"
+    [[ "$(target_sha256 "$rel")" == "${baseline[$rel]}" ]]
+  done
+done
+for rel in "${SOURCE_ONLY_FILES[@]}"; do [[ "$(target_sha256 "$rel")" == "${baseline[$rel]}" ]]; done
+printf 'GATEWAY_PARTIAL_PROMOTION_DOUBLE_RESTORE=PASS\n'
+
+drift="${SOURCE_ONLY_FILES[0]}"
+printf 'unexpected drift\n' >> "$RUNTIME_DIR/${drift#apps/modulos/mcp/}"
+if select_runtime_files > "$T/drift.log"; then exit 88; fi
+grep -Fx "MCP_UNCHANGED_SOURCE_DRIFT=$drift" "$T/drift.log" >/dev/null
+printf 'GATEWAY_SOURCE_DRIFT_BLOCK=PASS\n'
