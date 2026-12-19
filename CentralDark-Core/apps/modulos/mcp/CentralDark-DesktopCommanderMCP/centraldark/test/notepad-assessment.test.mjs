@@ -36,3 +36,29 @@ denies('dialogo modal ou estado desconhecido',x=>delete x.current.windows[1].noM
 denies('snapshot com HWND repetido',x=>x.current.windows.push(testWin),'INCOMPLETE_SNAPSHOT');
 denies('geracao da janela nao comprovada',x=>x.after.windows[1].windowGenerationVerified=false,'WINDOW_GENERATION_UNPROVEN');
 denies('HWND reutilizado no mesmo processo',x=>{x.current.windows[1].windowGenerationId='another-generation';x.current.windows[1].windowCreatedAt=1350;},'WINDOW_IDENTITY_CHANGED');
+
+// Ativação empacotada: o processo pode preexistir; exige janela NOVA independente.
+function packagedFixture(){
+  const x=fixture();
+  x.launch={...old,callId:x.callId,attribution:'PACKAGED_APP_ACTIVATION',executableVerified:true,ownerVerified:true,
+    aumid:'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App',packageFamilyVerified:true,newWindowProven:true,
+    activationAt:1050,activatedPid:old.pid};
+  const nova={...old,hwnd:'201',windowGenerationId:'new-generation',windowCreatedAt:1150,
+    windowGenerationVerified:true,pristineTestWindowVerified:true,noOtherDocumentsVerified:true,noModalDialogVerified:true};
+  x.after.windows.push(structuredClone(nova));x.current.windows.push(structuredClone(nova));
+  return x;
+}
+test('UWP com processo preexistente e janela nova independente produz candidato',()=>{
+  const r=assess(packagedFixture());
+  assert.equal(r.eligible,true);assert.equal(r.status,'CANDIDATE_ONLY');assert.equal(r.target.hwnd,'201');
+});
+function deniesPackaged(name,mutate,reason){
+  test(name,()=>{const x=packagedFixture();mutate(x);const r=assess(x);assert.equal(r.eligible,false);assert.equal(r.status,reason);});
+}
+deniesPackaged('AUMID empacotado incorreto',x=>x.launch.aumid='Outro.App!App','UNPROVEN_LAUNCH');
+deniesPackaged('família do pacote não comprovada',x=>x.launch.packageFamilyVerified=false,'UNPROVEN_LAUNCH');
+deniesPackaged('nova janela não comprovada',x=>x.launch.newWindowProven=false,'UNPROVEN_LAUNCH');
+deniesPackaged('janela anterior reutilizada',x=>{x.after.windows=x.after.windows.filter(w=>w.hwnd!=='201');x.current.windows=x.current.windows.filter(w=>w.hwnd!=='201');},'WINDOW_AMBIGUOUS_OR_MISSING');
+deniesPackaged('duas janelas novas',x=>{const nova=x.after.windows.find(w=>w.hwnd==='201');x.after.windows.push({...nova,hwnd:'202'});},'WINDOW_AMBIGUOUS_OR_MISSING');
+deniesPackaged('evento anterior à ativação',x=>x.launch.activationAt=1200,'WINDOW_GENERATION_UNPROVEN');
+deniesPackaged('janela preexistente alterada',x=>{x.current.windows[0].windowGenerationId='changed';},'PREVIOUS_WINDOW_CHANGED');
