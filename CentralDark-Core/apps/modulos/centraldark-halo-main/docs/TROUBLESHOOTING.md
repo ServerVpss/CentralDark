@@ -144,14 +144,15 @@ HTTP 200 sem teste autorizado e readback.
 #OBSERVACOES#
 @owner: centraldark-halo-main / RemoteAgentLogin + session_vault
 @code_ref: src/components/RemoteAgentLogin.tsx; src-tauri/src/session_vault.rs; src-tauri/tauri.conf.json; public/centraldark-auth-public.json
-@last_updated: 2026-12-19T04:45:00Z
+@last_updated: 2026-12-19T05:05:00Z
 @implementado: o Agente Remoto usa a mesma autoridade Supabase self-hosted do Gateway MCP em https://supabase.centralldark.com; o Gateway anuncia a configuracao publica em GET https://mcp.centralldark.com/api/mcp-info.
 @pendente: confirmar login real, igualdade de user.id com a conta MCP, renovacao DPAPI e consentimento de pareamento.
 @next_cursor: compilar o executavel Windows, autenticar uma vez e comparar a identidade sem registrar o identificador.
 
-- O par `url` + `publishableKey` em `public/centraldark-auth-public.json` deve corresponder exatamente ao retorno publico de `/api/mcp-info`. O Rust incorpora esse arquivo no executavel. O Vite copia o mesmo arquivo para `dist/centraldark-auth-public.json`.
+- O par `url` + `publishableKey` em `public/centraldark-auth-public.json` deve corresponder exatamente ao retorno publico de `/api/mcp-info`. O Rust incorpora esse arquivo no executavel. O Vite copia o mesmo arquivo para `dist/centraldark-auth-public.json`. Antes de login e refresh, o Rust confirma que origem e chave ainda correspondem ao MCP; a validação bem-sucedida fica em cache até o processo encerrar.
 - Uma chave de outro projeto pode devolver HTTP 401 mesmo quando o host está correto. Não substituir a chave por `service_role` nem remover a proteção do Cloudflare.
 - A sessão self-hosted usa `supabase-session.selfhost.dpapi`. O arquivo legado `supabase-session.dpapi` permanece preservado.
+- A autorização de dispositivo self-hosted usa `device-auth.selfhost.dpapi`. O arquivo legado `device-auth.dpapi` permanece preservado e não é reutilizado sem validação do proprietário.
 - A CSP do Tauri deve permitir `https://supabase.centralldark.com` e `wss://supabase.centralldark.com` para o mesmo host; não deixar o Realtime apontando para o projeto hospedado antigo.
 - MCP e Agente Remoto validam a conta no mesmo Supabase Auth e na mesma tabela `user_roles`. O token OAuth do MCP não é copiado para o aplicativo. O consentimento e o pareamento do dispositivo continuam separados do login.
 

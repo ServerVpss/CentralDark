@@ -80,6 +80,22 @@ test("captura válida gera somente candidato e usa PowerShell fixo com entradas 
   assert.equal(assessment.action,"NONE");
 });
 
+test("captura empacotada exige AUMID, família comprovada e ativação válida",async()=>{
+  const base=evidence();
+  const packaged={...base,launch:{...base.launch,attribution:"PACKAGED_APP_ACTIVATION",
+    aumid:"Microsoft.WindowsNotepad_8wekyb3d8bbwe!App",packageFamilyVerified:true,newWindowProven:true,
+    activationAt:950,activatedPid:7}};
+  const run=async()=>({stdout:JSON.stringify(packaged)});
+  assert.equal((await createWindowsNotepadAdapter({platform:"win32",env,run}).captureEvidence(callId)).launch.attribution,
+    "PACKAGED_APP_ACTIVATION");
+  for(const bad of [
+    {...packaged,launch:{...packaged.launch,aumid:"Outro.App!App"}},
+    {...packaged,launch:{...packaged.launch,packageFamilyVerified:false}},
+    {...packaged,launch:{...packaged.launch,newWindowProven:false}},
+    {...packaged,launch:{...packaged.launch,activationAt:800}},
+  ]) await assert.rejects(()=>createWindowsNotepadAdapter({platform:"win32",env,
+    run:async()=>({stdout:JSON.stringify(bad)})}).captureEvidence(callId),/WINDOWS_EVIDENCE_INVALID/);
+});
 test("captura recusa evidência incompleta, fora de ordem ou de outro call_id",async()=>{
   const variants=[
     {...evidence(),callId:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"},
