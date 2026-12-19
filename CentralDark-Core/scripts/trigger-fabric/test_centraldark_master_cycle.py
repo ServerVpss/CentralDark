@@ -549,6 +549,21 @@ class ExecutionContinuityTest(unittest.TestCase):
         self.assertEqual("MEASURE_AUTHORITY", r["fronts"][1]["decision"])
         self.assertEqual([], self.decide([self.front("free")], intent_ok=False)["ready_fronts"])
 
+    def test_pending_required_gate_prevents_false_global_pass(self):
+        phases = {key: "PASS" for key, _ in MODULE.GUIDED_TELEMETRY_PHASES}
+        req = {"id": "required_gate", "required": True, "status": "PENDING",
+               "evidence": "fixture:required-check-pending", "resume_condition": "gate passes"}
+        phases["EXECUTION_FRONTS"] = [
+            self.front("publish", requirements=[req]), self.front("independent_read")]
+        receipt = MODULE.resolve("!CENTRALDARK", chefe_source=True, intent_ok=True,
+                                 phase_status=phases)["guided_telemetry"]
+        decision = receipt["execution_continuity"]
+        self.assertEqual("BLOCKED", receipt["status"])
+        self.assertEqual("WAIT_DEPENDENT_ACTION", decision["fronts"][0]["decision"])
+        self.assertEqual(["independent_read"], decision["ready_fronts"])
+        self.assertFalse(decision["execution_authority"])
+        self.assertFalse(decision["execution_proof"])
+
     def test_duplicate_or_unobserved_inputs_never_turn_green(self):
         r = self.decide([self.front("same"), self.front("same")])
         self.assertEqual([], r["ready_fronts"])

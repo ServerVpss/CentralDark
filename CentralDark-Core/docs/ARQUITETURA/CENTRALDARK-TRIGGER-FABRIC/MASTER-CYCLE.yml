@@ -81,6 +81,7 @@ execution_continuity:
   output: guided_telemetry.execution_continuity
   decision_is_authority: false
   decision_is_execution_proof: false
+  aggregate_pass_requires_no_unresolved_observed_front: true
   wait_requires_material_dependency: true
   block_only_dependent_action: true
   continue_independent_fronts: true

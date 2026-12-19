@@ -530,11 +530,25 @@ def build_guided_telemetry(
                 }
                 break
 
+    # #OBSERVACOES# | @owner: centraldark_master_cycle.py
+    # @doc_ref: RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL
+    # @last_updated: 2026-12-19
+    # @escopo: no false PASS with unresolved observed fronts; preserve ready fronts.
+    continuity = resolve_execution_continuity(
+        (phase_status or {}).get("EXECUTION_FRONTS"),
+        active=master_cycle_active, intent_ok=intent_ok,
+    )
+    decisions = {front["decision"] for front in continuity["fronts"]}
     mandatory = [step for step in steps if step["status"] != "SKIPPED"]
     if failure:
         overall = "FAIL" if failure["status"] == "FAIL" else "BLOCKED"
     elif master_cycle_active and mandatory and all(step["status"] == "PASS" for step in mandatory):
-        overall = "PASS"
+        if decisions & {"BLOCK_DEPENDENT_ACTION", "WAIT_DEPENDENT_ACTION", "BLOCK_UNAUTHORIZED_SCOPE"}:
+            overall = "BLOCKED"
+        elif continuity["status"] == "INVALID_OBSERVATION" or decisions - {"CONTINUE_AUTHORIZED_WORK"}:
+            overall = "IN_PROGRESS"
+        else:
+            overall = "PASS"
     elif master_cycle_active:
         overall = "IN_PROGRESS"
     else:
@@ -561,10 +575,7 @@ def build_guided_telemetry(
         "failure": failure,
         "previous_failure": previous_failure,
         "next_cursor": next_cursor,
-        "execution_continuity": resolve_execution_continuity(
-            (phase_status or {}).get("EXECUTION_FRONTS"),
-            active=master_cycle_active, intent_ok=intent_ok,
-        ),
+        "execution_continuity": continuity,
         "red_x_on_failure": True,
         "exact_failed_phase_required": True,
         "intent_scope_must_be_evaluated": True,
