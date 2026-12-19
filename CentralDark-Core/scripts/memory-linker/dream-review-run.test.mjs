@@ -55,6 +55,27 @@ function event(index, overrides = {}) {
   };
 }
 
+function executionHeader() {
+  const measuredAt = new Date().toISOString();
+  const ids = ['OWNER_UNIQUE', 'LOCKS_PRESERVED', 'MCP_PUBLIC_HEALTH', 'ONE_HEART_FRESH',
+    'SCREENPIPE_CURRENT', 'AIONUI_STDIO_CURRENT', 'LOG_PRIVACY_CURRENT',
+    'CHECKOUT_MAIN_SYNC', 'FORENSIC_FRESHNESS', 'RECEIPT_PRESENT'];
+  return {
+    schema: 'centraldark.fixed-point.execution-header.v1',
+    evaluator: 'scripts/lupa/horn-reuse-fixed-point.mjs',
+    agent_id: 'SOL', mission_id: 'memory-pattern-autonomy',
+    intent_id: 'test:dream-intent', goal_fingerprint: 'test:dream-goal',
+    observed_head: HEAD, measured_at: measuredAt,
+    evaluation_ref: 'test:dream-evaluation', execution_ref: 'test:dream-call',
+    criteria: ids.map(id => ({ id, evaluated: true, status: 'UNKNOWN',
+      source: 'fixture:' + id, attempt_ref: 'fixture:attempt:' + id,
+      evaluated_at: measuredAt, measured_at: measuredAt,
+      reason: 'unit fixture does not assert runtime sensor health',
+      next_cursor: 'VERIFY_' + id })),
+    verdict: 'NEXT_DELTA', next_cursor: 'VERIFY_OWNER_UNIQUE', goal_receipt: null,
+  };
+}
+
 function jarvisState(overrides = {}) {
   return {
     mission_id: 'memory-pattern-autonomy',
@@ -83,6 +104,7 @@ function jarvisState(overrides = {}) {
       rollback: { status: 'PREPARED', evidence_ref: 'git:dream-rollback' },
       next_cursor: 'DREAM_WRITE_THEN_T1',
       fixed_point: false,
+      fixed_point_execution_header: executionHeader(),
     },
     ...overrides,
   };
@@ -150,4 +172,18 @@ test('roteamento bloqueia escopo vazio mesmo que agent-call isolado aceitasse li
   assert.equal(routing.blocked_call_count, 1);
   assert.equal(routing.routed[0].receipt.accepted, false);
   assert.equal(routing.routed[0].receipt.status, 'BLOCKED_AUTHORIZED_SCOPE_UNPROVEN');
+});
+
+test('roteamento preserva bloqueio quando o cabecalho real esta ausente ou pertence a outro agente', () => {
+  const proposal = buildDreamReviewWithPatterns([event(1), event(2)], { headSha: HEAD });
+  for (const [header, status] of [
+    [undefined, 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_MISSING'],
+    [{ ...executionHeader(), agent_id: 'other' }, 'BLOCKED_FIXED_POINT_EXECUTION_HEADER_AGENT_MISMATCH'],
+  ]) {
+    const state = jarvisState();
+    state.global_contract_entry.fixed_point_execution_header = header;
+    const receipt = routePatternAutonomy(proposal, state).routed[0].receipt;
+    assert.equal(receipt.accepted, false);
+    assert.equal(receipt.status, status);
+  }
 });

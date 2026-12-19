@@ -468,6 +468,35 @@ def test_sibling_allowance_expires_once_its_consumer_is_in_the_tree(monkeypatch)
         test_every_test_that_reads_a_shared_fixture_is_routed_by_it()
 
 
+def test_centraldark_platform_matrix_preserves_required_coverage():
+    os_workflow = _yaml(".github/workflows/tests-os.yml")
+    jobs = os_workflow["jobs"]
+    matrix = jobs["os-tests"]["strategy"]["matrix"]["include"]
+    assert matrix == [
+        {"name": "macOS-only tests (1/2)", "runner": "macos-15", "marker": "macos", "slice": "1/2"},
+        {"name": "macOS-only tests (2/2)", "runner": "macos-15", "marker": "macos", "slice": "2/2"},
+        {"name": "Windows-only tests", "runner": "windows-2025", "marker": "windows"},
+        {"name": "Windows-only tests (arm64, 1/2)", "runner": "windows-11-arm", "marker": "windows",
+         "timeout": 120, "slice": "1/2"},
+        {"name": "Windows-only tests (arm64, 2/2)", "runner": "windows-11-arm", "marker": "windows",
+         "timeout": 120, "slice": "2/2"},
+    ]
+    assert set(jobs) == {"os-tests", "install-update-e2e", "e2e-windows"}
+    assert any(step.get("name") == "Set up native ARM64 build dependencies" for step in jobs["os-tests"]["steps"])
+    pm_job = _yaml(".github/workflows/pm-bundle.yml")["jobs"]["bundle"]
+    assert {(t["label"], t["runner"]) for t in pm_job["strategy"]["matrix"]["target"]} == {
+        ("linux-x64", "ubuntu-24.04"), ("linux-arm64", "ubuntu-24.04-arm"),
+        ("darwin-arm64", "macos-15"), ("win32-x64", "windows-2025"), ("win32-arm64", "windows-11-arm"),
+    }
+    for job in (jobs["os-tests"], jobs["e2e-windows"], pm_job):
+        steps = job["steps"]
+        longpaths = next(i for i, step in enumerate(steps) if step.get("name") == "Enable Git long paths on Windows")
+        checkout = next(i for i, step in enumerate(steps) if step.get("uses", "").startswith("actions/checkout@"))
+        assert longpaths < checkout
+        assert steps[longpaths]["run"] == "git config --global core.longpaths true"
+    assert set(_yaml(".github/workflows/bootstrap-installer-build.yml")["jobs"]) == {"windows-x64"}
+
+
 def test_native_windows_lane_selects_the_replay_and_its_controls():
     selected = {p.resolve() for p in lister.find_marked_files("windows", _REPO / "tests")}
     assert Path(__file__).resolve() in selected, "tests-os[windows] never imports this file"

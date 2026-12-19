@@ -57,12 +57,15 @@ _UPDATE_CONSUMER_LANES = {
     "e2e-desktop-update": ("e2e_desktop_update",),
     "remote-backends": ("remote_backends",),
     "catalog-tests": ("catalog",),
+    "js-tests": ("frontend",),
 }
 
 
 def evaluate_gate(
     needs: dict[str, dict[str, Any]] | None,
     release: bool = False,
+    *,
+    require_repo_guards: bool = False,
 ) -> dict[str, Any]:
     """Verdict for a ``needs`` context; see the module docstring.
 
@@ -75,6 +78,12 @@ def evaluate_gate(
     lanes = (entries.get("detect") or {}).get("outputs") or {}
     required = {job for job, keys in _UPDATE_CONSUMER_LANES.items()
                 if any(lanes.get(key) in ("true", True) for key in keys)}
+    # Native CI requires detect and repository guards after successful detection.
+    # Cancelled duplicate detection can still use native supersession.
+    if require_repo_guards:
+        required.add("detect")
+        if (entries.get("detect") or {}).get("result") == "success":
+            required.add("repo-guards")
     if not entries:
         failed.append("<no-needs>")
     failed.extend(required - entries.keys())
@@ -225,12 +234,15 @@ def main(argv: list[str] | None = None, fetch: Callable[[str], Any] = _github_ge
         action="store_true",
         help="Pass a gate failed only by cancelled jobs when a newer duplicate run of the same head SHA is live.",
     )
+    parser.add_argument("--require-repo-guards", action="store_true",
+                        help="Require the native CI detector and repository guards.")
     args = parser.parse_args(argv)
     if args.release and args.allow_superseded:
         parser.error("--allow-superseded never applies to release runs")
 
     needs = json.load(sys.stdin)
-    verdict = evaluate_gate(needs, release=args.release)
+    verdict = evaluate_gate(needs, release=args.release,
+                            require_repo_guards=args.require_repo_guards)
     compact = compact_results(needs)
 
     output_file = os.environ.get("GITHUB_OUTPUT")

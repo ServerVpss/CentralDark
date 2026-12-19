@@ -29,7 +29,7 @@
 #      A Bot API devolve username/short_description/description DENTRO de `result`.
 #      Sem isso, toda execucao caia em MEASURE_FAIL: username ausente.
 #   2. FULL_DESC volta a `HERMES = execução` (AGENTS.md L2294-L2300).
-#      `PIVETE/HERMES` reabria papel tecnico aposentado no texto de setMyDescription.
+#      `antiga nomenclatura dupla` reabria papel tecnico aposentado no texto de setMyDescription.
 #
 # USO     : bash scripts/set-bot-profile.sh          # aplica
 #           bash scripts/set-bot-profile.sh --dry    # só mede os getMe
