@@ -136,3 +136,23 @@ HOME/.centraldark-halo/state.json devem ser preservados.
 Nao mover credencial, apagar pasta nem assumir motor pronto por
 HTTP 200 sem teste autorizado e readback.
 <!-- /CENTRALDARK_AGENT_WINDOWS_TREE_20261115 -->
+
+
+<!-- CENTRALDARK_SHARED_SUPABASE_AUTH_20261219 -->
+## Identidade compartilhada do MCP e do Agente Remoto
+
+#OBSERVACOES#
+@owner: centraldark-halo-main / RemoteAgentLogin + session_vault
+@code_ref: src/components/RemoteAgentLogin.tsx; src-tauri/src/session_vault.rs; src-tauri/tauri.conf.json; public/centraldark-auth-public.json
+@last_updated: 2026-12-19T04:39:17.968Z
+@implementado: o Agente Remoto usa a mesma autoridade Supabase self-hosted do Gateway MCP em https://supabase.centralldark.com; o Gateway anuncia a configuracao publica em GET https://mcp.centralldark.com/api/mcp-info.
+@pendente: confirmar login real, igualdade de user.id com a conta MCP, renovacao DPAPI e consentimento de pareamento.
+@next_cursor: compilar o executavel Windows, autenticar uma vez e comparar a identidade sem registrar o identificador.
+
+- O par `url` + `publishableKey` em `public/centraldark-auth-public.json` deve corresponder exatamente ao retorno publico de `/api/mcp-info`. O Rust incorpora esse arquivo no executavel. O Vite copia o mesmo arquivo para `dist/centraldark-auth-public.json`.
+- Uma chave de outro projeto pode devolver HTTP 401 mesmo quando o host está correto. Não substituir a chave por `service_role` nem remover a proteção do Cloudflare.
+- A sessão self-hosted usa `supabase-session.selfhost.dpapi`. O arquivo legado `supabase-session.dpapi` permanece preservado.
+- MCP e Agente Remoto validam a conta no mesmo Supabase Auth e na mesma tabela `user_roles`. O token OAuth do MCP não é copiado para o aplicativo. O consentimento e o pareamento do dispositivo continuam separados do login.
+
+Contraprova desta correção: a chave publicada por `/api/mcp-info` respondeu HTTP 200 em `/auth/v1/health` e `/auth/v1/settings`; a chave divergente do candidato respondeu HTTP 401.
+<!-- /CENTRALDARK_SHARED_SUPABASE_AUTH_20261219 -->
