@@ -2,7 +2,7 @@
 title: "Metacognição operacional e coevolução humano–sistema"
 status: "CANÔNICO"
 date: "2026-08-14"
-updated_at: "2026-10-16T10:44:52.397Z"
+updated_at: "2026-12-17T10:55:35.263Z"
 authority: "SEGREDO/CHEFE"
 scope: "Aprendizado do scaffold operacional; não altera autoridade humana nem prova AGI"
 ---
@@ -81,7 +81,7 @@ GENERAL_RETURNS_LEARNING_TO_CENTRALDARK_OS=true
 ```
 
 <!-- #OBSERVACOES# | CENTRALDARK.CODE.DOC.SYNC
-@last_updated: 2026-10-16T10:44:52.397Z
+@last_updated: 2026-12-17T10:55:35.263Z
 @code_ref: scripts/lupa/diagram-route-gate.mjs
 @code_ref: scripts/lupa/diagram-route-gate.test.mjs
 @code_ref: scripts/trigger-fabric/centraldark_full_trigger_boot.py
@@ -1064,3 +1064,7 @@ HUMAN_CORRECTION_HAS_AUTHORITY=true
 
 **PROMPT_SELF_CACHE_P15:** APLICÁVEL como reuso contextual; HIT não medido. **KV_CACHE_P16:** UNKNOWN, sem telemetria. **NEXT_CURSOR:** reutilizar o carregador/sincronizador existente em sessão isolada e validar consumo com E1/E5 ou ensaio pertinente, preservando DEV ativo; depois aplicar somente os deltas materiais que sobreviverem. Nenhum efeito operacional concedido por este registro.
 <!-- /CENTRALDARK_ENTREVISTA_DELIBERADA_20261204 -->
+
+## Fiscal de materialidade: CRLF e eventos de workflow (CD-2287)
+
+O gate existente compara adicoes ignorando apenas CR ao fim de linha. Para normalizacao estrita CRLF->LF, exige igualdade exata dos demais bytes e recibo `#OBSERVACOES#`, `@code_ref`, `@eol_normalization`, data nova e conteudo alterado no documento canonico do mesmo diff. Mudanca de comportamento continua exigindo metadados inline e cobertura de fluxo. Eventos `on` e jobs sao classificados pela secao da fonte completa, nao por indentacao isolada do diff. Nao ha dispensa de selo, gate, autorizacao ou prova de runtime.

@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/bootstrap-installer.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T07:34:19.729Z
 name: Bootstrap installer
 
 # Exercises the bootstrap-installer path on PRs that can affect it: the
@@ -138,6 +142,11 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
+      - name: Enable Git long paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.commit }}

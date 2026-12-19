@@ -20,7 +20,10 @@ if (!baseSha) {
   process.exit(1);
 }
 
-const seed = execFileSync('git', ['show', `${baseSha}:.github/workflows/bots-labels-seed.yml`], { encoding: 'utf8' });
+// #OBSERVACOES# @owner: Lupa / fiscal de labels | @doc_ref: .github/workflows/README.md#ci-causal-label-catalog-and-native-bundle
+// @last_updated: 2026-12-19T14:15:18Z | @implementado: lê a definição canônica no Core, sempre no BASE_SHA.
+// @pendente: CI do novo HEAD e contraprova do consumidor; não usa o catálogo do HEAD candidato.
+const seed = execFileSync('git', ['show', `${baseSha}:CentralDark-Core/.github/workflows/bots-labels-seed.yml`], { encoding: 'utf8' });
 const canonicalBlock = seed.match(
   /const canonical\s*=\s*\[([\s\S]*?)\]\.map\(\(\[name,\s*color,\s*description\]\)\s*=>/,
 )?.[1] || '';

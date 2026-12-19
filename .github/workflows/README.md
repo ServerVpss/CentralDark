@@ -1,5 +1,45 @@
 # GitHub Actions workflows
 
+## CentralDark active execution scope (2026-12-13)
+
+<!-- #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+@last_updated: 2026-12-17T10:55:35.263Z
+@code_ref: .github/workflows/bootstrap-installer-build.yml
+@code_ref: .github/workflows/bootstrap-installer.yml
+@code_ref: .github/workflows/centraldark-validate.yml
+@code_ref: .github/workflows/ci.yaml
+@code_ref: .github/workflows/lupa-conformance.yml
+@code_ref: .github/workflows/lupa-drift-guard.yml
+@code_ref: .github/workflows/pipeline-notify.yml
+@code_ref: .github/workflows/pm-bundle.yml
+@code_ref: .github/workflows/porta-de-entrada.yml
+@code_ref: .github/workflows/pr-auto-review.yml
+@code_ref: .github/workflows/pr-title-contract.yml
+@code_ref: .github/workflows/pr-update-branch-deterministic.yml
+@code_ref: .github/workflows/tests-os.yml
+@code_ref: .github/workflows/trigger-fabric-package.yml
+-->
+
+The fork uses native Linux and Windows x64 in the active CI scope below. Contabo is preferred only for authorized trusted workflows; GitHub-hosted runs ineligible jobs and Hostinger is optional. This supersedes historical upstream matrix descriptions for the listed workflows; it is not proof that all release producers and consumers have migrated.
+
+- `bootstrap-installer-build.yml`: Manual installer builds only Windows x64; no Mac signing job.
+- `centraldark-validate.yml`: Deterministic map, MCP and boot checks run on eligible isolated hosted runners.
+- `ci.yaml`: Preserves required CI checks while native OS matrix is Windows x64.
+- `lupa-conformance.yml`: Existing Lupa checks on hosted Linux without Hostinger.
+- `lupa-drift-guard.yml`: Hosted Linux drift checks, required name preserved.
+- `pipeline-notify.yml`: Hosted Linux route for notification and panel gate.
+- `pm-bundle.yml`: Native payload acceptance: Linux x64 and Windows x64.
+- `porta-de-entrada.yml`: Universal entrance checks and locked MCP dependency preparation preserved.
+- `pr-auto-review.yml`: Hosted Linux deterministic review gate; conditions unchanged.
+- `pr-title-contract.yml`: Hosted Linux title normalization and check.
+- `pr-update-branch-deterministic.yml`: Trusted MAIN update owner on hosted runner, resolves actual Core path.
+- `tests-os.yml`: Windows x64 native row only; Windows install/update and real-process E2E retained.
+- `trigger-fabric-package.yml`: Hosted Linux; explicit run-e2e and locked MCP dependencies preserved.
+
+Windows checkout configures Git long paths before checkout in PM Bundle, OS tests, Windows E2E and the bootstrap protocol lane; Linux behavior, checkout pins and required check names are unchanged.
+
+Required checks stay active. Remaining stable-release and Docker cross-architecture publication contracts need reconciliation before claiming x64-only release publication. The map and trigger-learning checks must resolve Git paths against the actual root and Core prefix, never accept missing proofs or truncate a large index.
+
 This directory has 47 workflow files. Most of them are **reusable workflows**
 (`on: workflow_call`). They never start on their own; an entry-point workflow
 calls them. This README covers what starts each workflow, which jobs it skips
@@ -648,3 +688,63 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+## CD-2287: exact CRLF normalization receipt
+
+<!-- #OBSERVACOES# | CENTRALDARK.CI.EOL_ONLY
+@last_updated: 2026-12-17T10:55:35.263Z
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS.html
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS.html
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css
+@code_ref: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs
+@eol_normalization: apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs
+-->
+The nine historical CENTRALDARK-OS projection files were normalized from CRLF to LF only. Each HEAD blob equals its exact MAIN blob after CRLF-to-LF replacement, with no other byte delta. No new function, application, button, authentication flow or runtime is claimed. Existing product owner: `CentralDark-Core/scripts/remote-bridge/CORPO-UNICO-CAPACIDADES.md`. This is the CI normalization receipt, not an implementation or promotion.
+
+| Path | MAIN blob | HEAD blob | CRLF removed |
+| --- | --- | --- | ---: |
+| `apps/instinto-superior/docs/CENTRALDARK-OS.html` | `72b443e325a860c6c165fd7e928f4ecf5f690f10` | `1f71e23e01f1a6c42ab6022cc4c75f15648e13c7` | 16 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/main.cjs` | `6d0aa7b8b98460b8f3697a23e2ef390493b1a58d` | `0d813ffdd1042135d889bd7c2637ce1c3e0ea242` | 65 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/electron/preload.cjs` | `b4232e8f741718e7edd606f2682881018c641252` | `c2b72b689fe5e24d93aa562349106fb450e129c6` | 13 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/index.html` | `4d1430ca8fc0b4c6b41adc0433d540bd2af8691f` | `b8195e918f58d9b5849747c591388c29eb33b823` | 1 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/package.json` | `c5edaeb078a75026daa44b2089e478b90b42c479` | `f81051b8047db6f5f2c2e2bb188f975f88b4501a` | 81 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/App.jsx` | `81b7ac69e7e12d45152c643f84d0c3c3f189a318` | `1d24daf7b0e4241a24349cf8d080b9f0e997e7ed` | 474 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/main.jsx` | `e99e5128d3e3064bde8b2a7616236b2e2a743fbe` | `95b0b4ba42ec80d6169fdad0e52a645af16fd748` | 1 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/src/styles.css` | `882879da6fecab63e87b61aab6694cc00c0547b8` | `b7cf06a92821f60cd5869a5cc2624a0fb8cf81e1` | 5 |
+| `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs` | `684f12156ba4e874b76bf317a3e6a18f43621ec4` | `6c0305dad8e35bf6612091464ebb5099e8792840` | 1 |
+
+Root workflow `pr-update-branch-deterministic.yml` declares four `on` events and four jobs; classification uses the complete YAML section context, preserving the existing trusted-base routing and guards.
+
+## CI causal: label catalog and native bundle
+
+#OBSERVACOES#
+@owner: Lupa / fiscal de labels; PM Bundle native payload
+@code_ref: CentralDark-Core/scripts/lupa/label-gate-run.mjs; label-gate.mjs; label-gate.test.mjs; .github/workflows/pm-bundle.yml
+@last_updated: 2026-12-19T14:15:18Z
+@implementado: gate de labels lê o único catálogo do Core no BASE_SHA, independentemente do cwd. O opt-in run-e2e existente é metadado de teste: não conta como label operacional nem autorização; labels desconhecidas e catálogo ausente continuam bloqueados.
+@prova: fixture isolada Node 22/Git 2.47: caminho antigo falha; caminho Core passa a partir das duas raízes; opt-in isolado e label desconhecida são bloqueados; HEAD alternativo não substitui BASE_SHA. PM Bundle do HEAD f567d0fa2174c80edf789f9a7021fd613d281fe7 concluiu success (run 50447654329); o ajuste Python preserva global antes do uso nos dois espelhos. Sem alteração de permissões ou proteções.
+@pendente: contraprova completa no novo HEAD, demais falhas CI registradas separadamente; sem merge antecipado.
+
+## CI causal: CRLF and MCP test reconciliation
+
+#OBSERVACOES#
+@owner: CI / Lupa; MCP admin suite
+@code_ref: CentralDark-Core/scripts/lupa/validar-identidade-operacional.mjs; CentralDark-Core/scripts/lupa/validar-identidade-operacional.test.mjs; CentralDark-Core/apps/modulos/mcp/tests/admin-guard-core.test.mjs
+@last_updated: 2026-12-19
+@baseline: MAIN f289e351096b42a0e4eda29ef165e14ff90ea8de; PR #2287 parent dd9bb5e89e4c52dfb62f03a2ba718b498e0588b3; guard failure job 155814262323 and MCP failure job 155814262434.
+@implementado: Git text comparison ignores only terminal CR when finding added lines. The native line-ending check and independent binary/vendor/link metadata scan remain unchanged. The bridge source is byte-identical after CRLF normalization and is not changed by this commit. The MCP test combines the manifest-derived assertions with all review/quarantine, Notepad, authorized and unknown-tool assertions from the existing blocks; no runtime code, manifest or approval policy changes.
+@prova: isolated Git fixture reproduced CRLF-only false additions; terminal-CR comparison removed them and retained an actual new download line. Regression tests cover normalization, new download and changed download; full suites on the published HEAD remain pending.
+@pendente: branch protection API returned 403; ruleset list read successfully, but effective required checks remain unverified. Preserve all existing checks. #2236 overlaps the MCP test; do not modify that branch. Integrate exclusive scripts into existing repo-guards and js-tests only after causal fixes pass and required checks are inventoried. No CI topology, merge, deployment, or runtime change in this commit.

@@ -1301,13 +1301,27 @@ interligadas, criterios autodefinidos #176) absorvido sem lei/owner novo;
 apenas repondo a ancora para os blobs atuais. `LEIA-ME-IA.md`, `CLAUDE.md`
 e `CONTRACT.yml` nao mudaram desde a revisao anterior.
 
+Revisao 2026-12-17 (PR #2287) - SOUL_SOURCE_ANCHOR_CAUSAL_RECONCILIATION:
+AGENTS.md, LEIA-ME-IA.md e CLAUDE.md relidos contra os tres blobs da
+ancora anterior. A mudanca da Casa (openKylin removido, Linux proprio,
+SSH Windows nativo e binding F: medido) ja esta absorvida no RUNTIME
+PRINCIPAL reconciliado em 16/12. A permissao historica de K: nao migra
+automaticamente para F:; nenhuma autoridade ou controle e ampliado.
+LEIA reforca o MODO CLAREZA existente (ASD-STE100, RULES e owner
+PADRAO-RESPOSTA-SEGREDO-CHEFE): resultado primeiro, acao necessaria,
+local literal e efeito esperado, sem alegar prova inexistente.
+Preservar historico, autorizacao real, gates e prova do alvo.
+O identificador legado de paridade nao implica reinstalacao ou PASS.
+BOOT e CONTRACT mantiveram seus blobs; nenhuma segunda SOUL ou rota.
+Prova: https://github.com/ServerVpss/CentralDark/actions/runs/50029287254/job/154222545744
+
 SOUL_SYNC_ANCHOR_BEGIN
-AGENTS.md=cb53975c4b2c7d6f1416f8086bcb591c55391cf7
-LEIA-ME-IA.md=91709048f35e9d20c55257872d260718efd0a881
-CLAUDE.md=79d98de6524aa26abe48865b5c879364bc91d8f3
-CENTRALDARK_AI_BOOT.yaml=bfe8f48a06e1f6876c65b2bf4524fee0ec353547
+AGENTS.md=2d711c28d279e4a6dbf4e88c6fc871955df0e938
+LEIA-ME-IA.md=250b1840393b8472c206d230272f0c4737b60e64
+CLAUDE.md=0e4b4b1872c904ba45a7671dc2ddddfb9768ad27
+CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
-CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-11-27
+CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-17
 SOUL_SYNC_ANCHOR_END
 
 Revisão 2026-10-27 — ancoragem causal dos cinco owners, após diff de blobs:
@@ -1381,6 +1395,21 @@ O snapshot de 07/10 permanece identificado como histórico. Há um único bloco
 `SOUL_SYNC_ANCHOR_BEGIN` ativo, atualizado depois desta revisão. A sincronia é
 documental; testes e readback do consumidor continuam necessários antes de
 qualquer alegação de FIXED_POINT da missão.
+
+Revisão 2026-12-13: reconciliação causal das três fontes alteradas desde a
+âncora de 27/11. AGENTS, LEIA e BOOT foram comparados com os respectivos blobs
+ancorados. Preservam a mesma identidade, autoridade humana e owners. O delta
+absorvido é operacional: entrada pela intenção com BOOT seguido de LEIA,
+EXECUTION_FIRST_PROTOCOL e EVOLVE incremental; retomada em lotes, COMPACTAR,
+checkpoint e RASTRO no mesmo owner; especificação e aceite antes de delegar;
+triagem local sem espera artificial, prova e contraprova proporcionais, gates
+obrigatórios preservados. A rota de infraestrutura distingue DEV CASA e PROD
+CONTABO e exige readback do alvo real; nomes e rotas concretas ficam nos
+owners de infraestrutura. O HUD e o fechamento em linguagem humana são
+projeções da missão, não nova identidade ou prova de runtime. Reuso do upstream
+e decisão de entrega antes da ferramenta seguem RULES e MASTER-CYCLE, sem
+bypass de autorização. CLAUDE e CONTRACT mantiveram os blobs da âncora.
+Esta revisão documental não comprova consumo na Casa, deploy ou permissão nova.
 
 ### 2.5 Grafo Vivo no BRAIN — projeção derivada com freshness verificável (2026-10-01)
 

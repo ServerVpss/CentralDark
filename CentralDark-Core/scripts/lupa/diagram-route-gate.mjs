@@ -3,7 +3,7 @@
  * #OBSERVACOES# | CENTRALDARK.FLOW.REGISTRY.DOC_SYNC
  * @owner: scripts/lupa/diagram-route-gate.mjs
  * @doc_ref: docs/CONSCIENCIA/METACOGNICAO-OPERACIONAL.md
- * @last_updated: 2026-10-16T10:26:40.796Z
+ * @last_updated: 2026-12-17T10:55:35.263Z
  * @scope: gate existente; incremental sobre arquivos alterados, sem varredura destrutiva.
  * @status: CODE_GATE_IMPLEMENTED; GLOBAL_ENFORCEMENT_PENDING_MAIN_AND_CI
  * @next_cursor: validar gate e contraprova no HEAD/branch protection.
@@ -169,7 +169,7 @@ export function validateDiagram(registry, diagramText) {
   return errors;
 }
 
-export function detectAddedUnits(file, addedText) {
+export function detectAddedUnits(file, addedText, headText = addedText) {
   const units = [];
   const source = normalizePath(file);
   const operational =
@@ -258,18 +258,26 @@ export function detectAddedUnits(file, addedText) {
       units.push({ kind: "WORKFLOW", source, symbol: workflowName.trim() });
     }
 
-    const excluded = new Set([
-      "name",
-      "on",
-      "permissions",
-      "concurrency",
-      "env",
-      "jobs",
-    ]);
-    for (const line of lines) {
-      const job = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
-      if (job && !excluded.has(job[1])) {
-        units.push({ kind: "JOB", source, symbol: job[1] });
+    // Read section context from the complete workflow, not isolated diff lines.
+    if (headText === null) {
+      units.push({ kind: "WORKFLOW", source, symbol: "UNKNOWN_WORKFLOW_SOURCE" });
+    } else {
+      const declarations = new Map();
+      let section = "";
+      for (const line of String(headText).split(/\r?\n/)) {
+        const top = line.match(/^([A-Za-z0-9_-]+):/);
+        if (top) section = top[1];
+        const key = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
+        if (!key || !["on", "jobs"].includes(section)) continue;
+        if (!declarations.has(key[1])) declarations.set(key[1], new Set());
+        declarations.get(key[1]).add(section === "on" ? "TRIGGER" : "JOB");
+      }
+      for (const line of lines) {
+        const key = line.match(/^  ([A-Za-z0-9_-]+):\s*$/);
+        if (!key) continue;
+        for (const kind of declarations.get(key[1]) || []) {
+          units.push({ kind, source, symbol: key[1] });
+        }
       }
     }
   }
@@ -288,6 +296,7 @@ export function collectAddedLines(baseRef, headRef) {
     "diff",
     "--unified=0",
     "--no-ext-diff",
+    "--ignore-cr-at-eol",
     baseRef,
     headRef,
     "--",
@@ -385,7 +394,7 @@ export function validateDiffCoverage(registry, units, codeDocContext = null) {
     const modified = new Set(changes.filter((item) => !String(item.status).startsWith("D")).map((item) => normalizePath(item.path)));
     const executable = /\.(?:js|jsx|mjs|cjs|ts|tsx|css|scss|html|py|sh|bash|go|rs|java|sql|yml|yaml|toml|json)$/i;
     const noInlineComments = /\.json$/i;
-    const canonicalDoc = /^(?:docs\/.*\.md|\.agents\/skills\/[^/]+\/(?:SKILL|README)\.md|(?:apps|src|scripts)\/.*\/README\.md|README\.md)$/i;
+    const canonicalDoc = /^(?:docs\/.*\.md|\.agents\/skills\/[^/]+\/(?:SKILL|README)\.md|(?:apps|src|scripts)\/.*\/README\.md|\.github\/workflows\/README\.md|README\.md)$/i;
     const stamp = /@last_updated:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/;
     const scopes = /^(?:apps\/|src\/|scripts\/|\.github\/(?:workflows|actions)\/|\.agents\/skills\/|[^/]+\.(?:mjs|js|ts|py|sh|json|yml|yaml)$)/;
     const generated = /(?:^|\/)(?:node_modules|dist|build|coverage|vendor|\.next|\.turbo|generated)(?:\/|$)/;
@@ -410,6 +419,27 @@ export function validateDiffCoverage(registry, units, codeDocContext = null) {
               previousDoc.replace(/@last_updated:\s*\d{4}-[^\s*]+/g, "@last_updated: [timestamp]");
         });
         if (!docUpdated) errors.push("CODE_DELETED_WITHOUT_DOC_TRACE:" + source);
+        continue;
+      }
+      // Exact CRLF-to-LF normalization adds no executable behavior. Keep a
+      // dedicated, fresh owner receipt instead of fabricating new source headers.
+      if (String(item.status) === "M" && typeof head === "string" &&
+          old.includes("\r\n") && !head.includes("\r\n") &&
+          head === old.replaceAll("\r\n", "\n")) {
+        const documented = [...modified].filter((p) => canonicalDoc.test(p)).some((p) => {
+          const current = String(readAt("head", p) || "");
+          const previous = String(readAt("base", p) || "");
+          const currentLines = current.split(/\r?\n/).map((line) => line.trim());
+          const date = current.match(stamp)?.[1];
+          return current.includes("#OBSERVACOES#") &&
+            currentLines.includes("@code_ref: " + source) &&
+            currentLines.includes("@eol_normalization: " + source) &&
+            Boolean(date) && Number.isFinite(Date.parse(date)) &&
+            date !== previous.match(stamp)?.[1] &&
+            current.replace(/@last_updated:\s*\d{4}-[^\s*]+/g, "@last_updated: [timestamp]") !==
+              previous.replace(/@last_updated:\s*\d{4}-[^\s*]+/g, "@last_updated: [timestamp]");
+        });
+        if (!documented) errors.push("EOL_NORMALIZATION_WITHOUT_DOC_TRACE:" + source);
         continue;
       }
       let docPath = "";
@@ -658,7 +688,7 @@ export function runGate({ baseRef, headRef }) {
   const triggerText = fs.readFileSync(path.join(REPO, TRIGGERS_PATH), "utf8");
 
   const units = collectAddedLines(base, headRef).flatMap(({ source, text }) =>
-    detectAddedUnits(source, text),
+    detectAddedUnits(source, text, source.startsWith(".github/workflows/") ? showAt(headRef, source) : text),
   );
 
   const changes = git(["diff", "--name-status", "-M", baseRef, headRef, "--"])

@@ -1,6 +1,6 @@
 # CENTRALDARK — TRIGGER FABRIC FULL PACKAGE
 
-<!-- #OBSERVACOES# | CENTRALDARK.AUREOLA_TRIGGER_DEBUGGER | @code_ref: scripts/trigger-fabric/centraldark_master_cycle.py | @code_ref: scripts/trigger-fabric/test_centraldark_master_cycle.py | @last_updated: 2026-11-02T02:20:39.000Z -->
+<!-- #OBSERVACOES# | CENTRALDARK.AUREOLA_TRIGGER_DEBUGGER | @code_ref: scripts/trigger-fabric/centraldark_master_cycle.py | @code_ref: scripts/trigger-fabric/test_centraldark_master_cycle.py | @code_ref: scripts/lupa/validar-interligados-pr-padroes.mjs | @last_updated: 2026-12-17T10:41:03.000Z -->
 
 ## Auréola acionável e depuração visual
 
@@ -303,3 +303,11 @@ de estado atual.
 - commit direto na `main` → receipt no #1562 no mesmo turno;
 - resposta sem rastro → inválida;
 - todos os engines herdam o mesmo contrato.
+
+## INTERLIGADOS: janela recente e proveniencia permanente
+
+`refresh.latest_prs_reconciled` representa a janela movel de revisoes, com IDs inteiros positivos e sem duplicacao. O PR historico #1633 deve permanecer explicitamente ligado aos padroes `MEASURE_BEFORE_CREATION` e `REUSE_BEFORE_CREATE` em `patterns[].pr_refs`, mesmo depois de sair da janela recente. O fiscal verifica ambas as condicoes separadamente, sem fabricar uma revisao antiga nem dispensar a origem dos padroes. Nenhuma regra de runtime, autorizacao ou promocao e alterada. Prova de origem: https://github.com/ServerVpss/CentralDark/pull/1633. Rastro: https://github.com/ServerVpss/CentralDark/pull/2287#issuecomment-7802974735.
+
+## Cobertura dos gatilhos declarados - CD-2287-FLOW-12
+
+O registro FLOW-REGISTRY.json e ARCHITECTURE.mmd agora mapeiam 12 gatilhos ja declarados em TRIGGERS.yml: MODO_COOPERATIVO, COMPACTAR, CHECKPOINT, DIRECT_MAIN_MATERIAL_WRITE, DIRECT_MAIN_LEDGER_READBACK_PASS, DIRECT_MAIN_TRACE_INCOMPLETE, EXISTING_SSH_TERMINAL_AVAILABLE, SSH_VISUAL_PROBE_PASS, SSH_WRONG_SURFACE, SSH_REMOTE_EFFECT_READBACK, CANONICAL_SKILL_RECIPE_CHANGED, MISSION_STATE_READY_FOR_HUD. As relacoes apontam aos owners declarados na fonte, com links fixos para as linhas. O campo new_route_proof descreve apenas ausencia do mapeamento catalogal anterior, nao uma nova rota executavel. Status CONTRACT_DECLARED_RUNTIME_UNPROVEN: diagrama e registro nao provam execucao, autoridade, deploy ou consumo. Preservar as 196 entradas e todas as setas anteriores. Origem: https://github.com/ServerVpss/CentralDark/actions/runs/50030914466/job/154228123769.

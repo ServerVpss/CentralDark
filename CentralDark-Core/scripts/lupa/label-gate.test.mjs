@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   auditPromotionLabels,
   classifyAuthorityAction,
@@ -148,5 +153,59 @@ assert.equal(
   'PASS',
   'deploy exige autoridade + classe + alvo + rollback',
 );
+
+// #OBSERVACOES# @owner: Lupa / fiscal de labels | @doc_ref: .github/workflows/README.md#ci-causal-label-catalog-and-native-bundle
+// @last_updated: 2026-12-19T14:15:18Z | @implementado: contraprova Git isolada do caminho, BASE_SHA e opt-in sem autoridade.
+assert.equal(classifyLabels({ labels: ['📚 DOCS', 'run-e2e'], canonical, authorityAliases }).status, 'PASS');
+assert.equal(classifyLabels({ labels: ['run-e2e'], canonical, authorityAliases }).reason, 'SEM_LABEL_CANONICA');
+assert.equal(classifyLabels({ labels: ['run-e2e'], canonical: new Set(['run-e2e']), authorityAliases }).reason, 'SEM_LABEL_CANONICA');
+assert.equal(classifyLabels({ labels: ['📚 DOCS', 'run-e2e', 'qualquer-coisa'], canonical, authorityAliases }).reason, 'LABEL_NAO_CANONICA');
+assert.equal(classifyAuthorityAction({ labels: ['run-e2e'], actionClass: 'DEPLOY', intentAuthorized: true, target: 'site', rollbackReady: true }).reason, 'SEM_PERMITO_SEGREDO');
+
+const fixtureRoot = mkdtempSync(join(tmpdir(), 'cd-label-gate-'));
+try {
+  const git = (...args) => execFileSync('git', ['-C', fixtureRoot, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const commit = (message) => git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', message);
+  git('init', '-q');
+  const fixtureCore = join(fixtureRoot, 'CentralDark-Core');
+  const coreSeedDir = join(fixtureCore, '.github', 'workflows');
+  mkdirSync(coreSeedDir, { recursive: true });
+  const seed = "const canonical = [['📚 DOCS','0075CA','Docs']].map(([name,color,description]) => ({name,color,description}));";
+  writeFileSync(join(coreSeedDir, 'bots-labels-seed.yml'), seed);
+  git('add', 'CentralDark-Core');
+  commit('canonical Core seed');
+  const base = git('rev-parse', 'HEAD');
+  assert.throws(() => git('show', base + ':.github/workflows/bots-labels-seed.yml'));
+  const eventPath = join(fixtureRoot, 'event.json');
+  const gatePath = fileURLToPath(new URL('./label-gate-run.mjs', import.meta.url));
+  function runGate(cwd, labels, baseSha = base) {
+    writeFileSync(eventPath, JSON.stringify({ action: 'synchronize', pull_request: { base: { sha: baseSha }, labels: labels.map(name => ({ name })) } }));
+    return spawnSync(process.execPath, [gatePath], { cwd, encoding: 'utf8', env: { ...process.env, BASE_SHA: baseSha, GITHUB_EVENT_PATH: eventPath, GITHUB_TOKEN: '', GITHUB_REPOSITORY: '', CENTRALDARK_ACTION_CLASS: '' } });
+  }
+  for (const cwd of [fixtureRoot, fixtureCore]) {
+    const good = runGate(cwd, ['📚 DOCS', 'run-e2e']);
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(good.stdout, /LABEL_GATE=PASS/);
+    const optInOnly = runGate(cwd, ['run-e2e']);
+    assert.equal(optInOnly.status, 1);
+    assert.match(optInOnly.stderr, /SEM_LABEL_CANONICA/);
+    const unknown = runGate(cwd, ['📚 DOCS', 'run-e2e', 'qualquer-coisa']);
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.stderr, /LABEL_NAO_CANONICA/);
+  }
+  const rootSeedDir = join(fixtureRoot, '.github', 'workflows');
+  mkdirSync(rootSeedDir, { recursive: true });
+  writeFileSync(join(rootSeedDir, 'bots-labels-seed.yml'), seed.replace('📚 DOCS', 'FAKE-HEAD'));
+  git('add', '.github');
+  commit('untrusted candidate root decoy');
+  assert.equal(runGate(fixtureRoot, ['📚 DOCS']).status, 0);
+  assert.equal(runGate(fixtureRoot, ['FAKE-HEAD']).status, 1);
+  git('rm', 'CentralDark-Core/.github/workflows/bots-labels-seed.yml');
+  commit('fixture missing Core seed');
+  const missing = runGate(fixtureRoot, ['FAKE-HEAD'], git('rev-parse', 'HEAD'));
+  assert.notEqual(missing.status, 0, 'missing canonical base must fail closed even with root decoy');
+} finally {
+  rmSync(fixtureRoot, { recursive: true, force: true });
+}
 
 console.log('label-gate: PASS');

@@ -2,7 +2,7 @@
  * #OBSERVACOES# | CENTRALDARK.FLOW.REGISTRY.DOC_SYNC_TESTS
  * @owner: scripts/lupa/diagram-route-gate.test.mjs
  * @doc_ref: docs/CONSCIENCIA/METACOGNICAO-OPERACIONAL.md
- * @last_updated: 2026-10-16T10:26:40.796Z
+ * @last_updated: 2026-12-17T10:55:35.263Z
  * @status: NEGATIVE_AND_POSITIVE_TESTS_ADDED; CI_PENDING
  * @next_cursor: node --test scripts/lupa/diagram-route-gate.test.mjs
  */
@@ -350,4 +350,44 @@ print("ola")`;
   const readAt = (ref, path) => path === source ? (ref === "head" ? head : "print('old')") :
     ref === "head" ? updatedDoc : "<!-- @last_updated: 2026-10-15T10:00:00.000Z -->\nAntigo";
   assert.deepEqual(validateDiffCoverage({ flows: [] }, [], { changes, readAt }), []);
+});
+
+test("workflow owner README is canonical but arbitrary dot-directory docs are not", () => {
+  const code = ".github/workflows/ci.yaml";
+  const stamp = "2026-12-13T06:10:00.000Z";
+  function verify(doc) {
+    const head = ["# #OBSERVACOES#", "# @owner: " + code, "# @doc_ref: " + doc, "# @last_updated: " + stamp, "name: CI"].join("\n");
+    const document = "<!-- @last_updated: " + stamp + " @code_ref: " + code + " -->\nPreserve native x64 CI routes.";
+    const changes = [{status: "M", path: code}, {status: "M", path: doc}];
+    const readAt = (ref, file) => ref === "base" ? "old" : file === code ? head : document;
+    return validateDiffCoverage({flows: []}, [], {changes, readAt});
+  }
+  assert.deepEqual(verify(".github/workflows/README.md"), []);
+  assert.match(verify(".other/README.md").join("\n"), /CODE_DOC_REF_MISSING/);
+});
+
+
+test("workflow classifica evento on e job pela secao real, inclusive diff parcial", () => {
+  const source = ".github/workflows/test.yml";
+  const full = "name: Test\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\npermissions:\n  contents: read\njobs:\n  preflight:\n    runs-on: ubuntu-24.04\n";
+  const units = detectAddedUnits(source, full, full);
+  assert.deepEqual(units.map((u) => [u.kind,u.symbol]), [["WORKFLOW","Test"],["TRIGGER","push"],["TRIGGER","workflow_dispatch"],["JOB","preflight"]]);
+  assert.deepEqual(detectAddedUnits(source, "  push:\n  preflight:\n", full).map((u) => [u.kind,u.symbol]), [["TRIGGER","push"],["JOB","preflight"]]);
+  assert.ok(detectAddedUnits(source,"  preflight:",null).some((u)=>u.symbol==="UNKNOWN_WORKFLOW_SOURCE"));
+});
+
+test("normalizacao CRLF exata exige recibo documental atual e nao inventa codigo novo", () => {
+  const source = "apps/legacy/ui.jsx", doc = ".github/workflows/README.md";
+  const prior = "function go() {\r\n  return 1;\r\n}\r\n";
+  const next = prior.replaceAll("\r\n", "\n");
+  const oldDoc = "<!-- #OBSERVACOES#\n@last_updated: 2026-12-13T00:00:00.000Z\n-->\nBefore";
+  const receipt = "<!-- #OBSERVACOES#\n@last_updated: 2026-12-17T00:00:00.000Z\n@code_ref: " + source + "\n@eol_normalization: " + source + "\n-->\nNormalized CRLF; no semantic delta.";
+  const changes=[{status:"M",path:source},{status:"M",path:doc}];
+  const validate=(head=next,document=receipt,entries=changes)=>validateDiffCoverage({flows:[]},[],{changes:entries,readAt:(ref,path)=>path===source?(ref==="base"?prior:head):(ref==="base"?oldDoc:document)});
+  assert.deepEqual(validate(),[]);
+  assert.ok(validate(next,receipt,changes.slice(0,1)).includes("EOL_NORMALIZATION_WITHOUT_DOC_TRACE:"+source));
+  assert.ok(validate(next,receipt.replace("@eol_normalization:","@unrelated:")).includes("EOL_NORMALIZATION_WITHOUT_DOC_TRACE:"+source));
+  assert.ok(validate(next,receipt.replace("2026-12-17T","2026-12-13T")).includes("EOL_NORMALIZATION_WITHOUT_DOC_TRACE:"+source));
+  assert.ok(validate(next.replace("return 1","return 2")).includes("CODE_TRACE_MISSING:"+source));
+  assert.ok(validate(prior+"// material\r\n").includes("CODE_TRACE_MISSING:"+source));
 });
