@@ -1,12 +1,14 @@
 # Runner lock — PR Update Branch / COSTURA
 # Owner: SEGREDO/CHEFE
 # Evolucao 2026-10-04: self-hosted/VPS foi provado no corpo real.
+# 2026-12-13: prova historica preservada; fluxo usa fallback hospedado
+# enquanto seu workflow nao estiver autorizado no grupo Contabo.
 
-UPDATE_BRANCH_RUNNER_LOCK: SELF_HOSTED_VPS_PROVEN
+UPDATE_BRANCH_RUNNER_LOCK: GITHUB_HOSTED_ISOLATED
 workflow: .github/workflows/pr-update-branch-deterministic.yml
 required_jobs: [preflight, update-and-stitch, reality-judge, receipt]
 visual_flow: PRECHECK -> UPDATE_AND_STITCH -> REALITY_JUDGE -> RECEIPT
-required_runner: [self-hosted, Linux]
+required_runner: ubuntu-24.04
 historical_regression_commit: ab33962d76e7d6b7a714b32051ca71d575d2fbeb
 historical_restoration_commit: 38615b10cc94d2810cb741cea337027ade1ee3ad
 receipt_pr_mother: 1562
@@ -25,16 +27,19 @@ rules:
   UPDATE_BRANCH_WRITES_MAIN: false
   UPDATE_BRANCH_IS_SYNC_NOT_PROMOTION: true
   COSTURA_REQUIRES_LIVE_RUNNER: true
-  GITHUB_HOSTED_IS_REQUIRED_WHILE_SELF_HOSTED_OFFLINE: false
+  GITHUB_HOSTED_IS_REQUIRED_WHILE_SELF_HOSTED_OFFLINE: true
   SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE: true
   SELF_HOSTED_VPS_PROVEN: true
-  SELF_HOSTED_REQUIRED_FOR_24_7: true
+  SELF_HOSTED_REQUIRED_FOR_24_7: false
+  SELF_HOSTED_REQUIRES_WORKFLOW_ALLOWLIST: true
   HYBRID_MODE_PENDING_VPS_PROOF: false
   CHEFE_EXPLICIT_AUTHORIZATION_FOR_VPS_SELF_HOSTED: true
   UNKNOWN_IS_PASS: false
 
 fallback:
-  runner_unavailable: QUEUED_OR_BLOCKED_BY_EXACT_ROUTE
+  runner_unavailable: GITHUB_HOSTED_WHEN_CONTABO_NOT_ELIGIBLE
   one_runner_failure_is_not_system_failure: true
   alternate_proven_vps_runner_before_global_blocked: true
+  current_route_reason: CONTABO_WORKFLOW_NOT_ALLOWLISTED
+  hostinger_required: false
   create_parallel_workflow: false

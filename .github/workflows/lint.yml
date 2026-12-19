@@ -227,70 +227,83 @@ jobs:
           fi
           echo "sha=${BASE_SHA}" >> "$GITHUB_OUTPUT"
           echo "ref=${BASE_REF}" >> "$GITHUB_OUTPUT"
+          reports=$(mktemp -d "$RUNNER_TEMP/lint-reports.XXXXXX")
+          echo "reports=$reports" >> "$GITHUB_OUTPUT"
           echo "Base SHA: ${BASE_SHA}"
           echo "Base ref: ${BASE_REF}"
 
-      # Reports live under $RUNNER_TEMP, not the checkout: the clean-worktree step at the end of
-      # the job fails (or warns) on untracked files, and .lint-reports/ is not gitignored.
-      # Advisory: the three diff steps never fail the job.
+      # A fresh directory prevents a missing scan from reusing an older report.
+      # A nonzero tool exit invalidates even a complete-looking JSON file.
       - name: Run ruff + ty on HEAD
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         continue-on-error: true
+        env:
+          REPORTS: ${{ steps.base.outputs.reports }}
         run: |
-          R="$RUNNER_TEMP/lint-reports"
-          mkdir -p "$R/head"
-          ruff check --output-format json --exit-zero \
-            > "$R/head/ruff.json" || true
-          ty check --output-format gitlab --exit-zero \
-            > "$R/head/ty.json" || true
-          echo "HEAD ruff: $(wc -c < "$R/head/ruff.json") bytes"
-          echo "HEAD ty:   $(wc -c < "$R/head/ty.json") bytes"
+          mkdir -p "$REPORTS/head"
+          status=0
+          (ruff check --output-format json --exit-zero > "$REPORTS/head/ruff.tmp" &&
+            mv "$REPORTS/head/ruff.tmp" "$REPORTS/head/ruff.json") || status=1
+          (ty check --output-format gitlab --exit-zero > "$REPORTS/head/ty.tmp" &&
+            mv "$REPORTS/head/ty.tmp" "$REPORTS/head/ty.json") || status=1
+          exit "$status"
 
       - name: Run ruff + ty on base (via git worktree)
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         continue-on-error: true
+        env:
+          REPORTS: ${{ steps.base.outputs.reports }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
-          R="$RUNNER_TEMP/lint-reports"
-          mkdir -p "$R/base"
-          # Use a worktree so we don't clobber the main checkout. If the basex
-          # SHA is identical to HEAD (e.g. first commit), skip and leave the
-          # base reports empty — the diff script handles missing files.
-          HEAD_SHA=$(git rev-parse HEAD)
-          BASE_SHA="${{ steps.base.outputs.sha }}"
-          if [ "$BASE_SHA" = "$HEAD_SHA" ]; then
-            echo "Base SHA == HEAD SHA, skipping base scan."
-            echo '[]' > "$R/base/ruff.json"
-            echo '[]' > "$R/base/ty.json"
-          else
-            git worktree add --detach "$RUNNER_TEMP/lint-base" "$BASE_SHA"
-            (
-              cd "$RUNNER_TEMP/lint-base"
-              ruff check --output-format json --exit-zero \
-                > "$R/base/ruff.json" || true
-              ty check --output-format gitlab --exit-zero \
-                > "$R/base/ty.json" || true
-            )
-            git worktree remove --force "$RUNNER_TEMP/lint-base"
+          mkdir -p "$REPORTS/base"
+          if [ "$BASE_SHA" = "$(git rev-parse HEAD)" ]; then
+            # The same revision has the same input, not a manufactured clean baseline.
+            status=0
+            cp "$REPORTS/head/ruff.json" "$REPORTS/base/ruff.json" || status=1
+            cp "$REPORTS/head/ty.json" "$REPORTS/base/ty.json" || status=1
+            exit "$status"
           fi
-          echo "base ruff: $(wc -c < "$R/base/ruff.json") bytes"
-          echo "base ty:   $(wc -c < "$R/base/ty.json") bytes"
+          git worktree add --detach "$REPORTS/base-tree" "$BASE_SHA"
+          status=0
+          (
+            cd "$REPORTS/base-tree" || exit
+            result=0
+            (ruff check --output-format json --exit-zero > "$REPORTS/base/ruff.tmp" &&
+              mv "$REPORTS/base/ruff.tmp" "$REPORTS/base/ruff.json") || result=1
+            (ty check --output-format gitlab --exit-zero > "$REPORTS/base/ty.tmp" &&
+              mv "$REPORTS/base/ty.tmp" "$REPORTS/base/ty.json") || result=1
+            exit "$result"
+          ) || status=$?
+          git worktree remove --force "$REPORTS/base-tree"
+          exit "$status"
 
       - name: Generate diff summary
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         continue-on-error: true
         env:
+          REPORTS: ${{ steps.base.outputs.reports }}
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          BASE_REF: ${{ steps.base.outputs.ref }}
           HEAD_REF: ${{ inputs.event_name == 'pull_request' && github.head_ref || github.ref_name }}
         run: |
-          R="$RUNNER_TEMP/lint-reports"
+          BASE_ROOT="$REPORTS/base-tree"
+          if [ "$BASE_SHA" = "$(git rev-parse HEAD)" ]; then BASE_ROOT="$PWD"; fi
+          status=0
           python scripts/lint_diff.py \
-            --base-ruff "$R/base/ruff.json" \
-            --head-ruff "$R/head/ruff.json" \
-            --base-ty   "$R/base/ty.json" \
-            --head-ty   "$R/head/ty.json" \
-            --base-ref  "${{ steps.base.outputs.ref }}" \
+            --base-ruff "$REPORTS/base/ruff.json" \
+            --head-ruff "$REPORTS/head/ruff.json" \
+            --base-ty   "$REPORTS/base/ty.json" \
+            --head-ty   "$REPORTS/head/ty.json" \
+            --base-root "$BASE_ROOT" \
+            --base-ref  "$BASE_REF" \
             --head-ref  "$HEAD_REF" \
-            --output    "$R/summary.md"
-          cat "$R/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            --output    "$REPORTS/summary.md" || status=$?
+          if [ -f "$REPORTS/summary.md" ]; then
+            cat "$REPORTS/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '**INCOMPLETE**: lint summary could not be produced.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
 
       - name: Check the checkout is clean
         # Last step of every job (tests/ci/test_clean_worktree_check.py): a test or CI step that
