@@ -690,6 +690,38 @@ def evaluate_multibussola_state(state):
     }
 
 
+def build_multibussola_connector_plan(active, tasks=None, verified_ids=()):
+    """Plan only from trusted dispatcher observations, never from raw prompt text."""
+    policy = {
+        "active": active is True,
+        "preferred_connector": "COMPOSIO",
+        "fallback_connector": "STANDARD",
+        "native_owner_preserved": True,
+        "runtime_binding": "NOT_OBSERVED",
+        "execution_proof": False,
+        "mutation_authorized": False,
+        "plan": None,
+    }
+    if active is not True or tasks is None:
+        return policy
+    import importlib.util
+    path = Path(__file__).with_name("multibussola_composio_delta.py")
+    spec = importlib.util.spec_from_file_location("_centraldark_multibussola_delta", path)
+    if spec is None or spec.loader is None:
+        policy["plan"] = {"batches": [], "decisions": [], "reason": "PLANNER_UNAVAILABLE"}
+        return policy
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except (OSError, ImportError, SyntaxError):
+        policy["plan"] = {"batches": [], "decisions": [], "reason": "PLANNER_UNAVAILABLE"}
+        return policy
+    if isinstance(tasks, list):
+        tasks = [{**t, "multibussola_active": True} if isinstance(t, dict) else t for t in tasks]
+    policy["plan"] = module.plan_independent_reads(tasks, verified_ids)
+    return policy
+
+
 def resolve(
     text: str,
     master_active: bool = False,
@@ -704,6 +736,8 @@ def resolve(
     session_id=None,
     profile_id=None,
     profile_display=None,
+    routing_tasks=None,
+    routing_verified_ids=(),
 ):
     raw = str(text or "")
     normalized = normalize(raw)
@@ -747,6 +781,13 @@ def resolve(
     evolve_active = bool(chefe_source and "CRISTALIZAR" in ids and evolve_match and not _negated_or_discussed(normalized, evolve_match))
 
     mutation_testing_active = bool(chefe_source and "MUTACAO" in ids)
+    routing_phase = _normalized_phase_status(phase_status).get("MULTIBUSSOLA")
+    routing_active = bool(
+        master_cycle_active and not untrusted_master_attempt and not ambiguous_ingress
+        and intent_ok is not False and routing_phase not in {"FAIL", "BLOCKED", "SKIPPED"}
+        and (("MULTIBUSSOLA" in ids and chefe_source)
+             or ((chefe_source or inherited) and routing_phase == "ACTIVE"))
+    )
 
     guided_telemetry = build_guided_telemetry(
         master_cycle_active,
@@ -945,6 +986,8 @@ def resolve(
         },
         "multibussola": {
             "canonical_signal": "!MULTIBUSSOLA",
+            "connector_routing": build_multibussola_connector_plan(
+                routing_active, routing_tasks, routing_verified_ids),
             "active": meta_active,
             "matched_alias": meta_match,
             "mode": "META" if meta_active else None,
@@ -1057,6 +1100,8 @@ def resolve_with_session_state(
     session_id=None,
     profile_id=None,
     profile_display=None,
+    routing_tasks=None,
+    routing_verified_ids=(),
 ):
     persisted_active, load_status = _load_session_state(state_file)
     previous_failure = _load_previous_failure(state_file)
@@ -1074,6 +1119,8 @@ def resolve_with_session_state(
         session_id=session_id,
         profile_id=profile_id,
         profile_display=profile_display,
+        routing_tasks=routing_tasks,
+        routing_verified_ids=routing_verified_ids,
     )
     persisted = False
     if state_file and load_status != "INVALID":

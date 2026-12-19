@@ -27,6 +27,7 @@ required=[
  'HISTORY.md','COUNTERPROOF.md','RASTRO.md','RECEIPT.md','SOURCES.json',
  'OLHO-BIONICO-ANTI-FLASH.md',
  'scripts/trigger-fabric/centraldark_master_cycle.py',
+ 'scripts/trigger-fabric/multibussola_composio_delta.py',
  'build_package.py','verify_package.py','MANIFEST.json','SHA256SUMS.txt'
 ]
 for name in required:

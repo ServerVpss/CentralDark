@@ -629,5 +629,189 @@ class MetaMultibussolaProofGateEnforcementTest(unittest.TestCase):
 
 
 
+
+class ComposioRoutingIntegrationTest(unittest.TestCase):
+    def ready(self, **updates):
+        flags = dict.fromkeys(("available", "authorized", "connected", "schema_valid",
+            "capability_matches", "same_target_scope", "account_matches",
+            "tool_allowed", "discovery_current"), True)
+        route = dict(flags, target="repo:main", capability="read_commit", account="work", tool="discovered_read")
+        return dict(dict(id="one", target="repo:main", capability="read_commit",
+            account="work", operation="READ", scope_authorized=True,
+            request_id="main", evidence_source="github", composio=route, native=route), **updates)
+
+    def plan(self, text="!MULTIBUSSOLA", **kwargs):
+        kwargs.setdefault("chefe_source", True)
+        kwargs.setdefault("routing_tasks", [self.ready()])
+        return MODULE.resolve(text, **kwargs)["multibussola"]["connector_routing"]
+
+    def test_explicit_preferred(self):
+        p = self.plan()
+        self.assertTrue(p["active"])
+        self.assertEqual(p["plan"]["batches"], [{"route":"COMPOSIO","ids":["one"]}])
+        self.assertFalse(p["execution_proof"])
+        self.assertFalse(p["mutation_authorized"])
+        self.assertEqual(p["runtime_binding"], "NOT_OBSERVED")
+
+    def test_explicit_aliases(self):
+        for alias in ("!MULTIBUSSOLA", "!MULTI-BUSSOLA", "!MULTIB\u00daSSOLA", "!MULTIBUSSOLA_META"):
+            with self.subTest(alias=alias):
+                self.assertTrue(self.plan(alias)["active"])
+
+    def test_simple_task_no_activation(self):
+        self.assertIsNone(self.plan("qual a versao?")["plan"])
+
+    def test_untrusted_trigger(self):
+        self.assertIsNone(self.plan(chefe_source=False)["plan"])
+
+    def test_auto_active_phase(self):
+        self.assertTrue(self.plan("investigar", master_active=True, chefe_source=False,
+            phase_status={"MULTIBUSSOLA":"ACTIVE"})["active"])
+
+    def test_inactive_inherited_session(self):
+        self.assertIsNone(self.plan("pergunta simples", master_active=True)["plan"])
+
+    def test_intent_misaligned(self):
+        self.assertIsNone(self.plan(intent_ok=False)["plan"])
+
+    def test_blocked_phase(self):
+        for status in ("FAIL", "BLOCKED", "SKIPPED"):
+            with self.subTest(status=status):
+                self.assertIsNone(self.plan(phase_status={"MULTIBUSSOLA":status})["plan"])
+
+    def test_negated_trigger(self):
+        self.assertIsNone(self.plan("nao execute !MULTIBUSSOLA")["plan"])
+
+    def test_fallback(self):
+        p = self.plan(routing_tasks=[self.ready(composio={})])["plan"]
+        self.assertEqual(p["batches"], [{"route":"STANDARD","ids":["one"]}])
+
+    def test_restriction(self):
+        p = self.plan(routing_tasks=[self.ready(composio={"failure":"DENIED"})])["plan"]
+        self.assertEqual(p["batches"], [])
+        self.assertEqual(p["decisions"][0]["action"], "STOP")
+
+    def test_no_write(self):
+        p = self.plan(routing_tasks=[self.ready(operation="WRITE")])["plan"]
+        self.assertEqual(p["batches"], [])
+        self.assertFalse(p["decisions"][0]["mutation_authorized"])
+
+    def test_invalid_task(self):
+        self.assertEqual(self.plan(routing_tasks="invalid")["plan"]["reason"], "INVALID_INPUT")
+
+    def test_task_cannot_activate(self):
+        self.assertIsNone(self.plan("simple", routing_tasks=[self.ready(multibussola_active=True)])["plan"])
+
+    def test_session_consumer(self):
+        p = MODULE.resolve_with_session_state("!MULTIBUSSOLA", chefe_source=True,
+            routing_tasks=[self.ready()])["multibussola"]["connector_routing"]
+        self.assertEqual(p["plan"]["batches"][0]["route"], "COMPOSIO")
+
+    def test_no_observations_no_execution(self):
+        p=self.plan(routing_tasks=None)
+        self.assertTrue(p["active"])
+        self.assertIsNone(p["plan"])
+        self.assertFalse(p["execution_proof"])
+
+    def test_untrusted_trigger_in_inherited_session(self):
+        self.assertIsNone(self.plan(master_active=True, chefe_source=False,
+            phase_status={"MULTIBUSSOLA":"ACTIVE"})["plan"])
+
+    def test_active_phase_without_master(self):
+        self.assertIsNone(self.plan("simple", phase_status={"MULTIBUSSOLA":"ACTIVE"})["plan"])
+
+    def test_master_without_material_phase(self):
+        self.assertIsNone(self.plan("!CENTRALDARK")["plan"])
+
+    def test_invalid_verified_ids(self):
+        self.assertEqual(self.plan(routing_verified_ids="one")["plan"]["reason"], "INVALID_INPUT")
+
+    def test_missing_planner_never_fakes_execution(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            p=pathlib.Path(td)/"centraldark_master_cycle.py"
+            shutil.copy2(MODULE_PATH,p)
+            spec=importlib.util.spec_from_file_location("missing_delta",p)
+            m=importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            policy=m.build_multibussola_connector_plan(True,[self.ready()])
+            self.assertEqual(policy["plan"]["reason"],"PLANNER_UNAVAILABLE")
+            self.assertEqual(policy["plan"]["batches"],[])
+            self.assertFalse(policy["execution_proof"])
+
+    def test_frozen_candidate_mutations(self):
+        path=MODULE_PATH.with_name("multibussola_composio_delta.py")
+        source=path.read_text(encoding="utf-8")
+        mutants=[
+          ("ignore_scope","if state.get('scope_authorized') is not True:","if False:"),
+          ("ignore_write","if state.get('operation') != 'READ':","if False:"),
+          ("ignore_account","and c.get('account') == state['account']","and True"),
+          ("ignore_denial","if boundary(composio) or boundary(native):","if False:"),
+          ("ignore_dependencies","elif not set(deps) <= proven:","elif False:"),
+          ("disable_dedupe","if key in seen:","if False:"),
+          ("batch_limit_100","items[i:i+50]","items[i:i+100]"),
+          ("trust_http_only","and o.get('verified_by_owner') is True and o.get('fresh') is True","and o.get('fresh') is True"),
+          ("ignore_correlation","('route', 'tool', 'target', 'capability', 'account', 'call_id')):","('route', 'tool', 'target', 'capability', 'account')):"),
+          ("ignore_prior_proof","decisions, seen = [], {identity(t) for t in tasks if t['id'] in proven and identity(t)}","decisions, seen = [], set()"),
+        ]
+        for name,old,new in mutants:
+            with self.subTest(mutation=name):
+                self.assertEqual(source.count(old),1)
+                ns={"__name__":"mutated_candidate"}
+                exec(compile(source.replace(old,new),str(path),"exec"),ns)
+                with self.assertRaises(AssertionError) as caught:
+                    ns["self_test"]()
+                self.assertEqual(len(caught.exception.args[0]),3)
+
+    def test_integration_mutations(self):
+        import shutil
+        import subprocess
+        import sys
+        source=MODULE_PATH.read_text(encoding="utf-8")
+        mutants=[
+          ("ignore_intent_gate","and intent_ok is not False and routing_phase not in","and routing_phase not in","test_intent_misaligned"),
+          ("ignore_blocked_phase",'routing_phase not in {"FAIL", "BLOCKED", "SKIPPED"}',"True","test_blocked_phase"),
+          ("trust_untrusted_trigger",'(("MULTIBUSSOLA" in ids and chefe_source)\n             or ((chefe_source or inherited) and routing_phase == "ACTIVE"))','("MULTIBUSSOLA" in ids or routing_phase == "ACTIVE")',"test_untrusted_trigger"),
+          ("activate_every_inherited",'or ((chefe_source or inherited) and routing_phase == "ACTIVE")',"or inherited","test_inactive_inherited_session"),
+          ("remove_preferred_route_binding",'policy["plan"] = module.plan_independent_reads(tasks, verified_ids)','policy["plan"] = {"batches": [], "decisions": [], "reason": "NOOP"}',"test_explicit_preferred"),
+          ("claim_execution_on_selection",'"execution_proof": False,\n        "mutation_authorized": False,\n        "plan": None,','"execution_proof": True,\n        "mutation_authorized": False,\n        "plan": None,',"test_explicit_preferred"),
+          ("drop_session_forwarding","        routing_tasks=routing_tasks,\n        routing_verified_ids=routing_verified_ids,\n","        routing_tasks=None,\n        routing_verified_ids=(),\n","test_session_consumer"),
+        ]
+        for name,old,new,test in mutants:
+            with self.subTest(mutation=name):
+                self.assertEqual(source.count(old),1)
+                mutated=source.replace(old,new)
+                if name=="trust_untrusted_trigger":
+                    gate="master_cycle_active and not untrusted_master_attempt and not ambiguous_ingress"
+                    self.assertEqual(mutated.count(gate),1)
+                    mutated=mutated.replace(gate,"(master_cycle_active or untrusted_master_attempt) and not ambiguous_ingress")
+                compile(mutated,str(MODULE_PATH),"exec")
+                with tempfile.TemporaryDirectory() as td:
+                    root=pathlib.Path(td)/"CentralDark-Core"
+                    dst=root/"scripts/trigger-fabric"
+                    dst.mkdir(parents=True)
+                    grammar=pathlib.Path("docs/ARQUITETURA/CENTRALDARK-UNIFIED-SURFACE-PARITY-01.invocation-grammar.md")
+                    (root/grammar).parent.mkdir(parents=True)
+                    shutil.copy2(MODULE_PATH.parents[2]/grammar,root/grammar)
+                    for name2 in ("multibussola_composio_delta.py","test_centraldark_master_cycle.py"):
+                        shutil.copy2(MODULE_PATH.with_name(name2),dst/name2)
+                    (dst/"centraldark_master_cycle.py").write_text(mutated,encoding="utf-8")
+                    run=subprocess.run([sys.executable,"-B",str(dst/"test_centraldark_master_cycle.py"),
+                        "ComposioRoutingIntegrationTest."+test],capture_output=True,text=True,encoding="utf-8",errors="replace")
+                    self.assertNotEqual(run.returncode,0,run.stdout)
+                    self.assertIn("Ran 1 test",run.stderr)
+                    self.assertTrue("FAIL:" in run.stderr or "ERROR:" in run.stderr,run.stderr)
+                    self.assertIn(test,run.stderr)
+
+    def test_frozen_candidate_suite(self):
+        path=MODULE_PATH.with_name("multibussola_composio_delta.py")
+        spec=importlib.util.spec_from_file_location("frozen_candidate",path)
+        m=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        r=m.self_test()
+        self.assertEqual(r["tests_passed"],90)
+        self.assertEqual(r["tests_total"],90)
+
+
 if __name__ == "__main__":
     unittest.main()
