@@ -34,6 +34,18 @@ test("confirmações executoras são explícitas", () => {
   assert.equal(__centraldarkCapabilityTest.APPLY_CONFIRM, "APLICAR APRENDIZADO VPS");
   assert.equal(__centraldarkCapabilityTest.MICRO_CONFIRM, "EXECUTAR MICRODEPLOY");
 });
+test("conjunto integral aceita apenas os 40 arquivos e SHA fixados", () => {
+  const {gatewayFilesetAllowed, GATEWAY_FILES, GATEWAY_GROUP_SHA} = __centraldarkCapabilityTest;
+  const files=[...GATEWAY_FILES];
+  assert.equal(files.length,40);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:GATEWAY_GROUP_SHA,files}),true);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:"a".repeat(40),files}),false);
+  assert.equal(gatewayFilesetAllowed({owner:"hermes",sourceSha:GATEWAY_GROUP_SHA,files}),false);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:GATEWAY_GROUP_SHA,files:files.slice(1)}),false);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:GATEWAY_GROUP_SHA,files:files.slice(0,20)}),false);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:GATEWAY_GROUP_SHA,files:[...files.slice(1),files[1]]}),false);
+  assert.equal(gatewayFilesetAllowed({owner:"mcp",sourceSha:GATEWAY_GROUP_SHA,files:[...files.slice(1),"apps/modulos/mcp/dist/other.js"]}),false);
+});
 
 test("prioridade zero global consulta receita antes de qualquer execucao e escolhe owner", () => {
   const doc = {
@@ -209,7 +221,9 @@ test("contraprova Linux de layout Docker e rollback em fixture sem daemon", {ski
   const run = spawnSync("bash", [fixture], {encoding:"utf8", timeout:30000});
   assert.ifError(run.error);
   assert.equal(run.status, 0, run.stderr || run.stdout);
-  assert.equal(run.stdout.split(/\r?\n/).filter(line => line.endsWith("=PASS")).length, 10);
+  assert.equal(run.stdout.split(/\r?\n/).filter(line => line.endsWith("=PASS")).length, 12);
+  assert.match(run.stdout, /GATEWAY_PARTIAL_PROMOTION_DOUBLE_RESTORE=PASS/);
+  assert.match(run.stdout, /GATEWAY_SOURCE_DRIFT_BLOCK=PASS/);
 });
 
 test("inventário usa o Core validado sem deslocar o scratch da raiz Git", async () => {
