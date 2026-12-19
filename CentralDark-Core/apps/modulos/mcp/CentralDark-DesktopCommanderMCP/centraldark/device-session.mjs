@@ -305,7 +305,7 @@ export async function connectDevice({
             } catch (error) {
               if (engine) await engine.close().catch(() => {});
               engine = null; // A próxima chamada cria outra sessão; esta não é reexecutada.
-              const code = /^[A-Za-z0-9_]{1,48}$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
+              const code = /^(?:[A-Za-z0-9_]{1,48}|-[0-9]{1,47})$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
               payload = { status: "failed", error_message: "Falha na execução local: " + code, claim_id: call.claim_id };
               event("Falha na execução local (" + code + "): " + name + ", call_id=" + call.id + ".");
             }
