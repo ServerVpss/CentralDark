@@ -1,23 +1,27 @@
-import { ForjaIntegrated } from './ForjaIntegrated'
-import { Button as CockpitButton } from "./cockpit-bridge/workspaces/button";
-import { Card as CockpitCard } from "./cockpit-bridge/workspaces/card";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, FormEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
-  Activity, ArrowRight, BookOpen, CheckCircle2, ChevronDown, Clock3,
-  Columns2, ExternalLink, FileText, Filter, Image, Info, ListChecks,
-  Mic, MicOff, Paperclip, Search, Send, ShieldCheck, Sparkles,
-  ArrowUp, AudioLines, Check, Settings2, LockKeyhole, AlertTriangle,
-  Copy, X, Grid2X2, Compass, Workflow, ScanSearch, GitCompareArrows,
-  Bell, Palette, Headphones, Monitor, Users,
-  Ticket, CreditCard, Play, Zap, Star, ChevronLeft, ChevronRight, UserPlus, Pencil, Plus, MessageCircle
+  Activity, AlertTriangle, ArrowRight, ArrowUp, AudioLines, Bell,
+  BookOpen, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock3,
+  Columns2, Compass, Copy, CreditCard, ExternalLink, FileText, Filter,
+  GitCompareArrows, Grid2X2, Headphones, Image, Info, ListChecks, MessageCircle, Mic, MicOff, Monitor, Palette,
+  Pencil, Play, Plus, ScanSearch, Search, Settings2, ShieldCheck, Sparkles, Star, Ticket, UserPlus, Users, Workflow, X, Zap
 } from "lucide-react";
-import data from "./native-data.json";
-import { JarvisParticleOrb, type JarvisMicControl } from "./JarvisParticleOrb";
-import { ConstructorPage } from "./ConstructorPage";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, FormEvent, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from "react";
+
 import { CockpitBridge } from "./cockpit-bridge/CockpitBridge";
 import { cockpitIds } from "./cockpit-bridge/sector-ids";
+import { Button as CockpitButton } from "./cockpit-bridge/workspaces/button";
+import { Card as CockpitCard } from "./cockpit-bridge/workspaces/card";
+import { ConstructorPage } from "./ConstructorPage";
+import { ForjaIntegrated } from './ForjaIntegrated'
+import { useInfrastructureTelemetry } from "./infrastructure-telemetry-store";
+import { type JarvisMicControl, JarvisParticleOrb } from "./JarvisParticleOrb";
+import data from "./native-data.json";
+import {
+  checkpointEvidence, checkpointState, overviewReadings, readingLabel, type ReadingState, readingTime,
+  readPreviewReceipt, readVerifiedCheckpoint,
+} from "./overview-observations";
 
 type EvidenceRecord = (typeof data.records)[number];
 type Recipe = (typeof data.templates)[number];
@@ -80,25 +84,120 @@ function Steps({ full = false, onNavigate }: { full?: boolean; onNavigate: Navig
   </div>;
 }
 
+const previewReceipt = import.meta.env.DEV ? readPreviewReceipt(import.meta.env.VITE_CENTRALDARK_REVIEW_RECEIPT) : undefined;
+const previewCheckpoint = import.meta.env.DEV ? readVerifiedCheckpoint(import.meta.env.VITE_CENTRALDARK_CHECKPOINT_STATUS) : undefined;
+
+function ReadingStatus({ state }: { state: ReadingState }) {
+  const tone = state === "confirmed" ? "proven" : "missing";
+
+  return <span className={"cdos-status cdos-status-" + tone}>
+    <span aria-hidden="true" />{readingLabel[state]}
+  </span>;
+}
+
+const fields: ReadonlyArray<readonly [FilterKey, string]> = [["window", "Janela"], ["monitor", "Monitor"],
+    ["env", "Onde"], ["status", "Situação"], ["type", "Tipo"]];
+
+function OverviewMissionSources({ activeCheckpoint, checkpoint, checkpointReading, review }: {
+  activeCheckpoint: ReturnType<typeof readVerifiedCheckpoint>;
+  checkpoint: ReturnType<typeof readVerifiedCheckpoint>;
+  checkpointReading: ReadingState;
+  review: ReturnType<typeof readPreviewReceipt>;
+}) {
+  return <>
+    <div className="cdos-source-links">
+        <a href={checkpointEvidence} rel="noreferrer" target="_blank">Fonte do checkpoint <ExternalLink size={12} /></a>
+        {review && <a href={"https://github.com/ServerVpss/CentralDark/commit/" + review.head} rel="noreferrer" target="_blank">Revisão verificada <ExternalLink size={12} /></a>}
+      </div>
+      {!activeCheckpoint && <p>Checkpoint {readingLabel[checkpointReading].toLowerCase()}{checkpoint && " · " + readingTime(checkpoint.at)}.</p>}
+      {checkpoint && <small>Recibo <code>{checkpoint.receipt_sha256}</code></small>}
+  </>;
+}
+
+function OverviewMission({ now, pending, reviewState }: {
+  now: number;
+  pending: ReturnType<typeof overviewReadings>;
+  reviewState: ReadingState;
+}) {
+  const checkpoint = previewCheckpoint;
+  const checkpointReading = checkpointState(checkpoint, now);
+  const activeCheckpoint = checkpointReading === "confirmed" ? checkpoint : undefined;
+  const review = reviewState === "missing" ? undefined : previewReceipt;
+  const reviewMatchesMission = !activeCheckpoint || review?.mission === activeCheckpoint.mission;
+  return (<section aria-label="Missão atual" className="cdos-panel cdos-mission">
+      <div className="cdos-mission-head"><span className="cdos-eyebrow">MISSÃO ATUAL</span>
+        <ReadingStatus state={activeCheckpoint ? "confirmed" : review?.mission ? reviewState : checkpointReading} />
+      </div>
+      <h2>{activeCheckpoint?.mission || review?.mission || "Missão atual indisponível"}</h2>
+      {activeCheckpoint?.intent && <p>{activeCheckpoint.intent}</p>}
+      <div className="cdos-info-grid">
+        <div><small>Responsável</small><strong>{(reviewMatchesMission ? review?.writer : undefined) ?? "Sem responsável verificado"}</strong></div>
+        <div><small>Último verde</small><strong>{activeCheckpoint?.last_step ?? (review ? "HEAD da bancada verificado" : "Sem último PASS verificável")}</strong></div>
+        <div><small>Próximo cursor</small><strong>{activeCheckpoint?.next_cursor ?? (review?.mission ? "Revisar a Visão geral na prévia" : "Consultar o checkpoint canônico")}</strong></div>
+        <div><small>FIXED_POINT</small><strong>PENDENTE · sem recibo de fechamento</strong></div>
+        <div><small>Bloqueios de leitura</small><strong>{pending.length ? pending.map(row => row.name).join(" · ") : "Nenhum na visão atual"}</strong></div>
+        <div><small>Fonte e horário</small><strong>{activeCheckpoint ? activeCheckpoint.owner : review ? "Bancada · Git e escopo desta revisão" : "Checkpoint canônico"} · {readingTime(activeCheckpoint?.at ?? review?.at ?? checkpoint?.at)}</strong></div>
+      </div>
+      <OverviewMissionSources activeCheckpoint={activeCheckpoint} checkpoint={checkpoint} checkpointReading={checkpointReading} review={review} />
+    </section>);
+}
+
 function Overview({ onNavigate }: { onNavigate: Navigate }) {
   const [filters, setFilters] = useState<Partial<Record<FilterKey, string>>>({});
   const [selected, setSelected] = useState("current");
-  const fields: ReadonlyArray<readonly [FilterKey, string]> = [["window", "Janela"], ["monitor", "Monitor"],
-    ["env", "Onde"], ["status", "Situação"], ["type", "Tipo"]];
+  const [readingFilter, setReadingFilter] = useState<ReadingState | "">("");
+  const grid = useRef<HTMLDivElement>(null);
+  const hasNativeTelemetry = typeof window.hermesDesktop?.getInfrastructureTelemetry === "function";
+  const { data: telemetry } = useInfrastructureTelemetry(hasNativeTelemetry);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 5000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+  const readings = overviewReadings(hasNativeTelemetry ? telemetry : null, now, previewReceipt);
+  const pending = readings.filter(row => row.state !== "confirmed");
+  const shown = readingFilter ? readings.filter(row => row.state === readingFilter) : readings;
+
   const filtered = useMemo(() => records.filter(record =>
     fields.every(([key]) => !filters[key] || record[key] === filters[key])), [filters]);
+
   const active = filtered.some(r => r.id === selected) ? selected : filtered[0]?.id;
-  return <>
+
+  return <div className="cdos-stack">
     <div className="cdos-intro">
-      <div><span className="cdos-eyebrow">Casa · Visual Studio Code / Code-OSS</span>
-        <h1>Instalação e telas</h1>
-        <p>Acompanhe a instalação e veja o que apareceu em cada monitor.</p></div>
+      <div><h1>Visão geral</h1><p>Continuidade da missão, estado das frentes e histórico de evidências.</p></div>
+    </div>
+    <OverviewMission now={now} pending={pending} reviewState={readings[0].state} />
+    <div aria-label="Esperado e observado" ref={grid} tabIndex={-1}>
+      <Panel icon={Columns2} title="Esperado e observado">
+        <label className="cdos-register-filter">Situação da leitura
+          <select onChange={event => setReadingFilter(event.target.value as ReadingState | "")} value={readingFilter}>
+            <option value="">Todas</option>
+            {Object.entries(readingLabel).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </label>
+        <div className="cdos-table-wrap">
+          <table><thead><tr><th>Frente</th><th>Esperado</th><th>Observado</th><th>Situação</th><th>Fonte e horário</th></tr></thead>
+            <tbody>{shown.map(row => <tr key={row.name}>
+              <th scope="row">{row.name}</th>
+              <td>{row.expected}</td><td>{row.observed}</td><td><ReadingStatus state={row.state} /></td>
+              <td>{row.link ? <a href={row.link} rel="noreferrer" target="_blank">{row.source}</a> : row.source}
+                <br /><small>{readingTime(row.at)}</small></td>
+            </tr>)}</tbody>
+          </table>
+          {!shown.length && <p>Nenhuma frente nesta situação.</p>}
+        </div>
+      </Panel>
+    </div>
+    <div className="cdos-intro">
+      <div><h2>Histórico de instalação e telas</h2><p>Registros arquivados da Casa e do Code-OSS.</p></div>
       <div className="cdos-snapshot"><small>REGISTROS ATÉ</small><strong>08 NOV 2026 · BRT</strong></div>
     </div>
     <div className="cdos-overview-grid">
       <div className="cdos-stack">
         <section className="cdos-panel cdos-mission">
-          <div className="cdos-mission-head"><span className="cdos-eyebrow">TAREFA ATUAL</span><Status status="missing" /></div>
+          <div className="cdos-mission-head"><span className="cdos-eyebrow">TAREFA REGISTRADA</span><Status status="missing" /></div>
           <h2>Conferir o Code-OSS na Casa</h2>
           <p>Falta confirmar quais janelas estão abertas e em que etapa está a instalação.</p>
           <div className="cdos-info-grid">
@@ -106,10 +205,10 @@ function Overview({ onNavigate }: { onNavigate: Navigate }) {
             <div><small>Ambiente</small><strong>Casa · Windows</strong></div>
           </div>
         </section>
-        <Panel title="Filtros" icon={Filter}>
+        <Panel icon={Filter} title="Filtros">
           <div className="cdos-filter-grid">
             {fields.map(([key, label]) => <label key={key}>{label}
-              <select value={filters[key] || ""} onChange={e => setFilters(previous => ({ ...previous, [key]: e.target.value }))}>
+              <select onChange={e => setFilters(previous => ({ ...previous, [key]: e.target.value }))} value={filters[key] || ""}>
                 <option value="">Todos</option>
                 {[...new Set(records.map(r => r[key]).filter((value): value is string => typeof value === "string" && value.length > 0))].sort((a, b) => a.localeCompare(b, "pt-BR")).map(value =>
                   <option key={value} value={value}>{key === "status" ? statusLabel(value) : value}</option>)}
@@ -117,14 +216,14 @@ function Overview({ onNavigate }: { onNavigate: Navigate }) {
           </div>
           <button className="cdos-text-button" onClick={() => setFilters({})}>Limpar filtros</button>
         </Panel>
-        <Panel title={"Histórico · " + filtered.length + " registros"} icon={Clock3}>
+        <Panel icon={Clock3} title={"Histórico · " + filtered.length + " registros"}>
           <div className="cdos-timeline">
-            {filtered.map((record, index) => <button key={record.id} className={"cdos-event " + (active === record.id ? "cdos-selected" : "")}
-              aria-pressed={active === record.id} onClick={() => setSelected(record.id)}>
+            {filtered.map((record, index) => <button aria-pressed={active === record.id} className={"cdos-event " + (active === record.id ? "cdos-selected" : "")}
+              key={record.id} onClick={() => setSelected(record.id)}>
               <span>{record.date}<small>{record.time}</small></span>
-              <span className={"cdos-timeline-dot cdos-signal-" + (record.status || "missing")}
-                style={{ "--cdos-pulse-delay": String(-(index % 6) * 0.7) + "s" } as NativeStyle}
-                aria-hidden="true" />
+              <span aria-hidden="true"
+                className={"cdos-timeline-dot cdos-signal-" + (record.status || "missing")}
+                style={{ "--cdos-pulse-delay": String(-(index % 6) * 0.7) + "s" } as NativeStyle} />
               <span className="cdos-event-text"><strong>{record.title}</strong><small>{record.detail}</small></span>
               <Status status={record.status} />
             </button>)}
@@ -133,8 +232,8 @@ function Overview({ onNavigate }: { onNavigate: Navigate }) {
         </Panel>
       </div>
       <div className="cdos-stack">
-        <Panel title="Detalhes do registro" icon={FileText}><Evidence record={byId(active)} /></Panel>
-        <Panel title="Onde verificar" icon={Columns2}>
+        <Panel icon={FileText} title="Detalhes do registro"><Evidence record={byId(active)} /></Panel>
+        <Panel icon={Columns2} title="Onde verificar">
           <div className="cdos-place-grid">
             {["Casa · Windows", "VM · openKylin", "GitHub · main"].map(place =>
               <button key={place} onClick={() => setFilters(prev => ({ ...prev, env: place }))}>
@@ -142,10 +241,19 @@ function Overview({ onNavigate }: { onNavigate: Navigate }) {
               </button>)}
           </div>
         </Panel>
-        <Panel title="O que falta" icon={ListChecks}><Steps onNavigate={onNavigate} /></Panel>
+        <Panel icon={ListChecks} title="Pendências da leitura">
+          {pending.length ? <ul>{pending.map(row => <li key={row.name}><strong>{row.name}</strong> · {readingLabel[row.state]}</li>)}</ul>
+            : <p>Todas as frentes desta visão têm leitura atual.</p>}
+          {pending.length > 0 && <button className="cdos-text-button" onClick={() => {
+            setReadingFilter("");
+            grid.current?.focus({ preventScroll: true });
+            grid.current?.scrollIntoView({ block: "start" });
+          }} type="button">Conferir fontes e pendências</button>}
+          <button className="cdos-text-button" onClick={() => onNavigate("queue")} type="button">Ver pendências do histórico</button>
+        </Panel>
       </div>
     </div>
-  </>;
+  </div>;
 }
 
 function RecordCard({ record, subtitle }: { record: EvidenceRecord | undefined; subtitle: ReactNode }) {
