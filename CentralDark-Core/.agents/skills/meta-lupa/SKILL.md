@@ -438,22 +438,37 @@ Agrupar evidências derivadas da mesma fonte, execução ou narrativa. Não mult
 - duas IAs citando a mesma resposta original;
 - tamanho e nome derivados do mesmo metadado de arquivo.
 
-Para dependências desconhecidas, calcular dois cenários:
+Para dependências desconhecidas, calcular dois cenários sem confundir hipótese com prova:
 
-1. **conservador:** um LR por cluster;
-2. **otimista:** independência explícita.
+1. **conservador:** um LR conjunto defensável por cluster; para vários clusters, usar um único `joint_lr` para o conjunto inteiro;
+2. **hipotético:** Naive Bayes somente com `--naive-bayes-assumption`, marcado `ASSUMED_NOT_VERIFIED`, sem elevar confiança nem conceder autoridade decisória.
 
 Se a decisão mudar entre os cenários, marcar `SENSÍVEL À DEPENDÊNCIA`.
 
+**Dependencia transitiva e Naive Bayes:** agrupar por componentes conexos de
+proveniencia (referencia OU chave compartilhada), inclusive ligacoes indiretas.
+A contagem de componentes mede proveniência, não independência condicional.
+Sem certificado estatístico verificável sob H e não-H, `effective_independent_count`
+permanece zero e UNKNOWN impede aumento de confiança. `posterior_by_clusters`
+não multiplica LRs de clusters; múltiplos clusters exigem um único LR conjunto.
+`--lr` aceita um fator; múltiplos fatores exigem `--naive-bayes-assumption`, que
+é hipótese explícita, nunca prova. `--cluster-evidence` preserva proveniência e
+aceita `joint_lr` para vários clusters, sem autorizar decisão.
+A [receita matematica](references/matematica-e-calibracao.md#9-bayes-exato-naive-bayes-condicionado-e-grafo-de-dependencia)
+e HERMES-CORE concentram o mecanismo; Horn/TLC23 exige premissas comprovadas
+e ausencia de contradicao. Sem nova skill ou gate.
+
 ### 5. Atualizar a crença
 
-Usar odds para múltiplas evidências:
+Usar odds para atualizar uma crença com um LR condicional defensável:
 
 ```text
 odds_prior = p / (1 - p)
-odds_posterior = odds_prior × LR1 × LR2 × ... × LRn
+odds_posterior = odds_prior × LR
 p_posterior = odds_posterior / (1 + odds_posterior)
 ```
+
+Multiplicar vários LRs exige independência condicional sob H e não-H. Sem certificado verificável, usar um LR conjunto ou, apenas para cenário hipotético, `naive_bayes_posterior` com `--naive-bayes-assumption` explicitamente não verificada.
 
 Para cálculos e gates determinísticos, executar `scripts/meta_lupa.py`. Ler `references/matematica-e-calibracao.md` quando houver múltiplas hipóteses, dependência, sensibilidade ou necessidade de justificar o LR.
 
@@ -1025,3 +1040,5 @@ Contrato mínimo do experimento: fixar antes do teste o baseline SHA/método, co
 Após ganho externo reproduzido, a versão candidata pode virar o novo método de busca/revisão do próximo ciclo — com versão, receipt, rollback e regressão preservados. Autoprovisionamento pode reservar/reutilizar apenas recursos já autorizados, isolados e limitados, via owner/provisionador existente. A criação de worker, container, credencial, serviço, quota ou gasto novo exige autorização e gates que já regem esse recurso; não contornar limites, não ampliar privilégios e não provisionar a si próprio uma autoridade maior. Sem rota de provisionamento comprovada, não simular: registrar `BLOCKED` e apontar o owner existente. Reutilizar os registros/receipts e funis canônicos; não criar banco de experiências, supervisor ou núcleo paralelo.
 
 `FIXED_POINT` deste ciclo exige: (1) método revisado efetivamente reutilizado; (2) ganho externo contra baseline comprovado sob recursos comparáveis; (3) contraprova/regressão executada; (4) reprodução independente; (5) promoção reversível registrada. Caso contrário, registrar somente `STRUCTURAL_RECURSION` ou o estado exato alcançado — nunca declarar autoaprimoramento efetivo por mera recursão do texto/código.
+
+**R16 - avaliador:** evaluate(data) aceita bayesian_evidence (prior e clusters). Sem verificador estatistico independente, aceita somente um LR conjunto como calculo condicional, nunca como autorizacao ou prova de confianca. Multiplos clusters declarados nao produzem posterior operacional; o modo calculadora continua explicitamente condicionado as premissas fornecidas. Hermes distingue provenance_candidates_ready de confidence_can_increase (false sem prova). Gates deterministas permanecem independentes.

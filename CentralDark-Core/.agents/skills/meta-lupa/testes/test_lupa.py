@@ -10,10 +10,10 @@ import subprocess
 import sys
 import tempfile
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.meta_lupa import (  # noqa: E402
+from scripts.meta_lupa import (
     odds, prob, posterior, entropia, voi, usage_id, _read_ledger,
     _ledger_path, _record_hash, record_hash_legacy, record_hash_valid, sanitize,
     attested_targets, attested_orphan_resolvers,
@@ -77,7 +77,11 @@ def test_odds_prob_roundtrip():
 
 
 def test_posterior_chain():
-    p = posterior(0.3, [5, 2])
+    from scripts import meta_lupa as m
+    p = m.naive_bayes_posterior(
+        0.3, [5, 2],
+        conditional_independence_assumption="synthetic legacy regression fixture",
+    )
     expected = (0.3 / 0.7 * 5 * 2) / (1 + 0.3 / 0.7 * 5 * 2)
     assert approx(p, expected, 1e-12)
 
@@ -90,9 +94,24 @@ def test_entropia_max_at_half():
 
 
 def test_entropia_reduces_with_evidence():
+    from scripts import meta_lupa as m
     p0 = 0.3
-    p1 = posterior(p0, [5, 2])
+    p1 = m.naive_bayes_posterior(
+        p0, [5, 2],
+        conditional_independence_assumption="synthetic legacy entropy fixture",
+    )
     assert entropia(p0) > entropia(p1)
+
+
+def test_bayesian_inference_regression_module():
+    path = os.path.join(os.path.dirname(__file__), "test_bayesian_inference.py")
+    result = subprocess.run(
+        [sys.executable, "-B", path],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    check=False)
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_voi_positive_negative():
@@ -131,7 +150,7 @@ def _valid_gate_receipt():
         "repo": "ServerVpss/CentralDark",
         "mission_id": mission,
         "workspace_head": head,
-        "issued_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "issued_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "canonical_skill_sha256": identity["skill_sha256"],
     }
     rec["META_LUPA_USAGE_ID"] = usage_id(1, rec["repo"], mission, identity["tree_sha"], head)
@@ -167,7 +186,7 @@ def test_gate_cases_a_h_fail_closed_and_positive():
     code, result = _run_gate(wrong_sha, "pr")
     assert code != 0 and result["REASON"] == "META_LUPA_SHA_MISMATCH"
     stale = _valid_gate_receipt()
-    stale["issued_at_utc"] = (datetime.now(timezone.utc) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stale["issued_at_utc"] = (datetime.now(UTC) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     stale["receipt_sha256"] = _gate_digest(stale)
     code, result = _run_gate(stale, "merge")
     assert code != 0 and result["REASON"] == "STALE_META_LUPA_RECEIPT"
@@ -212,7 +231,7 @@ def test_begin_unique():
             "--skill-path", "p", "--skill-ref", "r", "--skill-commit-sha", "c",
             "--workspace-head", "h", "--mode", "read-only"]
     subprocess.run(base, check=True)
-    r = subprocess.run(base, capture_output=True, text=True)
+    r = subprocess.run(base, capture_output=True, text=True, check=False)
     assert "BEGIN_EXISTS" in r.stdout
     begins = [x for x in _read_ledger() if x["event"] == "BEGIN"]
     assert len(begins) == 1
@@ -228,7 +247,7 @@ def test_final_unique():
                  "--point-fixed", "sim", "--result", "CONCLUIDO", "--seal-claimed", "sim",
                  "--delivered-trace-refs", "test:trace"]
     subprocess.run(fin, check=True)
-    r = subprocess.run(fin, capture_output=True, text=True)
+    r = subprocess.run(fin, capture_output=True, text=True, check=False)
     assert "FINAL_IDEMPOTENT" in r.stdout
     finals = [x for x in _read_ledger() if x["event"] == "FINAL"]
     assert len(finals) == 1
@@ -242,7 +261,7 @@ def test_finish_without_seal_is_rejected_before_final():
                           "--skill-ref", "r", "--skill-commit-sha", "c", "--workspace-head", "h"], check=True)
     r = subprocess.run(pre + ["finish-use", "--mission-id", "MNOSELO", "--verdict", "BLOQUEAR",
                               "--autolupa", "nao", "--point-fixed", "nao", "--result", "BLOQUEADO"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, check=False)
     assert r.returncode != 0
     assert "--seal-claimed" in r.stderr
     assert not any(x.get("event") == "FINAL" and x.get("mission_id") == "MNOSELO"
@@ -265,7 +284,7 @@ def test_final_conflict_divergent():
     # mudar resultado -> hash diverge
     r = subprocess.run(pre + ["finish-use", "--mission-id", "MC", "--verdict", "CORRIGIR", "--autolupa", "sim",
                               "--point-fixed", "nao", "--result", "BLOQUEADO", "--seal-claimed", "sim",
-                              "--delivered-trace-refs", "test:trace"], capture_output=True, text=True)
+                              "--delivered-trace-refs", "test:trace"], capture_output=True, text=True, check=False)
     assert r.returncode == 2 and "FINAL_CONFLICT" in r.stderr
 
 
@@ -275,7 +294,7 @@ def test_orphan_begin_detected():
     pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
     subprocess.run(pre + ["begin-use", "--repo", "R", "--mission-id", "MO", "--skill-path", "p",
                           "--skill-ref", "r", "--skill-commit-sha", "c", "--workspace-head", "h"], check=True)
-    r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+    r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
     assert "ORPHAN_BEGIN" in r.stdout
 
 
@@ -332,7 +351,7 @@ def test_suite_check_separation():
                           "--property-cases", "4", "--pass", "32", "--fail", "0", "--xp-valid", "1",
                           "--xp-rejected", "0", "--result", "CONCLUIDO", "--seal-claimed", "sim",
                           "--delivered-trace-refs", "test:trace"], check=True)
-    fin = [x for x in _read_ledger() if x["event"] == "FINAL"][0]
+    fin = next(x for x in _read_ledger() if x["event"] == "FINAL")
     assert fin["test_suites"] == 2 and fin["checks"] == 25 and fin["property_cases"] == 4
 
 
@@ -343,7 +362,7 @@ def test_anti_recursion():
         pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
         r = subprocess.run(pre + ["begin-use", "--repo", "R", "--mission-id", "MR", "--skill-path", "p",
                                   "--skill-ref", "r", "--skill-commit-sha", "c", "--workspace-head", "h"],
-                          capture_output=True, text=True, env={**os.environ, REGISTRATION_ENV: "1"})
+                          capture_output=True, text=True, env={**os.environ, REGISTRATION_ENV: "1"}, check=False)
         # nao gera recibo aninhado
         assert "BEGIN_RECORDED" not in r.stdout
         assert not any(x["event"] == "BEGIN" and x["mission_id"] == "MR" for x in _read_ledger())
@@ -355,8 +374,8 @@ def test_commit_trailers_present():
     # parser dos trailers validado por regex
     import re
     sample = "Lupa-Used: true\nLupa-Usage-ID: abc\nLupa-Skill-Path: .agents/skills/meta-lupa/SKILL.md\n"
-    assert re.search(r"^Lupa-Used: true$", sample, re.M)
-    assert re.search(r"^Lupa-Usage-ID: \w+$", sample, re.M)
+    assert re.search(r"^Lupa-Used: true$", sample, re.MULTILINE)
+    assert re.search(r"^Lupa-Usage-ID: \w+$", sample, re.MULTILINE)
 
 
 def test_boot_marker_in_entry_files():
@@ -390,12 +409,12 @@ def test_cache_does_not_beat_git():
     import subprocess
     rel_path = os.path.relpath(os.path.join(SKILL, "SKILL.md"), os.path.dirname(SKILL))
     blob = subprocess.run(["git", "hash-object", os.path.join(SKILL, "SKILL.md")],
-                          capture_output=True, text=True, cwd=os.path.dirname(SKILL)).stdout.strip()
+                          capture_output=True, text=True, cwd=os.path.dirname(SKILL), check=False).stdout.strip()
     with open(os.path.join(SKILL, "SKILL.md"), "rb") as handle:
         expected = subprocess.run(
             ["git", "hash-object", "--stdin", "--path", rel_path],
             input=handle.read(), capture_output=True, cwd=os.path.dirname(SKILL),
-        ).stdout.decode().strip()
+        check=False).stdout.decode().strip()
     assert blob and blob == expected
 
 
@@ -636,7 +655,7 @@ def test_attest_ledger_non_reproducible_requires_migration_commit():
         r = subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_v4",
                                   "--target-record-hash", "legacy_hash_v4",
                                   "--reason", "r", "--provenance", "commit abc123"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, check=False)
         assert r.returncode == 2 and "ATTEST_TARGET_NOT_REPRODUCIBLE" in r.stderr
         # com commit exato e target_record_hash coincidente: aceito
         r2 = subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_v4",
@@ -644,7 +663,7 @@ def test_attest_ledger_non_reproducible_requires_migration_commit():
                                    "--reason", "r",
                                    "--provenance", "commit e6718f69d + missao X",
                                    "--resolve-orphan"],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, check=False)
         assert r2.returncode == 0 and "ATTESTATION_RECORDED" in r2.stdout
     finally:
         if old is None:
@@ -671,21 +690,21 @@ def test_orphan_final_excludes_only_exact_resolve_orphan():
         f.write(json.dumps(final_yes, ensure_ascii=False) + "\n")
     pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
     try:
-        before = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        before = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=2" in before.stdout
         # atestacao valida MAS resolve_orphan=false -> orfao persiste
         subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_orph_no",
                               "--target-record-hash", final_no["record_hash"],
                               "--reason", "nao resolve", "--provenance", "commit e6718f69d"],
                        check=True)
-        mid = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        mid = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=2" in mid.stdout  # ainda tem os dois
         # atestacao valida com resolve_orphan=true apontando hash exato -> resolve 1
         subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_orph_yes",
                               "--target-record-hash", final_yes["record_hash"],
                               "--reason", "resolve", "--provenance", "commit e6718f69d",
                               "--resolve-orphan"], check=True)
-        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=1" in after.stdout  # so o nao-resolvido resta
     finally:
         if old is None:
@@ -712,10 +731,10 @@ def test_attest_ledger_idempotent_and_divergent():
         cmd = pre + ["attest-ledger", "--target-usage-id", "u_idem",
                      "--target-record-hash", tgt["record_hash"], "--reason", "r",
                      "--provenance", "commit e6718f69d"]
-        r1 = subprocess.run(cmd, capture_output=True, text=True)
+        r1 = subprocess.run(cmd, capture_output=True, text=True, check=False)
         assert r1.returncode == 0 and "ATTESTATION_RECORDED" in r1.stdout
         # mesma atestacao: ATTESTATION_EXISTS sem anexar
-        r2 = subprocess.run(cmd, capture_output=True, text=True)
+        r2 = subprocess.run(cmd, capture_output=True, text=True, check=False)
         assert r2.returncode == 0 and "ATTESTATION_EXISTS" in r2.stdout
         lines = [l for l in open(tf.name, encoding="utf-8") if '"ATTESTATION"' in l]
         assert len(lines) == 1  # nao duplicou
@@ -723,7 +742,7 @@ def test_attest_ledger_idempotent_and_divergent():
         r3 = subprocess.run(pre + ["attest-ledger", "--target-usage-id", "u_idem",
                                    "--target-record-hash", tgt["record_hash"],
                                    "--reason", "OUTRO", "--provenance", "commit e6718f69d"],
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, check=False)
         assert r3.returncode == 2 and "ATTEST_DIVERGENT_EXISTS" in r3.stderr
     finally:
         if old is None:
@@ -750,7 +769,7 @@ def test_corrupt_attestation_does_not_mask_bad_hash():
         f.write(json.dumps(att, ensure_ascii=False) + "\n")
     pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
     try:
-        r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "BAD_HASH=2" in r.stdout  # BEGIN + propria atestacao corrompida
         assert "BAD_HASH line=1" in r.stdout  # o BEGIN ruim nao foi mascarado
         assert r.returncode == 1
@@ -773,14 +792,13 @@ def test_orphan_final_not_attested_rejected():
     tf = tempfile.NamedTemporaryFile(delete=False, suffix=".jsonl")
     tf.close()
     with open(tf.name, "w", encoding="utf-8") as f:
-        for r in recs:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in recs)
     old = os.environ.get("LUPA_LEDGER_PATH")
     os.environ["LUPA_LEDGER_PATH"] = tf.name
     try:
         import subprocess
         pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
-        r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        r = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=1" in r.stdout
         assert "ORPHAN_FINAL usage_id=u_orphan" in r.stdout
         assert r.returncode == 1
@@ -803,15 +821,14 @@ def test_attestation_exact_accepted():
     tf = tempfile.NamedTemporaryFile(delete=False, suffix=".jsonl")
     tf.close()
     with open(tf.name, "w", encoding="utf-8") as f:
-        for r in recs:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in recs)
     old = os.environ.get("LUPA_LEDGER_PATH")
     os.environ["LUPA_LEDGER_PATH"] = tf.name
     try:
         import subprocess
         pre = [sys.executable, os.path.join(SKILL, "scripts", "meta_lupa.py")]
         # antes: orfao presente
-        before = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        before = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=1" in before.stdout
         # atestacao exata
         subprocess.run(pre + [
@@ -823,7 +840,7 @@ def test_attestation_exact_accepted():
             "--resolve-orphan",
         ], check=True)
         # depois: orfao resolvido por atestacao, ledger limpo
-        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=0" in after.stdout
         assert "ORPHAN_BEGIN=0" in after.stdout
         assert "BAD_HASH=0" in after.stdout
@@ -836,7 +853,7 @@ def test_attestation_exact_accepted():
             "--reason", "FINAL orfao pre-existente (gap historico anterior a 2026-07-26)",
             "--provenance", "commit e6718f69d + missao META-LUPA executor",
             "--resolve-orphan",
-        ], capture_output=True, text=True)
+        ], capture_output=True, text=True, check=False)
         assert "ATTESTATION_EXISTS" in r2.stdout
     finally:
         if old is None:
@@ -857,8 +874,7 @@ def test_attestation_divergent_rejected():
     tf = tempfile.NamedTemporaryFile(delete=False, suffix=".jsonl")
     tf.close()
     with open(tf.name, "w", encoding="utf-8") as f:
-        for r in recs:
-            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in recs)
     old = os.environ.get("LUPA_LEDGER_PATH")
     os.environ["LUPA_LEDGER_PATH"] = tf.name
     try:
@@ -871,11 +887,11 @@ def test_attestation_divergent_rejected():
             "--reason", "divergente",
             "--provenance", "commit e6718f69d",
             "--resolve-orphan",
-        ], capture_output=True, text=True)
+        ], capture_output=True, text=True, check=False)
         assert r.returncode == 2
         assert "ATTEST_TARGET_HASH_MISMATCH" in r.stderr
         # ledger continua com orfao (atestacao nao gravada)
-        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True)
+        after = subprocess.run(pre + ["verify-ledger"], capture_output=True, text=True, check=False)
         assert "ORPHAN_FINAL=1" in after.stdout
     finally:
         if old is None:

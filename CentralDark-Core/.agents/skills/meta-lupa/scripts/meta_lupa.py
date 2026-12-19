@@ -33,7 +33,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from pathlib import Path, PurePosixPath
 
 LEDGER_NAME = "references/uso-ledger.jsonl"
@@ -67,14 +67,14 @@ XP_PENALTIES = {
 }
 
 SECRET_PATTERNS = [
-    re.compile(r"Authorization:\s*Bearer\s+\S+", re.I),
-    re.compile(r"(WEBUI_LOVABLE_KEY|SUPABASE_KEY|SERVICE_ROLE|API_KEY|TOKEN|SECRET)\s*[=:]\s*\S+", re.I),
+    re.compile(r"Authorization:\s*Bearer\s+\S+", re.IGNORECASE),
+    re.compile(r"(WEBUI_LOVABLE_KEY|SUPABASE_KEY|SERVICE_ROLE|API_KEY|TOKEN|SECRET)\s*[=:]\s*\S+", re.IGNORECASE),
     re.compile(r"ssh-ed25519\s+[A-Za-z0-9+/]{20,}"),
     re.compile(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b"),
     re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     re.compile(r"(pk|sk|rk)_(live|test)_[A-Za-z0-9]{10,}"),  # stripe-style
     re.compile(r"[a-z]+://[^:\s]+:[^@\s]+@"),  # url com credencial usuario:senha@
-    re.compile(r"(ghp_|github_pat_|glpat-|hf_)[A-Za-z0-9]{10,}", re.I),  # pats comuns
+    re.compile(r"(ghp_|github_pat_|glpat-|hf_)[A-Za-z0-9]{10,}", re.IGNORECASE),  # pats comuns
 ]
 
 HOT_TRIGGERS = {
@@ -102,7 +102,7 @@ RECEIPT_REQUIRED_FIELDS = {
     "failure_recall_percent", "output_chars", "input_tokens", "output_tokens",
     "total_tokens", "timeout_seconds", "budget_sha", "test_manifest_sha", "arm", "seed",
 }
-HEX64 = re.compile(r"^[0-9a-f]{64}$", re.I)
+HEX64 = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 # minusculo estrito: convencao canonica do Git, nao a mesma tolerancia de HEX64
 # (usado pelo gate META_LUPA existente, que nao deve mudar de comportamento).
 HEAD_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -413,6 +413,21 @@ def validate(data: dict) -> list[str]:
 
 def evaluate(data: dict) -> dict:
     errors = validate(data)
+    bayesian = None
+    if "bayesian_evidence" in data:
+        bayesian = {"status": "NOT_CALCULABLE", "posterior": None,
+                    "independence_verified": False, "decision_authority": False}
+        evidence = data["bayesian_evidence"]
+        try:
+            if not isinstance(evidence, dict):
+                raise ValueError("evidence object required")
+            clusters = evidence.get("clusters")
+            if not isinstance(clusters, list) or len(clusters) != 1:
+                raise ValueError("one joint LR required without independent validation")
+            value = posterior_by_clusters(evidence.get("prior"), clusters)
+            bayesian.update(status="CONDITIONAL_ONLY", posterior=value)
+        except (ValueError, TypeError, OverflowError):
+            errors.append("BAYES_EVIDENCE_NOT_CALCULABLE")
     blockers = {
         "SECRET_DETECTADO", "AUTORIZACAO_AUSENTE",
         "AUTORIA_DO_PIVETE_NAO_APROVADA", "FALSO_VERDE",
@@ -427,7 +442,7 @@ def evaluate(data: dict) -> dict:
         verdict = "BLOQUEAR"
     elif errors:
         verdict = "CORRIGIR"
-    elif data.get("evidence_sufficient") is False:
+    elif data.get("evidence_sufficient") is False or bayesian is not None:
         verdict = "CONDICIONAR"
     else:
         verdict = "APROVAR"
@@ -441,6 +456,7 @@ def evaluate(data: dict) -> dict:
         "candidate_ref": data.get("candidate_ref"),
         "errors": errors,
         "verdict": verdict,
+        **({"bayesian": bayesian} if bayesian is not None else {}),
         "runtime_delta": data.get("runtime_delta"),
         "counter_evidence": data.get("counter_evidence"),
         "point_fixed": bool(data.get("point_fixed", False)),
@@ -448,24 +464,136 @@ def evaluate(data: dict) -> dict:
 
 
 def odds(p: float) -> float:
-    if p <= 0 or p >= 1:
-        raise ValueError("prior deve estar estritamente em (0,1); 0 e 1 tornam crenca dogmatica")
+    if not math.isfinite(p) or not 0 < p < 1:
+        raise ValueError("prior deve ser finito e estritamente em (0,1)")
     return p / (1 - p)
 
 
 def prob(o: float) -> float:
+    if not math.isfinite(o) or o < 0:
+        raise ValueError("odds devem ser finitas e nao negativas")
     return o / (1 + o)
 
 
+def _posterior_from_factors(prior: float, factors: list[float]) -> float:
+    odds(prior)
+    if any(
+        isinstance(lr, bool) or not isinstance(lr, (int, float))
+        or not math.isfinite(lr) or lr < 0
+        for lr in factors
+    ):
+        raise ValueError("LR deve ser numerico, finito e nao negativo")
+    if not factors:
+        return prior
+    if 0 in factors:
+        return 0.0
+    log_odds = math.fsum([
+        math.log(prior), -math.log1p(-prior),
+        *(math.log(lr) for lr in factors),
+    ])
+    if log_odds >= 0:
+        return 1.0 / (1.0 + math.exp(-log_odds))
+    weight = math.exp(log_odds)
+    return weight / (1.0 + weight)
+
+
 def posterior(prior: float, lrs: list[float]) -> float:
-    o = odds(prior)
-    for lr in lrs:
-        o *= lr
-    return prob(o)
+    """Bayes with one joint/conditional LR; never assumes factor independence."""
+    factors = list(lrs)
+    if len(factors) > 1:
+        raise ValueError(
+            "multiplos LRs exigem naive_bayes_posterior com premissa condicional explicita"
+        )
+    return _posterior_from_factors(prior, factors)
+
+
+def naive_bayes_posterior(
+    prior: float,
+    lrs: list[float],
+    *,
+    conditional_independence_assumption: str = "",
+) -> float:
+    """Naive Bayes under an explicit UNVERIFIED conditional-independence assumption.
+
+    This is a scenario calculation, not an authenticated certificate and not a
+    production confidence increase. Use one joint LR for correlated evidence.
+    """
+    factors = list(lrs)
+    assumption = conditional_independence_assumption.strip() if isinstance(
+        conditional_independence_assumption, str
+    ) else ""
+    if len(factors) < 2:
+        raise ValueError("Naive Bayes requer ao menos dois fatores condicionais")
+    if not assumption or assumption.casefold() == "unknown":
+        raise ValueError("premissa de independencia condicional explicita obrigatoria")
+    return _posterior_from_factors(prior, factors)
+
+
+def posterior_by_clusters(
+    prior: float,
+    clusters: list[dict],
+    *,
+    joint_lr: float | None = None,
+    joint_lr_basis: str = "",
+) -> float:
+    """One LR for one provenance cluster, or one joint LR across many.
+
+    Distinct provenance components are not proof of conditional independence.
+    Multiplication of per-cluster LRs is disabled until a trusted empirical
+    independence certificate exists. Multiple clusters need one defensible
+    joint LR; never silently multiply, average or discard evidence.
+    """
+    odds(prior)
+    if not isinstance(clusters, list) or not clusters:
+        raise ValueError("evidence clusters required")
+
+    def known(value):
+        if not isinstance(value, str) or value.strip().casefold() in {"", "unknown"}:
+            raise ValueError("known evidence provenance required")
+        return value.strip().casefold()
+
+    def keys(value):
+        if not isinstance(value, list) or not value:
+            raise ValueError("nonempty evidence provenance list required")
+        return {known(item) for item in value}
+
+    seen_ids, seen_refs, seen_dependencies = set(), set(), set()
+    for cluster in clusters:
+        if not isinstance(cluster, dict):
+            raise ValueError("invalid evidence cluster")
+        cluster_id = known(cluster.get("cluster_id"))
+        refs = keys(cluster.get("evidence_refs"))
+        deps = keys(cluster.get("dependency_keys"))
+        if cluster_id in seen_ids or refs & seen_refs or deps & seen_dependencies:
+            raise ValueError("overlapping evidence clusters: reconcile as one component")
+        seen_ids.add(cluster_id)
+        seen_refs.update(refs)
+        seen_dependencies.update(deps)
+
+    if len(clusters) == 1:
+        if joint_lr is not None:
+            raise ValueError("single cluster uses its own LR, not joint_lr")
+        cluster = clusters[0]
+        known(cluster.get("lr_basis"))
+        lr = cluster.get("lr")
+        if isinstance(lr, bool) or not isinstance(lr, (int, float)):
+            raise ValueError("numeric LR with provenance required")
+        return posterior(prior, [lr])
+
+    if any("lr" in cluster for cluster in clusters):
+        raise ValueError(
+            "per-cluster LR multiplication disabled; provide one joint_lr for all clusters"
+        )
+    if isinstance(joint_lr, bool) or not isinstance(joint_lr, (int, float)):
+        raise ValueError("multiple clusters require one numeric joint_lr")
+    known(joint_lr_basis)
+    return posterior(prior, [joint_lr])
 
 
 def entropia(p: float) -> float:
-    if p <= 0 or p >= 1:
+    if not math.isfinite(p) or not 0 <= p <= 1:
+        raise ValueError("probabilidade deve ser finita e estar em [0,1]")
+    if p == 0 or p == 1:
         return 0.0
     return -p * math.log2(p) - (1 - p) * math.log2(1 - p)
 
@@ -485,7 +613,7 @@ def _ledger_path() -> str:
 
 
 def _now_utc() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def usage_id(schema_version: int, repo: str, mission_id: str, skill_commit_sha: str, workspace_head: str) -> str:
@@ -1567,10 +1695,10 @@ def validate_gate_receipt(
     if receipt["receipt_sha256"] != _gate_digest(receipt):
         return False, "META_LUPA_RECEIPT_HASH_MISMATCH", {}
     try:
-        issued = datetime.fromisoformat(str(receipt["issued_at_utc"]).replace("Z", "+00:00"))
+        issued = datetime.fromisoformat(str(receipt["issued_at_utc"]))
         if issued.tzinfo is None:
             raise ValueError
-        current = now or datetime.now(timezone.utc)
+        current = now or datetime.now(UTC)
         age = (current - issued).total_seconds()
     except (TypeError, ValueError, OverflowError):
         return False, "META_LUPA_RECEIPT_TIME_INVALID", {}
@@ -1611,11 +1739,7 @@ def cmd_issue_gate_receipt(args) -> int:
         with open(args.output, "w", encoding="utf-8", newline="\n") as handle:
             json.dump(receipt, handle, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
             handle.write("\n")
-        print(json.dumps(_gate_result("ALLOWED", **{
-            "META_LUPA_CANONICAL_SHA": identity["tree_sha"],
-            "META_LUPA_USAGE_ID": receipt["META_LUPA_USAGE_ID"],
-            "RECEIPT_PATH": os.path.abspath(args.output),
-        }), ensure_ascii=False, sort_keys=True))
+        print(json.dumps(_gate_result("ALLOWED", META_LUPA_CANONICAL_SHA=identity["tree_sha"], META_LUPA_USAGE_ID=receipt["META_LUPA_USAGE_ID"], RECEIPT_PATH=os.path.abspath(args.output)), ensure_ascii=False, sort_keys=True))
         return 0
     except (OSError, ValueError) as exc:
         print(json.dumps(_gate_result("BLOCKED", str(exc)), ensure_ascii=False, sort_keys=True))
@@ -1821,12 +1945,12 @@ def _fresh_operation_timestamp(raw_timestamp, now: datetime | None) -> tuple[boo
     if not isinstance(raw_timestamp, str) or not raw_timestamp.strip():
         return False, "OPERATION_RECEIPT_TIMESTAMP_MISSING", {}
     try:
-        parsed = datetime.fromisoformat(raw_timestamp.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(raw_timestamp)
         if parsed.tzinfo is None:
             raise ValueError
-        current = now or datetime.now(timezone.utc)
-        current = current.astimezone(timezone.utc)
-        parsed = parsed.astimezone(timezone.utc)
+        current = now or datetime.now(UTC)
+        current = current.astimezone(UTC)
+        parsed = parsed.astimezone(UTC)
         age = (current - parsed).total_seconds()
     except (TypeError, ValueError, OverflowError):
         return False, "OPERATION_RECEIPT_TIMESTAMP_INVALID", {}
@@ -2098,7 +2222,9 @@ def cmd_promote_operation_receipt(args) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser(description="MetaLupa Bayesiana - calculo deterministico + auto-registro")
     ap.add_argument("--prior", type=float, help="probabilidade prior em (0,1)")
-    ap.add_argument("--lr", type=float, nargs="*", default=[], help="likelihood ratios")
+    ap.add_argument("--lr", type=float, nargs="*", default=[], help="one LR, or multiple factors only with explicit --naive-bayes-assumption")
+    ap.add_argument("--naive-bayes-assumption", default="", help="explicit UNVERIFIED conditional-independence assumption for a hypothetical Naive Bayes calculation")
+    ap.add_argument("--cluster-evidence", help="JSON with provenance clusters and one joint LR for multiple clusters")
     ap.add_argument("--entropia", type=float, help="calcula H(p) para p dado")
     ap.add_argument("--voi", nargs=3, type=float, metavar=("ANTES", "DEPOIS", "CUSTO"), help="valor esperado da informacao")
 
@@ -2244,14 +2370,45 @@ def main() -> None:
     if args.cmd:
         sys.exit(args.func(args))
 
-    if args.entropia is not None:
-        print(f"H({args.entropia:.4f}) = {entropia(args.entropia):.4f} bits")
-    if args.prior is not None:
-        post = posterior(args.prior, args.lr)
-        h0 = entropia(args.prior)
-        h1 = entropia(post)
-        print(f"prior={args.prior} LR={args.lr} -> posterior={post:.4f}")
-        print(f"entropia antes={h0:.4f} depois={h1:.4f} reducao={h0 - h1:.4f}")
+    try:
+        if args.cluster_evidence and (
+            args.prior is None or args.lr or args.naive_bayes_assumption
+        ):
+            raise ValueError("--cluster-evidence requires --prior and excludes --lr/--naive-bayes-assumption")
+        if args.naive_bayes_assumption and (
+            args.prior is None or len(args.lr) < 2 or args.cluster_evidence
+        ):
+            raise ValueError("--naive-bayes-assumption requires --prior and at least two --lr values")
+        if args.lr and args.prior is None:
+            raise ValueError("--lr requires --prior")
+        if args.entropia is not None:
+            print(f"H({args.entropia:.4f}) = {entropia(args.entropia):.4f} bits")
+        if args.prior is not None:
+            if args.cluster_evidence:
+                evidence = json.loads(Path(args.cluster_evidence).read_text(encoding="utf-8"))
+                if not isinstance(evidence, dict):
+                    raise ValueError("evidence object required")
+                post = posterior_by_clusters(
+                    args.prior, evidence.get("clusters"),
+                    joint_lr=evidence.get("joint_lr"),
+                    joint_lr_basis=evidence.get("joint_lr_basis", ""),
+                )
+                mode = "SINGLE_CLUSTER_LR_OR_JOINT_LR"
+            elif len(args.lr) > 1:
+                post = naive_bayes_posterior(
+                    args.prior, args.lr,
+                    conditional_independence_assumption=args.naive_bayes_assumption,
+                )
+                mode = "NAIVE_BAYES_ASSUMED_NOT_VERIFIED"
+            else:
+                post = posterior(args.prior, args.lr)
+                mode = "SINGLE_CONDITIONAL_LR_OR_PRIOR_ONLY"
+            print(f"prior={args.prior} mode={mode} LR={args.lr} -> posterior={post:.4f}")
+            h0 = entropia(args.prior)
+            h1 = entropia(post)
+            print(f"entropia antes={h0:.4f} depois={h1:.4f} reducao={h0 - h1:.4f}")
+    except (ValueError, OverflowError, OSError) as exc:
+        ap.error(str(exc))
     if args.voi is not None:
         a, d, c = args.voi
         print(f"VOI = {voi(a, d, c):.4f}")
