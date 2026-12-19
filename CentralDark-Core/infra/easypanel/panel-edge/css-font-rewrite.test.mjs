@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {normalizeEasyPanelAssetPath, rewriteEasyPanelFontReferences} from './css-font-rewrite.mjs';
+const source = '@font-face{src:url(/assets/inter-latin-wght-normal-Dx4kXJAl.woff2)}@font-face{src:url(/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2)}@font-face{src:url(./files/inter-latin-wght-normal.woff2)}@font-face{src:url(./files/inter-latin-ext-wght-normal.woff2)}';
+const result = rewriteEasyPanelFontReferences(source);
+assert.equal(result.replacements, 2);
+assert.deepEqual(result.unresolved, []);
+assert.equal(result.body.includes('./files/inter-'), false);
+assert.equal(normalizeEasyPanelAssetPath('/assets/inter-latin-wght-normal-Dx4kXJAl.woff2'), '/assets/inter-latin-wght-normal-Dx4kXJAl.woff2');
+assert.equal(normalizeEasyPanelAssetPath('assets/inter-latin-wght-normal-Dx4kXJAl.woff2'), '/assets/inter-latin-wght-normal-Dx4kXJAl.woff2');
+const relativeAsset = rewriteEasyPanelFontReferences('url(assets/inter-latin-wght-normal-Dx4kXJAl.woff2) url(./files/inter-latin-wght-normal.woff2)');
+assert.equal(relativeAsset.body, 'url(/assets/inter-latin-wght-normal-Dx4kXJAl.woff2) url(/assets/inter-latin-wght-normal-Dx4kXJAl.woff2)');
+console.log('css-font-rewrite: PASS');

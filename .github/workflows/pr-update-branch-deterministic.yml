@@ -1,0 +1,222 @@
+# 🔄 PR Update Branch — determinístico
+#
+# Função: apertar autonomamente o equivalente ao botão GitHub "Update branch"
+# para qualquer PR aberto da própria CentralDark que esteja atrás da main.
+#
+# Cadeados:
+# - update-branch é sincronização, não aprovação.
+# - PRs aposentadas/fechadas não são alvo; não existe exceção operacional de PR-MÃE.
+# - não faz merge, squash, deploy nem ignora checks.
+# - conflito/UNKNOWN não vira PASS.
+# - pull_request_target executa somente código confiável da base/main.
+#
+# UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED
+# SELF_HOSTED_REQUIRED_FOR_24_7=true
+# HOSTED_RUNNER_BILLING_BLOCKED=true
+# VPS_RUNNER_IS_CANONICAL_FOR_THIS_FLOW=true
+
+name: 🔄 PR Update Branch — determinístico
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR específico para sincronizar; vazio = varrer PRs abertos'
+        required: false
+        type: string
+  repository_dispatch:
+    types:
+      - centraldark_update_branch_reconcile
+      - centraldark_pr_update_branch
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+  actions: read
+
+concurrency:
+  group: update-branch-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr_number || github.event.client_payload.pr_number || (github.event_name == 'push' && 'main') || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  preflight:
+    name: 🧭 Preflight — alvo + fonte confiável
+    if: github.repository == 'ServerVpss/CentralDark'
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    outputs:
+      target_pr: ${{ steps.plan.outputs.target_pr }}
+      tool_ref: ${{ steps.plan.outputs.tool_ref }}
+    steps:
+      - name: 🧭 Resolver alvo determinístico
+        id: plan
+        shell: bash
+        env:
+          TARGET_PR_RAW: ${{ github.event.pull_request.number || inputs.pr_number || github.event.client_payload.pr_number || '' }}
+          TOOL_REF_RAW: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'main' }}
+        run: |
+          set -euo pipefail
+          TARGET_PR="${TARGET_PR_RAW:-}"
+          TOOL_REF="${TOOL_REF_RAW:-main}"
+          echo "target_pr=${TARGET_PR}" >> "$GITHUB_OUTPUT"
+          echo "tool_ref=${TOOL_REF}" >> "$GITHUB_OUTPUT"
+          echo "EVENT_NAME=${GITHUB_EVENT_NAME}"
+          echo "TRUSTED_TOOL_REF=${TOOL_REF}"
+          echo "TARGET_PR=${TARGET_PR:-ALL_OPEN}"
+          echo "NEXT=UPDATE_AND_STITCH"
+
+      - name: 🪵 Debug seguro do contexto
+        if: runner.debug == '1'
+        shell: bash
+        env:
+          TARGET_PR: ${{ steps.plan.outputs.target_pr }}
+          TOOL_REF: ${{ steps.plan.outputs.tool_ref }}
+        run: |
+          set -euo pipefail
+          echo "DEBUG_ENABLED=1"
+          echo "RUN_ID=${GITHUB_RUN_ID}"
+          echo "RUN_ATTEMPT=${GITHUB_RUN_ATTEMPT}"
+          echo "EVENT_NAME=${GITHUB_EVENT_NAME}"
+          echo "ACTOR=${GITHUB_ACTOR}"
+          echo "SHA=${GITHUB_SHA}"
+          echo "REF=${GITHUB_REF}"
+          echo "TARGET_PR=${TARGET_PR:-ALL_OPEN}"
+
+  update-and-stitch:
+    name: 🔄🪡 Update branch + estabilização
+    needs: preflight
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 30
+    outputs:
+      verdict: ${{ steps.update.outputs.verdict }}
+      total: ${{ steps.update.outputs.total }}
+      requested: ${{ steps.update.outputs.requested }}
+      confirmed: ${{ steps.update.outputs.confirmed }}
+      blocked: ${{ steps.update.outputs.blocked }}
+      unknown_or_pending: ${{ steps.update.outputs.unknown_or_pending }}
+      sync_unknown: ${{ steps.update.outputs.sync_unknown }}
+      checks_failed: ${{ steps.update.outputs.checks_failed }}
+      checks_unknown_or_pending: ${{ steps.update.outputs.checks_unknown_or_pending }}
+      step_outcome: ${{ steps.classify.outputs.step_outcome }}
+    steps:
+      - name: 📥 Checkout do código confiável do ref autorizado
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.preflight.outputs.tool_ref }}
+          path: .ci-house
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: false
+
+      - name: 🔄🪡 Aplicar update-branch determinístico com costura estabilizada
+        id: update
+        continue-on-error: true
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          TARGET_PR: ${{ needs.preflight.outputs.target_pr }}
+          BASE_BRANCH: main
+          UPDATE_BRANCH_FAIL_ON_BLOCKED: 'true'
+          UPDATE_BRANCH_STITCH_SETTLE_MS: '3000'
+          UPDATE_BRANCH_STITCH_POLL_ATTEMPTS: '8'
+          UPDATE_BRANCH_STITCH_POLL_INTERVAL_MS: '5000'
+          UPDATE_BRANCH_CHECKS_POLL_ATTEMPTS: '2'
+          UPDATE_BRANCH_CHECKS_POLL_INTERVAL_MS: '4000'
+        run: |
+          set -euo pipefail
+          echo 'CENTRALDARK_ANY_PR_UPDATE_BRANCH_DETERMINISTIC=true'
+          echo 'CENTRALDARK_STITCH_STABILIZATION=true'
+          echo 'ENDPOINT=PUT /pulls/{PR}/update-branch'
+          echo 'TARGET_PR='"${TARGET_PR:-ALL_OPEN}"''
+          node .ci-house/scripts/github/update-branch-deterministic.mjs
+
+      - name: 🧭 Classificar resultado da execução
+        id: classify
+        if: always()
+        shell: bash
+        env:
+          STEP_OUTCOME: ${{ steps.update.outcome }}
+          OWNER_VERDICT: ${{ steps.update.outputs.verdict }}
+        run: |
+          set -euo pipefail
+          echo "step_outcome=${STEP_OUTCOME:-UNKNOWN}" >> "$GITHUB_OUTPUT"
+          echo "STEP_OUTCOME=${STEP_OUTCOME:-UNKNOWN}"
+          echo "OWNER_VERDICT=${OWNER_VERDICT:-UNKNOWN}"
+
+  reality-judge:
+    name: ⚖️ Reality Judge — costura material
+    needs: [preflight, update-and-stitch]
+    if: always()
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    outputs:
+      verdict: ${{ steps.judge.outputs.verdict }}
+    steps:
+      - name: ⚖️ Julgar efeito material
+        id: judge
+        shell: bash
+        env:
+          OWNER_VERDICT: ${{ needs.update-and-stitch.outputs.verdict }}
+          STEP_OUTCOME: ${{ needs.update-and-stitch.outputs.step_outcome }}
+        run: |
+          set -euo pipefail
+          VERDICT="${OWNER_VERDICT:-UNKNOWN}"
+          echo "OWNER_VERDICT=$VERDICT"
+          echo "STEP_OUTCOME=${STEP_OUTCOME:-UNKNOWN}"
+          echo "CLAIM_SCOPE=PR_SYNC_TO_MAIN"
+          echo "CHECKS_SCOPE=OBSERVATION_ONLY_NOT_PROMOTION_PROOF"
+          case "$VERDICT" in
+            PASS)
+              if [ "${STEP_OUTCOME:-}" != "success" ]; then
+                echo "REALITY_JUDGE=FAIL_STEP_OUTCOME"
+                echo "verdict=FAIL" >> "$GITHUB_OUTPUT"
+                exit 1
+              fi
+              echo "REALITY_JUDGE=PASS"
+              echo "verdict=PASS" >> "$GITHUB_OUTPUT"
+              ;;
+            FAIL)
+              echo "REALITY_JUDGE=FAIL"
+              echo "verdict=FAIL" >> "$GITHUB_OUTPUT"
+              exit 1
+              ;;
+            *)
+              echo "REALITY_JUDGE=UNKNOWN_NOT_PASS"
+              echo "verdict=UNKNOWN" >> "$GITHUB_OUTPUT"
+              exit 1
+              ;;
+          esac
+
+  receipt:
+    name: 🧾 Receipt — fluxo completo
+    needs: [preflight, update-and-stitch, reality-judge]
+    if: always()
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    steps:
+      - name: 🧾 Receipt
+        shell: bash
+        env:
+          TARGET_PR: ${{ needs.preflight.outputs.target_pr }}
+          UPDATE_VERDICT: ${{ needs.update-and-stitch.outputs.verdict }}
+          REALITY_VERDICT: ${{ needs.reality-judge.outputs.verdict }}
+        run: |
+          set -euo pipefail
+          echo "TARGET_PR=${TARGET_PR:-ALL_OPEN}"
+          echo "FLOW=PRECHECK -> UPDATE_AND_STITCH -> REALITY_JUDGE -> RECEIPT"
+          echo "ACTION=PUT_UPDATE_BRANCH_WHEN_BEHIND_MAIN"
+          echo "UPDATE_VERDICT=${UPDATE_VERDICT:-UNKNOWN}"
+          echo "REALITY_VERDICT=${REALITY_VERDICT:-UNKNOWN}"
+          echo "SYNC_CLAIM_AND_CI_OBSERVATION_ARE_SEPARATE=true"
+          echo "MERGE=NOT_DONE"
+          echo "APPROVAL=NOT_DONE"
+          echo "DEPLOY=NOT_DONE"
+          echo "UNKNOWN_IS_PASS=0"
+          echo "UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED"
