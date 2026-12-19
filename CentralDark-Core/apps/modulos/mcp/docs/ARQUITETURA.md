@@ -1,5 +1,13 @@
 # 🏗️ Arquitetura do MCP CentralDark
 
+## Identidade da fila de dispositivos
+
+`@code_ref`: `src/device-pairing.js` · `@last_updated`: 2026-12-19T20:49:30Z.
+O polling e a entrega de resultados recusam o mapeamento por nome quando há
+zero ou mais de um registro na mesma conta. Em caso ambíguo não há claim nem
+entrega. Isso não constitui concessão persistente nem autoriza `start_process`:
+a integração de sessão, grant e RPCs existentes permanece pendente.
+
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
 

@@ -361,10 +361,17 @@ export function createDevicePairingRouter(options = {}) {
         return { status: response.status, data: await response.json().catch(() => null) };
     }
     async function resolveSupabaseDeviceId(device) {
-        if (!device.owner_user_id)
+        // #OBSERVACOES# @owner: MCP pairing | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+        // @last_updated: 2026-12-19T20:49:30Z | @implementado: recusa nome ambíguo antes do claim.
+        // @pendente: integração do grant persistente; @next_cursor: conectar RPCs autorizados e testar revogação.
+        if (!device.owner_user_id || !device.device_name)
             return null;
-        const out = await supabaseRest(`/rest/v1/mcp_devices?user_id=eq.${device.owner_user_id}&device_name=eq.${encodeURIComponent(device.device_name)}&select=id&order=created_at.desc&limit=1`, { method: "GET" }).catch(() => null);
-        return out?.data?.[0]?.id || null;
+        const query = new URLSearchParams({ user_id: `eq.${device.owner_user_id}`,
+            device_name: `eq.${device.device_name}`, select: "id", limit: "2" });
+        const out = await supabaseRest(`/rest/v1/mcp_devices?${query}`, { method: "GET" }).catch(() => null);
+        if (!out || out.status >= 400 || !Array.isArray(out.data) || out.data.length !== 1)
+            return null;
+        return typeof out.data[0]?.id === "string" && out.data[0].id ? out.data[0].id : null;
     }
     router.get("/calls/pending", async (req, res) => {
         const device = store.authenticateDevice(bearerFrom(req));
