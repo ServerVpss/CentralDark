@@ -244,6 +244,14 @@ mod shared_supabase_auth_tests {
         assert_eq!(SESSION_FILE_NAME, "supabase-session.selfhost.dpapi");
         assert_ne!(SESSION_FILE_NAME, "supabase-session.dpapi");
     }
+
+    #[test]
+    fn tauri_csp_uses_the_same_supabase_host_for_https_and_realtime() {
+        let csp = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.conf.json"));
+        assert!(csp.contains("https://supabase.centralldark.com"));
+        assert!(csp.contains("wss://supabase.centralldark.com"));
+        assert!(!csp.contains("lyoigsqluyktoclwdaft.supabase.co"));
+    }
 }
 
 const PAIR_CLIENT: &str = "centraldark.remote-bridge";
