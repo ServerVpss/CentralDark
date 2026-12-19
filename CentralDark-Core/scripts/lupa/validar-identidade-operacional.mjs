@@ -681,7 +681,10 @@ export function validateExternalDelta(repoRoot, { baseRef = null, headRef = null
     execFileSync("git", ["rev-parse", "--verify", `${headRef}^{commit}`], { cwd: repoRoot, stdio: "ignore" });
     const diffText = execFileSync(
       "git",
-      ["diff", "--no-ext-diff", "--no-renames", "--unified=0", baseRef, headRef, "--"],
+      // #OBSERVACOES# @owner: Lupa / delta externo | @doc_ref: .github/workflows/README.md#ci-causal-crlf-and-mcp-test-reconciliation
+      // Ignore only a terminal CR when comparing text. Native line-ending checks
+      // and the independent changed-path metadata scan remain unchanged.
+      ["diff", "--no-ext-diff", "--no-renames", "--ignore-cr-at-eol", "--unified=0", baseRef, headRef, "--"],
       {
         cwd: repoRoot,
         maxBuffer: 256 * 1024 * 1024,

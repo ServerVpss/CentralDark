@@ -2,6 +2,8 @@
 // #OBSERVACOES# @owner: MCP admin | @doc_ref: README.md
 // @last_updated: 2026-12-19T00:23:55Z | @implementado: contagem atual e quarentena Notepad.
 // @pendente: prova do guard no runtime implantado.
+// #OBSERVACOES# CI #2287: reconciliado o bloco duplicado da suite sem alterar o guard,
+// o manifesto, as autorizacoes ou a quarentena; contagens derivadas do manifesto.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -113,18 +115,6 @@ test("politica expandida: manifesto conhecido, aprovadas e revisao sem falso cou
   assert.equal(rec.destructiveCount, known.length);
   assert.equal(rec.approvedInRuntimeCount, MANIFESTO_NOMES.length);
   assert.equal(rec.knownInRuntimeCount, known.length);
-test("politica expandida: 24 conhecidos, 12 aprovados e 12 em revisao sem falso count_mismatch", async () => {
-  const exp = getCanonicalExpectation();
-  const reviews = DESTRUTIVAS_EM_REVISAO.map((e) => ({name:e.nome, annotations:{destructiveHint:true}}));
-  const tools = [...makeRuntime().tools, ...reviews];
-  assert.equal(CANONICAL_KNOWN_DESTRUCTIVE_TOOLS.length, 24);
-  assert.equal(exp.expectedDestructiveCount, 12);
-  assert.equal(exp.expectedKnownDestructiveCount, 24);
-  assert.deepEqual([...exp.expectedKnownDestructiveNames], [...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS]);
-  const rec = reconcileCatalog(tools, exp);
-  assert.equal(rec.destructiveCount, 24);
-  assert.equal(rec.approvedInRuntimeCount, 12);
-  assert.equal(rec.knownInRuntimeCount, 24);
   assert.equal(rec.ok, true, "catalogo conhecido nao e desvio");
   assert.ok(DESTRUTIVAS_EM_REVISAO.some(e => e.nome === "centraldark_device_start_notepad"));
   assert.ok(!CANONICAL_DESTRUCTIVE_TOOLS.includes("centraldark_device_start_notepad"));

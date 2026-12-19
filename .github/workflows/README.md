@@ -737,3 +737,14 @@ Root workflow `pr-update-branch-deterministic.yml` declares four `on` events and
 @implementado: gate de labels lê o único catálogo do Core no BASE_SHA, independentemente do cwd. O opt-in run-e2e existente é metadado de teste: não conta como label operacional nem autorização; labels desconhecidas e catálogo ausente continuam bloqueados.
 @prova: fixture isolada Node 22/Git 2.47: caminho antigo falha; caminho Core passa a partir das duas raízes; opt-in isolado e label desconhecida são bloqueados; HEAD alternativo não substitui BASE_SHA. PM Bundle do HEAD f567d0fa2174c80edf789f9a7021fd613d281fe7 concluiu success (run 50447654329); o ajuste Python preserva global antes do uso nos dois espelhos. Sem alteração de permissões ou proteções.
 @pendente: contraprova completa no novo HEAD, demais falhas CI registradas separadamente; sem merge antecipado.
+
+## CI causal: CRLF and MCP test reconciliation
+
+#OBSERVACOES#
+@owner: CI / Lupa; MCP admin suite
+@code_ref: CentralDark-Core/scripts/lupa/validar-identidade-operacional.mjs; CentralDark-Core/scripts/lupa/validar-identidade-operacional.test.mjs; CentralDark-Core/apps/modulos/mcp/tests/admin-guard-core.test.mjs
+@last_updated: 2026-12-19
+@baseline: MAIN f289e351096b42a0e4eda29ef165e14ff90ea8de; PR #2287 parent dd9bb5e89e4c52dfb62f03a2ba718b498e0588b3; guard failure job 155814262323 and MCP failure job 155814262434.
+@implementado: Git text comparison ignores only terminal CR when finding added lines. The native line-ending check and independent binary/vendor/link metadata scan remain unchanged. The bridge source is byte-identical after CRLF normalization and is not changed by this commit. The MCP test combines the manifest-derived assertions with all review/quarantine, Notepad, authorized and unknown-tool assertions from the existing blocks; no runtime code, manifest or approval policy changes.
+@prova: isolated Git fixture reproduced CRLF-only false additions; terminal-CR comparison removed them and retained an actual new download line. Regression tests cover normalization, new download and changed download; full suites on the published HEAD remain pending.
+@pendente: branch protection API returned 403; ruleset list read successfully, but effective required checks remain unverified. Preserve all existing checks. #2236 overlaps the MCP test; do not modify that branch. Integrate exclusive scripts into existing repo-guards and js-tests only after causal fixes pass and required checks are inventoried. No CI topology, merge, deployment, or runtime change in this commit.
