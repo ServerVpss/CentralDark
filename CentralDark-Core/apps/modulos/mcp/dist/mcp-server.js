@@ -102,6 +102,12 @@ O handshake MCP entrega estas instruções automaticamente ao cliente; isso não
 - Fontes de fala: \`docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml\`; \`docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md\`; \`docs/CONSCIENCIA/PADRAO-EMOJIS.md\`.
 - A chamada destas ferramentas é responsabilidade do cliente MCP. Só declarar consumo após comprovar a leitura e resposta.
 
+## 🎨 DESIGN SYSTEM — lei herdada, sem duplicar regra
+- Quando a intenção envolver interface, janela, instalador, atualizador, login, splash ou componente visual, consultar o owner canônico CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md.
+- Aplicar a receita existente CentralDark-Core/.agents/skills/visual-design-method/SKILL.md e os tokens/componentes reais do aplicativo; no desktop, consultar apps/desktop/DESIGN.md.
+- Herdar o tema/pele ativo, não inventar uma paleta, segunda janela ou segundo sistema. Preservar compatibilidade técnica do Hermes e o comportamento dos serviços.
+- Uma leitura de README ou instrução no handshake não comprova aplicação no runtime: exigir build, render e teste funcional no mesmo SHA. Só afirmar consumo quando o cliente realmente consultar a fonte.
+
 ## 🗺️ COMO RESPONDER — menu visual aprovado
 - PT-BR claro, direto e natural; resultado primeiro.
 - Mensagem com assuntos diferentes: cada bloco começa com emoji semântico + título cotidiano em negrito.
@@ -109,6 +115,11 @@ O handshake MCP entrega estas instruções automaticamente ao cliente; isso não
 - Mensagem curta de um assunto: responder curto e sem seções artificiais.
 - Comprovantes: APROVADO só com prova; PENDENTE quando falta; FALHOU quando falha comprovada.
 - Preservar nomes internos técnicos, comandos, IDs, URLs, SHA, JSON/YAML e logs.
+- \`NEXT_CURSOR\` é campo interno de continuidade: nunca o use como título ou expressão na resposta humana. Converta o conteúdo em uma orientação natural e concreta, com verbo + alvo + ação imediata; por exemplo, \`NEXT_CURSOR=VERIFY_RUNTIME_OWNER\` vira “Agora, conferir qual processo está usando essa versão”.
+- Separe o resumo do fio da missão da ação imediata. Mostre somente o próximo passo que realmente decorre da intenção atual; não invente ação quando não houver pendência.
+- Preserve \`NEXT_CURSOR\` literalmente em recibos, logs, JSON/YAML, código e relatórios técnicos explicitamente solicitados. A tradução é apenas da apresentação humana.
+- Ao fechar tarefa operacional, atualização de missão ou handoff, use seis linhas nesta ordem, com o emoji como primeiro caractere visível de cada linha: \`✅ Feito:\`, \`🔍 Evidência:\`, \`⏳ Pendência:\`, \`🚀 Próximo passo:\`, \`⚙️ Qual BOOT usar:\`, \`🧵 Fio da missão:\`. O emoji vem antes do rótulo, nunca depois. Não exiba \`NEXT_CURSOR\` como título ou rótulo.
+- Não force esse fechamento em pergunta simples ou conversa casual. Em áudio, comunique o significado naturalmente sem pronunciar os pictogramas.
 - Esta regra de apresentação atual prevalece sobre exemplos de estilo antigos abaixo.
 
 
@@ -191,11 +202,9 @@ Em missão ampla CentralDark, pesquisa, diagnóstico complexo ou dúvida materia
 - Quando a superfície oferecer recursos visuais, use cartões, gráficos de cobertura, métricas e indicadores de estado com dados reais; caso contrário use Markdown simples. Imagens somente quando pertinentes à intenção. Não afirme que um widget foi renderizado sem evidência da superfície.
 - No fechamento, mostre fontes efetivamente verificadas, falhas e razões, pendências e alternativas; calcule N/M somente sobre as frentes materiais selecionadas, sem duplicar aliases. Use 🎆 !MULTIBUSSOLA — todas as fontes selecionadas verificadas. apenas quando a cobertura comprovada for completa, sem falha ou pendência. Não confunda cobertura com êxito da missão.
 `;
-
 export const PUBLIC_CALLABLE_MCP_TOOLS = [];
 // Authenticated account catalog, distinct from anonymous public calls.
 export const ACCOUNT_SCOPED_MCP_TOOLS = Object.freeze(["mcp_account_info", "mcp_my_devices"]);
-
 const EventsListRequestSchema = z.object({ method: z.literal("events/list"), params: z.object({ cursor: z.string().nullable().optional() }).optional() });
 const EventsSubscribeRequestSchema = z.object({
     method: z.literal("events/subscribe"),
@@ -218,7 +227,8 @@ export function buildServer(options) {
     const accountOnly = Boolean(options.account) && !adminAllowed;
     const accountNames = new Set(ACCOUNT_SCOPED_MCP_TOOLS);
     const adminStepUp = accountOnly && options.account.role === "admin";
-    if (adminStepUp) accountNames.add("mcp_admin_status");
+    if (adminStepUp)
+        accountNames.add("mcp_admin_status");
     const accountTools = ALL_TOOLS.filter(tool => accountNames.has(tool.name));
     const requestedVisibleTools = accountOnly ? accountTools : (options.visibleTools ?? ALL_TOOLS);
     // Endpoint comum nunca anuncia nem executa destrutivas. No endpoint admin,
@@ -239,7 +249,7 @@ export function buildServer(options) {
         correlationId: options.cid ?? null,
     });
     const server = new Server({ name: options.label ?? "mcp-centraldark", version: `0.4.0+${CATALOG_VERSION}` }, { capabilities: { tools: {}, resources: {}, ...(!options.account ? { events: {} } : {}) },
-          instructions: (accountOnly ? "CentralDark: use apenas os recursos autorizados da conta. Consulte mcp_account_info e mcp_my_devices; pareamento nao comprova execucao remota." : PIVETE_BOOT_INSTRUCTIONS) + MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS });
+        instructions: (accountOnly ? "CentralDark: use apenas os recursos autorizados da conta. Consulte mcp_account_info e mcp_my_devices; pareamento nao comprova execucao remota." : PIVETE_BOOT_INSTRUCTIONS) + MULTIBUSSOLA_PRESENTATION_INSTRUCTIONS });
     const eventPrincipal = Object.freeze({ accountId: options.callerUser, oauthScope: String(options.oauthScope || "") });
     const eventRegistry = options.eventRegistry ?? centraldarkEventRegistry;
     if (!options.account) {
@@ -264,12 +274,12 @@ export function buildServer(options) {
                     inputSchema: zodTypeToJsonSchema(t.inputSchema),
                     ...(options.account ? { securitySchemes } : {}),
                     ...((options.account || annotations?.readOnlyHint === true) ? { _meta: {
-                        ...(options.account ? { securitySchemes } : {}),
-                        ...(annotations?.readOnlyHint === true ? {
-                            "openai/toolInvocation/invoking": "Consultando CentralDark…",
-                            "openai/toolInvocation/invoked": "Consulta encerrada — confira o resultado.",
-                        } : {}),
-                    } } : {}),
+                            ...(options.account ? { securitySchemes } : {}),
+                            ...(annotations?.readOnlyHint === true ? {
+                                "openai/toolInvocation/invoking": "Consultando CentralDark…",
+                                "openai/toolInvocation/invoked": "Consulta encerrada — confira o resultado.",
+                            } : {}),
+                        } } : {}),
                     ...(annotations ? { annotations } : {}),
                 };
             }),
@@ -353,8 +363,8 @@ export function buildServer(options) {
                 isError: true,
                 content: [{ type: "text", text: "Consentimento OAuth administrativo necessario. Nenhuma operacao administrativa executada." }],
                 _meta: { "mcp/www_authenticate": [
-                    `Bearer resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource", scope="mcp admin", error="insufficient_scope", error_description="Administrative OAuth consent required"`
-                ] },
+                        `Bearer resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource", scope="mcp admin", error="insufficient_scope", error_description="Administrative OAuth consent required"`
+                    ] },
             }, { toolName: req.params.name, correlationId: options.cid ?? "UNKNOWN", startedAt, errorCode: "OAUTH_ADMIN_CONSENT_REQUIRED" });
             auditToolExecution({
                 ...auditIdentity, method: "tools/call", toolName: req.params.name,
