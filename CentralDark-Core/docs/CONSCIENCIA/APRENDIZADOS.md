@@ -7,6 +7,17 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- NEUROLINK_GLOBAL_BEGIN -->
+## 🧠 NeuroLink global — duas frentes
+
+- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
+- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
+- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
+- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
+- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
+
+<!-- NEUROLINK_GLOBAL_END -->
+
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 ## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
 
@@ -307,19 +318,6 @@ CHEFE determinou cristalizar integralmente a execução que atravessou GitHub, t
 - **Limites:** nenhum segredo, porta, serviço, SSH config ou runtime alterado na reconciliação; prova de consumo da nova documentação pelos executores locais ainda pendente. Registrar esta seção complementar sem renumerar NeuroLink ou criar outra Skill/owner.
 - **NEXT_CURSOR:** validar consumo do mapa por agentes e corrigir DNS/binding Hermes pela rota administrativa autorizada, sem repetir a sondagem bloqueada nem promover o PR implicitamente.
 <!-- /CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
-
-<!-- NEUROLINK_GLOBAL_BEGIN -->
-## 🧠 NeuroLink global — duas frentes
-
-- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
-- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
-- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
-- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
-- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
-
-<!-- NEUROLINK_GLOBAL_END -->
-
-
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
 
@@ -986,6 +984,7 @@ A seção `L171C` conserva o conteúdo legado da lição de mesmo título adjace
 - **Data:** 2026-09-28
 - **Contexto:** 2026-09-28, ao empurrar main (36ef3383) pra VPS. O deploy_status devolveu STATUS=ERRO com dois itens: (a) "vps_pm2: SyntaxError: Expected ',' or ']' after array element in JSON at position ~195143" e pm2:[] vazio; (b) alerta "VPS está 246 commit(s) atrás da branch main". Medição pelos donos corretos contradisse os dois: admin_pm2_list devolveu 24 processos, TODOS online, zero errored/stopped; centraldark_deploy_scratch_status devolveu scratchSha == originMainSha == 36ef3383 com dirty=false; centraldark_deploy_root_gate devolveu PASS 7/7, exitCode 0, missing vazio. Leitura do vps-exec-selfhosted.yml confirmou que o deploy canônico NÃO move o HEAD do runtime: faz git worktree add isolado, compila fora, promove só o fileset causal com mv atômico, guarda backup, tem rollback no cleanup, e imprime LOCAL_CHECKOUT_PRESERVED e TRACKED_DIRTY_TREE_PRESERVED_ATOMIC_DIST_ONLY.
 - **Aprendizado:** Existe falso VERMELHO, não só falso verde, e custa igual: leva agente a consertar o que está são e a declarar bloqueio inexistente. Duas causas confirmadas. (1) O deploy_status faz JSON.parse da saída de `pm2 jlist`; com ~195KB a saída chega truncada pelo buffer do exec, o parse estoura e devolve pm2:[] — lista vazia por erro de leitura é indistinguível de "nenhum processo" se ninguém medir pelo dono certo. Ler pm2 via admin_pm2_list, que já entrega campos tratados, em vez de reparsear jlist cru. (2) "VPS N commits atrás da main" NÃO é dessincronia sob contrato MAIN-PINNED: runtime_is_not_scratch=true, o runtime root fica atrás de propósito e a convergência vive no worktree único; comparar HEAD do runtime com origin/main mede a coisa errada. LEI: PAINEL_NAO_E_ESTADO — antes de acreditar em vermelho, remedir pelo dono da capacidade (pm2 para admin_pm2_list, sync para scratch_status, contrato para root_gate) e ler o deployer pra saber o que ele promete mexer. Corolário: arquivos modificados sem commit no runtime NÃO impedem o deploy canônico, porque ele preserva a árvore por desenho — supor o contrário vira bloqueio inventado. Cristal: FALSO_VERMELHO=CUSTA_IGUAL_A_FALSO_VERDE; LISTA_VAZIA_POR_ERRO_DE_PARSE != AUSENCIA; HEAD_ATRASADO_EM_MAIN_PINNED != DESSINCRONIA; REMEDIR_NO_DONO_ANTES_DE_ACREDITAR.
+- **Contraprova de capacidade independente (19/12/2026):** `gemini_status` sem chave não significa Drive offline. O cliente nativo na Casa registrou MIRROR e um RASTRO de 23.216 bytes com hash igual ao da nuvem. Reutilizar a [arquitetura de sincronização direcional](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026); separar disponibilidade API, sync de arquivo, origem Git e leitura Gemini, manter o último verde e revalidar somente a perna necessária. Propagação de delta novo e consumo ainda pendentes. Referência complementar ao aprendizado existente, sem renumerar NeuroLink. `CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219`
 
 ### 71. Mesmo nome, duas peças: receptor systemd ativo escondendo executor PM2 parado
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L071`; `PREV_GLOBAL_UID=L070`; `NEXT_GLOBAL_UID=L072`; `LEGACY_LEARNING_NUMBER=71`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.

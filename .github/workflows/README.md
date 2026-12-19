@@ -1,5 +1,45 @@
 # GitHub Actions workflows
 
+## CentralDark active execution scope (2026-12-13)
+
+<!-- #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+@last_updated: 2026-12-13T07:34:19.729Z
+@code_ref: .github/workflows/bootstrap-installer-build.yml
+@code_ref: .github/workflows/bootstrap-installer.yml
+@code_ref: .github/workflows/centraldark-validate.yml
+@code_ref: .github/workflows/ci.yaml
+@code_ref: .github/workflows/lupa-conformance.yml
+@code_ref: .github/workflows/lupa-drift-guard.yml
+@code_ref: .github/workflows/pipeline-notify.yml
+@code_ref: .github/workflows/pm-bundle.yml
+@code_ref: .github/workflows/porta-de-entrada.yml
+@code_ref: .github/workflows/pr-auto-review.yml
+@code_ref: .github/workflows/pr-title-contract.yml
+@code_ref: .github/workflows/pr-update-branch-deterministic.yml
+@code_ref: .github/workflows/tests-os.yml
+@code_ref: .github/workflows/trigger-fabric-package.yml
+-->
+
+The fork targets native Linux and Windows x64/ARM64. Retain existing upstream generic validation and payload targets until their consumers are reconciled; the Mac-only signed bootstrap build is excluded by the 2026-12-14 distribution policy. Contabo is preferred only for authorized trusted workflows; GitHub-hosted runs ineligible jobs and Hostinger is optional. This records the integrated CI candidate; it is not proof that all release producers and consumers have migrated.
+
+- `bootstrap-installer-build.yml`: Manual installer builds only Windows x64; no Mac signing job.
+- `centraldark-validate.yml`: Deterministic map, MCP and boot checks run on eligible isolated hosted runners.
+- `ci.yaml`: Preserves required CI checks and existing OS-specific test coverage.
+- `lupa-conformance.yml`: Existing Lupa checks on hosted Linux without Hostinger.
+- `lupa-drift-guard.yml`: Hosted Linux drift checks, required name preserved.
+- `pipeline-notify.yml`: Hosted Linux route for notification and panel gate.
+- `pm-bundle.yml`: Preserves existing native payload targets (Linux x64/ARM64, Windows x64/ARM64 and upstream Mac verification), fixes local cache-action references, and enables Windows long paths.
+- `porta-de-entrada.yml`: Universal entrance checks and locked MCP dependency preparation preserved.
+- `pr-auto-review.yml`: Hosted Linux deterministic review gate; conditions unchanged.
+- `pr-title-contract.yml`: Hosted Linux title normalization and check.
+- `pr-update-branch-deterministic.yml`: Trusted MAIN update owner on hosted runner, resolves actual Core path.
+- `tests-os.yml`: Retains Windows x64/ARM64 and existing upstream OS-specific rows; Windows install/update and real-process E2E retained.
+- `trigger-fabric-package.yml`: Hosted Linux; explicit run-e2e and locked MCP dependencies preserved.
+
+Windows checkout configures Git long paths before checkout in PM Bundle, OS tests, Windows E2E and the bootstrap protocol lane; Linux behavior, checkout pins and required check names are unchanged.
+
+Required checks stay active. Stable-release and Docker cross-architecture publication contracts remain to be reconciled; Windows ARM64 receipts remain required by the current distribution policy. Existing generic upstream checks are not suppressed solely because a desktop artifact is out of scope. The map and trigger-learning checks must resolve Git paths against the actual root and Core prefix, never accept missing proofs or truncate a large index.
+
 This directory has 47 workflow files. Most of them are **reusable workflows**
 (`on: workflow_call`). They never start on their own; an entry-point workflow
 calls them. This README covers what starts each workflow, which jobs it skips
@@ -648,3 +688,18 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+
+### CentralDark C08 - candidate integration (2026-12-19)
+
+Owner: existing CI and PR #2306. Keep all legacy workflows, authority, runner
+rules, promotion lists and heavy opt-in unchanged until equivalence is proven.
+Native repository guards reuse the existing authority tests, canonical clock
+and repository verifier. Native JS checks reuse the existing MCP commands and
+build, including the committed dist check. Core MCP paths select the JS lane.
+The existing aggregate requires JS when selected and requires repository
+guards after a successful detector; cancelled duplicate handling remains
+native. PR merge-ref execution differs from legacy exact-head execution.
+No privileged credentials or promotion authority are added to PR-controlled CI.
+Remaining Lupa and Trigger Fabric coverage is not migrated by this candidate.
+C09 is not authorized by this delta.
