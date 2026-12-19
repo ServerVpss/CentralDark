@@ -259,3 +259,39 @@ def test_device_qualified_bot_ids_match_bare_mention_and_quote_ids():
         _group_message("and this?", botIds=device_qualified, quotedParticipant="447999674698@s.whatsapp.net")
     ) is True
     assert adapter._should_process_message(_group_message("hello everyone", botIds=device_qualified)) is False
+
+
+def test_list_channels_keeps_historic_dm_and_filters_groups(monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    from gateway import channel_directory
+
+    adapter = _make_adapter(group_policy="allowlist", group_allow_from=["allowed@g.us"])
+    adapter._running = True
+    adapter._http_session = object()
+    adapter._check_managed_bridge_exit = AsyncMock(return_value=False)
+    platforms = []
+
+    def history(platform):
+        platforms.append(platform)
+        return [
+            {"id": "dm", "name": "Historic DM", "type": "dm"},
+            {"id": "denied@g.us", "name": "Historic denied group", "type": "group"},
+        ]
+
+    @asynccontextmanager
+    async def groups(*_args):
+        yield SimpleNamespace(
+            status=200,
+            json=AsyncMock(return_value=[
+                {"id": "allowed@g.us", "name": "Allowed"},
+                {"id": "denied@g.us", "name": "Denied"},
+            ]),
+        )
+
+    monkeypatch.setattr(channel_directory, "_build_from_sessions", history)
+    monkeypatch.setattr(adapter, "_bridge_req", groups)
+    assert [row["id"] for row in asyncio.run(adapter.list_channels())] == ["dm", "allowed@g.us"]
+    assert platforms == ["whatsapp"]

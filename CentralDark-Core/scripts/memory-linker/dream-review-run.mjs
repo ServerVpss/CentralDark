@@ -64,6 +64,7 @@ export function routePatternAutonomy(proposal, state) {
       requested_action: `ABSORB_PROVEN_PATTERN:${item.pattern_id}`,
       write_requested: true,
       writer_handoff_required: false,
+      fixed_point_execution_header: state.global_contract_entry?.fixed_point_execution_header,
       pattern_id: item.pattern_id,
       evidence_candidate_ids: item.member_candidate_ids,
       ...(routeId ? { trail_id: routeId } : {}),
