@@ -59,6 +59,25 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   validação de imagem são estados separados deste registro. A instalação de
   dependências reportou uma vulnerabilidade crítica; escopo e impacto ainda
   precisam ser avaliados, sem alterar dependências por inferência.
+- **Deploy do Gateway em 2026-12-19 (imagem completa):** MAIN de código
+  `9017b8b4a4` foi a referência da imagem. Candidata
+  `centraldark/mcp:candidate-9017b8b4a4`, Image ID
+  `sha256:266376757e2e5e81f9ede3443b90136e4f64d9a81c9a9679ec381fa202cae68d`,
+  label de revisão `9017b8b4a4`. Os 93 arquivos `dist` embutidos coincidem byte
+  a byte com os blobs da MAIN; sintaxe e arranque isolado (rootfs read-only,
+  `cap_drop ALL`, `no-new-privileges`, sem rede e sem credenciais reais)
+  passaram com health OK. O Compose ativo foi atualizado somente na referência
+  da imagem e aplicado com `docker compose -p centraldark_centraldark-mcp-commander`.
+  Novo container `c4a182bd483b`, healthy; `/health` 200; mesmos volumes
+  `centraldark-mcp-stage-data:/data/mcp` e `centraldark-mcp-prod-gh:/run/gh:ro`;
+  rootfs read-only e `unless-stopped` preservados. Catálogo público 169 (168
+  antes + `centraldark_device_start_notepad`); rota administrativa existente
+  `/device/devices` respondeu 200 com 4 dispositivos e 1 online. Notepad e
+  microdeploy continuam no manifesto como 12 aprovadas/12 em revisão; a
+  quarentena não foi removida. `tools/list` e `list_processes` por OAuth não
+  foram executados nesta sessão; exigem cliente autorizado. Rollback: imagem
+  anterior `centraldark/mcp:prod-device-dispatch` (ID `24ea9bcc529a`) e Compose
+  preservado em `/var/backups/centraldark-mcp-9017b8b4/`.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
