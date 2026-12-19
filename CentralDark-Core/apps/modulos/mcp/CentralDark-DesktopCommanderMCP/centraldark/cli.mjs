@@ -9,6 +9,7 @@ Uso:
   desktop-commander remote --check   Verificar configuração remota
   desktop-commander remote --pair-test  Confirmar pareamento e revogar sessão de teste
   desktop-commander remote --notepad-inventory  Observar janelas locais sem alterá-las
+  desktop-commander remote --notepad-policy allow|deny  Gravar política local do Notepad uma vez (cliente parado)
   desktop-commander remote --help    Exibir esta ajuda
   desktop-commander remote           Conectar este dispositivo (pareamento + heartbeat)
 
@@ -31,6 +32,12 @@ if (!args.length || args.length === 1 && ["--help", "-h"].includes(args[0]) ||
   else {
     console.log("Notepad local: " + result.processes.length + " processo(s), " + result.windows.length + " janela(s) visível(is).");
     console.log("Observação parcial: não comprova geração de janela nem segurança de fechamento.");
+  }
+} else if (args.length === 3 && args[0] === "remote" && args[1] === "--notepad-policy" && ["allow","deny"].includes(args[2])) {
+  if (process.platform !== "win32") { console.error("Política Notepad disponível somente no Windows."); process.exitCode = 1; }
+  else {
+    try { await connectDevice({ notepadPolicy: args[2] === "allow", maxHeartbeats: 1, runEngineOnce: false }); console.log("Política local do Notepad gravada; remote reutiliza a decisão. A quarentena do Gateway permanece independente."); }
+    catch (error) { console.error("PENDENTE: " + (error instanceof Error ? error.message : "Não foi possível confirmar a política local.")); process.exitCode = 1; }
   }
 } else if (args.length === 2 && args[0] === "remote" && args[1] === "--pair-test") {
   try { await runPairingTest(); }

@@ -253,13 +253,45 @@ _THINK_BLOCK_OPEN_RE = re.compile(r"<think[\s>].*\Z", flags=re.DOTALL | re.IGNOR
 _VERIFIER_FOOTER_RE = re.compile(r"^\s*⚠️?\s*File-mutation verifier:.*(?:\n[ \t]+•.*)*", flags=re.MULTILINE)
 
 
+# Camada de Fala: mirror the Desktop receipt-only filter. Human failure/risk
+# descriptions are never removed merely because they follow a technical heading.
+_RECEIPT_HEADING_RE = re.compile(r"^(?:#{1,6}[ \t]+)?Detalhes t[eé]cnicos[ \t]*:?[ \t]*(.*)$", re.I)
+_RECEIPT_FIELDS_RE = re.compile(
+    r"(?:(?:SHA(?:-?256)?[ \t]*[:=][ \t]*[a-f0-9]{7,64}|"
+    r"NEXT_?CURSOR[ \t]*[:=][ \t]*[A-Z][A-Z0-9_]*|"
+    r"STATUS[ \t]*[:=][ \t]*(?:UNKNOWN|PASS|FAIL(?:ED)?|PENDING|BLOCKED|PROVEN|MERGED|DEPLOYED|QUEUED|SUCCESS|LOADED))"
+    r"[ \t]*[.;,|]?[ \t]*)+", re.I)
+
+
+def _strip_centraldark_receipt(text: str) -> str:
+    lines = text.splitlines()
+    def plain(line: str) -> str:
+        return re.sub(r"[*`]", "", line).strip()
+    kept = []
+    in_receipt = False
+    for index, line in enumerate(lines):
+        value = plain(line)
+        heading = _RECEIPT_HEADING_RE.fullmatch(value)
+        if heading:
+            payload = heading.group(1) or plain(next((item for item in lines[index + 1:] if item.strip()), ""))
+            if _RECEIPT_FIELDS_RE.fullmatch(payload):
+                in_receipt = True
+                continue
+        if in_receipt and _RECEIPT_FIELDS_RE.fullmatch(value):
+            continue
+        if value:
+            in_receipt = False
+        kept.append(line)
+    return "\n".join(kept)
+
+
 def strip_nonspoken_blocks(text: str) -> str:
     """Remove ``<think>`` reasoning blocks and the file-mutation verifier footer."""
     if not text:
         return ""
     for pattern in (_THINK_BLOCK_RE, _THINK_BLOCK_OPEN_RE, _VERIFIER_FOOTER_RE):
         text = pattern.sub(" ", text)
-    return text
+    return _strip_centraldark_receipt(text)
 
 
 def flatten_newlines_for_payload(text: str) -> str:

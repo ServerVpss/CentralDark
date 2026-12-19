@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/pipeline-notify.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 # Active root binding of CentralDark-Core/.github/workflows/pipeline-notify.yml.
 # Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ Pipeline — Telegram + Painel
@@ -41,7 +45,7 @@ concurrency:
 jobs:
   pipeline:
     name: 🧩 Notificar + Atualizar Painel
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: github.repository == 'ServerVpss/CentralDark' && github.event.pull_request.head.repo.full_name == github.repository
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

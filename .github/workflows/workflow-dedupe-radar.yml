@@ -2,6 +2,7 @@ name: 🧬 Workflow Dedupe Radar
 
 on:
   push:
+    branches: ["**"]
     paths:
       - ".github/workflows/**"
       - "CentralDark-Core/.github/workflows/**"

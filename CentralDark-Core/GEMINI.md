@@ -116,3 +116,7 @@ ENTROU -> PROVA -> SELO; SEM PROVA -> VER PENDENCIA
 
 **Após promoção real à main:** revalidar o mesmo SHA por checkout, `scripts/skill-sync-check.sh` e serviço Hermes; só então atualizar um espelho autorizado do Drive com revisão/readback, preservando documentos que divergiram. Não disparar alteração em Google OAuth, cofre, cron, configuração de aprovação ou restart só por carregar este adaptador.
 <!-- /GEMINI_DRIVE_MAIN_HERMES_PROVENANCE_BRIDGE_20261009 -->
+
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+**CURRENT 19/12/2026 — entrada documental independente da API Gemini.** Recuperar a [arquitetura de sincronização direcional](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026) antes de pedir credenciais ou handoff manual. Casa -> Drive -> Gemini no iPhone é a rota documental existente; a sincronização nativa e a identidade de um RASTRO foram medidas. Consultar o espelho autorizado da conta correta, conferir origem/revisão/SHA e citar o caminho. A leitura pelo aplicativo Gemini e a propagação de um novo delta permanecem por provar. A API Gemini/MCP continua disponível como outra capacidade; a falta de chave nela não bloqueia a consulta documental. Não confundir Drive com escrita direta na MAIN, execução, acesso a shell ou consumo automático. Os blocos de outubro acima mantêm seu valor histórico; a rota VPS/OAuth é independente, não requisito universal.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
