@@ -1,7 +1,7 @@
 // Inventário local de metadados; não autoriza, abre ou fecha janelas.
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-19T04:05:00Z | @implementado: adaptador Win32 de evidência, inspeção e WM_CLOSE.
-// @pendente: prova física na bancada Windows; o adaptador falha fechado sem ela.
+// @last_updated: 2026-12-19T04:16:17Z | @implementado: adaptador Win32 compatível com PowerShell 5.1.
+// @pendente: compilação real no Windows e prova física; o adaptador falha fechado sem elas.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { win32 } from "node:path";
@@ -170,13 +170,13 @@ public static class CDNotepadNative {
   public static LaunchInfo Launch(string exe, int timeoutMs) {
     var events = new List<long[]>();
     var gate = new object();
-    WinEventProc callback = delegate(IntPtr hook, uint ev, IntPtr hwnd, int obj, int child, uint thread, uint time) {
+    WinEventProc callback = delegate(IntPtr hookHandle, uint ev, IntPtr hwnd, int obj, int child, uint thread, uint time) {
       if (obj == 0 && child == 0 && hwnd != IntPtr.Zero) {
         lock (gate) { events.Add(new long[] { hwnd.ToInt64(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }); }
       }
     };
-    IntPtr hook = SetWinEventHook(0x8000, 0x8000, IntPtr.Zero, callback, 0, 0, 0);
-    if (hook == IntPtr.Zero) throw new InvalidOperationException("HOOK_FAILED");
+    IntPtr eventHook = SetWinEventHook(0x8000, 0x8000, IntPtr.Zero, callback, 0, 0, 0);
+    if (eventHook == IntPtr.Zero) throw new InvalidOperationException("HOOK_FAILED");
     try {
       var startInfo = new ProcessStartInfo(exe) { UseShellExecute = false };
       using (var process = Process.Start(startInfo)) {
@@ -191,9 +191,9 @@ public static class CDNotepadNative {
         info.imagePath = process.MainModule.FileName;
         var owner = UserSid(process.Handle);
         info.ownerVerified = owner != null && owner == WindowsIdentity.GetCurrent().User.Value;
-        long end = Environment.TickCount64 + timeoutMs;
+        var timer = Stopwatch.StartNew();
         var msg = new MSG();
-        while (Environment.TickCount64 < end && info.hwnd == 0) {
+        while (timer.ElapsedMilliseconds < timeoutMs && info.hwnd == 0) {
           while (PeekMessage(out msg, IntPtr.Zero, 0, 0, 1)) { TranslateMessage(ref msg); DispatchMessage(ref msg); }
           lock (gate) {
             foreach (var item in events) {
@@ -212,7 +212,7 @@ public static class CDNotepadNative {
         info.generation = Hash(info.hwnd + "|" + info.pid + "|" + info.createdMs + "|" + info.windowCreatedMs);
         return info;
       }
-    } finally { UnhookWinEvent(hook); }
+    } finally { UnhookWinEvent(eventHook); }
   }
   public static string Visible() {
     var rows = new StringBuilder();
