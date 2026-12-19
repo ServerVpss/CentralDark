@@ -648,3 +648,13 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+## CI causal: label catalog and native bundle
+
+#OBSERVACOES#
+@owner: Lupa / fiscal de labels; PM Bundle / Windows checkout
+@code_ref: CentralDark-Core/scripts/lupa/label-gate-run.mjs; label-gate.mjs; label-gate.test.mjs; both DefectDojo process.py mirrors; .github/workflows/pm-bundle.yml; tests-os.yml; bootstrap-installer.yml
+@last_updated: 2026-12-19T14:15:18Z
+@implementado: reutiliza os mesmos blobs do fiscal no PR #2287 (69d6aaf4f1757f70c2a0f40b0a3f996187d49908), a correção Python já verde (global no início de main, preservando --url/--api-key), e a etapa Windows core.longpaths antes do checkout nos jobs que falharam. Preserva matriz, nomes de checks, pins, condições e permissões do #2304. Opt-in run-e2e não concede autoridade nem substitui label canônica.
+@prova: PM Bundle #2287 run 50447654329 success no HEAD anterior f567d0fa2174c80edf789f9a7021fd613d281fe7; fixture isolada do fiscal e Python com contraprovas positivas/negativas. A prova do PM Bundle #2287 não certifica as matrizes adicionais do #2304.
+@pendente: CI e contraprova no novo HEAD #2304; demais falhas dos checks permanecem visíveis. Sem merge antecipado.

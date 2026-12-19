@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 
+// #OBSERVACOES# @owner: Lupa / fiscal de labels | @doc_ref: .github/workflows/README.md#ci-causal-label-catalog-and-native-bundle
+// @last_updated: 2026-12-19T14:15:18Z | @implementado: run-e2e é opt-in do workflow existente, nunca autoridade nem label operacional suficiente.
+// @pendente: CI no HEAD candidato; labels desconhecidas continuam bloqueadas.
+const WORKFLOW_OPT_IN_LABELS = Object.freeze(['run-e2e']);
+
 export function classifyLabels({ labels = [], canonical = new Set(), authorityAliases = new Set() }) {
   if (!(canonical instanceof Set) || canonical.size === 0) {
     return { status: 'BLOCK', reason: 'CATALOGO_CANONICO_VAZIO', canonicalPresent: [], invalid: [], authorityCompat: [] };
   }
 
   const normalized = labels.map((item) => String(item?.name ?? item ?? '')).filter(Boolean);
-  const canonicalPresent = normalized.filter((label) => canonical.has(label));
-  const invalid = normalized.filter((label) => !canonical.has(label) && !authorityAliases.has(label));
+  const canonicalPresent = normalized.filter((label) => canonical.has(label) && !WORKFLOW_OPT_IN_LABELS.includes(label));
+  const invalid = normalized.filter((label) => !canonical.has(label) && !authorityAliases.has(label) && !WORKFLOW_OPT_IN_LABELS.includes(label));
   const authorityCompat = normalized.filter((label) => authorityAliases.has(label));
 
   if (canonicalPresent.length === 0) {
@@ -101,6 +106,7 @@ export const LABEL_CLASSES = Object.freeze({
     'SUPERSEDED',
   ]),
   GENERIC_METADATA: Object.freeze([
+    'run-e2e',
     'dependencies',
     'javascript',
     'python',
