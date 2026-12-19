@@ -38,12 +38,13 @@ const PAIR_NONCE_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
 // O código do Bridge pode vir no fragmento local. O fragmento não é enviado ao servidor.
 function pairingCodeFromFragment(params: URLSearchParams, hash: string): string {
   const match = /^#pair_code=([A-F0-9]{4}-[A-F0-9]{4})$/.exec(hash);
-  if (!match || ["client_id", "pair_id", "pair_nonce", "scope"].some(key => params.getAll(key).length !== 1)) return "";
+  const code = match?.[1];
+  if (!code || ["client_id", "pair_id", "pair_nonce", "scope"].some(key => params.getAll(key).length !== 1)) return "";
   if (![CLIENTE_BRIDGE, CLIENTE_VSCODE].includes(params.get("client_id") || "")
       || params.get("scope") !== "mcp"
       || !PAIR_ID_PATTERN.test(params.get("pair_id") || "")
       || !PAIR_NONCE_PATTERN.test(params.get("pair_nonce") || "")) return "";
-  return match[1];
+  return code;
 }
 
 function pairingCodeFromLocation(params: URLSearchParams, hash: string): string {

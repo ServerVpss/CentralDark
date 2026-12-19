@@ -146,7 +146,7 @@ Aprendizado: sessão no Cockpit não se torna automaticamente cookie de outro do
 @code_ref: apps/instinto-superior/src/routes/mcp-autorizar.tsx
 @code_ref: apps/modulos/centraldark-halo-main/src/components/BridgePanel.jsx
 @doc_ref: docs/RECEIPTS/2026-10-25-MCP-VSCODE-PAIRING-UNIFIED-CONSENT.md
-@last_updated: 2026-12-19T05:25:00Z
+@last_updated: 2026-12-19T05:30:00Z
 @escopo: reaproveitar o desafio pendente, recuperar o código público do fragmento local e eliminar a apresentação duplicada no painel
 @implementado: rota aceita o código query legado ou o fragmento #pair_code validado por client_id, pair_id, nonce e scope; consome o fragmento uma vez e limpa o endereço; BridgePanel não repete start enquanto WAITING_OWNER_CONSENT e mostra o código uma vez quando o diálogo está aberto; bloqueia cliques repetidos enquanto start/confirm está em andamento, mas mantém a retomada quando o servidor exige novo pareamento ou verificação local.
 @invariantes: clique humano obrigatório; sem aprovação automática, segredo no navegador, nova store, novo executor ou alteração de tokens/nonce/TTL
@@ -155,7 +155,7 @@ Aprendizado: sessão no Cockpit não se torna automaticamente cookie de outro do
 
 A captura de 19/12 mostrou uma janela de navegador com o campo manual vazio e o mesmo código repetido no aviso e no diálogo local. A fonte lia pair_code somente da query e não consumia #pair_code; o helper de retorno do fluxo Bridge já preservava o fragmento local. O botão de vínculo também chamava start_remote_pairing mesmo quando a UI já tinha um desafio pendente. O backend já torna o start idempotente; a UI agora reutiliza o estado pendente e não repete a chamada.
 
-O código continua visível no painel local e é recuperado do fragmento somente após validar o cliente, o UUID do pareamento, o nonce e o escopo. O fragmento é removido do endereço após a captura. O fallback manual e o código legado em query permanecem para compatibilidade. O consentimento continua a exigir clique humano no formulário do Cockpit; nenhum fluxo foi aprovado automaticamente.
+O código continua visível no painel local e é recuperado do fragmento somente após validar o cliente, o UUID do pareamento, o nonce e o escopo. O parser também exige que o grupo capturado exista antes de devolver o código ao formulário. O fragmento é removido do endereço após a captura. O fallback manual e o código legado em query permanecem para compatibilidade. O consentimento continua a exigir clique humano no formulário do Cockpit; nenhum fluxo foi aprovado automaticamente.
 
 A linha de estado não repete o código enquanto o diálogo de confirmação está aberto. O status AUTH_RESULT_PENDING informa que a confirmação foi enviada e que o dispositivo ainda precisa concluir o vínculo; não orienta digitação redundante.
 <!-- /REMOTE_BRIDGE_PAIR_CODE_PREFILL_20261219 -->
