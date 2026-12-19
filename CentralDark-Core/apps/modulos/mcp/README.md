@@ -125,3 +125,16 @@ conta no pareamento e as contagens atuais do manifesto. O teste administrativo
 também exige que `centraldark_device_start_notepad` permaneça em quarentena;
 nenhuma aprovação foi alterada. Testes locais de OAuth, auditoria, catálogo,
 pareamento e dispatcher não demonstram deploy ou chamada autenticada real.
+
+Atualização `@code_ref` `src/tools/deploy/centraldark-capabilities.js`,
+`scripts/vps/main-pinned-microdeploy.sh` · `@last_updated` 2026-12-19T00:45:16Z:
+o candidato de executor admite um conjunto fechado de 40 entradas vinculado ao
+SHA `729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54`, além dos conjuntos estreitos
+anteriores. Dezesseis fontes são verificadas sem cópia; três fontes e o dist
+formam o conjunto de promoção. O build é comparado ao commit fixado. O código
+não remove confirmação, auditoria ou rollback; a integração e o deploy precisam
+de teste na bancada e de rota autenticada.
+O entrypoint foi exercitado com comandos simulados: falha na oitava cópia
+restaurou 24 alvos por hash, preservando 16 fontes, e binding incorreto foi
+recusado antes de copiar. Não é prova de Docker real nem de autorização no
+serviço. A ferramenta de microdeploy continua em quarentena no manifesto.
