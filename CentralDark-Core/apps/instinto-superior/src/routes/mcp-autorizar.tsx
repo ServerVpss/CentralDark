@@ -2,14 +2,14 @@
  * #OBSERVACOES#
  * @owner apps/instinto-superior/src/routes/mcp-autorizar.tsx
  * @doc_ref docs/RECEIPTS/2026-10-25-MCP-VSCODE-PAIRING-UNIFIED-CONSENT.md
- * @last_updated 2026-11-17T21:27:49.471Z
+ * @last_updated 2026-12-19T05:15:00Z
  * @implementado consentimento MCP + pareamento do Bridge/Vibe na mesma UI compacta;
- *  codigo vem da solicitacao criada pelo cliente, sem outro store ou segredo no navegador;
+ *  codigo vem da solicitacao criada pelo cliente; query legada e fragmento local validado sao aceitos;
  *  visual a partir do HTML CentralDark em Downloads, sem importar handlers simulados.
- * @pendente prova de autenticacao real, build do host e readback do deploy no mesmo SHA.
+ * @pendente build/deploy do host no mesmo SHA e confirmacao humana real apos o prefill.
  */
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Check, KeyRound, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,32 @@ const CAMPOS = [
 const CLIENTE_VSCODE = "centraldark.centraldark-vscode-restore";
 const CLIENTE_BRIDGE = "centraldark.remote-bridge";
 
+const PAIR_CODE_PATTERN = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
+const PAIR_ID_PATTERN = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const PAIR_NONCE_PATTERN = /^[A-Za-z0-9_-]{32,128}$/;
+
+// O código do Bridge pode vir no fragmento local. O fragmento não é enviado ao servidor.
+function pairingCodeFromFragment(params: URLSearchParams, hash: string): string {
+  const match = /^#pair_code=([A-F0-9]{4}-[A-F0-9]{4})$/.exec(hash);
+  const code = match?.[1];
+  if (!code || ["client_id", "pair_id", "pair_nonce", "scope"].some(key => params.getAll(key).length !== 1)) return "";
+  if (![CLIENTE_BRIDGE, CLIENTE_VSCODE].includes(params.get("client_id") || "")
+      || params.get("scope") !== "mcp"
+      || !PAIR_ID_PATTERN.test(params.get("pair_id") || "")
+      || !PAIR_NONCE_PATTERN.test(params.get("pair_nonce") || "")) return "";
+  return code;
+}
+
+function pairingCodeFromLocation(params: URLSearchParams, hash: string): string {
+  const queryCodes = params.getAll("pair_code");
+  if (queryCodes.length > 1) return "";
+  const queryCode = queryCodes.length === 1 && PAIR_CODE_PATTERN.test(params.get("pair_code") || "")
+    ? params.get("pair_code") || "" : "";
+  const fragmentCode = pairingCodeFromFragment(params, hash);
+  if (queryCode && fragmentCode && queryCode !== fragmentCode) return "";
+  return queryCode || fragmentCode;
+}
+
 function MarcaROV() {
   // Mesmo SVG do template ROV CentralDark · OS (E:/CentralDark/.../ROV-CentralDark-Templates).
   return (
@@ -46,13 +72,24 @@ function MarcaROV() {
 
 function AutorizarMcpNoCockpit() {
   const [params, alterarParams] = useState<URLSearchParams | null>(null);
+  const [codigoPareamento, alterarCodigoPareamento] = useState("");
   const [pairCode, alterarPairCode] = useState("");
+  const locationConsumed = useRef(false);
   const [erroEnvio, alterarErroEnvio] = useState("");
   const [enviando, alterarEnviando] = useState(false);
   const [confirmado, alterarConfirmado] = useState(false);
 
   useEffect(() => {
-    alterarParams(new URLSearchParams(window.location.search));
+    // React StrictMode pode repetir o setup do efeito; consumir a URL apenas uma vez.
+    if (locationConsumed.current) return;
+    locationConsumed.current = true;
+    const nextParams = new URLSearchParams(window.location.search);
+    alterarParams(nextParams);
+    alterarCodigoPareamento(pairingCodeFromLocation(nextParams, window.location.hash));
+    // O código já está em estado local. Não deixá-lo no histórico/endereço do navegador.
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
   }, []);
 
   const clientId = params?.get("client_id") ?? "";
@@ -60,7 +97,7 @@ function AutorizarMcpNoCockpit() {
   const nome = dispositivo
     ? (clientId === CLIENTE_BRIDGE ? "CentralDark Remote Bridge" : "CentralDark · Vibe Coding")
     : (params?.get("client_name") || clientId || "Cliente MCP");
-  const codigoVisivel = dispositivo && params ? params.get("pair_code") || "" : "";
+  const codigoVisivel = dispositivo ? codigoPareamento : "";
   const sucesso = (params?.get("success") === "1" || confirmado) && dispositivo;
   const falha = params?.get("error") || "";
   const scopes = (params?.get("scope") || "mcp").split(/\s+/).filter(Boolean);
