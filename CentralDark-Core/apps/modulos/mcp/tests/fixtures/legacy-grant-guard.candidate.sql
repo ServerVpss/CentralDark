@@ -1,4 +1,5 @@
--- Candidate only. Requires 20261213005843_centraldark_commander_server_contract.
+-- QUARANTINED FIXTURE ONLY: deadlock can abort revocation; do not promote.
+-- Requires 20261213005843_centraldark_commander_server_contract.
 -- Do not apply to a hosted database without the existing reviewed migration flow.
 -- Serialize legacy insert/claim against bind and revoke using the existing
 -- device row. No grant is created or broadened by this guard.

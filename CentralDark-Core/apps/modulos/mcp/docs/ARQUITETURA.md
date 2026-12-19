@@ -66,16 +66,32 @@ PostgREST/SQL reais, mas passam o contexto administrativo como fixture: não
 testam login OAuth/GoTrue real. Após revogação a fixture deve ser recriada
 para outra execução; ela não deve apontar para qualquer banco de produção.
 
-`@code_ref`: `supabase/migrations/20261219213303_centraldark_commander_legacy_grant_guard.sql`
-· `@last_updated`: 2026-12-19T21:33:03Z. Migração **candidata**, dependente do
+`@code_ref`: `tests/fixtures/legacy-grant-guard.candidate.sql`
+· `@last_updated`: 2026-12-19T21:42:37Z. Migração **em quarentena na fixture**, dependente do
 contrato do PR #2236, recusa substituir um guard divergente e serializa insert
 e claim legados com bind/revogação pela linha do dispositivo. Chamadas legadas
 só entram ou são reivindicadas enquanto o dispositivo não estiver vinculado
 ou revogado. `tests/fixtures/legacy-grant-race.test.sql` testa as duas ordens;
 `tests/fixtures/legacy-grant-lock.test.sh` prova a trava em duas sessões numa
-fixture descartável. Concorrência com revogação pode causar deadlock abortado
-pelo PostgreSQL; política de retry e análise de rollback precisam de validação
-antes de qualquer implantação. Nenhuma migração foi aplicada à produção.
+fixture descartável. **NÃO PROMOVER:** em 2026-12-19, o teste
+`tests/fixtures/legacy-grant-deadlock.test.sh` reproduziu deadlock entre claim
+legado e revogação; nesta execução o PostgreSQL abortou a revogação (40P01).
+Não há prova de retry. Na fixture, restaurar a definição original do guard do
+PR #2236 recuperou o fingerprint `a2142318d544e596c0f0998e6a9075e4` e
+reintroduziu a contraprova do claim após bind. Isso não é receita de rollback
+para produção. Nenhuma migração foi aplicada à produção.
+
+`@code_ref`: `src/lib/admin-guard.js`, `src/tools/core/mcp-admin.js`,
+`src/oauth.js`, `CentralDark-DesktopCommanderMCP/centraldark/device-session.mjs`
+· `@last_updated`: 2026-12-19T21:42:37Z. A sessão admin persistente reutiliza
+autorização para chamadas aprovadas do dispatcher, não cria grant persistente
+por dispositivo ou ferramenta. O consentimento OAuth cobre escopo da sessão;
+o pareamento confirma posse e vínculo de conta; a política local encontrada é
+específica do Notepad. O contrato RPC exige grant explícito e lista de
+ferramentas escolhida pelo servidor. Ainda não foi encontrado fluxo que
+registre essa escolha para `mcp_commander_bind`; nenhuma dessas provas deve
+ser convertida em grant por inferência. O fluxo de consentimento existente
+deve ser reutilizado quando essa etapa for integrada, sem nova frase admin.
 
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
