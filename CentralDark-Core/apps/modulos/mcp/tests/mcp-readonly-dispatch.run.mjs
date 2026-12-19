@@ -63,6 +63,19 @@ test("procedencia aceita nao dispensa contexto admin completo", async () => {
   assert.equal(fs.existsSync(marker), false);
 });
 
+test("microdeploy integral rejeita sessao administrativa invalida antes do handler", async () => {
+  const {__centraldarkCapabilityTest: contract} = await import("../src/tools/deploy/centraldark-capabilities.js");
+  const input={owner:"mcp",sourceSha:contract.GATEWAY_GROUP_SHA,files:[...contract.GATEWAY_FILES],
+    dryRun:false,confirm:contract.MICRO_CONFIRM};
+  for (const extra of [{admin:false}, {oauthScope:"mcp"}, {callerUser:null}, {correlationId:null},
+    {authProvenance:""}, {autoMission:true}]) {
+    const response=await dispatcher.handler({tool:"centraldark_deploy_micro_fallback",input},
+      ctx({authProvenance:"verified_oauth_admin",...extra}));
+    const outcome=semanticOutcome(response);
+    assert.equal(outcome.ok,false,JSON.stringify(extra));
+  }
+});
+
 test("missao automatica nao ganha aprovacao para escrita, mas le", async () => {
   const marker = path.join(tmp, "auto");
   const w = await call(`touch ${marker}`, { autoMission: true, authProvenance: "verified_hub_admin" });
