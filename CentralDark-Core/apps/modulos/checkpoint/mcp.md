@@ -36,6 +36,17 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   Docker/Git simulados restaurou 24 alvos após falha parcial e recusou container
   incorreto. Microdeploy continua em quarentena; sem prova de runtime nem
   autorização para contornar o dispatcher. [Rastro anterior](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857835544).
+- Em 2026-12-19T01:21:17Z, três pesquisas somente de leitura foram reconciliadas:
+  o Gateway observado usa rootfs somente leitura, incompatível com a cópia
+  para `/app` proposta no microdeploy sem uma rota gravável comprovada. O
+  Compose ativo usa imagem local sem `build`; o Dockerfile do MCP não compila
+  o `dist`, enquanto o `.dockerignore` da raiz o exclui. Não presumir que um
+  redeploy pelo painel produza a imagem correta. Estado MCP e registro de
+  dispositivos apontam para `/data/mcp`; preservação após recriação continua
+  sem prova. O container estava healthy e `/health` retornou 200.
+  Próximo passo: provar build e conteúdo de imagem fixada, identificar o
+  mecanismo autorizado do serviço e testar retorno independente e sessão antes
+  de promover. Não promover os gates de microdeploy ou Notepad por fixture.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
