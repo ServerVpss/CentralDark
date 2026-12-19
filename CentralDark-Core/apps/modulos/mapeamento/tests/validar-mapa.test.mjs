@@ -325,3 +325,35 @@ test('bloqueia raiz duplicada e validação mascarada por || true', () => {
   assert.match(result.erros.join('\n'), /segmento de diretório repetido/);
   assert.match(result.erros.join('\n'), /falha de validação mascarada/);
 });
+
+test('nested Core: inventories beyond 1 MiB and proves actual Git blob identity', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'cd-map-large-'));
+  try {
+    git(parent, 'init', '-q');
+    git(parent, 'config', 'user.email', 'fixture@example.invalid');
+    git(parent, 'config', 'user.name', 'Fixture');
+    const core = path.join(parent, 'CentralDark-Core');
+    const skill = '.agents/skills/meta-lupa/SKILL.md';
+    const identity = '.agents/skills/meta-lupa/AUTOLUPA_CANONICAL_SHA';
+    write(core, skill, '# fixture\n');
+    const oid = git(parent, 'hash-object', '-w', path.join(core, skill));
+    write(core, identity, `${oid}  ${skill}\n`);
+    write(core, 'AGENTS.md', `${skill}\n${identity}\n`);
+    git(parent, 'add', '.');
+    git(parent, 'commit', '-qm', 'nested baseline');
+    const map = { canonical_contracts: [{ id: 'fixture', source: identity, target: skill,
+      identity: 'git_blob_sha1', consumers: ['AGENTS.md'], required_tokens: [skill, identity] }] };
+    const count = 18000;
+    const entries = Array.from({length: count}, (_, i) =>
+      `100644 ${oid}\tCentralDark-Core/large-inventory/dir-${i.toString().padStart(5, '0')}/file-${'a'.repeat(60)}.md\n`).join('');
+    execFileSync('git', ['update-index', '--index-info'], { cwd: parent, input: entries });
+    const raw = execFileSync('git', ['ls-files', '-z'], { cwd: core, maxBuffer: 64 * 1024 * 1024 });
+    assert.ok(raw.length > 1024 * 1024);
+    const result = validarRepositorioGlobal({ repoRoot: core, map });
+    assert.equal(result.ok, true, result.erros.join('\n'));
+    assert.equal(result.trackedFiles, count + 3);
+    assert.equal(result.canonicalContracts[0].head, oid);
+    const bad = { ...map, forbidden_roots: [{ path: 'large-inventory/', canonical: 'elsewhere/' }] };
+    assert.equal(validarRepositorioGlobal({ repoRoot: core, map: bad }).ok, false);
+  } finally { fs.rmSync(parent, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); }
+});

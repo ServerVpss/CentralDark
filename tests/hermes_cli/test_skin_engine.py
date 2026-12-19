@@ -91,7 +91,7 @@ class TestUserSkins:
 
         assert skin.name == "broken"
         assert skin.get_color("banner_title") == "#FFD700"
-        assert skin.get_branding("agent_name") == "Hermes Agent"
+        assert skin.get_branding("agent_name") == load_skin("default").get_branding("agent_name")
         assert skin.spinner.get("waiting_faces", []) == []
         assert skin.tool_emojis == {}
         assert skin.tool_prefix == "!"
@@ -257,3 +257,11 @@ class TestCliBrandingHelpers:
         overrides = get_prompt_toolkit_style_overrides()
         assert overrides["status-bar"] == f"bg:{skin.get_color('status_bar_bg')} {skin.get_color('banner_text')}"
         assert overrides["voice-status"] == f"bg:{skin.get_color('voice_status_bg')} {skin.get_color('ui_label')}"
+
+
+def test_bundled_skins_use_install_root_owner(tmp_path, monkeypatch):
+    from hermes_cli import _startup_fast, skin_engine
+
+    moved_root = tmp_path / "alternate-install"
+    monkeypatch.setattr(_startup_fast, "project_root_str", lambda: str(moved_root))
+    assert skin_engine._bundled_skins_dir() == moved_root / "skins"

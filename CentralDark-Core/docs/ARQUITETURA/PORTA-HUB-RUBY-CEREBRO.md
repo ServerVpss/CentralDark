@@ -50,6 +50,10 @@ Owner físico existente: `apps/modulos/hub/`.
 
 Exemplos já representados no Hub: OpenAI, Claude, Gemini, Grok/xAI, DeepSeek, Mistral, Perplexity, Cohere, Groq, OpenRouter, Together, Fireworks, Kimi, Qwen, Hugging Face, Replicate, Stability, fal.ai, ElevenLabs, Notion, GitHub, Google Drive, Gmail, Supabase, Cloudflare, Contabo, Telegram, Lovable e EFI Pay.
 
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+**CURRENT 19/12/2026 — direção documental:** o Hub reconhece a capacidade nativa já existente Google Drive para computador na Casa, distinta do OAuth/API de ingestão e da API Gemini. O owner de contas permanece único; a API key do modelo é necessária apenas para chamadas daquele modelo, não para sincronizar arquivos pelo cliente Drive. Exibir estado por capacidade, sem transformar falha de API em offline global do Drive. Detalhes e provas: [arquitetura de sincronização direcional](CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026). Não criar conexão paralela nem inferir acesso/autorização pela existência do aplicativo.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+
 Regra de expansão:
 
 ```text
