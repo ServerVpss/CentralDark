@@ -288,6 +288,7 @@ TARGETS: list[tuple[str, str, object]] = [
     ("website/static/img/favicon.ico", "ico", [16, 32, 48]),
     ("website/static/img/favicon.svg", "svg_copy", None),
     ("web/public/favicon.ico", "ico", [16, 32, 48]),
+    ("web/public/favicon.svg", "svg_copy", None),
 ]
 
 # ─── girl art extraction ────────────────────────────────────────────────────
@@ -868,8 +869,8 @@ def build_art(source: Path) -> tuple[IconArt, IconArt]:
     return art, art
 
 
-def desktop_rov_bytes(source: Path, kind: str, arg: object) -> bytes:
-    """Native Windows artwork derived from the official CentralDarkEye component."""
+def centraldark_rov_svg(source: Path) -> str:
+    """Static product mark derived from the official CentralDarkEye component."""
     owner = (source / "apps/desktop/src/components/brand-mark.tsx").read_text(encoding="utf-8")
     eye = owner.split("export function CentralDarkEye(", 1)[1].split("export function CentralDarkBrandMark(", 1)[0]
     paths = re.findall(r'<path d="([^"]+)"', eye)
@@ -885,6 +886,12 @@ def desktop_rov_bytes(source: Path, kind: str, arg: object) -> bytes:
         f'<circle cx="16" cy="16" r="{ring[1]}"/><path d="{paths[0]}"/>'
         f'<circle cx="16" cy="16" r="{pupil[1]}"/><path d="{paths[1]}"/></svg></svg>'
     )
+    return svg
+
+
+def desktop_rov_bytes(source: Path, kind: str, arg: object) -> bytes:
+    """Preserve the existing native Windows rendering of the official eye."""
+    svg = centraldark_rov_svg(source)
     buf = io.BytesIO()
     if kind in ("ico", "ico_dark"):
         render_svg(svg, max(arg)).save(buf, format="ICO", sizes=[(size, size) for size in arg])
@@ -894,6 +901,9 @@ def desktop_rov_bytes(source: Path, kind: str, arg: object) -> bytes:
 
 
 def product_target_bytes(art: IconArt, rel: str, kind: str, arg: object) -> bytes:
+    # CentralDark Web uses the same eye in every release channel, not the upstream mascot.
+    if rel == "web/public/favicon.svg":
+        return centraldark_rov_svg(art.source).encode("utf-8")
     # Keep release-channel badges and unrelated upstream artwork unchanged.
     if not os.environ.get("HERMES_BUILD_COMMIT") and not _CANARY_TAG_RE.match(os.environ.get("HERMES_PAYLOAD_TAG", "").strip()):
         if rel in {
@@ -964,6 +974,14 @@ def cmd_check(source: Path, out: Path) -> int:
             product_target_bytes(selected, rel, kind, arg)
         except Exception as exc:
             problems.append(f"{rel}: REGENERATE FAILED ({exc})")
+
+    # A stale or missing dashboard favicon must not pass the generated-artifact check.
+    web_icon = out / "web/public/favicon.svg"
+    try:
+        if web_icon.read_bytes() != centraldark_rov_svg(source).encode("utf-8"):
+            problems.append("web/public/favicon.svg: official eye mismatch")
+    except OSError as exc:
+        problems.append(f"web/public/favicon.svg: MISSING/UNREADABLE ({exc})")
 
     # PNG targets must have the expected format + size
     for rel, (fmt, size) in CHECK_SIZES.items():

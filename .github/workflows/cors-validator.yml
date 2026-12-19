@@ -3,6 +3,7 @@ name: ⚙️ CORS Validator
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
     paths:
       - "CentralDark-Core/infra/caddy/**"
       - "CentralDark-Core/apps/bot-server/**"

@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connectDevice, localNotepadArguments } from "../device-session.mjs";
+import { connectDevice, fileStorage, localNotepadArguments } from "../device-session.mjs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { REMOTE_PROTOCOL, SERVER_ORIGIN, SUPABASE_ORIGIN } from "../remote-config.mjs";
 
 const deviceId = "11111111-2222-4333-8444-555555555555";
@@ -12,15 +15,56 @@ const nonce = "n".repeat(32);
 test("start_process local exige Windows, opt-in e somente Notepad fixo",()=>{
   const env={CENTRALDARK_CASA_WRITE_ENABLED:"true",SystemRoot:"C:\\Windows"};
   const args={command:"notepad.exe",timeout_ms:5000};
-  assert.deepEqual(localNotepadArguments(args,{platform:"win32",env}),{command:'"C:\\Windows\\System32\\notepad.exe"',timeout_ms:5000});
-  assert.equal(localNotepadArguments(args,{platform:"linux",env}),null);
-  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"false"}}),null);
-  assert.equal(localNotepadArguments({...args,command:"notepad.exe & calc.exe"},{platform:"win32",env}),null);
-  assert.equal(localNotepadArguments({...args,shell:"powershell"},{platform:"win32",env}),null);
-  assert.equal(localNotepadArguments({...args,timeout_ms:0},{platform:"win32",env}),null);
-  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"relative"}}),null);
-  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"C:\\Windows\\..\\other"}}),null);
-  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,SystemRoot:"\\\\server\\share"}}),null);
+  assert.deepEqual(localNotepadArguments(args,{platform:"win32",env,consent:true}),{command:'"C:\\Windows\\System32\\notepad.exe"',timeout_ms:5000});
+  assert.equal(localNotepadArguments(args,{platform:"linux",env,consent:true}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",consent:true,env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"false"}}),null);
+  assert.equal(localNotepadArguments({...args,command:"notepad.exe & calc.exe"},{platform:"win32",env,consent:true}),null);
+  assert.equal(localNotepadArguments({...args,shell:"powershell"},{platform:"win32",env,consent:true}),null);
+  assert.equal(localNotepadArguments({...args,timeout_ms:0},{platform:"win32",env,consent:true}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",consent:true,env:{...env,SystemRoot:"relative"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",consent:true,env:{...env,SystemRoot:"C:\\Windows\\..\\other"}}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",consent:true,env:{...env,SystemRoot:"\\\\server\\share"}}),null);
+});
+
+test("session writer lock excludes a second connection or policy change",async()=>{
+  if(!["win32","linux"].includes(process.platform))return;
+  const dir=mkdtempSync(join(tmpdir(),"cd-device-lock-test-"));
+  const storage=fileStorage(join(dir,"device.json"));
+  let release;
+  try{
+    release=await storage.acquire();
+    await assert.rejects(storage.acquire(),/Sessao local em uso/);
+    await assert.rejects(connectDevice({storage,notepadPolicy:false,fetchImpl:()=>{throw Error("must not contact gateway");}}),/Sessao local em uso/);
+    await release();release=null;
+    release=await storage.acquire();
+  }finally{if(release)await release();rmSync(dir,{recursive:true,force:true});}
+});
+
+test("persisted Notepad policy rejects other commands and honors revocation",()=>{
+  const args={command:"notepad.exe",timeout_ms:5000};
+  const env={SystemRoot:"C:\\Windows"};
+  assert.ok(localNotepadArguments(args,{platform:"win32",env,consent:true}));
+  assert.equal(localNotepadArguments(args,{platform:"win32",env}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"true"},consent:false}),null);
+  assert.equal(localNotepadArguments(args,{platform:"win32",env:{...env,CENTRALDARK_CASA_WRITE_ENABLED:"false"},consent:true}),null);
+  assert.equal(localNotepadArguments({...args,command:"calc.exe"},{platform:"win32",env,consent:true}),null);
+  assert.equal(localNotepadArguments(args,{platform:"linux",env,consent:true}),null);
+});
+
+test("local policy persists on authenticated device without new pairing",async()=>{
+  let saved={device_id:deviceId,token,refresh_token:refresh}; let pairs=0; let saves=0; let beats=0;
+  const fetchImpl=async(url,init={})=>{const p=new URL(url).pathname;
+    if(p==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(p==="/device/heartbeat"){beats++;return Response.json({ok:true,device_id:deviceId});}
+    if(p==="/device/pair/start")pairs++;return Response.json({},{status:404});};
+  const storage={load:()=>({...saved}),save:x=>{saved={...x};saves++;}};
+  const opts={fetchImpl,storage,notify:()=>{},maxHeartbeats:1};
+  await connectDevice({...opts,notepadPolicy:true});assert.equal(saved.notepad_start_optin,true);
+  await connectDevice(opts);assert.equal(saved.notepad_start_optin,true);assert.equal(saves,1);
+  await connectDevice({...opts,notepadPolicy:false});assert.equal(saved.notepad_start_optin,false);
+  assert.equal(pairs,0);assert.equal(saves,2);assert.equal(beats,5);
+  await assert.rejects(connectDevice({...opts,notepadPolicy:true,storage:{load:()=>null,save:()=>{throw Error("unexpected save");}}}),/Sessão local não confirmada/);
+  assert.equal(pairs,0);
 });
 
 function mockFetch(calls) {
@@ -73,6 +117,20 @@ test("heartbeat não anuncia opt-in de Notepad por padrão",async()=>{
     if(previous===undefined) delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;
     else process.env.CENTRALDARK_CASA_WRITE_ENABLED=previous;
   }
+});
+
+test("legacy environment cannot authorize an unapproved authenticated device", async()=>{
+  const previous=process.env.CENTRALDARK_CASA_WRITE_ENABLED;
+  const root=process.env.SystemRoot;
+  process.env.CENTRALDARK_CASA_WRITE_ENABLED="true";process.env.SystemRoot="C:\\Windows";
+  let announced;
+  try{
+    await connectDevice({fetchImpl:async(url,init={})=>{const p=new URL(url).pathname;
+      if(p==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+      if(p==="/device/heartbeat"){announced=JSON.parse(init.body).capabilities.notepad_start_optin;return Response.json({ok:true,device_id:deviceId});}
+      return Response.json({},{status:404});},storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},notify:()=>{},maxHeartbeats:1});
+    assert.equal(announced,false);
+  }finally{if(previous===undefined)delete process.env.CENTRALDARK_CASA_WRITE_ENABLED;else process.env.CENTRALDARK_CASA_WRITE_ENABLED=previous;if(root===undefined)delete process.env.SystemRoot;else process.env.SystemRoot=root;}
 });
 
 test("Gateway indisponível no início: a mesma sessão reconecta sem novo pareamento", async () => {

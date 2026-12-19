@@ -620,13 +620,18 @@ export const mcpAdminTools = [
                 adminAuthorized: true,
             });
             if (!decision.allow) {
+                // Resposta informa o bloqueio real; quarentena nao pede nova aprovacao.
+                const needsConfirmation = decision.status === "CONFIRMACAO_ADMIN_NECESSARIA";
+                const needsLegacyConfirmation = needsConfirmation && !persistentAdminAuthorization;
                 return ok({
                     ok: false, status: decision.status,
                     diagnostico: diagnoseMcpBlock(decision.status),
                     executionStatus: decision.executionStatus,
                     tool: input.tool, destructive: true,
-                    requiredConfirmAdmin: ADMIN_CONFIRM,
-                    acceptedConfirmations: Object.keys(ADMIN_CONFIRMATIONS),
+                    ...(needsLegacyConfirmation ? {
+                        requiredConfirmAdmin: ADMIN_CONFIRM,
+                        acceptedConfirmations: Object.keys(ADMIN_CONFIRMATIONS),
+                    } : {}),
                     reconciliation: decision.recon,
                     auditSeq: decision.audit?.seq ?? null,
                     auditHash: decision.audit?.hash ?? null,
@@ -634,7 +639,13 @@ export const mcpAdminTools = [
                         ? "Auditoria fail-closed: destrutiva bloqueada."
                         : (decision.status === "DIVERGENCIA_CATALOGO"
                             ? "Divergência de catálogo detectada. Somente esta destrutiva foi bloqueada."
-                            : "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."),
+                            : decision.status === "DESTRUTIVA_EM_QUARENTENA"
+                                ? "Nada foi executado. Ferramenta em revisão; nova confirmação não libera a quarentena."
+                                : needsLegacyConfirmation
+                                    ? "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."
+                                    : needsConfirmation
+                                        ? "Nada foi executado. Confirmação fornecida inválida."
+                                        : "Nada foi executado. Consulte o diagnóstico retornado."),
                 });
             }
             // #OBSERVACOES# @owner: dispatcher | @doc_ref: apps/modulos/mcp/README.md

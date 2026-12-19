@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/pm-bundle.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T07:34:19.729Z
 name: PM Bundle
 
 # Stages the self-contained agent payload for each (os, arch) target with
@@ -75,6 +79,11 @@ jobs:
           - label: win32-arm64
             runner: windows-11-arm
     steps:
+      - name: Enable Git long paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           # Default to the exact candidate commit (github.sha); inputs.ref
@@ -92,7 +101,7 @@ jobs:
 
       - name: Restore native dependency candidates
         id: native-cache
-        uses: $/.github/actions/desktop-build-cache
+        uses: ./.github/actions/desktop-build-cache
         with:
           phase: restore
           source: ${{ github.workspace }}
@@ -116,7 +125,7 @@ jobs:
       # PRs can restore candidates but never gain a cache-writing lane here.
       - name: Save native dependency candidates before assembly
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (inputs.ref == '' || inputs.ref == github.sha) }}
-        uses: $/.github/actions/desktop-build-cache
+        uses: ./.github/actions/desktop-build-cache
         with:
           phase: save
           source: ${{ github.workspace }}

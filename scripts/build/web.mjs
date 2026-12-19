@@ -118,8 +118,10 @@ export async function buildWeb(options) {
   const { source, out } = productOutput(options.source, options.out, ['web', 'apps/shared', 'node_modules'])
   if (!options.icons) throw new Error('Prepared icons are required (--icons)')
   const publicIcons = path.resolve(options.icons, 'web/public')
-  const favicon = path.join(publicIcons, 'favicon.ico')
-  if (!existsSync(favicon) || !statSync(favicon).isFile()) throw new Error(`Missing prepared icon: ${favicon}`)
+  for (const name of ['favicon.ico', 'favicon.svg']) {
+    const favicon = path.join(publicIcons, name)
+    if (!existsSync(favicon) || !statSync(favicon).isFile()) throw new Error(`Missing prepared icon: ${favicon}`)
+  }
   // Icon inputs can be outside source but are still read-only build inputs.
   productOutput(options.icons, out, ['web/public'])
   const root = path.join(source, 'web')

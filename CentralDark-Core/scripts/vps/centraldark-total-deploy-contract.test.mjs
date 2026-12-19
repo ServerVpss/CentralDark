@@ -10,9 +10,11 @@ const deploy = readFileSync(path.join(root, "scripts/vps/centraldark-deploy.sh")
 const workflow = readFileSync(path.join(root, ".github/workflows/vps-exec-selfhosted.yml"), "utf8");
 const agents = readFileSync(path.join(root, "AGENTS.md"), "utf8");
 
-test("main promovida dispara owner de deploy sem filtro parcial de paths", () => {
+test("deploy manual preserva pausa autorizada e gates do owner", () => {
   const trigger = workflow.slice(0, workflow.indexOf("permissions:"));
-  assert.match(trigger, /push:\n\s+branches: \[main\]/);
+  assert.match(trigger, /Pausa de deploy automatico autorizada pelo CHEFE/);
+  assert.match(trigger, /on:\s*\n\s+workflow_dispatch:\s*\{\}/);
+  assert.doesNotMatch(trigger, /^\s+push:/m);
   assert.doesNotMatch(trigger, /\n\s+paths:/);
   assert.match(workflow, /\n  deploy-total-regeneration:/);
   assert.match(workflow, /deploy-guards-dispatcher\.sh --apply --total/);

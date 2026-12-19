@@ -90,7 +90,11 @@ jobs:
           git -C "$AUTH_REPO" show "$HEAD_SHA:docs/HUD/HUD.html" | sha256sum | grep -q "^$EXPECTED " || { echo "HUD_MAIN_BLOB_MISMATCH_FAIL_CLOSED"; exit 73; }
           install -d -m 700 /root/.centraldark
           [[ ! -L "$MIRROR" ]] || { echo "HUD_RUNTIME_SYMLINK_FAIL_CLOSED"; exit 73; }
-          CURRENT="$(test -f "$MIRROR" && sha256sum "$MIRROR" | cut -d' ' -f1 || true)"
+          CURRENT=""
+          if [[ -e "$MIRROR" ]]; then
+            [[ -f "$MIRROR" && ! -L "$MIRROR" ]] || { echo "HUD_RUNTIME_NOT_REGULAR_FAIL_CLOSED"; exit 73; }
+            CURRENT="$(sha256sum "$MIRROR" | cut -d' ' -f1)" || { echo "HUD_RUNTIME_HASH_FAILED_FAIL_CLOSED"; exit 73; }
+          fi
           if [[ "$CURRENT" != "$EXPECTED" ]]; then
             TMP="$(mktemp /root/.centraldark/.hud-XXXXXX)"
             trap 'rm -f "$TMP"' EXIT

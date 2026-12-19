@@ -15,17 +15,17 @@
 # - conflito/UNKNOWN não vira PASS.
 # - pull_request_target executa somente código confiável da base/main.
 #
-# 🛡️ CADEADO ATUALIZADO PELO CHEFE — hosted runner bloqueado por billing/spending-limit.
-# Este fluxo deve rodar no runner Linux self-hosted da VPS/CentralDark.
-# UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED
-# SELF_HOSTED_REQUIRED_FOR_24_7=true
-# HOSTED_RUNNER_BILLING_BLOCKED=true
-# VPS_RUNNER_IS_CANONICAL_FOR_THIS_FLOW=true
+# Current route 2026-12-13: Contabo group restricts workflows to its allowlist.
+# This owner is not allowlisted; isolated GitHub-hosted runner is the eligible fallback.
+# UPDATE_BRANCH_RUNNER_LOCK=GITHUB_HOSTED_ISOLATED
+# SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE_AND_AUTHORIZED=true
+# Historical self-hosted proof remains in UPDATE-BRANCH-RUNNER-LOCK.yml.
 
 name: 🔄 PR Update Branch — determinístico
 
 on:
   pull_request_target:
+    branches: [main]
     types: [opened, reopened, synchronize, ready_for_review, edited]
   push:
     branches: [main]
@@ -57,8 +57,8 @@ concurrency:
 jobs:
   preflight:
     name: 🧭 Preflight — alvo + fonte confiável
-    if: github.repository == 'ServerVpss/CentralDark'
-    runs-on: [self-hosted, Linux]
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       target_pr: ${{ steps.plan.outputs.target_pr }}
@@ -102,7 +102,7 @@ jobs:
   update-and-stitch:
     name: 🔄🪡 Update branch + estabilização
     needs: preflight
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       verdict: ${{ steps.update.outputs.verdict }}
@@ -146,7 +146,14 @@ jobs:
           echo 'CENTRALDARK_STITCH_STABILIZATION=true'
           echo 'ENDPOINT=PUT /pulls/{PR}/update-branch'
           echo 'TARGET_PR='"${TARGET_PR:-ALL_OPEN}"''
-          node .ci-house/scripts/github/update-branch-deterministic.mjs
+          # Resolve the owner in the trusted checkout, not the PR workspace.
+          core=.ci-house/CentralDark-Core
+          if [ ! -f "$core/CENTRALDARK_AI_BOOT.yaml" ]; then
+            core=.ci-house
+          fi
+          test -f "$core/CENTRALDARK_AI_BOOT.yaml"
+          test -f "$core/scripts/github/update-branch-deterministic.mjs"
+          node "$core/scripts/github/update-branch-deterministic.mjs"
 
       - name: 🪡 Encaminhar conflito ao resolvedor canônico existente
         if: >-
@@ -203,7 +210,7 @@ jobs:
     name: ⚖️ Reality Judge — costura material
     needs: [preflight, update-and-stitch]
     if: always()
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       verdict: ${{ steps.judge.outputs.verdict }}
@@ -263,7 +270,7 @@ jobs:
     name: 🧾 Receipt — fluxo completo
     needs: [preflight, update-and-stitch, reality-judge]
     if: always()
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: 🧾 Receipt
@@ -301,4 +308,5 @@ jobs:
           echo "APPROVAL=NOT_DONE"
           echo "DEPLOY=NOT_DONE"
           echo "UNKNOWN_IS_PASS=0"
-          echo "UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED"
+          echo "UPDATE_BRANCH_RUNNER_LOCK=GITHUB_HOSTED_ISOLATED"
+          echo "RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT"
