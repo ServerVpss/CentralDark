@@ -73,6 +73,12 @@ Total: 49 critérios. Estado inicial: não marcado; evidência anterior só cont
 - [ ] G09 — Reconciliar melhorias comprovadas com o owner da Skill Mae e indice; validar caminhos relativos e raiz Git resolvida.
 - [ ] G10 — Em toda evolução material desta Skill, exigir MAIN confirmada, Casa e Hermes N/N arquivos canônicos, backup e pacote integral verificados; registrar carregamento separadamente. Sem delta, NOOP_JUSTIFIED. Não estender este ciclo a outras Skills.
 
+## Bancada VS Code - criterios focais (17/12/2026)
+
+- [ ] VS01 - Consumir o setor VS Code do Segredo Agente Remoto e mapa vivo sem duplicar catalogo; comprovar workspace, autoridade SSH e terminal local/remoto antes da acao.
+- [ ] VS02 - Localizar story e componente real; provar diff DEV, HMR/render e teste do cone afetado. Controls e HTTP 200 isolados nao provam edicao persistente.
+- [ ] VS03 - Reusar builder/teste/depurador do owner; provar exit, readback, contraprova, preservacao do writer e recibo. ACP conectado nao prova acesso ao cwd nem execucao.
+
 ## Registro de prova por critério
 
 `ID | estado (PASS/FAIL/PENDING/NOT_RUN/N/A) | ambiente | owner | revisão | comando | exit | evidência/hash | contraprova | próximo cursor`
