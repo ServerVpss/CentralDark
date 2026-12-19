@@ -69,3 +69,24 @@ def test_no_workflow_runs_from_a_tag_push():
         if not isinstance(push, dict) or not ({"branches", "branches-ignore"} & set(push)) or {"tags", "tags-ignore"} & set(push):
             violations.append(filename)
     assert not violations, "tag-triggered workflows: " + ", ".join(violations)
+
+
+def test_contabo_ci_dispatch_reuses_trusted_runner_without_opening_prs():
+    ci = _loaded()["ci.yaml"]
+    assert ci["on"]["workflow_dispatch"]["inputs"]["contabo"]["default"] == "false"
+    jobs = ci["jobs"]
+    route = jobs["detect"]["runs-on"]
+    assert route == jobs["all-checks-pass"]["runs-on"]
+    for name in ("detect", "all-checks-pass"):
+        job = jobs[name]
+        assert job["env"]["CENTRALDARK_TRUSTED_RUN"] == route.replace(" && 'micro' || 'ubuntu-24.04'", "")
+        assert "github.repository == 'ServerVpss/CentralDark'" in route
+        assert "github.event_name == 'workflow_dispatch' && inputs.contabo == true" in route
+        assert "github.actor == 'segredounlock' && github.triggering_actor == 'segredounlock'" in route
+        assert "github.workflow_ref == format(" in route
+        assert "github.event_name == 'pull_request'" not in route
+        assert "inputs.commit == '' && inputs.release != true" in route
+        assert "'micro' || 'ubuntu-24.04'" in route
+        checkout = next(step for step in job["steps"] if step.get("name") == "Checkout authorized ref on Contabo")
+        assert checkout["with"]["ref"] == "${{ github.sha }}"
+        assert checkout["with"]["persist-credentials"] == "false"

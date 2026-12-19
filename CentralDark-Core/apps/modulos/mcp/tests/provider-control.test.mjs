@@ -338,7 +338,13 @@ test("dist matches src Tailscale credential precedence and rejects non-API kinds
   }
   const dist = readFileSync(new URL("../dist/modes/admin/tools/admin-provider-control.js", import.meta.url), "utf8");
   assert.match(dist, /TAILSCALE_WRONG_CREDENTIAL_KIND/);
-  assert.match(dist, /vault: parseEnvFile\(path\.join\(SECRETS_DIR, "tailscale\.env"\)\)/);
+  const src = readFileSync(new URL("../src/modes/admin/tools/admin-provider-control.js", import.meta.url), "utf8");
+  for (const implementation of [src, dist]) {
+    assert.match(implementation, /const SECRETS_DIR = path\.join\(config\.vps\.repoPath, "secrets"\);/);
+    assert.match(implementation, /const MCP_ENV_FILE = path\.join\(config\.vps\.corePath, "apps", "modulos", "mcp", "\.env"\);/);
+    assert.match(implementation, /vault: parseEnvFile\(path\.join\(SECRETS_DIR, "tailscale\.env"\)\)/);
+    assert.match(implementation, /mcp: parseEnvFile\(MCP_ENV_FILE\)/);
+  }
 });
 
 test("Casa e VPS possuem node IDs medidos, separados de Remote Desktop", () => {
