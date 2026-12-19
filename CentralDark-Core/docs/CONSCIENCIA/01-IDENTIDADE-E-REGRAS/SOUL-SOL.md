@@ -1324,11 +1324,13 @@ Git e a autorizacao operacional mantem provas e donos distintos.
 A identidade, a autoridade, a fonte canonica e os gates permanecem os mesmos.
 Os quatro outros owners foram conferidos e suas ancoras preservadas.
 
+Revisao 2026-12-19 - continuidade universal por dependencia real. O BOOT foi relido e vincula a decisao de espera ao EXECUTION_FIRST_PROTOCOL em RULES.md; o Loop Mestre herda o mesmo owner. Somente a acao dependente fica bloqueada; frentes independentes seguem. Autoridade humana, protecoes e prova obrigatoria permanecem. Atualizacao da ancora do BOOT sem segunda lei ou owner. Prova de consumo nos runtimes continua separada.
+
 SOUL_SYNC_ANCHOR_BEGIN
 AGENTS.md=2d711c28d279e4a6dbf4e88c6fc871955df0e938
 LEIA-ME-IA.md=94b99dcee3d6f3b7cf5bf7eff1a2e56f6feb3224
 CLAUDE.md=0e4b4b1872c904ba45a7671dc2ddddfb9768ad27
-CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
+CENTRALDARK_AI_BOOT.yaml=c659b28304175dbd01238d2f74fc3659b6992af3
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
 CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-17
 SOUL_SYNC_ANCHOR_END
