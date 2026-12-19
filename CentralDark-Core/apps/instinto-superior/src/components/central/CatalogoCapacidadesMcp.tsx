@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Search, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SyncLoopIcon } from "@/components/central/SyncLoopIcon";
+import { supabase } from "@/integrations/supabase/client";
 
 // Projeção de catálogo público já versionado no MCP. NÃO concede execução.
 // A fonte do despacho permanece apps/modulos/mcp/src/tools/core/mcp-admin.js.
@@ -26,7 +27,8 @@ type CompressedCatalog = {
   gzipBase64: string;
 };
 type ParsedCatalog = { schema: string; operations: CloudflareOperation[] };
-type Provider = "cloudflare" | "tailscale" | "centraldark" | "snapchat";
+type Provider = "cloudflare" | "tailscale" | "centraldark" | "snapchat" | "easypanel";
+type EasyPanelCatalog = { status: string; items?: { name: string; description: string; inputSchema: unknown; execution: string }[]; procedures?: unknown; observedAt?: string };
 const PAGE_SIZE = 36;
 const VALID_METHODS = ["Todos", "GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 const LAST_RUNTIME_READBACK = "18/10/2026";
@@ -44,6 +46,7 @@ const MCP_ROUTES = [
 ] as const;
 const PROVIDERS: {id: Provider; label: string; detail: string; status: string}[] = [
   {id: "cloudflare", label: "☁️ Cloudflare", detail: "API / Tunnel / Access / Workers / DNS", status: "CATÁLOGO" },
+  {id: "easypanel", label: "EasyPanel", detail: "MCP nativo · projetos · serviços · agendamentos", status: "MEDIR VIA ADMIN" },
   {id: "tailscale", label: "🔗 Tailscale", detail: "Malha WireGuard e transporte privado", status: "ÚLTIMO PROBE 401" },
   {id: "centraldark", label: "🪬 MCP + Hermes", detail: "Dispatcher, ferramentas, rotas, auditoria", status: "MCP MEDIDO" },
   {id: "snapchat", label: "👻 Snapchat", detail: "Conta informada; vínculo ainda não demonstrado", status: "NÃO CONECTADO" },
@@ -90,6 +93,10 @@ export function CatalogoCapacidadesMcp() {
   const [method, setMethod] = useState<(typeof VALID_METHODS)[number]>("Todos");
   const [page, setPage] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [epSearch, setEpSearch] = useState("");
+  const [epLoading, setEpLoading] = useState(false);
+  const [epCatalog, setEpCatalog] = useState<EasyPanelCatalog | null>(null);
+  const [epError, setEpError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +120,31 @@ export function CatalogoCapacidadesMcp() {
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+
+  async function loadEasyPanelCatalog() {
+    setEpLoading(true);
+    setEpError(null);
+    setEpCatalog(null);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("AUTH_REQUIRED");
+      const response = await fetch("https://mcp.centralldark.com/admin/provider", {
+        method: "POST", redirect: "error", cache: "no-store",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ tool: "provider_capabilities", input: { provider: "easypanel", view: "native", search: epSearch.trim() } }),
+        signal: AbortSignal.timeout(45000),
+      });
+      const payload = await response.json().catch(() => ({ ok: false, status: "HTTP_" + response.status }));
+      if (!response.ok || payload.ok !== true) throw new Error(String(payload.status || "EASYPANEL_CATALOG_UNPROVEN"));
+      if (payload.provider !== "easypanel" || !Array.isArray(payload.items)) throw new Error("EASYPANEL_CATALOG_INVALID");
+      setEpCatalog(payload as EasyPanelCatalog);
+    } catch (cause) {
+      setEpError(cause instanceof Error ? cause.message : "EASYPANEL_CATALOG_UNAVAILABLE");
+    } finally {
+      setEpLoading(false);
+    }
+  }
 
   async function copyDiscovery(operation: CloudflareOperation) {
     const json = JSON.stringify({
@@ -274,6 +306,37 @@ export function CatalogoCapacidadesMcp() {
           </div>
           <a className="mt-4 inline-flex items-center gap-1 text-xs underline" target="_blank" rel="noopener noreferrer"
             href="https://tailscale.com/kb/1151/what-is-tailscale"><ExternalLink className="size-3" /> Arquitetura Tailscale</a>
+        </div>
+      ) : null}
+
+      {provider === "easypanel" ? (
+        <div className="panel p-5">
+          <h4 className="font-semibold">EasyPanel · catálogo MCP nativo</h4>
+          <p className="mt-2 text-sm text-muted-foreground">Consulta com a sessão Admin atual, validada no servidor. A credencial EasyPanel permanece no cofre. O catálogo não autoriza alterações.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input type="search" aria-label="Buscar procedimentos EasyPanel" value={epSearch}
+              maxLength={160} onChange={(e) => setEpSearch(e.target.value)}
+              className="h-10 min-w-48 flex-1 rounded-md border border-border bg-background px-3 text-sm"
+              placeholder="Projetos, serviços, scheduled scripts…" />
+            <Button type="button" variant="outline" onClick={() => void loadEasyPanelCatalog()} disabled={epLoading}>
+              {epLoading ? "Consultando…" : "Consultar catálogo nativo"}
+            </Button>
+          </div>
+          {epError ? <p role="alert" className="mt-3 text-xs text-amber-500">Pendente: {epError}</p> : null}
+          {epCatalog ? (
+            <div className="mt-3 space-y-2">
+              <p className="text-xs text-muted-foreground">{epCatalog.status} · {epCatalog.items?.length ?? 0} ferramentas · {epCatalog.observedAt ?? "Horário indisponível"}</p>
+              {epCatalog.items?.map((item) => (
+                <details key={item.name} className="rounded-md border border-border p-3">
+                  <summary className="cursor-pointer text-sm"><code>{item.name}</code> · {item.execution}</summary>
+                  <p className="mt-2 text-xs text-muted-foreground">{item.description}</p>
+                  <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">{JSON.stringify(item.inputSchema, null, 2)}</pre>
+                </details>
+              ))}
+              {epCatalog.procedures !== undefined ? <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-all rounded-md border border-border p-3 text-xs">{JSON.stringify(epCatalog.procedures, null, 2)}</pre> : null}
+            </div>
+          ) : null}
+          <p className="mt-3 text-xs text-muted-foreground">Somente descoberta nativa. Execução de consultas e mudanças aguarda validação do catálogo, escopo e contraprova.</p>
         </div>
       ) : null}
 
