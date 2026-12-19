@@ -45,4 +45,12 @@ for(const target of ["src","dist"]) {
     const denied=await enqueueCommanderRead({...args,fetchImpl:async()=>Response.json({},{status:403})});
     assert.equal(denied.status,"DEVICE_RPC_GRANT_UNAVAILABLE");
   });
+  test(`${target}: erro transitório de enqueue é indeterminado e nunca repetido`,async()=>{
+    let n=0;
+    const out=await enqueueCommanderRead({...args,fetchImpl:async()=>{
+      n++;return n===1?Response.json([grant]):Response.json({},{status:503});
+    }});
+    assert.equal(out.status,"DEVICE_RPC_ENQUEUE_UNCONFIRMED");
+    assert.equal(n,2);
+  });
 }

@@ -162,7 +162,7 @@ export async function enqueueCommanderRead({ base, key, userId, sessionId, devic
                 p_args: {}, p_metadata: { via: "gateway-device-call" }, p_timeout: new Date(Math.min(current + 60000, expires - 1)).toISOString() })
         });
         if (!sent.ok)
-            return { ok: false, status: "DEVICE_RPC_ENQUEUE_REJECTED" };
+            return { ok: false, status: sent.status >= 500 ? "DEVICE_RPC_ENQUEUE_UNCONFIRMED" : "DEVICE_RPC_ENQUEUE_REJECTED" };
         const callId = await sent.json();
         if (typeof callId !== "string" || !uuid.test(callId))
             return { ok: false, status: "DEVICE_RPC_ENQUEUE_UNCONFIRMED" };
