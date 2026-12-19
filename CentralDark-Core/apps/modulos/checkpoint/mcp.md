@@ -20,6 +20,18 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
 
 ## Missão corrente — continuidade do owner existente
 
+### Continuidade MCP-REMOTE-PARITY-20261218 — 2026-12-19
+
+- Base `1e38f052a07c053767ad34124d1f47d4588c11f7`; Gateway observado no
+  container `centraldark_centraldark-mcp-commander-mcp-1`, imagem
+  `centraldark/mcp:prod-device-dispatch`, executando `node dist/index.js`.
+- Build local concluído; 19 JavaScript e duas sourcemaps rastreadas alteradas.
+  Fixtures de testes foram atualizadas para os contratos atuais; os testes de
+  quarentena mantêm Notepad bloqueado. Prova física e deploy não decorrem disso.
+- Próximo passo: promover o artefato pelos gates e rota autorizada existentes,
+  confirmar catálogo e heartbeat reais, e preservar quarentena. Rastro anterior:
+  [investigação e primeiro resultado dos gates](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857222111).
+
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
 GOAL: "Consolidar o MCP existente, paridade de fonte/artefato, transporte autenticado e presença dos dispositivos"
