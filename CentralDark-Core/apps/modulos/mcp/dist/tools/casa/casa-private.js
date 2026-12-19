@@ -72,6 +72,8 @@ export async function resolveOwnedDevice({ base, key, userId, deviceId, ownedDev
 }
 export async function awaitDeviceResult({ base, key, userId, deviceId, callId, fetchImpl = fetch, wait = ms => new Promise(r => setTimeout(r, ms)), attempts = 12 }) {
     const query = new URLSearchParams({ id: "eq." + callId, user_id: "eq." + userId, select: "status,result,error_message" });
+    // Consultas RPC devem verificar a sessão pelo mcp_commander_result, não por esta rota.
+    query.set("request_session_id", "is.null");
     if (deviceId)
         query.set("device_id", "eq." + deviceId);
     let lastStatus = "pending";

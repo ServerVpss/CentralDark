@@ -381,8 +381,11 @@ export function createDevicePairingRouter(options = {}) {
         if (!supabaseDeviceId)
             return res.json({ ok: true, calls: [] });
         let out;
+        // #OBSERVACOES# @owner: MCP pairing | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+        // @last_updated: 2026-12-19T21:00:03Z | @implementado: claim legado exclui chamadas vinculadas a sessão.
+        // @pendente: rota RPC; @next_cursor: integrar autenticação, claim e resultado RPC.
         try {
-            out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&select=*&order=created_at.asc&limit=5`, { method: "GET" });
+            out = await supabaseRest(`/rest/v1/mcp_remote_calls?device_id=eq.${supabaseDeviceId}&status=eq.pending&request_session_id=is.null&select=*&order=created_at.asc&limit=5`, { method: "GET" });
         }
         catch {
             return res.status(502).json({ ok: false, error: "remote_calls_unavailable" });
@@ -394,8 +397,10 @@ export function createDevicePairingRouter(options = {}) {
         // Claim at poll time: pending -> executing com recibo; só o detentor executa.
         const calls = [];
         for (const row of Array.isArray(out.data) ? out.data : []) {
+            if (row.request_session_id !== null)
+                continue;
             const claimId = randomUUID();
-            const claimed = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${row.id}&device_id=eq.${supabaseDeviceId}&status=eq.pending`, {
+            const claimed = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${row.id}&device_id=eq.${supabaseDeviceId}&status=eq.pending&request_session_id=is.null`, {
                 method: "PATCH",
                 body: { status: "executing", claim_id: claimId, claimed_at: new Date().toISOString() },
             }).catch(() => null);
@@ -420,7 +425,7 @@ export function createDevicePairingRouter(options = {}) {
             return res.status(400).json({ ok: false, error: "claim_id_required" });
         let out;
         try {
-            out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=eq.executing&claim_id=eq.${encodeURIComponent(claimId)}`, {
+            out = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${encodeURIComponent(req.params.callId)}&device_id=eq.${supabaseDeviceId}&status=eq.executing&claim_id=eq.${encodeURIComponent(claimId)}&request_session_id=is.null`, {
                 method: "PATCH",
                 body: {
                     status,

@@ -16,6 +16,7 @@ test("returns only the matching completed call",async()=>{
   assert.equal(seen[0].searchParams.get("user_id"),"eq.user");
   assert.equal(seen[0].searchParams.get("device_id"),"eq.device");
   assert.equal(seen[0].searchParams.get("id"),"eq.call");
+  assert.equal(seen[0].searchParams.get("request_session_id"),"is.null");
 });
 test("fails closed for missing rows and reports terminal errors",async()=>{
   assert.equal((await awaitDeviceResult({...ids,fetchImpl:async()=>response([])})).status,"DEVICE_CALL_NOT_FOUND");

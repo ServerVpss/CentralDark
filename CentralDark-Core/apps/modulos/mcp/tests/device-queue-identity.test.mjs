@@ -18,7 +18,7 @@ for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
       seen.push({url:new URL(url),method:init.method,body:init.body});
       if (new URL(url).pathname.endsWith("/mcp_devices"))
         return Response.json(rows);
-      if (init.method==="GET") return Response.json([{id:"call-1"}]);
+      if (init.method==="GET") return Response.json([{id:"call-1",request_session_id:null}]);
       return Response.json([{id:"call-1",claim_id:"claim-1"}]);
     };
     const app=express();

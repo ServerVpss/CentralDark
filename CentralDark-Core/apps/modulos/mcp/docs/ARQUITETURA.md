@@ -13,6 +13,12 @@ Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
 junto à conta e ao papel. A projeção não transporta o bearer e não cria uma
 concessão para ferramentas ou dispositivos. A integração dos RPCs continua pendente.
 
+`@code_ref`: `src/device-pairing.js`, `src/tools/casa/casa-private.js` · `@last_updated`: 2026-12-19T21:00:03Z.
+O polling e a conclusão legados aceitam apenas chamadas com
+`request_session_id` nulo. Chamadas vinculadas a sessão RPC não podem ser
+reivindicadas, consultadas ou concluídas pela rota legada. O esquema precisa incluir essa
+coluna; se não incluir, o acesso falha fechado. A rota RPC permanece pendente.
+
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
 
