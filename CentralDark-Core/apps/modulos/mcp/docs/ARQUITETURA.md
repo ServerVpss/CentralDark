@@ -66,6 +66,17 @@ PostgREST/SQL reais, mas passam o contexto administrativo como fixture: não
 testam login OAuth/GoTrue real. Após revogação a fixture deve ser recriada
 para outra execução; ela não deve apontar para qualquer banco de produção.
 
+`@code_ref`: `supabase/migrations/20261219213303_centraldark_commander_legacy_grant_guard.sql`
+· `@last_updated`: 2026-12-19T21:33:03Z. Migração **candidata**, dependente do
+contrato do PR #2236, recusa substituir um guard divergente e serializa insert
+e claim legados com bind/revogação pela linha do dispositivo. Chamadas legadas
+só entram ou são reivindicadas enquanto o dispositivo não estiver vinculado
+ou revogado. `tests/fixtures/legacy-grant-race.test.sql` testa as duas ordens;
+`tests/fixtures/legacy-grant-lock.test.sh` prova a trava em duas sessões numa
+fixture descartável. Concorrência com revogação pode causar deadlock abortado
+pelo PostgreSQL; política de retry e análise de rollback precisam de validação
+antes de qualquer implantação. Nenhuma migração foi aplicada à produção.
+
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
 
