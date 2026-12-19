@@ -279,12 +279,12 @@ conteúdo integralmente conferidos; SHA-256
 `e0a562c6a86f346cf27018ee0056c5ccea073c1905b1413b4f0eaf13833b18e0`.
 As quatro cópias anteriores continuam em
 `backups/centraldark-continuity/f55fdec7ab638db9eb043e21a05f7e93f64b27d5/`,
-relativo a `HERMES_HOME). Os temporários desta prova foram removidos depois de
+relativo a `HERMES_HOME`. Os temporários desta prova foram removidos depois de
 conferir o arquivo de evidências e o encerramento do processo nativo.
 
 Aprendizado reutilizável: publicação, instalação e consumo são provas distintas.
 A lista filtrada por `--source cli` não inclui a sessão `oneshot` usada neste
-caso; a enumeração geral e o export com redação permitiram recuperar a sessão
+caso; a enumeração geral e o export com `--redact` permitiram recuperar a sessão
 exata. Se a consulta de retorno remoto falhar, recuperar a saída persistida pela
 rota autorizada antes de repetir uma ação de efeito incerto.
 
