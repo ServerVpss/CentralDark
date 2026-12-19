@@ -647,7 +647,8 @@ export default function BridgePanel({ centralDark }) {
           onClick={() => {
             setPairingDialogOpen(true);
             if (["WAITING_OWNER_CONSENT", "PAIRING_PENDING"].includes(status.pairing?.state)
-                || (action?.name === "pair" && action.state === "running")) return;
+                || (action?.name === "pair" && action.state === "running"
+                  && !["DEVICE_REPAIR_REQUIRED", "LOCAL_TOKEN_UNVERIFIED"].includes(status.pairing?.state))) return;
             void runAction("pair", () => centralDark.pairCasa());
           }}
           disabled={pairingVerified || !centralDark.canPair}

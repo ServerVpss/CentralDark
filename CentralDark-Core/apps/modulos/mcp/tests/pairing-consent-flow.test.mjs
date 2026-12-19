@@ -438,6 +438,7 @@ test('Cockpit mostra o codigo da tentativa e exige clique humano',async()=>{
   assert.match(bridgePanel,/!pairingDialogOpen && status\.pairing\.code/);
   assert.match(bridgePanel,/WAITING_OWNER_CONSENT", "PAIRING_PENDING/);
   assert.match(bridgePanel,/action\?\.name === "pair" && action\.state === "running"/);
+  assert.match(bridgePanel,/!\["DEVICE_REPAIR_REQUIRED", "LOCAL_TOKEN_UNVERIFIED"\]\.includes\(status\.pairing\?\.state\)/);
   assert.match(bridgePanel,/action\?\.name === "confirmar-codigo" && action\.state === "running"/);
   assert.match(bridgePanel,/Confirmação enviada/);
   assert.match(page,/"pair_nonce"/);
