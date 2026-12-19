@@ -1,6 +1,13 @@
 {
   "schema": "centraldark.main-pinned-runtime-fast-path.v1",
   "status": "CANONICAL_FALLBACK_RECIPE",
+  "gateway_reconciliation_candidate": {
+    "source_sha": "729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54",
+    "scope": "19 pares src/dist e duas sourcemaps, conjunto fechado",
+    "runtime_status": "PENDING_PROOF",
+    "preserve_unchanged_sources": true,
+    "backup_rollback_and_authentication_required": true
+  },
   "authority": "SEGREDO/CHEFE",
   "owner": "docs/CONSCIENCIA/MICRO-DEPLOY/",
   "primary_path": "mcp_centraldark_native_vps",
@@ -104,18 +111,16 @@
     "single_reusable": true,
     "disposable": true,
     "lock_required": true,
-    "reset_before_use": true,
-    "reset_after_use": true,
-    "clean_before_use": true,
-    "clean_after_use": true,
+    "reset_before_use": false,
+    "reset_after_use": false,
+    "clean_before_use": false,
+    "clean_after_use": false,
+    "require_clean_registered_scratch_at_source_sha": true,
     "receipt_before_cleanup": true,
     "dirty_handoff_forbidden": true,
     "long_lived_agent_worktrees_forbidden": true,
     "runtime_is_not_scratch": true,
-    "destructive_commands": [
-      "git reset --hard origin/main",
-      "git clean -fdx"
-    ],
+    "destructive_commands": [],
     "destructive_guard": {
       "realpath_must_equal": "<caminho-vps>",
       "must_not_equal": [
@@ -128,16 +133,14 @@
       "acquire_lock",
       "assert_scratch_path",
       "fetch_origin_main",
-      "reset_to_origin_main",
-      "clean_scratch",
+      "require_clean_scratch_at_source_sha",
       "apply_exact_delta",
       "test",
       "promote_causal_owner",
       "restart_owner",
       "prove_runtime",
       "write_receipt",
-      "reset_to_origin_main",
-      "clean_scratch",
+      "remove_only_owned_build_link",
       "assert_clean",
       "release_lock"
     ]
