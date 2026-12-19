@@ -9,7 +9,7 @@ import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-18T21:16:02Z | @implementado: proteção e anúncio local restrito do Notepad.
+// @last_updated: 2026-12-19T20:42:47Z | @implementado: proteção local do Notepad e reconexão após HTTP 5xx.
 // @pendente: dispatcher auditado e prova em dispositivo físico; @next_cursor: validar consentimento local.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -163,12 +163,14 @@ async function connectDeviceSession({
       let refreshed;
       try { refreshed = await post(fetchImpl, "/device/token/refresh", {}, session.refresh_token); }
       catch { return "unavailable"; }
+      if (refreshed.status >= 500) return "unavailable";
       const data = await refreshed.json().catch(() => null);
       if (!refreshed.ok || data?.ok !== true || data.device_id !== session.device_id || !opaque.test(data.token || "")) return "auth";
       session = { ...session, token: data.token, token_expires_at: data.token_expires_at || session.token_expires_at };
       storage.save(session);
       try {
         const retry = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token);
+        if (retry.status >= 500) return "unavailable";
         const retryBody = await retry.json().catch(() => null);
         return retry.ok && retryBody?.ok === true && retryBody.device_id === session.device_id ? "ok" : "auth";
       } catch { return "unavailable"; }

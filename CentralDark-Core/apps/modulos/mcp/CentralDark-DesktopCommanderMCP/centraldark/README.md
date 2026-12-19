@@ -14,6 +14,12 @@ Backend proposto no PR https://github.com/ServerVpss/CentralDark/pull/2191. Apó
 
 ## Cliente manual — confirmação de resultado
 
+Atualização `@code_ref` `centraldark/device-session.mjs` · `@last_updated`
+2026-12-19T20:42:47Z: respostas HTTP 5xx na renovação do token ou no heartbeat
+logo após a renovação são tratadas como indisponibilidade transitória; o cliente
+mantém a sessão e registra a reconexão sem expor tokens. Rejeições de
+autenticação continuam exigindo tratamento próprio; fixtures não provam runtime.
+
 `@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
 `@last_updated` 2026-12-18T21:01:52Z. O cliente distingue execução local de
 confirmação do Gateway, verifica HTTP e resposta da mesma chamada e repete até

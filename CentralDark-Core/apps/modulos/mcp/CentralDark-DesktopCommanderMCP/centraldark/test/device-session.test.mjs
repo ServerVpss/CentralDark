@@ -356,3 +356,53 @@ test("sessão salva reutiliza refresh quando o token expira", async () => {
   assert.equal(refreshed, true);
   assert.equal(saved.token, token);
 });
+
+for (const stage of ["refresh", "heartbeat"]) test("erro 503 em " + stage + " preserva sessão e tenta novamente", async () => {
+  const oldToken = "x".repeat(43);
+  let tokenAtual = oldToken, falhou = false, pares = 0, renovacoes = 0;
+  const eventos = [];
+  const fetchImpl = async (url, init = {}) => {
+    const path = new URL(url).pathname;
+    if (path === "/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if (path === "/device/pair/start") { pares++; throw Error("pareamento indevido"); }
+    if (path === "/device/token/refresh") {
+      renovacoes++;
+      if (stage === "refresh" && !falhou) { falhou = true; return Response.json({}, {status:503}); }
+      return Response.json({ok:true,device_id:deviceId,token});
+    }
+    if (path === "/device/heartbeat") {
+      if (init.headers.Authorization === "Bearer " + oldToken) return Response.json({}, {status:401});
+      if (stage === "heartbeat" && !falhou) { falhou = true; return Response.json({}, {status:503}); }
+      return Response.json({ok:true,device_id:deviceId});
+    }
+    return Response.json({}, {status:404});
+  };
+  const resultado = await connectDevice({fetchImpl,notify:()=>{},event:x=>eventos.push(x),delay:async()=>{},
+    storage:{load:()=>({device_id:deviceId,token:oldToken,refresh_token:refresh}),save:s=>{tokenAtual=s.token;}},
+    maxHeartbeats:1});
+  assert.equal(resultado.connected,true);
+  assert.equal(tokenAtual,token);
+  assert.equal(pares,0);
+  assert.ok(renovacoes >= 1);
+  assert.ok(eventos.some(x=>x.includes("Gateway indisponível")));
+  assert.ok(!eventos.join("\n").includes(token));
+  assert.ok(!eventos.join("\n").includes(refresh));
+});
+
+test("refresh rejeitado não é tratado como indisponibilidade transitória", async () => {
+  let pares = 0, renovacoes = 0, esperas = 0;
+  const fetchImpl = async url => {
+    const path = new URL(url).pathname;
+    if (path === "/api/mcp-info") return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if (path === "/device/heartbeat") return Response.json({}, {status:401});
+    if (path === "/device/token/refresh") { renovacoes++; return Response.json({}, {status:401}); }
+    if (path === "/device/pair/start") { pares++; throw Error("pareamento solicitado"); }
+    return Response.json({}, {status:404});
+  };
+  await assert.rejects(connectDevice({fetchImpl,notify:()=>{},delay:async()=>{esperas++;},
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},
+    maxHeartbeats:1}), /pareamento solicitado/);
+  assert.equal(renovacoes,1);
+  assert.equal(pares,1);
+  assert.equal(esperas,0);
+});
