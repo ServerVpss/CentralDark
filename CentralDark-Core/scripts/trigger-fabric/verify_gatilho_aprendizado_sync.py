@@ -30,9 +30,14 @@ def events_in(text):
 
 
 def git_show(ref, path):
+    tree = run(['git', 'ls-tree', '--full-tree', '-z', ref, '--', path])
+    if tree.returncode != 0:
+        fail_closed(f'nao consegui inspecionar arvore {ref}:{path}')
+    if not tree.stdout:
+        return None
     r = run(['git', 'show', f'{ref}:{path}'])
     if r.returncode != 0:
-        return None
+        fail_closed(f'blob indisponivel {ref}:{path}')
     return r.stdout
 
 
@@ -43,30 +48,35 @@ def fail_closed(reason):
     sys.exit(1)
 
 
+prefix = run(['git', 'rev-parse', '--show-prefix'])
+if prefix.returncode != 0:
+    fail_closed('nao consegui resolver prefixo Git')
+git_prefix = prefix.stdout.strip()
+triggers_git_path = git_prefix + TRIGGERS_PATH
+aprendizados_git_path = git_prefix + APRENDIZADOS_PATH
+
 merge_base = run(['git', 'merge-base', BASE_REF, 'HEAD'])
 if merge_base.returncode != 0:
     fail_closed(f'nao consegui resolver merge-base entre {BASE_REF} e HEAD')
 base_sha = merge_base.stdout.strip()
 
-changed = run(['git', 'diff', '--name-only', f'{base_sha}...HEAD'])
+changed = run(['git', 'diff', '--name-only', '-z', f'{base_sha}...HEAD', '--'])
 if changed.returncode != 0:
     fail_closed('git diff --name-only falhou')
-changed_files = set(line.strip() for line in changed.stdout.splitlines() if line.strip())
+changed_files = {item for item in changed.stdout.split('\0') if item}
 
 current_triggers_file = ROOT / TRIGGERS_PATH
 if not current_triggers_file.exists():
-    print('GATILHO_APRENDIZADO_SYNC=PASS')
-    print(f'NOTE={TRIGGERS_PATH} nao existe neste checkout -- nada a comparar')
-    sys.exit(0)
+    fail_closed(f'{TRIGGERS_PATH} ausente no checkout canonico')
 
 current_text = current_triggers_file.read_text(encoding='utf-8', errors='replace')
 current_events = events_in(current_text)
 
-base_text = git_show(base_sha, TRIGGERS_PATH)
+base_text = git_show(base_sha, triggers_git_path)
 base_events = events_in(base_text) if base_text is not None else set()
 
 new_events = sorted(current_events - base_events)
-aprendizado_touched = APRENDIZADOS_PATH in changed_files
+aprendizado_touched = aprendizados_git_path in changed_files
 
 result = {
     'base_sha': base_sha,

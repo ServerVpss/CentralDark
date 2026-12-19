@@ -385,7 +385,7 @@ export function validateDiffCoverage(registry, units, codeDocContext = null) {
     const modified = new Set(changes.filter((item) => !String(item.status).startsWith("D")).map((item) => normalizePath(item.path)));
     const executable = /\.(?:js|jsx|mjs|cjs|ts|tsx|css|scss|html|py|sh|bash|go|rs|java|sql|yml|yaml|toml|json)$/i;
     const noInlineComments = /\.json$/i;
-    const canonicalDoc = /^(?:docs\/.*\.md|\.agents\/skills\/[^/]+\/(?:SKILL|README)\.md|(?:apps|src|scripts)\/.*\/README\.md|README\.md)$/i;
+    const canonicalDoc = /^(?:docs\/.*\.md|\.agents\/skills\/[^/]+\/(?:SKILL|README)\.md|(?:apps|src|scripts)\/.*\/README\.md|\.github\/workflows\/README\.md|README\.md)$/i;
     const stamp = /@last_updated:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)/;
     const scopes = /^(?:apps\/|src\/|scripts\/|\.github\/(?:workflows|actions)\/|\.agents\/skills\/|[^/]+\.(?:mjs|js|ts|py|sh|json|yml|yaml)$)/;
     const generated = /(?:^|\/)(?:node_modules|dist|build|coverage|vendor|\.next|\.turbo|generated)(?:\/|$)/;
