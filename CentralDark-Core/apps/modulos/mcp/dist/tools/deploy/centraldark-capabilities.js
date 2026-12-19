@@ -10,11 +10,33 @@ const RECIPE_REL = "docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-
 const ROOT_GATE_REL = ".githooks/pre-commit-root-contract.sh";
 const APPLY_SCRIPT_REL = "scripts/vps/apply-current-learning.sh";
 const MICRO_SCRIPT_REL = "scripts/vps/main-pinned-microdeploy.sh";
+// #OBSERVACOES# @owner: MCP deploy | @doc_ref: apps/modulos/mcp/README.md
+// @last_updated: 2026-12-19T00:45:16Z | @pendente: homologação do conjunto no runtime.
+const GATEWAY_GROUP_SHA = "729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54";
+const GATEWAY_UNITS = [
+    "config", "desktop-pairing-config", "device-pairing", "events", "index", "mcp-server",
+    "modes/admin/tools/admin-git", "oauth", "sessions", "tool-result-envelope",
+    "tools/aprendizado/aprendizado", "tools/casa/casa-private", "tools/core/mcp-admin",
+    "tools/core/mcp-policy", "tools/deploy/centraldark-capabilities", "tools/deploy/deploy",
+    "tools/github/github-write", "tools/github/github", "tools/vps/vps-lazy",
+];
+const GATEWAY_FILES = new Set([
+    ...GATEWAY_UNITS.flatMap(unit => ["src", "dist"].map(kind => `apps/modulos/mcp/${kind}/${unit}.js`)),
+    "apps/modulos/mcp/dist/index.js.map", "apps/modulos/mcp/dist/device-pairing.js.map",
+]);
+function gatewayFilesetAllowed(input) {
+    if (input.owner !== "mcp" || input.sourceSha !== GATEWAY_GROUP_SHA)
+        return input.files.length <= 30;
+    return input.owner === "mcp" &&
+        input.files.length === GATEWAY_FILES.size && new Set(input.files).size === GATEWAY_FILES.size &&
+        input.files.every(file => GATEWAY_FILES.has(file));
+}
 const OWNER_PROFILES = Object.freeze({
     mcp: {
         prefixes: ["apps/modulos/mcp/"],
         apps: ["CentralDark-MCP"],
         health: "http://127.0.0.1:9100/health",
+        runtime: { driver: "docker", resource: "centraldark_mcp-mcp-1", overrideEnv: "CENTRALDARK_MCP_CONTAINER" },
     },
     hub_bot: {
         prefixes: ["apps/bot-telegram/"],
@@ -376,11 +398,14 @@ export const centraldarkCapabilityTools = [
         inputSchema: z.object({
             owner: z.enum(["mcp", "hub_bot", "hermes", "oauth_broker"]),
             sourceSha: z.string().regex(/^[0-9a-f]{40}$/i).optional(),
-            files: z.array(z.string().min(1)).min(1).max(30),
+            files: z.array(z.string().min(1)).min(1).max(40),
             dryRun: z.boolean().optional().default(true),
+            proofFailAfterPromotion: z.boolean().optional().default(false).describe("Prova controlada MCP: falha depois da promoção e antes do restart para exercitar rollback."),
             confirm: z.string().optional().describe(`Execução real exige: ${MICRO_CONFIRM}`),
         }),
         handler: async (input) => {
+            if (!gatewayFilesetAllowed(input))
+                return ok({ ok: false, status: "FILESET_GROUP_BLOCKED" });
             const recipeFirst = await canonicalRecipeFirstPreflight("centraldark_deploy_micro_fallback", input);
             if (!recipeFirst.ok)
                 return ok({ ok: false, status: recipeFirst.status, recipeFirst });
@@ -398,14 +423,18 @@ export const centraldarkCapabilityTools = [
                 files,
                 apps: profile.apps,
                 health: profile.health,
+                runtime: profile.runtime ?? null,
                 scratch: scratchRoot(),
                 recipeFirst: recipeFirst.status,
                 route: "MCP_CENTRALDARK_VPS_DIRECT",
                 hostedRunnerRequired: false,
+                proofFailAfterPromotion: input.proofFailAfterPromotion === true,
             };
             if ((input.dryRun ?? true) || input.confirm !== MICRO_CONFIRM) {
                 return ok({ ok: true, status: "DRY_RUN", plan, requiredConfirm: MICRO_CONFIRM });
             }
+            if (input.proofFailAfterPromotion === true && input.owner !== "mcp")
+                return ok({ ok: false, status: "PROOF_MODE_MCP_ONLY", plan });
             if (!input.sourceSha)
                 return ok({ ok: false, status: "SOURCE_SHA_REQUIRED_FOR_NATIVE_DEPLOY", plan });
             if (!(await exists(MICRO_SCRIPT_REL)))
@@ -415,6 +444,7 @@ export const centraldarkCapabilityTools = [
                 shq(abs(MICRO_SCRIPT_REL)),
                 "--owner", shq(input.owner),
                 ...(input.sourceSha ? ["--source", shq(input.sourceSha)] : []),
+                ...(input.proofFailAfterPromotion === true ? ["--proof-fail-after-promotion"] : []),
                 ...files.flatMap((file) => ["--file", shq(file)]),
             ];
             const res = await runShell(args.join(" "), { cwd: repoRoot(), timeoutMs: 300_000 });
@@ -435,5 +465,8 @@ export const __centraldarkCapabilityTest = Object.freeze({
     OWNER_PROFILES,
     normalizeRel,
     validateOwnerFile,
+    gatewayFilesetAllowed,
+    GATEWAY_FILES,
+    GATEWAY_GROUP_SHA,
 });
 //# sourceMappingURL=centraldark-capabilities.js.map

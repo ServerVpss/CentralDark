@@ -688,3 +688,18 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+
+### CentralDark C08 - candidate integration (2026-12-19)
+
+Owner: existing CI and PR #2306. Keep all legacy workflows, authority, runner
+rules, promotion lists and heavy opt-in unchanged until equivalence is proven.
+Native repository guards reuse the existing authority tests, canonical clock
+and repository verifier. Native JS checks reuse the existing MCP commands and
+build, including the committed dist check. Core MCP paths select the JS lane.
+The existing aggregate requires JS when selected and requires repository
+guards after a successful detector; cancelled duplicate handling remains
+native. PR merge-ref execution differs from legacy exact-head execution.
+No privileged credentials or promotion authority are added to PR-controlled CI.
+Remaining Lupa and Trigger Fabric coverage is not migrated by this candidate.
+C09 is not authorized by this delta.

@@ -85,3 +85,56 @@ apps/modulos/mcp/
 > **Nota técnica importante:** hoje o código vive no `dist/` (JavaScript compilado), que é a
 > única cópia. A fonte TypeScript (`src/`) será reconstruída numa etapa futura. Por isso o
 > `dist/` é versionado no Git — ver [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+
+## Retorno de chamadas do dispositivo
+
+`@code_ref`: `src/tools/casa/casa-private.js` · `@last_updated`: 2026-12-18T20:22:19Z
+
+`centraldark_device_call` aguarda por tempo limitado o resultado da chamada
+enfileirada, filtrando a leitura por chamada, conta e dispositivo. Um retorno
+`pending` não significa execução concluída. Por segurança, enquanto não houver
+proteção administrativa comprovada para ferramentas mutantes, esta rota aceita
+somente `list_processes`. O fluxo HTTP autenticado e o retorno ao ChatGPT ainda
+precisam de prova no ambiente publicado.
+
+Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
+2026-12-18T20:46:49Z: o ID do registro de pareamento online é resolvido para
+o ID da fila pela mesma conta e nome, somente quando ambos os lados são únicos.
+O ID direto da fila continua aceito com conferência de propriedade. Registros
+offline ou ambíguos não são resolvidos por nome.
+
+Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
+2026-12-18T20:52:20Z: `centraldark_device_call_result` consulta uma chamada
+existente por `call_id` e conta autenticada, sem criar outra chamada ou
+reexecutar a ferramenta. Estados `pending` e `executing` permanecem distintos.
+
+Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
+2026-12-18T21:16:02Z: `centraldark_device_start_notepad` é candidato restrito
+ao dispatcher administrativo existente. Exige conta proprietária, dispositivo
+online e opt-in anunciado no heartbeat. Permanece em revisão no manifesto:
+sem os gates e a compensação reais, não pode ser executado.
+
+## Reconciliação do Gateway — 2026-12-19
+
+`@code_ref` `dist/`, `tests/account-oauth.test.mjs`,
+`tests/admin-guard-core.test.mjs`, `tests/mcp-readonly-dispatch.test.mjs`,
+`tests/pairing-consent-flow.test.mjs` · `@last_updated` 2026-12-19T00:23:55Z:
+o build recompila o `dist` a partir do `src` na revisão base `1e38f052`.
+As fixtures de teste acompanham a origem Supabase atual, a verificação de
+conta no pareamento e as contagens atuais do manifesto. O teste administrativo
+também exige que `centraldark_device_start_notepad` permaneça em quarentena;
+nenhuma aprovação foi alterada. Testes locais de OAuth, auditoria, catálogo,
+pareamento e dispatcher não demonstram deploy ou chamada autenticada real.
+
+Atualização `@code_ref` `src/tools/deploy/centraldark-capabilities.js`,
+`scripts/vps/main-pinned-microdeploy.sh` · `@last_updated` 2026-12-19T00:45:16Z:
+o candidato de executor admite um conjunto fechado de 40 entradas vinculado ao
+SHA `729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54`, além dos conjuntos estreitos
+anteriores. Dezesseis fontes são verificadas sem cópia; três fontes e o dist
+formam o conjunto de promoção. O build é comparado ao commit fixado. O código
+não remove confirmação, auditoria ou rollback; a integração e o deploy precisam
+de teste na bancada e de rota autenticada.
+O entrypoint foi exercitado com comandos simulados: falha na oitava cópia
+restaurou 24 alvos por hash, preservando 16 fontes, e binding incorreto foi
+recusado antes de copiar. Não é prova de Docker real nem de autorização no
+serviço. A ferramenta de microdeploy continua em quarentena no manifesto.

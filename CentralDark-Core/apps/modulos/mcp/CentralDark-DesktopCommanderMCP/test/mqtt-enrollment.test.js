@@ -14,6 +14,8 @@ process.env.DESKTOP_COMMANDER_DISABLE_TELEMETRY = '1';
 const { enrollMqttDevice } = await import('../dist/remote-device/mqtt/mqtt-enrollment.js');
 const { getRemoteDeviceConfigDirectory } = await import('../dist/remote-device/remote-utils.js');
 const { RemoteChannel } = await import('../dist/remote-device/remote-channel.js');
+const { rolloutManager } = await import('../dist/remote-device/rollouts.js');
+rolloutManager.update({ MQTT_TRANSPORT_ENABLED: true });
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const DEVICE_ID = '22222222-2222-4222-8222-222222222222';
 const SKIPPED_REVOCATION_DEBUG = '[MQTT] Previous credentials cannot be identified on this backend; continuing with fresh enrollment. The old certificate may remain active.';
@@ -144,6 +146,8 @@ try {
     let enrollments = 0;
     let previousOrigin;
     let previousSnapshot;
+    const lastOriginByFolder = new Map();
+    const snapshotByFolder = new Map();
     try {
       await withFetch(async (url, request) => {
         assert.equal(url.pathname, '/device/mqtt/enroll');
@@ -168,29 +172,35 @@ try {
           else process.env.DC_ENV = dcEnv;
 
           const config = await enrollMqttDevice({ ...profile, serverUrl });
-          assert.equal(mqttFolder(), folder);
-          const identityText = await readFile(path.join(folder, 'identity.json'), 'utf8');
-          const certificateText = await readFile(path.join(folder, 'certificate.json'), 'utf8');
+          const expectedFolder = dcEnv === 'development'
+            ? path.join(testHome, '.centraldark-remote-device-dev', '.mqtt')
+            : folder;
+          assert.equal(mqttFolder(), expectedFolder);
+          const identityText = await readFile(path.join(expectedFolder, 'identity.json'), 'utf8');
+          const certificateText = await readFile(path.join(expectedFolder, 'certificate.json'), 'utf8');
           assert.equal(JSON.parse(identityText).backend_origin, serverUrl);
           assert.equal(JSON.parse(identityText).private_key, config.options.key.toString());
           assert.ok(new X509Certificate(JSON.parse(certificateText).certificate_pem)
             .checkPrivateKey(createPrivateKey(config.options.key)));
-          await assertPrivateFiles(folder);
-          if (serverUrl === previousOrigin) {
-            assert.deepEqual([identityText, certificateText], previousSnapshot);
+          await assertPrivateFiles(expectedFolder);
+          const folderLastOrigin = lastOriginByFolder.get(expectedFolder);
+          if (folderLastOrigin === serverUrl) {
+            assert.deepEqual([identityText, certificateText], snapshotByFolder.get(expectedFolder));
           } else {
             enrollments++;
             assert.ok(!keys.has(config.options.key.toString()), 'origin changes never reuse an earlier private key');
             keys.add(config.options.key.toString());
-            if (previousSnapshot) assert.notEqual(certificateText, previousSnapshot[1]);
+            if (folderLastOrigin !== undefined) assert.notEqual(certificateText, snapshotByFolder.get(expectedFolder)[1]);
           }
+          lastOriginByFolder.set(expectedFolder, serverUrl);
           assert.equal(calls, enrollments, 'only consecutive calls to the same origin reuse enrollment');
           previousOrigin = serverUrl;
           previousSnapshot = [identityText, certificateText];
+          snapshotByFolder.set(expectedFolder, [identityText, certificateText]);
         }
       });
-      assert.equal(calls, 5);
-      assert.equal(keys.size, 5, 'each origin change creates a fresh private key, including return visits');
+      assert.equal(calls, 4);
+      assert.equal(keys.size, 4, 'each origin change in a folder creates a fresh private key; returning to a folder origin reuses its enrollment');
     } finally {
       delete process.env.DC_ENV;
     }
@@ -670,7 +680,7 @@ try {
         });
         const startMqtt = channel.startMqtt.bind(channel);
         let mqttStartup;
-        channel.startMqtt = assertCurrent => (mqttStartup = startMqtt(assertCurrent));
+        channel.startMqtt = () => (mqttStartup = startMqtt());
         await channel.registerDevice({}, deviceId, 'test', () => {});
         assert.deepEqual(order, ['broadcast']);
         await mqttStartup;
@@ -696,7 +706,7 @@ try {
     });
     const startMqtt = channel.startMqtt.bind(channel);
     let mqttStartup;
-    channel.startMqtt = assertCurrent => (mqttStartup = startMqtt(assertCurrent));
+    channel.startMqtt = () => (mqttStartup = startMqtt());
     await channel.registerDevice({}, DEVICE_ID, 'test', () => {});
     await assert.rejects(mqttStartup, /connection failure/);
     assert.equal(stopped, 1);
@@ -717,7 +727,7 @@ try {
     });
     const startMqtt = channel.startMqtt.bind(channel);
     let mqttStartup;
-    channel.startMqtt = assertCurrent => (mqttStartup = startMqtt(assertCurrent));
+    channel.startMqtt = () => (mqttStartup = startMqtt());
     await withFetch(async () => new Response('{}', { status: 404 }), async () => {
       await channel.registerDevice({}, DEVICE_ID, 'test', () => {});
       assert.equal(broadcasts, 1);
@@ -739,7 +749,7 @@ try {
     });
     const startMqtt = channel.startMqtt.bind(channel);
     let mqttStartup;
-    channel.startMqtt = assertCurrent => (mqttStartup = startMqtt(assertCurrent));
+    channel.startMqtt = () => (mqttStartup = startMqtt());
     await withFetch(async (_url, request) => {
       const certificate = issue(JSON.parse(request.body).csr);
       await channel.unsubscribe();

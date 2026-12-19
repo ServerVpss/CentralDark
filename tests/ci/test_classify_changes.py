@@ -850,3 +850,20 @@ def test_a_list_at_the_compare_cap_runs_every_lane(monkeypatch, capsys):
     assert main() == 0
     out = capsys.readouterr().out
     assert "python=true" in out and all(f"{lane}=true" in out for lane in SLOW_LANES)
+
+
+@pytest.mark.parametrize("path", [
+    "CentralDark-Core/apps/modulos/mcp/src/index.ts",
+    "CentralDark-Core/apps/modulos/mcp/package-lock.json",
+    "CentralDark-Core/apps/bot-telegram/unified-bot-status.test.mjs",
+    "CentralDark-Core/scripts/diagnostics/centraldark-operator-preflight.sh",
+    "CentralDark-Core/scripts/mcp/check-mcp-status.sh",
+    "CentralDark-Core/scripts/set-bot-profile.test.mjs",
+    "CentralDark-Core/.github/workflows/centraldark-validate.yml",
+])
+def test_centraldark_mcp_paths_select_native_js(path):
+    assert classify([path])["frontend"] is True
+
+
+def test_centraldark_docs_alone_do_not_select_js():
+    assert classify(["CentralDark-Core/docs/README.md"])["frontend"] is False

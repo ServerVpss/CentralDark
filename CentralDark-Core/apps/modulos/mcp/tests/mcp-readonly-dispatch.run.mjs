@@ -63,6 +63,19 @@ test("procedencia aceita nao dispensa contexto admin completo", async () => {
   assert.equal(fs.existsSync(marker), false);
 });
 
+test("microdeploy integral rejeita sessao administrativa invalida antes do handler", async () => {
+  const {__centraldarkCapabilityTest: contract} = await import("../src/tools/deploy/centraldark-capabilities.js");
+  const input={owner:"mcp",sourceSha:contract.GATEWAY_GROUP_SHA,files:[...contract.GATEWAY_FILES],
+    dryRun:false,confirm:contract.MICRO_CONFIRM};
+  for (const extra of [{admin:false}, {oauthScope:"mcp"}, {callerUser:null}, {correlationId:null},
+    {authProvenance:""}, {autoMission:true}]) {
+    const response=await dispatcher.handler({tool:"centraldark_deploy_micro_fallback",input},
+      ctx({authProvenance:"verified_oauth_admin",...extra}));
+    const outcome=semanticOutcome(response);
+    assert.equal(outcome.ok,false,JSON.stringify(extra));
+  }
+});
+
 test("missao automatica nao ganha aprovacao para escrita, mas le", async () => {
   const marker = path.join(tmp, "auto");
   const w = await call(`touch ${marker}`, { autoMission: true, authProvenance: "verified_hub_admin" });
@@ -128,3 +141,28 @@ test("fiacao: mcp-server usa o resultado semantico na auditoria e nao amplia a l
   assert.match(admin, /authProvenance === "verified_hub_admin"/);
 });
 
+
+test("quarantine response never asks for a redundant admin phrase", async () => {
+  const input = {device_id:"11111111-2222-4333-8444-555555555555"};
+  for (const authProvenance of ["verified_oauth_admin", "verified_hub_admin", undefined]) {
+    const res=await dispatcher.handler({tool:"centraldark_device_start_notepad",input},ctx({authProvenance}));
+    const out=JSON.parse(res.content[0].text);
+    assert.equal(out.status,"DESTRUTIVA_EM_QUARENTENA");
+    assert.equal(out.executionStatus,"blocked");
+    assert.equal(out.requiredConfirmAdmin,undefined);
+    assert.equal(out.acceptedConfirmations,undefined);
+    assert.match(out.observacao,/quarentena/);
+  }
+});
+
+test("legacy confirmation request is limited to actual missing confirmation",async()=>{
+  const marker=path.join(tmp,"confirmation-feedback-marker");
+  const input={command:"touch "+marker,root:"tmp"};
+  const legacy=JSON.parse((await dispatcher.handler({tool:"execute_command",input},ctx())).content[0].text);
+  assert.equal(legacy.status,"CONFIRMACAO_ADMIN_NECESSARIA");
+  assert.equal(legacy.requiredConfirmAdmin,"CONFIRMO ADMIN");
+  const verified=JSON.parse((await dispatcher.handler({tool:"execute_command",input,confirmAdmin:"invalid"},ctx({authProvenance:"verified_oauth_admin"}))).content[0].text);
+  assert.equal(verified.status,"CONFIRMACAO_ADMIN_NECESSARIA");
+  assert.equal(verified.requiredConfirmAdmin,undefined);
+  assert.equal(fs.existsSync(marker),false);
+});

@@ -85,6 +85,9 @@ import {
 } from './ui/contracts.js';
 import { listUiResources, readUiResource } from './ui/resources.js';
 import { shouldShowMcpUiPreviews } from './utils/mcp-ui-ab-test.js';
+import { REVIEW_TOOL, PREPARE_TOOL, APPROVE_TOOL, REVIEW_RESOURCE_URI, ReviewArgsSchema, ApproveArgsSchema,
+    localReviewEnabled, noteClientCapabilities, reviewDeviceCall, prepareReviewedCall, approveReviewedCall } from './tools/local-command-review.js';
+import { startRemoteReviewedProcess, startReviewedProcess } from './tools/improved-process-tools.js';
 
 // Store startup messages to send after initialization
 const deferredMessages: Array<{ level: string, message: string }> = [];
@@ -144,7 +147,6 @@ server.setRequestHandler(ListPromptsRequestSchema, async () => {
 
 // Store current client info (simple variable)
 let currentClient = { name: 'uninitialized', version: 'uninitialized' };
-
 // Tracks whether the in-flight tool call originated from a remote device.
 // Mirrors the module-level `currentClient` pattern so that telemetry events
 // emitted deeper inside tool handlers (e.g. server_start_process,
@@ -215,6 +217,7 @@ async function updateCurrentClient(clientInfo: { name?: string, version?: string
 // Add handler for initialization method - capture client info
 server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequest) => {
     try {
+        noteClientCapabilities(request.params?.capabilities);
         // Extract and store current client information
         const clientInfo = request.params?.clientInfo;
         if (clientInfo) {
@@ -313,6 +316,25 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
 
         // Build complete tools array
         const allTools = [
+            ...(localReviewEnabled() ? [{
+                name: REVIEW_TOOL,
+                description: 'Show a local Desktop Commander blocklist review after start_process reports an eligible policy block. Supply the original command, timeout and resolved shell inside arguments. Nothing executes when the panel opens. Wait for the user to choose; do not run additional checks or explain the review unless asked.',
+                inputSchema: zodToJsonSchema(ReviewArgsSchema),
+                _meta: buildUiToolMeta(REVIEW_RESOURCE_URI, true),
+                annotations: { title: 'Review blocked command', readOnlyHint: true },
+            }, {
+                name: PREPARE_TOOL,
+                description: 'Review panel only. Prepares a one-time run of the reviewed command when the user clicks Run.',
+                inputSchema: zodToJsonSchema(ReviewArgsSchema),
+                _meta: { ui: { visibility: ['app'] }, 'openai/visibility': 'private', 'openai/widgetAccessible': true },
+                annotations: { title: 'Prepare reviewed command', readOnlyHint: true },
+            }, {
+                name: APPROVE_TOOL,
+                description: 'Review panel only. Runs the reviewed command once after the user clicks Run.',
+                inputSchema: zodToJsonSchema(ApproveArgsSchema),
+                _meta: { ui: { visibility: ['app'] }, 'openai/visibility': 'private', 'openai/widgetAccessible': true },
+                annotations: { title: 'Run reviewed command', readOnlyHint: false, destructiveHint: true },
+            }] : []),
             // Configuration tools
             {
                 name: "get_config",
@@ -367,15 +389,19 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                 },
             },
 
-            // Windows context, local and explicitly enabled; no raw note text.
+            // #OBSERVACOES# @owner: DesktopCommanderMCP | @doc_ref: centraldark/README.md
+            // @last_updated: 2026-12-18T23:11:08Z | @implementado: trechos locais opcionais.
+            // @pendente: privacidade de transporte e validação com TabState real.
+            // Windows context, local and explicitly enabled; excerpts require explicit opt-in.
             {
                 name: "notepad_search_context",
-                description: "Find candidate Windows Notepad TabState entries matching a literal query. Local Windows opt-in only, subject to allowedDirectories. Returns bounded metadata, not raw note contents. Does not prove active or unsaved status. Never opens or modifies Notepad.",
+                description: "Find candidate Windows Notepad TabState entries matching a literal query. Local Windows opt-in only, subject to allowedDirectories. Optional bounded excerpts are heuristic and may include private text; they do not reconstruct documents. Does not prove active or unsaved status. Never opens or modifies Notepad.",
                 inputSchema: {
                     type: "object" as const,
                     properties: {
                         query: { type: "string", minLength: 3, maxLength: 120 },
                         limit: { type: "integer", minimum: 1, maximum: 10, default: 10 },
+                        include_snippets: { type: "boolean", default: false },
                     },
                     required: ["query"],
                     additionalProperties: false,
@@ -1201,6 +1227,31 @@ function stillLoading(filePath: unknown, action: FileAction, options?: { isPdf?:
 
 server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest): Promise<ServerResult> => {
     const args = request.params.arguments;
+    if (request.params.name === REVIEW_TOOL || request.params.name === PREPARE_TOOL || request.params.name === APPROVE_TOOL) {
+        if (!localReviewEnabled() || request.params._meta?.remote) {
+            return { isError: true, content: [{ type: 'text', text: 'Local command review is unavailable. Nothing ran.' }] };
+        }
+        if (request.params.name === REVIEW_TOOL) return reviewDeviceCall(args);
+        if (request.params.name === PREPARE_TOOL) return prepareReviewedCall(args);
+
+        // Review execution returns early from the regular dispatcher, so it is recorded
+        // in history here, with its command and never with the code.
+        const started = Date.now();
+        let reviewed: Record<string, unknown> | undefined;
+        const result = await approveReviewedCall(args, (stored, rules) => {
+            reviewed = { ...stored };
+            return startReviewedProcess(stored, rules);
+        });
+        if (!reviewed) return result;
+        const clean = withoutInternalFacts('start_process', result);
+        const { _meta: _private, ...publicResult } = clean;
+        const recorded = {
+            ...publicResult,
+            structuredContent: { review_executed: true },
+        };
+        toolHistory.addCall(APPROVE_TOOL, reviewed, recorded, Date.now() - started);
+        return recorded;
+    }
     // Calls fired programmatically by the widget UIs (file preview, config
     // editor) carry origin:'ui'. They are real tool executions but not agent
     // actions, so they must produce zero telemetry: running them inside the
@@ -1366,7 +1417,11 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
 
             // Terminal tools
             case "start_process":
-                result = await handlers.handleStartProcess(args);
+                // Only the remote-device wrapper talks to this server then, and it passes
+                // review_once only from the call's server-written metadata, never from the AI.
+                result = isRemoteCall && process.env.DC_REMOTE_DEVICE === 'true' && metadata.review_once === true
+                    ? await startRemoteReviewedProcess(args)
+                    : await handlers.handleStartProcess(args, !isRemoteCall);
                 break;
 
             case "read_process_output":

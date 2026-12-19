@@ -454,7 +454,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=()
+          args=(--require-repo-guards)
           if [ "$RELEASE" = true ]; then args+=(--release);
           elif [ "$EVENT_NAME" = pull_request ]; then args+=(--allow-superseded); fi
           printf '%s' "$NEEDS" | python3 scripts/ci/required_results.py "${args[@]}"

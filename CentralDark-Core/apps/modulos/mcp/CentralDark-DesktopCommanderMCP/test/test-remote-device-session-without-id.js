@@ -37,7 +37,7 @@ async function runTests() {
     const testEnv = createTestEnv();
     const devices = [];
     const start = () => {
-      const device = startDevice({ ...testEnv.env, MCP_SERVER_URL: standIn.url });
+      const device = startDevice({ ...testEnv.env, NODE_ENV: 'test', MCP_SERVER_URL: standIn.url });
       devices.push(device);
       return device;
     };
