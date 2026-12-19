@@ -71,6 +71,7 @@ export function formatFailureMessage(error: string | null, isUpdate: boolean): s
   }
 
   if (error === 'Install cancelled.') {return 'Instalação cancelada.'}
+
   if (error === 'Update cancelled.') {return 'Atualização cancelada.'}
 
   return isUpdate ? 'Ocorreu um erro durante a atualização.' : 'Ocorreu um erro durante a instalação.'

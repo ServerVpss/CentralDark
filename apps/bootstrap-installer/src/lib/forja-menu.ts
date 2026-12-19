@@ -12,6 +12,7 @@ export interface ForjaView {
 }
 
 const full: ForjaView = { id: 'complete', title: 'Visão completa', description: 'Resultado integral do Core' }
+
 const view = (id: string, title: string, description: string, match: RegExp, until?: RegExp): ForjaView =>
   ({ id, title, description, match, until })
 
@@ -92,19 +93,25 @@ const views: Record<number, ForjaView[]> = {
 }
 
 export function forjaViews(section: number, discoveryOnly = false): ForjaView[] {
-  if (section === 7) return [{ id: 'complete', title: 'Enviar pergunta ao agente', description: 'Exige confirmação explícita' }]
-  if (section === 15) return [{ id: 'complete', title: 'Aplicar reconciliação', description: 'Exige confirmação; o Core controla backup e candidatos' }]
-  if (section === 13 && discoveryOnly) return [{ id: 'complete', title: 'Descoberta HTTPS', description: 'Consulta pública, não execução remota' }]
+  if (section === 7) {return [{ id: 'complete', title: 'Enviar pergunta ao agente', description: 'Exige confirmação explícita' }]}
+
+  if (section === 15) {return [{ id: 'complete', title: 'Aplicar reconciliação', description: 'Exige confirmação; o Core controla backup e candidatos' }]}
+
+  if (section === 13 && discoveryOnly) {return [{ id: 'complete', title: 'Descoberta HTTPS', description: 'Consulta pública, não execução remota' }]}
+
   return [full, ...(views[section] ?? [])]
 }
 
 export function projectForjaOutput(output: string, section: number, viewId: string, discoveryOnly = false): string {
   const selected = forjaViews(section, discoveryOnly).find(item => item.id === viewId)
-  if (!selected?.match) return output
+
+  if (!selected?.match) {return output}
   const matched: string[] = []
   let block = false
+
   for (const line of output.split(/\r?\n/)) {
-    if (block && selected.until?.test(line)) block = false
+    if (block && selected.until?.test(line)) {block = false}
+
     if (selected.match.test(line)) {
       matched.push(line)
       block = Boolean(selected.until)
@@ -112,5 +119,6 @@ export function projectForjaOutput(output: string, section: number, viewId: stri
       matched.push(line)
     }
   }
+
   return matched.join('\n').trim() || 'Este detalhe não consta no resultado recebido. Consulte a visão completa; ausência de informação não comprova falha.'
 }

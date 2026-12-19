@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { HackeryButton } from '../components/hackery-button'
-import { fetchReleaseCatalog, comparePublishedVersion, upstreamReviewLinks, type InstalledComponent, type ReleaseResult } from '../lib/release-catalog'
+import { comparePublishedVersion, fetchReleaseCatalog, type InstalledComponent, type ReleaseResult, upstreamReviewLinks } from '../lib/release-catalog'
 
 export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: { onBack: () => void; loadInventory: (() => Promise<InstalledComponent[]>) | undefined; openExternal?: (url: string) => Promise<void> }) {
   const [rows, setRows] = useState<ReleaseResult[]>([])
@@ -10,8 +10,10 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
   const [inventory, setInventory] = useState<InstalledComponent[] | null>(null)
   const [inventoryError, setInventoryError] = useState(false)
   const [linkError, setLinkError] = useState(false)
+
   const openReview = (url: string) => {
     setLinkError(false)
+
     if (openExternal) {
       void openExternal(url).catch(() => setLinkError(true))
     } else {
@@ -27,11 +29,13 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
         setLoading(false)
       }
     })
+
     return () => controller.abort()
   }, [refresh])
 
   useEffect(() => {
     let cancelled = false
+
     if (loadInventory) {
       void loadInventory().then(items => {
         if (!cancelled) {setInventory(items); setInventoryError(false)}
@@ -39,6 +43,7 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
         if (!cancelled) {setInventory(null); setInventoryError(true)}
       })
     }
+
     return () => {cancelled = true}
   }, [refresh, loadInventory])
 
@@ -54,7 +59,7 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
           </div>
           <div className="flex flex-wrap gap-2">
             <HackeryButton label="Voltar" onClick={onBack} />
-            <HackeryButton label="Consultar" loading={loading} disabled={loading} onClick={() => {setLoading(true); setRefresh(value => value + 1)}} />
+            <HackeryButton disabled={loading} label="Consultar" loading={loading} onClick={() => {setLoading(true); setRefresh(value => value + 1)}} />
           </div>
         </div>
         <p className="mt-4 rounded-md border border-(--stroke-nous) p-3 text-sm text-muted-foreground">
@@ -62,22 +67,22 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
           O inventário local apresenta evidências de versão, não comprova origem binária ou compatibilidade.
           Nenhum pacote será baixado ou instalado nesta tela.
         </p>
-        <div className="mt-3 rounded-md border border-(--stroke-nous) p-3" aria-live="polite">
+        <div aria-live="polite" className="mt-3 rounded-md border border-(--stroke-nous) p-3">
           <h2 className="text-sm font-semibold">Inventário local · somente leitura</h2>
           {!loadInventory ? <p className="text-xs text-muted-foreground">Inventário nativo indisponível nesta prévia.</p>
             : inventoryError ? <p className="text-xs text-muted-foreground">Consulta local indisponível.</p>
             : !inventory ? <p className="text-xs text-muted-foreground">Consultando instalação...</p>
-            : inventory.map(item => <div key={item.component} className="mt-2 text-xs">
+            : inventory.map(item => <div className="mt-2 text-xs" key={item.component}>
               <p>{item.component === 'hermes' ? 'Hermes' : 'OpenBot'}: {item.version ?? (item.state === 'not-detected' ? 'Não detectado no caminho consultado' : 'Versão desconhecida')}</p>
               {item.commit && <p className="break-all text-muted-foreground">Commit do stamp: {item.commit}</p>}
               {item.stampDirty === true && <p className="text-muted-foreground">Stamp registra alterações locais.</p>}
               {item.configuredFeed && <p className="break-all text-muted-foreground">Feed configurado (não prova origem): {item.configuredFeed}</p>}
             </div>)}
         </div>
-        {linkError && <p role="alert" className="text-xs text-muted-foreground">Não foi possível abrir o GitHub.</p>}
-        <div aria-live="polite" aria-busy={loading} className="mt-4">
+        {linkError && <p className="text-xs text-muted-foreground" role="alert">Não foi possível abrir o GitHub.</p>}
+        <div aria-busy={loading} aria-live="polite" className="mt-4">
           {loading ? <p className="text-sm text-muted-foreground">Consultando origens autorizadas...</p> : rows.map(row => (
-            <article key={row.source.repo} className="border-b border-(--stroke-nous) py-4">
+            <article className="border-b border-(--stroke-nous) py-4" key={row.source.repo}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-base font-semibold">{row.source.name}</h2>
                 <span className="font-mono text-xs text-primary">{row.source.kind === 'fork' ? 'Fork próprio' : 'Upstream · referência'}</span>
@@ -90,18 +95,19 @@ export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: 
                 const review = upstreamReviewLinks(row.source, item)
                 const local = component ? inventory?.find(entry => entry.component === component) : undefined
                 const relation = local?.state === 'observed' && !item.prerelease ? comparePublishedVersion(local.version, item.tag) : 'unknown'
+
                 return (
-                <div key={item.tag} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm" key={item.tag}>
                   <span className="break-all font-mono">{item.tag}</span>
                   <span className="text-xs text-muted-foreground">{item.prerelease ? 'Pré-release' : 'Estável'} · {item.assets} arquivos</span>
                   {relation !== 'unknown' && <span className="text-xs text-muted-foreground">{relation === 'newer' ? 'Publicação acima da base local' : relation === 'same' ? 'Mesma versão base' : 'Publicação abaixo da base local'} · referência</span>}
                   {review && <div className="w-full space-y-1 text-xs">
                     <p className="text-muted-foreground">Triagem no fork: {review.destination}</p>
                     <div className="flex flex-wrap gap-3">
-                      <button type="button" className="underline" onClick={() => openReview(review.releaseUrl)}>Ver release</button>
-                      <button type="button" className="underline" onClick={() => openReview(review.existingIssuesUrl)}>Buscar issue</button>
-                      <button type="button" className="underline" onClick={() => openReview(review.existingPrsUrl)}>Buscar PR</button>
-                      <button type="button" className="underline" onClick={() => openReview(review.draftIssueUrl)}>Preparar avaliação</button>
+                      <button className="underline" onClick={() => openReview(review.releaseUrl)} type="button">Ver release</button>
+                      <button className="underline" onClick={() => openReview(review.existingIssuesUrl)} type="button">Buscar issue</button>
+                      <button className="underline" onClick={() => openReview(review.existingPrsUrl)} type="button">Buscar PR</button>
+                      <button className="underline" onClick={() => openReview(review.draftIssueUrl)} type="button">Preparar avaliação</button>
                     </div>
                   </div>}
                 </div>
