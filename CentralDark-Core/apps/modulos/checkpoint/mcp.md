@@ -110,6 +110,13 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   texto vazio e ausência de diálogo modal são observados. A suíte do cliente
   passou com 79 testes e 1 ignorado; o bloco C# embutido e o uso contra Notepad
   real continuam sem prova física Windows, e a quarentena permanece.
+- **Compatibilidade PowerShell 5.1 (2026-12-19):** a Casa reproduziu falha de
+  compilação do C# embutido: conflito de nome entre o parâmetro do delegate e a
+  variável local do hook, e `Environment.TickCount64` inexistente no framework
+  do Windows PowerShell 5.1. Correção no mesmo owner: parâmetro `hookHandle`,
+  variável `eventHook` e `Stopwatch.StartNew()/ElapsedMilliseconds`. Testes
+  Node locais 9/9 no owner e 79 PASS/1 SKIP na suíte; a compilação real no
+  PowerShell 5.1 continua pendente na Casa, assim como a homologação física.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
