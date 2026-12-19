@@ -13,7 +13,7 @@ const CENTRALDARK_ROOT = process.env.CENTRALDARK_ROOT || path.resolve(path.dirna
 const REPO_PATH = path.join(CENTRALDARK_ROOT, 'apps', 'modulos', 'telepainel');
 const LOG_PATH = '/var/log/telepainel-deploy/deploy.log';
 const SECRET = process.env.TELEPAINEL_DEPLOY_SECRET;
-const DISPATCHER = path.join(CENTRALDARK_ROOT, 'scripts', 'vps', 'deploy-guards-dispatcher.sh');
+const DISPATCHER = path.join(CENTRALDARK_ROOT, 'scripts/vps/deploy-guards-dispatcher.sh');
 
 if (!SECRET) {
   console.error('TELEPAINEL_DEPLOY_SECRET ausente — abortando.');

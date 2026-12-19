@@ -150,6 +150,23 @@ function caminhosCitados(texto) {
   return [...encontrados];
 }
 
+
+// A Porta runs from Core; these two explicit entrypoint references belong to
+// the verified monorepo layout, not a second Core or an arbitrary parent path.
+function existeReferencia(cited) {
+  if (cited !== "CentralDark-Core/AGENTS.md" && cited !== "apps/desktop/DESIGN.md") {
+    return existe(cited);
+  }
+  let repoRoot;
+  try {
+    repoRoot = resolve(git(["rev-parse", "--show-toplevel"]).trim());
+  } catch {
+    return existe(cited);
+  }
+  if (resolve(repoRoot, "CentralDark-Core") !== ROOT) return existe(cited);
+  return existsSync(join(repoRoot, cited));
+}
+
 function canonicos() {
   const output = [];
   const walk = (directory) => {
@@ -1196,7 +1213,7 @@ for (const entrypoint of ENTRADAS) {
   if (!existe(entrypoint)) continue;
   for (const cited of caminhosCitados(ler(entrypoint))) {
     if (/[*<>]/.test(cited)) continue;
-    if (!existe(cited)) errors.push(`CAMINHO_MORTO:${entrypoint}:${cited}`);
+    if (!existeReferencia(cited)) errors.push(`CAMINHO_MORTO:${entrypoint}:${cited}`);
   }
 }
 

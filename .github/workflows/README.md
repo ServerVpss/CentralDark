@@ -748,3 +748,13 @@ Root workflow `pr-update-branch-deterministic.yml` declares four `on` events and
 @implementado: Git text comparison ignores only terminal CR when finding added lines. The native line-ending check and independent binary/vendor/link metadata scan remain unchanged. The bridge source is byte-identical after CRLF normalization and is not changed by this commit. The MCP test combines the manifest-derived assertions with all review/quarantine, Notepad, authorized and unknown-tool assertions from the existing blocks; no runtime code, manifest or approval policy changes.
 @prova: isolated Git fixture reproduced CRLF-only false additions; terminal-CR comparison removed them and retained an actual new download line. Regression tests cover normalization, new download and changed download; full suites on the published HEAD remain pending.
 @pendente: branch protection API returned 403; ruleset list read successfully, but effective required checks remain unverified. Preserve all existing checks. #2236 overlaps the MCP test; do not modify that branch. Integrate exclusive scripts into existing repo-guards and js-tests only after causal fixes pass and required checks are inventoried. No CI topology, merge, deployment, or runtime change in this commit.
+
+## CI causal: Porta monorepo paths and existing deploy guard
+
+#OBSERVACOES#
+@owner: CI / Porta de Entrada; TelePanel existing canonical deploy guard
+@code_ref: CentralDark-Core/scripts/lupa/validar-porta-de-entrada.mjs; CentralDark-Core/scripts/lupa/validar-porta-de-entrada.test.mjs; CentralDark-Core/scripts/webhook/telepainel-deploy.mjs
+@last_updated: 2026-12-19
+@baseline: PR #2287 HEAD 49e621e5ff0296d0e240bf872a0a57112ccf10f0, job 155825866585.
+@implementado: verify the two explicit monorepo references at the actual Git root only when Core is the confirmed child; missing owners and unrelated parent paths still fail. The TelePanel dispatcher uses the same resolved path as before, with the canonical literal recognized by the existing guard. HMAC, SHA, gate-before-update, and fast-forward requirements remain unchanged.
+@prova: isolated source fixtures baseline 6/6, added regression tests fail before the correction and pass 11/11 after it; Node syntax checks exit 0; rejected mock gate prevents Git update and build. No webhook listener, live deploy or privileged command executed. Full CI at published SHA remains pending.
