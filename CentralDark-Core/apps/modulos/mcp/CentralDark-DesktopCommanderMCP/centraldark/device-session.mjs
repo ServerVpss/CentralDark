@@ -9,8 +9,8 @@ import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-19T20:45:20Z | @implementado: proteção local, reconexão e eventos restritos.
-// @pendente: dispatcher auditado e prova em dispositivo físico; @next_cursor: validar consentimento local.
+// @last_updated: 2026-12-19T20:47:32Z | @implementado: proteção local, reconexão, eventos restritos e guarda diagnóstica inativa.
+// @pendente: contrato e persistência do opt-in diagnóstico, dispatcher auditado e prova física.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const opaque = /^[A-Za-z0-9_-]{32,128}$/;
@@ -19,6 +19,17 @@ const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
 // Nomes e erros recebidos do motor/Gateway não são dados confiáveis para log.
 const logTool = name => ["start_process", "list_processes"].includes(name) ? name : "outra ferramenta";
 const logError = code => ["EPIPE", "ECONNRESET", "ETIMEDOUT", "ERR_MCP_REQUEST_TIMEOUT"].includes(code) ? code : "ERRO_LOCAL";
+
+// Preparação apenas: ainda não há concessão do Gateway nem writer de política.
+// Exigir propriedade própria impede herdar consentimento de protótipos ou do Notepad.
+export function nodeVersionDiagnosticAllowed(args, session) {
+  if (!args || typeof args !== "object" || Object.getPrototypeOf(args) !== Object.prototype ||
+      Reflect.ownKeys(args).length !== 1) return false;
+  const command = Object.getOwnPropertyDescriptor(args, "command");
+  const consent = session && typeof session === "object"
+    ? Object.getOwnPropertyDescriptor(session, "node_version_diagnostic_optin") : null;
+  return command?.value === "node --version" && consent?.value === true;
+}
 
 export function localReturnEvent(name, id, duration) {
   const tool = logTool(name);

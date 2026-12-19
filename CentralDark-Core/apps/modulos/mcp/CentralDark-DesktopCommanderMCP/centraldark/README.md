@@ -31,6 +31,17 @@ exige resposta com sucesso, chamada e estado coincidentes. A quarentena do
 Gateway e o consentimento local permanecem independentes. Testes simulados não
 comprovam execução no Windows nem logs do pacote instalado.
 
+Atualização `@code_ref` `centraldark/device-session.mjs`,
+`centraldark/test/device-session.test.mjs` · `@last_updated`
+2026-12-19T20:47:32Z: guarda preparatória para diagnóstico aceita somente o
+objeto exato `{command:"node --version"}` e exige a propriedade própria
+`node_version_diagnostic_optin: true` na sessão; não herda opt-in do Notepad.
+Essa guarda não é usada pelo dispatcher: não existe ainda mecanismo para gravar
+o opt-in nem concessão do Gateway reconciliada. Não anuncia capacidade nem
+executa o diagnóstico. A futura integração deve definir persistência,
+revogação e contrato de concessão, manter a quarentena e testar o motor real;
+fixtures não são prova física.
+
 `@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
 `@last_updated` 2026-12-18T21:01:52Z. O cliente distingue execução local de
 confirmação do Gateway, verifica HTTP e resposta da mesma chamada e repete até

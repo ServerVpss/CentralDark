@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connectDevice, fileStorage, localNotepadArguments, localReturnEvent } from "../device-session.mjs";
+import { connectDevice, fileStorage, localNotepadArguments, localReturnEvent, nodeVersionDiagnosticAllowed } from "../device-session.mjs";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,6 +11,46 @@ const pairId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
 const token = "t".repeat(43);
 const refresh = "r".repeat(43);
 const nonce = "n".repeat(32);
+
+test("guarda diagnóstica exige comando exato e opt-in próprio explícito",()=>{
+  const policy={node_version_diagnostic_optin:true};
+  assert.equal(nodeVersionDiagnosticAllowed({command:"node --version"},policy),true);
+  for(const args of [
+    {command:"node --version "}, {command:"node --version && calc"}, {command:"NODE --version"},
+    {command:"node --version",timeout_ms:5000}, {command:"node --version",shell:"cmd"},
+    {command:"node --version",[Symbol("extra")]:true}, {}, null, [], "node --version",
+    Object.create({command:"node --version"}), {get command(){throw Error("getter executado");}},
+  ]) assert.equal(nodeVersionDiagnosticAllowed(args,policy),false);
+  for(const session of [null,{}, {notepad_start_optin:true}, {node_version_diagnostic_optin:false},
+    {node_version_diagnostic_optin:"true"}, Object.create(policy),
+    {get node_version_diagnostic_optin(){throw Error("getter executado");}}])
+    assert.equal(nodeVersionDiagnosticAllowed({command:"node --version"},session),false);
+});
+
+test("diagnóstico permanece bloqueado mesmo com opt-in candidato e chamada duplicada",async()=>{
+  const id="99999999-8888-4777-8666-555555555555";
+  let engines=0; const posted=[],events=[];
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat")return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending") {
+      const call={id,tool_name:"start_process",tool_args:{command:"node --version"},claim_id:"claim-123"};
+      return Response.json({ok:true,calls:[call,call]});
+    }
+    if(path.endsWith("/result")){const body=JSON.parse(init.body);posted.push(body);return Response.json({ok:true,call:{id,status:body.status}});}
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:x=>events.push(x),
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh,node_version_diagnostic_optin:true}),save:()=>{}},
+    heartbeatMs:50000,maxHeartbeats:2,runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>{engines++;throw Error("motor não deve iniciar");}});
+  assert.equal(engines,0);
+  assert.equal(posted.length,1);
+  assert.equal(posted[0].status,"failed");
+  assert.ok(events.some(x=>x.includes("duplicada ignorada")));
+});
 
 test("start_process local exige Windows, opt-in e somente Notepad fixo",()=>{
   const env={CENTRALDARK_CASA_WRITE_ENABLED:"true",SystemRoot:"C:\\Windows"};
