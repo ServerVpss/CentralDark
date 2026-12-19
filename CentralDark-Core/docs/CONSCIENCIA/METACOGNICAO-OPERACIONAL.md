@@ -2,12 +2,39 @@
 title: "Metacognição operacional e coevolução humano–sistema"
 status: "CANÔNICO"
 date: "2026-08-14"
-updated_at: "2026-10-16T10:44:52.397Z"
+updated_at: "2026-11-03T19:58:56.203Z"
 authority: "SEGREDO/CHEFE"
 scope: "Aprendizado do scaffold operacional; não altera autoridade humana nem prova AGI"
 ---
 
 # Metacognição operacional
+
+@code_ref: scripts/lupa/diagram-route-gate.mjs
+@code_ref: scripts/lupa/diagram-route-gate.test.mjs
+@last_updated: 2026-11-03T19:58:56.203Z
+
+<!-- LINE_VISUAL_ANNOTATION_20261103 -->
+### 🧿 GitHub — erro visível onde está o código
+
+**Mesma Meta Lupa:** `scripts/lupa/diagram-route-gate.mjs` mantém o recibo JSON e a semântica do gate. Quando `GITHUB_ACTIONS=true` e a validação falha, a CLI emite **anotações nativas `::error` pelo stderr**, com `file` e `line` apenas quando a localização puder ser deduzida do arquivo lido no HEAD do PR. Caso contrário, emitir código e mensagem sem inventar linha. Testes negativos no mesmo `diagram-route-gate.test.mjs`.
+
+O PR continua sendo caderno de prova e localização; anotações **não adicionam gate novo** nem substituem a contraprova visual de Puppeteer em arquivos UI. `UNKNOWN != PASS` e `MISSING_LINE != LINE_1`.
+
+<!-- /LINE_VISUAL_ANNOTATION_20261103 -->
+
+<!-- PR_DIAGRAM_RENDERER_INTEGRATION_20261103 -->
+### 🪡 PR como caderno de diagramas — mesmo owner, todas as saídas
+
+O gate `scripts/lupa/diagram-route-gate.mjs` agora possui a opção **`--pr-preview --out-dir`**, independente da validação canônica que já existe. Para qualquer PR, a porta `.github/workflows/porta-de-entrada.yml` reutiliza o mesmo owner e o renderizador existente `skills/mermaid_render.py`, com `skills/pretty-mermaid/scripts/render.mjs`, para derivar **SVG, PNG e ASCII do mesmo `.mmd`**. Se o PR trouxer Mermaid explícito, preservar sua fonte; se não trouxer, o **Grafo Vivo** `scripts/grafo-vivo/mermaid-core.mjs` gera somente o grafo de explicação da revisão, com fingerprint e checagem das conexões. O Excalidraw existente `scripts/lupa/diagram-route-excalidraw.mjs` continua como saída derivada separada, **sem alteração nos desenhos canônicos**.
+
+A primeira escolha automática privilegia **PNG para telas**, **ASCII para scripts/CLI** e **SVG para explicação geral**; a exportação tenta **os três**. GitHub Actions salva `.mmd`, `.svg`, `.png`, `.txt` e `receipt.json` com HEAD do PR, tamanho e SHA-256. O formato Mermaid também aparece na aba de resumo do check. `RENDER_SOURCE != SOURCE_PROVEN`, `FILE_EXISTS != VISUALLY_REVIEWED`: falha de renderização fica YELLOW e não é um novo bloqueio global de merge.
+
+**Isolamento:** não chamar modelos generativos automaticamente no gate, não enviar topologia privada a Kroki sem `--allow-remote`, não instalar dependências silenciosamente no runner. Qualquer modelo pode contribuir com Mermaid ou imagens próprias já autorizadas, anexadas no mesmo PR; o gate não inventa proveniência de imagem.
+
+**Testes incrementais:** `scripts/lupa/diagram-route-gate.test.mjs` contém provas de preservação do Mermaid fornecido, seleção automática e nomes dos artefatos. São testes descritos no código; **CI ainda precisa executar no HEAD exato**.
+
+<!-- /PR_DIAGRAM_RENDERER_INTEGRATION_20261103 -->
+
 
 <!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
 **!EVOLVE — cristalização incremental:** [RULES.md — EVOLVE](../../RULES.md#evolve) aponta para [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Aprendizado do scaffold não exige conclusão da missão: rever o último cristal pertinente, medir e contraprovar no mesmo alvo, preservar o último verde e persistir somente o delta útil com proveniência. Para alegação longitudinal, aplicar os verificadores de evolução já existentes na META-LUPA. Não confundir uma sequência de mudanças com uma sequência de ganhos.
