@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/tests-os.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T07:34:19.729Z
 name: OS-specific tests
 
 # Runs the tests that can only be trusted on their own host OS.
@@ -11,7 +15,7 @@ name: OS-specific tests
 # reproducing any of the OS behaviour that branch exists for. This workflow
 # is where those markers actually execute:
 #
-#   macos    → ``-m platforms``    on macos-15
+#   macos    → existing upstream ``-m platforms`` checks retained pending scope-specific classification
 #   windows  → ``-m platforms``    on windows-2025 and windows-11-arm
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
@@ -106,6 +110,11 @@ jobs:
             timeout: 120
             slice: 2/2
     steps:
+      - name: Enable Git long paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
@@ -259,6 +268,11 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 120
     steps:
+      - name: Enable Git long paths on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:

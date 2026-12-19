@@ -59,6 +59,21 @@ def inspect_external_runner_dependencies(root):
     return findings
 
 
+def git_worktree_identity(root):
+    """Return the physical Git root and native prefix of a worktree directory."""
+    git = ['git', '-C', str(root), 'rev-parse']
+    git_root = Path(subprocess.check_output(
+        [*git, '--show-toplevel'], encoding='utf-8').rstrip('\r\n')).resolve()
+    raw = subprocess.check_output([*git, '--show-prefix'], encoding='utf-8').rstrip('\r\n')
+    prefix = raw.removesuffix('/')
+    parts = prefix.split('/') if prefix else []
+    if (raw and not raw.endswith('/') or
+            any(part in ('', '.', '..') or '\\' in part for part in parts) or
+            not os.path.samefile(git_root.joinpath(*parts), root)):
+        raise ValueError('GIT_CORE_PREFIX_INVALID')
+    return git_root, prefix
+
+
 def inspect_workflow_locations(root):
     """Definition identity and GitHub entrypoint materialization are different facts."""
     root = root.resolve()
@@ -245,8 +260,8 @@ def self_test_locations():
         missing.mkdir()
         try:
             resolve_contract_root(str(missing))
-        except RuntimeError:
-            pass
+        except RuntimeError as exc:
+            assert str(exc) == 'CENTRALDARK_REPO_ROOT_NOT_FOUND', str(exc)
         else:
             raise AssertionError('invalid root accepted')
     print('PORTABLE_WORKFLOW_LOCATIONS_SELF_TEST=PASS')
@@ -578,6 +593,15 @@ def self_test_deviations():
 
 
 args = sys.argv[1:]
+if len(args) == 2 and args[0] in ('--git-core-identity', '--git-path-identity'):
+    try:
+        root = resolve_contract_root(args[1]) if args[0] == '--git-core-identity' else Path(args[1]).resolve()
+        git_root, prefix = git_worktree_identity(root)
+    except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as exc:
+        print(json.dumps({'status': 'UNKNOWN', 'reason': type(exc).__name__}))
+        sys.exit(2)
+    print(json.dumps({'git_root': str(git_root), 'core_prefix': prefix}))
+    sys.exit(0)
 if args == ['--self-test-deviations']:
     self_test_deviations()
     sys.exit(0)
@@ -1998,15 +2022,17 @@ check('.agents/skills/knowledge-compiler/SKILL.md',[
 check('.agents/skills/vector-memory/SKILL.md',classification='CONTRACT_EXISTS_RUNTIME_NOT_PROVEN')
 check('.github/workflows/porta-de-entrada.yml',[
  'WORKFLOW_REUSE_REQUIRED=1','GLOBAL_CONTINUITY_NON_BLOCKING=1','ANY_BRANCH_PUSH_GATED=1',
- 'GITHUB_HOSTED_RUNNER_ALLOWED=0','SELF_HEALING_CONTRACT_REQUIRED=1'
+ 'GITHUB_HOSTED_RUNNER_ALLOWED=1','SELF_HEALING_CONTRACT_REQUIRED=1'
 ])
 check('.github/workflows/autonomia-promocao.yml',['Juiz determinístico','github-pr-confirmado-label.mjs'])
 check('docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/UPDATE-BRANCH-RUNNER-LOCK.yml',[
- 'UPDATE_BRANCH_RUNNER_LOCK: SELF_HOSTED_VPS_PROVEN',
- 'required_runner: [self-hosted, Linux]',
+ 'UPDATE_BRANCH_RUNNER_LOCK: GITHUB_HOSTED_ISOLATED',
+ 'required_runner: ubuntu-24.04',
  'SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE: true',
  'SELF_HOSTED_VPS_PROVEN: true',
- 'SELF_HOSTED_REQUIRED_FOR_24_7: true',
+ 'SELF_HOSTED_REQUIRED_FOR_24_7: false',
+ 'SELF_HOSTED_REQUIRES_WORKFLOW_ALLOWLIST: true',
+ 'hostinger_required: false',
  'HYBRID_MODE_PENDING_VPS_PROOF: false',
  'CHEFE_EXPLICIT_AUTHORIZATION_FOR_VPS_SELF_HOSTED: true',
 ], classification='UPDATE_BRANCH_RUNNER_LOCK_CONTRACT')
@@ -2019,9 +2045,12 @@ check('.github/workflows/pr-update-branch-deterministic.yml',[
  "TOOL_REF_RAW: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'main' }}",
  'tool_ref: ${{ steps.plan.outputs.tool_ref }}',
  'ref: ${{ needs.preflight.outputs.tool_ref }}',
- 'runs-on: [self-hosted, Linux]',
- 'UPDATE_BRANCH_RUNNER_LOCK=SELF_HOSTED_VPS_BECAUSE_HOSTED_BILLING_BLOCKED',
- 'SELF_HOSTED_REQUIRED_FOR_24_7=true',
+ 'runs-on: ubuntu-24.04',
+ "github.ref == 'refs/heads/main'",
+ 'core=.ci-house/CentralDark-Core',
+ 'node "$core/scripts/github/update-branch-deterministic.mjs"',
+ 'UPDATE_BRANCH_RUNNER_LOCK=GITHUB_HOSTED_ISOLATED',
+ 'SELF_HOSTED_ALLOWED_ONLY_WHEN_PROVEN_ONLINE_AND_AUTHORIZED=true',
  'CLAIM_SCOPE=PR_SYNC_TO_MAIN',
  'CHECKS_SCOPE=OBSERVATION_ONLY_NOT_PROMOTION_PROOF',
  'SYNC_CLAIM_AND_CI_OBSERVATION_ARE_SEPARATE=true',
