@@ -211,3 +211,13 @@ A linha de estado não repete o código enquanto o diálogo de confirmação est
 
 **NEXT_CURSOR:** CHEFE clicar em `https://admin.centralldark.com/mcp-autorizar`; conferir retorno OAuth com `state`/`scope` preservados e `AUTHORIZATION_PROVED`.
 <!-- /MCP_SUPABASE_PUBLISHABLE_KEY_DIVERGENCE_20261118 -->
+
+
+### 2026-12-19 — confirmação nativa sem segunda etapa de navegador (continuação #2312)
+
+- O owner Tauri já inicia e aprova o desafio pela API nativa: `RemoteAgentLogin.tsx` → `approve_remote_pairing` em `session_vault.rs`. O clique humano local é obrigatório; a rota web permanece para consumidores externos.
+- Causa adicional observada no `BridgePanel.jsx`: o callback de confirmação descartava o retorno `AUTH_RESULT_PENDING` e incluía uma consulta de status na mesma operação. A falha de leitura podia ser apresentada como falha de aprovação; o recibo de aprovação era perdido mesmo quando a leitura retornava normalmente.
+- Delta: devolver diretamente o resultado nativo ao executor de ações, usar o monitor já existente para leitura posterior, fechar o diálogo somente após `PAIRED_VERIFIED` e orientar a confirmação nesta tela. Não abrir navegador, não gerar novo desafio, não modificar cofres nem autorizar ferramentas remotas.
+- Teste de contrato no arquivo de regressão existente; execução e readback do novo HEAD pendentes. CI da base [50445681839](https://github.com/ServerVpss/CentralDark/actions/runs/50445681839) e do HEAD anterior [50447754553](https://github.com/ServerVpss/CentralDark/actions/runs/50447754553) falharam em guardas, Python e Windows. Pareamento do HEAD anterior [50447754500](https://github.com/ServerVpss/CentralDark/actions/runs/50447754500) preservado como prova histórica, não como aprovação do novo SHA.
+- Casa: sonda somente leitura sem processo SegredoAgenteRemoto/aliases conhecidos; nenhuma janela aberta e nenhum novo pareamento iniciado. A origem histórica da janela Chrome da captura não foi comprovada.
+- NEXT_CURSOR: executar regressão do HEAD e conferir gates obrigatórios; homologar clique local e readback no pacote efetivamente consumido, sem aprovação automática. FIXED_POINT=PENDENTE.

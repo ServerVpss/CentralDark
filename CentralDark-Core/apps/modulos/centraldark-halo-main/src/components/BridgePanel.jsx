@@ -503,7 +503,7 @@ export default function BridgePanel({ centralDark }) {
         name,
         state: complete ? "pass" : "running",
         text: result.state === "AUTH_RESULT_PENDING" ? "Confirmação enviada. Aguardando o dispositivo concluir o vínculo."
-          : result.code ? "Confira o código e confirme o vínculo no MCP."
+          : result.code ? "Confira o código e confirme o vínculo nesta tela."
           : result.state === "LOCAL_TOKEN_UNVERIFIED" ? "Estamos verificando o dispositivo."
           : result.state === "PAIRED_VERIFIED" ? "Dispositivo vinculado." : complete ? "Ação concluída." : "Aguardando confirmação.",
       });
@@ -550,6 +550,9 @@ export default function BridgePanel({ centralDark }) {
   const tailscaleState =
     tailscale.available && tailscale.state === "Running" ? "pass" : "pending";
   const pairingVerified = status.pairing?.state === "PAIRED_VERIFIED";
+  useEffect(() => {
+    if (pairingVerified) setPairingDialogOpen(false);
+  }, [pairingVerified]);
   const deviceId = status.pairing?.deviceId;
   const subscribeRealtime = centralDark.subscribeRealtime;
   useEffect(() => {
@@ -708,11 +711,7 @@ export default function BridgePanel({ centralDark }) {
           </div>
           <div className="pairing-option-buttons">
             <button type="button" onClick={() => setPairingDialogOpen(false)}>Cancelar</button>
-            <button type="button" disabled={!centralDark.canPair || !status.pairing?.code || (action?.name === "confirmar-codigo" && action.state === "running")} onClick={() => runAction("confirmar-codigo", async (traceId) => {
-              await centralDark.confirmPair(traceId);
-              const current = await refresh();
-              if (current.pairing?.state === "PAIRED_VERIFIED") setPairingDialogOpen(false);
-            })}><ShieldCheck size={17} /> Confirmar vínculo</button>
+            <button type="button" disabled={!centralDark.canPair || !status.pairing?.code || (action?.name === "confirmar-codigo" && action.state === "running")} onClick={() => runAction("confirmar-codigo", (traceId) => centralDark.confirmPair(traceId))}><ShieldCheck size={17} /> Confirmar vínculo</button>
           </div>
         </div>
       )}

@@ -441,6 +441,11 @@ test('Cockpit mostra o codigo da tentativa e exige clique humano',async()=>{
   assert.match(bridgePanel,/!\["DEVICE_REPAIR_REQUIRED", "LOCAL_TOKEN_UNVERIFIED"\]\.includes\(status\.pairing\?\.state\)/);
   assert.match(bridgePanel,/action\?\.name === "confirmar-codigo" && action\.state === "running"/);
   assert.match(bridgePanel,/Confirmação enviada/);
+  // O clique local devolve o recibo do Rust; a leitura posterior pertence ao monitor.
+  assert.match(bridgePanel,/runAction\("confirmar-codigo", \(traceId\) => centralDark\.confirmPair\(traceId\)\)/);
+  assert.match(bridgePanel,/confirme o vínculo nesta tela/);
+  assert.doesNotMatch(bridgePanel,/runAction\("confirmar-codigo", async \(traceId\) =>/);
+  assert.match(bridgePanel,/if \(pairingVerified\) setPairingDialogOpen\(false\)/);
   assert.match(page,/"pair_nonce"/);
   assert.match(page,/type="hidden" name="pair_code"/);
   assert.match(page,/Confirmar pareamento/);
