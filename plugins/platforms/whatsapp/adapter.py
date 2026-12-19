@@ -17,6 +17,7 @@ from typing import Dict, Optional, Any
 from gateway.platforms._shared import (
     apply_yaml_bridge as _apply_yaml_bridge, extra_or_secret as _extra_or_secret, get_scoped_secret, send_error
 )
+from gateway.platforms.helpers import list_whatsapp_session_channels
 from gateway.platforms.send_targets import StandaloneSendPolicy, regex_stripped_parser
 from hermes_cli._subprocess_compat import windows_detach_flags
 from hermes_cli.process_identity import release_process_group_once_empty, spawn_owned
@@ -1322,8 +1323,7 @@ class WhatsAppAdapter(WhatsAppBehaviorMixin, BasePlatformAdapter):
         if not isinstance(groups, list):
             return None
 
-        from gateway.channel_directory import _build_from_sessions
-        historic = await asyncio.to_thread(_build_from_sessions, "whatsapp")
+        historic = await list_whatsapp_session_channels()
         allowed = self._group_allow_from
         by_id = {}
         for entry in historic:
