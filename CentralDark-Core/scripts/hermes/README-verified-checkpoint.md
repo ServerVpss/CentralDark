@@ -207,3 +207,90 @@ INTENÇÃO_VIVA → ÚLTIMO_VERIFIED → NEXT_CURSOR
 \`\`\`
 
 **Status comprovado:** runtime local + teste de falha/recovery + 3 testes automatizados + código e testes publicados na main. **Não foi afirmado que todas as chamadas arbitrárias do Hermes geram checkpoint automaticamente**; hoje o contrato atua no executor \`run/plan\`.
+
+<!-- CENTRALDARK_HERMES_NATIVE_CONTINUITY_PROOF_20261219 -->
+## 9. Prova na Casa: executor instalado e mesma sessão Hermes — 19/12/2026
+
+#OBSERVACOES#: owner `scripts/hermes/verified-checkpoint.py`; documentação neste README;
+coordenação SOL; autorização SEGREDO/CHEFE; execução da prova pelo terminal nativo do
+Hermes; observação do teste em `2026-12-19T19:25:14.588997+00:00`.
+Escopo: instalação restrita e consumo do executor de planos com dependências declaradas.
+
+### Causa e correção conferidas
+
+A fonte publicada em [`f55fdec7ab638db9eb043e21a05f7e93f64b27d5`](https://github.com/ServerVpss/CentralDark/commit/f55fdec7ab638db9eb043e21a05f7e93f64b27d5)
+já continha a integração. As cópias usadas na Casa ainda não continham
+`execute_dependency_plan` e `resolve_execution_continuity`.
+
+Foram sincronizados somente os dois arquivos abaixo, na instalação
+`%LOCALAPPDATA%/hermes/hermes-agent/` e no checkout `F:/CentralDark/`.
+A operação usou `hermes_cli.update_lock.UpdateLock.acquire()` com retorno verdadeiro,
+backup verificado, substituição atômica, liberação da trava e readback final
+dos quatro arquivos. O restante dos checkouts foi preservado; esta prova não
+declara atualização global dos seus HEADs Git.
+
+| Arquivo relativo ao repositório | SHA-256 instalado e relido |
+| --- | --- |
+| `CentralDark-Core/scripts/hermes/verified-checkpoint.py` | `abb1885b4b5cd2c6eca3bd237a655c835a6ef2076dbdb37d5ce739c140f81c02` |
+| `CentralDark-Core/scripts/trigger-fabric/centraldark_master_cycle.py` | `c1b37467ec3dc2fbafda948ebacded1d0413127bf91a153fd41ed21cb0f70eea` |
+
+### Consumo e efeito no Hermes
+
+A sessão anterior foi identificada pelo export nativo, incluindo o pedido de
+continuidade já executado. Foi retomada pelo identificador exato com
+`chat --resume ID --query-file ... --oneshot --format stream-json`, sem novo login.
+A invocação CLI preservou a mesma sessão e seu histórico; não é prova de recarga
+de módulos em memória de um processo anterior.
+
+O stream registrou uma chamada efetiva do terminal para executar o script de
+prova, resultado da ferramenta com exit 0 e evento final com o mesmo
+`session_id` e exit 0. O identificador privado permanece no recibo local;
+seu SHA-256 é `bac84a77fb7ced038c86736137873a052055bef1f7322c76743507b98acb423d`.
+
+O teste chamou o wrapper da instalação real. Os marcadores e checkpoints foram
+isolados em uma pasta temporária própria, sem substituir a missão corrente de
+outro trabalho. A coordenação releu os efeitos e um revisor independente releu
+o artefato de prova completo.
+
+| Critério | Resultado observado |
+| --- | --- |
+| Gate de teste fechado | Etapa do gate falhou de forma controlada; plano retornou 1. |
+| Frente independente | Executou uma vez, apesar do gate fechado. |
+| Frente dependente | `WAIT_DEPENDENT_ACTION`; nenhum efeito antecipado. |
+| Retomada após liberar somente o gate do teste | Concluiu; a frente independente permaneceu com contagem 1. |
+| Nova chamada do plano já concluído | Nenhuma etapa repetida; contagens independente/dependente = 1/1. |
+| Integridade e contraprova | `HASH_CHAIN_PASS`; uma cópia adulterada foi rejeitada com exit 3. |
+
+O artefato marcou **6/6 verificações verdadeiras**, **3 etapas verificadas** e
+**4 eventos**, preservando a falha controlada no histórico.
+Códigos das fases: `[1, 0, 0, 0, 3]`; os códigos 1 e 3 são os resultados
+esperados das duas contraprovas negativas.
+Próximo cursor do plano: `COMPLETO`.
+Receipt SHA-256 do último checkpoint:
+`4b9da5402535b84061f0a4adcdb98606cffcc6562215bd61e54632507af14a94`.
+
+### Custódia, limpeza e aprendizado
+
+Recibo privado no Hermes:
+`logs/update_receipts/centraldark-continuity-f55fdec7ab63.json`, relativo a
+`HERMES_HOME`. Evidência preservada no arquivo vizinho
+`centraldark-continuity-f55fdec7ab63-evidence.zip`: **36 arquivos**, inventário e
+conteúdo integralmente conferidos; SHA-256
+`e0a562c6a86f346cf27018ee0056c5ccea073c1905b1413b4f0eaf13833b18e0`.
+As quatro cópias anteriores continuam em
+`backups/centraldark-continuity/f55fdec7ab638db9eb043e21a05f7e93f64b27d5/`,
+relativo a `HERMES_HOME). Os temporários desta prova foram removidos depois de
+conferir o arquivo de evidências e o encerramento do processo nativo.
+
+Aprendizado reutilizável: publicação, instalação e consumo são provas distintas.
+A lista filtrada por `--source cli` não inclui a sessão `oneshot` usada neste
+caso; a enumeração geral e o export com redação permitiram recuperar a sessão
+exata. Se a consulta de retorno remoto falhar, recuperar a saída persistida pela
+rota autorizada antes de repetir uma ação de efeito incerto.
+
+**Fechamento deste escopo: APROVADO.** A automação comprovada está nos planos que
+declaram `depends_on` e chamam o executor existente. O teste não demonstra
+interceptação global de todas as ferramentas, diagnóstico autônomo de causas ou
+permissão adicional; investigação e correção continuam sob o agente e o owner
+autorizados.
+<!-- /CENTRALDARK_HERMES_NATIVE_CONTINUITY_PROOF_20261219 -->
