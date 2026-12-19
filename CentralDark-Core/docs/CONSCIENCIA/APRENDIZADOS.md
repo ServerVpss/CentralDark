@@ -7,6 +7,18 @@ updated: 2026-08-27
 
 {{FILE:/tmp/pr316/aprendizados.md}}
 
+<!-- NEUROLINK_GLOBAL_BEGIN -->
+## 🧠 NeuroLink global — duas frentes
+
+- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
+- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
+- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
+- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
+- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
+
+<!-- NEUROLINK_GLOBAL_END -->
+
+
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 ## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
 
@@ -307,19 +319,6 @@ CHEFE determinou cristalizar integralmente a execução que atravessou GitHub, t
 - **Limites:** nenhum segredo, porta, serviço, SSH config ou runtime alterado na reconciliação; prova de consumo da nova documentação pelos executores locais ainda pendente. Registrar esta seção complementar sem renumerar NeuroLink ou criar outra Skill/owner.
 - **NEXT_CURSOR:** validar consumo do mapa por agentes e corrigir DNS/binding Hermes pela rota administrativa autorizada, sem repetir a sondagem bloqueada nem promover o PR implicitamente.
 <!-- /CENTRALDARK_APRENDIZADO_MAPA_CURRENT_SSH_CONTABO_20261206 -->
-
-<!-- NEUROLINK_GLOBAL_BEGIN -->
-## 🧠 NeuroLink global — duas frentes
-
-- **Gênese histórica:** `L000` = aprendizado legado `#0 — Conhecimento só existe se está no repo ou no Mega Painel`, preservado em `docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md`.
-- **Frente A — histórico completo:** cada seção deste arquivo possui `GLOBAL_LINEAGE_UID`, `PREV_GLOBAL_UID` e `NEXT_GLOBAL_UID`; números legados duplicados não são renumerados e lacunas antigas não são preenchidas com conteúdo inventado.
-- **Frente B — cognitivo determinístico:** do `#115` em diante, além da linhagem global, vale a cadeia estrita `N-1 ← N → N+1` do NeuroLink cognitivo.
-- **Manifesto executável:** `docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
-- **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
-
-<!-- NEUROLINK_GLOBAL_END -->
-
-
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
 ## 🪬 !DELTAÚTIL — interface principal moderna não atualiza automaticamente todas as janelas (24/11/2026)
 
@@ -3968,6 +3967,16 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
 - **Aprendizado:** `LEARNED_AND_CONFIRMED => PERSIST_BEFORE_REPORT`. Quando uma execução, teste, aprovação do CHEFE ou correção produzir aprendizado operacional reutilizável, a ordem obrigatória é: owner existente → APRENDIZADOS → LEMBRANCAS → índice/linhagem existente → readback → somente então relatar o aprendizado no chat. A resposta não substitui persistência.
 - **Escopo:** vale para código, React/HMR, site, documentação, runtime, reconciliação e métodos operacionais. Não criar documento, memória, writer ou índice paralelo.
 - **Contraprova:** se a persistência não puder ser executada ou provada, relatar `REGISTRO=UNKNOWN/BLOQUEADO`; nunca dizer que o aprendizado foi salvo.
+
+<!-- CENTRALDARK_CRISTAL_YAML_HUD_HYBRID_20261124 -->
+**Delta aprendido em 24/11/2026 (L229B, sem novo número NeuroLink):**
+- **Intenção aprovada:** primeira resposta/reancoragem da missão mostra YAML BOOT → LEIA com SHAs reais e, imediatamente abaixo, o HUD da mesma missão. Cada resposta operacional relevante mantém fio/MISSION_ID, PR/commit verificados, dimensões/checkpoints numerados 🟢/🟡/🔴/⚪, barra só com total comprovável, LAST_PROVEN, Próximo passo e FIXED_POINT. Pergunta simples fica curta e não reseta o fio.
+- **Recuperação híbrida:** conector oficial GitHub → conector CentralDark/MCP → gh autenticado da Casa. O agente hospedeiro chama as tools dos conectores; o script Python apenas faz o fallback gh local. Exigir path, conteúdo e Git blob SHA dos dois arquivos; identificar PR/corpo/commits/comentários por MISSION_ID, não por data do último PR; reconciliar com checkpoint local verificado do Hermes. Checkbox de PR != prova de execução.
+- **Comunicação humana:** bot em PT-BR simples; 'Recuperei pelo GitHub', 'Recuperei pela CentralDark', 'Recuperei pela Casa' ou 'Ainda não consegui acessar; a missão foi preservada'. Erros técnicos e IDs de diagnóstico pertencem ao recibo, nunca ao aviso principal. O ChatGPT usa painel/tabela/barra quando a interface permite; Hermes/CLI/Telegram usam Markdown equivalente. Uma missão, um HUD, um cursor.
+- **Provas e fronteiras observadas:** PR #2171, commit 9d24ccc0d869a2c870ccc4868c5f8967788884da, 13/13 testes em cópia isolada da Casa, leitura real do GitHub oficial e do gh Casa, dois SHAs dos arquivos e comentário do PR conferidos. O MCP CentralDark apresentou erro interno. O carregador nativo do Hermes encontrou a Skill Mãe e consumiu os marcadores híbrido + YAML/HUD; a resposta do modelo Hermes e a adoção em novo chat ChatGPT continuam sem contraprova. CI do GitHub startup_failure; main não recebeu merge. 397 alterações locais da Casa foram preservadas. **DOCUMENTADO != CONSUMIDO; TESTE ISOLADO != RUNTIME; CHECKBOX != PROVA.**
+- **Owner/reuso:** AGENTS.md, CENTRALDARK_AI_BOOT.yaml, LEIA-ME-IA.md, SOUL-SOL.md, padrão de resposta, Skill Mãe e scripts/trigger-fabric/centraldark_full_trigger_boot.py. Memória em mem/index.md, lembrança contextual em docs/CONSCIENCIA/LEMBRANCAS/README.md, índice derivado no BRAIN e handoff em docs/CONTINUIDADE/proxima-ia.md. Readback da missão: https://github.com/ServerVpss/CentralDark/pull/2171#issuecomment-7137279078.
+- **Próximo passo:** comprovar a resposta real do Hermes e do novo chat; depois corrigir MCP/CI, sincronizar com main e fechar FIXED_POINT somente com contraprova.
+<!-- /CENTRALDARK_CRISTAL_YAML_HUD_HYBRID_20261124 -->
 
 
 ### 234. Ouro de branch só é apagado depois de absorção causal, teste e readback
