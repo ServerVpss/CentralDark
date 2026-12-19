@@ -195,6 +195,7 @@ use std::time::Duration;
 
 const AUTH_ORIGIN: &str = "https://supabase.centralldark.com";
 const SESSION_FILE_NAME: &str = "supabase-session.selfhost.dpapi";
+const DEVICE_AUTH_FILE_NAME: &str = "device-auth.selfhost.dpapi";
 const MCP_ORIGIN: &str = "https://mcp.centralldark.com";
 const MCP_PAIR_CONSENT_PATH: &str = "/mcp-autorizar";
 const MCP_PAIRING_ROUTE_HEADER: &str = "x-centraldark-pairing-route";
@@ -226,7 +227,7 @@ mod mcp_pair_consent_tests {
 
 #[cfg(test)]
 mod shared_supabase_auth_tests {
-    use super::{AUTH_ORIGIN, SESSION_FILE_NAME};
+    use super::{AUTH_ORIGIN, DEVICE_AUTH_FILE_NAME, SESSION_FILE_NAME};
     use serde_json::Value;
 
     #[test]
@@ -243,6 +244,12 @@ mod shared_supabase_auth_tests {
     fn selfhost_session_file_does_not_overwrite_the_legacy_vault() {
         assert_eq!(SESSION_FILE_NAME, "supabase-session.selfhost.dpapi");
         assert_ne!(SESSION_FILE_NAME, "supabase-session.dpapi");
+    }
+
+    #[test]
+    fn selfhost_device_auth_file_does_not_reuse_legacy_device_grant() {
+        assert_eq!(DEVICE_AUTH_FILE_NAME, "device-auth.selfhost.dpapi");
+        assert_ne!(DEVICE_AUTH_FILE_NAME, "device-auth.dpapi");
     }
 
     #[test]
@@ -288,11 +295,17 @@ static PAIRING_FLOW_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> =
 
 static PENDING_REMOTE_PAIR: PairMutex<Option<PendingRemotePair>> = PairMutex::new(None);
 
+/// #OBSERVACOES# @owner: Agente Remoto / cofre DPAPI de dispositivo
+/// @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
+/// @last_updated: 2026-12-19T04:55:00Z
+/// @implementado: autorização do dispositivo self-hosted separada do arquivo legado.
+/// @pendente: reautorizar o dispositivo após confirmar a identidade da conta.
+/// @next_cursor: testar o novo cofre sem ler ou copiar o DPAPI legado.
 fn device_auth_file() -> Result<PathBuf, String> {
     let mut path = dirs::data_local_dir().ok_or("LOCAL_DATA_UNAVAILABLE")?;
     path.push("CentralDark");
     path.push("AgenteRemoto");
-    path.push("device-auth.dpapi");
+    path.push(DEVICE_AUTH_FILE_NAME);
     Ok(path)
 }
 
