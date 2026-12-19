@@ -28,7 +28,7 @@ const CENTRALDARK_REPO = "ServerVpss/CentralDark";
 const promotionSha = z.string().regex(/^[0-9a-f]{40}$/i).transform(value => value.toLowerCase());
 const promotionPaths = z.array(z.string().min(1).max(1200)
     .refine(value => !value.startsWith("/") && !value.includes("\\") &&
-        value.split("/").every(part => part && part !== "." && part !== ".."), "Invalid repo-relative path")).max(40);
+    value.split("/").every(part => part && part !== "." && part !== ".."), "Invalid repo-relative path")).max(40);
 const promotionWriters = new Set();
 function requirePromotionAdmin(ctx) {
     const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/));
@@ -40,24 +40,29 @@ function requirePromotionAdmin(ctx) {
 }
 function promotionRepo(input) {
     const normalized = gh.normalizeRepoRef(input.owner ?? config.github.owner, input.repo ?? config.github.repo);
-    if (normalized.fullName.toLowerCase() !== "servervpss/centraldark") throw new Error("CENTRALDARK_REPO_REQUIRED");
+    if (normalized.fullName.toLowerCase() !== "servervpss/centraldark")
+        throw new Error("CENTRALDARK_REPO_REQUIRED");
     return normalized;
 }
 async function executePromotion(input, ctx) {
     requirePromotionAdmin(ctx);
     const { owner, repo } = promotionRepo(input);
-    if (!input.expectedHeadSha || !input.expectedBaseSha) throw new Error("EXPECTED_HEAD_AND_MAIN_SHA_REQUIRED");
-    if (input.mode === "admin" && !input.adminReason?.trim()) throw new Error("EXPLICIT_ADMIN_REASON_REQUIRED");
+    if (!input.expectedHeadSha || !input.expectedBaseSha)
+        throw new Error("EXPECTED_HEAD_AND_MAIN_SHA_REQUIRED");
+    if (input.mode === "admin" && !input.adminReason?.trim())
+        throw new Error("EXPLICIT_ADMIN_REASON_REQUIRED");
     const target = input.candidateSha ?? input.expectedHeadSha;
     const key = owner.toLowerCase() + "/" + repo.toLowerCase() + "#main";
-    if (promotionWriters.has(key)) return ok({ ok: false, status: "PROMOTION_WRITER_BUSY" });
+    if (promotionWriters.has(key))
+        return ok({ ok: false, status: "PROMOTION_WRITER_BUSY" });
     promotionWriters.add(key);
     try {
         let state = await gh.promotionState(ctx.token, owner, repo, input.pullNumber);
         const validScope = current => current.baseRef === "main" &&
             current.baseRepo?.toLowerCase() === "servervpss/centraldark" &&
             current.headRepo?.toLowerCase() === "servervpss/centraldark" && current.headRef !== "main";
-        if (!validScope(state)) return ok({ ok: false, status: "PR_SCOPE_MISMATCH", ...state });
+        if (!validScope(state))
+            return ok({ ok: false, status: "PR_SCOPE_MISMATCH", ...state });
         if (state.merged && state.headSha === target) {
             return ok(await gh.promotionVerify(ctx.token, owner, repo, input.pullNumber, target, input.paths ?? []));
         }
@@ -68,7 +73,8 @@ async function executePromotion(input, ctx) {
         // Probe administrative authority before changing even the PR branch.
         if (input.mode === "admin") {
             const routes = await gh.promotionRoutes(ctx.token, owner, repo);
-            if (!routes.administrativeMerge) return ok({ ok: false, status: "ADMIN_ROUTE_UNAVAILABLE", routes });
+            if (!routes.administrativeMerge)
+                return ok({ ok: false, status: "ADMIN_ROUTE_UNAVAILABLE", routes });
         }
         if (state.headSha !== target) {
             const candidate = await gh.promotionCommit(ctx.token, owner, repo, target);
@@ -77,7 +83,8 @@ async function executePromotion(input, ctx) {
             }
             try {
                 await gh.promotionAdvanceHead(ctx.token, owner, repo, state.headRef, target);
-            } catch {
+            }
+            catch {
                 // No blind retry: read GitHub to distinguish rejected and uncertain writes.
             }
         }
@@ -91,20 +98,23 @@ async function executePromotion(input, ctx) {
         const route = input.mode === "admin" ? "GH_CLI_ADMIN" : "GITHUB_REST_OR_BOUND_CLI";
         let mutationOutcome = "RETURNED";
         try {
-            if (input.mode === "admin") await gh.promotionAdminMerge(ctx.token, owner, repo, input.pullNumber, mergeInput);
-            else await gh.mergePullRequest(ctx.token, owner, repo, input.pullNumber, mergeInput);
-        } catch {
+            if (input.mode === "admin")
+                await gh.promotionAdminMerge(ctx.token, owner, repo, input.pullNumber, mergeInput);
+            else
+                await gh.mergePullRequest(ctx.token, owner, repo, input.pullNumber, mergeInput);
+        }
+        catch {
             mutationOutcome = "ERROR_OR_UNCERTAIN";
         }
         // The readback is authoritative even if the mutation command returned an error.
         const proof = await gh.promotionVerify(ctx.token, owner, repo, input.pullNumber, target, input.paths ?? []);
         return ok({ ...proof, route, mutationOutcome, adminOverride: input.mode === "admin",
             writerScope: key, correlationId: ctx.correlationId });
-    } finally {
+    }
+    finally {
         promotionWriters.delete(key);
     }
 }
-
 export const CENTRALDARK_BRANCH_PURPOSES = Object.freeze([
     "PR_REQUIRED",
     "REMOTE_CI_REQUIRED",
@@ -345,7 +355,8 @@ export const githubWriteTools = [
             paths: promotionPaths.optional(),
         }),
         handler: async (input, ctx) => {
-            if (input.mode === "admin" || input.candidateSha || input.expectedBaseSha) return executePromotion(input, ctx);
+            if (input.mode === "admin" || input.candidateSha || input.expectedBaseSha)
+                return executePromotion(input, ctx);
             return ok(await gh.mergePullRequest(ctx.token, input.owner ?? config.github.owner, input.repo ?? config.github.repo, input.pullNumber, {
                 commit_title: input.commitTitle,
                 commit_message: input.commitMessage,
