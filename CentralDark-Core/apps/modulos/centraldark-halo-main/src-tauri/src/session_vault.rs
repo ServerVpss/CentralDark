@@ -2,7 +2,7 @@
 //! Uses Windows DPAPI (CryptProtectData/CryptUnprotectData), not a second auth provider.
 //! Stores only a Supabase session; NEVER a password or service-role credential.
 use serde_json::Value;
-use std::{fs, path::PathBuf};
+use std::{fs, path::PathBuf, sync::atomic::{AtomicBool, Ordering}};
 
 #[cfg(windows)]
 mod dpapi {
@@ -195,6 +195,8 @@ use std::time::Duration;
 
 const AUTH_ORIGIN: &str = "https://supabase.centralldark.com";
 const SESSION_FILE_NAME: &str = "supabase-session.selfhost.dpapi";
+const DEVICE_AUTH_FILE_NAME: &str = "device-auth.selfhost.dpapi";
+static MCP_AUTH_CONFIG_VALIDATED: AtomicBool = AtomicBool::new(false);
 const MCP_ORIGIN: &str = "https://mcp.centralldark.com";
 const MCP_PAIR_CONSENT_PATH: &str = "/mcp-autorizar";
 const MCP_PAIRING_ROUTE_HEADER: &str = "x-centraldark-pairing-route";
@@ -226,7 +228,7 @@ mod mcp_pair_consent_tests {
 
 #[cfg(test)]
 mod shared_supabase_auth_tests {
-    use super::{AUTH_ORIGIN, SESSION_FILE_NAME};
+    use super::{validate_mcp_auth_config, AUTH_ORIGIN, DEVICE_AUTH_FILE_NAME, SESSION_FILE_NAME};
     use serde_json::Value;
 
     #[test]
@@ -243,6 +245,45 @@ mod shared_supabase_auth_tests {
     fn selfhost_session_file_does_not_overwrite_the_legacy_vault() {
         assert_eq!(SESSION_FILE_NAME, "supabase-session.selfhost.dpapi");
         assert_ne!(SESSION_FILE_NAME, "supabase-session.dpapi");
+    }
+
+    #[test]
+    fn selfhost_device_auth_file_does_not_reuse_legacy_device_grant() {
+        assert_eq!(DEVICE_AUTH_FILE_NAME, "device-auth.selfhost.dpapi");
+        assert_ne!(DEVICE_AUTH_FILE_NAME, "device-auth.dpapi");
+    }
+
+    #[test]
+    fn auth_config_must_match_runtime_mcp_authority_and_public_key() {
+        let config = serde_json::json!({
+            "url": AUTH_ORIGIN,
+            "publishableKey": "eyJ.public.anon"
+        });
+        let matching = serde_json::json!({
+            "supabaseUrl": AUTH_ORIGIN,
+            "supabasePublishableKey": "eyJ.public.anon"
+        });
+        assert!(validate_mcp_auth_config(&config, &matching).is_ok());
+
+        let wrong_origin = serde_json::json!({
+            "supabaseUrl": "https://other.example",
+            "supabasePublishableKey": "eyJ.public.anon"
+        });
+        assert!(validate_mcp_auth_config(&config, &wrong_origin).is_err());
+
+        let wrong_key = serde_json::json!({
+            "supabaseUrl": AUTH_ORIGIN,
+            "supabasePublishableKey": "eyJ.other.anon"
+        });
+        assert!(validate_mcp_auth_config(&config, &wrong_key).is_err());
+    }
+
+    #[test]
+    fn tauri_csp_uses_the_same_supabase_host_for_https_and_realtime() {
+        let csp = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.conf.json"));
+        assert!(csp.contains("https://supabase.centralldark.com"));
+        assert!(csp.contains("wss://supabase.centralldark.com"));
+        assert!(!csp.contains("lyoigsqluyktoclwdaft.supabase.co"));
     }
 }
 
@@ -280,11 +321,17 @@ static PAIRING_FLOW_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> =
 
 static PENDING_REMOTE_PAIR: PairMutex<Option<PendingRemotePair>> = PairMutex::new(None);
 
+/// #OBSERVACOES# @owner: Agente Remoto / cofre DPAPI de dispositivo
+/// @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
+/// @last_updated: 2026-12-19T04:55:00Z
+/// @implementado: autorização do dispositivo self-hosted separada do arquivo legado.
+/// @pendente: reautorizar o dispositivo após confirmar a identidade da conta.
+/// @next_cursor: testar o novo cofre sem ler ou copiar o DPAPI legado.
 fn device_auth_file() -> Result<PathBuf, String> {
     let mut path = dirs::data_local_dir().ok_or("LOCAL_DATA_UNAVAILABLE")?;
     path.push("CentralDark");
     path.push("AgenteRemoto");
-    path.push("device-auth.dpapi");
+    path.push(DEVICE_AUTH_FILE_NAME);
     Ok(path)
 }
 
@@ -348,6 +395,41 @@ fn mcp_client() -> Result<reqwest::Client, String> {
         .build()
         .map_err(|_| "MCP_HTTP_CLIENT_UNAVAILABLE".into())
 }
+fn validate_mcp_auth_config(public_config: &Value, mcp_info: &Value) -> Result<(), String> {
+    let configured_origin = public_config.get("url").and_then(Value::as_str);
+    let advertised_origin = mcp_info.get("supabaseUrl").and_then(Value::as_str);
+    let configured_key = public_config.get("publishableKey").and_then(Value::as_str)
+        .filter(|key| key.starts_with("sb_publishable_") || key.starts_with("eyJ"))
+        .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
+    let advertised_key = mcp_info.get("supabasePublishableKey").and_then(Value::as_str)
+        .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
+    if configured_origin != Some(AUTH_ORIGIN)
+        || advertised_origin != Some(AUTH_ORIGIN)
+        || configured_key != advertised_key
+    {
+        return Err("SUPABASE_AUTH_CONFIG_INVALID".into());
+    }
+    Ok(())
+}
+
+async fn verify_mcp_auth_config(public_config: &Value) -> Result<(), String> {
+    if MCP_AUTH_CONFIG_VALIDATED.load(Ordering::Acquire) {
+        return Ok(());
+    }
+    let client = mcp_client().map_err(|_| "SUPABASE_AUTH_CLIENT_UNAVAILABLE")?;
+    let response = client.get(format!("{MCP_ORIGIN}/api/mcp-info"))
+        .send().await
+        .map_err(|_| "SUPABASE_AUTH_NETWORK_UNAVAILABLE")?;
+    if !response.status().is_success() {
+        return Err("SUPABASE_AUTH_CONFIG_INVALID".into());
+    }
+    let mcp_info: Value = response.json().await
+        .map_err(|_| "SUPABASE_AUTH_INVALID_RESPONSE")?;
+    validate_mcp_auth_config(public_config, &mcp_info)?;
+    MCP_AUTH_CONFIG_VALIDATED.store(true, Ordering::Release);
+    Ok(())
+}
+
 
 // !RASTRO: usar o cliente HTTPS Rust existente para a autenticacao Supabase no .exe.
 // POR_QUE: falha de fetch no WebView2 mesmo quando a rede/TLS foi confirmada.
@@ -387,6 +469,7 @@ pub(crate) async fn agent_supabase_auth_request(
         .and_then(Value::as_str)
         .filter(|key| key.starts_with("sb_publishable_") || key.starts_with("eyJ"))
         .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
+    verify_mcp_auth_config(&public_config).await?;
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
         .redirect(reqwest::redirect::Policy::none())
