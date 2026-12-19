@@ -2280,6 +2280,7 @@ O validador agora exige checksum externo, manifest único, metadados internos, c
 - **Aprendizado:** tools internas, Remote Desktop Commander, Screenpipe e demais rotas autorizadas devem ser descobertas no mesmo `mcp_admin_catalog`; catálogo não prova execução e estado continua por binding.
 - **Cristal:** `ONE_MCP_CATALOG=true`; `SCREENPIPE_AND_RDC_SHARE_ONE_MCP_CATALOG=true`; `DOCUMENTED_ROUTE_IS_NOT_RUNTIME_PROOF=true`; `NEXT_AUTHORIZED_ROUTE_AUTO_CONTINUE=true`.
 - **Fingerprint:** `42c132bf864a3a82b16495bc6109a2d09c90e7c0806988fb389103e021011bd5`.
+- **Delimitação comercial (CHEFE, 19/12/2026; CD-PRODUCT-BOUNDARY-20261219):** este aprendizado de catálogo unificado governa as capacidades internas autorizadas da Casa, não o catálogo vendido aos clientes. A conversa revelou que nome e container compartilhados não provam identidade de produto. Separar finalidade comercial, owner, catálogo, autorização e evidência de runtime evita misturar administração interna com o produto independente. Recuperar a [arquitetura e critérios de aceite](../ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md#cd-product-boundary-20261219). Quantidade observada não é contrato; documentação não é implantação. Testar compreensão em sessões novas e registrar no checkpoint e RASTRO existentes; preservar a linhagem e o fingerprint históricos desta entrada.
 
 
 ### 169. Hermes delegado + Screenpipe CLI entram no catálogo metabólico (2026-10-06)
