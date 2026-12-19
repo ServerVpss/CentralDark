@@ -72,9 +72,7 @@ function casaCommanderTarget() {
         || "http://segredo-chefe-pc.tail89b909.ts.net:9100";
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
-    const allowedPrivateCommander = url.port === "9100" && (
-        host === "segredo-chefe-pc.tail89b909.ts.net" || host === "100.122.246.22"
-    );
+    const allowedPrivateCommander = url.port === "9100" && (host === "segredo-chefe-pc.tail89b909.ts.net" || host === "100.122.246.22");
     const allowedLoopbackCommander = url.port === "9101" &&
         (host === "127.0.0.1" || host === "localhost");
     if (url.username || url.password || url.pathname !== "/" || url.search || url.hash ||
@@ -630,7 +628,12 @@ export const mcpAdminTools = [
                             : "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."),
                 });
             }
-            return withDelegatedCapability(await tool.handler(parsed.data, ctx), tool, recipeFirst);
+            // #OBSERVACOES# @owner: dispatcher | @doc_ref: apps/modulos/mcp/README.md
+            // @last_updated: 2026-12-18T21:16:02Z | @implementado: prova de guarda ao candidato Notepad.
+            // @pendente: gates de quarentena | @next_cursor: comprovar compensação.
+            const handlerContext = input.tool === "centraldark_device_start_notepad"
+                ? { ...ctx, authorizedDestructiveTool: input.tool } : ctx;
+            return withDelegatedCapability(await tool.handler(parsed.data, handlerContext), tool, recipeFirst);
         },
     },
 ];

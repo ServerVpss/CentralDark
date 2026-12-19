@@ -9,7 +9,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 const origin = "https://mcp.centralldark.com";
-const supabase = "https://lyoigsqluyktoclwdaft.supabase.co";
+// #OBSERVACOES# @owner: MCP OAuth | @doc_ref: README.md
+// @last_updated: 2026-12-19T00:20:55Z | @implementado: fixture usa origem canônica atual.
+// @pendente: prova autenticada do runtime após promoção.
+const supabase = "https://supabase.centralldark.com";
 const ids = ["00000000-0000-4000-8000-000000000001","00000000-0000-4000-8000-000000000002","00000000-0000-4000-8000-000000000003"];
 const target = process.env.CD_ACCOUNT_TEST_TARGET || "src";
 const durable = process.env.CD_TEST_DURABLE === "1";
