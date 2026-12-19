@@ -117,6 +117,14 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   variável `eventHook` e `Stopwatch.StartNew()/ElapsedMilliseconds`. Testes
   Node locais 9/9 no owner e 79 PASS/1 SKIP na suíte; a compilação real no
   PowerShell 5.1 continua pendente na Casa, assim como a homologação física.
+- **Ativação UWP e fluxo de recibo (2026-12-19):** o adaptador passou a usar a
+  ativação oficial do Notepad empacotado no Windows 11 e correlaciona a janela
+  por evento de criação posterior, exigindo janela nova mesmo com processo
+  preexistente. O recibo agora carrega geração, sessão e criação da janela e é
+  aceito pelo CAS com readback pelo mesmo `call_id`; o fluxo único prepara o
+  recibo antes de revalidar `WM_CLOSE`. Suíte do cliente: 91 testes, 90 PASS,
+  1 SKIP. A compilação real do C# no PowerShell 5.1 e a prova física UWP
+  continuam pendentes na Casa; quarentena mantida.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
