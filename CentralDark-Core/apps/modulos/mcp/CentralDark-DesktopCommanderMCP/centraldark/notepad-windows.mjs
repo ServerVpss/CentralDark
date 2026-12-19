@@ -259,6 +259,69 @@ public static class CDNotepadNative {
     if (p.StartTime.ToUniversalTime().Ticks != ticks) return false;
     return PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero);
   }
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetPackageFamilyName(IntPtr h, ref uint len, StringBuilder name);
+  public static string PackageFamily(int pid) {
+    IntPtr h = OpenProcess(0x1000, false, pid);
+    if (h == IntPtr.Zero) return null;
+    try {
+      uint len = 0;
+      int rc = GetPackageFamilyName(h, ref len, null);
+      if (rc != 122 || len == 0) return null;
+      var sb = new StringBuilder((int)len);
+      rc = GetPackageFamilyName(h, ref len, sb);
+      return rc == 0 ? sb.ToString() : null;
+    } finally { CloseHandle(h); }
+  }
+  public static bool OwnerMatches(int pid) {
+    var p = Process.GetProcessById(pid);
+    var owner = UserSid(p.Handle);
+    return owner != null && owner == WindowsIdentity.GetCurrent().User.Value;
+  }
+  public static string Activate(string aumid, int timeoutMs) {
+    var events = new List<long[]>();
+    var gate = new object();
+    WinEventProc callback = delegate(IntPtr hookHandle, uint ev, IntPtr hwnd, int obj, int child, uint thread, uint time) {
+      if (obj == 0 && child == 0 && hwnd != IntPtr.Zero) {
+        lock (gate) { events.Add(new long[] { hwnd.ToInt64(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() }); }
+      }
+    };
+    IntPtr eventHook = SetWinEventHook(0x8000, 0x8000, IntPtr.Zero, callback, 0, 0, 0);
+    if (eventHook == IntPtr.Zero) throw new InvalidOperationException("HOOK_FAILED");
+    try {
+      var manager = (IApplicationActivationManager)new ApplicationActivationManager();
+      uint activated;
+      int hr = manager.ActivateApplication(aumid, null, 0, out activated);
+      if (hr < 0) Marshal.ThrowExceptionForHR(hr);
+      var timer = Stopwatch.StartNew();
+      var msg = new MSG();
+      while (timer.ElapsedMilliseconds < timeoutMs) {
+        while (PeekMessage(out msg, IntPtr.Zero, 0, 0, 1)) { TranslateMessage(ref msg); DispatchMessage(ref msg); }
+        lock (gate) {
+          if (events.Count > 0) {
+            var rows = new StringBuilder();
+            foreach (var item in events) {
+              uint pid;
+              GetWindowThreadProcessId(new IntPtr(item[0]), out pid);
+              if (pid != 0 && IsWindow(new IntPtr(item[0]))) rows.Append(item[0]).Append(',').Append(item[1]).Append(';');
+            }
+            if (rows.Length > 0) return activated + "|" + rows.ToString();
+          }
+        }
+        Thread.Sleep(10);
+      }
+      return activated + "|";
+    } finally { UnhookWinEvent(eventHook); }
+  }
+}
+[ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+interface IApplicationActivationManager {
+  int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId, [MarshalAs(UnmanagedType.LPWStr)] string arguments, uint options, out uint processId);
+  int ActivateForFile([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId, IntPtr itemArray, [MarshalAs(UnmanagedType.LPWStr)] string verb, out uint processId);
+  int ActivateForProtocol([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId, IntPtr itemArray, out uint processId);
+}
+[ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")]
+class ApplicationActivationManager {
 }`;
 
 const CAPTURE_SCRIPT = String.raw`
@@ -357,9 +420,71 @@ function Mark([object]$snapshot, [object]$launch, [bool]$documentFacts) {
   }
 }
 $expected = [System.IO.Path]::Combine($env:SystemRoot, 'System32', 'notepad.exe')
+$mode = $env:CD_LAUNCH_MODE
+if ($mode -notin @('packaged','direct')) { throw 'LAUNCH_MODE_INVALID' }
 $before = Inventory
-$launch = [CDNotepadNative]::Launch($expected, 15000)
-$after = Inventory
+if ($mode -eq 'packaged') {
+  $aumid = 'Microsoft.WindowsNotepad_8wekyb3d8bbwe!App'
+  $activationAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  $raw = [CDNotepadNative]::Activate($aumid, 15000)
+  $parts = $raw.Split('|')
+  $activatedPid = [int]$parts[0]
+  $events = @()
+  if ($parts.Length -gt 1 -and $parts[1]) {
+    foreach ($entry in $parts[1].Split(';')) {
+      if (-not $entry) { continue }
+      $ep = $entry.Split(',')
+      $events += [pscustomobject]@{ hwnd = $ep[0]; time = [long]$ep[1] }
+    }
+  }
+  $after = Inventory
+  $candidates = @()
+  foreach ($e in $events) {
+    if ($before.windows | Where-Object { $_.hwnd -eq $e.hwnd }) { continue }
+    $w = $after.windows | Where-Object { $_.hwnd -eq $e.hwnd }
+    if ($null -eq $w) { continue }
+    if ([CDNotepadNative]::PackageFamily([int]$w.pid) -ne 'Microsoft.WindowsNotepad_8wekyb3d8bbwe') { continue }
+    $candidates += [pscustomobject]@{ window = $w; time = $e.time }
+  }
+  if ($candidates.Count -ne 1) { throw "NEW_WINDOW_INDETERMINATE=$($candidates.Count)" }
+  $chosen = $candidates[0]
+  $launch = [pscustomobject]@{
+    callId = $callId
+    attribution = 'PACKAGED_APP_ACTIVATION'
+    executableVerified = $true
+    ownerVerified = [CDNotepadNative]::OwnerMatches([int]$chosen.window.pid)
+    pid = $chosen.window.pid
+    createdAt = $chosen.window.createdAt
+    sessionId = "$($chosen.window.sessionId)"
+    imagePath = $chosen.window.imagePath
+    activationAt = $activationAt
+    aumid = $aumid
+    packageFamilyVerified = $true
+    newWindowProven = $true
+    activatedPid = $activatedPid
+    hwnd = [long]$chosen.window.hwnd
+    windowCreatedMs = $chosen.time
+    generation = [CDNotepadNative]::Hash("$($chosen.window.hwnd)|$($chosen.window.pid)|$($chosen.window.createdAt)|$($chosen.time)")
+  }
+  $expectedImage = $launch.imagePath
+} else {
+  $launchInfo = [CDNotepadNative]::Launch($expected, 15000)
+  $after = Inventory
+  $launch = [pscustomobject]@{
+    callId = $callId
+    attribution = 'DIRECT_PROCESS_HANDLE'
+    executableVerified = ($launchInfo.imagePath -ieq $expected)
+    ownerVerified = $launchInfo.ownerVerified
+    pid = $launchInfo.pid
+    createdAt = $launchInfo.createdMs
+    sessionId = "$($launchInfo.sessionId)"
+    imagePath = $launchInfo.imagePath
+    hwnd = $launchInfo.hwnd
+    windowCreatedMs = $launchInfo.windowCreatedMs
+    generation = $launchInfo.generation
+  }
+  $expectedImage = $expected
+}
 Mark $after $launch $false
 $current = Inventory
 Mark $current $launch $true
@@ -367,19 +492,10 @@ $now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 [pscustomobject]@{
   callId = $callId
   before = $before
-  launch = [pscustomobject]@{
-    callId = $callId
-    attribution = 'DIRECT_PROCESS_HANDLE'
-    executableVerified = ($launch.imagePath -ieq $expected)
-    ownerVerified = $launch.ownerVerified
-    pid = $launch.pid
-    createdAt = $launch.createdMs
-    sessionId = "$($launch.sessionId)"
-    imagePath = $launch.imagePath
-  }
+  launch = $launch
   after = $after
   current = $current
-  expectedImage = $expected
+  expectedImage = $expectedImage
   now = $now
 } | ConvertTo-Json -Compress -Depth 8
 `;
@@ -434,12 +550,18 @@ function validateEvidence(value, callId) {
         typeof s.sessionId !== "string" || !Array.isArray(s.processes) || !Array.isArray(s.windows)) fail();
   }
   const l = value.launch;
-  if (!l || l.callId !== callId || l.attribution !== "DIRECT_PROCESS_HANDLE" ||
+  const packaged = l?.attribution === "PACKAGED_APP_ACTIVATION";
+  const attributionOK = l?.attribution === "DIRECT_PROCESS_HANDLE" || (packaged &&
+    l.aumid === "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App" && l.packageFamilyVerified === true &&
+    l.newWindowProven === true && Number.isSafeInteger(l.activationAt) && l.activationAt > 0 &&
+    Number.isSafeInteger(l.activatedPid) && l.activatedPid > 0);
+  if (!l || l.callId !== callId || !attributionOK ||
       typeof l.executableVerified !== "boolean" || typeof l.ownerVerified !== "boolean" ||
       !Number.isSafeInteger(l.pid) || l.pid <= 0 || !Number.isSafeInteger(l.createdAt) || l.createdAt <= 0 ||
       typeof l.sessionId !== "string" || !/^[A-Za-z]:\\/.test(l.imagePath || "") ||
       win32.basename(l.imagePath).toLowerCase() !== "notepad.exe") fail();
-  if (!(value.before.capturedAt < l.createdAt && l.createdAt <= value.after.capturedAt &&
+  const eventStart = packaged ? l.activationAt : l.createdAt;
+  if (!(value.before.capturedAt < eventStart && eventStart <= value.after.capturedAt &&
         value.after.capturedAt <= value.current.capturedAt)) fail();
   return value;
 }
@@ -449,7 +571,9 @@ export function createWindowsNotepadAdapter({platform = process.platform, env = 
   return {
     async captureEvidence(callId) {
       if (!uuid.test(callId || "")) throw new Error("CALL_ID_INVALID");
-      const out = await invokePowerShell(run, env, CAPTURE_SCRIPT, { CD_CALL_ID: callId });
+      const mode = env.CENTRALDARK_NOTEPAD_LAUNCH_MODE || "packaged";
+      if (mode !== "packaged" && mode !== "direct") throw new Error("LAUNCH_MODE_INVALID");
+      const out = await invokePowerShell(run, env, CAPTURE_SCRIPT, { CD_CALL_ID: callId, CD_LAUNCH_MODE: mode });
       let value;
       try { value = JSON.parse(out); } catch { throw new Error("WINDOWS_EVIDENCE_INVALID"); }
       return validateEvidence(value, callId);
