@@ -132,6 +132,27 @@ compilam o helper no Windows usando PowerShell local e `Add-Type`; erro de
 compilação bloqueia o comando. Em outras plataformas a etapa não compila o
 executável. O helper gerado é ignorado pelo Git e incluído no pacote Windows.
 O `prepack` exige Windows para não produzir silenciosamente um pacote sem helper.
+
+## Adaptador Win32 de janela e fechamento normal
+
+`notepad-windows.mjs` agora expõe `createWindowsNotepadAdapter` com
+`captureEvidence`, `inspect` e `postClose`, reutilizando o mesmo PowerShell
+fixo e as mesmas guardas de `SystemRoot`. A captura inicia o Notepad por handle
+direto de processo (sem shell), instala um hook de criação de janela antes do
+lançamento e exige que a janela observada pertença ao processo criado. O estado
+dos documentos é marcado como comprovado somente quando a automação nativa
+confirma uma única aba/documento, texto vazio e ausência de diálogo modal;
+qualquer dúvida mantém os campos falsos e a compensação recusa a ação.
+`postClose` revalida HWND, PID e criação do processo antes de enviar
+`WM_CLOSE`; nunca encerra o processo à força.
+
+Os identificadores e o conteúdo privado nunca são impressos; entradas chegam
+por variáveis de ambiente ao script fixo. Testes sintéticos cobrem captura
+válida apenas como candidata, evidência incompleta, identidade divergente,
+recusa de fechamento e plataforma errada. **A compilação do bloco C# embutido e
+a execução contra um Notepad real ainda não foram comprovadas nesta sessão
+Linux**; a bancada Windows segue obrigatória antes de qualquer homologação.
+
 Essa ligação de build ainda precisa ser executada e verificada no Windows;
 os oito testes físicos anteriores são do candidato, não do pacote final.
 
