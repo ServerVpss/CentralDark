@@ -102,6 +102,10 @@ updated: 2026-06-29
 
 **Arquivos:** `docs/CONSCIENCIA/11-MULTI-IA-FLUXO.md` (nova seção documentando a limitação).
 
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+**Complemento de decisão — 19/12/2026:** CHEFE determinou preservar a rota documental nativa Casa -> Google Drive Desktop -> nuvem -> consulta Gemini no iPhone, sem exigir uma API key do modelo para sincronização. Logs e identidade de um RASTRO foram comprovados; novo upload, retorno e consumo ainda não. Preservar a investigação original de junho sobre ausência de escrita/execução direta e o histórico das integrações API. A decisão vigente e seus limites estão na [arquitetura de sincronização direcional](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026). Não reabrir endpoint público, criar cofre ou segundo sincronizador.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+
 ### Ativação de Groq, OpenRouter e Gemini como provedores LLM (Open WebUI + Bolt)
 
 **Decisão:** as 3 keys (Groq, OpenRouter, Gemini) que o Pivete tinha apenas nos painéis dos provedores foram organizadas em `apps/modulos/mcp/.env` e ativadas em dois lugares: `apps/modulos/Bolt/source/.env` (variáveis nativas do bolt.diy) e no banco do Open WebUI (`openai.api_base_urls`/`api_keys`/`api_configs` na tabela `config` do `webui.db`).

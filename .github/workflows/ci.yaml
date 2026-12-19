@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/ci.yaml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 name: CI
 
 # Orchestrator workflow. Runs ``detect-changes`` once, then conditionally
@@ -17,6 +21,11 @@ name: CI
 on:
   workflow_dispatch:
     inputs:
+      contabo:
+        description: 'Use the existing Contabo runner for the trusted CI classifier and judge on an explicitly allowlisted internal ref.'
+        type: boolean
+        required: false
+        default: false
       release:
         description: 'Stable-release candidate run: force every applicability lane and make the aggregate gate strict (skipped required lanes fail).'
         required: false
@@ -73,14 +82,15 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   detect:
     name: Detect affected areas
-    # The production VPS executes only the trusted direct main push classifier.
-    # PRs, reusable release calls and dispatches retain their original runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'ubuntu-24.04' }}
+    # Reuse the trusted Contabo runner for main pushes and owner-authorized
+    # dispatches on individually allowlisted internal refs. The ordinary PR
+    # event and release calls retain hosted runners; never open the public group.
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && inputs.commit == '' && inputs.release != true && ((github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.contabo == true && github.actor == 'segredounlock' && github.triggering_actor == 'segredounlock' && startsWith(github.ref, 'refs/heads/') && github.workflow_ref == format('ServerVpss/CentralDark/.github/workflows/ci.yaml@{0}', github.ref))) && 'micro' || 'ubuntu-24.04' }}
     permissions:
       contents: read
       pull-requests: read
     env:
-      CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
+      CENTRALDARK_TRUSTED_RUN: ${{ github.repository == 'ServerVpss/CentralDark' && inputs.commit == '' && inputs.release != true && ((github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.contabo == true && github.actor == 'segredounlock' && github.triggering_actor == 'segredounlock' && startsWith(github.ref, 'refs/heads/') && github.workflow_ref == format('ServerVpss/CentralDark/.github/workflows/ci.yaml@{0}', github.ref))) }}
     timeout-minutes: 3
     outputs:
       python: ${{ steps.gate-lanes.outputs.python }}
@@ -104,7 +114,7 @@ jobs:
       event_name: ${{ github.event_name }}
     steps:
       - name: Validate trusted Contabo route
-        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        if: env.CENTRALDARK_TRUSTED_RUN == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -112,8 +122,8 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = self-hosted
           test "$(id -u)" = 1001
           test ! -S /var/run/docker.sock
-      - name: Checkout trusted main on Contabo
-        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+      - name: Checkout authorized ref on Contabo
+        if: env.CENTRALDARK_TRUSTED_RUN == 'true'
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -125,7 +135,7 @@ jobs:
             hermes_agent/compat/
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a  # v1
-        if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
+        if: env.CENTRALDARK_TRUSTED_RUN != 'true'
         with:
           ref: ${{ inputs.commit }}
           sparse-checkout: |
@@ -188,7 +198,7 @@ jobs:
       e2e_upgrade: ${{ needs.detect.outputs.e2e_upgrade == 'true' }}
       strict_acceptance: ${{ inputs.strict_acceptance || '' }}
 
-  # macOS + Windows lanes. The main `tests` lane above is Linux-only, and
+  # Existing OS-specific lanes (including Windows x64 and ARM64). The main `tests` lane above is Linux-only, and
   # the OS-marked tests it collects are skipped there by design (see the
   # `_OS_MARKS` comment in tests/conftest.py) — this is where they run.
   # Gated on `python` and on each lane it consumes: desktop_updater is set by
@@ -400,16 +410,16 @@ jobs:
     permissions:
       contents: read
       actions: read
-    # Direct trusted main pushes share the single Contabo micro runner.
-    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true && 'micro' || 'ubuntu-24.04' }}
+    # Use the same authorization expression as the classifier.
+    runs-on: ${{ github.repository == 'ServerVpss/CentralDark' && inputs.commit == '' && inputs.release != true && ((github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.contabo == true && github.actor == 'segredounlock' && github.triggering_actor == 'segredounlock' && startsWith(github.ref, 'refs/heads/') && github.workflow_ref == format('ServerVpss/CentralDark/.github/workflows/ci.yaml@{0}', github.ref))) && 'micro' || 'ubuntu-24.04' }}
     env:
-      CENTRALDARK_TRUSTED_MAIN: ${{ github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main' && inputs.commit == '' && inputs.release != true }}
+      CENTRALDARK_TRUSTED_RUN: ${{ github.repository == 'ServerVpss/CentralDark' && inputs.commit == '' && inputs.release != true && ((github.ref == 'refs/heads/main' && github.event_name == 'push' && github.workflow_ref == 'ServerVpss/CentralDark/.github/workflows/ci.yaml@refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.contabo == true && github.actor == 'segredounlock' && github.triggering_actor == 'segredounlock' && startsWith(github.ref, 'refs/heads/') && github.workflow_ref == format('ServerVpss/CentralDark/.github/workflows/ci.yaml@{0}', github.ref))) }}
     timeout-minutes: 15
     outputs:
       needs-json: ${{ steps.evaluate.outputs.needs-json }}
     steps:
       - name: Validate trusted Contabo route
-        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+        if: env.CENTRALDARK_TRUSTED_RUN == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -417,8 +427,8 @@ jobs:
           test "$RUNNER_ENVIRONMENT" = self-hosted
           test "$(id -u)" = 1001
           test ! -S /var/run/docker.sock
-      - name: Checkout trusted main on Contabo
-        if: env.CENTRALDARK_TRUSTED_MAIN == 'true'
+      - name: Checkout authorized ref on Contabo
+        if: env.CENTRALDARK_TRUSTED_RUN == 'true'
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ github.sha }}
@@ -429,7 +439,7 @@ jobs:
             scripts/ci/cache_report.py
           sparse-checkout-cone-mode: false
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a  # v1
-        if: env.CENTRALDARK_TRUSTED_MAIN != 'true'
+        if: env.CENTRALDARK_TRUSTED_RUN != 'true'
         with:
           ref: ${{ inputs.commit || github.sha }}
       - name: Evaluate job results
@@ -450,7 +460,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          args=()
+          args=(--require-repo-guards)
           if [ "$RELEASE" = true ]; then args+=(--release);
           elif [ "$EVENT_NAME" = pull_request ]; then args+=(--allow-superseded); fi
           printf '%s' "$NEEDS" | python3 scripts/ci/required_results.py "${args[@]}"

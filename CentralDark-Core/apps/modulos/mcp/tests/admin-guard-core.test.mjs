@@ -2,6 +2,8 @@
 // #OBSERVACOES# @owner: MCP admin | @doc_ref: README.md
 // @last_updated: 2026-12-19T00:23:55Z | @implementado: contagem atual e quarentena Notepad.
 // @pendente: prova do guard no runtime implantado.
+// #OBSERVACOES# CI #2287: reconciliado o bloco duplicado da suite sem alterar o guard,
+// o manifesto, as autorizacoes ou a quarentena; contagens derivadas do manifesto.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -24,9 +26,11 @@ const {
 
 // O manifesto aprovado e lido do MESMO arquivo que o guard le. Nenhuma
 // contagem escrita a mao nos testes: tudo deriva daqui.
-const MANIFESTO_NOMES = JSON.parse(
+const MANIFESTO = JSON.parse(
   fs.readFileSync(new URL("../manifesto-destrutivas.json", import.meta.url), "utf8"),
-).destrutivasAprovadas.map((e) => e.nome).sort();
+);
+const MANIFESTO_NOMES = MANIFESTO.destrutivasAprovadas.map((e) => e.nome).sort();
+const MANIFESTO_REVISAO = MANIFESTO.destrutivasEmRevisao.map((e) => e.nome).sort();
 
 function makeRuntime() {
   const tools = CANONICAL_DESTRUCTIVE_TOOLS.map((name) => ({ name, annotations: { destructiveHint: true } }));
@@ -92,18 +96,25 @@ test("getCanonicalExpectation devolve versão e lista congelada", () => {
   assert.deepEqual([...exp.expectedDestructiveNames].sort(), [...CANONICAL_DESTRUCTIVE_TOOLS].sort());
 });
 
-test("politica expandida: 24 conhecidos, 12 aprovados e 12 em revisao sem falso count_mismatch", async () => {
+test("politica expandida: manifesto conhecido, aprovadas e revisao sem falso count_mismatch", async () => {
   const exp = getCanonicalExpectation();
   const reviews = DESTRUTIVAS_EM_REVISAO.map((e) => ({name:e.nome, annotations:{destructiveHint:true}}));
   const tools = [...makeRuntime().tools, ...reviews];
-  assert.equal(CANONICAL_KNOWN_DESTRUCTIVE_TOOLS.length, 24);
-  assert.equal(exp.expectedDestructiveCount, 12);
-  assert.equal(exp.expectedKnownDestructiveCount, 24);
-  assert.deepEqual([...exp.expectedKnownDestructiveNames], [...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS]);
+  const known = [...MANIFESTO_NOMES, ...MANIFESTO_REVISAO].sort();
+  assert.ok(MANIFESTO_REVISAO.length > 0);
+  assert.equal(new Set(known).size, known.length, "manifesto sem sobreposicao ou duplicatas");
+  assert.deepEqual([...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS], known);
+  assert.equal(exp.expectedDestructiveCount, MANIFESTO_NOMES.length);
+  assert.equal(exp.expectedKnownDestructiveCount, known.length);
+  assert.deepEqual([...exp.expectedKnownDestructiveNames], known);
+  assert.deepEqual(reviews.map((e) => e.name).sort(), MANIFESTO_REVISAO);
+  assert.equal(MANIFESTO.resumo.descobertasNoCodigo, known.length);
+  assert.equal(MANIFESTO.resumo.aprovadas, MANIFESTO_NOMES.length);
+  assert.equal(MANIFESTO.resumo.emEngenhariaDeCompensacao, MANIFESTO_REVISAO.length);
   const rec = reconcileCatalog(tools, exp);
-  assert.equal(rec.destructiveCount, 24);
-  assert.equal(rec.approvedInRuntimeCount, 12);
-  assert.equal(rec.knownInRuntimeCount, 24);
+  assert.equal(rec.destructiveCount, known.length);
+  assert.equal(rec.approvedInRuntimeCount, MANIFESTO_NOMES.length);
+  assert.equal(rec.knownInRuntimeCount, known.length);
   assert.equal(rec.ok, true, "catalogo conhecido nao e desvio");
   assert.ok(DESTRUTIVAS_EM_REVISAO.some(e => e.nome === "centraldark_device_start_notepad"));
   assert.ok(!CANONICAL_DESTRUCTIVE_TOOLS.includes("centraldark_device_start_notepad"));
@@ -115,6 +126,14 @@ test("politica expandida: 24 conhecidos, 12 aprovados e 12 em revisao sem falso 
     confirmAdmin:"CONFIRMO ADMIN", runtimeTools:tools
   });
   assert.equal(approved.allow,true);
+  for (const name of MANIFESTO_REVISAO) {
+    const reviewed = await guardDestructive({
+      toolName: name, adminAuthorized:true,
+      confirmAdmin:"CONFIRMO ADMIN", runtimeTools:tools
+    });
+    assert.equal(reviewed.allow,false, name);
+    assert.equal(reviewed.status,"DESTRUTIVA_EM_QUARENTENA", name);
+  }
   const reviewed = await guardDestructive({
     toolName: reviews[0].name, adminAuthorized:true,
     confirmAdmin:"CONFIRMO ADMIN", runtimeTools:tools
@@ -552,6 +571,18 @@ test("transporte propaga identidade e impede destrutiva direta", () => {
   assert.ok(server.includes("destructiveHint !== true"));
   assert.ok(index.includes("callerUser: at.gh_login"));
   assert.ok(index.includes("oauthScope: scope"));
+  // The authenticated transport derives admin from the resolved OAuth scope;
+  // account role is enforced again by buildServer, not by caller input.
+  assert.ok(index.includes('const r = await resolveGhToken(req);'));
+  assert.ok(index.includes('admin: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || ""))'));
+  assert.ok(index.includes('authProvenance: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || "")) ? "verified_oauth_admin" : null'));
+  assert.ok(index.includes("callerUser: r.callerUser"));
+  assert.ok(index.includes("oauthScope: r.oauthScope"));
+  assert.ok(server.includes('const adminAllowed = options.admin === true && (!options.account ||'));
+  assert.ok(server.includes('options.account.role === "admin" && String(options.oauthScope || "").split(/\\s+/).includes("admin")'));
+  assert.ok(server.includes("admin: adminAllowed"));
+  assert.ok(server.includes('authProvenance: adminAllowed && options.authProvenance === "verified_oauth_admin"'));
+  assert.ok(!index.includes("admin: true"), "transporte nao concede admin incondicional");
   assert.ok(index.includes('admin: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || ""))'));
   assert.ok(index.includes('authProvenance: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || "")) ? "verified_oauth_admin" : null'));
 });

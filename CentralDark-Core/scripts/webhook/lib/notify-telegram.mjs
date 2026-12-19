@@ -94,34 +94,34 @@ export async function notifyVpsUpdated({ sha, msg }) {
   return sendTelegramHtml(text);
 }
 
-// Cartão gamificado do mesmo padrão epistemológico da Casa.
-// Visual NÃO muda o significado: CANDIDATE continua sem prova, UNKNOWN nunca vira PASS.
-export async function notifyCentralDarkSignal({ state = 'UNKNOWN', title = 'Signal Watch', card = '', source = '' } = {}) {
+// Camada de Fala: o cartão, a origem e os diagnósticos completos continuam
+// no resultado JSON de signal-watch-notify.mjs, não no Telegram humano.
+// O transporte e a classificação de prova continuam os mesmos.
+export async function notifyCentralDarkSignal({ state = 'UNKNOWN', title = 'Signal Watch' } = {}) {
   const normalized = String(state || 'UNKNOWN').toUpperCase();
   const icon = normalized === 'PROVEN' ? '🟢'
     : normalized === 'FAIL' ? '🔴'
       : normalized === 'BLOCKED' ? '🟠'
         : normalized === 'CANDIDATE' ? '🟣'
-          : '⚪';
-  const safeCard = String(card || '').slice(0, 3200);
+          : normalized === 'NO_DELTA' ? '⚪' : '🟡';
+  const subject = title === 'Hermes Core Watch' ? 'Conferência do Hermes' : 'Conferência de sinal';
   const text = [
-    `⭕ <b>!AURÉOLA CANÔNICA</b> · 🧿 <b>!CENTRALDARK</b>`,
-    `${icon} <b>CHEFE, ${humanState(normalized)}</b>`,
-    `⚖️ Estado técnico: <b>${escapeHtml(normalized)}</b> · ${escapeHtml(title)}`,
-    source ? `🎯 SOURCE=<code>${escapeHtml(source)}</code>` : '',
-    safeCard ? `<pre>${escapeHtml(safeCard)}</pre>` : '',
-    '🔎 <b>!CONTRAPROVA</b>: CANDIDATE != PROVEN · UNKNOWN != PASS · DOCUMENTED != EXECUTED',
-    '<i>⚖️ REALIDADE É O JUIZ.</i>',
-  ].filter(Boolean).join('\n');
+    `${icon} <b>${subject}</b>`,
+    escapeHtml(humanState(normalized)),
+    'Detalhes técnicos: consulte o comprovante da consulta.',
+  ].join('\n');
   return sendTelegramHtml(text, process.env.NOTIFY_CHAT_ID || '');
 }
 
 function humanState(state) {
-  if (state === 'PROVEN') return 'funcionou no escopo medido e temos prova.';
-  if (state === 'FAIL') return 'deu problema; o rastro abaixo mostra a falha medida.';
-  if (state === 'BLOCKED') return 'a passagem está bloqueada; ainda não dá pra chamar de resolvida.';
-  if (state === 'CANDIDATE') return 'achamos um candidato, mas ele ainda precisa de prova.';
-  return 'ainda não sabemos o bastante — UNKNOWN continua UNKNOWN.';
+  if (state === 'PROVEN') return 'Funcionou no escopo conferido e temos prova.';
+  if (state === 'FAIL') return 'Foi encontrada uma falha na consulta.';
+  if (state === 'BLOCKED') return 'A consulta está bloqueada; ainda não foi resolvida.';
+  if (state === 'CANDIDATE') return 'Encontramos uma possibilidade que ainda precisa de prova.';
+  if (state === 'MERGED') return 'O código foi integrado; a implantação ainda não foi confirmada.';
+  if (state === 'DEPLOYED') return 'A publicação foi realizada; o funcionamento ainda precisa ser conferido.';
+  if (state === 'NO_DELTA') return 'Não foi encontrada mudança relevante.';
+  return 'O resultado ainda não foi confirmado.';
 }
 
 function escapeHtml(s) {
