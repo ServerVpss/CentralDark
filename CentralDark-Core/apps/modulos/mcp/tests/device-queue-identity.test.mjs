@@ -12,12 +12,12 @@ for (const [label, createDevicePairingRouter] of [["src",sourceRouter],["dist",d
 for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
   test(`${label}: claim exige mapeamento único (${rows.length} linhas)`,async()=>{
     const seen=[];
-    const store={authenticateDevice:token=>token==="fixture-device-token"
-      ? {owner_user_id:"fixture-owner",device_name:"fixture-name"} : null};
+    const paired={device_id:"fixture-id",owner_user_id:"fixture-owner",device_name:"fixture-name"};
+    const store={authenticateDevice:token=>token==="fixture-device-token" ? paired : null,listDevices:()=>[paired]};
     const fetchImpl=async(url,init={})=>{
       seen.push({url:new URL(url),method:init.method,body:init.body});
       if (new URL(url).pathname.endsWith("/mcp_devices"))
-        return Response.json(rows);
+        return Response.json(rows.map(r=>({...r,user_id:"fixture-owner",bound_session_id:null,revoked_at:null})));
       if (init.method==="GET") return Response.json([{id:"call-1",request_session_id:null}]);
       return Response.json([{id:"call-1",claim_id:"claim-1"}]);
     };

@@ -362,16 +362,29 @@ export function createDevicePairingRouter(options = {}) {
     }
     async function resolveSupabaseDeviceId(device) {
         // #OBSERVACOES# @owner: MCP pairing | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
-        // @last_updated: 2026-12-19T20:49:30Z | @implementado: recusa nome ambíguo antes do claim.
+        // @last_updated: 2026-12-19T21:09:58Z | @implementado: recusa colisões e exige UUID pareado para grant.
         // @pendente: integração do grant persistente; @next_cursor: conectar RPCs autorizados e testar revogação.
-        if (!device.owner_user_id || !device.device_name)
+        if (!device.owner_user_id || !device.device_name || !device.device_id)
+            return null;
+        const paired = store.listDevices().filter(d => d.owner_user_id === device.owner_user_id && d.device_name === device.device_name);
+        if (paired.length !== 1 || paired[0].device_id !== device.device_id)
             return null;
         const query = new URLSearchParams({ user_id: `eq.${device.owner_user_id}`,
-            device_name: `eq.${device.device_name}`, select: "id", limit: "2" });
+            device_name: `eq.${device.device_name}`, select: "id,user_id,bound_session_id,revoked_at,grant_expires_at", limit: "2" });
         const out = await supabaseRest(`/rest/v1/mcp_devices?${query}`, { method: "GET" }).catch(() => null);
         if (!out || out.status >= 400 || !Array.isArray(out.data) || out.data.length !== 1)
             return null;
-        return typeof out.data[0]?.id === "string" && out.data[0].id ? out.data[0].id : null;
+        const row = out.data[0];
+        if (!row?.id || row.user_id !== device.owner_user_id || row.revoked_at !== null)
+            return null;
+        // A grant belongs to the paired bearer only when both stores use the same UUID.
+        if (row.bound_session_id !== null &&
+            (row.id !== device.device_id || !Number.isFinite(Date.parse(row.grant_expires_at)) ||
+                Date.parse(row.grant_expires_at) <= Date.now()))
+            return null;
+        if (row.bound_session_id === undefined)
+            return null;
+        return row.id;
     }
     router.get("/calls/pending", async (req, res) => {
         const device = store.authenticateDevice(bearerFrom(req));

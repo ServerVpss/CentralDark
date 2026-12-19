@@ -10,10 +10,11 @@ for (const target of ["src","dist"]) {
   const {default:express}=await import("express");
   test(`${target}: fila legada não reivindica nem finaliza chamadas com sessão RPC`,async()=>{
     const calls=[];
-    const store={authenticateDevice:()=>({owner_user_id:"user",device_name:"name"})};
+    const paired={device_id:"pair",owner_user_id:"user",device_name:"name"};
+    const store={authenticateDevice:()=>paired,listDevices:()=>[paired]};
     const fetchImpl=async(url,init={})=>{
       const u=new URL(url); calls.push({url:u,method:init.method,body:init.body});
-      if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device"}]);
+      if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device",user_id:"user",bound_session_id:null,revoked_at:null}]);
       if(init.method==="GET") return Response.json([
         {id:"rpc",request_session_id:"session"}, {id:"missing"}, {id:"legacy",request_session_id:null}]);
       return Response.json([{id:"legacy",status:"executing"}]);
@@ -40,10 +41,11 @@ for (const target of ["src","dist"]) {
   });
   test(`${target}: esquema ausente falha fechado sem informar fila vazia`,async()=>{
     const calls=[];
-    const store={authenticateDevice:()=>({owner_user_id:"user",device_name:"name"})};
+    const paired={device_id:"pair",owner_user_id:"user",device_name:"name"};
+    const store={authenticateDevice:()=>paired,listDevices:()=>[paired]};
     const fetchImpl=async(url,init={})=>{
       const u=new URL(url); calls.push({url:u,method:init.method});
-      if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device"}]);
+      if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device",user_id:"user",bound_session_id:null,revoked_at:null}]);
       return Response.json({code:"42703"},{status:400});
     };
     const app=express(); app.use(express.json());
@@ -64,10 +66,11 @@ for (const target of ["src","dist"]) {
   for (const failAt of [1,2]) {
     test(`${target}: falha no claim ${failAt} preserva chamadas já reivindicadas`,async()=>{
       let claims=0;
-      const store={authenticateDevice:()=>({owner_user_id:"user",device_name:"name"})};
+      const paired={device_id:"pair",owner_user_id:"user",device_name:"name"};
+      const store={authenticateDevice:()=>paired,listDevices:()=>[paired]};
       const fetchImpl=async(url,init={})=>{
         const u=new URL(url);
-        if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device"}]);
+        if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device",user_id:"user",bound_session_id:null,revoked_at:null}]);
         if(init.method==="GET") return Response.json([{id:"one",request_session_id:null},{id:"two",request_session_id:null}]);
         claims++;
         if(claims===failAt) return Response.json({code:"42703"},{status:400});
