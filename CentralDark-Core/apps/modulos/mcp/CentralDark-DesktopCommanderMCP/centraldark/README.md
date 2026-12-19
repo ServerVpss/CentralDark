@@ -153,6 +153,22 @@ recusa de fechamento e plataforma errada. **A compilação do bloco C# embutido 
 a execução contra um Notepad real ainda não foram comprovadas nesta sessão
 Linux**; a bancada Windows segue obrigatória antes de qualquer homologação.
 
+Atualização `@code_ref` `notepad-windows.mjs`, `notepad-assessment.mjs`,
+`notepad-compensation.mjs` · `@last_updated` 2026-12-19T04:50:02Z: no Windows 11
+o lançamento padrão usa a ativação oficial do aplicativo empacotado
+(`Microsoft.WindowsNotepad_8wekyb3d8bbwe!App`) por
+`IApplicationActivationManager`. A janela é escolhida por evento real de
+criação posterior à ativação, pertencente à família de pacote do Notepad e
+ausente do snapshot anterior; o processo pode preexistir, mas a janela precisa
+ser nova e independente. Reutilizar a janela antiga, não criar janela, criar
+mais de uma ou ver o HWND/PID mudar bloqueia. O fluxo
+`prepareNotepadCompensation` liga evidência → avaliação → recibo tipado no CAS
+→ readback pelo mesmo `call_id`; `runNotepadCompensation` só então tenta
+`WM_CLOSE` revalidado. `correlateNotepadWindow` agora exige geração, sessão e
+criação da janela, alinhando o recibo ao contrato do CAS. Continua limitado ao
+cliente manual autorizado e à quarentena do manifesto.
+
+
 Essa ligação de build ainda precisa ser executada e verificada no Windows;
 os oito testes físicos anteriores são do candidato, não do pacote final.
 

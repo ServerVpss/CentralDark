@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {correlateNotepadWindow,compensateNotepadWindow,createLocalNotepadCompensationAdapter} from "../notepad-compensation.mjs";
+import {correlateNotepadWindow,compensateNotepadWindow,createLocalNotepadCompensationAdapter,prepareNotepadCompensation} from "../notepad-compensation.mjs";
 import {mkdtemp,writeFile,readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
@@ -12,9 +12,9 @@ const shell={pid:100,created_at:"638000000000000000"};
 const old={hwnd:"10",pid:200,created_at:"637000000000000000",executable:exe};
 const created={hwnd:"11",pid:201,created_at:"638000000000000001",executable:exe,parent_pid:100,parent_created_at:shell.created_at};
 const correlate=(overrides={})=>correlateNotepadWindow({callId,before:[old],
-  beforeProcesses:[{pid:old.pid,created_at:old.created_at}],after:[old,created],shell,expectedExecutable:exe,...overrides});
-const receipt=()=>({...correlate().receipt,window_generation_id:"generation-1",window_created_at:1,
-  session_id:"session-1"});
+  beforeProcesses:[{pid:old.pid,created_at:old.created_at}],after:[old,created],shell,expectedExecutable:exe,
+  windowGenerationId:"generation-1",sessionId:"session-1",windowCreatedAt:1,...overrides});
+const receipt=()=>correlate().receipt;
 const createdMs=Number(BigInt(created.created_at)/10000n-62135596800000n);
 function evidence() {
   const process={pid:created.pid,createdAt:createdMs,sessionId:"session-1",imagePath:exe};
@@ -124,5 +124,30 @@ test("candidato usa recibo em disco sem duplicar fechamento ou alterar sessão",
   assert.equal((await compensateNotepadWindow(callId,adapter)).status,"JA_COMPENSADA");
   assert.equal(posts,1);
   assert.equal((await adapter.load(callId)).state,"closed");
+  assert.equal(await readFile(sessionFile,"utf8"),"existing-session");
+});
+test("correlação recusa recibo sem geração, sessão ou criação da janela",()=>{
+  for(const overrides of [{windowGenerationId:undefined},{sessionId:undefined},{windowCreatedAt:undefined}]){
+    assert.equal(correlate(overrides).status,"EVIDENCIA_INVALIDA");
+  }
+});
+test("prepara recibo tipado no CAS e faz readback pelo mesmo call_id sem fechar a janela",
+  {skip:!constants.O_NOFOLLOW && "O_NOFOLLOW indisponível"},async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"cd-notepad-prepare-")),sessionFile=join(dir,"session.json");
+  await writeFile(sessionFile,"existing-session");
+  let posts=0;
+  const adapter=createLocalNotepadCompensationAdapter({sessionFile,windows:{
+    captureEvidence:async()=>structuredClone(evidence()),
+    inspect:async()=>structuredClone(created),
+    postClose:async()=>{posts++;return true;},
+  }});
+  const out=await prepareNotepadCompensation(callId,adapter);
+  assert.equal(out.ok,true);
+  assert.equal(out.status,"RECIBO_PERSISTIDO");
+  const stored=await adapter.load(callId);
+  assert.equal(stored.window_generation_id,"generation-1");
+  assert.equal(stored.session_id,"session-1");
+  assert.equal(stored.window_created_at,createdMs+1);
+  assert.equal(posts,0);
   assert.equal(await readFile(sessionFile,"utf8"),"existing-session");
 });
