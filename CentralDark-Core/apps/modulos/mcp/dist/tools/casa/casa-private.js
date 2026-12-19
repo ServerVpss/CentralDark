@@ -2,6 +2,7 @@
 // HTTP interno: VPS MCP -> tailnet privada -> CentralDark Casa Agent (MIT engine).
 import { z } from "zod";
 import { auditStartupSnapshot } from "../../lib/admin-guard.js";
+import { getCentralDarkSupabaseAuthConfig } from "../../desktop-pairing-config.js";
 import { getDispatcherRuntimeTools } from "../core/mcp-admin.js";
 const json = (value) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
 function url(path) {
@@ -41,6 +42,59 @@ const annotations = (write, title) => ({
     openWorldHint: false, title
 });
 const filePath = z.string().min(1).max(2048);
+// #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
+// @last_updated: 2026-12-18T21:16:02Z | @implementado: candidato Notepad pelo dispatcher auditado.
+// @pendente: candidato em quarentena; @next_cursor: provar consentimento e compensação na Casa.
+export async function resolveOwnedDevice({ base, key, userId, deviceId, ownedDevices, fetchImpl = fetch }) {
+    const registry = Array.isArray(ownedDevices) ? ownedDevices : [];
+    const entry = registry.find(d => d.device_id === deviceId);
+    const query = new URLSearchParams({ user_id: "eq." + userId, select: "id" });
+    if (entry) {
+        if (entry.status !== "online" || !entry.device_name)
+            return { ok: false, status: "DEVICE_NOT_ONLINE", executed: false };
+        if (registry.filter(d => d.device_name === entry.device_name && d.status === "online").length !== 1)
+            return { ok: false, status: "DEVICE_ID_AMBIGUOUS", executed: false };
+        query.set("device_name", "eq." + entry.device_name);
+    }
+    else
+        query.set("id", "eq." + deviceId);
+    const response = await fetchImpl(base + "/rest/v1/mcp_devices?" + query, {
+        headers: { apikey: key, Authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok)
+        return { ok: false, status: "DEVICE_LOOKUP_FAILED", httpStatus: response.status, executed: false };
+    const rows = await response.json();
+    if (!Array.isArray(rows) || rows.length === 0)
+        return { ok: false, status: "DEVICE_NOT_OWNED", executed: false };
+    if (rows.length !== 1 || !rows[0]?.id)
+        return { ok: false, status: "DEVICE_ID_AMBIGUOUS", executed: false };
+    return { ok: true, deviceId: rows[0].id };
+}
+export async function awaitDeviceResult({ base, key, userId, deviceId, callId, fetchImpl = fetch, wait = ms => new Promise(r => setTimeout(r, ms)), attempts = 12 }) {
+    const query = new URLSearchParams({ id: "eq." + callId, user_id: "eq." + userId, select: "status,result,error_message" });
+    if (deviceId)
+        query.set("device_id", "eq." + deviceId);
+    let lastStatus = "pending";
+    for (let i = 0; i < attempts; i++) {
+        const response = await fetchImpl(base + "/rest/v1/mcp_remote_calls?" + query, {
+            headers: { apikey: key, Authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000)
+        });
+        if (!response.ok)
+            return { ok: false, status: "DEVICE_CALL_READ_FAILED", httpStatus: response.status, call_id: callId };
+        const rows = await response.json();
+        if (!Array.isArray(rows) || rows.length !== 1)
+            return { ok: false, status: "DEVICE_CALL_NOT_FOUND", call_id: callId };
+        const row = rows[0];
+        lastStatus = row.status;
+        if (row.status === "completed")
+            return { ok: true, status: "completed", call_id: callId, result: row.result };
+        if (["failed", "cancelled", "timed_out"].includes(row.status))
+            return { ok: false, status: row.status, call_id: callId, error_message: row.error_message || null };
+        if (i + 1 < attempts)
+            await wait(1000);
+    }
+    return { ok: true, status: lastStatus, call_id: callId };
+}
 export const casaPrivateTools = [
     { name: "centraldark_casa_status",
         description: "Estado atual do adapter CentralDark Casa Commander pelo Tailscale; online não substitui prova de comando.",
@@ -84,6 +138,122 @@ export const casaPrivateTools = [
             if (audit?.ready !== true)
                 return json({ ok: false, status: "AUDITORIA_STARTUP_INDISPONIVEL", executed: false });
             return json(await callCasa("POST", "/tool", { name: input.name, arguments: input.arguments }));
+        }
+    },
+    { name: "centraldark_device_call",
+        description: "Executa list_processes no dispositivo pareado e aguarda brevemente o resultado. Exige OAuth admin verificado; demais ferramentas aguardam proteção administrativa apropriada.",
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false, title: "Dispositivo — enfileirar chamada" },
+        inputSchema: z.object({
+            device_id: z.string().uuid(),
+            tool_name: z.string().regex(/^[a-z_]{3,64}$/),
+            arguments: z.record(z.string(), z.unknown()).default({})
+        }),
+        handler: async (input, ctx) => {
+            const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/));
+            if (ctx?.admin !== true || !scopes.has("admin") || !ctx?.callerUser || !ctx?.correlationId ||
+                ctx?.autoMission === true || ctx?.authProvenance !== "verified_oauth_admin")
+                return json({ ok: false, status: "DEVICE_CALL_ADMIN_OAUTH_REQUIRED", executed: false });
+            if (input.tool_name !== "list_processes")
+                return json({ ok: false, status: "DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE", executed: false });
+            if (!ctx.account?.user_id || ctx.account.user_id !== ctx.callerUser)
+                return json({ ok: false, status: "DEVICE_CALL_ACCOUNT_REQUIRED", executed: false });
+            const audit = await auditStartupSnapshot(getDispatcherRuntimeTools());
+            if (audit?.ready !== true)
+                return json({ ok: false, status: "AUDITORIA_STARTUP_INDISPONIVEL", executed: false });
+            const cfg = getCentralDarkSupabaseAuthConfig();
+            const key = String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+            if (!cfg || !key)
+                return json({ ok: false, status: "REMOTE_CALLS_NOT_CONFIGURED", executed: false });
+            const userId = ctx.account?.user_id || ctx.callerUser;
+            try {
+                const device = await resolveOwnedDevice({ base: cfg.supabaseUrl, key, userId, deviceId: input.device_id,
+                    ownedDevices: typeof ctx.listOwnedDevices === "function" ? ctx.listOwnedDevices() : [] });
+                if (!device.ok)
+                    return json(device);
+                const response = await fetch(cfg.supabaseUrl + "/rest/v1/mcp_remote_calls", {
+                    method: "POST",
+                    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
+                    body: JSON.stringify({
+                        user_id: userId, device_id: device.deviceId, tool_name: input.tool_name,
+                        tool_args: input.arguments, status: "pending",
+                        timeout_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+                        metadata: { via: "gateway-device-call" },
+                    }),
+                    signal: AbortSignal.timeout(15000),
+                });
+                const data = await response.json().catch(() => null);
+                if (!response.ok || !Array.isArray(data) || !data[0]?.id)
+                    return json({ ok: false, status: "DEVICE_CALL_INSERT_FAILED", httpStatus: response.status, executed: false });
+                return json(await awaitDeviceResult({ base: cfg.supabaseUrl, key, userId, deviceId: device.deviceId, callId: data[0].id }));
+            }
+            catch (error) {
+                return json({ ok: false, status: "DEVICE_CALL_UNAVAILABLE", reason: String(error?.message || error).slice(0, 220), executed: false });
+            }
+        }
+    },
+    { name: "centraldark_device_start_notepad",
+        description: "Candidato administrativo para iniciar somente o Notepad do sistema no dispositivo autorizado. Em revisão; exige auditoria e opt-in local comprovado.",
+        annotations: annotations(true, "Dispositivo — iniciar Notepad"),
+        inputSchema: z.object({ device_id: z.string().uuid() }),
+        handler: async (input, ctx) => {
+            const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/));
+            if (ctx?.authorizedDestructiveTool !== "centraldark_device_start_notepad" ||
+                ctx?.admin !== true || !scopes.has("admin") || ctx?.authProvenance !== "verified_oauth_admin" ||
+                ctx?.autoMission === true || !ctx?.callerUser || !ctx?.correlationId ||
+                !ctx.account?.user_id || ctx.account.user_id !== ctx.callerUser)
+                return json({ ok: false, status: "DEVICE_CALL_ADMIN_OAUTH_REQUIRED", executed: false });
+            const owned = typeof ctx.listOwnedDevices === "function" ? ctx.listOwnedDevices() : [];
+            const device = Array.isArray(owned) ? owned.find(x => x.device_id === input.device_id) : null;
+            if (!device || device.status !== "online" || device.notepad_start_optin !== true)
+                return json({ ok: false, status: "DEVICE_NOTEPAD_OPTIN_REQUIRED", executed: false });
+            const cfg = getCentralDarkSupabaseAuthConfig();
+            const key = String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+            if (!cfg || !key)
+                return json({ ok: false, status: "REMOTE_CALLS_NOT_CONFIGURED", executed: false });
+            try {
+                const resolved = await resolveOwnedDevice({ base: cfg.supabaseUrl, key, userId: ctx.account.user_id,
+                    deviceId: input.device_id, ownedDevices: owned });
+                if (!resolved.ok)
+                    return json(resolved);
+                const response = await fetch(cfg.supabaseUrl + "/rest/v1/mcp_remote_calls", {
+                    method: "POST", headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json", Prefer: "return=representation" },
+                    body: JSON.stringify({ user_id: ctx.account.user_id, device_id: resolved.deviceId,
+                        tool_name: "start_process", tool_args: { command: "notepad.exe", timeout_ms: 5000 }, status: "pending",
+                        timeout_at: new Date(Date.now() + 10 * 60_000).toISOString(), metadata: { via: "gateway-notepad-admin" } }),
+                    signal: AbortSignal.timeout(15000)
+                });
+                const rows = await response.json().catch(() => null);
+                if (!response.ok || !Array.isArray(rows) || !rows[0]?.id)
+                    return json({ ok: false, status: "DEVICE_CALL_INSERT_FAILED", httpStatus: response.status, executed: false });
+                return json(await awaitDeviceResult({ base: cfg.supabaseUrl, key, userId: ctx.account.user_id,
+                    deviceId: resolved.deviceId, callId: rows[0].id }));
+            }
+            catch (error) {
+                return json({ ok: false, status: "DEVICE_CALL_UNAVAILABLE", reason: String(error?.message || error).slice(0, 220), executed: false });
+            }
+        }
+    },
+    { name: "centraldark_device_call_result",
+        description: "Consulta o estado e resultado de uma chamada já enviada ao dispositivo, pelo call_id, sem executar novamente. Exige OAuth admin da conta proprietária.",
+        annotations: annotations(false, "Dispositivo — consultar resultado"),
+        inputSchema: z.object({ call_id: z.string().uuid() }),
+        handler: async (input, ctx) => {
+            const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/));
+            if (ctx?.admin !== true || !scopes.has("admin") || !ctx?.callerUser || !ctx?.correlationId ||
+                ctx?.autoMission === true || ctx?.authProvenance !== "verified_oauth_admin" ||
+                !ctx.account?.user_id || ctx.account.user_id !== ctx.callerUser)
+                return json({ ok: false, status: "DEVICE_CALL_ADMIN_OAUTH_REQUIRED", executed: false });
+            const cfg = getCentralDarkSupabaseAuthConfig();
+            const key = String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+            if (!cfg || !key)
+                return json({ ok: false, status: "REMOTE_CALLS_NOT_CONFIGURED", executed: false });
+            try {
+                return json(await awaitDeviceResult({ base: cfg.supabaseUrl, key, userId: ctx.account.user_id,
+                    callId: input.call_id, attempts: 1 }));
+            }
+            catch (error) {
+                return json({ ok: false, status: "DEVICE_CALL_UNAVAILABLE", reason: String(error?.message || error).slice(0, 220), executed: false });
+            }
         }
     }
 ];
