@@ -505,8 +505,8 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
         mcp = (self.repo / "apps/modulos/mcp/src/mcp-server.js").read_text(encoding="utf-8")
         for marker in (
             "o emoji como primeiro caractere visível de cada linha",
-            "`✅ Feito:`",
-            "`🧵 Fio da missão:`",
+            r"\`✅ Feito:\`",
+            r"\`🧵 Fio da missão:\`",
             "Não force esse fechamento em pergunta simples ou conversa casual",
             "nunca o use como título ou expressão na resposta humana",
         ):
