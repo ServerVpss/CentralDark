@@ -93,7 +93,7 @@ class ParityValidatorCounterproof(unittest.TestCase):
     FULL_PLUGIN = dict(PLUGIN_PUBLICATION_STATUS="PASS", PLUGIN_ID=_SRC["published_plugin_id"],
                        PLUGIN_RELEASE_ID=_SRC["published_release_id"],
                        PLUGIN_URL="https://example.invalid/p", PLUGIN_SCOPE="USER",
-                       PLUGIN_RELEASE_READBACK=f"{_SRC['published_release_id']}|is_current=true|version={_MAN['version']}")
+                       PLUGIN_RELEASE_READBACK=f"{_SRC['published_release_id']}|is_current=true|version={_SRC['published_version']}")
 
     def assert_fail(self, marker: str) -> None:
         code, out = self.run_validator()
@@ -103,7 +103,7 @@ class ParityValidatorCounterproof(unittest.TestCase):
     def test_plugin_metadata_drift_fails(self) -> None:
         self.mutate(
             Path(".agents/plugins/centraldark-unified-surface-parity/plugin.json"),
-            '"version": "0.1.4"', '"version": "9.9.9"',
+            f'"version": "{self._MAN["version"]}"', '"version": "9.9.9"',
         )
         self.assert_fail("PLUGIN_VERSION_MISMATCH")
 
@@ -121,6 +121,21 @@ class ParityValidatorCounterproof(unittest.TestCase):
             '"release_id": "pluginrel_counterproof"',
         )
         self.assert_fail("PLUGIN_RELEASE_MISMATCH")
+
+    def test_pending_candidate_cannot_be_claimed_published(self) -> None:
+        self.set_plugin_fields(**{**self.FULL_PLUGIN, "PLUGIN_RELEASE_READBACK":
+            self.FULL_PLUGIN["PLUGIN_RELEASE_ID"] + "|is_current=true|version=" + self._MAN["version"]})
+        self.assert_fail("PLUGIN_PUBLICATION_READBACK_DRIFT")
+
+    def test_pending_candidate_bytes_must_match(self) -> None:
+        self.mutate(Path(".agents/plugins/centraldark-unified-surface-parity/mcp.json"),
+                    "/api/mcp", "/mcp")
+        self.assert_fail("PLUGIN_CANDIDATE_BLOB_DRIFT")
+
+    def test_pending_candidate_status_cannot_be_forged(self) -> None:
+        self.mutate(Path(".agents/plugins/centraldark-unified-surface-parity/SOURCE.json"),
+                    '"release_updated": false', '"release_updated": true')
+        self.assert_fail("PLUGIN_VERSION_MISMATCH")
 
     def test_clean_set_passes(self) -> None:
         code, out = self.run_validator()

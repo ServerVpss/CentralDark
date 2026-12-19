@@ -44,6 +44,7 @@ def test_status_policy(job, result, ordinary, excluded, release):
     ("e2e_desktop_update", ("e2e-desktop-update",)),
     ("remote_backends", ("remote-backends",)),
     ("catalog", ("catalog-tests",)),
+    ("frontend", ("js-tests",)),
 ])
 @pytest.mark.parametrize("result", ["skipped", "absent", "success"])
 def test_selected_update_consumers_must_succeed(lane, jobs, result):
@@ -326,3 +327,27 @@ def test_release_rejects_allow_superseded(monkeypatch, capsys):
         _run_main(monkeypatch, capsys, _CANCELLED_DETECT, ["--release", "--allow-superseded"],
                   lambda path: None)
     assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("status", ["success", "skipped", "absent", "failure", "cancelled"])
+def test_native_repo_guards_required_after_detect(status):
+    needs = {"detect": {"result": "success", "outputs": {"frontend": "false"}}}
+    if status != "absent":
+        needs["repo-guards"] = {"result": status}
+    verdict = evaluate_gate(needs, require_repo_guards=True)
+    assert verdict["ok"] is (status == "success")
+    if status != "success":
+        assert "repo-guards" in verdict["failed"]
+
+
+def test_native_missing_detector_fails_closed():
+    verdict = evaluate_gate({"repo-guards": {"result": "success"}}, require_repo_guards=True)
+    assert not verdict["ok"] and "detect" in verdict["failed"]
+
+
+def test_native_cancelled_detector_preserves_supersession(monkeypatch, capsys):
+    needs = {**_CANCELLED_DETECT, "repo-guards": {"result": "skipped"}}
+    fetch, _ = _fake_fetch([_dup(status="pending")])
+    code, out = _run_main(monkeypatch, capsys, needs,
+                          ["--require-repo-guards", "--allow-superseded"], fetch)
+    assert code == 0 and "run 2 on the same head SHA" in out

@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/porta-de-entrada.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 # Active root binding of CentralDark-Core/.github/workflows/porta-de-entrada.yml.
 # Same gate owner; explicit checkout-relative Core paths.
 name: ⚙️ porta-de-entrada
@@ -24,7 +28,7 @@ concurrency:
 jobs:
   validar:
     name: 🧩 Porta, identidade e governança canônica estão íntegras?
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     if: >-
       github.repository == 'ServerVpss/CentralDark' &&
       (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
@@ -82,6 +86,11 @@ jobs:
         id: authority
         working-directory: CentralDark-Core
         run: node scripts/lupa/authority-approval.mjs
+
+      - name: Instalar dependencias MCP do contrato (lockfile)
+        shell: bash
+        working-directory: CentralDark-Core
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
 
       - name: 🔹 Gate global — Trigger Fabric + runner policy + self-healing contract
         shell: bash
@@ -374,12 +383,12 @@ jobs:
           set -euo pipefail
           echo "HEAD_SHA=${HEAD_SHA}"
           echo "EVENT_NAME=${EVENT_NAME}"
-          echo "EXECUTOR=self-hosted-linux"
+          echo "EXECUTOR=github-hosted-linux"
           echo "RUNNER_POLICY_SCOPE=ALL_ROOT_WORKFLOWS"
-          echo "GITHUB_HOSTED_RUNNER_ALLOWED=0"
+          echo "GITHUB_HOSTED_RUNNER_ALLOWED=1"
           echo "ANY_BRANCH_PUSH_GATED=1"
-          echo "ROTA_PRIMARIA=self-hosted-linux"
-          echo "ROTA_FALLBACK=BLOCKED_NO_HOSTED"
+          echo "ROTA_PRIMARIA=github-hosted-linux"
+          echo "ROTA_FALLBACK=GITHUB_HOSTED_ISOLATED"
           echo "CENTRALDARK_ROOT_ONLY=1"
           echo "WORKFLOW_REUSE_REQUIRED=1"
           echo "AI_DETERMINISTIC_FALLBACK_REQUIRED=1"

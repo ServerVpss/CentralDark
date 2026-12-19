@@ -34,7 +34,12 @@ links:
 Manter Fontes, GitHub e Drive conectados sem misturar autoridade:
 
 - 🏛️ GitHub manda no código, decisões e recibos.
-- ☁️ Google Drive espelha para leitura humana.
+- ☁️ Google Drive espelha para consulta humana e por agentes autorizados, sem autoridade própria.
+
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+**CURRENT 19/12/2026:** a [arquitetura de sincronização direcional](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026) registra a rota Casa -> Google Drive Desktop -> nuvem -> consulta Gemini/outros consumidores, independente da API Gemini. Prova: GoogleDriveFS 135.0.1.0, logs MIRROR de F:/CentralDark e RASTRO.md local/nuvem com 23.216 bytes, mtime idêntico e MD5 dc855c64f1925ba05dc9b1c788a2dfed. Novo upload, retorno e consumo iPhone ainda pendentes. O estado de ingest API/VPS de outubro não invalida o cliente Desktop nem autoriza criar outro sincronizador. Cada delta preserva origem, owner, SHA/revisão, hash e readback; conferir o índice Drive existente, sem alterar snapshots históricos.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+
 - 📚 Fontes guardam contexto e prova, mas não provam execução.
 
 ## ✅ Limpeza já provada

@@ -223,3 +223,10 @@ publicado não comprovou a disponibilidade dessa ferramenta. Não houve
 abertura ou fechamento de Notepad nesta contraprova. Próximo delta:
 reconciliar a disponibilidade no Gateway e implementar/provar o adaptador
 físico no cliente manual antes de integrar ao Agente Remoto.
+
+
+## Política local persistente do Notepad
+
+remote --notepad-policy allow ou deny grava a decisão explícita no vínculo local já autenticado, com o cliente parado; depois, o comando normal remote reutiliza essa decisão sem variável manual, novo login ou pareamento. O vínculo novo não herda a permissão. A variável legada não concede permissão a um vínculo sem consentimento persistido; uma negativa explícita prevalece. O escopo continua somente Notepad do sistema, sem argumentos adicionais, e a quarentena e o dispatcher auditado do Gateway permanecem independentes. O comando de política não abre programas.
+
+A sessao persistente usa trava exclusiva do sistema operacional no Windows/Linux durante conexao ou alteracao da politica. Outra instancia e recusada antes de consultar o Gateway; o encerramento libera a trava. O opt-in legado nao concede permissao sem decisao positiva vinculada ao dispositivo atual.

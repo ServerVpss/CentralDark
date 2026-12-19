@@ -25,6 +25,13 @@ from utils import atomic_json_write
 logger = logging.getLogger(__name__)
 
 
+async def list_whatsapp_session_channels() -> list[dict[str, str]]:
+    """Return this profile's known WhatsApp targets; adapters apply their allowlists."""
+    from gateway.channel_directory import _build_from_sessions
+
+    return await asyncio.to_thread(_build_from_sessions, "whatsapp")
+
+
 class MessageDeduplicator:
     """TTL-based message deduplication cache (``if dedup.is_duplicate(msg_id): return``)."""
 

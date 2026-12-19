@@ -136,6 +136,48 @@ jobs:
       # nothing.
       - name: Run all workspace checks
         run: just check-js-ci
+      # C08: existing MCP tests and build on native toolchain.
+      - name: CentralDark MCP - Install dependencies
+        working-directory: CentralDark-Core/apps/modulos/mcp
+        run: npm ci --ignore-scripts
+
+      - name: CentralDark MCP - Typecheck
+        working-directory: CentralDark-Core/apps/modulos/mcp
+        run: npm run typecheck
+
+      - name: CentralDark MCP - Run MCP admin guard, mission bridge and provider control tests
+        working-directory: CentralDark-Core/apps/modulos/mcp
+        run: |
+          set -euo pipefail
+          node --test tests/admin-guard.test.mjs
+          node --test tests/hub-mission-consumer.test.mjs
+          node --test tests/provider-admin-bridge.test.mjs tests/provider-control-integration.test.mjs tests/provider-control.test.mjs tests/provider-secret-boundary.test.mjs tests/credential-metadata.test.mjs
+          node --test tests/operational-telemetry.test.mjs
+          node --test ../../../apps/bot-telegram/unified-bot-status.test.mjs
+          node --test ../../../scripts/set-bot-profile.test.mjs
+          node --test ../../../scripts/diagnostics/centraldark-operator-preflight.test.mjs
+          bash -n ../../../scripts/set-bot-profile.sh
+          bash -n ../../../scripts/diagnostics/centraldark-operator-preflight.sh
+          bash -n ../../../scripts/diagnostics/centraldark-forensic-sweep.sh
+          bash -n ../../../scripts/mcp/check-mcp-status.sh
+
+      - name: CentralDark MCP - Build runtime dist
+        working-directory: CentralDark-Core/apps/modulos/mcp
+        run: npm run build
+
+      - name: CentralDark MCP - Verify committed runtime matches build
+        working-directory: CentralDark-Core/apps/modulos/mcp
+        run: |
+          set -euo pipefail
+          test -f dist/lib/admin-guard.js
+          git diff --exit-code -- dist
+          untracked="$(git ls-files --others --exclude-standard -- dist)"
+          if [ -n "$untracked" ]; then
+            echo "DIST_UNTRACKED_OUTPUT"
+            printf '%s\n' "$untracked"
+            exit 1
+          fi
+
       - name: Check the checkout is clean
         # Last step of every job (tests/ci/test_clean_worktree_check.py): a test or CI step that
         # leaves an untracked or modified file in the checkout is reported here. Runs only when

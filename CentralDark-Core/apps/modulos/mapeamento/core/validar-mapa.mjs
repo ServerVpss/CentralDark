@@ -50,7 +50,8 @@ function inteiroNaoNegativo(value) {
 
 function gitObjectOidAt(repoRoot, ref, rawPath) {
   const target = normalizarCaminho(rawPath).replace(/\/$/, '');
-  return git(repoRoot, ['rev-parse', `${ref}:${target}`]).toLowerCase();
+  const prefix = git(repoRoot, ['rev-parse', '--show-prefix']);
+  return git(repoRoot, ['rev-parse', `${ref}:${prefix}${target}`]).toLowerCase();
 }
 
 /**
@@ -270,6 +271,8 @@ function gitRaw(repoRoot, args, options = {}) {
     cwd: repoRoot,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
+    // Large monorepo indexes exceed Node's default 1 MiB output limit.
+    maxBuffer: 64 * 1024 * 1024,
     ...options,
   });
 }
@@ -361,7 +364,7 @@ export function validarContratosCanonicos({ repoRoot, map }) {
         continue;
       }
       try {
-        const headBlob = git(repoRoot, ['rev-parse', `HEAD:${target}`]).toLowerCase();
+        const headBlob = gitObjectOidAt(repoRoot, 'HEAD', target);
         const worktreeBlob = git(repoRoot, ['hash-object', target]).toLowerCase();
         if (parsed.sha !== headBlob) erros.push(`identidade HEAD divergente [${contract.id}]: esperado=${parsed.sha} head=${headBlob}`);
         if (parsed.sha !== worktreeBlob) erros.push(`identidade worktree divergente [${contract.id}]: esperado=${parsed.sha} worktree=${worktreeBlob}`);
@@ -467,7 +470,8 @@ export function validarArvore({ repoRoot, map = carregarMapa() }) {
 
 function existedAt(repoRoot, sha, moduleRoot) {
   try {
-    execFileSync('git', ['cat-file', '-e', `${sha}:${MODULES_ROOT}${moduleRoot}`], {
+    const prefix = git(repoRoot, ['rev-parse', '--show-prefix']);
+    execFileSync('git', ['cat-file', '-e', `${sha}:${prefix}${MODULES_ROOT}${moduleRoot}`], {
       cwd: repoRoot,
       stdio: 'ignore',
     });
@@ -488,11 +492,13 @@ export function validarMudanca({ repoRoot, baseSha, headSha, approved = false, m
   if (!baseSha || !headSha) return { ok: erros.length === 0, erros, avisos, changed };
 
   const diffBaseSha = mergeBase(repoRoot, baseSha, headSha);
+  const prefix = git(repoRoot, ['rev-parse', '--show-prefix']);
   const raw = git(repoRoot, ['diff', '--name-status', '--find-renames', diffBaseSha, headSha]);
   for (const line of raw ? raw.split('\n') : []) {
     const cols = line.split('\t');
     const status = cols[0];
-    const file = normalizarCaminho(cols.at(-1));
+    const rawPath = cols.at(-1);
+    const file = normalizarCaminho(prefix && rawPath.startsWith(prefix) ? rawPath.slice(prefix.length) : rawPath);
     changed.push({ status, file });
   }
 
