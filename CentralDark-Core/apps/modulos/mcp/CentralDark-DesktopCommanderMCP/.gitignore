@@ -7,6 +7,7 @@ yarn-error.log*
 # TypeScript build output
 dist/
 *.tsbuildinfo
+centraldark/notepad-receipts-win32.exe
 
 # IDE and editor files
 .idea/

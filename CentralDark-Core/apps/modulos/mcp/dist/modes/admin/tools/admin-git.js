@@ -12,8 +12,10 @@ function ok(data) {
 async function git(args, timeoutMs = 30000) {
     try {
         await stat(join(REPO, ".git"));
-    } catch (error) {
-        if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
+    }
+    catch (error) {
+        if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR")
+            throw error;
         throw new Error("RUNTIME_GIT_CHECKOUT_MISSING: checkout Git nao esta disponivel no runtime MCP");
     }
     return pexec("git", ["-C", REPO, ...args], { timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 });
