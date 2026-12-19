@@ -1,4 +1,7 @@
 // Executa mcp-readonly-dispatch.run.mjs em subprocesso: o guard fixa MCP_AUDIT_DIR no import,
+// #OBSERVACOES# @owner: MCP dispatcher | @doc_ref: README.md
+// @last_updated: 2026-12-19T00:23:55Z | @implementado: resumo da suíte atual com 11 casos.
+// @pendente: prova autenticada do runtime.
 // entao o isolamento de auditoria nao pode vazar para os demais testes do agregador.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -14,7 +17,7 @@ test("dispatcher read-only, procedencia e auditoria semantica (subprocesso isola
   // node:test 22 imprime o resumo com "ℹ tests N / pass N / fail N" (sem o '#' que a
   // versao antiga esperava). Valida o resultado REAL do escalao; o comportamento
   // sotestado nao e mascarado, apenas o formato do assert e corrigido.
-  assert.match(r.stdout, /ℹ tests 9/);
-  assert.match(r.stdout, /ℹ pass 9/);
+  assert.match(r.stdout, /ℹ tests 11/);
+  assert.match(r.stdout, /ℹ pass 11/);
   assert.match(r.stdout, /ℹ fail 0/);
 });

@@ -118,7 +118,8 @@ export const mcpPolicyTools = [
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false, title: "Minha conta" },
         inputSchema: z.object({}).strict(),
         handler: async (_input, ctx) => {
-            if (!ctx?.account) return { isError: true, content: [{ type: "text", text: "Sessao de conta CentralDark necessaria." }] };
+            if (!ctx?.account)
+                return { isError: true, content: [{ type: "text", text: "Sessao de conta CentralDark necessaria." }] };
             return ok({ ok: true, user_id: ctx.account.user_id, role: ctx.account.role,
                 oauth_scope: ctx.oauthScope, admin_authorized: ctx.admin === true });
         },
