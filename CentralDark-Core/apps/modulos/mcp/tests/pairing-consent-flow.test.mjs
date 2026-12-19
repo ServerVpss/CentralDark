@@ -437,6 +437,8 @@ test('Cockpit mostra o codigo da tentativa e exige clique humano',async()=>{
   const bridgePanel=readFileSync(new URL('../../centraldark-halo-main/src/components/BridgePanel.jsx',import.meta.url),'utf8');
   assert.match(bridgePanel,/!pairingDialogOpen && status\.pairing\.code/);
   assert.match(bridgePanel,/WAITING_OWNER_CONSENT", "PAIRING_PENDING/);
+  assert.match(bridgePanel,/action\\?\.name === "pair" && action\.state === "running"/);
+  assert.match(bridgePanel,/action\\?\.name === "confirmar-codigo" && action\.state === "running"/);
   assert.match(bridgePanel,/Confirmação enviada/);
   assert.match(page,/"pair_nonce"/);
   assert.match(page,/type="hidden" name="pair_code"/);

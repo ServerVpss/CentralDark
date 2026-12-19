@@ -146,9 +146,9 @@ Aprendizado: sessão no Cockpit não se torna automaticamente cookie de outro do
 @code_ref: apps/instinto-superior/src/routes/mcp-autorizar.tsx
 @code_ref: apps/modulos/centraldark-halo-main/src/components/BridgePanel.jsx
 @doc_ref: docs/RECEIPTS/2026-10-25-MCP-VSCODE-PAIRING-UNIFIED-CONSENT.md
-@last_updated: 2026-12-19T05:15:00Z
+@last_updated: 2026-12-19T05:25:00Z
 @escopo: reaproveitar o desafio pendente, recuperar o código público do fragmento local e eliminar a apresentação duplicada no painel
-@implementado: rota aceita o código query legado ou o fragmento #pair_code validado por client_id, pair_id, nonce e scope; consome o fragmento uma vez e limpa o endereço; BridgePanel não repete start enquanto WAITING_OWNER_CONSENT e mostra o código uma vez quando o diálogo está aberto
+@implementado: rota aceita o código query legado ou o fragmento #pair_code validado por client_id, pair_id, nonce e scope; consome o fragmento uma vez e limpa o endereço; BridgePanel não repete start enquanto WAITING_OWNER_CONSENT e mostra o código uma vez quando o diálogo está aberto; também bloqueia cliques repetidos enquanto start/confirm está em andamento.
 @invariantes: clique humano obrigatório; sem aprovação automática, segredo no navegador, nova store, novo executor ou alteração de tokens/nonce/TTL
 @pendente: teste local, build do Cockpit, deploy e readback do mesmo SHA; consentimento humano ao vivo
 @next_cursor: executar pairing-consent-flow.test.mjs, build da rota e conferir prefill e um único clique no pacote publicado

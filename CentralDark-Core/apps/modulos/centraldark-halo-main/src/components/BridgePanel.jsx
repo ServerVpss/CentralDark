@@ -8,7 +8,7 @@
 // #OBSERVACOES#
 // @owner scripts/remote-bridge/ui/src/App.jsx
 // @doc_ref scripts/remote-bridge/CORPO-UNICO-CAPACIDADES.md
-// @last_updated 2026-12-19T05:15:00Z
+// @last_updated 2026-12-19T05:25:00Z
 // @implementado HUD sem código duplicado; desafio pendente reutilizado; confirmação humana preservada
 // @estado SOURCE_EDITED_BUILD_PENDING
 // @next_cursor testar prefill por fragmento, desafio pendente e confirmação humana no pacote
@@ -646,7 +646,8 @@ export default function BridgePanel({ centralDark }) {
           className={`primary-action ${pairingVerified ? "pairing-verified" : ""}`}
           onClick={() => {
             setPairingDialogOpen(true);
-            if (["WAITING_OWNER_CONSENT", "PAIRING_PENDING"].includes(status.pairing?.state)) return;
+            if (["WAITING_OWNER_CONSENT", "PAIRING_PENDING"].includes(status.pairing?.state)
+                || (action?.name === "pair" && action.state === "running")) return;
             void runAction("pair", () => centralDark.pairCasa());
           }}
           disabled={pairingVerified || !centralDark.canPair}
@@ -706,7 +707,7 @@ export default function BridgePanel({ centralDark }) {
           </div>
           <div className="pairing-option-buttons">
             <button type="button" onClick={() => setPairingDialogOpen(false)}>Cancelar</button>
-            <button type="button" disabled={!centralDark.canPair || !status.pairing?.code} onClick={() => runAction("confirmar-codigo", async (traceId) => {
+            <button type="button" disabled={!centralDark.canPair || !status.pairing?.code || (action?.name === "confirmar-codigo" && action.state === "running")} onClick={() => runAction("confirmar-codigo", async (traceId) => {
               await centralDark.confirmPair(traceId);
               const current = await refresh();
               if (current.pairing?.state === "PAIRED_VERIFIED") setPairingDialogOpen(false);
