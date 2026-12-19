@@ -78,6 +78,31 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   foram executados nesta sessão; exigem cliente autorizado. Rollback: imagem
   anterior `centraldark/mcp:prod-device-dispatch` (ID `24ea9bcc529a`) e Compose
   preservado em `/var/backups/centraldark-mcp-9017b8b4/`.
+- **Exposição de ferramentas ao ChatGPT (2026-12-19):** com uma sessão OAuth
+  administrativa válida já existente, consumida de forma opaca (nenhum token
+  impresso), `initialize → tools/list` respondeu 200 com **150 ferramentas**,
+  sem duplicatas nem schemas inválidos, incluindo `mcp_my_devices`,
+  `mcp_admin_catalog`, `mcp_admin_call`, `centraldark_device_call` e
+  `centraldark_device_call_result`. `mcp_account_info` confirmou papel
+  `admin`; `/tools.json` declara 169 e o endpoint administrativo oculta as
+  destrutivas, exceto o dispatcher. Condição exata de `adminAllowed`:
+  `admin === true` **e** papel da conta `admin` **e** escopo OAuth conter
+  `admin`; há concessões válidas só `mcp` e outras `admin mcp`, portanto uma
+  sessão que use token só `mcp` recebe apenas o catálogo de conta
+  (`mcp_account_info`, `mcp_my_devices`, e `mcp_admin_status` quando o papel é
+  admin). O servidor entregou o catálogo completo ao token administrativo; a
+  falha de exibição no ChatGPT não foi reproduzida no servidor e fica do lado
+  do cliente/plataforma. Os dois App IDs não podem ser associados pelo servidor
+  porque ele não recebe o App ID. Sem delta de servidor: NOOP_JUSTIFIED.
+- **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
+  para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
+  `list_processes` retornou `completed`, `call_id`
+  `9c17da7c-a45f-431a-8b1c-93a7b58ff7fa`; a consulta por
+  `centraldark_device_call_result` no mesmo `call_id` retornou `completed`
+  com 364 linhas de processo. A Casa havia medido 366 em outro instante; a
+  diferença é temporal e a igualdade exata não é afirmada sem a saída local
+  bruta. Nenhuma segunda chamada foi criada e nenhum conteúdo de processo foi
+  publicado. Quarentena do Notepad e das demais ferramentas mantida.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
