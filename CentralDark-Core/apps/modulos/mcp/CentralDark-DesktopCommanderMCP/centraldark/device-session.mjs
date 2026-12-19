@@ -9,12 +9,24 @@ import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-19T20:42:47Z | @implementado: proteção local do Notepad e reconexão após HTTP 5xx.
+// @last_updated: 2026-12-19T20:45:20Z | @implementado: proteção local, reconexão e eventos restritos.
 // @pendente: dispatcher auditado e prova em dispositivo físico; @next_cursor: validar consentimento local.
 const CLIENT = "centraldark.remote-bridge";
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const opaque = /^[A-Za-z0-9_-]{32,128}$/;
 const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
+
+// Nomes e erros recebidos do motor/Gateway não são dados confiáveis para log.
+const logTool = name => ["start_process", "list_processes"].includes(name) ? name : "outra ferramenta";
+const logError = code => ["EPIPE", "ECONNRESET", "ETIMEDOUT", "ERR_MCP_REQUEST_TIMEOUT"].includes(code) ? code : "ERRO_LOCAL";
+
+export function localReturnEvent(name, id, duration) {
+  const tool = logTool(name);
+  const elapsed = Number.isFinite(duration) ? Math.max(0, Math.round(duration)) : 0;
+  const processNote = name === "start_process" ? "; estado do processo não verificado" : "";
+  return "Ferramenta retornou: " + tool + ", call_id=" + id + ", duração=" + elapsed +
+    "ms" + processNote + "; aguardando confirmação do Gateway.";
+}
 
 // O opt-in já documentado para escrita na Casa não autoriza shell arbitrário.
 // A aplicação é escolhida no próprio Windows; nenhum caminho vem da chamada.
@@ -250,7 +262,7 @@ async function connectDeviceSession({
     if (!(await heartbeatWithRetry())) throw new Error("Política local salva; atualização do Gateway não confirmada.");
   }
 
-  notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
+  notify("Dispositivo ONLINE. Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
   event("Sessão conectada; heartbeat confirmado a cada " + Math.round(heartbeatMs / 1000) + "s.");
   let engine = null;
   const ensureEngine = async () => {
@@ -291,7 +303,7 @@ async function connectDeviceSession({
       }
       const body = await response.json().catch(() => null);
       if (response.ok && body?.ok === true && body.call?.id === call.id && body.call?.status === payload.status) {
-        event("Gateway confirmou resultado " + payload.status + ": " + name + ", call_id=" + call.id + ".");
+        event("Gateway confirmou resultado " + (payload.status === "completed" ? "concluído" : "falhou") + ": " + logTool(name) + ", call_id=" + call.id + ".");
         return true;
       }
       event("Entrega não confirmada: HTTP " + response.status + ", call_id=" + call.id + (response.status === 409 ? "; estado da entrega indeterminado." : "."));
@@ -331,32 +343,32 @@ async function connectDeviceSession({
             if (seenCallIds.size > 1000) seenCallIds.delete(seenCallIds.values().next().value);
             const name = call.tool_name;
             const started = monotonicNow();
-            event("Chamada recebida: " + name + ", call_id=" + call.id + ".");
+            event("Chamada recebida: " + logTool(name) + ", call_id=" + call.id + ".");
             let payload;
             try {
               const args = name === "start_process" ? localNotepadArguments(call.tool_args,{consent:localConsent()}) : (call.tool_args || {});
               if (!args) {
                 payload = { status: "failed", error_message: "Execução local não autorizada pelo opt-in ou fora do escopo Notepad.", claim_id: call.claim_id };
-                event("Execução local recusada por proteção: " + name + ", call_id=" + call.id + ".");
+                event("Execução local recusada por proteção: " + logTool(name) + ", call_id=" + call.id + ".");
                 await deliver(call, payload, name);
                 continue;
               }
               const e = await ensureEngine();
-              event("Executando ferramenta: " + name + ", call_id=" + call.id + ".");
+              event("Executando ferramenta: " + logTool(name) + ", call_id=" + call.id + ".");
               const result = await e.callTool(name, args);
               if (result?.isError) {
                 payload = { status: "failed", result, error_message: "A ferramenta local retornou erro; consulte o resultado.", claim_id: call.claim_id };
-                event("Ferramenta local retornou erro: " + name + ", call_id=" + call.id + ".");
+                event("Ferramenta local retornou erro: " + logTool(name) + ", call_id=" + call.id + ".");
               } else {
                 payload = { status: "completed", result, claim_id: call.claim_id };
-                event("Execução local concluída: " + name + ", call_id=" + call.id + ", duração=" + Math.max(0, Math.round(monotonicNow() - started)) + "ms; aguardando confirmação.");
+                event(localReturnEvent(name, call.id, monotonicNow() - started));
               }
             } catch (error) {
               if (engine) await engine.close().catch(() => {});
               engine = null; // A próxima chamada cria outra sessão; esta não é reexecutada.
-              const code = /^(?:[A-Za-z0-9_]{1,48}|-[0-9]{1,47})$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
+              const code = logError(error?.code);
               payload = { status: "failed", error_message: "Falha na execução local: " + code, claim_id: call.claim_id };
-              event("Falha na execução local (" + code + "): " + name + ", call_id=" + call.id + ".");
+              event("Falha na execução local (" + code + "): " + logTool(name) + ", call_id=" + call.id + ".");
             }
             await deliver(call, payload, name);
           }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { connectDevice, fileStorage, localNotepadArguments } from "../device-session.mjs";
+import { connectDevice, fileStorage, localNotepadArguments, localReturnEvent } from "../device-session.mjs";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -227,6 +227,8 @@ for (const scenario of [
   {label:"HTTP 403 is not confirmed",statuses:[403],confirmed:false},
   {label:"HTTP 409 is indeterminate",statuses:[409],confirmed:false},
   {label:"malformed HTTP 200 is not confirmed",statuses:[200],confirmed:false,malformed:true},
+  {label:"wrong call ID is not confirmed",statuses:[200],confirmed:false,wrongId:true},
+  {label:"wrong result status is not confirmed",statuses:[200],confirmed:false,wrongStatus:true},
 ]) test("entrega: "+scenario.label,async()=>{
   const callId="99999999-8888-4777-8666-555555555555";
   const saved={device_id:deviceId,token,refresh_token:refresh,device_name:"SEGREDO"};
@@ -243,7 +245,7 @@ for (const scenario of [
       posts.push(JSON.parse(init.body));
       const status=scenario.statuses[posts.length-1]??500;
       if(status==="network") throw new TypeError("fetch failed with private details");
-      return Response.json(status===200&&!scenario.malformed?{ok:true,call:{id:callId,status:"completed"}}:{ok:false},{status});
+      return Response.json(status===200&&!scenario.malformed?{ok:true,call:{id:scenario.wrongId?deviceId:callId,status:scenario.wrongStatus?"failed":"completed"}}:{ok:false},{status});
     }
     return Response.json({},{status:404});
   };
@@ -259,6 +261,37 @@ for (const scenario of [
   if(scenario.duplicate) assert.ok(events.some(x=>x.includes("duplicada ignorada")));
   assert.ok(!events.join("\n").includes(token));
   assert.ok(!events.join("\n").includes("private"));
+});
+
+test("retorno de start_process não afirma que processo encerrou",()=>{
+  const message=localReturnEvent("start_process",deviceId,42);
+  assert.match(message,/Ferramenta retornou: start_process/);
+  assert.match(message,/estado do processo não verificado/);
+  assert.match(message,/aguardando confirmação do Gateway/);
+  assert.doesNotMatch(message,/processo encerrado|Gateway confirmou/);
+});
+
+test("eventos e falha não expõem nome ou código arbitrário do motor",async()=>{
+  const id="99999999-8888-4777-8666-555555555555",events=[],posted=[];
+  const secret="dados_privados";
+  const fetchImpl=async(url,init={})=>{
+    const path=new URL(url).pathname;
+    if(path==="/api/mcp-info")return Response.json({protocol:REMOTE_PROTOCOL,supabaseUrl:SUPABASE_ORIGIN,supabasePublishableKey:"sb_publishable_example",pairingOnly:true});
+    if(path==="/device/heartbeat")return Response.json({ok:true,device_id:deviceId});
+    if(path==="/device/calls/pending")return Response.json({ok:true,calls:[{id,tool_name:secret,tool_args:{secret},claim_id:"claim-123"}]});
+    if(path.endsWith("/result")){const body=JSON.parse(init.body);posted.push(body);return Response.json({ok:true,call:{id,status:body.status}});}
+    return Response.json({},{status:404});
+  };
+  await connectDevice({fetchImpl,notify:()=>{},event:x=>events.push(x),
+    delay:ms=>ms===50000?new Promise(r=>setTimeout(r,40)):Promise.resolve(),
+    storage:{load:()=>({device_id:deviceId,token,refresh_token:refresh}),save:()=>{}},
+    heartbeatMs:50000,maxHeartbeats:2,runEngineOnce:true,engineRunner:async()=>null,maxDispatchPolls:1,
+    engineSessionFactory:async()=>({callTool:async()=>{throw Object.assign(new Error(secret),{code:secret});},close:async()=>{}})});
+  assert.ok(events.some(x=>x.includes("outra ferramenta")));
+  assert.ok(events.some(x=>x.includes("Gateway confirmou resultado falhou")));
+  assert.ok(!events.join("\n").includes(secret));
+  assert.ok(!JSON.stringify(posted).includes(secret));
+  assert.equal(posted[0].error_message,"Falha na execução local: ERRO_LOCAL");
 });
 
 test("falha no motor fecha a sessão e próxima chamada inicia outra sem repetir a primeira",async()=>{

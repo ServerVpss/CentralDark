@@ -20,6 +20,17 @@ logo após a renovação são tratadas como indisponibilidade transitória; o cl
 mantém a sessão e registra a reconexão sem expor tokens. Rejeições de
 autenticação continuam exigindo tratamento próprio; fixtures não provam runtime.
 
+Atualização `@code_ref` `centraldark/device-session.mjs`,
+`centraldark/test/device-session.test.mjs` · `@last_updated`
+2026-12-19T20:45:20Z: eventos do cliente usam nomes de ferramenta e códigos de
+erro permitidos explicitamente, sem argumentos, saída ou mensagens arbitrárias.
+O nome e identificador do dispositivo não aparecem no aviso ONLINE; o `call_id`
+continua visível no terminal e é mascarado pelo `DeviceLog` persistente. O retorno
+de `start_process` não afirma que o processo encerrou; a confirmação do Gateway
+exige resposta com sucesso, chamada e estado coincidentes. A quarentena do
+Gateway e o consentimento local permanecem independentes. Testes simulados não
+comprovam execução no Windows nem logs do pacote instalado.
+
 `@code_ref` `centraldark/device-session.mjs`, `centraldark/cli.mjs` ·
 `@last_updated` 2026-12-18T21:01:52Z. O cliente distingue execução local de
 confirmação do Gateway, verifica HTTP e resposta da mesma chamada e repete até
