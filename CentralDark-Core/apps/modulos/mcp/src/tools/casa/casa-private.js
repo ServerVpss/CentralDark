@@ -83,6 +83,28 @@ export async function awaitDeviceResult({base,key,userId,deviceId,callId,fetchIm
   }
   return {ok:true,status:lastStatus,call_id:callId};
 }
+// #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+// @last_updated: 2026-12-19T21:13:59Z | @implementado: resultado RPC usa sessão autenticada.
+// @pendente: bind, enqueue, claim e finish integrados; @next_cursor: provar consentimento e fluxo completo.
+export async function readCommanderResult({base,key,userId,sessionId,callId,fetchImpl=fetch}) {
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (![userId,sessionId,callId].every(v=>typeof v==="string"&&uuid.test(v)))
+    return {ok:false,status:"DEVICE_RPC_SESSION_REQUIRED"};
+  try {
+    const response=await fetchImpl(base+"/rest/v1/rpc/mcp_commander_result",{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+      body:JSON.stringify({p_user:userId,p_session:sessionId,p_call:callId})
+    });
+    if(!response.ok) return {ok:false,status:"DEVICE_RPC_RESULT_UNAVAILABLE"};
+    const row=await response.json();
+    if(row===null) return null;
+    if(!row||row.call_id!==callId||!["pending","executing","completed","failed","cancelled","timed_out"].includes(row.status))
+      return {ok:false,status:"DEVICE_RPC_RESULT_INVALID"};
+    return {ok:row.status!=="failed"&&row.status!=="cancelled"&&row.status!=="timed_out",
+      status:row.status,call_id:row.call_id,result:row.result??null,error_message:row.error_message??null};
+  } catch {return {ok:false,status:"DEVICE_RPC_RESULT_UNAVAILABLE"};}
+}
 export const casaPrivateTools=[
   {name:"centraldark_casa_status",
     description:"Estado atual do adapter CentralDark Casa Commander pelo Tailscale; online não substitui prova de comando.",
@@ -229,6 +251,11 @@ export const casaPrivateTools=[
       const key=String(process.env.HUB_SUPABASE_SERVICE_ROLE_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY||"").trim();
       if(!cfg||!key) return json({ok:false,status:"REMOTE_CALLS_NOT_CONFIGURED",executed:false});
       try{
+        if(ctx.account.session_id) {
+          const rpc=await readCommanderResult({base:cfg.supabaseUrl,key,userId:ctx.account.user_id,
+            sessionId:ctx.account.session_id,callId:input.call_id});
+          if(rpc!==null) return json(rpc);
+        }
         return json(await awaitDeviceResult({base:cfg.supabaseUrl,key,userId:ctx.account.user_id,
           callId:input.call_id,attempts:1}));
       }catch(error){

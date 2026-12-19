@@ -22,6 +22,12 @@ Autenticação para fila e heartbeat exigem expiração de token válida e futur
 Sessões legadas sem data válida são recusadas; a recuperação por refresh ou
 novo pareamento depende do contrato já existente, não é uma execução remota.
 
+`@code_ref`: `src/tools/casa/casa-private.js` · `@last_updated`: 2026-12-19T21:13:59Z.
+A consulta de resultado para conta com sessão verificada usa o RPC
+`mcp_commander_result`, limitado à mesma conta, sessão e chamada; se a chamada
+não existir no RPC, consulta a fila legada isolada. Erro do RPC não vira
+resultado legado. Bind, enqueue, claim e finish continuam pendentes.
+
 `@code_ref`: `src/oauth.js`, `src/index.js` · `@last_updated`: 2026-12-19T20:57:34Z.
 Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
 junto à conta e ao papel. A projeção não transporta o bearer e não cria uma
