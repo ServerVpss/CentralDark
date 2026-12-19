@@ -490,6 +490,93 @@ class ContinuousDeltaContractTest(unittest.TestCase):
                 self.assertFalse(MODULE.resolve(phrase, chefe_source=True, input_mode=mode)["master_cycle_active"], (phrase, mode))
 
 
+class ExecutionContinuityTest(unittest.TestCase):
+    """T11-T14: decisions through the actual Master receipt, not a second router."""
+
+    @staticmethod
+    def front(fid, **overrides):
+        front = {
+            "id": fid, "action": "check " + fid,
+            "authorized": True, "requirements_complete": True,
+            "requirements": [],
+            "routes": [{"id": "native", "authorized": True, "available": True,
+                        "evidence": "fixture:route"}],
+        }
+        front.update(overrides)
+        return front
+
+    def decide(self, fronts, **overrides):
+        params = {"chefe_source": True, "intent_ok": True,
+                  "phase_status": {"TEST": "BLOCKED", "EXECUTION_FRONTS": fronts}}
+        params.update(overrides)
+        receipt = MODULE.resolve("!CENTRALDARK", **params)
+        return receipt["guided_telemetry"]["execution_continuity"]
+
+    def test_t11_optional_ci_pending_does_not_block(self):
+        r = self.decide([self.front("edit", requirements=[
+            {"id": "ci", "required": False, "status": "PENDING"}])])
+        self.assertEqual(["edit"], r["ready_fronts"])
+        self.assertFalse(r["execution_authority"])
+        self.assertFalse(r["execution_proof"])
+
+    def test_t12_required_gate_blocks_only_dependent_front(self):
+        req = {"id": "deploy-gate", "required": True, "status": "PENDING",
+               "evidence": "fixture:queued", "resume_condition": "required gate passes"}
+        r = self.decide([self.front("deploy", requirements=[req]), self.front("docs")])
+        self.assertEqual(["docs"], r["ready_fronts"])
+        self.assertEqual("WAIT_DEPENDENT_ACTION", r["fronts"][0]["decision"])
+        self.assertEqual(["required gate passes"], r["fronts"][0]["resume_conditions"])
+        req["status"] = "FAIL"
+        self.assertEqual("BLOCK_DEPENDENT_ACTION", self.decide([
+            self.front("deploy", requirements=[req])])["fronts"][0]["decision"])
+
+    def test_t13_route_fallback_must_be_authorized_and_measured(self):
+        routes = [{"id": "unavailable", "authorized": True, "available": False},
+                  {"id": "unapproved", "authorized": False, "available": True,
+                   "evidence": "fixture:online"},
+                  {"id": "alternate", "authorized": True, "available": True,
+                   "evidence": "fixture:probe"}]
+        r = self.decide([self.front("route", routes=routes)])
+        self.assertEqual("alternate", r["fronts"][0]["route"])
+        self.assertEqual([], self.decide([self.front("route", routes=routes[:2])])["ready_fronts"])
+
+    def test_t14_unknown_is_not_permission_or_wait(self):
+        req = {"id": "gate", "required": True, "status": "PENDING"}
+        r = self.decide([self.front("unknown", requirements=[req]),
+                         self.front("consent", authorized=None), self.front("free")])
+        self.assertEqual(["free"], r["ready_fronts"])
+        self.assertEqual("MEASURE_REQUIREMENTS", r["fronts"][0]["decision"])
+        self.assertEqual("MEASURE_AUTHORITY", r["fronts"][1]["decision"])
+        self.assertEqual([], self.decide([self.front("free")], intent_ok=False)["ready_fronts"])
+
+    def test_pending_required_gate_prevents_false_global_pass(self):
+        phases = {key: "PASS" for key, _ in MODULE.GUIDED_TELEMETRY_PHASES}
+        req = {"id": "required_gate", "required": True, "status": "PENDING",
+               "evidence": "fixture:required-check-pending", "resume_condition": "gate passes"}
+        phases["EXECUTION_FRONTS"] = [
+            self.front("publish", requirements=[req]), self.front("independent_read")]
+        receipt = MODULE.resolve("!CENTRALDARK", chefe_source=True, intent_ok=True,
+                                 phase_status=phases)["guided_telemetry"]
+        decision = receipt["execution_continuity"]
+        self.assertEqual("BLOCKED", receipt["status"])
+        self.assertEqual("WAIT_DEPENDENT_ACTION", decision["fronts"][0]["decision"])
+        self.assertEqual(["independent_read"], decision["ready_fronts"])
+        self.assertFalse(decision["execution_authority"])
+        self.assertFalse(decision["execution_proof"])
+
+    def test_duplicate_or_unobserved_inputs_never_turn_green(self):
+        r = self.decide([self.front("same"), self.front("same")])
+        self.assertEqual([], r["ready_fronts"])
+        self.assertEqual("NOT_OBSERVED", self.decide(None)["status"])
+
+    def test_existing_session_consumer_carries_fronts_without_false_pass(self):
+        r = MODULE.resolve_with_session_state(
+            "!CENTRALDARK", chefe_source=True, intent_ok=True,
+            phase_status={"TEST": "BLOCKED", "EXECUTION_FRONTS": [self.front("docs")]})
+        self.assertEqual(["docs"], r["guided_telemetry"]["execution_continuity"]["ready_fronts"])
+        self.assertEqual("BLOCKED", r["guided_telemetry"]["status"])
+
+
 class MetaMultibussolaProofGateEnforcementTest(unittest.TestCase):
     """GOAL CD-META-MULTIBUSSOLA-ENFORCEMENT — gate violado nunca vira PASS.
 
