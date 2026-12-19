@@ -1,7 +1,7 @@
 // Candidato para o cliente manual. Não expõe rota nem remove a quarentena.
 // #OBSERVACOES# @owner: cliente manual | @doc_ref: centraldark/README.md
-// @last_updated: 2026-12-18T22:12:59Z | @implementado: correlação e compensação sob adaptador.
-// @pendente: adaptador Win32 e homologação física | @next_cursor: conectar EnumWindows/WM_CLOSE.
+// @last_updated: 2026-12-19T04:50:02Z | @implementado: recibo tipado, preparação e fluxo único.
+// @pendente: homologação física Windows | @next_cursor: executar na Casa.
 import { createHash } from "node:crypto";
 import { win32 } from "node:path";
 import { assessNotepadCompensation } from "./notepad-assessment.mjs";
@@ -28,6 +28,76 @@ function sameWindow(a,b) {
 function validSnapshot(snapshot) {
   return Array.isArray(snapshot) && snapshot.every(w=>identity(w)!==null);
 }
+const token = value => typeof value === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+const canonical = value => {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === "object")
+    return Object.keys(value).sort().reduce((out, key) => (out[key] = canonical(value[key]), out), {});
+  return value;
+};
+const msToTicks = ms => String((BigInt(ms) + 62135596800000n) * 10000n);
+function baselineOf(before) {
+  return {
+    windows: before.windows.map(identity).sort((a, b) => a.hwnd.localeCompare(b.hwnd)),
+    processes: before.processes.map(p => ({ pid: p.pid, created_at: p.created_at }))
+      .sort((a, b) => a.pid - b.pid || a.created_at.localeCompare(b.created_at)),
+  };
+}
+// Monta o recibo tipado a partir da avaliação local; nenhum texto de documento
+// entra no recibo, apenas identidade e hashes de metadados.
+export function buildNotepadReceipt({ callId, evidence, target }) {
+  const image = normalizedPath(target?.imagePath);
+  if (!uuid.test(callId || "") || !evidence?.before || !Array.isArray(evidence.before.windows) ||
+      !Array.isArray(evidence.before.processes) || !hwnd.test(target?.hwnd || "") ||
+      !pid(target?.pid) || !Number.isSafeInteger(target?.createdAt) || target.createdAt <= 0 ||
+      !image || !token(target?.windowGenerationId) ||
+      !Number.isSafeInteger(target?.windowCreatedAt) || target.windowCreatedAt <= 0 ||
+      !token(target?.sessionId)) return null;
+  const created = msToTicks(target.createdAt);
+  return {
+    version: 1,
+    call_id: callId,
+    state: "identified",
+    window: { hwnd: target.hwnd, pid: target.pid, created_at: created, executable: image },
+    shell: { pid: target.pid, created_at: created },
+    baseline_sha256: createHash("sha256").update(JSON.stringify(baselineOf(evidence.before))).digest("hex"),
+    window_generation_id: target.windowGenerationId,
+    window_created_at: target.windowCreatedAt,
+    session_id: target.sessionId,
+  };
+}
+// Liga evidência → avaliação → recibo no CAS → readback, sem fechar a janela.
+export async function prepareNotepadCompensation(callId, adapter) {
+  if (!uuid.test(callId || "") || !adapter || typeof adapter.load !== "function" ||
+      typeof adapter.create !== "function" || typeof adapter.captureEvidence !== "function")
+    return invalid("ADAPTADOR_INDISPONIVEL");
+  try {
+    const evidence = await adapter.captureEvidence(callId);
+    const assessment = assessNotepadCompensation(evidence);
+    if (!assessment.eligible || assessment.callId !== callId)
+      return invalid(assessment.status || "EVIDENCIA_INVALIDA");
+    const receipt = buildNotepadReceipt({ callId, evidence, target: assessment.target });
+    if (!receipt) return invalid("RECIBO_INVALIDO");
+    if (!await adapter.create(receipt)) return invalid("RECIBO_NAO_PERSISTIDO");
+    const readback = await adapter.load(callId);
+    if (!readback || JSON.stringify(canonical(readback)) !== JSON.stringify(canonical(receipt)))
+      return invalid("RECIBO_NAO_CONFIRMADO");
+    return { ok: true, status: "RECIBO_PERSISTIDO", receipt: readback };
+  } catch {
+    return invalid("OPERACAO_INDETERMINADA");
+  }
+}
+// Fluxo único: prepara o recibo, se ainda não existir, e tenta a compensação.
+export async function runNotepadCompensation(callId, adapter) {
+  if (!adapter || typeof adapter.load !== "function") return invalid("ADAPTADOR_INDISPONIVEL");
+  try {
+    if (!await adapter.load(callId)) {
+      const prepared = await prepareNotepadCompensation(callId, adapter);
+      if (!prepared.ok) return prepared;
+    }
+  } catch { return invalid("OPERACAO_INDETERMINADA"); }
+  return compensateNotepadWindow(callId, adapter);
+}
 // Composição local apenas; não cria rota nem admite evidência do chamador MCP.
 export function createLocalNotepadCompensationAdapter({sessionFile,windows}={}) {
   if(!windows || ["captureEvidence","inspect","postClose"].some(k=>typeof windows[k]!=="function"))
@@ -43,12 +113,15 @@ export function createLocalNotepadCompensationAdapter({sessionFile,windows}={}) 
 
 // shell deve ser identificado pelo adaptador local por PID E hora de criação;
 // o PID retornado pelo motor sozinho não identifica o Notepad.
-export function correlateNotepadWindow({callId,before,beforeProcesses,after,shell,expectedExecutable}) {
+export function correlateNotepadWindow({callId,before,beforeProcesses,after,shell,expectedExecutable,
+  windowGenerationId,sessionId,windowCreatedAt}) {
   const expected=normalizedPath(expectedExecutable);
   if (!uuid.test(callId || "") || !validSnapshot(before) || !validSnapshot(after) ||
       !Array.isArray(beforeProcesses) || !beforeProcesses.every(p=>pid(p?.pid) && ticks.test(p?.created_at || "")) ||
       !pid(shell?.pid) || !ticks.test(shell?.created_at || "") ||
-      !expected || win32.basename(expected)!=="notepad.exe")
+      !expected || win32.basename(expected)!=="notepad.exe" ||
+      !token(windowGenerationId) || !token(sessionId) ||
+      !Number.isSafeInteger(windowCreatedAt) || windowCreatedAt<=0)
     return invalid("EVIDENCIA_INVALIDA");
   const candidates=after.filter(w=>{
     const id=identity(w);
@@ -66,7 +139,8 @@ export function correlateNotepadWindow({callId,before,beforeProcesses,after,shel
   return {ok:true,receipt:{
     version:1,call_id:callId,state:"identified",window:identity(candidates[0]),
     shell:{pid:shell.pid,created_at:shell.created_at},
-    baseline_sha256:createHash("sha256").update(JSON.stringify(baseline)).digest("hex")
+    baseline_sha256:createHash("sha256").update(JSON.stringify(baseline)).digest("hex"),
+    window_generation_id:windowGenerationId,window_created_at:windowCreatedAt,session_id:sessionId
   }};
 }
 
