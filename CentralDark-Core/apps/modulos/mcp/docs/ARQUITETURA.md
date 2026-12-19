@@ -17,6 +17,11 @@ nome permanece compatível; não é prova de vínculo nem de autorização RPC.
 O contrato `mcp_commander_bind` do PR #2236 aceita o UUID de pareamento como
 `p_device`, mas a API ainda não cria esse vínculo nem despacha chamadas RPC.
 
+`@code_ref`: `src/device-pairing.js` · `@last_updated`: 2026-12-19T21:12:07Z.
+Autenticação para fila e heartbeat exigem expiração de token válida e futura.
+Sessões legadas sem data válida são recusadas; a recuperação por refresh ou
+novo pareamento depende do contrato já existente, não é uma execução remota.
+
 `@code_ref`: `src/oauth.js`, `src/index.js` · `@last_updated`: 2026-12-19T20:57:34Z.
 Após a revalidação OAuth, o contexto interno preserva o ID da sessão Auth
 junto à conta e ao papel. A projeção não transporta o bearer e não cria uma

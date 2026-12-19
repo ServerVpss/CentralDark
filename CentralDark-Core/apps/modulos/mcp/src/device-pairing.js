@@ -157,12 +157,16 @@ export function createDevicePairingStore(options = {}) {
         Date.parse(device.token_expires_at) <= now()) return { ok: false };
     return { ok: true, device_id: deviceId, pairing_only: true };
   }
+  // #OBSERVACOES# @owner: MCP pairing | @doc_ref: apps/modulos/mcp/docs/ARQUITETURA.md
+  // @last_updated: 2026-12-19T21:12:07Z | @implementado: expiração ausente ou inválida não autentica.
+  // @pendente: integração de vínculo e RPC; @next_cursor: comprovar consentimento e fluxo autenticado.
   function heartbeat({ token, capabilities = {} }) {
     const tokenHash = sha256(token || "");
     const registry = readRegistry();
     const device = registry.devices.find((entry) => safeEqual(entry.token_hash || "", tokenHash));
     if (!device || device.surface === DESKTOP_SURFACE) return { ok: false, error: "invalid_device_token" };
-    if (device.token_expires_at && Date.parse(device.token_expires_at) <= now()) return { ok: false, error: "device_token_expired" };
+    const expiresAt = typeof device.token_expires_at === "string" ? Date.parse(device.token_expires_at) : NaN;
+    if (!Number.isFinite(expiresAt) || expiresAt <= now()) return { ok: false, error: "device_token_expired" };
     device.last_heartbeat = new Date(now()).toISOString();
     device.capabilities = capabilities && typeof capabilities === "object" ? capabilities : {};
     writeRegistry(registry);
@@ -238,7 +242,8 @@ export function createDevicePairingStore(options = {}) {
     const hash = sha256(token || "");
     const device = readRegistry().devices.find((entry) => safeEqual(entry.token_hash || "", hash));
     if (!device || device.surface === DESKTOP_SURFACE) return null;
-    if (device.token_expires_at && Date.parse(device.token_expires_at) <= now()) return null;
+    const expiresAt = typeof device.token_expires_at === "string" ? Date.parse(device.token_expires_at) : NaN;
+    if (!Number.isFinite(expiresAt) || expiresAt <= now()) return null;
     return device;
   }
   return { start, approve, pendingConsent, approveWeb, status, checkDesktopSession, heartbeat, refresh, revoke, revokeSelf, listDevices, listAccountDevices, revokeAccountDevices, authenticateDevice, registryPath };
