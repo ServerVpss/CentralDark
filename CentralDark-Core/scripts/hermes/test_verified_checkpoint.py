@@ -158,5 +158,43 @@ class MissionProofTests(unittest.TestCase):
         self.assertEqual(broken.returncode, 3)
         self.assertIn("JOURNAL_HASH_CHAIN_INVALID", broken.stderr)
 
+    def test_dependency_plan_runs_independent_and_resumes_without_replay(self):
+        gate = self.root / "gate"
+        publish = self.root / "published"
+        independent = self.root / "independent"
+        def action(path):
+            return [sys.executable, "-c", f"from pathlib import Path; p=Path({str(path)!r}); p.write_text((p.read_text() if p.exists() else '')+'1'); print('OK')"]
+        plan = {"schema": "centraldark.hermes.execution-plan.v1", "mission": "continuity",
+                "steps": [
+                    {"id": "gate", "depends_on": [], "argv": [sys.executable, "-c",
+                        f"from pathlib import Path; assert Path({str(gate)!r}).exists(); print('OK')"], "expect": "OK"},
+                    {"id": "publish", "depends_on": ["gate"], "argv": action(publish), "expect": "OK"},
+                    {"id": "independent", "depends_on": [], "argv": action(independent), "expect": "OK"}
+                ]}
+        path = self.root / "plan.json"
+        path.write_text(json.dumps(plan))
+        first = self.run_cli("plan", "--mission", "continuity", "--file", str(path), "--cwd", str(Path.home()))
+        self.assertEqual(first.returncode, 1, first.stdout + first.stderr)
+        self.assertIn("WAIT_DEPENDENT_ACTION", first.stdout)
+        self.assertIn("PLAN_PENDING", first.stdout)
+        self.assertFalse(publish.exists())
+        self.assertEqual(independent.read_text(), "1")
+        state = json.loads(self.run_cli("status", "--mission", "continuity").stdout)
+        self.assertEqual(state["next_cursor"], "gate")
+        self.assertEqual(state["verified"], 1)
+        gate.write_text("ready")
+        entry = SCRIPT.with_name("centraldark-entry.py")
+        for _ in range(2):
+            resumed = subprocess.run([sys.executable, str(entry), "--continue"], env=self.env,
+                                     text=True, capture_output=True, timeout=30)
+            self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+            self.assertIn("PLAN_COMPLETE", resumed.stdout)
+        self.assertEqual(publish.read_text(), "1")
+        self.assertEqual(independent.read_text(), "1")
+        state = json.loads(self.run_cli("status", "--mission", "continuity").stdout)
+        self.assertEqual((state["verified"], state["events"], state["next_cursor"]), (3, 4, "COMPLETO"))
+        self.assertEqual(json.loads(self.run_cli("verify", "--mission", "continuity").stdout)["status"], "HASH_CHAIN_PASS")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
