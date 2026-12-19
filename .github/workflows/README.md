@@ -727,3 +727,13 @@ The nine historical CENTRALDARK-OS projection files were normalized from CRLF to
 | `apps/instinto-superior/docs/CENTRALDARK-OS/native-react/ui/vite.config.mjs` | `684f12156ba4e874b76bf317a3e6a18f43621ec4` | `6c0305dad8e35bf6612091464ebb5099e8792840` | 1 |
 
 Root workflow `pr-update-branch-deterministic.yml` declares four `on` events and four jobs; classification uses the complete YAML section context, preserving the existing trusted-base routing and guards.
+
+## CI causal: label catalog and native bundle
+
+#OBSERVACOES#
+@owner: Lupa / fiscal de labels; PM Bundle native payload
+@code_ref: CentralDark-Core/scripts/lupa/label-gate-run.mjs; label-gate.mjs; label-gate.test.mjs; .github/workflows/pm-bundle.yml
+@last_updated: 2026-12-19T14:15:18Z
+@implementado: gate de labels lê o único catálogo do Core no BASE_SHA, independentemente do cwd. O opt-in run-e2e existente é metadado de teste: não conta como label operacional nem autorização; labels desconhecidas e catálogo ausente continuam bloqueados.
+@prova: fixture isolada Node 22/Git 2.47: caminho antigo falha; caminho Core passa a partir das duas raízes; opt-in isolado e label desconhecida são bloqueados; HEAD alternativo não substitui BASE_SHA. PM Bundle do HEAD f567d0fa2174c80edf789f9a7021fd613d281fe7 concluiu success (run 50447654329); o ajuste Python preserva global antes do uso nos dois espelhos. Sem alteração de permissões ou proteções.
+@pendente: contraprova completa no novo HEAD, demais falhas CI registradas separadamente; sem merge antecipado.
