@@ -43,7 +43,8 @@ function legacyJsonResult(payload) {
 // ENOENT describes the executing process, not the host or another container.
 export function diagnoseRuntimeMissing(error, targetTool) {
     const systemCode = error?.code;
-    if (systemCode !== "ENOENT" && systemCode !== "ENOTDIR") return null;
+    if (systemCode !== "ENOENT" && systemCode !== "ENOTDIR")
+        return null;
     const syscall = String(error?.syscall ?? "").split(" ", 1)[0];
     const operation = ["spawn", "spawnSync", "open", "stat", "lstat", "scandir", "mkdir", "rename", "chdir", "access", "readlink", "unlink"].includes(syscall) ? syscall : "UNKNOWN";
     const spawnMissing = operation === "spawn" || operation === "spawnSync";
@@ -59,7 +60,6 @@ export function diagnoseRuntimeMissing(error, targetTool) {
         message: spawnMissing ? "Executavel ou diretorio de trabalho indisponivel no runtime MCP." : "Recurso indisponivel no filesystem do processo MCP; a existencia no host ou em outro container nao prova acesso neste runtime.",
     };
 }
-
 const WAIT_CODES = new Set(["PENDING", "PENDENTE", "QUEUED", "RUNNING", "IN_PROGRESS", "BLOCKED", "UNKNOWN"]);
 const CONSENT_CODES = new Set(["OAUTH_ADMIN_CONSENT_REQUIRED", "CONFIRMACAO_ADMIN_NECESSARIA"]);
 const FAILURE_CODES = new Set(["ERROR", "FAIL", "FAILED", "FALHOU", "FAILURE"]);
