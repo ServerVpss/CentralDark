@@ -40,13 +40,25 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   o Gateway observado usa rootfs somente leitura, incompatível com a cópia
   para `/app` proposta no microdeploy sem uma rota gravável comprovada. O
   Compose ativo usa imagem local sem `build`; o Dockerfile do MCP não compila
-  o `dist`, enquanto o `.dockerignore` da raiz o exclui. Não presumir que um
-  redeploy pelo painel produza a imagem correta. Estado MCP e registro de
+  o `dist`. **Correção:** o padrão `dist/` no `.dockerignore` da raiz não
+  exclui o `dist` aninhado do MCP: fixture isolada com Docker/BuildKit 29.10.1
+  comprovou inclusão do aninhado e exclusão do `dist` na raiz. A afirmação
+  anterior de exclusão do `dist` MCP estava incorreta. O contexto histórico da
+  imagem ativa ainda não foi identificado. Não presumir que um redeploy pelo
+  painel produza a imagem correta. Estado MCP e registro de
   dispositivos apontam para `/data/mcp`; preservação após recriação continua
   sem prova. O container estava healthy e `/health` retornou 200.
   Próximo passo: provar build e conteúdo de imagem fixada, identificar o
   mecanismo autorizado do serviço e testar retorno independente e sessão antes
   de promover. Não promover os gates de microdeploy ou Notepad por fixture.
+- Contraprova de 2026-12-19: o projeto EasyPanel ativo usa checkout distinto
+  (`CentralDarkDesktopCommanderMCP`) com `docker-compose.yml` modificado;
+  preservar esse arquivo. O serviço MCP usa imagem local sem `build` no Compose.
+  Build candidato do Core `28e06e5d16f539c4415eb5e9bbd6fe9534413a36`
+  iniciado em contexto isolado com o Dockerfile existente; seu término e
+  validação de imagem são estados separados deste registro. A instalação de
+  dependências reportou uma vulnerabilidade crítica; escopo e impacto ainda
+  precisam ser avaliados, sem alterar dependências por inferência.
 
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
