@@ -9,7 +9,15 @@ import { recordDiagnostic, observeDiagnostic } from "../agentDiagnostics";
 type AuthConfig = { url: string; publishableKey: string };
 type AgentRealtimeSession = { access_token?: string; refresh_token?: string; user?: { id?: string } };
 type RealtimeStateListener = (state: string) => void;
-const REALTIME_ORIGIN = "https://lyoigsqluyktoclwdaft.supabase.co";
+/* #OBSERVACOES#
+@owner: centraldark-halo-main / RemoteAgentLogin
+@doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
+@last_updated: 2026-12-19T04:39:17.968Z
+@implementado: login, refresh e Realtime usam a mesma autoridade Supabase self-hosted do Gateway MCP.
+@pendente: validar login real e comparar user.id sem registrar o identificador.
+@next_cursor: compilar Tauri, autenticar e confirmar identidade/refresh/pareamento.
+*/
+const REALTIME_ORIGIN = "https://supabase.centralldark.com";
 
 function accessExpiry(token: string): number {
   try {
@@ -25,14 +33,14 @@ const AUTH_CONFIG_PATH = "/centraldark-auth-public.json";
 /**
  * @rastro Carregar somente a configuracao PUBLICA do Supabase.
  * POR_QUE: bloquear endpoint inesperado e jamais usar chave service-role no React.
- * CONTRATO: aceita apenas HTTPS supabase.co e chave publicavel; nao pareia aparelho.
+ * CONTRATO: aceita somente a autoridade Supabase oficial anunciada pelo Gateway MCP e chave publica; nao pareia aparelho.
  */
 async function publicConfig(): Promise<AuthConfig> {
   const response = await fetch(AUTH_CONFIG_PATH, { cache: "no-store" });
   if (!response.ok) throw new Error("Configuração pública do Supabase indisponível.");
   const config: AuthConfig = await response.json();
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url) ||
-      !/^(sb_publishable_|eyJ)/.test(config.publishableKey)) {
+  if (config.url !== REALTIME_ORIGIN ||
+      !/^(?:sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(config.publishableKey)) {
     throw new Error("Configuração pública do Supabase inválida.");
   }
   return config;
