@@ -113,3 +113,28 @@ Atualização `@code_ref` `src/tools/casa/casa-private.js` · `@last_updated`
 ao dispatcher administrativo existente. Exige conta proprietária, dispositivo
 online e opt-in anunciado no heartbeat. Permanece em revisão no manifesto:
 sem os gates e a compensação reais, não pode ser executado.
+
+## Reconciliação do Gateway — 2026-12-19
+
+`@code_ref` `dist/`, `tests/account-oauth.test.mjs`,
+`tests/admin-guard-core.test.mjs`, `tests/mcp-readonly-dispatch.test.mjs`,
+`tests/pairing-consent-flow.test.mjs` · `@last_updated` 2026-12-19T00:23:55Z:
+o build recompila o `dist` a partir do `src` na revisão base `1e38f052`.
+As fixtures de teste acompanham a origem Supabase atual, a verificação de
+conta no pareamento e as contagens atuais do manifesto. O teste administrativo
+também exige que `centraldark_device_start_notepad` permaneça em quarentena;
+nenhuma aprovação foi alterada. Testes locais de OAuth, auditoria, catálogo,
+pareamento e dispatcher não demonstram deploy ou chamada autenticada real.
+
+Atualização `@code_ref` `src/tools/deploy/centraldark-capabilities.js`,
+`scripts/vps/main-pinned-microdeploy.sh` · `@last_updated` 2026-12-19T00:45:16Z:
+o candidato de executor admite um conjunto fechado de 40 entradas vinculado ao
+SHA `729fdcf02e1fbdb5e931ef436e2eb7bc92fc4e54`, além dos conjuntos estreitos
+anteriores. Dezesseis fontes são verificadas sem cópia; três fontes e o dist
+formam o conjunto de promoção. O build é comparado ao commit fixado. O código
+não remove confirmação, auditoria ou rollback; a integração e o deploy precisam
+de teste na bancada e de rota autenticada.
+O entrypoint foi exercitado com comandos simulados: falha na oitava cópia
+restaurou 24 alvos por hash, preservando 16 fontes, e binding incorreto foi
+recusado antes de copiar. Não é prova de Docker real nem de autorização no
+serviço. A ferramenta de microdeploy continua em quarentena no manifesto.

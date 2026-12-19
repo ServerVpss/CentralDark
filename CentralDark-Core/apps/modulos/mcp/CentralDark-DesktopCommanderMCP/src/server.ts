@@ -389,15 +389,19 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                 },
             },
 
-            // Windows context, local and explicitly enabled; no raw note text.
+            // #OBSERVACOES# @owner: DesktopCommanderMCP | @doc_ref: centraldark/README.md
+            // @last_updated: 2026-12-18T23:11:08Z | @implementado: trechos locais opcionais.
+            // @pendente: privacidade de transporte e validação com TabState real.
+            // Windows context, local and explicitly enabled; excerpts require explicit opt-in.
             {
                 name: "notepad_search_context",
-                description: "Find candidate Windows Notepad TabState entries matching a literal query. Local Windows opt-in only, subject to allowedDirectories. Returns bounded metadata, not raw note contents. Does not prove active or unsaved status. Never opens or modifies Notepad.",
+                description: "Find candidate Windows Notepad TabState entries matching a literal query. Local Windows opt-in only, subject to allowedDirectories. Optional bounded excerpts are heuristic and may include private text; they do not reconstruct documents. Does not prove active or unsaved status. Never opens or modifies Notepad.",
                 inputSchema: {
                     type: "object" as const,
                     properties: {
                         query: { type: "string", minLength: 3, maxLength: 120 },
                         limit: { type: "integer", minimum: 1, maximum: 10, default: 10 },
+                        include_snippets: { type: "boolean", default: false },
                     },
                     required: ["query"],
                     additionalProperties: false,

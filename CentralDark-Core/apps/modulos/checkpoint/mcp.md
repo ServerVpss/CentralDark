@@ -20,6 +20,65 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
 
 ## Missão corrente — continuidade do owner existente
 
+### Continuidade MCP-REMOTE-PARITY-20261218 — 2026-12-19
+
+- Base `1e38f052a07c053767ad34124d1f47d4588c11f7`; Gateway observado no
+  container `centraldark_centraldark-mcp-commander-mcp-1`, imagem
+  `centraldark/mcp:prod-device-dispatch`, executando `node dist/index.js`.
+- Build local concluído; 19 JavaScript e duas sourcemaps rastreadas alteradas.
+  Fixtures de testes foram atualizadas para os contratos atuais; os testes de
+  quarentena mantêm Notepad bloqueado. Prova física e deploy não decorrem disso.
+- Próximo passo: promover o artefato pelos gates e rota autorizada existentes,
+  confirmar catálogo e heartbeat reais, e preservar quarentena. Rastro anterior:
+  [investigação e primeiro resultado dos gates](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857222111).
+- Candidato de deploy integral: grupo fixo de 40 entradas, SHA da base fixado,
+  comparação de build com blobs e preservação de 16 fontes. Teste integrado com
+  Docker/Git simulados restaurou 24 alvos após falha parcial e recusou container
+  incorreto. Microdeploy continua em quarentena; sem prova de runtime nem
+  autorização para contornar o dispatcher. [Rastro anterior](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857835544).
+- Em 2026-12-19T01:21:17Z, três pesquisas somente de leitura foram reconciliadas:
+  o Gateway observado usa rootfs somente leitura, incompatível com a cópia
+  para `/app` proposta no microdeploy sem uma rota gravável comprovada. O
+  Compose ativo usa imagem local sem `build`; o Dockerfile do MCP não compila
+  o `dist`. **Correção:** o padrão `dist/` no `.dockerignore` da raiz não
+  exclui o `dist` aninhado do MCP: fixture isolada com Docker/BuildKit 29.10.1
+  comprovou inclusão do aninhado e exclusão do `dist` na raiz. A afirmação
+  anterior de exclusão do `dist` MCP estava incorreta. O contexto histórico da
+  imagem ativa ainda não foi identificado. Não presumir que um redeploy pelo
+  painel produza a imagem correta. Estado MCP e registro de
+  dispositivos apontam para `/data/mcp`; preservação após recriação continua
+  sem prova. O container estava healthy e `/health` retornou 200.
+  Próximo passo: provar build e conteúdo de imagem fixada, identificar o
+  mecanismo autorizado do serviço e testar retorno independente e sessão antes
+  de promover. Não promover os gates de microdeploy ou Notepad por fixture.
+- Contraprova de 2026-12-19: o projeto EasyPanel ativo usa checkout distinto
+  (`CentralDarkDesktopCommanderMCP`) com `docker-compose.yml` modificado;
+  preservar esse arquivo. O serviço MCP usa imagem local sem `build` no Compose.
+  Build candidato do Core `28e06e5d16f539c4415eb5e9bbd6fe9534413a36`
+  iniciado em contexto isolado com o Dockerfile existente; seu término e
+  validação de imagem são estados separados deste registro. A instalação de
+  dependências reportou uma vulnerabilidade crítica; escopo e impacto ainda
+  precisam ser avaliados, sem alterar dependências por inferência.
+- **Deploy do Gateway em 2026-12-19 (imagem completa):** MAIN de código
+  `9017b8b4a4` foi a referência da imagem. Candidata
+  `centraldark/mcp:candidate-9017b8b4a4`, Image ID
+  `sha256:266376757e2e5e81f9ede3443b90136e4f64d9a81c9a9679ec381fa202cae68d`,
+  label de revisão `9017b8b4a4`. Os 93 arquivos `dist` embutidos coincidem byte
+  a byte com os blobs da MAIN; sintaxe e arranque isolado (rootfs read-only,
+  `cap_drop ALL`, `no-new-privileges`, sem rede e sem credenciais reais)
+  passaram com health OK. O Compose ativo foi atualizado somente na referência
+  da imagem e aplicado com `docker compose -p centraldark_centraldark-mcp-commander`.
+  Novo container `c4a182bd483b`, healthy; `/health` 200; mesmos volumes
+  `centraldark-mcp-stage-data:/data/mcp` e `centraldark-mcp-prod-gh:/run/gh:ro`;
+  rootfs read-only e `unless-stopped` preservados. Catálogo público 169 (168
+  antes + `centraldark_device_start_notepad`); rota administrativa existente
+  `/device/devices` respondeu 200 com 4 dispositivos e 1 online. Notepad e
+  microdeploy continuam no manifesto como 12 aprovadas/12 em revisão; a
+  quarentena não foi removida. `tools/list` e `list_processes` por OAuth não
+  foram executados nesta sessão; exigem cliente autorizado. Rollback: imagem
+  anterior `centraldark/mcp:prod-device-dispatch` (ID `24ea9bcc529a`) e Compose
+  preservado em `/var/backups/centraldark-mcp-9017b8b4/`.
+
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
 GOAL: "Consolidar o MCP existente, paridade de fonte/artefato, transporte autenticado e presença dos dispositivos"

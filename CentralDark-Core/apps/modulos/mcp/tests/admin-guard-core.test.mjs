@@ -1,4 +1,7 @@
 // Testes standalone (Node puro) do admin-guard. Roda com: node --test admin-guard.test.mjs
+// #OBSERVACOES# @owner: MCP admin | @doc_ref: README.md
+// @last_updated: 2026-12-19T00:23:55Z | @implementado: contagem atual e quarentena Notepad.
+// @pendente: prova do guard no runtime implantado.
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -110,7 +113,21 @@ test("politica expandida: manifesto conhecido, aprovadas e revisao sem falso cou
   assert.equal(rec.destructiveCount, known.length);
   assert.equal(rec.approvedInRuntimeCount, MANIFESTO_NOMES.length);
   assert.equal(rec.knownInRuntimeCount, known.length);
+test("politica expandida: 24 conhecidos, 12 aprovados e 12 em revisao sem falso count_mismatch", async () => {
+  const exp = getCanonicalExpectation();
+  const reviews = DESTRUTIVAS_EM_REVISAO.map((e) => ({name:e.nome, annotations:{destructiveHint:true}}));
+  const tools = [...makeRuntime().tools, ...reviews];
+  assert.equal(CANONICAL_KNOWN_DESTRUCTIVE_TOOLS.length, 24);
+  assert.equal(exp.expectedDestructiveCount, 12);
+  assert.equal(exp.expectedKnownDestructiveCount, 24);
+  assert.deepEqual([...exp.expectedKnownDestructiveNames], [...CANONICAL_KNOWN_DESTRUCTIVE_TOOLS]);
+  const rec = reconcileCatalog(tools, exp);
+  assert.equal(rec.destructiveCount, 24);
+  assert.equal(rec.approvedInRuntimeCount, 12);
+  assert.equal(rec.knownInRuntimeCount, 24);
   assert.equal(rec.ok, true, "catalogo conhecido nao e desvio");
+  assert.ok(DESTRUTIVAS_EM_REVISAO.some(e => e.nome === "centraldark_device_start_notepad"));
+  assert.ok(!CANONICAL_DESTRUCTIVE_TOOLS.includes("centraldark_device_start_notepad"));
   assert.deepEqual(rec.registeredReview.sort(), DESTRUTIVAS_EM_REVISAO.map((e) => e.nome).sort());
   assert.deepEqual(rec.unknownDestructive, []);
   assert.deepEqual(rec.quarantined.sort(), rec.registeredReview.sort(), "revisao continua quarentena pontual");
@@ -127,6 +144,18 @@ test("politica expandida: manifesto conhecido, aprovadas e revisao sem falso cou
     assert.equal(reviewed.allow,false, name);
     assert.equal(reviewed.status,"DESTRUTIVA_EM_QUARENTENA", name);
   }
+  const reviewed = await guardDestructive({
+    toolName: reviews[0].name, adminAuthorized:true,
+    confirmAdmin:"CONFIRMO ADMIN", runtimeTools:tools
+  });
+  assert.equal(reviewed.allow,false);
+  assert.equal(reviewed.status,"DESTRUTIVA_EM_QUARENTENA");
+  const notepad = await guardDestructive({
+    toolName:"centraldark_device_start_notepad", adminAuthorized:true,
+    confirmAdmin:"CONFIRMO ADMIN", runtimeTools:tools
+  });
+  assert.equal(notepad.allow,false);
+  assert.equal(notepad.status,"DESTRUTIVA_EM_QUARENTENA");
   const newcomer = reconcileCatalog([...tools, {name:"intrusa_teste",annotations:{destructiveHint:true}}],exp);
   assert.equal(newcomer.ok,false);
   assert.deepEqual(newcomer.unknownDestructive,["intrusa_teste"]);
@@ -564,6 +593,8 @@ test("transporte propaga identidade e impede destrutiva direta", () => {
   assert.ok(server.includes("admin: adminAllowed"));
   assert.ok(server.includes('authProvenance: adminAllowed && options.authProvenance === "verified_oauth_admin"'));
   assert.ok(!index.includes("admin: true"), "transporte nao concede admin incondicional");
+  assert.ok(index.includes('admin: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || ""))'));
+  assert.ok(index.includes('authProvenance: /(?:^|\\s)admin(?:\\s|$)/.test(String(r.oauthScope || "")) ? "verified_oauth_admin" : null'));
 });
 
 
