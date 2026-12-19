@@ -1315,9 +1315,18 @@ O identificador legado de paridade nao implica reinstalacao ou PASS.
 BOOT e CONTRACT mantiveram seus blobs; nenhuma segunda SOUL ou rota.
 Prova: https://github.com/ServerVpss/CentralDark/actions/runs/50029287254/job/154222545744
 
+
+Revisao 2026-12-19 - sincronizacao direcional (recibo C08, PR #2306).
+O delta do LEIA-ME-IA.md entre 250b1840393b e 94b99dcee3d6 acrescenta
+a rota documental autorizada da Casa via Google Drive para computador,
+independente da API Gemini. A consulta, o retorno documental, a publicacao
+Git e a autorizacao operacional mantem provas e donos distintos.
+A identidade, a autoridade, a fonte canonica e os gates permanecem os mesmos.
+Os quatro outros owners foram conferidos e suas ancoras preservadas.
+
 SOUL_SYNC_ANCHOR_BEGIN
 AGENTS.md=2d711c28d279e4a6dbf4e88c6fc871955df0e938
-LEIA-ME-IA.md=250b1840393b8472c206d230272f0c4737b60e64
+LEIA-ME-IA.md=94b99dcee3d6f3b7cf5bf7eff1a2e56f6feb3224
 CLAUDE.md=0e4b4b1872c904ba45a7671dc2ddddfb9768ad27
 CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
