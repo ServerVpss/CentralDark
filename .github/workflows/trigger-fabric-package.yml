@@ -1,3 +1,7 @@
+# #OBSERVACOES# | CENTRALDARK.CI.EXECUTION_SCOPE
+# @owner: .github/workflows/trigger-fabric-package.yml
+# @doc_ref: .github/workflows/README.md
+# @last_updated: 2026-12-13T06:15:26.804Z
 # Active root binding of CentralDark-Core/.github/workflows/trigger-fabric-package.yml.
 # Same gate owner; explicit checkout-relative Core paths.
 name: 🧠 Trigger Fabric Full Package — pacote e contraprova
@@ -27,7 +31,7 @@ jobs:
   build-counterproof-package:
     name: 🧪 Provar pacote, funil e contraprova no HEAD exato
     if: github.repository == 'ServerVpss/CentralDark' && github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || inputs.clock_verify != true) && (github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Linux]
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       # Preserve the heavy-CI opt-in policy; the mandatory gate must not pass when unrequested.
@@ -64,7 +68,7 @@ jobs:
           }
           echo "HEAD_SHA=$actual"
 
-      - name: 🐍 Provar Python nativo do self-hosted
+      - name: 🐍 Provar Python nativo do runner
         shell: bash
         working-directory: CentralDark-Core
         run: |
@@ -74,7 +78,7 @@ jobs:
           python3 - <<'PY'
           import sys
           assert sys.version_info >= (3, 11), sys.version
-          print("PYTHON_NATIVE_SELF_HOSTED=PASS")
+          print("PYTHON_NATIVE_RUNNER=PASS")
           print("PYTHON_EXECUTABLE=" + sys.executable)
           print("PYTHON_VERSION=" + ".".join(map(str, sys.version_info[:3])))
           PY
@@ -105,6 +109,11 @@ jobs:
             exit 1
           fi
           echo 'FIXED_POINT_FABRIC=PASS_REUSED_WORKFLOW'
+
+      - name: Instalar dependencias MCP do contrato (lockfile)
+        shell: bash
+        working-directory: CentralDark-Core
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
 
       - name: 🧭 Verificar contratos do repositório
         shell: bash

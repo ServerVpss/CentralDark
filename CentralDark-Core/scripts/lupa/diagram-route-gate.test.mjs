@@ -351,3 +351,17 @@ print("ola")`;
     ref === "head" ? updatedDoc : "<!-- @last_updated: 2026-10-15T10:00:00.000Z -->\nAntigo";
   assert.deepEqual(validateDiffCoverage({ flows: [] }, [], { changes, readAt }), []);
 });
+
+test("workflow owner README is canonical but arbitrary dot-directory docs are not", () => {
+  const code = ".github/workflows/ci.yaml";
+  const stamp = "2026-12-13T06:10:00.000Z";
+  function verify(doc) {
+    const head = ["# #OBSERVACOES#", "# @owner: " + code, "# @doc_ref: " + doc, "# @last_updated: " + stamp, "name: CI"].join("\n");
+    const document = "<!-- @last_updated: " + stamp + " @code_ref: " + code + " -->\nPreserve native x64 CI routes.";
+    const changes = [{status: "M", path: code}, {status: "M", path: doc}];
+    const readAt = (ref, file) => ref === "base" ? "old" : file === code ? head : document;
+    return validateDiffCoverage({flows: []}, [], {changes, readAt});
+  }
+  assert.deepEqual(verify(".github/workflows/README.md"), []);
+  assert.match(verify(".other/README.md").join("\n"), /CODE_DOC_REF_MISSING/);
+});

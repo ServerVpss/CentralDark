@@ -116,3 +116,20 @@ def test_a_file_moved_twice_is_judged_against_its_first_path(tmp_path, monkeypat
 
     baseline = {"root_from_file": {"hermes_constants.py": 1, "pkg/old.py": 1}}
     assert lint.regressions(lint.tally(lint.collect(tmp_path)), baseline) == []
+
+
+def test_core_path_owners_are_scanned_without_expanding_other_core_paths(tmp_path):
+    lint = _load()
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.setuptools.packages.find]\ninclude = []\n', encoding="utf-8"
+    )
+    rel = "CentralDark-Core/scripts/trigger-fabric/verify_repo_contract.py"
+    owner = tmp_path / rel
+    owner.parent.mkdir(parents=True)
+    owner.write_text("from pathlib import Path\nHERE = Path(__file__).parent\n", encoding="utf-8")
+    other = tmp_path / "CentralDark-Core" / "state.py"
+    other.write_text("this file is outside the guard scope\n", encoding="utf-8")
+    assert lint.production_files(tmp_path) == [Path(rel)]
+    assert lint.collect(tmp_path)["module_sys_path"] == []
+    owner.write_text("import sys\nsys.path.append('legacy')\n", encoding="utf-8")
+    assert lint.collect(tmp_path)["module_sys_path"] == [f"{rel}:2"]

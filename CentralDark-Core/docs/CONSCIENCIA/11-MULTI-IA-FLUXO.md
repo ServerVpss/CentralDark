@@ -63,6 +63,12 @@ RELOAD MEMORIA
 
 **Fluxo pragmático adotado:** quando o Pivete conversa com Gemini (ou outra IA sem terminal) sobre algo que deve virar memória permanente, ele pede pra essa IA gerar o texto já formatado e cola numa mensagem pra uma IA com MCP/terminal (Claude Code, ChatGPT com Custom GPT), que grava via `registrar_aprendizado` / `adicionar_pendencia` / `atualizar_consciencia`. Reduz fricção (copia uma mensagem, não roda script) sem inventar integração que a plataforma não suporta.
 
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+## Atualização de fluxo — consulta documental sem API Gemini (19/12/2026)
+
+A limitação investigada em 30/06/2026 acima é histórica e diz respeito à escrita direta/execução pelo Gemini. Para compartilhar notas, utilizar a [arquitetura de sincronização direcional](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026): Casa/F:/CentralDark -> Google Drive para computador -> nuvem -> Gemini no iPhone ou outro consumidor autorizado. O agente não necessita de GEMINI_API_KEY para sincronizar arquivos pelo cliente Drive. O fluxo de copiar texto entre chats continua uma alternativa quando não há acesso à fonte; não é requisito permanente. O retorno de material pelo Drive é candidato a reconciliação no owner existente, não escrita automática no Git. A API de inferência/MCP permanece alternativa independente. Preservar as provas e a distinção entre leitura, consumo e execução.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+
 ## Ações sensíveis
 
 Exigem confirmação explícita:

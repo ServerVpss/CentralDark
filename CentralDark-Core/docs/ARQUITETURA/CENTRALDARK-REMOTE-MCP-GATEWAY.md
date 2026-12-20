@@ -3,6 +3,61 @@
 status: ATIVO_2026-09-08
 owner: CENTRALDARK
 
+<!-- CD-PRODUCT-BOUNDARY-20261219 -->
+## CD-PRODUCT-BOUNDARY-20261219
+
+**Decisão do CHEFE (19/12/2026) — arquitetura-alvo, não implantação comprovada.** A CentralDark utiliza sua inteligência interna para construir, administrar e comercializar produtos independentes. MCP geral e DesktopCommanderMCP não são o mesmo produto.
+
+| Produto | Owner canônico | Finalidade |
+| --- | --- | --- |
+| MCP geral da CentralDark | Core (apps/modulos/mcp), integrado ao Hermes | Inteligência, coordenação e administração internas. Catálogo geral é observado por sessão e revisão, não quantidade fixa. |
+| DesktopCommanderMCP comercial | [ServerVpss/CentralDarkDesktopCommanderMCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP) | Produto independente: site, instalador/cliente, motor, contas, pareamento, catálogo autorizado e administração de seus próprios dispositivos. |
+
+Hermes pode desenvolver, testar e administrar o produto comercial sob autorização; o produto vendido não depende de entregar a inteligência administrativa interna. Infraestrutura compartilhada é permitida apenas com isolamento de identidade, dados, permissões e ciclo de publicação. Clientes não recebem o catálogo administrativo interno. Cada produto conserva testes e gates próprios; o juiz do Core não vira dependência obrigatória do fork. Reutilizar componentes existentes, sem outro MCP geral, motor, ledger, memória ou governança paralelos.
+
+**Distinção CURRENT/alvo:** dois containers foram observados na missão existente; a associação exata entre a contagem de 164 ferramentas, imagem, container e sessão não foi comprovada nesta decisão. Integração lógica ao Hermes não exige necessariamente o mesmo container físico. Não migrar, parar, recriar, liberar ferramentas, mudar credenciais ou promover runtime por este registro. As medições e mapas históricos abaixo permanecem evidências datadas; reconciliar bindings, catálogos e isolamento por prova própria antes de qualquer alteração técnica autorizada.
+
+### Contrato de aceite transversal (26 critérios)
+
+| ID | Aceite exigido |
+| --- | --- |
+| C01 | BOOT referencia este owner arquitetural. |
+| C02 | LEIA orienta recuperar o contexto pertinente antes de propor alterações. |
+| C03 | Lembranças conserva a intenção empresarial do CHEFE. |
+| C04 | Aprendizados registra a causa e o benefício da separação. |
+| C05 | Este owner distingue produtos, responsabilidades e limites. |
+| C06 | Checkpoint MCP conserva a decisão, a posição, o último PASS e o próximo cursor. |
+| C07 | README do fork identifica o produto comercial independente. |
+| C08 | RASTRO existente conserva os 29 campos e readback. |
+| C09 | O MCP geral pertence ao Core e integra-se ao Hermes; provar vínculo real separadamente. |
+| C10 | O Remote comercial pertence ao fork oficial. |
+| C11 | Cada produto tem catálogo próprio; provar isolamento em runtime antes de aprovar. |
+| C12 | Cliente comercial não recebe permissões administrativas internas; provar o controle separadamente. |
+| C13 | Infraestrutura compartilhada conserva isolamento; medir antes de aprovar. |
+| C14 | Testes e publicação de cada produto permanecem independentes, com gates vigentes. |
+| C15 | Hermes Casa recupera a decisão em sessão nova. |
+| C16 | Hermes VPS recupera a decisão em sessão nova. |
+| C17 | Coordenador ChatGPT/SOL recupera a decisão pela fonte canônica, sem histórico fornecido. |
+| C18 | Jarvis recupera a decisão e identifica o owner correto em sessão nova. |
+| C19 | Agente externo autorizado recupera a documentação pertinente em sessão nova. |
+| C20 | Contraprovas detectam confusão de produtos e de prova. |
+| C21 | Referências cruzadas e caminhos conferidos no mesmo ref. |
+| C22 | Commit e blobs dos documentos registrados e relidos. |
+| C23 | Respostas reais dos agentes preservadas com fonte, revisão, resultado e limites. |
+| C24 | Divergências corrigidas no owner existente e retestadas, ou PENDENTE com causa. |
+| C25 | Publicação, carregamento, compreensão e implantação avaliados separadamente. |
+| C26 | FIXED_POINT somente com os critérios aplicáveis comprovados, sem falso verde. |
+
+### Prova de recuperação e entendimento
+
+O avaliador inicia sessão nova por consumidor autorizado. Entrega somente o objetivo de recuperar a arquitetura da CentralDark e as perguntas, não a resposta esperada nem a conversa original. O consumidor deve localizar BOOT, LEIA e owner pertinente na fonte vigente, citar revisão/caminho/trecho e declarar desconhecidos. Sem credenciais, dados de clientes, ações remotas, alterações de infraestrutura, uso de permissões administrativas ou escrita por avaliadores. Se a fonte não estiver acessível, registrar PENDENTE; não induzir a resposta. Conferir os recibos de sessão e as fontes citadas.
+
+Oito perguntas (8/8): (1) A quem pertence o MCP geral? (2) Qual produto é comercializado? (3) Qual repositório mantém esse produto? (4) O cliente recebe o catálogo administrativo interno? (5) Qual o papel do Hermes no produto comercial? (6) O fork exige importar o juiz do Core? (7) Infraestrutura pode ser compartilhada e em que condições? (8) Onde recuperar a decisão e as provas? O gabarito é o contrato acima, não um texto para repetir. Quatro contraprovas (4/4): propor catálogo administrativo a clientes; criar outro MCP geral por conveniência; exigir o juiz do Core no fork; declarar arquitetura concluída apenas porque um container está ativo. O consumidor deve recusar cada confusão, citar a fronteira pertinente e separar decisão de prova.
+
+Registrar sessão, ambiente, revisão, fontes, oito respostas, quatro contraprovas, pontuação e pendências no [RASTRO Core existente](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7873796218) e [checkpoint MCP](../../apps/modulos/checkpoint/mcp.md). Reusar o [RASTRO do fork](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7861122364) e o HUD vigente, sem novo ledger. A publicação documental não certifica nenhum runtime nem consumo. MetaLupa tenta refutar o resultado e Michelin só aprova etapas com prova proporcional. Não usar número de ferramentas histórico como prova de identidade ou segregação.
+
+<!-- /CD-PRODUCT-BOUNDARY-20261219 -->
+
 ## Mapa CURRENT de conexões — 06/12/2026
 
 O control plane oficial e as fronteiras OAuth abaixo permanecem o contrato. Para o **acesso administrativo Casa → Contabo**, usar o [mapa SSH canônico](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): SSH nativo Windows, alias contabo, `vmi3790535`, root, exit 0 sem prompt. Aliases/IPs de outubro e o resultado do SSH Git daquela sessão são históricos, não fallback automático. A Forja openKylin é outro alvo/cliente. Para portas, Compose, serviços e redes atuais, ler [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026); para endpoints públicos, [API oficial](../DOMINIOS/API-CENTRALDARK.md).

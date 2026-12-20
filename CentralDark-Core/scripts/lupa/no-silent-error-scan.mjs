@@ -57,7 +57,8 @@ export function scanText(text, path = '<memory>') {
 }
 
 function git(root, args) {
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  // Git inventories can exceed Node's default 1 MiB; reuse the canonical map limit.
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
 export function trackedCodePaths(root = process.cwd()) {
@@ -77,7 +78,7 @@ export function changedPaths(root = process.cwd(), baseRef = 'HEAD^') {
     throw new Error(`BASE_REF_UNAVAILABLE:${ref}`);
   }
   return new Set(
-    git(root, ['diff', '--name-only', '-z', `${ref}...HEAD`, '--'])
+    git(root, ['diff', '--relative', '--name-only', '-z', `${ref}...HEAD`, '--'])
       .split('\0')
       .filter(Boolean)
       .map(normalizedPath),
