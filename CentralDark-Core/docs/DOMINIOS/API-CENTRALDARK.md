@@ -786,3 +786,15 @@ Fontes lidas diretamente: `uzairansaruzi/hermex@master` arquivos `HermesMobile/N
 
 **Estado:** `PUBLIC_ROUTE_DELTA=APROVADO`; `AUTHENTICATED_IPHONE_READS=PENDENTE`; `WRITE_CAPABILITIES_NAO_ABERTAS`; `FIXED_POINT_INTEGRAL=PENDENTE`. Não abrir `PathPrefix(/api/)` global; manter separação entre o WebUI `nesquena/hermes-webui` e o dashboard nativo Hermes. Não repetir login/reset.
 <!-- /HERMEX_SIX_READ_CAPABILITIES_20261205 -->
+
+<!-- CD-HERMEX-FILES-ENV-20261215 -->
+### Hermex — leitura de Arquivos e Chaves de API (15/12/2026 UTC)
+
+Owner existente: Traefik / API CentralDark. DELTA autorizado pelo CHEFE: somente GET/HEAD de `/api/fs/list` e `/api/env` no roteador `cd-api-hermex`. MAIN de entrada `f47de54d4f8d46d583e5b0f39c2007505b0982ff`. PR #2236 possui alteração em outro roteador do mesmo arquivo e escritor próprio; preservar seu escopo. Não abrir prefixo geral, escrita, revelação de credenciais ou upload. Não alterar motor Hermes, configuração de autenticação, serviço, volume, DNS ou porta.
+
+Causa comprovada: as duas rotas retornavam 418 no domínio público e 401 sem sessão no Dashboard local; faltavam na lista seletiva, caindo em `cd-api-unmapped` / `noop@internal`. Código instalado relido: `web_routers/files.py` usa guarda de leitura e filtro de caminhos sensíveis; `web_routers/config_env.py` retorna prévias redigidas, não valores integrais. Nenhuma credencial lida/exibida. Autorização efetiva do backend permanece obrigatória.
+
+Contabo: substituição atômica da única linha em `/etc/easypanel/traefik/config/centraldark-api.yaml`, com SHA anterior `2aebc90d5c3712462f99fcce5b3f3aeffb94735da3712c7e84a6c37514823aa8`, posterior `abd2eb1da1b96b19cf725393510ae4ddb42e03d935e165d5d4021fbe3a6fecf3`. Backup byte-idêntico com sufixo `.before-hermex-files-env-20261215`; preservados owner/modo, demais regras e autorização nativa existente no runtime. Fonte Git contém somente o delta das duas rotas; não substituir o arquivo vivo pelo Git sem reconciliar a diferença anterior de /auth/native/authorize.
+
+Contraprova pública sem login: status=200, fs/list (workspace)=401, env (default)=401, config=401, mcp=401, files/upload=418, env/reveal GET=418. Hermes e Traefik mantiveram uptime; sem restart. 401 comprova encaminhamento protegido, não funcionamento autenticado. NEXT_CURSOR: CHEFE testar Arquivos e Chaves de API com sessão legítima no iPhone; validar eventuais rotas adicionais somente por evidência e preservar demais bloqueios. FIXED_POINT=PENDENTE (aceite iPhone e gates Git). Reversão: restaurar atomicamente o backup apenas se hash atual ainda for o posterior acima; revalidar status e autenticação.
+<!-- /CD-HERMEX-FILES-ENV-20261215 -->
