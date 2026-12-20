@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { z } from 'zod';
+import { z } from 'zod/v3';
 import { commandManager } from '../command-manager.js';
 import { configManager } from '../config-manager.js';
 import { capture } from '../utils/capture.js';

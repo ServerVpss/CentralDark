@@ -37,7 +37,7 @@ async function runTests() {
   const copyList = build.match(/const filesToCopy = \[([\s\S]*?)\];/);
   assert.ok(copyList, 'scripts/build-mcpb.cjs has no filesToCopy list');
   const copied = [...copyList[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => folder(match[1]));
-  const install = build.match(/execSync\(\s*['"`](npm install[^'"`]*)['"`]/);
+  const install = build.match(/execSync\(\s*['"`](npm (?:install|ci)[^'"`]*)['"`]/);
   assert.ok(install, 'scripts/build-mcpb.cjs has no npm install for the bundle');
 
   const missing = [];

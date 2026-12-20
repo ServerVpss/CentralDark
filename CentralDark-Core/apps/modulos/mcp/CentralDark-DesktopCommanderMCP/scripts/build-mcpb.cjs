@@ -108,28 +108,22 @@ filesToCopy.forEach(file => {
 
 // Step 6: Create package.json in bundle with production dependencies from main package.json
 // This ensures MCPB bundle always has the same dependencies as the npm package
-const bundlePackageJson = {
-    name: manifest.name,
-    version: manifest.version,
-    description: manifest.description,
-    type: "module", // Required for ESM - without this, Node.js defaults to CommonJS and shows warnings
-    main: "dist/index.js",
-    author: manifest.author,
-    license: manifest.license,
-    repository: manifest.repository,
-    dependencies: packageJson.dependencies // Use dependencies directly from package.json
-};
 
-fs.writeFileSync(
-    path.join(BUNDLE_DIR, 'package.json'), 
-    JSON.stringify(bundlePackageJson, null, 2)
+// Preservar manifesto, overrides e lock homologados.
+fs.copyFileSync(
+    path.join(PROJECT_ROOT, 'package.json'),
+    path.join(BUNDLE_DIR, 'package.json')
+);
+fs.copyFileSync(
+    path.join(PROJECT_ROOT, 'package-lock.json'),
+    path.join(BUNDLE_DIR, 'package-lock.json')
 );
 
 // Step 6b: Install dependencies in bundle directory
 console.log('📦 Installing production dependencies in bundle...');
 try {
     // --install-links: file: dependencies as real files in the bundle, not links
-    execSync('npm install --omit=dev --production --install-links', { cwd: BUNDLE_DIR, stdio: 'inherit' });
+    execSync('npm ci --omit=dev --ignore-scripts --install-strategy=nested --no-audit --no-fund', { cwd: BUNDLE_DIR, stdio: 'inherit' });
     console.log('✅ Dependencies installed');
 } catch (error) {
     console.error('❌ Failed to install dependencies:', error.message);
@@ -175,7 +169,7 @@ try {
 // Step 7: Validate manifest
 console.log('🔍 Validating manifest...');
 try {
-    execSync(`npx @anthropic-ai/mcpb validate "${MANIFEST_PATH}"`, { stdio: 'inherit' });
+    execSync(`mcpb validate "${MANIFEST_PATH}"`, { stdio: 'inherit' });
     console.log('✅ Manifest validation passed');
 } catch (error) {
     console.error('❌ Manifest validation failed:', error.message);
@@ -186,7 +180,7 @@ console.log('📦 Creating .mcpb bundle...');
 const outputFile = path.join(PROJECT_ROOT, `${manifest.name}-${manifest.version}.mcpb`);
 
 try {
-    execSync(`npx @anthropic-ai/mcpb pack "${BUNDLE_DIR}" "${outputFile}"`, { stdio: 'inherit' });
+    execSync(`mcpb pack "${BUNDLE_DIR}" "${outputFile}"`, { stdio: 'inherit' });
     console.log('✅ MCPB bundle created successfully!');
     console.log(`📁 Bundle location: ${outputFile}`);
 } catch (error) {
