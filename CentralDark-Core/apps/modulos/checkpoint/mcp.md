@@ -138,22 +138,67 @@ STATUS: PENDENTE
 ROADMAP: EM_ANDAMENTO
 CHECKLIST: EM_ANDAMENTO
 REPO: ServerVpss/CentralDark
-MAIN_BASE: 5737e152d71d65c64ec7703c662c084efa6177ea
+MAIN_BASE: 28755c717df251bf56c9d2bf66be3685244e2871
 BOOT_BLOB: 6d374990c2d143f92a41affded3ea51950d37f69
 LEIA_BLOB: bf655a95352755ea97b519cec5a463d9397c31af
 OWNER_CURRENT: CentralDark-Core/apps/modulos/mcp
-OWNER_TREE: fb70bd90a464f3ee29380d912a56b5ef59cde40c
-PR_RASTRO: "2236; 2255 (recibo histórico)"
+OWNER_TREE: a2764f706c810a281f3f11a4e550aff7b5c84a21
+PR_RASTRO: "2236; recibo CDREMOTE-20261220: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152; 2255 (recibo histórico)"
 CHECKPOINT_PATH: CentralDark-Core/apps/modulos/checkpoint/mcp.md
 LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
-LAST_RELEVANT_COMMIT: c056877dd743df7e27c4a322badcd01d6b323e70
+LAST_RELEVANT_COMMIT: 6015c6e3549c557d38e41f0efc711769dbfbc81b
 CHECKLIST_PROVED: 3/13
 FIXED_POINT: PENDENTE
 R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
 R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
 R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
-NEXT_CURSOR: "M05.3.05–11 reconciliar 7 candidatos preservados; M05.1 paridade fork; A10.1/M07 diagnóstico seguro; M08 presença e M09 despacho no mesmo filho. M12.2 gates em paralelo; M12.3.3.2 reconciliar despacho por SHA/digest; M12.3.4 corrigir gate Nix, promover MAIN e publicar Contabo com ping real; conjunto receptor/rota já no PR. Preservar hook inativo até prova."
+NEXT_CURSOR: "No PR #2236 HEAD 6015c6e3549c557d38e41f0efc711769dbfbc81b, fechar checks SAME_HEAD e revisar falhas materiais; obter recibos reais Casa/VPS; preservar quarentena e Remotes pagos até homologação e rollback."
 ```
+
+### Delta material CDREMOTE-20261220 — HEAD atual e provas isoladas
+
+- MAIN lida: `28755c717df251bf56c9d2bf66be3685244e2871`; árvore do owner
+  `apps/modulos/mcp`: `a2764f706c810a281f3f11a4e550aff7b5c84a21`.
+  PR #2236 aberta na mesma branch `fix/casa-own-engine-binding-20261204`,
+  atualizada por fast-forward normal para `6015c6e3549c557d38e41f0efc711769dbfbc81b`.
+  O merge commit tem pais PR `b3dc420dff267fec2ee105de17f5e7c2be92860d` e MAIN
+  `28755c717df251bf56c9d2bf66be3685244e2871`. Não foi integrada à MAIN.
+- COSTURA encontrou conflito em dois hunks do teste
+  `tests/admin-guard-core.test.mjs`: MAIN valida resumo/hash do manifesto; PR
+  valida quarentena específica, inclusive Notepad. A composição preservou as
+  duas famílias de assertions. Sem `Accept Both` cego: `npm run build`,
+  `npm run typecheck` e `node --test tests/*.test.mjs` passaram no candidato,
+  Node 24.23.0, 425/425, sem falhas/skips. Build regenerou três artefatos `dist`
+  que foram incluídos no merge para manter src/dist alinhados.
+- Contraprova SQL feita somente em fixture descartável PostgreSQL 18.7,
+  container com `--network none`, rootfs somente leitura, armazenamento tmpfs e
+  sem volume persistente. `fixture-run.sh` exit 0: rollback da migração
+  candidata restaurou o guard; legado foi bloqueado; corrida ordenada de
+  revogação/claim passou 100/100; claim direto queue-first foi recusado e a
+  revogação concluiu sem SQLSTATE `40P01`; duas sessões produziram um claim
+  único. É fixture sintética local, não Supabase hospedado nem prova de runtime.
+- RASTRO estruturado de 29 campos:
+  [CDREMOTE-20261220](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152).
+  No readback após o push, PR estava `OPEN`, 73 arquivos,
+  `MERGEABLE=true`, `mergeStateStatus=UNSTABLE`; checks do HEAD 6015 estavam
+  `QUEUED`, sem decisão de review. Não declarar promoção/conclusão.
+- Correção de integridade do recibo: o `BLOB_SHA` do comentário anterior
+  descrevia incorretamente um SHA-256 como se fosse o Git blob. No HEAD
+  `6015c6e3549c557d38e41f0efc711769dbfbc81b`, o blob Git real do
+  `admin-guard-core.test.mjs` é `4259fbbbf1e823532e81d590cef301dff2388e2c`;
+  SHA-256 do arquivo no checkout é
+  `8657f8754cc8619cc29ccba5b3c551441fccce9b3fb0e19f56f989ff1c9c5136`.
+  O RASTRO de correção/readback deve distinguir os dois algoritmos e registrar
+  também o blob do checkpoint quando este for publicado.
+- O checkout histórico `53af286` permanece 1 commit à frente e 94.059 atrás da
+  MAIN medida; o untracked administrativo `<caminho-vps>` foi preservado, sem
+  leitura/cópia. A fixture PostgreSQL e seus logs ficam no scratch aprovado
+  `/tmp/opencode/commander-current-candidate-proof/`, fora da árvore do projeto.
+- Permanecem pendentes: checks same-HEAD concluídos, investigação de falhas
+  aplicáveis, Windows PowerShell 5.1/Notepad físico da Casa, runtime autorizado
+  VPS Linux, compatibilidade do DesktopCommanderMCP em ambiente real e rollback
+  operacional. A quarentena não foi reduzida e Remotes pagos não foram
+  desativados. `FIXED_POINT=PENDENTE`.
 
 Prioridade inicial: 23 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
 
