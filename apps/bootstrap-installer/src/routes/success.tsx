@@ -1,7 +1,7 @@
 import { AlertCircle } from 'lucide-react'
 import { useState } from 'react'
-import { BrandMark } from '../components/brand-mark'
 
+import { BrandMark } from '../components/brand-mark'
 import { HackeryButton } from '../components/hackery-button'
 import { launchHermesDesktop } from '../store'
 
