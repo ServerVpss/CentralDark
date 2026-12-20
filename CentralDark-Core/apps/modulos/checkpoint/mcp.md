@@ -23,6 +23,114 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
 
 ## Missão corrente — continuidade do owner existente
 
+### Continuidade MCP-REMOTE-PARITY-20261218 — 2026-12-19
+
+**Delta da mesma missão — CD-PRODUCT-BOUNDARY-20261219 (CHEFE):** recuperar [arquitetura-alvo e contrato C01–C26](../../../docs/ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md#cd-product-boundary-20261219) antes de qualquer alteração. O MCP geral é interno ao Core/Hermes; DesktopCommanderMCP é o produto comercial separado. Preservar todos os verdes e pendências abaixo. O registro documental, publicação, recuperação pelos consumidores e isolamento técnico são provas distintas. Último PASS da rodada: inventário de 63/63 PRs, conforme [RASTRO Core](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7873796218). Provas de publicação e entendimento ficam no mesmo RASTRO, com [continuidade do fork](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7861122364). NEXT_CURSOR do delta: readback dos documentos, teste 8/8 e contraprova 4/4 por consumidor autorizado em sessão nova; reconciliar divergências; sem parar, migrar ou publicar runtime por este registro. FIXED_POINT deste delta: PENDENTE.
+
+- Base `1e38f052a07c053767ad34124d1f47d4588c11f7`; Gateway observado no
+  container `centraldark_centraldark-mcp-commander-mcp-1`, imagem
+  `centraldark/mcp:prod-device-dispatch`, executando `node dist/index.js`.
+- Build local concluído; 19 JavaScript e duas sourcemaps rastreadas alteradas.
+  Fixtures de testes foram atualizadas para os contratos atuais; os testes de
+  quarentena mantêm Notepad bloqueado. Prova física e deploy não decorrem disso.
+- Próximo passo: promover o artefato pelos gates e rota autorizada existentes,
+  confirmar catálogo e heartbeat reais, e preservar quarentena. Rastro anterior:
+  [investigação e primeiro resultado dos gates](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857222111).
+- Candidato de deploy integral: grupo fixo de 40 entradas, SHA da base fixado,
+  comparação de build com blobs e preservação de 16 fontes. Teste integrado com
+  Docker/Git simulados restaurou 24 alvos após falha parcial e recusou container
+  incorreto. Microdeploy continua em quarentena; sem prova de runtime nem
+  autorização para contornar o dispatcher. [Rastro anterior](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/1#issuecomment-7857835544).
+- Em 2026-12-19T01:21:17Z, três pesquisas somente de leitura foram reconciliadas:
+  o Gateway observado usa rootfs somente leitura, incompatível com a cópia
+  para `/app` proposta no microdeploy sem uma rota gravável comprovada. O
+  Compose ativo usa imagem local sem `build`; o Dockerfile do MCP não compila
+  o `dist`. **Correção:** o padrão `dist/` no `.dockerignore` da raiz não
+  exclui o `dist` aninhado do MCP: fixture isolada com Docker/BuildKit 29.10.1
+  comprovou inclusão do aninhado e exclusão do `dist` na raiz. A afirmação
+  anterior de exclusão do `dist` MCP estava incorreta. O contexto histórico da
+  imagem ativa ainda não foi identificado. Não presumir que um redeploy pelo
+  painel produza a imagem correta. Estado MCP e registro de
+  dispositivos apontam para `/data/mcp`; preservação após recriação continua
+  sem prova. O container estava healthy e `/health` retornou 200.
+  Próximo passo: provar build e conteúdo de imagem fixada, identificar o
+  mecanismo autorizado do serviço e testar retorno independente e sessão antes
+  de promover. Não promover os gates de microdeploy ou Notepad por fixture.
+- Contraprova de 2026-12-19: o projeto EasyPanel ativo usa checkout distinto
+  (`CentralDarkDesktopCommanderMCP`) com `docker-compose.yml` modificado;
+  preservar esse arquivo. O serviço MCP usa imagem local sem `build` no Compose.
+  Build candidato do Core `28e06e5d16f539c4415eb5e9bbd6fe9534413a36`
+  iniciado em contexto isolado com o Dockerfile existente; seu término e
+  validação de imagem são estados separados deste registro. A instalação de
+  dependências reportou uma vulnerabilidade crítica; escopo e impacto ainda
+  precisam ser avaliados, sem alterar dependências por inferência.
+- **Deploy do Gateway em 2026-12-19 (imagem completa):** MAIN de código
+  `9017b8b4a4` foi a referência da imagem. Candidata
+  `centraldark/mcp:candidate-9017b8b4a4`, Image ID
+  `sha256:266376757e2e5e81f9ede3443b90136e4f64d9a81c9a9679ec381fa202cae68d`,
+  label de revisão `9017b8b4a4`. Os 93 arquivos `dist` embutidos coincidem byte
+  a byte com os blobs da MAIN; sintaxe e arranque isolado (rootfs read-only,
+  `cap_drop ALL`, `no-new-privileges`, sem rede e sem credenciais reais)
+  passaram com health OK. O Compose ativo foi atualizado somente na referência
+  da imagem e aplicado com `docker compose -p centraldark_centraldark-mcp-commander`.
+  Novo container `c4a182bd483b`, healthy; `/health` 200; mesmos volumes
+  `centraldark-mcp-stage-data:/data/mcp` e `centraldark-mcp-prod-gh:/run/gh:ro`;
+  rootfs read-only e `unless-stopped` preservados. Catálogo público 169 (168
+  antes + `centraldark_device_start_notepad`); rota administrativa existente
+  `/device/devices` respondeu 200 com 4 dispositivos e 1 online. Notepad e
+  microdeploy continuam no manifesto como 12 aprovadas/12 em revisão; a
+  quarentena não foi removida. `tools/list` e `list_processes` por OAuth não
+  foram executados nesta sessão; exigem cliente autorizado. Rollback: imagem
+  anterior `centraldark/mcp:prod-device-dispatch` (ID `24ea9bcc529a`) e Compose
+  preservado em `/var/backups/centraldark-mcp-9017b8b4/`.
+- **Exposição de ferramentas ao ChatGPT (2026-12-19):** com uma sessão OAuth
+  administrativa válida já existente, consumida de forma opaca (nenhum token
+  impresso), `initialize → tools/list` respondeu 200 com **150 ferramentas**,
+  sem duplicatas nem schemas inválidos, incluindo `mcp_my_devices`,
+  `mcp_admin_catalog`, `mcp_admin_call`, `centraldark_device_call` e
+  `centraldark_device_call_result`. `mcp_account_info` confirmou papel
+  `admin`; `/tools.json` declara 169 e o endpoint administrativo oculta as
+  destrutivas, exceto o dispatcher. Condição exata de `adminAllowed`:
+  `admin === true` **e** papel da conta `admin` **e** escopo OAuth conter
+  `admin`; há concessões válidas só `mcp` e outras `admin mcp`, portanto uma
+  sessão que use token só `mcp` recebe apenas o catálogo de conta
+  (`mcp_account_info`, `mcp_my_devices`, e `mcp_admin_status` quando o papel é
+  admin). O servidor entregou o catálogo completo ao token administrativo; a
+  falha de exibição no ChatGPT não foi reproduzida no servidor e fica do lado
+  do cliente/plataforma. Os dois App IDs não podem ser associados pelo servidor
+  porque ele não recebe o App ID. Sem delta de servidor: NOOP_JUSTIFIED.
+- **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
+  para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
+  `list_processes` retornou `completed`, `call_id`
+  `9c17da7c-a45f-431a-8b1c-93a7b58ff7fa`; a consulta por
+  `centraldark_device_call_result` no mesmo `call_id` retornou `completed`
+  com 364 linhas de processo. A Casa havia medido 366 em outro instante; a
+  diferença é temporal e a igualdade exata não é afirmada sem a saída local
+  bruta. Nenhuma segunda chamada foi criada e nenhum conteúdo de processo foi
+  publicado. Quarentena do Notepad e das demais ferramentas mantida.
+- **Adaptador Win32 do cliente manual (2026-12-19):** `notepad-windows.mjs`
+  ganhou `createWindowsNotepadAdapter` com captura por handle direto e hook de
+  criação de janela, inspeção de identidade e `WM_CLOSE` revalidado; sem kill
+  forçado. Estado de documentos só é marcado quando uma única aba/documento,
+  texto vazio e ausência de diálogo modal são observados. A suíte do cliente
+  passou com 79 testes e 1 ignorado; o bloco C# embutido e o uso contra Notepad
+  real continuam sem prova física Windows, e a quarentena permanece.
+- **Compatibilidade PowerShell 5.1 (2026-12-19):** a Casa reproduziu falha de
+  compilação do C# embutido: conflito de nome entre o parâmetro do delegate e a
+  variável local do hook, e `Environment.TickCount64` inexistente no framework
+  do Windows PowerShell 5.1. Correção no mesmo owner: parâmetro `hookHandle`,
+  variável `eventHook` e `Stopwatch.StartNew()/ElapsedMilliseconds`. Testes
+  Node locais 9/9 no owner e 79 PASS/1 SKIP na suíte; a compilação real no
+  PowerShell 5.1 continua pendente na Casa, assim como a homologação física.
+- **Ativação UWP e fluxo de recibo (2026-12-19):** o adaptador passou a usar a
+  ativação oficial do Notepad empacotado no Windows 11 e correlaciona a janela
+  por evento de criação posterior, exigindo janela nova mesmo com processo
+  preexistente. O recibo agora carrega geração, sessão e criação da janela e é
+  aceito pelo CAS com readback pelo mesmo `call_id`; o fluxo único prepara o
+  recibo antes de revalidar `WM_CLOSE`. Suíte do cliente: 91 testes, 90 PASS,
+  1 SKIP. A compilação real do C# no PowerShell 5.1 e a prova física UWP
+  continuam pendentes na Casa; quarentena mantida.
+
 ```yaml
 INTENT_ID: "CENTRALDARK_REMOTE_AGENT_HALO_RADEON (frente MCP; recuperar subintenção no RASTRO)"
 GOAL: "Consolidar o MCP existente, paridade de fonte/artefato, transporte autenticado e presença dos dispositivos"

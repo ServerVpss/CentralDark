@@ -72,9 +72,7 @@ function casaCommanderTarget() {
         || "http://segredo-chefe-pc.tail89b909.ts.net:9100";
     const url = new URL(raw);
     const host = url.hostname.toLowerCase();
-    const allowedPrivateCommander = url.port === "9100" && (
-        host === "segredo-chefe-pc.tail89b909.ts.net" || host === "100.122.246.22"
-    );
+    const allowedPrivateCommander = url.port === "9100" && (host === "segredo-chefe-pc.tail89b909.ts.net" || host === "100.122.246.22");
     const allowedLoopbackCommander = url.port === "9101" &&
         (host === "127.0.0.1" || host === "localhost");
     if (url.username || url.password || url.pathname !== "/" || url.search || url.hash ||
@@ -278,25 +276,25 @@ const DELEGATED_PROVIDER_CAPABILITIES = Object.freeze([
     { id: "PLAYWRIGHT_CLI_FASTPATH", label: "Playwright CLI — fast-path", responsibility: "Automação browser por CLI/skills para jobs com menor overhead de schemas; alternativa a medir, não substituição automática", provider: "microsoft/playwright-cli", sourceRepo: "https://github.com/microsoft/playwright-cli", authorization: "DISCOVERY_ONLY_NOT_CONNECTED", runtimeState: "INVENTORY_ONLY_NOT_INSTALLED", delegation: "NO_AUTO_EXECUTION_REUSE_EXISTING_AUTHORIZED_ADAPTER" },
     { id: "CONTEXT7_DOCS_MCP", label: "Context7 — documentação CURRENT", responsibility: "Consulta de documentação de bibliotecas por MCP/CLI; conexão e autorização próprias ainda não medidas", provider: "upstash/context7", sourceRepo: "https://github.com/upstash/context7", authorization: "DISCOVERY_ONLY_NOT_CONNECTED", runtimeState: "INVENTORY_ONLY_NOT_INSTALLED", delegation: "NO_AUTO_EXECUTION_REUSE_EXISTING_AUTHORIZED_ADAPTER" },
     { id: "MARKITDOWN_MCP", label: "MarkItDown MCP — conversão documental", responsibility: "Converter documentos e arquivos para Markdown; validar fronteira de arquivos/URLs antes de executar", provider: "microsoft/markitdown", sourceRepo: "https://github.com/microsoft/markitdown", authorization: "DISCOVERY_ONLY_NOT_CONNECTED", runtimeState: "INVENTORY_ONLY_NOT_INSTALLED", delegation: "NO_AUTO_EXECUTION_REUSE_EXISTING_AUTHORIZED_ADAPTER" },
-    {"id":"EASYPANEL","label":"EasyPanel — Contabo","responsibility":"Inventário de projetos, serviços e conexões administrativas; não implica acesso ou deploy","provider":"EasyPanel","authorization":"VERIFY_EXISTING_PANEL_AUTH","runtimeState":"INFRA_SNAPSHOT_20261129_DEDICATED_MCP_ADAPTER_UNVERIFIED","delegation":"infra/easypanel/README.md + centraldark-ops; descobrir e reutilizar adaptador autorizado existente antes de conectar"},
-    {"id":"HERMES_NATIVE_RUNS","label":"Hermes — API nativa Runs","responsibility":"Consultar saúde e recibos; delegação sujeita à política vigente","provider":"Hermes native Runs","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"HERMES_NATIVE_URL_REQUIRED_OBSERVED_20261206","delegation":"mcp_admin_call(tool=hermes_delegar_tarefa); infra/api/hermes/README.md"},
-    {"id":"CENTRALDARK_COMMANDER_REMOTE_CHANNEL","label":"CentralDark Commander MCP — canal de dispositivos","responsibility":"Transporte próprio por dispositivo pareado; preservar rota legada até paridade","provider":"CentralDark DesktopCommanderMCP","authorization":"EXISTING_DEVICE_OWNER_SCOPE_CONSENT","runtimeState":"SOURCE_VERIFIED_NON_TAILSCALE_PARITY_PENDING","delegation":"apps/modulos/mcp/CentralDark-DesktopCommanderMCP/src/remote-device/remote-channel.ts"},
-    {"id":"CONTABO","label":"Contabo","responsibility":"Descoberta das capacidades curadas e estado de credencial","provider":"contabo","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME","delegation":"mcp_admin_call(tool=provider_capabilities, provider=contabo); admin-provider-control.js"},
-    {"id":"TAILSCALE","label":"Tailscale","responsibility":"Descoberta das capacidades curadas e estado de credencial","provider":"tailscale","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME","delegation":"mcp_admin_call(tool=provider_capabilities, provider=tailscale); admin-provider-control.js"},
-    {"id":"BUILDKITE","label":"Buildkite","responsibility":"Descoberta das capacidades curadas e estado de credencial","provider":"buildkite","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME","delegation":"mcp_admin_call(tool=provider_capabilities, provider=buildkite); admin-provider-control.js"},
-    {"id":"GITHUB","label":"GitHub","responsibility":"Repositórios, PRs e operações autorizadas","provider":"GitHub","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"NATIVE_ADAPTER_SOURCE_VERIFIED","delegation":"src/tools/github/github-read.js; github-write.js; github-admin.js; github-tools.js"},
-    {"id":"LINEAR","label":"Linear","responsibility":"Issues e equipes autorizadas","provider":"Linear","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"NATIVE_ADAPTER_SOURCE_VERIFIED","delegation":"src/tools/integrations.js: linear_listar_issues, linear_listar_equipes"},
-    {"id":"SENTRY","label":"Sentry","responsibility":"Erros e diagnóstico autorizado","provider":"Sentry","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"NATIVE_ADAPTER_SOURCE_VERIFIED","delegation":"src/tools/integrations.js: sentry_listar_issues, sentry_status_credenciais"},
-    {"id":"GEMINI","label":"Gemini","responsibility":"Capacidades de inferência disponíveis no owner existente","provider":"Gemini","authorization":"VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH","runtimeState":"NATIVE_ADAPTER_SOURCE_VERIFIED","delegation":"src/tools/gemini/gemini.js"},
-    {"id":"VERCEL","label":"Vercel","responsibility":"Projetos, deployments e diagnósticos","provider":"Vercel","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"RENDER","label":"Render","responsibility":"Serviços, deploys e logs","provider":"Render","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"DESCRIPT","label":"Descript","responsibility":"Projetos e edição de mídia","provider":"Descript","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"OPENAI_PLATFORM","label":"OpenAI Platform","responsibility":"Integração de plataforma conforme escopo autorizado","provider":"OpenAI Platform","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"PLUGIN_CREATOR","label":"Plugin Creator","responsibility":"Criação e manutenção de plugins próprios autorizados","provider":"Plugin Creator","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"CHATGPT_SPACE","label":"ChatGPT Space","responsibility":"Arquivos e artefatos do workspace autorizado","provider":"ChatGPT Space","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"CHATGPT_AUTOMATIONS","label":"Automações","responsibility":"Agendamentos autorizados na superfície cliente","provider":"Automações","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"RAGNAROK_MCP","label":"Ragnarok MCP","responsibility":"Servidor de jogo e capacidades do agente existentes","provider":"Ragnarok MCP","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
-    {"id":"CLIENT_PLUGIN_DISCOVERY","label":"Descoberta de conexões do cliente","responsibility":"Inventário de plugins e conexões disponíveis; não transfere credenciais","provider":"Descoberta de conexões do cliente","authorization":"CLIENT_CONNECTION_SCOPE_ONLY","runtimeState":"CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED","delegation":"CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED"},
+    { "id": "EASYPANEL", "label": "EasyPanel — Contabo", "responsibility": "Inventário de projetos, serviços e conexões administrativas; não implica acesso ou deploy", "provider": "EasyPanel", "authorization": "VERIFY_EXISTING_PANEL_AUTH", "runtimeState": "INFRA_SNAPSHOT_20261129_DEDICATED_MCP_ADAPTER_UNVERIFIED", "delegation": "infra/easypanel/README.md + centraldark-ops; descobrir e reutilizar adaptador autorizado existente antes de conectar" },
+    { "id": "HERMES_NATIVE_RUNS", "label": "Hermes — API nativa Runs", "responsibility": "Consultar saúde e recibos; delegação sujeita à política vigente", "provider": "Hermes native Runs", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "HERMES_NATIVE_URL_REQUIRED_OBSERVED_20261206", "delegation": "mcp_admin_call(tool=hermes_delegar_tarefa); infra/api/hermes/README.md" },
+    { "id": "CENTRALDARK_COMMANDER_REMOTE_CHANNEL", "label": "CentralDark Commander MCP — canal de dispositivos", "responsibility": "Transporte próprio por dispositivo pareado; preservar rota legada até paridade", "provider": "CentralDark DesktopCommanderMCP", "authorization": "EXISTING_DEVICE_OWNER_SCOPE_CONSENT", "runtimeState": "SOURCE_VERIFIED_NON_TAILSCALE_PARITY_PENDING", "delegation": "apps/modulos/mcp/CentralDark-DesktopCommanderMCP/src/remote-device/remote-channel.ts" },
+    { "id": "CONTABO", "label": "Contabo", "responsibility": "Descoberta das capacidades curadas e estado de credencial", "provider": "contabo", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME", "delegation": "mcp_admin_call(tool=provider_capabilities, provider=contabo); admin-provider-control.js" },
+    { "id": "TAILSCALE", "label": "Tailscale", "responsibility": "Descoberta das capacidades curadas e estado de credencial", "provider": "tailscale", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME", "delegation": "mcp_admin_call(tool=provider_capabilities, provider=tailscale); admin-provider-control.js" },
+    { "id": "BUILDKITE", "label": "Buildkite", "responsibility": "Descoberta das capacidades curadas e estado de credencial", "provider": "buildkite", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "ADAPTER_SOURCE_VERIFIED_MEASURE_AT_RUNTIME", "delegation": "mcp_admin_call(tool=provider_capabilities, provider=buildkite); admin-provider-control.js" },
+    { "id": "GITHUB", "label": "GitHub", "responsibility": "Repositórios, PRs e operações autorizadas", "provider": "GitHub", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "NATIVE_ADAPTER_SOURCE_VERIFIED", "delegation": "src/tools/github/github-read.js; github-write.js; github-admin.js; github-tools.js" },
+    { "id": "LINEAR", "label": "Linear", "responsibility": "Issues e equipes autorizadas", "provider": "Linear", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "NATIVE_ADAPTER_SOURCE_VERIFIED", "delegation": "src/tools/integrations.js: linear_listar_issues, linear_listar_equipes" },
+    { "id": "SENTRY", "label": "Sentry", "responsibility": "Erros e diagnóstico autorizado", "provider": "Sentry", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "NATIVE_ADAPTER_SOURCE_VERIFIED", "delegation": "src/tools/integrations.js: sentry_listar_issues, sentry_status_credenciais" },
+    { "id": "GEMINI", "label": "Gemini", "responsibility": "Capacidades de inferência disponíveis no owner existente", "provider": "Gemini", "authorization": "VERIFY_EXISTING_ADMIN_SCOPE_AND_PROVIDER_AUTH", "runtimeState": "NATIVE_ADAPTER_SOURCE_VERIFIED", "delegation": "src/tools/gemini/gemini.js" },
+    { "id": "VERCEL", "label": "Vercel", "responsibility": "Projetos, deployments e diagnósticos", "provider": "Vercel", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "RENDER", "label": "Render", "responsibility": "Serviços, deploys e logs", "provider": "Render", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "DESCRIPT", "label": "Descript", "responsibility": "Projetos e edição de mídia", "provider": "Descript", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "OPENAI_PLATFORM", "label": "OpenAI Platform", "responsibility": "Integração de plataforma conforme escopo autorizado", "provider": "OpenAI Platform", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "PLUGIN_CREATOR", "label": "Plugin Creator", "responsibility": "Criação e manutenção de plugins próprios autorizados", "provider": "Plugin Creator", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "CHATGPT_SPACE", "label": "ChatGPT Space", "responsibility": "Arquivos e artefatos do workspace autorizado", "provider": "ChatGPT Space", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "CHATGPT_AUTOMATIONS", "label": "Automações", "responsibility": "Agendamentos autorizados na superfície cliente", "provider": "Automações", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "RAGNAROK_MCP", "label": "Ragnarok MCP", "responsibility": "Servidor de jogo e capacidades do agente existentes", "provider": "Ragnarok MCP", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
+    { "id": "CLIENT_PLUGIN_DISCOVERY", "label": "Descoberta de conexões do cliente", "responsibility": "Inventário de plugins e conexões disponíveis; não transfere credenciais", "provider": "Descoberta de conexões do cliente", "authorization": "CLIENT_CONNECTION_SCOPE_ONLY", "runtimeState": "CLIENT_TOOL_SCHEMA_VISIBLE_VPS_ADAPTER_NOT_PROVED", "delegation": "CLIENT_PLUGIN_ONLY; USE_EXISTING_AUTHORIZED_ADAPTER_IF_VERIFIED" },
 ]);
 const ROUTE_LAWS = Object.freeze({
     oneRouteFailedIsNotSystemFailed: true,
@@ -640,13 +638,18 @@ export const mcpAdminTools = [
                 adminAuthorized: true,
             });
             if (!decision.allow) {
+                // Resposta informa o bloqueio real; quarentena nao pede nova aprovacao.
+                const needsConfirmation = decision.status === "CONFIRMACAO_ADMIN_NECESSARIA";
+                const needsLegacyConfirmation = needsConfirmation && !persistentAdminAuthorization;
                 return ok({
                     ok: false, status: decision.status,
                     diagnostico: diagnoseMcpBlock(decision.status),
                     executionStatus: decision.executionStatus,
                     tool: input.tool, destructive: true,
-                    requiredConfirmAdmin: ADMIN_CONFIRM,
-                    acceptedConfirmations: Object.keys(ADMIN_CONFIRMATIONS),
+                    ...(needsLegacyConfirmation ? {
+                        requiredConfirmAdmin: ADMIN_CONFIRM,
+                        acceptedConfirmations: Object.keys(ADMIN_CONFIRMATIONS),
+                    } : {}),
                     reconciliation: decision.recon,
                     auditSeq: decision.audit?.seq ?? null,
                     auditHash: decision.audit?.hash ?? null,
@@ -654,10 +657,21 @@ export const mcpAdminTools = [
                         ? "Auditoria fail-closed: destrutiva bloqueada."
                         : (decision.status === "DIVERGENCIA_CATALOGO"
                             ? "Divergência de catálogo detectada. Somente esta destrutiva foi bloqueada."
-                            : "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."),
+                            : decision.status === "DESTRUTIVA_EM_QUARENTENA"
+                                ? "Nada foi executado. Ferramenta em revisão; nova confirmação não libera a quarentena."
+                                : needsLegacyConfirmation
+                                    ? "Nada foi executado. Passe a confirmação admin exigida pelo caminho interativo canônico."
+                                    : needsConfirmation
+                                        ? "Nada foi executado. Confirmação fornecida inválida."
+                                        : "Nada foi executado. Consulte o diagnóstico retornado."),
                 });
             }
-            return withDelegatedCapability(await tool.handler(parsed.data, ctx), tool, recipeFirst);
+            // #OBSERVACOES# @owner: dispatcher | @doc_ref: apps/modulos/mcp/README.md
+            // @last_updated: 2026-12-18T21:16:02Z | @implementado: prova de guarda ao candidato Notepad.
+            // @pendente: gates de quarentena | @next_cursor: comprovar compensação.
+            const handlerContext = input.tool === "centraldark_device_start_notepad"
+                ? { ...ctx, authorizedDestructiveTool: input.tool } : ctx;
+            return withDelegatedCapability(await tool.handler(parsed.data, handlerContext), tool, recipeFirst);
         },
     },
 ];

@@ -834,11 +834,15 @@ app.post(["/api/mcp", "/mcp"], async (req, res) => {
         authProvenance: /(?:^|\s)admin(?:\s|$)/.test(String(r.oauthScope || "")) ? "verified_oauth_admin" : null,
         callerUser: r.callerUser,
         account: r.account,
+        // #OBSERVACOES# @owner: MCP OAuth | @doc_ref: apps/modulos/mcp/README.md
+        // @last_updated: 2026-12-18T21:16:02Z | @implementado: opt-in limitado ao dono e heartbeat.
+        // @pendente: prova física | @next_cursor: validar cliente atualizado.
         // The caller cannot supply another owner's id. Project only display fields from the existing registry.
         listOwnedDevices: r.account ? () => oauthDeviceStore.listDevices()
             .filter(device => device.owner_user_id === r.account.user_id)
-            .map(({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat, token_expires_at }) => ({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat,
-            session_expires_at: token_expires_at, remote_execution: "not_verified" })) : undefined,
+            .map(({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat, token_expires_at, capabilities }) => ({ device_id, device_name, executor, surface, status, paired_at, last_heartbeat,
+            session_expires_at: token_expires_at, remote_execution: "not_verified",
+            notepad_start_optin: capabilities?.notepad_start_optin === true })) : undefined,
         clientLabel: String(req.headers["x-mcp-client"] || req.headers["user-agent"] || "mcp-public").slice(0, 160),
         oauthScope: r.oauthScope,
     }).catch((err) => {

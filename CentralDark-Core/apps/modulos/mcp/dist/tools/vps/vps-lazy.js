@@ -129,7 +129,8 @@ async function statOrNull(abs) {
         return await fs.stat(abs);
     }
     catch (error) {
-        if (error?.code === "ENOENT" || error?.code === "ENOTDIR") return null;
+        if (error?.code === "ENOENT" || error?.code === "ENOTDIR")
+            return null;
         throw error;
     }
 }

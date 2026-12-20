@@ -647,7 +647,11 @@ O que é: <caminho-vps> — loop infinito que sincroniza docs/ pro Google Drive 
 
 Ajustes feitos (01/07): removido --verbose (estava enchendo log), nome do processo PM2 corrigido de CentralDark-SycDrive para CentralDark-SyncDrive.
 
-Regra: fica rodando só até o Hub ficar pronto. Depois desliga e remove.
+Regra histórica (01/07/2026): fica rodando só até o Hub ficar pronto. Depois desliga e remove.
+
+<!-- CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
+**CURRENT 19/12/2026 — escopo reconciliado:** para projeção Casa -> Drive -> consulta de notas, reutilizar a [arquitetura de sincronização direcional](ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026), com Google Drive Desktop existente. A chave Gemini não é requisito dessa perna. O loop VPS/rclone de julho é histórico/independente; seu estado atual e eventual aposentadoria não foram medidos. Não criar outro loop, nem desligar/remover serviço por esta atualização. Novo delta ponta a ponta e ACK Gemini são provas pendentes.
+<!-- /CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219 -->
 
 Onde mexer quando remover: pm2 delete CentralDark-SyncDrive, pm2 save, apagar o script sync-loop.sh.
 
@@ -700,7 +704,7 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 
 **Pré-requisitos:**
 - Hub concluído (central de conexões — Telegram, Drive, Gemini, GitHub, VPS num painel só)
-- Bisync Drive ↔ VPS estável (✅ passo 1 done)
+- Bisync Drive ↔ VPS estável (✅ passo 1 done no histórico de julho; não é requisito para consulta documental Casa -> Drive atual). Para o recorte de notas, ver [arquitetura de sincronização direcional](ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026).
 
 **Como fechar:**
 1. Definir formato do ensinamento (markdown estruturado? JSON? tabela?)

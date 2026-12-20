@@ -38,7 +38,7 @@ links:
 A Casa deve seguir a cabeça do Chefe:
 
 - 🏛️ GitHub é a fonte oficial do código e dos recibos.
-- ☁️ Google Drive é espelho humano e arquivo sincronizado.
+- ☁️ Google Drive é espelho documental para consulta humana e de agentes autorizados; sincronização nativa da Casa e API Gemini são rotas independentes (ver [arquitetura de sincronização direcional](../ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/2026-09-24-GOOGLE-DRIVE-HUD-INGEST.md#sincronizacao-direcional--duas-rotas-independentes-19122026), 19/12/2026; `CENTRALDARK_DRIVE_DIRECTIONAL_SYNC_20261219`).
 - 🧠 Obsidian/Screenpipe guarda memória viva para consulta e planejamento.
 - 🚗 Zendrive é a ponte local que usa Chrome autenticado para enviar/capturar mensagens.
 - 🔁 Automação ajuda a saber o que fazer, o que já foi feito e o que ainda falta, sem criar governo paralelo.

@@ -40,9 +40,11 @@ test('starts with the CentralDark OS identity and maps upstream stage codes to P
   assert.equal(document.title, 'CentralDark · OS')
   assert.equal(document.getElementById('title').textContent, 'Atualizando CentralDark · OS')
   assert.equal(document.getElementById('line').textContent, 'O CentralDark · OS abrirá quando a atualização terminar.')
-  await vi.advanceTimersByTimeAsync(1000)
+  await vi.advanceTimersByTimeAsync(399)
   assert.match(document.getElementById('line').textContent, /Aguardando o CentralDark · OS fechar/)
   assert.deepEqual(fetch.mock.calls.map(x => x[0]), ['/progress'])
+  await vi.advanceTimersByTimeAsync(1)
+  assert.deepEqual(fetch.mock.calls.map(x => x[0]), ['/progress', '/progress'])
 })
 
 test.each(['done', 'manual', 'error'])('renders %s before acknowledging terminal delivery', async status => {

@@ -1,8 +1,10 @@
 // Persistente e somente no dispositivo: pareamento aprovado pelo dono,
  // token guardado em arquivo local restrito e heartbeat no Gateway existente.
-import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createServer } from "node:net";
 import { homedir } from "node:os";
-import { dirname, join, win32 } from "node:path";
+import { basename, dirname, join, resolve, win32 } from "node:path";
 import { SERVER_ORIGIN, checkRemoteConfig } from "./remote-config.mjs";
 import { validateConsentLocation } from "./pairing-test.mjs";
 
@@ -16,8 +18,10 @@ const codePattern = /^[A-F0-9]{4}-[A-F0-9]{4}$/;
 
 // O opt-in já documentado para escrita na Casa não autoriza shell arbitrário.
 // A aplicação é escolhida no próprio Windows; nenhum caminho vem da chamada.
-export function localNotepadArguments(args, {platform=process.platform, env=process.env}={}) {
-  if(platform!=="win32" || env.CENTRALDARK_CASA_WRITE_ENABLED!=="true" ||
+export function localNotepadArguments(args, {platform=process.platform, env=process.env, consent}={}) {
+  const legacy = env.CENTRALDARK_CASA_WRITE_ENABLED;
+  const permitted = consent === true && (legacy === undefined || legacy === "true");
+  if(platform!=="win32" || !permitted ||
      typeof env.SystemRoot!=="string" || !/^[A-Za-z]:\\/.test(env.SystemRoot) ||
      !win32.isAbsolute(env.SystemRoot) || env.SystemRoot.split(/[\\/]/).includes("..")) return null;
   if(!args || typeof args!=="object" || Array.isArray(args) ||
@@ -37,8 +41,29 @@ export function defaultSessionFile() {
   return join(base, "desktop-commander-device.json");
 }
 
+// Um escritor local por sessao: trava do SO, liberada inclusive na queda do processo.
+async function acquireSessionWriter(file) {
+  const full = resolve(file);
+  mkdirSync(dirname(full), {recursive:true,mode:0o700});
+  let key = join(realpathSync(dirname(full)),basename(full));
+  if (process.platform === "win32") key = key.toLowerCase();
+  const name = "centraldark-device-" + createHash("sha256").update(key).digest("hex").slice(0,32);
+  const slash=String.fromCharCode(92);
+  const address = process.platform === "win32" ? slash+slash+"."+slash+"pipe"+slash+name : String.fromCharCode(0)+name;
+  if (process.platform !== "win32" && process.platform !== "linux") throw new Error("Trava local indisponivel nesta plataforma.");
+  const server = createServer(socket => socket.destroy());
+  try {
+    await new Promise((ok,fail)=>{server.once("error",fail);server.listen({path:address,exclusive:true},()=>{server.removeListener("error",fail);ok();});});
+  } catch(error) {
+    if(error?.code === "EADDRINUSE") throw new Error("Sessao local em uso; encerre o outro cliente.");
+    throw new Error("Nao foi possivel reservar o escritor da sessao local.");
+  }
+  return async()=>{await new Promise(ok=>server.close(()=>ok()));};
+}
+
 export function fileStorage(file = defaultSessionFile()) {
   return {
+    acquire: () => acquireSessionWriter(file),
     load() {
       try {
         if (!existsSync(file)) return null;
@@ -89,7 +114,14 @@ async function createLocalEngineSession() {
   };
 }
 
-export async function connectDevice({
+export async function connectDevice(options={}) {
+  const storage=options.storage ?? fileStorage();
+  const release=typeof storage.acquire === "function" ? await storage.acquire() : async()=>{};
+  try { return await connectDeviceSession({...options,storage}); }
+  finally { await release(); }
+}
+
+async function connectDeviceSession({
   fetchImpl = globalThis.fetch,
   openBrowser = async (url) => { const { default: open } = await import("open"); await open(url, { wait: false }); },
   notify = console.log,
@@ -106,18 +138,22 @@ export async function connectDevice({
   engineSessionFactory = null,
   dispatchPollMs = 3000,
   maxDispatchPolls = Infinity,
+  notepadPolicy,
   signal,
 } = {}) {
+  if (notepadPolicy !== undefined && typeof notepadPolicy !== "boolean") throw new Error("Política local inválida.");
   const aborted = () => signal?.aborted === true;
   event("Inicializando cliente remoto e configuração.");
   await checkRemoteConfig(fetchImpl);
   let session = storage.load();
   if (session) event("Sessão local encontrada; verificando conexão.");
-  const capabilities = { runtime: "node", remote_execution: "not_verified",
-    notepad_start_optin: Boolean(localNotepadArguments({command:"notepad.exe",timeout_ms:5000})) };
+  // A decisão local acompanha somente a sessão pareada; uma nova identidade não a herda.
+  const localConsent = () => notepadPolicy !== false && session?.notepad_start_optin === true;
+  const capabilities = { runtime: "node", remote_execution: "not_verified", notepad_start_optin: false };
 
   // "ok" | "auth" (sessão rejeitada; renovar/parear) | "unavailable" (Gateway fora; aguardar e repetir)
   async function heartbeatAttempt() {
+    capabilities.notepad_start_optin = Boolean(localNotepadArguments({command:"notepad.exe",timeout_ms:5000},{consent:localConsent()}));
     let response;
     try { response = await post(fetchImpl, "/device/heartbeat", { capabilities }, session.token); }
     catch { return "unavailable"; }
@@ -158,6 +194,7 @@ export async function connectDevice({
   }
 
   if (!session || !(await heartbeatWithRetry())) {
+    if (notepadPolicy !== undefined) throw new Error("Sessão local não confirmada; política não alterada.");
     if (aborted()) return { connected: false, device_id: session?.device_id || null, heartbeats: 0 };
     const pair = await json(await post(fetchImpl, "/device/pair/start", {
       device_name: String(deviceName).slice(0, 160), executor: "remote-bridge", surface: "tauri-windows-tray",
@@ -199,6 +236,16 @@ export async function connectDevice({
     };
     storage.save(session);
     if (!(await heartbeatWithRetry())) throw new Error("O servidor não confirmou o heartbeat do dispositivo.");
+  }
+
+  if (notepadPolicy !== undefined) {
+    if (aborted()) throw new Error("Política local não alterada: operação interrompida.");
+    if (session.notepad_start_optin !== notepadPolicy) {
+      const updated = { ...session, notepad_start_optin: notepadPolicy };
+      storage.save(updated);
+      session = updated;
+    }
+    if (!(await heartbeatWithRetry())) throw new Error("Política local salva; atualização do Gateway não confirmada.");
   }
 
   notify("Dispositivo ONLINE: " + (session.device_name || deviceName) + " (" + session.device_id + "). Heartbeat a cada " + Math.round(heartbeatMs / 1000) + "s. Ctrl+C encerra.");
@@ -285,7 +332,7 @@ export async function connectDevice({
             event("Chamada recebida: " + name + ", call_id=" + call.id + ".");
             let payload;
             try {
-              const args = name === "start_process" ? localNotepadArguments(call.tool_args) : (call.tool_args || {});
+              const args = name === "start_process" ? localNotepadArguments(call.tool_args,{consent:localConsent()}) : (call.tool_args || {});
               if (!args) {
                 payload = { status: "failed", error_message: "Execução local não autorizada pelo opt-in ou fora do escopo Notepad.", claim_id: call.claim_id };
                 event("Execução local recusada por proteção: " + name + ", call_id=" + call.id + ".");
@@ -305,7 +352,7 @@ export async function connectDevice({
             } catch (error) {
               if (engine) await engine.close().catch(() => {});
               engine = null; // A próxima chamada cria outra sessão; esta não é reexecutada.
-              const code = /^[A-Za-z0-9_]{1,48}$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
+              const code = /^(?:[A-Za-z0-9_]{1,48}|-[0-9]{1,47})$/.test(error?.code || "") ? error.code : "ERRO_LOCAL";
               payload = { status: "failed", error_message: "Falha na execução local: " + code, claim_id: call.claim_id };
               event("Falha na execução local (" + code + "): " + name + ", call_id=" + call.id + ".");
             }

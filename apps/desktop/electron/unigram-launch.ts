@@ -18,7 +18,7 @@ export function unigramLaunchCommand(platform: NodeJS.Platform, windir: string |
   }
 
   return {
-    executable: path.join(windir || 'C:\\Windows', 'explorer.exe'),
+    executable: path.win32.join(windir || 'C:\\Windows', 'explorer.exe'),
     args: [`shell:AppsFolder\\${UNIGRAM_WINDOWS_APP_ID}`]
   }
 }
