@@ -82,6 +82,7 @@ CENTRALDARK_AI_BOOT:
       aprendizados: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"
       lembrancas_entry: "CentralDark-Core/docs/CONSCIENCIA/LEMBRANCAS/README.md"
       architecture_intent_priority_ref: "CentralDark-Core/docs/PENDENCIAS.md#CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209"
+      product_boundary_ref: "CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md#cd-product-boundary-20261219" # CD-PRODUCT-BOUNDARY-20261219: recuperar sob demanda na entrada MCP/Hermes/Remote comercial; decisao nao equivale a runtime
     github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]
     exact_component_naming_ref: "CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
     exact_component_naming_url: "https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/LEIA-ME-IA.md#31-nomenclatura-operacional-exata--nome-real-antes-do-apelido"
@@ -328,6 +329,11 @@ CENTRALDARK_AI_BOOT:
     unknown_blocks_only_affected_claim: true
     route_failure_is_local: true
     next_authorized_route_auto_continue: true
+    dependency_isolation_owner: "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+    dependency_isolation_field: "EXECUTION_FIRST_PROTOCOL.autonomous_resolution.dependency_isolation"
+    wait_requires_material_dependency: true
+    block_only_dependent_action: true
+    continue_independent_fronts: true
     reality_is_effect_verifier_not_permission: true
     ask_human_only_for_irreducible_human_choice: true
     # Lei de reconciliacao documental permanente por encontro (27/11/2026).
@@ -344,7 +350,7 @@ CENTRALDARK_AI_BOOT:
       full_repository_scan_required: false
       block_main_mission_for_optional_review: false
       on_encounter: ["IDENTIFICAR_TRECHO_EXATO_E_OWNER_DOCUMENTAL","COMPARAR_COM_RULES_EXECUTION_FIRST_PROTOCOL_VIGENTE","DISTINGUIR_REGRA_OBSOLETA_DE_LIMITE_OBRIGATORIO_E_REGISTRO_HISTORICO","REMOVER_OU_RECONCILIAR_APENAS_A_INSTRUCAO_OPERACIONAL_OBSOLETA","REFERENCIAR_O_OWNER_CANONICO_SEM_DUPLICAR_METODO","APLICAR_MENOR_DELTA_NO_DOCUMENTO_EXISTENTE_SEM_CONFIRMACAO_REDUNDANTE","TESTAR_APENAS_O_TRECHO_AFETADO_E_CONFERIR_READBACK","REGISTRAR_CAMINHO_COMMIT_SHA_PROVA_E_APRENDIZADO_NO_OWNER_EXISTENTE","CONTINUAR_A_INTENCAO_ORIGINAL"]
-      correct_when: ["AUDITORIA_OPCIONAL_IMPOSTA_COMO_PRECONDICAO_UNIVERSAL","VERIFICACAO_REPETIDA_SEM_MUDANCA_MATERIAL","CONFIRMACAO_REDUNDANTE_PARA_ESCOPO_JA_AUTORIZADO","PLANEJAMENTO_SUBSTITUI_EXECUCAO_AUTORIZADA","IDENTIDADE_OU_METAFORA_TRATADA_COMO_AUTORIDADE","OUTRA_EXIGENCIA_OPERACIONAL_OBSOLETA_QUE_CRIA_FRICCAO_COMPROVADA"]
+      correct_when: ["AUDITORIA_OPCIONAL_IMPOSTA_COMO_PRECONDICAO_UNIVERSAL","VERIFICACAO_REPETIDA_SEM_MUDANCA_MATERIAL","CONFIRMACAO_REDUNDANTE_PARA_ESCOPO_JA_AUTORIZADO","PLANEJAMENTO_SUBSTITUI_EXECUCAO_AUTORIZADA","IDENTIDADE_OU_METAFORA_TRATADA_COMO_AUTORIDADE","ESPERA_SEM_DEPENDENCIA_MATERIAL_COMPROVADA","OUTRA_EXIGENCIA_OPERACIONAL_OBSOLETA_QUE_CRIA_FRICCAO_COMPROVADA"]
       preserve: ["SOUL_E_RULES_CANONICAS_VIGENTES","GATES_OBRIGATORIOS_APLICAVEIS","AUTORIZACAO_CONSENTIMENTO_E_PERMISSOES_REAIS","PROTECAO_DE_DADOS_SEGREDOS_E_TRABALHO_DE_TERCEIROS","HISTORICO_RECIBOS_E_EVIDENCIAS_IMUTAVEIS","ONE_WRITER_BRANCH_PROTECTION_E_OWNER_EXISTENTE"]
       historical_records: "PRESERVAR_ORIGINAL_E_REFERENCIAR_SUPERSESSAO_QUANDO_NECESSARIO"
       specialized_constraints: "PRESERVAR_LIMITES_MATERIAIS; RECONCILIAR_SOMENTE_CERIMONIAS_OPCIONAIS"

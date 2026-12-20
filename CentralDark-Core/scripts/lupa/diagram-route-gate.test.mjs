@@ -2,7 +2,7 @@
  * #OBSERVACOES# | CENTRALDARK.FLOW.REGISTRY.DOC_SYNC_TESTS
  * @owner: scripts/lupa/diagram-route-gate.test.mjs
  * @doc_ref: docs/CONSCIENCIA/METACOGNICAO-OPERACIONAL.md
- * @last_updated: 2026-12-17T10:55:35.263Z
+ * @last_updated: 2026-10-16T10:26:40.796Z
  * @status: NEGATIVE_AND_POSITIVE_TESTS_ADDED; CI_PENDING
  * @next_cursor: node --test scripts/lupa/diagram-route-gate.test.mjs
  */
@@ -365,7 +365,6 @@ test("workflow owner README is canonical but arbitrary dot-directory docs are no
   assert.deepEqual(verify(".github/workflows/README.md"), []);
   assert.match(verify(".other/README.md").join("\n"), /CODE_DOC_REF_MISSING/);
 });
-
 
 test("workflow classifica evento on e job pela secao real, inclusive diff parcial", () => {
   const source = ".github/workflows/test.yml";

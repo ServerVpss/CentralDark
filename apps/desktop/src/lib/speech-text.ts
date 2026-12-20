@@ -318,10 +318,35 @@ export class IncrementalSpeechSentenceBuffer {
   }
 }
 
+// Camada de Fala: silence only a separately marked machine-only receipt.
+// Keep human descriptions of failures, risks and actions, even under the same title.
+const RECEIPT_HEADING_RE = /^(?:#{1,6}[ \t]+)?Detalhes t[eé]cnicos[ \t]*:?[ \t]*(.*)$/i
+const RECEIPT_FIELDS_RE = /^(?:(?:SHA(?:-?256)?[ \t]*[:=][ \t]*[a-f0-9]{7,64}|NEXT_?CURSOR[ \t]*[:=][ \t]*[A-Z][A-Z0-9_]*|STATUS[ \t]*[:=][ \t]*(?:UNKNOWN|PASS|FAIL(?:ED)?|PENDING|BLOCKED|PROVEN|MERGED|DEPLOYED|QUEUED|SUCCESS|LOADED))[ \t]*[.;,|]?[ \t]*)+$/i
+
+function stripCentralDarkReceipt(text: string): string {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n')
+  const plain = (line: string) => line.replace(/[*`]/g, '').trim()
+  let inReceipt = false
+  return lines.filter((line, index) => {
+    const value = plain(line)
+    const heading = RECEIPT_HEADING_RE.exec(value)
+    if (heading) {
+      const payload = heading[1] || plain(lines.slice(index + 1).find(item => item.trim()) ?? '')
+      if (RECEIPT_FIELDS_RE.test(payload)) {
+        inReceipt = true
+        return false
+      }
+    }
+    if (inReceipt && RECEIPT_FIELDS_RE.test(value)) return false
+    if (value) inReceipt = false
+    return true
+  }).join('\n')
+}
+
 export function sanitizeTextForSpeech(text: string): string {
   // Tables first: their right-align marker is a trailing colon (":-"), and
   // closing colons before the table detector runs would mangle it.
-  const withoutTables = summarizeMarkdownTables(String(text))
+  const withoutTables = summarizeMarkdownTables(stripCentralDarkReceipt(String(text)))
 
   // Close line-final colons BEFORE newlines are flattened: "the regex list:"
   // followed by a code block keeps its colon if this runs after the flatten,

@@ -413,6 +413,81 @@ def _normalized_phase_status(phase_status):
     return normalized
 
 
+# #OBSERVACOES# | @owner: centraldark_master_cycle.py
+# @doc_ref: RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL
+# @last_updated: 2026-12-19
+# @escopo: decisao por frente na telemetria existente; autoridade e efeito externos.
+def resolve_execution_continuity(fronts, *, active, intent_ok):
+    """Route measured fronts independently; a recommendation is never authority."""
+    result = {
+        "owner": "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL",
+        "status": "NOT_OBSERVED",
+        "ready_fronts": [],
+        "fronts": [],
+        "execution_authority": False,
+        "execution_proof": False,
+        "unknown_is_pass": False,
+    }
+    if fronts is None:
+        return result
+    if not isinstance(fronts, list):
+        return {**result, "status": "INVALID_OBSERVATION"}
+    result["status"] = "EVALUATED" if active else "INACTIVE"
+    ids = [f.get("id") for f in fronts if isinstance(f, dict)]
+    def present(value):
+        return isinstance(value, str) and bool(value.strip())
+    for front in fronts:
+        if not isinstance(front, dict):
+            result["fronts"].append({"id": None, "decision": "MEASURE_FRONT"})
+            continue
+        fid = front.get("id")
+        item = {"id": fid, "decision": "MEASURE_FRONT"}
+        if not present(fid) or ids.count(fid) != 1 or not present(front.get("action")):
+            result["fronts"].append(item)
+            continue
+        item["action"] = front["action"]
+        if not active or intent_ok is False or front.get("authorized") is False:
+            item["decision"] = "BLOCK_UNAUTHORIZED_SCOPE"
+        elif intent_ok is not True or front.get("authorized") is not True:
+            item["decision"] = "MEASURE_AUTHORITY"
+        elif front.get("requirements_complete") is not True or not isinstance(front.get("requirements"), list):
+            item["decision"] = "MEASURE_REQUIREMENTS"
+        else:
+            requirements = front["requirements"]
+            malformed = any(
+                not isinstance(req, dict) or type(req.get("required")) is not bool
+                or not present(req.get("id"))
+                for req in requirements
+            )
+            required = [] if malformed else [req for req in requirements if req["required"]]
+            failed = [req for req in required if req.get("status") == "FAIL" and present(req.get("evidence"))]
+            pending = [req for req in required if req.get("status") == "PENDING"
+                       and present(req.get("evidence")) and present(req.get("resume_condition"))]
+            unknown = [req for req in required if not (req.get("status") == "PASS" and present(req.get("evidence")))]
+            if malformed:
+                item["decision"] = "MEASURE_REQUIREMENTS"
+            elif failed:
+                item.update(decision="BLOCK_DEPENDENT_ACTION", dependencies=[r["id"] for r in failed])
+            elif pending:
+                item.update(decision="WAIT_DEPENDENT_ACTION",
+                            dependencies=[r["id"] for r in pending],
+                            resume_conditions=[r["resume_condition"] for r in pending])
+            elif unknown:
+                item.update(decision="MEASURE_REQUIREMENTS", dependencies=[r["id"] for r in unknown])
+            else:
+                routes = front.get("routes")
+                route = next((r for r in routes if isinstance(r, dict)
+                              and present(r.get("id")) and r.get("authorized") is True
+                              and r.get("available") is True and present(r.get("evidence"))), None) if isinstance(routes, list) else None
+                if route is None:
+                    item["decision"] = "MEASURE_AUTHORIZED_ROUTE"
+                else:
+                    item.update(decision="CONTINUE_AUTHORIZED_WORK", route=route["id"])
+                    result["ready_fronts"].append(fid)
+        result["fronts"].append(item)
+    return result
+
+
 def build_guided_telemetry(
     master_cycle_active: bool,
     matched_trigger_ids=None,
@@ -455,11 +530,25 @@ def build_guided_telemetry(
                 }
                 break
 
+    # #OBSERVACOES# | @owner: centraldark_master_cycle.py
+    # @doc_ref: RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL
+    # @last_updated: 2026-12-19
+    # @escopo: no false PASS with unresolved observed fronts; preserve ready fronts.
+    continuity = resolve_execution_continuity(
+        (phase_status or {}).get("EXECUTION_FRONTS"),
+        active=master_cycle_active, intent_ok=intent_ok,
+    )
+    decisions = {front["decision"] for front in continuity["fronts"]}
     mandatory = [step for step in steps if step["status"] != "SKIPPED"]
     if failure:
         overall = "FAIL" if failure["status"] == "FAIL" else "BLOCKED"
     elif master_cycle_active and mandatory and all(step["status"] == "PASS" for step in mandatory):
-        overall = "PASS"
+        if decisions & {"BLOCK_DEPENDENT_ACTION", "WAIT_DEPENDENT_ACTION", "BLOCK_UNAUTHORIZED_SCOPE"}:
+            overall = "BLOCKED"
+        elif continuity["status"] == "INVALID_OBSERVATION" or decisions - {"CONTINUE_AUTHORIZED_WORK"}:
+            overall = "IN_PROGRESS"
+        else:
+            overall = "PASS"
     elif master_cycle_active:
         overall = "IN_PROGRESS"
     else:
@@ -486,6 +575,7 @@ def build_guided_telemetry(
         "failure": failure,
         "previous_failure": previous_failure,
         "next_cursor": next_cursor,
+        "execution_continuity": continuity,
         "red_x_on_failure": True,
         "exact_failed_phase_required": True,
         "intent_scope_must_be_evaluated": True,
@@ -1370,7 +1460,7 @@ def main():
     parser.add_argument("--session-state-file")
     parser.add_argument("--check-human-identity-name")
     parser.add_argument("--telemetry", action="store_true", help="Exibe HUD/telemetria guiada antes do receipt JSON.")
-    parser.add_argument("--phase-status-json", help="Mapa JSON de fase→UNKNOWN|ACTIVE|PASS|FAIL|BLOCKED|SKIPPED.")
+    parser.add_argument("--phase-status-json", help="Mapa JSON de fase→UNKNOWN|ACTIVE|PASS|FAIL|BLOCKED|SKIPPED; EXECUTION_FRONTS aceita observacoes por frente.")
     parser.add_argument("--intent-ok", choices=("true", "false", "unknown"), default="unknown")
     parser.add_argument("--intent-reason")
     parser.add_argument("--input-mode", choices=("text", "voice"), default="text")

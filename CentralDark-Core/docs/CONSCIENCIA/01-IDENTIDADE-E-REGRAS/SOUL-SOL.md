@@ -1315,11 +1315,33 @@ O identificador legado de paridade nao implica reinstalacao ou PASS.
 BOOT e CONTRACT mantiveram seus blobs; nenhuma segunda SOUL ou rota.
 Prova: https://github.com/ServerVpss/CentralDark/actions/runs/50029287254/job/154222545744
 
+
+Revisao 2026-12-19 - sincronizacao direcional (recibo C08, PR #2306).
+O delta do LEIA-ME-IA.md entre 250b1840393b e 94b99dcee3d6 acrescenta
+a rota documental autorizada da Casa via Google Drive para computador,
+independente da API Gemini. A consulta, o retorno documental, a publicacao
+Git e a autorizacao operacional mantem provas e donos distintos.
+A identidade, a autoridade, a fonte canonica e os gates permanecem os mesmos.
+Os quatro outros owners foram conferidos e suas ancoras preservadas.
+
+Revisao 2026-12-19 - continuidade universal por dependencia real. O BOOT foi relido e vincula a decisao de espera ao EXECUTION_FIRST_PROTOCOL em RULES.md; o Loop Mestre herda o mesmo owner. Somente a acao dependente fica bloqueada; frentes independentes seguem. Autoridade humana, protecoes e prova obrigatoria permanecem. Atualizacao da ancora do BOOT sem segunda lei ou owner. Prova de consumo nos runtimes continua separada.
+
+Revisão 2026-12-20 — separação de produtos, após diff de LEIA e BOOT:
+CD-PRODUCT-BOUNDARY-20261219 é recuperado sob demanda na entrada
+MCP/Hermes/Remote comercial. O MCP geral pertence ao Core e se integra
+ao Hermes; o produto comercial é independente e conserva seus próprios
+limites de autorização, identidade, dados, permissões e ciclo de publicação.
+O owner é docs/ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md;
+ali ficam o contraste de 26 critérios, as oito perguntas e quatro
+contraprovas. Checkpoint e RASTRO mantêm continuidade. Não confundir
+decisão, documentação, carregamento, compreensão e implantação: a
+decisão não prova rotina nem implantação. Os demais owners preservados.
+
 SOUL_SYNC_ANCHOR_BEGIN
 AGENTS.md=2d711c28d279e4a6dbf4e88c6fc871955df0e938
-LEIA-ME-IA.md=250b1840393b8472c206d230272f0c4737b60e64
+LEIA-ME-IA.md=47a66ae7f49e7636fd2e9d80aa041af593914e15
 CLAUDE.md=0e4b4b1872c904ba45a7671dc2ddddfb9768ad27
-CENTRALDARK_AI_BOOT.yaml=1ae5dbb697ef067978dbf8ae02174c396fa56247
+CENTRALDARK_AI_BOOT.yaml=2484e88a5004c1e40f166553cbfb49723197543f
 docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml=a05fe34648d66c44036d98530b1726879d6f9162
 CROSS_SURFACE_CONTINUOUS_CONTRACT_SYNC=2026-12-17
 SOUL_SYNC_ANCHOR_END

@@ -70,6 +70,24 @@ fix_point_reference_pack:
   consumer: scripts/trigger-fabric/centraldark_full_trigger_boot.py#fixed_point_pack_state
   limits: [HASH_NOT_SEMANTIC_USE, NO_FALSE_GREEN, NO_BLIND_EXECUTION, REUSE_EXISTING_HUD]
 
+# Vinculo universal ao mesmo EXECUTION_FIRST_PROTOCOL; nao cria outro owner.
+execution_continuity:
+  owner: "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
+  owner_field: "EXECUTION_FIRST_PROTOCOL.autonomous_resolution.dependency_isolation"
+  boot_binding: "CENTRALDARK_AI_BOOT.yaml#anti_friction_current"
+  scope: UNIVERSAL
+  resolver: scripts/trigger-fabric/centraldark_master_cycle.py#resolve_execution_continuity
+  input: phase_status.EXECUTION_FRONTS
+  output: guided_telemetry.execution_continuity
+  decision_is_authority: false
+  decision_is_execution_proof: false
+  aggregate_pass_requires_no_unresolved_observed_front: true
+  wait_requires_material_dependency: true
+  block_only_dependent_action: true
+  continue_independent_fronts: true
+  pending_is_pass: false
+  preserve_required_gates_and_permissions: true
+
 current_delivery_policy:
   marker: CHEFE_DIRECT_MAIN_NO_CI_WAIT_20261026
   authority: SEGREDO_CHEFE_EXPLICIT_FOR_CURRENT_SCOPE
