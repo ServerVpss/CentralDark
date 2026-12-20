@@ -143,7 +143,7 @@ BOOT_BLOB: 6d374990c2d143f92a41affded3ea51950d37f69
 LEIA_BLOB: bf655a95352755ea97b519cec5a463d9397c31af
 OWNER_CURRENT: CentralDark-Core/apps/modulos/mcp
 OWNER_TREE: a2764f706c810a281f3f11a4e550aff7b5c84a21
-PR_RASTRO: "2236; recibo CDREMOTE-20261220: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152; 2255 (recibo histórico)"
+PR_RASTRO: "2236; recibo CDREMOTE-20261220: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152; runtime/fila: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877887833; 2255 (recibo histórico)"
 CHECKPOINT_PATH: CentralDark-Core/apps/modulos/checkpoint/mcp.md
 LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
 LAST_RELEVANT_COMMIT: 6015c6e3549c557d38e41f0efc711769dbfbc81b
@@ -152,7 +152,7 @@ FIXED_POINT: PENDENTE
 R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
 R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
 R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
-NEXT_CURSOR: "No PR #2236 HEAD 6015c6e3549c557d38e41f0efc711769dbfbc81b, fechar checks SAME_HEAD e revisar falhas materiais; obter recibos reais Casa/VPS; preservar quarentena e Remotes pagos até homologação e rollback."
+NEXT_CURSOR: "No PR #2236 (base medida 1ae48457ea37c722fe0c9c76fa1d5fea9f9dc812), fechar checks SAME_HEAD sem merge e revisar falhas materiais; leitura Gateway→Casa já provada, obter dispositivo pareado online e rota protegida/confirmada para start_process node --version, readback sanitizado e reconexão; preservar quarentena e Remotes pagos até homologação e rollback."
 ```
 
 ### Delta material CDREMOTE-20261220 — HEAD atual e provas isoladas
@@ -199,6 +199,44 @@ NEXT_CURSOR: "No PR #2236 HEAD 6015c6e3549c557d38e41f0efc711769dbfbc81b, fechar 
   VPS Linux, compatibilidade do DesktopCommanderMCP em ambiente real e rollback
   operacional. A quarentena não foi reduzida e Remotes pagos não foram
   desativados. `FIXED_POINT=PENDENTE`.
+
+### Delta material CDREMOTE-20261220 — leitura real Gateway/Casa, bloqueios de start_process e fila CI
+
+- No HEAD `1ae48457ea37c722fe0c9c76fa1d5fea9f9dc812` (pai
+  `6015c6e3549c557d38e41f0efc711769dbfbc81b`), Node v24.23.0, `npm run build`,
+  `npm run typecheck` e `node --test tests/*.test.mjs` passaram com 425/425,
+  0 falhas/skips. A alteração do HEAD é documental; `dist` permaneceu alinhado
+  ao `src`.
+- O Gateway de produção `centraldark_centraldark-mcp-commander-mcp-1` (imagem
+  `centraldark/mcp:candidate-c1744a931de1`, image
+  `sha256:5d437caeb04104ecabc20a98b46188c9decf99f7df0bdd62533cfe1d2fc9d300`,
+  healthy, RestartCount=0) executou leitura real na Casa pela rota
+  `CASA_TAILSCALE_NATIVE`: `centraldark_casa_status` em duas sessões MCP novas
+  (HTTP 200, `engine_connected=true`, `remote_vendor=false`, `httpStatus=200`)
+  e `centraldark_casa_list_processes` (HTTP 200, `isError=false`, 390 linhas de
+  processos Windows reais, resultContent SHA-256
+  `33507b4bd5f6a9575610a2af41bc0d99434532e2d6fafe3fa7a214d4df20c160`). É prova
+  de leitura autenticada Gateway→Casa, não de `start_process`, pareamento
+  durável ou reconexão.
+- Bloqueios exatos preservados: os 3 dispositivos de `mcp_my_devices` estão
+  offline (último heartbeat de `6260b886` em `2026-12-19T20:31:50.632Z`);
+  `centraldark_device_call` com `list_processes` retorna `DEVICE_NOT_ONLINE` e
+  com `start_process` retorna `DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE` antes de
+  enfileirar; `centraldark_casa_tool_call` está em quarentena no manifesto, não
+  está nas 150 ferramentas de `tools/list` e a chamada direta responde
+  `Tool desconhecida`. Nenhum gate foi contornado e nenhum processo foi
+  iniciado.
+- Fila CI: PR #2236 com 11 checks `queued` e 4 `skipping`; repositório com 987
+  runs `queued` (250 de 2026-12-19, 40 de 2026-12-20, 686 antigos de set/out) e
+  85 recentes desde 23:00Z (55 `workflow_run`, 29 `pull_request`, 1 `push`).
+  Quatro runs `pull_request_target` no HEAD concluíram `startup_failure` em
+  00:30/00:36Z, padrão também visto em 15+ branches em 23:42–23:46Z; jobs
+  `ubuntu-24.04` de runs anteriores ainda iniciavam às 00:54Z. Nenhuma falha
+  atribuível ao código do PR foi concluída.
+- RASTRO estruturado de 29 campos e evidências sanitizadas em
+  `/tmp/opencode/cdremote-20261220-proof/`:
+  [CDREMOTE-20261220 runtime/fila](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877887833).
+  `FIXED_POINT=PENDENTE`.
 
 Prioridade inicial: 23 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
 
