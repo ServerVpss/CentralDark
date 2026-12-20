@@ -43,7 +43,7 @@ const annotations = (write, title) => ({
 });
 const filePath = z.string().min(1).max(2048);
 // #OBSERVACOES# @owner: MCP Casa | @doc_ref: apps/modulos/mcp/README.md
-// @last_updated: 2026-12-18T21:16:02Z | @implementado: candidato Notepad pelo dispatcher auditado.
+// @last_updated: 2026-12-19T20:43:42Z | @implementado: candidato Notepad e diagnóstico de bloqueio start_process.
 // @pendente: candidato em quarentena; @next_cursor: provar consentimento e compensação na Casa.
 export async function resolveOwnedDevice({ base, key, userId, deviceId, ownedDevices, fetchImpl = fetch }) {
     const registry = Array.isArray(ownedDevices) ? ownedDevices : [];
@@ -230,6 +230,10 @@ export const casaPrivateTools = [
             if (ctx?.admin !== true || !scopes.has("admin") || !ctx?.callerUser || !ctx?.correlationId ||
                 ctx?.autoMission === true || ctx?.authProvenance !== "verified_oauth_admin")
                 return json({ ok: false, status: "DEVICE_CALL_ADMIN_OAUTH_REQUIRED", executed: false });
+            if (input.tool_name === "start_process")
+                return json({ ok: false, status: "DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE", executed: false,
+                    reason: "START_PROCESS_REQUIRES_PROTECTED_ROUTE",
+                    detail: "start_process não está disponível nesta rota. O candidato restrito ao Notepad permanece em quarentena; nenhuma execução foi solicitada." });
             if (input.tool_name !== "list_processes")
                 return json({ ok: false, status: "DEVICE_CALL_PROTECTED_TOOL_UNAVAILABLE", executed: false });
             if (!ctx.account?.user_id || ctx.account.user_id !== ctx.callerUser)

@@ -16,7 +16,8 @@ for (const target of ["src","dist"]) {
       const u=new URL(url); calls.push({url:u,method:init.method,body:init.body});
       if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device",user_id:"user",bound_session_id:null,revoked_at:null}]);
       if(init.method==="GET") return Response.json([
-        {id:"rpc",request_session_id:"session"}, {id:"missing"}, {id:"legacy",request_session_id:null}]);
+        {id:"rpc",request_session_id:"session"}, {id:"missing"}, {id:"legacy",tool_name:"list_processes",request_session_id:null}]);
+      if(init.method==="POST") return Response.json({call_id:"legacy",device_id:"device",tool_name:"list_processes",claim_id:"00000000-0000-4000-8000-000000000001"});
       return Response.json([{id:"legacy",status:"executing"}]);
     };
     const app=express(); app.use(express.json());
@@ -29,10 +30,10 @@ for (const target of ["src","dist"]) {
       assert.equal((await response.json()).calls.length,1);
       const get=calls.find(x=>x.method==="GET"&&x.url.pathname.endsWith("mcp_remote_calls"));
       assert.equal(get.url.searchParams.get("request_session_id"),"is.null");
-      const patches=calls.filter(x=>x.method==="PATCH");
-      assert.equal(patches.length,1);
-      assert.equal(patches[0].url.searchParams.get("id"),"eq.legacy");
-      assert.equal(patches[0].url.searchParams.get("request_session_id"),"is.null");
+      const claims=calls.filter(x=>x.method==="POST");
+      assert.equal(claims.length,1);
+      assert.equal(claims[0].url.pathname,"/rest/v1/rpc/mcp_commander_claim");
+      assert.deepEqual(JSON.parse(claims[0].body),{p_user:"user",p_session:null,p_device:"device",p_call:"legacy"});
       await fetch(`${base}/calls/rpc/result`,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({status:"completed",claim_id:"claim",result:{}})});
       const finish=calls.filter(x=>x.method==="PATCH").at(-1);
@@ -71,10 +72,10 @@ for (const target of ["src","dist"]) {
       const fetchImpl=async(url,init={})=>{
         const u=new URL(url);
         if(u.pathname.endsWith("/mcp_devices")) return Response.json([{id:"device",user_id:"user",bound_session_id:null,revoked_at:null}]);
-        if(init.method==="GET") return Response.json([{id:"one",request_session_id:null},{id:"two",request_session_id:null}]);
+        if(init.method==="GET") return Response.json([{id:"one",tool_name:"list_processes",request_session_id:null},{id:"two",tool_name:"list_processes",request_session_id:null}]);
         claims++;
         if(claims===failAt) return Response.json({code:"42703"},{status:400});
-        return Response.json([{id:"one",status:"executing"}]);
+        return Response.json({call_id:"one",device_id:"device",tool_name:"list_processes",claim_id:"00000000-0000-4000-8000-000000000001"});
       };
       const app=express(); app.use("/device",createDevicePairingRouter({store,fetchImpl}));
       const server=app.listen(0,"127.0.0.1");

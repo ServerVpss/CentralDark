@@ -34,8 +34,10 @@ for (const target of ["src","dist"]) {
       const fetchImpl=async(url,init={})=>{
         const u=new URL(url);seen.push({url:u,method:init.method});
         if(u.pathname.endsWith("/mcp_devices")) return Response.json(rows.map(r=>({user_id:"owner",...r})));
-        if(init.method==="GET") return Response.json([{id:"call",request_session_id:null}]);
-        return Response.json([{id:"call",status:"executing"}]);
+        if(init.method==="GET") return Response.json(u.searchParams.get("request_session_id")==="not.is.null"?
+          [{id:"00000000-0000-4000-8000-000000000002",tool_name:"list_processes"}]:[]);
+        return Response.json({call_id:"00000000-0000-4000-8000-000000000002",device_id:"pair",
+          tool_name:"list_processes",claim_id:"00000000-0000-4000-8000-000000000003"});
       };
       const app=express();app.use("/device",createDevicePairingRouter({store,fetchImpl}));
       const server=app.listen(0,"127.0.0.1");
@@ -45,7 +47,7 @@ for (const target of ["src","dist"]) {
         assert.equal((await fetch(url)).status,401);
         const out=await (await fetch(url,{headers:{Authorization:"Bearer token"}})).json();
         assert.equal(out.calls.length,expected);
-        assert.equal(seen.filter(x=>x.method==="PATCH").length,expected);
+        assert.equal(seen.filter(x=>x.method==="POST").length,expected);
       } finally {await new Promise(resolve=>server.close(resolve));}
     });
   }
@@ -62,8 +64,10 @@ for (const target of ["src","dist"]) {
       if(new URL(url).pathname.endsWith("/mcp_devices"))
         return Response.json([{id:auth.device_id,user_id:"owner",bound_session_id:"session",
           revoked_at:null,grant_expires_at:"2099-01-01T00:00:00Z"}]);
-      if(init.method==="GET") return Response.json([{id:"call",request_session_id:null}]);
-      claims++; return Response.json([{id:"call",status:"executing"}]);
+      if(init.method==="GET") return Response.json(new URL(url).searchParams.get("request_session_id")==="not.is.null"?
+        [{id:"00000000-0000-4000-8000-000000000002",tool_name:"list_processes"}]:[]);
+      claims++; return Response.json({call_id:"00000000-0000-4000-8000-000000000002",device_id:auth.device_id,
+        tool_name:"list_processes",claim_id:"00000000-0000-4000-8000-000000000003"});
     };
     const app=express();app.use("/device",createDevicePairingRouter({store,fetchImpl}));
     const server=app.listen(0,"127.0.0.1");

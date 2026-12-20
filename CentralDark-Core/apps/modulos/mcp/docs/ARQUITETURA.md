@@ -67,19 +67,22 @@ testam login OAuth/GoTrue real. Após revogação a fixture deve ser recriada
 para outra execução; ela não deve apontar para qualquer banco de produção.
 
 `@code_ref`: `tests/fixtures/legacy-grant-guard.candidate.sql`
-· `@last_updated`: 2026-12-19T21:42:37Z. Migração **em quarentena na fixture**, dependente do
-contrato do PR #2236, recusa substituir um guard divergente e serializa insert
-e claim legados com bind/revogação pela linha do dispositivo. Chamadas legadas
-só entram ou são reivindicadas enquanto o dispositivo não estiver vinculado
-ou revogado. `tests/fixtures/legacy-grant-race.test.sql` testa as duas ordens;
-`tests/fixtures/legacy-grant-lock.test.sh` prova a trava em duas sessões numa
-fixture descartável. **NÃO PROMOVER:** em 2026-12-19, o teste
-`tests/fixtures/legacy-grant-deadlock.test.sh` reproduziu deadlock entre claim
-legado e revogação; nesta execução o PostgreSQL abortou a revogação (40P01).
-Não há prova de retry. Na fixture, restaurar a definição original do guard do
-PR #2236 recuperou o fingerprint `a2142318d544e596c0f0998e6a9075e4` e
-reintroduziu a contraprova do claim após bind. Isso não é receita de rollback
-para produção. Nenhuma migração foi aplicada à produção.
+· `@last_updated`: 2026-12-19T21:49:39Z. **Candidato em quarentena na fixture**,
+dependente do contrato do PR #2236. O primeiro candidato apresentou deadlock
+com revogação abortada (40P01). O candidato atual usa o RPC existente também
+para claim legado e trava primeiro dispositivo, depois chamada; o guard rejeita
+claim legado direto. A identidade desse ramo vem do token pareado verificado
+pelo Gateway, nunca de entrada de cliente arbitrária. O RPC continua exclusivo
+ao backend `service_role`; o contexto transitório usado pelo guard não protege
+contra SQL arbitrário executado por esse próprio papel privilegiado.
+
+A fixture provou recusa após bind/revogação, isolamento de sessão, 10 corridas
+concorrentes claim/revogação e fluxo legado com PostgREST para `src` e `dist`.
+Rollback isolado restaurou os fingerprints das duas funções originais; após
+isso o novo Gateway não consegue fazer claim legado. API e banco, portanto,
+exigem promoção e rollback coordenados, preservando chamadas em andamento.
+Ainda faltam revisão de privilégios, consumo real e plano de implantação;
+**não promover**. Nenhuma migração foi aplicada à produção.
 
 `@code_ref`: `src/lib/admin-guard.js`, `src/tools/core/mcp-admin.js`,
 `src/oauth.js`, `CentralDark-DesktopCommanderMCP/centraldark/device-session.mjs`
@@ -92,6 +95,15 @@ ferramentas escolhida pelo servidor. Ainda não foi encontrado fluxo que
 registre essa escolha para `mcp_commander_bind`; nenhuma dessas provas deve
 ser convertida em grant por inferência. O fluxo de consentimento existente
 deve ser reutilizado quando essa etapa for integrada, sem nova frase admin.
+
+Preparação de integração, ainda não implementada: reutilizar a rota
+`/mcp-autorizar` existente e a sessão admin revalidada para apresentar o
+dispositivo pareado e a seleção explícita de `list_processes` e prazo. O
+servidor deve limitar a lista ao catálogo aprovado, vincular o UUID validado e
+chamar `mcp_commander_bind`; nenhuma entrada da tela pode conferir papel admin.
+Registrar decisão e resultado pelo audit existente, sem token, e conferir no
+banco conta, sessão, UUID, escopo e validade. Reusar autorização válida sem
+pedir nova frase; pareamento ou consentimento de diretório não são o grant.
 
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.

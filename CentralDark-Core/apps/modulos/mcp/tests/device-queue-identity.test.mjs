@@ -18,8 +18,9 @@ for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
       seen.push({url:new URL(url),method:init.method,body:init.body});
       if (new URL(url).pathname.endsWith("/mcp_devices"))
         return Response.json(rows.map(r=>({...r,user_id:"fixture-owner",bound_session_id:null,revoked_at:null})));
-      if (init.method==="GET") return Response.json([{id:"call-1",request_session_id:null}]);
-      return Response.json([{id:"call-1",claim_id:"claim-1"}]);
+      if (init.method==="GET") return Response.json([{id:"call-1",tool_name:"list_processes",request_session_id:null}]);
+      return Response.json({call_id:"call-1",device_id:"only",tool_name:"list_processes",
+        claim_id:"00000000-0000-4000-8000-000000000001"});
     };
     const app=express();
     app.use(express.json());
@@ -35,13 +36,13 @@ for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
       assert.equal(seen[0].url.searchParams.get("user_id"),"eq.fixture-owner");
       assert.equal(seen[0].url.searchParams.get("device_name"),"eq.fixture-name");
       assert.equal(seen[0].url.searchParams.get("limit"),"2");
-      assert.equal(seen.filter(x=>x.method==="PATCH").length,rows.length===1?1:0);
+      assert.equal(seen.filter(x=>x.method==="POST").length,rows.length===1?1:0);
       if (rows.length!==1) {
         const result=await fetch(`${base}/calls/call-1/result`,{method:"POST",
           headers:{Authorization:"Bearer fixture-device-token","Content-Type":"application/json"},
           body:JSON.stringify({status:"completed",claim_id:"claim-1",result:{}})});
         assert.equal(result.status,404);
-        assert.equal(seen.filter(x=>x.method==="PATCH").length,0);
+        assert.equal(seen.filter(x=>x.method==="POST").length,0);
       }
     } finally { await new Promise(resolve=>server.close(resolve)); }
   });

@@ -371,17 +371,22 @@ export function createDevicePairingRouter(options = {}) {
     const calls = [];
     for (const row of Array.isArray(out.data) ? out.data : []) {
       if (row.request_session_id !== null) continue;
-      const claimId = randomUUID();
-      const claimed = await supabaseRest(`/rest/v1/mcp_remote_calls?id=eq.${row.id}&device_id=eq.${supabaseDeviceId}&status=eq.pending&request_session_id=is.null`, {
-        method: "PATCH",
-        body: { status: "executing", claim_id: claimId, claimed_at: new Date().toISOString() },
+      const claimed = await supabaseRest("/rest/v1/rpc/mcp_commander_claim", {
+        method: "POST",
+        body: {p_user:device.owner_user_id,p_session:null,p_device:supabaseDeviceId,p_call:row.id},
       }).catch(() => null);
-      if (!claimed || claimed.status >= 400 || !Array.isArray(claimed.data)) {
+      if (!claimed || claimed.status >= 400) {
         // Keep already-claimed calls deliverable; this failed claim may be indeterminate.
         if (calls.length) return res.json({ok:true,calls,warning:"remote_calls_claim_unavailable"});
         return res.status(502).json({ok:false,error:"remote_calls_claim_unavailable"});
       }
-      if (claimed?.data?.[0]) calls.push(claimed.data[0]);
+      if (claimed.data===null) continue;
+      const result=claimed.data;
+      if(result?.call_id!==row.id || result?.device_id!==supabaseDeviceId ||
+        result?.tool_name!==row.tool_name || !UUID_PATTERN.test(result?.claim_id || ""))
+        return calls.length ? res.json({ok:true,calls,warning:"remote_calls_claim_invalid"})
+          : res.status(502).json({ok:false,error:"remote_calls_claim_invalid"});
+      calls.push({...result,id:result.call_id});
     }
     if (binding.boundSessionId && calls.length < 5) {
       const query=new URLSearchParams({device_id:`eq.${supabaseDeviceId}`,user_id:`eq.${device.owner_user_id}`,

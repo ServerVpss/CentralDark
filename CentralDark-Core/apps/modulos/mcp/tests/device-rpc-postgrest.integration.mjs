@@ -20,8 +20,10 @@ test("Gateway, PostgREST e PostgreSQL isolados: enqueue, claim, finish, result e
   const expiredSession="00000000-0000-4000-8000-000000000013";
   const target=process.env.CD_RPC_TEST_TARGET||"src";
   assert.ok(["src","dist"].includes(target));
-  const device=target==="src"?"00000000-0000-4000-8000-000000000101":"00000000-0000-4000-8000-000000000102";
-  const deviceName=target==="src"?"fixture-existing":"fixture-second";
+  const device=process.env.CD_RPC_TEST_DEVICE||(target==="src"?"00000000-0000-4000-8000-000000000101":"00000000-0000-4000-8000-000000000102");
+  const deviceName=process.env.CD_RPC_TEST_DEVICE_NAME||(target==="src"?"fixture-existing":"fixture-second");
+  assert.match(device,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+  assert.match(deviceName,/^fixture-[a-z-]+$/);
   const token="fixture-device-token";
   const registryPath=join(tmp,"registry.json");
   writeFileSync(registryPath,JSON.stringify({version:1,devices:[{
