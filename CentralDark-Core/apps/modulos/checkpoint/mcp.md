@@ -143,16 +143,16 @@ BOOT_BLOB: 6d374990c2d143f92a41affded3ea51950d37f69
 LEIA_BLOB: bf655a95352755ea97b519cec5a463d9397c31af
 OWNER_CURRENT: CentralDark-Core/apps/modulos/mcp
 OWNER_TREE: a2764f706c810a281f3f11a4e550aff7b5c84a21
-PR_RASTRO: "2236; recibo CDREMOTE-20261220: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152; runtime/fila: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877887833; 2255 (recibo histórico)"
+PR_RASTRO: "2236; recibo CDREMOTE-20261220: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877545152; runtime/fila: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877887833; integração candidata RPC/guardas: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7878080911; 2255 (recibo histórico)"
 CHECKPOINT_PATH: CentralDark-Core/apps/modulos/checkpoint/mcp.md
 LAST_CLOSED_MAIN_SHA: PENDENTE_RECUPERAR_ULTIMO_VERDE
-LAST_RELEVANT_COMMIT: 6015c6e3549c557d38e41f0efc711769dbfbc81b
+LAST_RELEVANT_COMMIT: 80218481fd3c468551b7edda5b304a7f2da68913
 CHECKLIST_PROVED: 3/13
 FIXED_POINT: PENDENTE
 R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
 R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
 R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
-NEXT_CURSOR: "No PR #2236 (base medida 1ae48457ea37c722fe0c9c76fa1d5fea9f9dc812), fechar checks SAME_HEAD sem merge e revisar falhas materiais; leitura Gateway→Casa já provada, obter dispositivo pareado online e rota protegida/confirmada para start_process node --version, readback sanitizado e reconexão; preservar quarentena e Remotes pagos até homologação e rollback."
+NEXT_CURSOR: "No PR #2236 (HEAD medido 80218481fd3c468551b7edda5b304a7f2da68913), acompanhar checks same-HEAD sem merge; manter fixture SQL/RPC candidata em quarentena até revisão oficial, obter dispositivo pareado online e rota protegida/confirmada para start_process node --version, readback sanitizado e reconexão durável; preservar quarentena e Remotes pagos até homologação e rollback."
 ```
 
 ### Delta material CDREMOTE-20261220 — HEAD atual e provas isoladas
@@ -237,6 +237,41 @@ NEXT_CURSOR: "No PR #2236 (base medida 1ae48457ea37c722fe0c9c76fa1d5fea9f9dc812)
   `/tmp/opencode/cdremote-20261220-proof/`:
   [CDREMOTE-20261220 runtime/fila](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7877887833).
   `FIXED_POINT=PENDENTE`.
+
+### Delta material CDREMOTE-20261220 — integração candidata de RPC/guardas e diagnóstico de start_process
+
+- No worktree isolado `/tmp/opencode/centraldark-integration-pr2236`, a branch
+  `fix/casa-own-engine-binding-20261204` recebeu por fast-forward normal 18
+  commits sobre `da503c623b97b1a62205014716d9874a8c7ac19a` (HEAD exato testado
+  `80218481fd3c468551b7edda5b304a7f2da68913`, pai
+  `d065bd27939f0c953668882448ce4c7cc4f1cf8a`, árvore
+  `52217c6b450fe946ff883be82dd56cc27b0bcdbc`; 34 arquivos, +1708/-61). Foram
+  conciliadas as cadeias candidatas de identidade/sessão RPC no Gateway, claim/
+  finish/enqueue/result restritos a `list_processes`, retry/refresh e logs
+  sanitizados no cliente, políticas locais independentes de Notepad e
+  diagnóstico, guarda `nodeVersionDiagnosticAllowed` ainda inativa e diagnóstico
+  sanitizado de `start_process` sem ecoar argumentos. A quarentena de
+  `centraldark_casa_tool_call` e Notepad e a fixture SQL candidata
+  (`mcp_commander_claim`) permanecem preservadas; nenhuma migração foi aplicada
+  e `<caminho-vps>` não foi lido nem copiado.
+- Provas no HEAD exato: Node v24.23.0, npm 11.21.3; `npm run build` exit 0,
+  `npm run typecheck` exit 0, `node --test tests/*.test.mjs` exit 0 com **481
+  PASS/0 FAIL/0 SKIP** e `node --test centraldark/test/*.test.mjs` exit 0 com
+  **106 PASS/0 FAIL/1 SKIP** (`O_NOFOLLOW` indisponível no ambiente). `git diff
+  --check` e varredura de padrões de token nos arquivos alterados sem achados.
+  Logs sanitizados em `/tmp/opencode/integration-{build,typecheck,tests,client-tests}-pr2236.log`
+  (SHA-256 registrados no recibo). `src`/`dist` foram reconstruídos e testados
+  em conjunto.
+- Publicação e readback: `git push` normal (sem force) de
+  `da503c623b..80218481fd` para `refs/heads/fix/casa-own-engine-binding-20261204`.
+  PR #2236 permanece `OPEN`, `MERGEABLE=true`, `mergeStateStatus=UNSTABLE`, 104
+  arquivos alterados, 11 checks `QUEUED` e 4 `COMPLETED/SKIPPED` no novo HEAD.
+  [Recibo estruturado de 29 campos #2236/7878080911](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7878080911).
+- Limite material preservado: não houve promoção à MAIN, deploy, restart,
+  migração ou prova nova de runtime nesta rodada. Os 3 dispositivos de
+  `mcp_my_devices` continuam offline, `centraldark_casa_tool_call` continua
+  ausente/quarentenado e `start_process node --version`, reconexão durável e
+  provas físicas Windows/Casa permanecem PENDENTES. `FIXED_POINT=PENDENTE`.
 
 Prioridade inicial: 23 commits de desenvolvimento não merge/não atualização automática de dependências na janela de atividade de 02–09/12/2026, medida no levantamento anterior. Atividade Git não é frequência de uso nem prova de execução. Não reiniciar missões técnicas já existentes nem descartar seus verdes; reconciliar seus recibos ao mesmo arquivo.
 
