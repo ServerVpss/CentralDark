@@ -194,6 +194,13 @@ NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Her
 - Homologacao em worktree de `12cd4bd`: `npm ci` exit 0 (747 pacotes, prepare/build incluso), `npm run build` exit 0, suite pertinente 87 pass / 0 fail / 10 skipped preservada. MCPB/validate nao repetidos: remocao dev-only sem mudanca de versao em nenhum pacote comum (entradas do bundle inalteradas).
 - Publicado commit separado ao fork (`355e123`, fast-forward sobre `12cd4bd`; blobs package `74798525` / lock `2f60c83f`). Restantes 20 por raiz (majors aedes/exceljs/c8 = 11, sem fix zod/mcpb = 2, bloqueados por pais = 7) fora deste delta; Casa/cliente ativo e Remotes intactos. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE`.
 
+### Delta material CDREMOTE-20261220 — CAMPANHA 02 Windows: vulnerabilidades por origem e homologacao funcional do MCP
+
+- Por dependencia de origem, commits separados no fork: override nodemon minimatch 11.0.9 -> 11.0.19 (`0db982b`, audit 20 -> 19); declaracao direta de yauzl ^3.4.0 (`e88f685`) corrigindo a dependencia fantasma de `download-all-ripgrep.cjs` revelada pela remocao do nexe (build:mcpb volta a passar); override global tmp 0.2.7 (`9541e99`, cadeia external-editor/inquirer limpa, lows zerados); aedes 0.51.3 -> 2.1.0 exato com adaptacao minima da fixture MQTT para `Aedes.createBroker()` (`93f7035`, teste doorbell PASS). Audit final: 12 (0 low, 8 moderate, 4 high, 0 critical).
+- Homologacao funcional do MCP Windows no estado final: `npm ci` limpo exit 0, build exit 0, suite 87 pass / 0 fail / 10 skipped e probe MCP stdio isolado (HOME temporario, sem onboarding/telemetria, nenhuma tool chamada) com initialize, tools/list = 25 e ping, encerramento exit 0. Observado: serverInfo declara versao 0.3.3 divergente do pacote 0.3.6 (cone futuro de sincronizacao de versao, nao corrigido aqui).
+- Restantes 12 nao forcados: cadeia exceljs de producao (archiver/unzipper/zip-stream — correcao exige major ou override arriscado na leitura Excel), cadeia c8 de cobertura dev (sugestao e downgrade c8 12 -> 10.1.3, reprovada; nos glob/minimatch sao copias antigas dev, top glob 14.0.6 e minimatch 11.0.19 fora das faixas), rimraf via fstream e zod/mcpb sem fix. Nenhum downgrade ou update em bloco.
+- Publicado incrementalmente ao fork (4 commits FF: 0db982b, e88f685, 9541e99, 93f7035); Casa/cliente ativo e Remotes intactos, divergencia conhecida entre lock Casa local e branch publicada ate promocao separada. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` (CI dos novos HEADs e raizes restantes).
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
