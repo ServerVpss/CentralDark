@@ -163,8 +163,19 @@ function createVariableResolver(variables) {
   };
 }
 
+// CSS URLs may contain semicolons in quoted font parameters.
 function stripCssImports(css) {
-  return css.replace(/@import\s+url\([^;]*\);?/gi, '');
+  return css
+    .replace(/^[ \t]*@import\s+url\((?:'[^']*'|"[^"]*"|[^)]*)\);?[ \t]*\r?\n/gim, '')
+    .replace(/@import\s+url\((?:'[^']*'|"[^"]*"|[^)]*)\);?/gi, '');
+}
+
+// Keep generated SVGs self-contained, like the existing PNG path.
+export function stripSvgCssImports(svg) {
+  return svg.replace(
+    /(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi,
+    (_, open, css, close) => `${open}${stripCssImports(css)}${close}`
+  );
 }
 
 function forEachCssContext(svg, visit) {

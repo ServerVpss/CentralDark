@@ -4,7 +4,7 @@ import { execSync } from 'child_process';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { readFileSync, writeFileSync, existsSync } from 'fs';
-import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng } from './png.mjs';
+import { DEFAULT_PNG_WIDTH, parsePngWidth, renderSvgToPng, stripSvgCssImports } from './png.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const skillRoot = join(__dirname, '..');
@@ -211,7 +211,7 @@ async function main() {
       ...(opts.border && { border: opts.border }),
     };
 
-    const svg = renderMermaidSVG(input, {
+    const svg = stripSvgCssImports(renderMermaidSVG(input, {
       ...colors,
       font: opts.font,
       transparent: opts.transparent,
@@ -220,7 +220,7 @@ async function main() {
       layerSpacing: opts.layerSpacing,
       componentSpacing: opts.componentSpacing,
       interactive: opts.interactive,
-    });
+    }));
 
     if (opts.format === 'png') {
       const outputPath = opts.output || (
