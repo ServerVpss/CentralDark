@@ -180,6 +180,13 @@ NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Her
 - Campanha 01 (Bot PR #7) devolvida ao Greeting com diagnostico C31 preservado em comentario naquela PR, sem edicao concorrente de codigo/checkpoint naquele repo; fora do cone desta frente.
 - `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` ate CI @`04394bc` verde e provas proprias dos demais cones (fisico Notepad, auditoria de vulnerabilidades, ACK Hermes).
 
+### Delta material CDREMOTE-20261220 — CAMPANHA 02 Windows: vulnerabilidades tratadas no escopo elegivel
+
+- Audit dedicado da 0.3.6 em isolamento: 50 vulnerabilidades (5 low, 21 moderate, 22 high, 2 critical; a base viva difere do resumo de 49 do `npm ci` anterior). `npm audit fix` nao-breaking (`--package-lock-only`, segunda passada sem mudanca adicional) reduziu para 29 (4 low, 12 moderate, 12 high, 1 critical), alterando somente `package-lock.json` (174+/152-); eliminados incluem o critico `cross-spawn` e os clusters `body-parser`/`brace-expansion`/`browserslist`/`lodash`/`serialize-javascript`/`hono`/`puppeteer`.
+- Homologacao no worktree isolado de `04394bc`: `npm ci` exit 0 (1022 pacotes, helper BUILT via prepare), `npm run build` exit 0 e suite pertinente 87 pass / 0 fail / 10 skipped preservada. MCPB/validate nao repetidos: sem mudanca de major ou manifesto neste delta.
+- Restantes 29 por raiz: sem fix `zod` + `@anthropic-ai/mcpb` (2); majors `aedes` 2.1.0, `nexe` 1.1.6, `c8` 10.1.3, `exceljs` (13) — incluindo sugestões de downgrade nao forcadas; bloqueados por pais major/override (14: subarvore `nexe`/`download`/`got` com o critico `decompress`, cadeia `inquirer` via mcpb, `nodemon`/`minimatch` sob override). Cada raiz e cone futuro proprio, sem `audit fix --force` em bloco.
+- Publicado somente o lock ao fork (`12cd4bd`, fast-forward sobre `04394bc`, blob `541e6ad4` LF normalizado); `package.json`, Casa/cliente ativo e Remotes intactos. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` (CI do novo HEAD e raizes restantes).
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
