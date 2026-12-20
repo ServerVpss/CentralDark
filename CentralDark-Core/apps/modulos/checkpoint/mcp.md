@@ -152,8 +152,38 @@ FIXED_POINT: PENDENTE
 R6_RECEIPT: https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7663372455
 R6_OBSERVED_MAIN: 9f3be54e9e0701b150b34dad168c340ed4a79102
 R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
-NEXT_CURSOR: "No PR #2236 (HEAD medido 80218481fd3c468551b7edda5b304a7f2da68913), acompanhar checks same-HEAD sem merge; manter fixture SQL/RPC candidata em quarentena até revisão oficial, obter dispositivo pareado online e rota protegida/confirmada para start_process node --version, readback sanitizado e reconexão durável; preservar quarentena e Remotes pagos até homologação e rollback."
+NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Hermes; verificar presença e reconexão durável, auditoria/testes do pacote exato e gates no HEAD vigente; promover apenas componentes independentes autorizados e validados, preservando quarentena, consentimento e Remotes pagos até homologação e rollback."
 ```
+
+### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
+
+- Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
+  `c816a006575f56dc2b6302aa7ee001a03450491c`. Comparar blobs-base, revisão
+  vigente, escritor e cone causal; publicar somente componentes autorizados e
+  validados, sem exigir reconciliação integral do checkout nem contornar gates.
+- Casa relatou início do cliente próprio existente e heartbeat às 02:00:46 UTC,
+  com Remote pago preservado: [recibo](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7878670318).
+  É presença pontual relatada, não prova de estado atual, reconexão durável,
+  execução protegida ou causa definitiva do offline.
+- [Comparação Casa](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/2#issuecomment-7878944626):
+  94/102 caminhos corresponderam em pelo menos uma das quatro árvores, 74 com
+  normalização CRLF; oito sem correspondência e um excluído. Igualdade de blob
+  entre repositórios não autoriza copiar conteúdo ou promover o cone.
+- PR #2 do fork: HEAD `630c2ed7c4dfed5a5edc4e7e2608e21f24857822`, checks
+  `contract`, `build` e ortografia concluídos com sucesso. No Core, check
+  `pairing` passou no HEAD `b44faa670f812870bb1499cf5418cced109af684`.
+  Essas provas são vinculadas aos HEADs observados; não comprovam execução
+  física, revisão de cada componente ou gates de um HEAD posterior.
+- Subagente anterior de homologação retornou limite de uso; não confundir esse
+  retorno com causa de outra falha cujo log não foi recuperado. O teste completo
+  de dependências estava em andamento na última leitura, sem resultado aceito;
+  auditorias com zero ainda exigem vínculo comprovado ao lock e artefato atuais.
+- Próximo cursor: reconciliar os oito caminhos e o ACK Hermes Casa; verificar
+  dispositivo e reconexão, testes e auditoria no artefato exato; separar cones
+  independentes elegíveis e publicar somente pelo fluxo autorizado. Preservar
+  quarentena, consentimento e Remotes pagos. `CHECKLIST_PROVED: 3/13` e
+  `FIXED_POINT: PENDENTE` permanecem inalterados.
+
 
 ### Delta material CDREMOTE-20261220 — HEAD atual e provas isoladas
 
