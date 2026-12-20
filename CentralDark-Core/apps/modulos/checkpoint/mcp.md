@@ -155,6 +155,12 @@ R6_OBSERVED_PR_HEAD: 88882e3c891174d765e42b51c8480239afa46de6
 NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Hermes; verificar presença e reconexão durável, auditoria/testes do pacote exato e gates no HEAD vigente; promover apenas componentes independentes autorizados e validados, preservando quarentena, consentimento e Remotes pagos até homologação e rollback."
 ```
 
+### Delta material CDREMOTE-20261220 — revisão dos oito caminhos Casa
+
+- [Save Game Windows](https://github.com/ServerVpss/CentralDark/pull/2236#issuecomment-7879248174): dos oito caminhos sem correspondência anterior, `web/public/_headers` é equivalente após normalizar BOM, CRLF e espaço final; sete têm diferenças de conteúdo. A comparação é relatada pela frente Windows e não equivale a revisão funcional.
+- Quatro arquivos MJS de Notepad passaram `node --check`; testes funcionais permanecem `NOT_RUN`. README tem delta textual; `package.json` e `package-lock.json` têm diferenças e exigem revisão própria. Casa relata versão `0.3.6`; candidato da PR #2 do fork, `0.3.3`. Coerência de manifestos/lock e sintaxe não comprovam instalação, segurança nem compatibilidade; não promover downgrade por inferência.
+- Segundo o recibo, ambos Remotes estavam vivos; presença atual deve ser relida. ACK Hermes não comprovado no fio do fork. Preservar quarentena, consentimento e os arquivos sob responsabilidade Windows. Próximo cursor: separar cones independentes, validar dependências e comportamento no artefato exato e publicar somente delta elegível pelo fluxo autorizado. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE`.
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
