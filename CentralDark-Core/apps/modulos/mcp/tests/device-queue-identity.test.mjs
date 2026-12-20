@@ -1,3 +1,4 @@
+import {randomBytes} from "node:crypto";
 import test from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
@@ -12,8 +13,9 @@ for (const [label, createDevicePairingRouter] of [["src",sourceRouter],["dist",d
 for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
   test(`${label}: claim exige mapeamento único (${rows.length} linhas)`,async()=>{
     const seen=[];
+    const fixtureToken=randomBytes(32).toString("hex");
     const paired={device_id:"fixture-id",owner_user_id:"fixture-owner",device_name:"fixture-name"};
-    const store={authenticateDevice:token=>token==="fixture-device-token" ? paired : null,listDevices:()=>[paired]};
+    const store={authenticateDevice:token=>token===fixtureToken ? paired : null,listDevices:()=>[paired]};
     const fetchImpl=async(url,init={})=>{
       seen.push({url:new URL(url),method:init.method,body:init.body});
       if (new URL(url).pathname.endsWith("/mcp_devices"))
@@ -29,7 +31,7 @@ for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
     await new Promise(resolve=>server.once("listening",resolve));
     try {
       const base=`http://127.0.0.1:${server.address().port}/device`;
-      const response=await fetch(`${base}/calls/pending`,{headers:{Authorization:"Bearer fixture-device-token"}});
+      const response=await fetch(`${base}/calls/pending`,{headers:{Authorization:"Bearer "+fixtureToken}});
       const body=await response.json();
       assert.equal(response.status,200);
       assert.equal(body.calls.length,rows.length===1?1:0);
@@ -39,7 +41,7 @@ for (const rows of [[{id:"first"},{id:"second"}],[],[{id:"only"}]]) {
       assert.equal(seen.filter(x=>x.method==="POST").length,rows.length===1?1:0);
       if (rows.length!==1) {
         const result=await fetch(`${base}/calls/call-1/result`,{method:"POST",
-          headers:{Authorization:"Bearer fixture-device-token","Content-Type":"application/json"},
+          headers:{Authorization:"Bearer "+fixtureToken,"Content-Type":"application/json"},
           body:JSON.stringify({status:"completed",claim_id:"claim-1",result:{}})});
         assert.equal(result.status,404);
         assert.equal(seen.filter(x=>x.method==="POST").length,0);

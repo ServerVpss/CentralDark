@@ -43,7 +43,9 @@ process.on("unhandledRejection", (reason) => {
     try {
         writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] unhandledRejection\n${reason?.stack || String(reason)}\n\n`, { flag: "a" });
     }
-    catch { }
+    catch {
+        console.error("[FATAL] Unable to persist crash diagnostic.");
+    }
     process.exit(1);
 });
 // ─────────────────────── Validação de env obrigatórias (v2.3) ───────────────────────
@@ -62,7 +64,9 @@ function validarEnvsObrigatorias() {
         try {
             writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] BOOT ABORTADO — envs faltando: ${faltando.join(", ")}\n\n`, { flag: "a" });
         }
-        catch { }
+        catch {
+            console.error("[BOOT] Unable to persist startup diagnostic.");
+        }
         process.exit(2);
     }
     console.log("[BOOT] Todas envs obrigatórias presentes ✓");

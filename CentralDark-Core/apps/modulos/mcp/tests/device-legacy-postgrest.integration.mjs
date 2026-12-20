@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
+import {createHash,randomBytes} from "node:crypto";
 import {mkdtempSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -17,7 +17,7 @@ test("fila legada funciona com as permissões limitadas do contrato",
   const user="00000000-0000-4000-8000-000000000001";
   const session="00000000-0000-4000-8000-000000000012";
   const device=target==="src"?"00000000-0000-4000-8000-000000000103":"00000000-0000-4000-8000-000000000104";
-  const name=target==="src"?"legacy-src":"legacy-dist",token="fixture-device-token";
+  const name=target==="src"?"legacy-src":"legacy-dist",token=randomBytes(32).toString("hex");
   const registryPath=join(tmp,"registry.json");
   writeFileSync(registryPath,JSON.stringify({version:1,devices:[{
     device_id:device,owner_user_id:user,device_name:name,surface:"remote",

@@ -1,7 +1,7 @@
 // Opt-in local fixture only: PostgREST must share a network-isolated PostgreSQL.
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
+import {createHash,randomBytes} from "node:crypto";
 import {mkdtempSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
@@ -24,7 +24,7 @@ test("Gateway, PostgREST e PostgreSQL isolados: enqueue, claim, finish, result e
   const deviceName=process.env.CD_RPC_TEST_DEVICE_NAME||(target==="src"?"fixture-existing":"fixture-second");
   assert.match(device,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   assert.match(deviceName,/^fixture-[a-z-]+$/);
-  const token="fixture-device-token";
+  const token=randomBytes(32).toString("hex");
   const registryPath=join(tmp,"registry.json");
   writeFileSync(registryPath,JSON.stringify({version:1,devices:[{
     device_id:device,owner_user_id:user,device_name:deviceName,surface:"remote",
