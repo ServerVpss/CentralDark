@@ -1,5 +1,7 @@
 # Pacote CentralDark em preparação
 
+> **CÓPIA NO CORE — corte de owner CD-PRODUCT-BOUNDARY-20261219 (20/12/2026).** Esta cópia é referência histórica/integração interna, não o owner do produto vendido. Toda evolução comercial, API, site, cliente, pareamento e publicação deve ser realizada em [ServerVpss/CentralDarkDesktopCommanderMCP — PR #3](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/3). Consulte o [README do owner](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/docs/product-boundary-continuity-20261220/centraldark/README.md). A PR Core #2236 continua apenas para integração interna Core/Hermes; fork #1 e as propostas de absorção integral do MCP geral abaixo são históricas e superadas. Não executar migração do catálogo interno nem usar `api.centralldark.com` como API comercial. Preservar recibos, código e histórico; não sincronizar esta cópia como fonte do produto comercial por conveniência.
+
 O motor upstream e os scripts de desenvolvimento originais continuam no repositório. O pacote raiz tem nome próprio, está privado e seu binário é a CLI CentralDark. Não há publicação NPM, release ou transferência de sessões do Desktop Commander original nesta etapa.
 
 O contrato de descoberta usa GET https://mcp.centralldark.com/api/mcp-info: protocol = centraldark-device-v1, supabaseUrl = projeto CentralDark e supabasePublishableKey = chave pública. A CLI verifica exclusivamente a origem fixa e não envia tokens nem segue redirecionamentos. Por segurança, o comando remote não inicia o motor até existir a implementação validada de sessões de dispositivo segregadas; --check verifica somente descoberta, nunca prova pareamento ou conectividade.
@@ -115,7 +117,7 @@ exigem teste físico; o código não promove esses gates. Se a plataforma não
 oferecer `O_NOFOLLOW`, o armazenamento recusa acesso até existir uma
 implementação nativa comprovada.
 
-## Consolidação do motor MCP — catálogo de capacidades
+## Histórico — consolidação do motor MCP (proposta superada em 19/12/2026)
 
 Owner de destino único: este fork. Core conserva governança, memória e domínios; MCP atual permanece ativo até paridade integral comprovada. [Inventário de migração medido](mcp-migration-baseline.json): 164 ferramentas/27 famílias, 163 nomes ausentes no registro do fork, coincidência read_file ainda não equivalente (VPS versus filesystem local). O JSON é snapshot de trabalho, não segundo catálogo executável. O registro real continua em src/server.ts. A matriz deve cobrir também contratos OAuth, dispositivo/conta, recursos, rotas, eventos, stores, política, auditoria e consumidores.
 
