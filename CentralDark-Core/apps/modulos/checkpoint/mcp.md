@@ -201,6 +201,12 @@ NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Her
 - Restantes 12 nao forcados: cadeia exceljs de producao (archiver/unzipper/zip-stream — correcao exige major ou override arriscado na leitura Excel), cadeia c8 de cobertura dev (sugestao e downgrade c8 12 -> 10.1.3, reprovada; nos glob/minimatch sao copias antigas dev, top glob 14.0.6 e minimatch 11.0.19 fora das faixas), rimraf via fstream e zod/mcpb sem fix. Nenhum downgrade ou update em bloco.
 - Publicado incrementalmente ao fork (4 commits FF: 0db982b, e88f685, 9541e99, 93f7035); Casa/cliente ativo e Remotes intactos, divergencia conhecida entre lock Casa local e branch publicada ate promocao separada. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` (CI dos novos HEADs e raizes restantes).
 
+### Delta material CDREMOTE-20261220 — bancada MCP Windows e limite de reproducibilidade
+
+- PR #2 `93f703521e10`: `npm ls --all` exit 0; audit do lock efetivo 12 (0 low, 8 moderate, 4 high, 0 critical). `build:mcpb` canônico exit 0, `validate:tools` 25/25; artefato temporario `F:/.tmp/camp02-vuln2/desktop-commander-0.3.6.mcpb`, 60626632 bytes, SHA-256 `ebfd99c6916b07481ffd8ea04da54b25b546e1e7bf3308c017d919460372d974`. O builder usa `npm install` no bundle a partir do manifesto, nao o lock raiz: hash identifica esta construcao, nao prova reproducibilidade nem instalacao; preservar artefato ate definir armazenamento duravel.
+- Bancada stdio com HOME/APPDATA isolados: `list_directory` e `read_file` em fixture sintetica, e `list_processes` sem publicar payload, passaram antes e depois de interrupcao controlada. Encerramento pela stdin expirou apos 10 s e exigiu terminacao: recuperacao de leitura parcial PASS, desligamento limpo FAIL, causa ainda nao identificada. Nao confundir com pareamento ou quarentena remota.
+- Registro MCP da conta retornou um vinculo online com heartbeat recente, mas `remote_execution=not_verified` e `source_verified=false`; nao comprova execucao remota nem associacao ao SHA candidato. Pareamento, heartbeat persistente, bloqueio remoto, instalacao limpa e rollback permanecem pendentes de contraprova. CI do HEAD segue pending. Subagentes nao entregaram resultados por limite de uso; nao contar analises como prova. `FIXED_POINT: PENDENTE`.
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
