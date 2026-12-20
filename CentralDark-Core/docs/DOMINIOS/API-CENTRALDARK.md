@@ -284,6 +284,12 @@ Sequência subordinada ao EXECUTION_FIRST_PROTOCOL: mudança → identificar con
 **Base atual:** [pré-release plugin-v0.1.5](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/releases/tag/plugin-v0.1.5), asset `CentralDark-Plugin.zip`, SHA-256 `571c8eca73d0aa17993a6c95a31697411714e897ac9130c404efd133b1c55393`, com download conferido. Fonte do pacote: `.agents/plugins/centraldark-unified-surface-parity/` e seu `SOURCE.json`. A distribuição GitHub está aprovada; instalação/OAuth pelo plugin, NPX persistente e atendimento remoto próprio continuam pendentes. Esta decisão documental não publica outro release, não altera runtime e não instala automação.
 <!-- /CENTRALDARK_AUTH_EVOLUCAO_CONJUNTA -->
 
+### Fronteira vigente da API — CD-PRODUCT-BOUNDARY-20261219
+
+`api.centralldark.com` atende o Core; a API comercial DesktopCommanderMCP é independente, com endpoint público pretendido `https://mcp.centralldark.com/api/mcp`. Não usar a API central como origem do produto comercial. A continuidade C08 e novos deltas comerciais pertencem à [PR #3 do fork oficial](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/3). PRs Core #1977, #2172, #2191 e #2236 e fork #1 são referências históricas quando tratarem do produto comercial. Aplicar o [owner arquitetural vigente](../ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md#cd-product-boundary-20261219). Não migrar o catálogo administrativo, credenciais ou autoridade do Core. O estado histórico abaixo não comprova a API comercial em produção.
+
+> **HISTÓRICO SUPERADO:** a proposta de absorção integral de 28/11/2026 abaixo não é mais uma decisão operacional. Preservada como evidência; substituída pelo corte de 19/12/2026.
+
 ### Consolidação gradual do motor MCP no fork — decisão CHEFE 28/11/2026
 
 **Destino autorizado:** `ServerVpss/CentralDarkDesktopCommanderMCP` será o owner único do motor e registro executável MCP oficial. CentralDark-Core conserva inteligência, governança, métodos, checkpoints e owners dos serviços de domínio. O MCP em `apps/modulos/mcp` continua owner do serviço ativo enquanto sua absorção não estiver provada. **Não trocar owner ativo no BOOT nem desativar/remover o MCP antigo antes da absorção integral e da verificação em produção.** Catálogo por setores é projeção do registro único, não outro motor, gateway ou catálogo autoritativo.
