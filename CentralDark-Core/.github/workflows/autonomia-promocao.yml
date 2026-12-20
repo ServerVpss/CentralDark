@@ -103,11 +103,14 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - name: 🧪 Reusar Node 24 do runner sem download
+      - name: Preparar Node e npm
+        uses: ./.github/actions/setup-node24-selfhosted
+        with:
+          node-only: 'false'
+
+      - name: Instalar dependências MCP do contrato
         shell: bash
-        env:
-          CENTRALDARK_NODE_ONLY: 'true'
-        run: bash .github/actions/setup-node24-selfhosted/detect-node24.sh
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix apps/modulos/mcp
 
       - name: 🔹 Provar presença de canais opcionais sem mostrar valor
         shell: bash
