@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ghCliCall, GH_CLI_OWNER_MARKER } from "../../../tools/github/github.js";
 const OWNER = "ServerVpss";
 const REPO = "CentralDark";
 const BRANCH = "main";
@@ -38,6 +39,14 @@ function normalizePath(raw) {
 async function gh(token, method, endpoint, body) {
     if (!token)
         throw new Error("GITHUB_TOKEN_AUSENTE");
+    if (token === GH_CLI_OWNER_MARKER) {
+        return ghCliCall(endpoint, {
+            method,
+            body: body !== undefined
+                ? JSON.stringify(body)
+                : undefined,
+        }, token);
+    }
     const response = await fetch(`https://api.github.com${endpoint}`, {
         method,
         headers: {
