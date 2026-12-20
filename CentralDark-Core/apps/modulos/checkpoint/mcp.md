@@ -187,6 +187,13 @@ NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Her
 - Restantes 29 por raiz: sem fix `zod` + `@anthropic-ai/mcpb` (2); majors `aedes` 2.1.0, `nexe` 1.1.6, `c8` 10.1.3, `exceljs` (13) — incluindo sugestões de downgrade nao forcadas; bloqueados por pais major/override (14: subarvore `nexe`/`download`/`got` com o critico `decompress`, cadeia `inquirer` via mcpb, `nodemon`/`minimatch` sob override). Cada raiz e cone futuro proprio, sem `audit fix --force` em bloco.
 - Publicado somente o lock ao fork (`12cd4bd`, fast-forward sobre `04394bc`, blob `541e6ad4` LF normalizado); `package.json`, Casa/cliente ativo e Remotes intactos. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` (CI do novo HEAD e raizes restantes).
 
+### Delta material CDREMOTE-20261220 — CAMPANHA 02 Windows: cadeia critica nexe/decompress eliminada por desnecessidade
+
+- Necessidade verificada na arvore `12cd4bd`: varredura com fronteira de palavra (sem lock/node_modules) encontra `nexe` somente na declaracao devDependency `package.json:164`; nenhum script, workflow, CI ou codigo do produto usa o pacote. A subarvore dev trazia `download` 8.0.0 -> `decompress` 4.2.1 (critico, sem release corrigido pela cadeia) e `got` 8.3.2 aninhado.
+- Remocao isolada por dependencia separada (`npm uninstall nexe`): `package.json` -1 linha; lock 1086 -> 811 pacotes (275 removidos, 0 adicionados, 0 versoes alteradas nos pacotes comuns por comparacao integral dos locks). Audit 29 -> 20, criticos 1 -> 0; eliminados: decompress, download, got, cacheable-request, http-cache-semantics, normalize-url, query-string, decode-uri-component e o proprio nexe.
+- Homologacao em worktree de `12cd4bd`: `npm ci` exit 0 (747 pacotes, prepare/build incluso), `npm run build` exit 0, suite pertinente 87 pass / 0 fail / 10 skipped preservada. MCPB/validate nao repetidos: remocao dev-only sem mudanca de versao em nenhum pacote comum (entradas do bundle inalteradas).
+- Publicado commit separado ao fork (`355e123`, fast-forward sobre `12cd4bd`; blobs package `74798525` / lock `2f60c83f`). Restantes 20 por raiz (majors aedes/exceljs/c8 = 11, sem fix zod/mcpb = 2, bloqueados por pais = 7) fora deste delta; Casa/cliente ativo e Remotes intactos. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE`.
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
