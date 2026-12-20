@@ -173,6 +173,13 @@ NEXT_CURSOR: "Reconciliar os oito caminhos Casa sem correspondência e o ACK Her
 - Dez ignorados classificados: 9 por `O_NOFOLLOW indisponível` no Windows (`constants.O_NOFOLLOW` indefinido; 7 via `testStore` em `notepad-receipts.test.mjs` + 2 em `notepad-compensation.test.mjs`, implementação fail-closed `RECEIPT_NOFOLLOW_UNAVAILABLE`) e 1 de plataforma inversa (`fallback não Windows`). Não são falhas nem regressão de dependências; seguem skipped no win32.
 - Publicado somente o delta elegível ao fork PR #2: `package.json`/`package-lock.json` Casa (`04394bc`, fast-forward sobre `370475e`; blobs `0530b0ce`/`afbe676b` — o lock publicado é LF normalizado pelo git, JSON profundo igual ao lock Casa CRLF `ff1888ef`). Artefatos do isolamento (`dist/`, `mcpb-bundle/`, `.mcpb`, `.exe`) não publicados. `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE`. Próximo: CI do novo HEAD do fork; observador nativo/ciclo físico e ACK Hermes permanecem em seus cones.
 
+### Delta material CDREMOTE-20261220 — CAMPANHA 02 Windows: retomada e fechamento do cone de dependencias
+
+- Retomada pelo Save Game 7879414179: dependencias 0.3.6, build MCPB e testes pertinentes concluidos na homologacao isolada registrada em 7879594268 (`npm ci`/`build`/`build:mcpb`/`validate:tools` exit 0; suite 87 pass / 0 fail / 10 skipped classificados por plataforma), com delta publicado no fork (`04394bc`). Nesta retomada nenhum novo delta de codigo do MCP foi publicado; checkout Casa preservado (HEAD `238f0e96`, 97 entradas, dois Remotes).
+- CI do fork @`04394bc` segue QUEUED na rechecagem (run criado 2026-12-20T03:15:34Z, attempt 1) — fila externa pendente, nao falha local nem PASS; o verde 3/3 de `370475e` anterior nao e transferido a este HEAD.
+- Campanha 01 (Bot PR #7) devolvida ao Greeting com diagnostico C31 preservado em comentario naquela PR, sem edicao concorrente de codigo/checkpoint naquele repo; fora do cone desta frente.
+- `CHECKLIST_PROVED: 3/13`; `FIXED_POINT: PENDENTE` ate CI @`04394bc` verde e provas proprias dos demais cones (fisico Notepad, auditoria de vulnerabilidades, ACK Hermes).
+
 ### Delta material CDREMOTE-20261220 — Casa, publicação incremental e CI
 
 - Regra de publicação incremental: `CentralDark-Core/RULES.md`, commit
