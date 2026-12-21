@@ -35,6 +35,53 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
         self.assertIn("puxar_aprendizados", mcp)
         self.assertIn("COMO RESPONDER — menu visual aprovado", mcp)
 
+    def assert_lexical_continuity_contract(self, entry_boot, leia, grammar, response):
+        entry = self.entry_section(entry_boot, "github_connector_entry", 2)
+        self.assertIn('github_repository_read_order: ["CentralDark-Core/CENTRALDARK_AI_BOOT.yaml","CentralDark-Core/LEIA-ME-IA.md"]', entry)
+        self.assertIn('human_response_read_after_boot_leia: ["CentralDark-Core/docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml","CentralDark-Core/docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md"]', entry)
+        self.assertIn("human_response_requires_mcp: false", entry)
+        self.assertIn("CENTRALDARK_AI_BOOT.yaml", leia)
+        self.assertIn("Continuidade das palavras na conversa", leia)
+        self.assertIn("não impede a leitura nem a aplicação", leia)
+        lexical = self.entry_section(grammar, "lexical_continuity", 2)
+        for marker in (
+            "scope: SAME_TOPIC_ACROSS_TURNS",
+            "use_first_understood_expression_for_same_concept: true",
+            "preserve_accepted_user_correction: true",
+            "forbid_synonym_or_category_swap_for_style: true",
+            "review_previous_messages_before_response: true",
+            "change_only_for_correction_ambiguity_or_real_referent_change: true",
+            "explain_material_name_change: true",
+            "preserve_literal_ui_and_machine_identifiers: true",
+            "do_not_repeat_information_without_need: true",
+            "do_not_invent_new_status_or_conflate_distinct_objects: true",
+            "preserve_papagaio_modes_and_existing_contracts: true",
+            'first: "Configurei uma API."',
+            'continuation: "Testei a API."',
+            'final: "A API está funcionando."',
+        ):
+            self.assertIn(marker, lexical)
+        glossary = self.entry_section(grammar, "human_glossary", 2)
+        self.assertIn('ORCHESTRATION: "Coordenar as tarefas até terminar"', glossary)
+        self.assertIn("Mesma informação, mesmas palavras até terminar o assunto", response)
+        self.assertIn("https://pubmed.ncbi.nlm.nih.gov/8921603/", response)
+
+    def test_lexical_continuity_uses_existing_github_entry_and_glossary(self):
+        self.assert_lexical_continuity_contract(
+            self.entry_boot, self.boot, self.grammar, self.response
+        )
+
+    def test_lexical_continuity_rejects_contract_regressions(self):
+        # These mutations verify the document contract, not model behavior.
+        for name, altered in (
+            ("MCP required", (self.entry_boot.replace("human_response_requires_mcp: false", "human_response_requires_mcp: true"), self.boot, self.grammar, self.response)),
+            ("synonym drift", (self.entry_boot, self.boot, self.grammar.replace("forbid_synonym_or_category_swap_for_style: true", "forbid_synonym_or_category_swap_for_style: false"), self.response)),
+            ("renamed API", (self.entry_boot, self.boot, self.grammar.replace('continuation: "Testei a API."', 'continuation: "Testei o sistema."'), self.response)),
+            ("lost correction", (self.entry_boot, self.boot, self.grammar.replace('ORCHESTRATION: "Coordenar as tarefas até terminar"', 'ORCHESTRATION: "Orquestrar"'), self.response)),
+        ):
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                self.assert_lexical_continuity_contract(*altered)
+
     def test_github_entry_requires_boot_then_leia_and_yaml_readback(self):
         import subprocess
         import sys
