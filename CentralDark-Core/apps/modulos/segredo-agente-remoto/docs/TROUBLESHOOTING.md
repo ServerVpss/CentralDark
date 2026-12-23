@@ -142,7 +142,7 @@ HTTP 200 sem teste autorizado e readback.
 ## Identidade compartilhada do MCP e do Agente Remoto
 
 #OBSERVACOES#
-@owner: centraldark-halo-main / RemoteAgentLogin + session_vault
+@owner: segredo-agente-remoto / RemoteAgentLogin + session_vault
 @code_ref: src/components/RemoteAgentLogin.tsx; src-tauri/src/session_vault.rs; src-tauri/tauri.conf.json; public/centraldark-auth-public.json
 @last_updated: 2026-12-19T05:05:00Z
 @implementado: o Agente Remoto usa a mesma autoridade Supabase self-hosted do Gateway MCP em https://supabase.centralldark.com; o Gateway anuncia a configuracao publica em GET https://mcp.centralldark.com/api/mcp-info.

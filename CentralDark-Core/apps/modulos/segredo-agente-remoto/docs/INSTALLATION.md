@@ -56,9 +56,9 @@ prompts, or require a trust confirmation.
 <!-- CENTRALDARK_REMOTE_AGENT_DEV_20261114 -->
 ## Modo DEV do Agente Remoto e escolha de instalação (14/11/2026)
 
-Estes passos se referem ao fonte em migração centraldark-halo-main, NÃO ao ZIP Halo 0.1.8 documentado acima.
+Estes passos se referem ao owner versionado segredo-agente-remoto, NÃO ao ZIP Halo 0.1.8 documentado acima.
 
-1. No VS Code, abrir C:/CentralDark-Harnes-projeto/CentralDark-RemoteDesktop-Comander/centraldark-halo-main.
+1. No VS Code, abrir `CentralDark-Core/apps/modulos/segredo-agente-remoto/` no checkout autorizado. Resolver o caminho físico da instalação; não assumir a antiga pasta da Casa.
 2. Para editar o React e observar na hora: npm run dev; abrir http://127.0.0.1:1420/. O Vite aplica HMR aos componentes/CSS. Não criar Bridge.html.
 3. Para validar bandeja/cofre/overlays no Tauri, encerrar somente o Vite que serve este projeto na porta 1420. Nesta Casa, cargo/rustc existem em %USERPROFILE%\.cargo\bin, mas esse diretório não estava no PATH do terminal. Ajustar apenas a sessão do PowerShell: $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"; então executar npm run tauri -- dev. O Tauri passa a gerenciar Vite e reconstruir Rust ao alterar src-tauri. Não encerrar Hermes, Casa Agent ou outros processos do Windows.
 4. O modo navegador não persiste no DPAPI; "Permanecer conectado" precisa do runtime nativo e deve ser testado com login, reinício, refresh e logout.

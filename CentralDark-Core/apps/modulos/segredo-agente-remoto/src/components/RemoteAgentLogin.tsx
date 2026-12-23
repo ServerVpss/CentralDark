@@ -10,7 +10,7 @@ type AuthConfig = { url: string; publishableKey: string };
 type AgentRealtimeSession = { access_token?: string; refresh_token?: string; user?: { id?: string } };
 type RealtimeStateListener = (state: string) => void;
 /* #OBSERVACOES#
-@owner: centraldark-halo-main / RemoteAgentLogin
+@owner: segredo-agente-remoto / RemoteAgentLogin
 @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
 @last_updated: 2026-12-19T04:39:17.968Z
 @implementado: login, refresh e Realtime usam a mesma autoridade Supabase self-hosted do Gateway MCP.

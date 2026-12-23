@@ -1,4 +1,4 @@
-# #OBSERVACOES# @owner: centraldark-halo-main @doc_ref: docs/RELEASE.md
+# #OBSERVACOES# @owner: segredo-agente-remoto @doc_ref: docs/RELEASE.md
 # @last_updated: 2026-11-19T10:28:17Z
 # Receita do mesmo binario: all, -Monitor legado, -DisplayId auto Windows, janela/foreground.
 # Cua opcional; sem overlay Hermes. Conserva JSON legado sem alvo selecionado.
@@ -88,7 +88,7 @@ if ($DisplayId) {
 } elseif ($WindowTitle -or $WindowPid -or $ForegroundWindow) {
     if ($WindowTitle -or $ForegroundWindow) {
         # !RASTRO: janela real ou foreground, sem alterar o foco do aplicativo.
-        # @owner: centraldark-halo-main @doc_ref: docs/RELEASE.md
+        # @owner: segredo-agente-remoto @doc_ref: docs/RELEASE.md
         # O identificador Win32 acompanha o alvo; nao altera foco nem cursor.
         if (-not ('CentralDarkHaloWindowLookup' -as [type])) {
             Add-Type -TypeDefinition @'

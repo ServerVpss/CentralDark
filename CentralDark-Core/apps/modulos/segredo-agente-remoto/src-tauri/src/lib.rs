@@ -193,7 +193,7 @@ fn sync_overlays(app: &AppHandle) -> Result<Vec<WebviewWindow>, String> {
 }
 
 /// !RASTRO: estado legado ilumina todos; alvo explicito limita a unica janela/superficie.
-/// @owner centraldark-halo-main @doc_ref docs/RELEASE.md
+/// @owner segredo-agente-remoto @doc_ref docs/RELEASE.md
 /// @last_updated 2026-11-19T08:55:00Z
 fn render_state(app: &AppHandle, state: HaloState, target: &HaloTarget) {
     let windows = match sync_overlays(app) {

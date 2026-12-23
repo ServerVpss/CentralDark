@@ -246,7 +246,7 @@ Instalador ZIP legado Halo nao equivale ao NSIS v0.1.9.
 LAST_HALO_FOCUS_REVIEW_UTC=2026-11-19T09:06:53.084Z
 OWNER=src-tauri/src/lib.rs + src-tauri/src/halo_focus.rs + src-tauri/src/state.rs
 RECIPE_OWNER=scripts/windows/Test-State.ps1
-SOURCE=centraldark-halo-main (mesmo projeto de compilacao, sem daemon paralelo)
+SOURCE=segredo-agente-remoto (mesmo projeto de compilacao, sem daemon paralelo)
 OPENBOT_REFERENCE=https://github.com/nightly-labs/openbot/blob/main/docs/architecture/computer-use.md
 COPY_OF_OPENBOT_CODE=NONE
 
@@ -289,7 +289,7 @@ NEXT_CURSOR=FINISH_RELEASE_EXE_THEN_REAL_DEVICE_TARGET_TEST_AND_PRESERVE_OLD_BIN
 <!-- CENTRALDARK_HALO_ROV_PDF_GATE_20261119 -->
 ## ROV · Halo + Cua · descoberta Windows e foco visual (19/11/2026)
 
-@owner: centraldark-halo-main
+@owner: segredo-agente-remoto
 @recipe: scripts/windows/Test-State.ps1
 @pdf_gate: F:/CentralDark/docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/PDF-GATE-GLOBAL-CENTRALDARK.md
 @tlc23: F:/CentralDark/docs/CONSCIENCIA/04-MCP-E-CONECTORES/tlc23.pdf
@@ -372,7 +372,7 @@ em computador adicional e demonstrar selecao automatica por tarefa real.
 <!-- CENTRALDARK_HALO_CANONICAL_VISUAL_20261126 -->
 ## 26/11/2026 - Halo nativo oficial da Skill Mae (confirmacao humana)
 
-Owner de renderizacao: centraldark-halo-main, aplicativo ja em execucao.
+Owner de renderizacao: segredo-agente-remoto, aplicativo ja em execucao.
 A Skill Mae e os agentes reutilizam a entrada de estado existente do Halo;
 Cua e o atuador de mouse virtual e input; Blink e a sinalizacao do alvo.
 Nao criar outro aplicativo, renderer, cursor, daemon ou API concorrente.
@@ -410,7 +410,7 @@ duplicado. Medir latencia real; nao extrapolar ganho percentual.
 <!-- CENTRALDARK_RAGNAROK_CURSOR_MONITOR4_20261130 -->
 ## Cursor Ragnarok real no Monitor 4 — opt-in local
 
-Owner de lifecycle: `centraldark-halo-main`, o mesmo processo Tauri já responsável pelos monitores. Não existe daemon adicional.
+Owner de lifecycle: `segredo-agente-remoto`, o mesmo processo Tauri já responsável pelos monitores. Não existe daemon adicional.
 
 Quando `%APPDATA%\CentralDark\assets\ragnarok-cursor\metadata.json` e `ragnarok-default-monitor4.ani` existem e são válidos, o Halo acompanha apenas a posição física do ponteiro. Ao entrar nos bounds locais do Monitor 4, aplica o ANI materializado aos IDs padrão do cursor do Windows; ao sair, chama `SPI_SETCURSORS` para restaurar o esquema configurado pelo usuário. Panic, ExitRequested e `quit_app` também restauram antes de encerrar. Falta de asset/bounds válidos falha fechado e não altera cursor.
 
@@ -476,7 +476,7 @@ Contraprovas: WinForms Cursors.Hand usou cursor próprio e não reproduziu o ANI
 <!-- /CENTRALDARK_RAGNAROK_CLICK_ALL_MONITORS_20261130 -->
 ## Cursor do Agente Remoto — 60 px, restrito ao agent-control
 
-- Owner: centraldark-halo-main; componente RagnarokCursor montado somente em AgentWindowChrome, sem cursor global ou sprite sobreposto a interface.
+- Owner: segredo-agente-remoto; componente RagnarokCursor montado somente em AgentWindowChrome, sem cursor global ou sprite sobreposto a interface.
 - Seta e mao animadas: 60 x 60, hotspot (0,0), sequencias de 100 ms e 200 ms preservadas. Os oito quadros PNG usados pela implementacao aprovada na Casa ficam versionados em src/assets/ragnarok-cursor, por autorizacao expressa do CHEFE. Origem declarada nos metadados locais: Ragnarok Offline local GRF runtime; licenca externa nao verificada.
 - Prova local: Agente Remoto PID 3384; GetCursorInfo confirmou seta e mao customizadas de 60 x 60, hotspot 0,0, com quadros distintos enquanto o ponteiro permanecia parado. Fora da janela, STOCK_32512, 32 x 32. Bridge 9101 manteve PID 18188 e health ok. CHEFE aprovou o resultado visual.
 - Contraprova deste candidato sobre main 196f4bf9: npm run build (TypeScript + Vite) PASS com os mesmos arquivos do componente e os oito sprites usados na Casa. A montagem em App.tsx foi aplicada a main sem sobrescrever as demais alteracoes da copia local.

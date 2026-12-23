@@ -1,5 +1,5 @@
 //! !RASTRO: O Halo e o unico renderer do foco visual; Cua continua dono do cursor.
-//! @owner: centraldark-halo-main
+//! @owner: segredo-agente-remoto
 //! @doc_ref: docs/RELEASE.md
 //! @last_updated: 2026-11-19T08:55:00Z
 //! A geometria especifica de janela e validada no Windows (PID+HWND+foreground).
@@ -214,7 +214,7 @@ fn cua_path() -> Option<std::path::PathBuf> {
 }
 
 /// !RASTRO: Cua CLI nao pode abrir console nem tomar o foreground do alvo Halo.
-/// @owner: centraldark-halo-main @doc_ref: docs/RELEASE.md
+/// @owner: segredo-agente-remoto @doc_ref: docs/RELEASE.md
 /// @last_updated: 2026-11-19T09:33:00Z
 fn cua_command(driver: &std::path::Path) -> std::process::Command {
     let mut command = std::process::Command::new(driver);

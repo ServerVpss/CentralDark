@@ -70,7 +70,7 @@ Ao tocar uma funcao daqui para frente, o MESMO writer do owner cumpre:
 5. HUD_RASTRO: registrar owner, data, escopo, receipt, provas e NEXT_CURSOR
    na missao e funil vigentes; fazer readback do endereco.
 6. COMMIT_GATE: somente COM autorizacao do CHEFE, reconciliar C: com
-   F:\CentralDark\apps\modulos\centraldark-halo-main por diff sem perda,
+   o owner versionado `CentralDark-Core/apps/modulos/segredo-agente-remoto/` por diff sem perda,
    publicar codigo e documentos no mesmo commit permitido, executar CI,
    confirmar SHA e conteudo de main e atualizar o mesmo HUD.
 

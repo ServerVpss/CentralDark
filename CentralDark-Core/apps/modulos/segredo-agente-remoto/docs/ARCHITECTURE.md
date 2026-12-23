@@ -167,7 +167,7 @@ Delta mínimo nos mesmos owners:
 ### Agente Remoto — origem do motor Desktop Commander e plano de port nativo
 
 LAST_UPDATED_UTC=2026-11-15T04:14:35.517Z
-OWNER=centraldark-halo-main / src-tauri/src/lib.rs + src-tauri/src/session_vault.rs
+OWNER=segredo-agente-remoto / src-tauri/src/lib.rs + src-tauri/src/session_vault.rs
 SOURCE_FORK=https://github.com/ServerVpss/DesktopCommanderMCP
 SOURCE_UPSTREAM=https://github.com/wonderwhy-er/DesktopCommanderMCP
 SOURCE_SHA=bce370e9395f5bc74eda34913e5ae1dee48df8f8

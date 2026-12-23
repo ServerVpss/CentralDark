@@ -6,7 +6,7 @@ $Output = Join-Path $Root "dist\release"
 $Stage = Join-Path $Output "windows"
 $Zip = Join-Path $Output "CentralDark-Halo-Windows-x64-v$Version.zip"
 
-# #OBSERVACOES# @owner: centraldark-halo-main @doc_ref: docs/ARCHITECTURE.md
+# #OBSERVACOES# @owner: segredo-agente-remoto @doc_ref: docs/ARCHITECTURE.md
 # Guard the release stage before any destructive staging operation.
 $MissingTools = @("cargo", "pnpm") | Where-Object { -not (Get-Command $_ -ErrorAction SilentlyContinue) }
 if ($MissingTools.Count -gt 0) {

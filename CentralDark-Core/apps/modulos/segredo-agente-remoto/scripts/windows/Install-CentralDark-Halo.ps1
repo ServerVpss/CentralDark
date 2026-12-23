@@ -25,7 +25,7 @@ foreach ($Required in @($AppSource, $ManagerSource)) {
     if (-not (Test-Path $Required)) { throw "Release file is missing: $Required" }
 }
 
-# #OBSERVACOES# @owner: centraldark-halo-main @doc_ref: docs/ARCHITECTURE.md
+# #OBSERVACOES# @owner: segredo-agente-remoto @doc_ref: docs/ARCHITECTURE.md
 # SOURCE_FIRST_GATE: a renamed executable alone is not a rebuilt CentralDark Halo.
 $BuiltProduct = [Diagnostics.FileVersionInfo]::GetVersionInfo($AppSource).ProductName
 if ($BuiltProduct -ne "CentralDark Halo") {

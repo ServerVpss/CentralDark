@@ -49,7 +49,7 @@ impl HaloState {
 }
 
 /// !RASTRO: escopo fisico exclusivo do Halo. Sem alvo explicito, ALL legado.
-/// @owner centraldark-halo-main @doc_ref docs/RELEASE.md
+/// @owner segredo-agente-remoto @doc_ref docs/RELEASE.md
 /// @last_updated 2026-11-19T08:55:00Z
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
