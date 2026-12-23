@@ -52,18 +52,10 @@ operational_docs:
     role: contingency_plan
   - path: DELTA-CONTINUO.md
     role: delta_continuous
-  - path: FIO_3H_FLUXO.md
-    role: 3h_flow
-  - path: INSTALACAO.md
-    role: installation_guide
-  - path: _HANDOFF_CHRISTOFER_20260901.md
-    role: specific_handoff_archive
 security_scripts:
   owner: SOL
   files:
   - busca_profunda.sh
-  - recon.sh
-  - test_leak.py
   - varredura_chaves.sh
   - varredura_prod.sh
 monitoring_scripts:
@@ -78,16 +70,18 @@ utility_scripts:
   files:
   - analyze_workflows.py
   - central_horario.py
-  - payload_test.py
-  - probe.py
-  - script.js
+  - listar_tools_api.sh
 build_config:
   note: Ferramentas Node e processos preservados. Frontend Web raiz aposentado na PR #2319.
   files:
   - ecosystem.config.cjs
   - package.json
   - eslint.config.js
-  - style.css
+  - package-lock.json
+  - install.sh
+  - audio-player.html
+  - audio-player-sw.js
+  - audio-player.webmanifest
 rules:
   new_file_in_root:
     action: must_register
