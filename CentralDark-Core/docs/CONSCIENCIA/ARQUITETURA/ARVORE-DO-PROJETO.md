@@ -63,14 +63,14 @@ OPERACIONAL  roda · precisa de medição
 | `(raiz)` | 54 | portas de entrada dos motores | `LEIA-ME-IA.md` | CANÔNICO |
 | `infra` | 54 | VPS, deploy, containers | — | OPERACIONAL |
 | `.github` | 47 | workflows de CI, promoção | `autonomia-promocao.yml` | OPERACIONAL |
-| `.lovable` | 23 | memória do editor assistido | Lovable | DERIVADO |
+| `.lovable` | — | ponte do editor aposentada em 23/12/2026 | Histórico Git | APOSENTADO |
 | `.artifacts` | 15 | artefatos gerados | — | DERIVADO |
 | `.claude` | 12 | adaptador de autoload | `LEIA-ME-IA.md` | DERIVADO |
 | `evidence` | 11 | provas de rodada | — | CANÔNICO |
 | `mem` | 10 | memória persistida | — | DERIVADO |
 | `backups` | 9 | cópias | — | DERIVADO |
 | `desafios` | 7 | exercícios | — | DERIVADO |
-| `tools` · `tests` · `SEGURANCA` · `missoes` · `prompts` · `.cursor` · `.grok` · `tmp-hub-refactor` | 12 | apoio e adaptadores | — | vários |
+| `tools` · `tests` · `SEGURANCA` · `missoes` · `prompts` · `.cursor` · `.grok` | 12 | apoio e adaptadores | — | vários |
 
 ---
 

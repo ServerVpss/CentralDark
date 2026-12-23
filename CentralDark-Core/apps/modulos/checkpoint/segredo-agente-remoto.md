@@ -29,7 +29,7 @@ REPO: ServerVpss/CentralDark
 MAIN_BASE: 5737e152d71d65c64ec7703c662c084efa6177ea
 BOOT_BLOB: 6d374990c2d143f92a41affded3ea51950d37f69
 LEIA_BLOB: bf655a95352755ea97b519cec5a463d9397c31af
-OWNER_CURRENT: CentralDark-Core/apps/modulos/centraldark-halo-main
+OWNER_CURRENT: CentralDark-Core/apps/modulos/segredo-agente-remoto
 OWNER_TARGET: CentralDark-Core/apps/modulos/segredo-agente-remoto
 PR_RASTRO: 2236
 CHECKPOINT_PATH: CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md
@@ -160,3 +160,7 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
 ### Régua do FIXED_POINT
 
 100% dos critérios obrigatórios comprovados; pelo menos 30 cenários integrados; testes negativos, adversariais, regressão e mutação controlada; contraprova independente; teste real dos quatro monitores, release, instalação, atualização, rollback, rastreabilidade integral. Sem falso verde, sem afrouxar gates e sem contar SDK documentado como integrado. Ao concluir, gravar e verificar o snapshot final no Git antes de abrir a missão seguinte.
+
+## Delta de identidade — 2026-12-23 (PR #2319)
+
+Por ordem explícita do CHEFE, a árvore do owner `centraldark-halo-main/` foi movida integralmente para `segredo-agente-remoto/` no candidato de retirada dos módulos. Halo é função interna, não produto independente. Os arquivos do owner foram preservados; os links históricos a SHAs antigos continuam válidos. Reconciliar os consumidores ativos, paths de build/instalação e PR #2236 antes da promoção; nenhuma prova de build, Casa ou runtime foi produzida neste delta. FIXED_POINT=PENDENTE.

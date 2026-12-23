@@ -20,8 +20,8 @@ Este arquivo é um complemento específico do Claude. Ele não substitui `CLAUDE
 14. Leia `.agents/skills/centraldark-live-editing-fabric/SKILL.md`.
 15. Leia `docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.md`.
 16. Leia `.agents/skills/main-pinned-runtime-fast-path/SKILL.md`.
-17. Leia `MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.md`.
-18. Leia `.agents/skills/centraldark-hub-credential-control-plane/SKILL.md`.
+17. Leia `docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md`.
+18. Leia `.agents/skills/centraldark-operational-method/Skills/centraldark-hub-credential-control-plane/SKILL.md`.
 19. Confirme branch do workspace, ref inspecionada, SHA, ambiente, escopo, riscos, testes, prova, rollback e capacidade operacional carregada.
 20. Não altere nada antes de concluir o BOOT operacional.
 

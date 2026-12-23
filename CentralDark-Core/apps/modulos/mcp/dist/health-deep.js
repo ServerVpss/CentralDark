@@ -11,7 +11,6 @@ import { getCatalogSummary } from "./tools/core/tools-catalog.js";
 import { config } from "./config.js";
 import { log } from "./log.js";
 import { activeSseSubscribers, getSseDiagnostics } from "./admin.js";
-import { getHubMissionConsumerStatus } from "./hub-mission-consumer.js";
 import { getOperationalSnapshot } from "./operational-telemetry.js";
 const MCP_VERSION = "0.4.0-v2.2";
 const SERVICE_STARTED_AT = new Date().toISOString();
@@ -145,7 +144,6 @@ export async function healthDeep(req, res) {
         const disk = checkDisk(config.log.dir);
         const sse = getSseDiagnostics();
         const sseAtivas = activeSseSubscribers();
-        const hubConsumer = getHubMissionConsumerStatus();
         const operational = getOperationalSnapshot();
         // Dependências externas (checagem leve — sem network)
         const telegram = await checkTelegramSubsystem();
@@ -153,42 +151,12 @@ export async function healthDeep(req, res) {
             && checkSecret("MCP_ADMIN_PASSWORD").present;
         const githubOk = checkSecret("GITHUB_TOKEN").present
             || checkSecret("GH_TOKEN").present;
-        const now = Date.now();
-        const lastPollMs = hubConsumer.lastPollAt ? Date.parse(hubConsumer.lastPollAt) : NaN;
-        const bootStartedMs = Date.parse(SERVICE_STARTED_AT);
-        const bootAgeMs = Number.isFinite(bootStartedMs) ? Math.max(0, now - bootStartedMs) : null;
-        const pollStaleMs = Number.isFinite(lastPollMs) ? Math.max(0, now - lastPollMs) : null;
-        const explicitlyDisabled = hubConsumer.status === "disabled"
-            && hubConsumer.reason === "HUB_MISSION_CONSUMER_ENABLED=false";
-        const startingGrace = hubConsumer.status === "starting"
-            && hubConsumer.lastPollAt == null
-            && bootAgeMs !== null
-            && bootAgeMs < hubConsumer.pollMs * 6;
-        const pollFresh = pollStaleMs !== null && pollStaleMs < hubConsumer.pollMs * 6;
-        const hubConsumerOk = explicitlyDisabled || startingGrace || (hubConsumer.enabled === true
-            && hubConsumer.status !== "error"
-            && pollFresh);
+
         const dependencias = [
             checkDependencia("mcp_catalog", summary.toolCount > 0, { toolCount: summary.toolCount }),
             checkDependencia("oauth", oauthOk, { secretsPresentes: oauthOk }),
             checkDependencia("telegram_bot", telegram.ok, telegram.detalhe),
             checkDependencia("github_api", githubOk, { tokenPresente: githubOk }),
-            checkDependencia("hub_mission_consumer", hubConsumerOk, {
-                enabled: hubConsumer.enabled,
-                status: hubConsumer.status,
-                reason: hubConsumer.reason,
-                workerId: hubConsumer.workerId,
-                pollMs: hubConsumer.pollMs,
-                requestTimeoutMs: hubConsumer.requestTimeoutMs,
-                lastPollAt: hubConsumer.lastPollAt,
-                pollStaleMs,
-                bootAgeMs,
-                critical: true,
-                lastMissionId: hubConsumer.lastMissionId,
-                lastExecutionStatus: hubConsumer.lastExecutionStatus,
-                staleUnprovenCount: hubConsumer.staleUnprovenCount,
-                lastError: hubConsumer.lastError,
-            }),
             checkDependencia("sse", true, { conexoesAtivas: sseAtivas, eventosPorMinuto: sse.eventosPorMinuto, ultimoEventoHaMs: sse.ultimoEventoHaMs, status: "operacional" }),
             checkDependencia("disk_logs", disk.ok, disk),
             checkDependencia("memoria", rssMb < 512, { rssMb, heapMb }),
@@ -213,7 +181,6 @@ export async function healthDeep(req, res) {
             loadavg: os.loadavg(),
             sseAtivas,
             sse,
-            hubMissionConsumer: hubConsumer,
             operationalSnapshot: operational,
             dependencias,
             checks: dependencias.map(d => ({ key: d.nome, ok: d.ok, detail: d.detalhe })),
@@ -242,4 +209,3 @@ function legivelTempo(seg) {
         partes.push(`${m}min`);
     return partes.join(" ");
 }
-//# sourceMappingURL=health-deep.js.map

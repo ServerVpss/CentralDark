@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { win32 } from "node:path";
 
 // Reutiliza a abordagem EnumWindows/GetWindowThreadProcessId de
-// apps/modulos/centraldark-halo-main/scripts/windows/Test-State.ps1, sem
+// apps/modulos/segredo-agente-remoto/scripts/windows/Test-State.ps1, sem
 // executar esse script (que também escreve o estado do Halo).
 const SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
@@ -394,12 +394,18 @@ function Get-DocumentFacts([long]$hwnd, [int]$procPid) {
     try {
       $pattern = $element.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
       $value = $pattern.Current.Value
-    } catch { }
+    } catch {
+      [Console]::Error.WriteLine('NOTEPAD_VALUE_PATTERN_UNAVAILABLE')
+      $value = $null
+    }
     if ($null -eq $value) {
       try {
         $pattern = $element.GetCurrentPattern([System.Windows.Automation.TextPattern]::Pattern)
         $value = $pattern.DocumentRange.GetText(-1)
-      } catch { }
+      } catch {
+        [Console]::Error.WriteLine('NOTEPAD_TEXT_PATTERN_UNAVAILABLE')
+        $value = $null
+      }
     }
     if ($null -ne $value -and $value.Length -eq 0) { $facts.pristine = $true }
   }
@@ -533,8 +539,13 @@ async function invokePowerShell(run, env, script, extraEnv) {
   const exe = windowsPowerShell(env);
   if (!exe) throw new Error("WINDOWS_ROOT_INVALID");
   const encoded = Buffer.from(script, "utf16le").toString("base64");
-  const { stdout } = await run(exe, ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
+  const { stdout, stderr } = await run(exe, ["-NoLogo", "-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
     { windowsHide: true, timeout: 30000, maxBuffer: 2 * 1024 * 1024, env: { ...env, ...extraEnv } });
+  // Fixed diagnostic codes only; never forward raw UIA/PowerShell output.
+  const diagnosticCodes = new Set(["NOTEPAD_VALUE_PATTERN_UNAVAILABLE", "NOTEPAD_TEXT_PATTERN_UNAVAILABLE"]);
+  for (const line of String(stderr || "").split(/\r?\n/)) {
+    if (diagnosticCodes.has(line.trim())) console.warn(line.trim());
+  }
   return String(stdout || "").trim();
 }
 
