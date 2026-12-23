@@ -99,15 +99,15 @@ O cursor é de implementação do plano. Reparos já observados continuam com se
 |---|---|
 | Governança | `docs/CONSCIENCIA`, `AGENTS.md`, `LEIA-ME-IA.md` |
 | Agents/Skills/Tools | `apps/modulos/HERMES-CORE`, `.agents/skills`, `apps/modulos/mcp` |
-| Builder | `apps/modulos/Bolt`, `apps/modulos/artifacts-builder` |
-| Runtime | `apps/modulos/status`, `apps/modulos/mcp` |
+| Builder | Bolt e artifacts-builder aposentados; capacidade equivalente no Hermes a comprovar |
+| Runtime | `apps/modulos/HERMES-CORE`, `apps/modulos/mcp`; observabilidade em runtime a comprovar |
 | PRs | PR-mãe #1562, `.github/workflows` |
 | Evidence | `apps/modulos/fixed-point-fabric`, `apps/modulos/graph-panel`, `docs/CONSCIENCIA` |
 | VPS | `scripts`, `docs/CONSCIENCIA/05-SSH-VPS.md` |
-| Hub | `apps/modulos/hub`, `apps/modulos/elite-gateway` |
-| Desktop | `scripts/remote-bridge`, contrato híbrido do mapa |
+| Hub | Hub e elite-gateway aposentados; integrações vigentes via `apps/modulos/mcp` a medir |
+| Desktop | `scripts/remote-bridge`, `apps/modulos/segredo-agente-remoto`; contrato híbrido do mapa |
 | Voz | `docs/CONSCIENCIA/PROGRAMAS/HUD-VOZ-CONSULTA-VISUALIZACAO-20260924.md` |
-| Drive | `apps/modulos/pivete-sync` |
+| Drive | Pivete-sync aposentado; owner de integração vigente ainda pendente de prova |
 | Automação | `.github/workflows`, runtime Hermes; inventariar antes de criar jobs |
 | Channels | `apps/bot-telegram` |
 | Admin | `apps/instinto-superior/src/components/central/McpConsoleCentralDark.tsx`, `apps/instinto-superior/src/components/central/ObservabilidadeCentralDark.tsx`, `scripts/contas-admin` |

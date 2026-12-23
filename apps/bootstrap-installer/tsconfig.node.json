@@ -13,6 +13,6 @@
     "vite.config.ts",
     "scripts/release-feed-dev.ts",
     "src/lib/forja-observation.ts",
-    "../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
+    "src/lib/release-catalog-core.ts"
   ]
 }

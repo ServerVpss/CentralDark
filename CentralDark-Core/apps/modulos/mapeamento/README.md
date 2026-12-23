@@ -38,6 +38,8 @@ Nenhuma dessas visões pode inventar outro mapa.
 
 A label registra autorização de `SEGREDO/CHEFE` para a mudança protegida. Autorização permite a cirurgia; **não transforma automaticamente o alvo em consolidado**.
 
+Uma migração explícita de owner registrada em `forbidden_roots` com `preserve_names_on_approved_move=true` distingue nome antigo preservado de versão paralela nova. Exige autorização, raiz de origem existente na base e ausente no HEAD, destino novo e mapeado, mesmo caminho relativo e mesmo objeto Git. O caminho antigo permanece proibido. Cópia, arquivo novo, blob alterado ou falta de autorização continuam sujeitos à trava. A distinção é restrita à regra de nome, sem dispensar outras validações ou provas.
+
 ## Promoção para CONSOLIDADO
 
 Existem dois estados diferentes:

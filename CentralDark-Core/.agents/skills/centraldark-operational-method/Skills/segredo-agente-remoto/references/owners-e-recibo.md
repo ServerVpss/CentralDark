@@ -11,7 +11,7 @@ Repositorio `ServerVpss/CentralDark@main`. Caminhos relativos a `CentralDark-Cor
 | Cursor nativo Cua | `.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/scripts/blink_cursor.py` + `references/native-cursor.md` |
 | Mapa de monitores | `.agents/skills/centraldark-operational-method/scripts/Identify-CentralDarkMonitors.ps1` |
 | Continuidade de janelas | `.agents/skills/centraldark-operational-method/references/UI-MULTIJANELA-ROTAS-CACHE-20261030.md` |
-| Renderer e emissor | `apps/modulos/centraldark-halo-main/` (scripts/windows/Test-State.ps1, src-tauri/src/lib.rs, watcher.rs, halo_focus.rs) |
+| Renderer e emissor | `apps/modulos/segredo-agente-remoto/` (scripts/windows/Test-State.ps1, src-tauri/src/lib.rs, watcher.rs, halo_focus.rs) |
 | Aprendizados | `docs/CONSCIENCIA/APRENDIZADOS.md` |
 | Lembrancas | `docs/CONSCIENCIA/LEMBRANCAS/README.md` |
 
