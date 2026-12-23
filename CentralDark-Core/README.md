@@ -86,6 +86,8 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 
 **Corte complementar — 23/12/2026:** `tmp-hub-refactor`, `MODULES`, `WSL`, `EMERGENCIA`, `Remote-Tray`, `.lovable` e `_archive` da raiz do Core aposentados por ordem do CHEFE; histórico preservado no Git. Os scripts exclusivos de sincronização do frontend aposentado também foram retirados. O conhecimento de segurança permanece no contrato MCP; notificações permanecem no owner `docs/NOTIFY`. Não restaurar pastas antigas para satisfazer referências históricas.
 
+**Corte da raiz — 23/12/2026:** 26 arquivos avulsos aposentados; inventário 71 − 26 = 45. Consultar `ROOT-FILE-REGISTRY.json` e `ROOT-FILE-REGISTRY.md` para os arquivos remanescentes. O frontend antigo e as receitas de Bolt/Lovable não devem ser reconstruídos. Histórico no Git.
+
 ## Navegação operacional — Casa, Forja 1, GitHub e VPS
 
 > **Raiz descoberta em cada runtime, não por letra de disco.** Identificar a localização real do checkout, validar `git rev-parse --show-toplevel`, o remote Git, o HEAD e o owner consumidor. Histórico físico anterior pertence aos receipts datados; não define o caminho CURRENT da Casa, Hostinger, VM ou VPS. Presença de arquivo ≠ execução, skill carregada ou sync comprovado.
