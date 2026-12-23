@@ -361,7 +361,7 @@
       }
     },
     "build_config": {
-      "description": "Configuração de build, lint, bundler, TypeScript. Padrão do ecossistema Node/Vite.",
+      "description": "Configuração de ferramentas Node e processos preservados; aplicação Web raiz aposentada na PR #2319.",
       "files": {
         "ecosystem.config.cjs": {
           "role": "pm2_config_active",
@@ -381,38 +381,6 @@
         },
         "eslint.config.js": {
           "role": "linter_config",
-          "status": "standard"
-        },
-        "postcss.config.js": {
-          "role": "postcss_config",
-          "status": "standard"
-        },
-        "tailwind.config.ts": {
-          "role": "tailwind_config",
-          "status": "standard"
-        },
-        "tsconfig.json": {
-          "role": "typescript_config_base",
-          "status": "standard"
-        },
-        "tsconfig.app.json": {
-          "role": "typescript_config_app",
-          "status": "standard"
-        },
-        "tsconfig.node.json": {
-          "role": "typescript_config_node",
-          "status": "standard"
-        },
-        "vite.config.ts": {
-          "role": "bundler_config",
-          "status": "standard"
-        },
-        "vitest.config.ts": {
-          "role": "test_runner_config",
-          "status": "standard"
-        },
-        "components.json": {
-          "role": "shadcn_components",
           "status": "standard"
         },
         "style.css": {
@@ -488,10 +456,10 @@
     "core_files_immutable_without_chefe_approval": true
   },
   "stats": {
-    "total_root_files": 51,
+    "total_root_files": 43,
     "linked": 8,
     "now_linked": 23,
-    "standard": 16,
+    "standard": 8,
     "legacy": 7,
     "cleaned_this_commit": 8
   },

@@ -674,8 +674,9 @@ CHILD_MATCH_KEY=OWNER+SCOPE+CAPABILITY
 DIRECT_MAIN_FORBIDDEN_WHEN_COMPATIBLE_CHILD_IS_HEALTHY=true
 STALE_OR_CONFLICTING_CHILD_REQUIRES_RECEIPT_BEFORE_BYPASS=true
 MAIN_READBACK_MUST_RETURN_TO_CHILD_AND_HUD=true
-HUD_CURRENT_OWNER=apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx
-HUD_CURRENT_SOURCE=apps/modulos/Bolt/source/app/routes/api.github-stats.ts
+HUD_CURRENT_OWNER=PENDING_HARNESS_RECONCILIATION
+HUD_CURRENT_SOURCE=docs/HUD/README.md
+HUD_PROJECTION_RUNTIME_STATUS=NOT_PROVEN
 HUD_IS_CURRENT_PROJECTION=true
 HUD_IS_NOT_AUTHORITY=true
 CHECKLIST_DAILY_OWNER=HUD
@@ -2601,7 +2602,7 @@ A instância específica `CENTRALDARK · MISSÃO MCP` usa dez missões e o HUD e
 
 **É um modo de operação dos owners existentes, não outro modelo, app, cérebro, gateway ou permissão.** Quando o CHEFE pedir `ZENDRIVE CLI` ou interação direta com terminal, SOL/ChatGPT organiza a intenção como uma sessão CLI: identifica alvo, envia um comando por vez no terminal autorizado, lê retorno real, reconcilia e segue. Hermes continua executor/contraprovador na rota oficial; nunca presumir que uma conversa ChatGPT web é uma sessão API autenticada.
 
-**Owners para qualquer agente/Hermes consultar:** `skills/vs-code-restore/SKILL.md` (comando `centraldark.zendriveCli` na extensão `centraldark.centraldark-vscode-restore@0.1.1`, foco no terminal existente e eventos de shell sanitizados); `.agents/skills/centraldark-operational-method/Skills/centraldark-vscode-log-bridge/SKILL.md` no PR #1820 (coleta Casa); `apps/modulos/mcp/src/log-funnel.js` (um único funil); `apps/modulos/HERMES-CORE` (execução); `apps/modulos/elite-gateway/scripts/centraldark_omni_router.py` (alias Zendrive `zendrive-chatgpt-local`, historicamente simulado).
+**Owners para qualquer agente/Hermes consultar:** `skills/vs-code-restore/SKILL.md` (comando `centraldark.zendriveCli` na extensão `centraldark.centraldark-vscode-restore@0.1.1`, foco no terminal existente e eventos de shell sanitizados); `.agents/skills/centraldark-operational-method/Skills/centraldark-vscode-log-bridge/SKILL.md` no PR #1820 (coleta Casa); `apps/modulos/mcp/src/log-funnel.js` (um único funil); `apps/modulos/HERMES-CORE` (execução). O antigo alias de roteamento não é rota ativa. A seleção de modelos segue `docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md`.
 
 **Fluxo fixo:** `INTENÇÃO → JANELA/TERMINAL EXISTENTE → FOCO CONFIRMADO → COMANDO AUTORIZADO → READBACK → METADADO SANITIZADO → FUNIL ÚNICO → CONTRAPROVA → RECEIPT/NEXT_CURSOR`. Não criar outro Hermes/terminal automaticamente; não registrar comando, stdout, prompt, conversa, token ou cookie; não fingir execução se só houve envio. Se shell integration não estiver ativa, `UNKNOWN` só para essa captura; a Casa continua operável. Coletor atual é periódico (1 min), não streaming instantâneo.
 

@@ -84,7 +84,6 @@ let
       "apps/shared"
       "apps/bootstrap-installer/scripts/release-feed-dev.ts"
       "apps/bootstrap-installer/src"
-      "CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
       "scripts/build/desktop.mjs"
       "scripts/build/freshness.mjs"
       "scripts/build/frontend-common.mjs"

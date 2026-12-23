@@ -64,9 +64,9 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 **Regra de atualização deste índice:** registrar o SHA real do commit/receipt; o estado de outubro é histórico e não descreve automaticamente os runtimes atuais.
 <!-- /CENTRALDARK_LIVE_CONNECTION_CIRCUIT_20261026 -->
 
-# 🪬 CentralDark — Instinto Superior
+# 🪬 CentralDark — Hermes nativo
 
-**Uma CentralDark, um comando, vários módulos.** O **Instinto Superior** é a porta administrativa; o **Portal de Módulos** é a vitrine e entrada dos produtos; o **TelePainel** é um módulo dentro desse Portal. Hermes, CentralDarkBot, MCP, Omni Router, Hub de Contas e provedores têm owners internos e **não devem disputar o Admin**.
+**Lei da Subtração — 23/12/2026 (PR #2319):** por ordem expressa do CHEFE, com cópia anterior preservada pelo responsável, a aplicação Web React/Vite da raiz do Core (`src/`) foi aposentada integralmente, incluindo as duas árvores de TelePainel, CRM, Financeiro, WhatsApp e painel Hermes antigo. Seus build, inicialização, rotas e receitas exclusivas não são owners ativos. O motor e Desktop Hermes nativos, a landing Instinto Superior existente, MCP Core, OmniRoute, Composio, OpenCode, Telegram e os demais módulos autorizados permanecem. Não recriar o frontend aposentado para satisfazer links, testes ou projeções históricos. Referências antigas abaixo são históricas, não ordem de instalação, reativação ou deploy. Banco, credenciais e serviços externos não foram alterados.
 
 > **Para agentes e motores:** a única porta de boot da IA é [`LEIA-ME-IA.md`](LEIA-ME-IA.md), com `AGENTS.md` e os contratos da `main`. Este README organiza a identidade do produto; **não substitui os contratos operacionais**.
 
@@ -83,6 +83,8 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 <!-- /CENTRALDARK_VISUAL_README_POINTER_20261124 -->
 
 
+
+**Corte complementar — 23/12/2026:** `tmp-hub-refactor`, `MODULES`, `WSL`, `EMERGENCIA`, `Remote-Tray`, `.lovable` e `_archive` da raiz do Core aposentados por ordem do CHEFE; histórico preservado no Git. Os scripts exclusivos de sincronização do frontend aposentado também foram retirados. O conhecimento de segurança permanece no contrato MCP; notificações permanecem no owner `docs/NOTIFY`. Não restaurar pastas antigas para satisfazer referências históricas.
 
 ## Navegação operacional — Casa, Forja 1, GitHub e VPS
 
@@ -202,8 +204,8 @@ CONTABO / Linux — mesmas receitas, readback no destino autorizado
 | [centralldark.com](https://centralldark.com/) | **Portal de Módulos** — `src/paginas/portal-publico/pages/LandingCentralDark.tsx`, `Portal.tsx` | **REPUBLICAÇÃO PENDENTE**: o domínio respondeu HTTP 200, mas ainda encaminhava à interface legada do AionUi; HTTP 200 não prova o Portal publicado. |
 | `/portal`, `/telepainel/dashboard` | Catálogo de produtos e **TelePainel como módulo**, `src/app/rotas/rotas-telepainel.tsx`, `src/funcionalidades/telepainel/` | Código na `main`; publicação autenticada no domínio do Portal **ainda não medida**. |
 | [CentralDarkBot](https://github.com/ServerVpss/CentralDarkBot) | Fork do OpenBot; interface de agentes via ACP, com Hermes como executor previsto | **FORK CONFIRMADO; WEB PRÓPRIA E INSTALAÇÃO AINDA NÃO PROVADAS**. Web oficial: `openbot.run/app`, com conta/host do OpenBot. Serviços históricos permanecem fora deste delta de UI. |
-| Hub / OAuth / contas | `apps/modulos/hub/`, `apps/modulos/oauth-broker/`, `apps/instinto-superior/src/components/central/ConexoesCentralDark.tsx` | UI e backend com owners existentes; acesso individual a contas e provedores **não presumido**. |
-| Omni Router / Zendrive | `apps/modulos/elite-gateway/scripts/centraldark_omni_router.py`, launcher existente | **8099 OFFLINE** na última medição; recuperar o owner real PM2/systemd antes de tentar iniciar outro. |
+| Conexões e contas | Hermes e Composio; MCP Core para administração | Os antigos módulos de hub/OAuth foram retirados do candidato. Usar somente conectores autorizados e autenticação comprovada; bindings específicos permanecem pendentes. |
+| OmniRoute oficial | `infra/easypanel/omniroute/` e `docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md` | Instalação e transporte privado registrados; inferência e MCP administrativo têm aceite separado. Não restaurar o roteador próprio. |
 
 **Verdade da publicação:** o Admin já saiu da origem temporária Lovable e é servido **pela VPS**, com SSR local e Caddy. O build reproduzível do Instinto está na `main` no [commit `7f25ad2`](https://github.com/ServerVpss/CentralDark/commit/7f25ad2a6479d6de80858e345c878bb38b70b0d0) via `npm run build:vps`, corrigindo a dependência circular sem retirar CSRF. Verificar serviço, conteúdo, assets, autenticação e contraprova por rota: **`DOCUMENTED != EXECUTED` e `MERGED != DEPLOYED`**.
 
@@ -277,7 +279,7 @@ Texto legado conflitante perde para o owner canônico.
 
 > ⚠️ **DESIGN EM RECONCILIAÇÃO — preservar owners e evitar recoloração automática**
 >
-> O design **Esmeralda / Sistema 3D Tátil** foi documentado como regra global no período TelePainel; a UI atual do Instinto Superior possui identidade própria, já publicada. Este README **não revoga o owner histórico de design** e **não autoriza recolorir o Instinto**. Manter os tokens existentes onde são usados e resolver a divergência com `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md`, `.lovable/memory/design/sistema-3d-tatil.md` e o código visual do Instinto, antes de mexer na UI.
+> O design **Esmeralda / Sistema 3D Tátil** foi documentado como regra global no período TelePainel; a UI atual do Instinto Superior possui identidade própria, já publicada. Este README **não revoga o owner histórico de design** e **não autoriza recolorir o Instinto**. Manter os tokens existentes onde são usados e resolver a divergência com `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e o código visual do Instinto, antes de mexer na UI.
 
 > 🎴 **PADRÃO OFICIAL DE NOTIFICAÇÃO TELEGRAM: Card Hermes v1.2**
 >

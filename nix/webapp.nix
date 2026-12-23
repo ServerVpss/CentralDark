@@ -9,7 +9,6 @@ hermesNpmLib.buildPnpmPackage {
     "apps/shared"
     "apps/bootstrap-installer/scripts/release-feed-dev.ts"
     "apps/bootstrap-installer/src"
-    "CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts"
     "scripts/build/webapp.mjs"
     "scripts/build/node-deps.mjs"
     "scripts/build/node-deps-lock.mjs"
