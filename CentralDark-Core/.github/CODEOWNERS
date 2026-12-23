@@ -13,7 +13,6 @@
 # Cérebro / regras persistentes das IAs
 /.claude/**                             @ServerVpss
 /.agents/**                             @ServerVpss
-/.lovable/**                            @ServerVpss
 
 # CI/CD e infra crítica
 /.github/**                             @ServerVpss

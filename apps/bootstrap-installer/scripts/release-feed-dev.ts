@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
-import { RELEASE_SOURCES, parseReleases } from '../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog'
+import { RELEASE_SOURCES, parseReleases } from '../src/lib/release-catalog-core'
 
 // Reuse the existing public catalog transport in both local DEV surfaces.
 // Only the five allowlisted public sources; no token, arbitrary URL, or mutation.

@@ -88,7 +88,9 @@ Cada adaptador aponta para `LEIA-ME-IA.md` e identifica apenas a superfície. N�
 
 ## Build Config (padrão Node/Vite — não requer binding especial)
 
-`ecosystem.config.cjs` · `package.json` · `eslint.config.js` · `postcss.config.js` · `tailwind.config.ts` · `tsconfig*.json` · `vite.config.ts` · `vitest.config.ts` · `components.json` · `style.css`
+`ecosystem.config.cjs` · `package.json` · `eslint.config.js` · `style.css`
+
+Aplicação Web raiz aposentada na PR #2319; configurações exclusivas Vite, Vitest, Tailwind, PostCSS e TypeScript do frontend retiradas.
 
 ## IDE Config
 

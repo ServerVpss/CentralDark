@@ -24,11 +24,11 @@ canonical_profile:
   session_is_profile: false
 
 canonical_owners:
-  memory_api: apps/modulos/memoria-api/
+  memory_api: RETIRED_NO_ACTIVE_ENDPOINT
   memory_linker: scripts/memory-linker/
   knowledge_compiler: .agents/skills/knowledge-compiler/
   graph_panel: apps/modulos/graph-panel/
-  graph_runtime_source: apps/modulos/status/graph-data.json
+  graph_runtime_source: apps/modulos/graph-panel/data/graph-data.json
   graph_projection_writer: scripts/grafo-vivo/obsidian-nota.mjs
   brain_graph_primary: docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md
   brain_graph_legacy_compat: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"

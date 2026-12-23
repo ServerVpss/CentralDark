@@ -73,6 +73,12 @@
       "path": "docs/CONSCIENCIA/BRAIN/",
       "canonical": "docs/BRAIN/",
       "reason": "segunda árvore de memória sem consumidores ativos"
+    },
+    {
+      "path": "apps/modulos/centraldark-halo-main/",
+      "canonical": "apps/modulos/segredo-agente-remoto/",
+      "reason": "Renomeação autorizada na PR #2319. Raiz antiga proibida; conservar somente nomes preexistentes de arquivos cuja identidade Git permaneceu igual.",
+      "preserve_names_on_approved_move": true
     }
   ],
   "historical_roots": [
@@ -88,9 +94,7 @@
     "docs/CONSCIENCIA/REGISTRO-GUARDIAO-DECISOR-V3.md",
     "docs/CONSCIENCIA/REGRA-OFICIAL-GUARDIAO-V2-ANALISTA.md",
     "docs/CONSCIENCIA/04-MCP-E-CONECTORES/ARQUITETURA-MCP-V2.md",
-    "apps/modulos/elite-gateway/scripts/",
     "apps/modulos/graph-panel/public/",
-    "apps/modulos/hub/README.md.hub-antigo",
     "apps/modulos/mcp/tsconfig.json.bak.20260705-170747",
     "apps/modulos/obsidian-plugin-grafo-vivo/PLANO-ENXAME-v0.3+.md",
     "backups/",
@@ -122,7 +126,6 @@
       "id": "arsenal",
       "label": "ARSENAL",
       "paths": [
-        "apps/modulos/arsenal-openai-adapter/",
         "docs/CONSCIENCIA/ARSENAL/"
       ]
     },
@@ -147,7 +150,6 @@
       "id": "memoria",
       "label": "MEMÓRIA",
       "paths": [
-        "apps/modulos/memoria-api/",
         "docs/CONSCIENCIA/",
         "docs/CONSCIENCIA/LEMBRANCAS/"
       ]
@@ -157,21 +159,14 @@
       "label": "EXECUÇÃO",
       "paths": [
         "apps/modulos/mcp/",
-        "apps/modulos/elite-gateway/",
-        "apps/modulos/elite-anthropic-proxy/",
-        "apps/modulos/proxy/",
-        "apps/modulos/lovable-proxy/",
-        "apps/modulos/artifacts-builder/"
+        "apps/modulos/segredo-agente-remoto/"
       ]
     },
     {
       "id": "logistica",
       "label": "LOGÍSTICA",
       "paths": [
-        "scripts/webhook/",
-        "apps/modulos/pivete-sync/",
-        "apps/modulos/oauth-broker/",
-        "apps/modulos/status/"
+        "scripts/webhook/"
       ]
     }
   ],
@@ -227,24 +222,9 @@
       "reason": "Bot central restaurado e testado"
     },
     {
-      "path": "apps/modulos/status/",
-      "since": "2026-07-02",
-      "reason": "Página oficial de status consolidada"
-    },
-    {
-      "path": "apps/modulos/Bolt/",
-      "since": "2026-07-02",
-      "reason": "Construtor oficial"
-    },
-    {
       "path": "apps/modulos/graph-panel/",
       "since": "2026-07-02",
       "reason": "Painel de grafo consolidado"
-    },
-    {
-      "path": "apps/modulos/elite-anthropic-proxy/",
-      "since": "2026-07-02",
-      "reason": "Proxy legado protegido"
     },
     {
       "path": "scripts/webhook/",
@@ -272,11 +252,6 @@
       "reason": "Agentes e skills"
     },
     {
-      "path": ".lovable/",
-      "since": null,
-      "reason": "Ponte Lovable"
-    },
-    {
       "path": "infra/caddy/",
       "since": null,
       "reason": "Roteamento de subdomínios"
@@ -302,64 +277,19 @@
       "reason": "Fonte oficial do mapa vivo"
     },
     {
-      "path": "apps/modulos/memoria-api/",
-      "since": "2026-07-05",
-      "reason": "API de memória consolidada"
-    },
-    {
-      "path": "apps/modulos/oauth-broker/",
-      "since": "2026-07-05",
-      "reason": "OAuth Broker consolidado"
-    },
-    {
-      "path": "apps/modulos/arsenal-openai-adapter/",
-      "since": "2026-07-05",
-      "reason": "Adapter do Conselho consolidado"
-    },
-    {
-      "path": "apps/modulos/elite-gateway/",
-      "since": "2026-07-05",
-      "reason": "Gateway Elite consolidado"
-    },
-    {
-      "path": "apps/modulos/artifacts-builder/",
-      "since": "2026-07-05",
-      "reason": "Builder consolidado"
-    },
-    {
-      "path": "apps/modulos/proxy/",
-      "since": "2026-07-05",
-      "reason": "Proxy de IA consolidado"
-    },
-    {
-      "path": "apps/modulos/lovable-proxy/",
-      "since": "2026-07-05",
-      "reason": "Proxy Lovable consolidado"
-    },
-    {
-      "path": "src/apps/modulos/telepainel/",
-      "since": "2026-07-05",
-      "reason": "TelePainel consolidado (caminho real; a casca apps/modulos/telepainel era gitlink orfao)"
-    },
-    {
-      "path": "apps/modulos/hub/",
-      "since": "2026-07-05",
-      "reason": "HUB consolidado"
-    },
-    {
       "path": "apps/modulos/clone-deck/",
       "since": "2026-07-05",
       "reason": "Clone-deck consolidado"
     },
     {
-      "path": "apps/modulos/pivete-sync/",
-      "since": "2026-07-05",
-      "reason": "Sincronizador consolidado"
-    },
-    {
       "path": "apps/modulos/obsidian-plugin-grafo-vivo/",
       "since": "2026-07-05",
       "reason": "Plugin do Grafo Vivo consolidado"
+    },
+    {
+      "path": "apps/modulos/segredo-agente-remoto/",
+      "since": "2026-12-23",
+      "reason": "Owner renomeado por ordem do CHEFE; validacao de referencias e runtime pendente"
     }
   ]
 }

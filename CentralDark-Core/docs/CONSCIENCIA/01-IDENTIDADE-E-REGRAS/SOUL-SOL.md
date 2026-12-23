@@ -1442,7 +1442,7 @@ BRAIN_GRAPH_IS_DERIVED_NOT_AUTHORITY=true
 BRAIN_GRAPH_FRESHNESS_KEY=GRAPH_FINGERPRINT
 STALE_BRAIN_GRAPH_IS_NOT_CURRENT=true
 BRAIN_GRAPH_SINGLE_WRITER=scripts/grafo-vivo/obsidian-nota.mjs
-BRAIN_GRAPH_SOURCE=apps/modulos/status/graph-data.json
+BRAIN_GRAPH_SOURCE=apps/modulos/graph-panel/data/graph-data.json
 BRAIN_GRAPH_PRIMARY=docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md
 BRAIN_GRAPH_LEGACY_COMPAT=docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md
 ONE_SYSTEM_ONLY=true
@@ -1937,7 +1937,7 @@ CANONICO → ARTEFATO
 MERMAID != VERDADE
 ```
 
-Donos: `docs/CONSCIENCIA/METACOGNICAO-OPERACIONAL.md`, `.agents/skills/meta-lupa/SKILL.md`, `scripts/memory-linker/`, `scripts/grafo-vivo/`, `apps/modulos/artifacts-builder/`.
+Donos: `docs/CONSCIENCIA/METACOGNICAO-OPERACIONAL.md`, `.agents/skills/meta-lupa/SKILL.md`, `scripts/memory-linker/`, `scripts/grafo-vivo/`.
 
 ### 7.5 Proof DAG e Human Gate
 
@@ -2768,7 +2768,8 @@ Consumidores operacionais CURRENT `CENTRALDARK_AI_BOOT.yaml`, `CONTRACT.yml` e `
 LEGACY_PR_MOTHERS_PROTECTED=#1562,#1757
 PR_MOTHER_ROLE=RETIRED
 NO_NEW_PR_MOTHER=true
-HUD_CURRENT_OWNER=apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx
+HUD_CURRENT_OWNER=PENDING_HARNESS_RECONCILIATION
+HUD_PROJECTION_RUNTIME_STATUS=NOT_PROVEN
 CHECKLIST_DAILY_OWNER=HUD
 RECEIPTS_OWNER=repository
 SHELL_IS_MUTABLE=true

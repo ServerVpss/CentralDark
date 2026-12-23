@@ -518,13 +518,42 @@ export function validarMudanca({ repoRoot, baseSha, headSha, approved = false, m
   }
 
   const mappedModules = moduleRootsFromMap(map);
+  // Um nome preexistente, movido com seu owner, não é uma nova versão.
+  // A autorização, a ausência da raiz antiga e a identidade Git do arquivo
+  // são necessárias; esta distinção não altera as demais travas.
+  const preservesExistingName = (item) => {
+    if (!approved || !/^[AR]/.test(item.status)) return false;
+    for (const move of map.forbidden_roots || []) {
+      if (move.preserve_names_on_approved_move !== true) continue;
+      const from = normalizarCaminho(move.path);
+      const to = normalizarCaminho(move.canonical);
+      if (!/^apps\/modulos\/[^/]+\/$/.test(from) || !/^apps\/modulos\/[^/]+\/$/.test(to)) continue;
+      if (!item.file.startsWith(to) || from === to) continue;
+      const oldName = from.slice(MODULES_ROOT.length, -1);
+      const newName = to.slice(MODULES_ROOT.length, -1);
+      if (mappedModules.has(oldName.toLocaleLowerCase('en-US')) ||
+          !mappedModules.has(newName.toLocaleLowerCase('en-US')) ||
+          !existedAt(repoRoot, diffBaseSha, oldName) ||
+          existedAt(repoRoot, diffBaseSha, newName) ||
+          existedAt(repoRoot, headSha, oldName)) continue;
+      try {
+        const previous = from + item.file.slice(to.length);
+        const oldOid = gitObjectOidAt(repoRoot, diffBaseSha, previous);
+        const newOid = gitObjectOidAt(repoRoot, headSha, item.file);
+        if (FULL_SHA.test(oldOid) && oldOid === newOid) return true;
+      } catch (error) {
+        avisos.push(`migração sem prova Git para ${item.file}: identidade indisponível`);
+      }
+    }
+    return false;
+  };
   const newModules = new Set();
   for (const item of changed) {
     const added = /^[ARC]/.test(item.status);
     if (added && !isHistorical(item.file, map)) {
       if (temSegmentoAdjacenteDuplicado(item.file)) erros.push(`novo caminho repete segmento: ${item.file}`);
       const segments = item.file.split('/');
-      if (segments.some(segment => PARALLEL_NAME.test(segment))) erros.push(`novo caminho parece versão paralela: ${item.file}`);
+      if (segments.some(segment => PARALLEL_NAME.test(segment)) && !preservesExistingName(item)) erros.push(`novo caminho parece versão paralela: ${item.file}`);
       for (const forbidden of map.forbidden_roots || []) {
         if (isUnder(item.file, forbidden.path)) erros.push(`novo caminho usa raiz proibida ${forbidden.path}: ${item.file}`);
       }
