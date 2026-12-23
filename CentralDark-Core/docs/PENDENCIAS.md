@@ -1252,6 +1252,21 @@ Endereço comercial escolhido: `https://mcp.centralldark.com/api/mcp`. O mesmo d
 
 **Prioridade imediata do CHEFE:** primeiro homologar a conexão comercial via MCP no Linux/VPS, com o par autorizado, uma ferramenta inofensiva de leitura/diagnóstico e o resultado efetivo recebido pelo cliente. Distinguir conexão, catálogo e execução: anúncio de ferramentas, HTTP 200 ou recibo de encaminhamento sem resultado não constituem aceite da execução. O CHEFE relata que o aplicativo já está funcionando e considera que pode faltar apenas a execução de ferramentas; esta é a hipótese de trabalho, não uma causa confirmada nem um percentual técnico medido. Uma vez comprovado o percurso no Linux, reutilizar o mecanismo validado na integração do aplicativo Windows da Casa. Confirmar a manutenção da conexão, o retorno da ferramenta e a experiência nativa sem exigir terminal manual. Não reiniciar, alterar DNS, mudar autorização ou publicar versões por efeito deste registro. Conservar o Bot no seu próprio fio.
 
+
+<!-- CENTRALDARK_AGENTE_REMOTO_AUTORIA_E_MODALIDADES_20261222 -->
+###### B.2 — Desenvolvimento próprio, capacidades comprovadas e inteligência substituível (CHEFE, 22/12/2026)
+
+**Autoria e identidade do produto:** o CHEFE distingue o servidor Commander, que reaproveita o fork Desktop Commander, do aplicativo Segredo Agente Remoto, desenvolvido por ele e pela sua equipe com a identidade e as capacidades da CentralDark. Preservar o valor das implementações próprias e as licenças dos componentes de terceiros; esta declaração registra a origem informada pelo CHEFE, não uma auditoria jurídica de propriedade intelectual nem afirmação de exclusividade mundial. O aplicativo, componente cliente do par comercial, reúne conexão e execução local, interface interativa/chat, Halo, Cua, cursor virtual, driver e recursos autorizados de trabalho, conforme o que for comprovado no owner existente. Não vender como pronta uma capacidade apenas descrita ou demonstrada isoladamente.
+
+**Separar pensar de executar:** funções programadas podem receber solicitações, executar tarefas autorizadas e devolver resultados e estado sem necessariamente chamar um modelo de IA. Mensagens de terminal podem ser eventos de protocolo, logs ou saídas de funções; não comprovam uma conversa entre modelos. O modelo interpreta intenções e escolhe capacidades quando necessário; a execução determinística pertence ao aplicativo/motor existente. Não pressupor conhecer toda a implementação do serviço remoto proprietário de terceiros, nem prometer ausência de custo de IA quando a tarefa exigir um modelo.
+
+**Duas modalidades de uso do mesmo produto:**
+- **Externa:** o cliente utiliza sua própria inteligência ou cliente MCP compatível, como ChatGPT, Claude ou Gemini quando efetivamente suportado; conecta o Commander MCP contratado, que se comunica com o Agente Remoto pareado em seu dispositivo autorizado. Não precisa conectar diretamente uma conta de IA no aplicativo remoto, nem contratar Hermes.
+- **Integrada:** o cliente abre o chat/interface do Segredo Agente Remoto e conecta um provedor/modelo compatível por integração oficial e autorização própria, conforme as capacidades e o plano contratado. A assinatura de um chat de terceiro não concede automaticamente acesso à sua API; validar modalidades de autenticação, disponibilidade, limites e cobrança de cada provedor. Hermes personalizado permanece uma oferta opcional. As duas modalidades reaproveitam o mesmo aplicativo e as capacidades locais pertinentes, sem criar um segundo motor ou tornar uma integração obrigatória para a outra.
+
+**Valor comercial:** tornar reutilizável no computador autorizado do cliente a experiência de trabalho que o CHEFE está comprovando na Casa, com a inteligência que ele escolher, mantendo as ferramentas e métodos próprios. O aplicativo pode iniciar e manter a conexão por baixo da interface na bandeja, sem exigir digitação manual de NPX remote, mas preservar o terminal para quem preferir. Provar cada capacidade com teste, resultado real, autorização e recibo antes de disponibilizá-la. Medir custo-benefício, consumo de modelos, latência, estabilidade e necessidade de alternar aplicativos; não prometer economia, crédito gratuito ou equivalência integral antes de medir. A ordem vigente continua Linux/VPS primeiro, execução real de ferramenta de leitura, depois integração comprovada no Windows.
+<!-- /CENTRALDARK_AGENTE_REMOTO_AUTORIA_E_MODALIDADES_20261222 -->
+
 ##### C — Inteligência cristalizada e contratação por capacidade
 
 O Hermes aprende o jeito de trabalhar do CHEFE: intenção, planejamento, memória, métodos, conhecimento, tarefas, coordenação e resultados verificáveis. A CentralDark disponibiliza aos usuários autorizados a experiência dessa inteligência pela API existente, com contexto e permissões próprios de cada usuário. A integração com o Bot, Commander, CRM ou outro aplicativo é opcional, conforme o contrato comercial. O cliente pode usar o produto contratado em interfaces compatíveis, inclusive conversar com um agente autorizado em seu próprio ambiente, sem instalar todo o Core privado.
@@ -1267,6 +1282,13 @@ Exemplos de oferta, sem fixar preço, quantidade de ferramentas ou franquia:
 ##### D — Supabase: conta, planos e assinatura
 
 Reutilizar o Supabase e os owners existentes. Mapear antes de criar tabelas novas; separar dados específicos de cada produto e preservar a identidade comum quando a integração for compatível. A estrutura abaixo é lógica, não nomes de tabelas confirmados: usuários/identidade, catálogo de produtos, planos, assinatura e vigência, capacidades contratadas, vínculo de dispositivos autorizados, consumo e histórico de alterações. O login reconhece a conta e o produto contratado; o acesso efetivo é limitado às capacidades da assinatura válida. Uma conta pode possuir vários produtos, sem comprar tudo obrigatoriamente. Preservar dados, sessões e permissões distintos de clientes; cancelamento, vencimento e revogação afetam o acesso correspondente, não outros contratos. O banco local e os mecanismos próprios do Bot não devem ser substituídos por suposição; a integração de identidade e assinaturas com Supabase ainda deve ser validada por produto. Não executar migrações nem criar tabelas por esta nota.
+
+
+<!-- CENTRALDARK_LICENCA_VINCULO_DISPOSITIVO_20261222 -->
+###### D.1 — Licença e vínculo de dispositivo (Hardware Binding)
+
+Direção comercial do CHEFE: reconhecer usuário, assinatura vigente e dispositivo pareado; permitir franquias/quantidade de dispositivos conforme o plano. Avaliar HWID (identificador de hardware), identificador de instalação e, quando pertinente, identificador do disco como sinais auxiliares de vinculação da licença. Um identificador de hardware isolado não autentica nem autoriza uma sessão; não tratá-lo como inviolável ou como proteção suficiente. Reutilizar a identidade e o pareamento nativos, preservar consentimento, minimizar dados pessoais de hardware e prever troca legítima de computador/disco, revogação e recuperação do vínculo. Não coletar identificadores adicionais sem finalidade e base de autorização. O objetivo é proteger a contratação e impedir uso indevido da licença, não impedir a manutenção legítima do dispositivo. Modelagem final, campos, políticas e testes ainda pendentes; nenhum schema, integração ou mecanismo de licenciamento novo foi implantado por este registro.
+<!-- /CENTRALDARK_LICENCA_VINCULO_DISPOSITIVO_20261222 -->
 
 ##### E — Harness: a central do CHEFE, em casa e na rua
 
@@ -1295,6 +1317,15 @@ Inspeção somente leitura na VPS Contabo em 22/12/2026 (Bahia), recibo de proce
 - MAIN do Bot consultada: [892e81b62007](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/892e81b62007eb2260f194fd413bb03983b05325). [PR #7](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/7) aberta, HEAD igual ao DEV medido; escopo de CI para uso confiável de runner dedicado. A revisão instalada não é a MAIN nem o HEAD do PR. Canal próprio de publicação permanece objetivo; a consulta de latest release retornou 404, o que não prova ausência de todos os releases.
 - OpenPanel (dashboard, API, worker, Caddy, Redis, bancos, Geo), Signal e TURN observados em execução na infraestrutura do Bot. Signal/TURN e Geo reportaram healthy. Não inferir teste integral de login, assinatura, automação, domínio comercial ou integração Hermes/Supabase a partir de processos ativos.
 - Nenhum reinício, atualização, deploy, alteração de arquivos, autenticação, conta ou banco do Bot realizado nesta leitura. Prosseguir no owner próprio do Bot, preservando a frente atual do PR #7 e as alterações locais, sem absorvê-lo fisicamente pelo Core.
+
+
+<!-- CENTRALDARK_ANTECIPAR_VOLTAR_AO_FUTURO_20261222 -->
+###### H.1 — !ANTECIPAR — Voltar ao Futuro: visão empresarial cumulativa
+
+**Filosofia do CHEFE (22/12/2026):** registrar hoje cada capacidade, possibilidade comercial, conexão e melhoria que ele consegue enxergar na arquitetura, para conservar a intenção e orientar as decisões futuras. O que for construído depois poderá ser melhor que a visão inicial; aperfeiçoar o plano sem esquecer sua origem. Não confundir antecipação com obrigação de executar tudo imediatamente ou previsão de sucesso garantido.
+
+Aplicar !ANTECIPAR e !EVOLVE no mesmo plano comercial e owners existentes: (1) identificar oportunidade e função; (2) distinguir fato comprovado, hipótese, intenção e implantação; (3) registrar origem, dependências, critério de aceite e próximo passo; (4) aproveitar a arquitetura e as provas existentes antes de criar; (5) confrontar a visão com o estado real, medir e incorporar o ganho comprovado; (6) preservar o histórico e ajustar somente o que mudar a decisão. Uma possibilidade registrada permanece futura ou pendente até prova adequada. A documentação não autoriza automaticamente compra, execução, deploy, migração ou comercialização. A memória de conversa complementa, mas não substitui o registro canônico deste item 62. Não criar outro plano, banco, catálogo ou diário concorrente. CHEFE define a visão; os agentes coordenam e executam escopos autorizados; a realidade julga o resultado.
+<!-- /CENTRALDARK_ANTECIPAR_VOLTAR_AO_FUTURO_20261222 -->
 
 ##### I — 🎮 Campanha comercial e critérios de vitória
 
