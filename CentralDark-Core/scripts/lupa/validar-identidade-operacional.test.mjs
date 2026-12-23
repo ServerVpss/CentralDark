@@ -205,21 +205,6 @@ function validRepo() {
     "A rota NÃO concatena mais docs/CONSCIENCIA/PIVETE-IA/*.md",
   ].join("\n"));
 
-  write(root, "apps/modulos/WebUI/custom-css/pivete-invocacao.js", [
-    "const mode = 'CANONICAL_CONTEXT_ALLOWLIST';",
-    "const authority = 'SEGREDO/CHEFE = humano e autoridade final';",
-    "const executor = 'HERMES = executor, preservação e continuidade';",
-    "localStorage.removeItem('pivete_system_prompt');",
-  ].join("\n"));
-
-  write(root, "apps/modulos/WebUI/custom-css/pivete-persona.json", JSON.stringify({
-    system_prompt_strategy: "canonical_allowlist",
-    authority: "SEGREDO/CHEFE",
-    coordinator: "SOL",
-    executor: "HERMES",
-    legacy_sources_excluded: ["docs/CONSCIENCIA/PIVETE-IA/*.md"],
-  }, null, 2));
-
   write(root, "apps/modulos/pivete-sync/pivete-sync.mjs", [
     "LEGACY_SYNC_DISABLED_CANONICAL_GIT_ONLY",
     "GIT_CANONICAL=true",
@@ -396,13 +381,13 @@ test("loader antigo por glob é bloqueado", () => {
 
 test("estratégia de concatenação total é bloqueada", () => {
   const root = validRepo();
-  write(root, "apps/modulos/WebUI/custom-css/pivete-persona.json", JSON.stringify({
-    system_prompt_strategy: "concat_all_files_in_order",
-    authority: "SEGREDO/CHEFE",
-    coordinator: "SOL",
-    executor: "HERMES",
-    legacy_sources_excluded: ["docs/CONSCIENCIA/PIVETE-IA/*.md"],
-  }));
+  write(root, "apps/modulos/elite-gateway/scripts/pivete_routes.py", [
+    "CANONICAL_CONTEXT",
+    "CANONICAL_CONTEXT_ALLOWLIST",
+    'status = {"authority": "SEGREDO/CHEFE", "executor": "HERMES"}',
+    "A rota NÃO concatena mais docs/CONSCIENCIA/PIVETE-IA/*.md",
+    'strategy = "concat_all_files_in_order"',
+  ].join("\n"));
   const report = runValidation({ repoRoot: root });
   assert.equal(report.ok, false);
   assert.equal(report.findings.some((f) => f.code === "LOADER_CONCAT_ALL_PIVETE_FILES"), true);
