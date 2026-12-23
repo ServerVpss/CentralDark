@@ -106,7 +106,7 @@ Todo motor entra pela mesma porta. Nome de modelo não muda o contrato.
 | `AGENTS.md` | contrato geral dos agentes |
 | `CLAUDE.md` · `CHATGPT.md` · `CODEX.md` · `GEMINI.md` | adaptadores de autoload — apontam para a porta, não duplicam governança |
 | `README.md` | entrada humana |
-| `INSTALACAO.md` | como subir |
+| Histórico Git | Receita de instalação Lovable aposentada; não reativar |
 | `CONTINGENCY.md` | o que fazer quando quebra |
 
 ---
