@@ -30,7 +30,7 @@ function writeAtomic(path, data) {
 }
 
 const ROOT = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
-const GRAPH = `${ROOT}/apps/modulos/status/graph-data.json`;
+const GRAPH = `${ROOT}/apps/modulos/graph-panel/data/graph-data.json`;
 const GRAPH_PANEL_MIRROR = `${ROOT}/apps/modulos/graph-panel/data/graph.json`;
 const BAND_SCORE = `${ROOT}/docs/BRAIN/01-CONCEITOS/02-BANDA/BANDA_COMPASSO_GLOBAL.json`;
 const APRENDIZADOS = `${ROOT}/docs/CONSCIENCIA/APRENDIZADOS.md`;
@@ -39,11 +39,10 @@ const META_LUPA = `${ROOT}/.agents/skills/meta-lupa/SKILL.md`;
 const CLAIM_SEALS = `${ROOT}/.agents/skills/meta-lupa/references/claim-seals.jsonl`;
 const AGENT_LIBRARY = `${ROOT}/docs/BRAIN/03-DOCUMENTACAO/01-AGENTS-LIBRARY/2026-07-13-overclock-swarm-tier-catalog.json`;
 const SECOND_BRAIN = `${ROOT}/SECOND-BRAIN.yml`;
-const GWLOG = '/var/log/centralldark/gateway.log';
 const DRY = process.argv.includes('--dry');
 
 const ALIAS = {
-  elitehttp: 'elite-http-gateway', mcp: 'mcp-server', hubbot: 'bot-telegram', botserver: 'bot-telegram',
+  mcp: 'mcp-server', hubbot: 'bot-telegram', botserver: 'bot-telegram',
   graphpanel: 'graph-panel', webhookdeploy: 'webhook-deploy', telepaineldeploy: 'painel-status',
   hermescore: 'hermes', metalupa: 'meta-lupa', autolupa: 'meta-lupa', claimseals: 'claim-seals',
   githubmain: 'github-main', originmain: 'github-main', casa: 'casa', house: 'casa',
@@ -53,11 +52,6 @@ const LIVE_EXTRA = {
   zentinel: { label: 'Zentinel (latência)', type: 'monitoramento', group: 'monitoramento' },
   guardiaoconsciencia: { label: 'Guardião Consciência', type: 'monitoramento', group: 'monitoramento' },
   guardiaoanalista: { label: 'Guardião Analista', type: 'monitoramento', group: 'monitoramento' },
-  eliteanthropic: { label: 'Elite Anthropic', type: 'gateway', group: 'edge-ia' },
-  elitews: { label: 'Elite WS', type: 'gateway', group: 'edge-ia' },
-  evolucaoias: { label: 'Evolução IAs', type: 'ia', group: 'edge-ia' },
-  arsenaladapter: { label: 'Arsenal Adapter', type: 'servico', group: 'edge-ia' },
-  memoria: { label: 'Memória API', type: 'servico', group: 'monitoramento' },
   telegrammtproto: { label: 'Telegram MTProto', type: 'servico', group: 'edge-telegram' },
 };
 const norm = s => String(s || '').toLowerCase().replace(/^centraldark-/, '').replace(/[^a-z0-9]/g, '');
@@ -79,20 +73,6 @@ function statusDoNode(id, byNorm) {
   const alvoNorm = Object.keys(ALIAS).find(k => ALIAS[k] === id);
   if (alvoNorm && byNorm[alvoNorm]) return byNorm[alvoNorm];
   return byNorm[norm(id)] || null;
-}
-function atividadeGateway() {
-  if (!existsSync(GWLOG)) return 0;
-  try {
-    const tail = execSync(`tail -n 400 ${GWLOG}`, { encoding: 'utf8', maxBuffer: 5 * 1024 * 1024 });
-    const agora = Date.now();
-    let recentes = 0;
-    for (const linha of tail.split('\n')) {
-      if (!/"event":\s*"chat_request"/.test(linha)) continue;
-      const t = linha.match(/"ts":\s*"([^"]+)"/);
-      if (t && agora - new Date(t[1]).getTime() < 15 * 60 * 1000) recentes++;
-    }
-    return recentes;
-  } catch { return 0; }
 }
 function bandBreathTotal() {
   if (!existsSync(BAND_SCORE)) return 'UNKNOWN';
@@ -164,17 +144,16 @@ function main() {
     if (nodesById.has('vps')) g.edges.push({ from: key, to: 'vps', label: 'roda na', weight: 2 });
     monitorados++; st.status === 'online' ? online++ : offline++;
   }
-  const hits = atividadeGateway();
-  if (hits > 0) for (const e of g.edges) if (e.to === 'elite-http-gateway') e.weight = Math.min(9, 3 + Math.ceil(hits / 2));
+  // A inferência do OmniRoute exige telemetria própria; não reutilizar o sensor aposentado.
 
   const compassLinks = [BAND_SCORE, META_LUPA, CLAIM_SEALS, GRAPHRAG, AGENT_LIBRARY, APRENDIZADOS, SECOND_BRAIN].map(path => ({ path: path.replace(`${ROOT}/`, ''), present: existsSync(path) }));
   const brokenCompassLinks = compassLinks.filter(item => !item.present);
 
   g.updatedAt = new Date().toISOString();
-  g._note = `Grafo VIVO — regenerado por scripts/grafo-vivo/gerar-grafo-vivo.mjs. PM2: ${online} online / ${offline} off de ${monitorados} monitorados. Gateway: ${hits} req/15min. Banda: ${breathTotal} respirações declaradas. Compass links quebrados: ${brokenCompassLinks.length}.`;
-  g.stats = { ...(g.stats || {}), total_nodes: g.nodes.length, total_edges: g.edges.length, processos_vivos: procs.length, online, offline, monitorados, gateway_req_15min: hits, band_breaths_declared: breathTotal, compass_links_total: compassLinks.length, compass_links_broken: brokenCompassLinks.length, gerado_em: g.updatedAt };
+  g._note = `Grafo VIVO — regenerado por scripts/grafo-vivo/gerar-grafo-vivo.mjs. PM2: ${online} online / ${offline} off de ${monitorados} monitorados. Inferência OmniRoute: não medida. Banda: ${breathTotal} respirações declaradas. Compass links quebrados: ${brokenCompassLinks.length}.`;
+  g.stats = { ...(g.stats || {}), total_nodes: g.nodes.length, total_edges: g.edges.length, processos_vivos: procs.length, online, offline, monitorados, gateway_req_15min: null, band_breaths_declared: breathTotal, compass_links_total: compassLinks.length, compass_links_broken: brokenCompassLinks.length, gerado_em: g.updatedAt };
   g.compass_links = compassLinks;
-  const resumo = `${g.nodes.length} nós · ${g.edges.length} arestas · ${online}🟢/${offline}🔴 · ${hits} req/15min · banda=${breathTotal} · links_quebrados=${brokenCompassLinks.length}`;
+  const resumo = `${g.nodes.length} nós · ${g.edges.length} arestas · ${online}🟢/${offline}🔴 · inferência=UNKNOWN · banda=${breathTotal} · links_quebrados=${brokenCompassLinks.length}`;
   if (DRY) { console.log('[DRY] ' + resumo); console.log(JSON.stringify(g.stats, null, 2)); return; }
   if (brokenCompassLinks.length) {
     console.error('[grafo-vivo] BLOQUEADO_COMPASS_LINKS=' + brokenCompassLinks.map(item => item.path).join(','));

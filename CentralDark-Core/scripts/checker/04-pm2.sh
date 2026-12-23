@@ -12,7 +12,6 @@ ESPERADOS=(
   CentralDark-ContasAdmin
   CentralDark-Respiracao
   CentralDark-MCP
-  CentralDark-TelePainelDeploy
   CentralDark-EvolucaoIAs
   CentralDark-SyncDrive
   CentralDark-Zentinel

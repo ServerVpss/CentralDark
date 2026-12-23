@@ -162,11 +162,6 @@ jobs:
               *.js|*.mjs|*.cjs|*.ts|*.tsx|*.py|*.sh|*.yml|*.yaml|*.json) ;;
               *) continue ;;
             esac
-            case "${file#CentralDark-Core/}" in
-              apps/modulos/arsenal-openai-adapter/*|apps/modulos/elite-anthropic-proxy/*|apps/modulos/elite-gateway/*|apps/modulos/proxy/*|apps/modulos/lovable-proxy/*|apps/modulos/oauth-broker/*)
-                continue
-                ;;
-            esac
             if git -C "$GITHUB_WORKSPACE" diff -U0 "$BASE_SHA" "$HEAD_SHA" -- "$file" \
               | grep '^+' \
               | grep -v '^+++' \

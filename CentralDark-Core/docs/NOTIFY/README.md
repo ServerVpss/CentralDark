@@ -353,7 +353,7 @@ Telegram tem rota existente; envio para setores, especialistas e Hermes
 requer adapters autorizados e confirmação de entrega/execução.
 O registro do evento **nunca executa sozinho** uma skill, um modelo ou
 um Harness. Contrato declarativo no arquivo existente
-`MODULES/HUB/controls/notifications-and-sensors.json`.
+`docs/NOTIFY/notifications-and-sensors.json`.
 
 
 <!-- CENTRALDARK_HERMES_SUPABASE_COCKPIT_REALTIME_20261018 -->

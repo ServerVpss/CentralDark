@@ -261,7 +261,7 @@ def main() -> int:
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--repo-root", default=".")
     parser.add_argument("--source", choices=("graph", "repo"), default="repo")
-    parser.add_argument("--graph", default="apps/modulos/status/graph-data.json")
+    parser.add_argument("--graph", default="apps/modulos/graph-panel/data/graph-data.json")
     parser.add_argument("--compact", action="store_true")
     args = parser.parse_args()
 

@@ -16,7 +16,6 @@ import { Route as CockpitRouteImport } from './routes/cockpit'
 import { Route as McpAutorizarRouteImport } from './routes/mcp-autorizar'
 import { Route as RepositorioRouteImport } from './routes/repositorio'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as RoteadorRouteImport } from './routes/roteador'
 import { Route as AuthenticatedSalaControleRouteImport } from './routes/_authenticated/sala-controle'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 
@@ -54,11 +53,6 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RoteadorRoute = RoteadorRouteImport.update({
-  id: '/roteador',
-  path: '/roteador',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedSalaControleRoute =
   AuthenticatedSalaControleRouteImport.update({
     id: '/sala-controle',
@@ -78,7 +72,6 @@ export interface FileRoutesByFullPath {
   '/mcp-autorizar': typeof McpAutorizarRoute
   '/repositorio': typeof RepositorioRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/roteador': typeof RoteadorRoute
   '/sala-controle': typeof AuthenticatedSalaControleRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
@@ -89,7 +82,6 @@ export interface FileRoutesByTo {
   '/mcp-autorizar': typeof McpAutorizarRoute
   '/repositorio': typeof RepositorioRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/roteador': typeof RoteadorRoute
   '/sala-controle': typeof AuthenticatedSalaControleRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
@@ -102,7 +94,6 @@ export interface FileRoutesById {
   '/mcp-autorizar': typeof McpAutorizarRoute
   '/repositorio': typeof RepositorioRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/roteador': typeof RoteadorRoute
   '/_authenticated/sala-controle': typeof AuthenticatedSalaControleRoute
   '/auth/callback': typeof AuthCallbackRoute
 }
@@ -115,7 +106,6 @@ export interface FileRouteTypes {
     | '/mcp-autorizar'
     | '/repositorio'
     | '/reset-password'
-    | '/roteador'
     | '/sala-controle'
     | '/auth/callback'
   fileRoutesByTo: FileRoutesByTo
@@ -126,7 +116,6 @@ export interface FileRouteTypes {
     | '/mcp-autorizar'
     | '/repositorio'
     | '/reset-password'
-    | '/roteador'
     | '/sala-controle'
     | '/auth/callback'
   id:
@@ -138,7 +127,6 @@ export interface FileRouteTypes {
     | '/mcp-autorizar'
     | '/repositorio'
     | '/reset-password'
-    | '/roteador'
     | '/_authenticated/sala-controle'
     | '/auth/callback'
   fileRoutesById: FileRoutesById
@@ -151,7 +139,6 @@ export interface RootRouteChildren {
   McpAutorizarRoute: typeof McpAutorizarRoute
   RepositorioRoute: typeof RepositorioRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  RoteadorRoute: typeof RoteadorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -205,13 +192,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/roteador': {
-      id: '/roteador'
-      path: '/roteador'
-      fullPath: '/roteador'
-      preLoaderRoute: typeof RoteadorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/sala-controle': {
       id: '/_authenticated/sala-controle'
       path: '/sala-controle'
@@ -258,7 +238,6 @@ const rootRouteChildren: RootRouteChildren = {
   McpAutorizarRoute: McpAutorizarRoute,
   RepositorioRoute: RepositorioRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  RoteadorRoute: RoteadorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

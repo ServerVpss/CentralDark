@@ -203,3 +203,12 @@ Armadilhas:
 
 **NEXT_CURSOR:** quando `100.122.246.22` reaparecer na tailnet, conferir `cloudflared` na Casa pelo owner local e repetir os quatro domínios. Não criar túnel substituto.
 <!-- /MCP_CLOUDFLARE_1033_CASA_TUNNEL_DOWN_20261118 -->
+
+## Proteções compartilhadas de conectores — retirada do HUB (23/12/2026)
+
+O HUB legado foi aposentado pela PR #2319. As proteções do contrato anterior continuam obrigatórias no MCP e em cada owner autorizado de conexão. Não há autorização para reinstalar o HUB, criar cofre, login, broker ou dispatcher paralelo. O [contrato original e seus recibos](https://github.com/ServerVpss/CentralDark/tree/2c96d10ff57f06a46e75e8d4123cf81797438036/CentralDark-Core/MODULES/HUB) permanecem no histórico Git, não como receita de reativação.
+
+- Leitura por padrão; validar destino, escopo, identidade, autorização específica e menor privilégio antes de qualquer ação. Login humano e consentimento do provedor continuam obrigatórios quando aplicáveis; não contornar autenticação.
+- Segredo temporário só no owner e para a ação autorizada. Cofre/origem segura é dono do valor. Não ecoar, commitar, gravar em memória, recibos, logs, comentários, issues ou artefatos. Não coletar o valor pelo chat; máscara apenas quando necessária. Sanitizar logs sob controle quando aplicável; rotacionar ou descartar conforme a autorização e o ciclo do segredo. Registrar somente provider, owner, destino, status e efeito sem valor sensível.
+- Conexão visível, OAuth ativo, contagem de modelos, HTTP 200 ou ferramenta listada não comprovam execução. Sessão expirada exige login; UNKNOWN não é PASS. Provar chamada autorizada e efeito no owner real; preservar recusa, confirmação e quarentena de operações sensíveis.
+- A política declarativa de notificações permanece em `docs/NOTIFY/notifications-and-sensors.json`; notificação não é execução. A leitura histórica de estado não comprova substituto nem implantação.

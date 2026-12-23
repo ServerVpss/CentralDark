@@ -17,7 +17,7 @@ function fixture() {
   fs.mkdirSync(path.join(root, "apps/modulos/mcp/src"), { recursive: true });
   fs.mkdirSync(home, { recursive: true });
   fs.writeFileSync(path.join(root, "apps/bot-telegram/skills/core/consciousness.cjs"), "module.exports = {};\n");
-  fs.writeFileSync(path.join(root, "apps/modulos/mcp/src/hub-mission-consumer.js"), "export {};\n");
+  fs.writeFileSync(path.join(root, "apps/modulos/mcp/src/index.js"), "export {};\n");
   fs.writeFileSync(path.join(home, ".bashrc"), '. "$HOME/.cargo/env"\n');
 
   const fakeGh = path.join(base, "gh");
@@ -62,7 +62,7 @@ test("preflight mede auth existente e cargo startup sem pedir IA", () => {
   assert.match(r.stdout, /CARGO_ENV=ABSENT_OPTIONAL/);
   assert.match(r.stdout, /CARGO_STARTUP=GUARD_NEEDED/);
   assert.match(r.stdout, /consciousness\.cjs:PRESENT/);
-  assert.match(r.stdout, /hub-mission-consumer\.js:PRESENT/);
+  assert.match(r.stdout, /index\.js:PRESENT/);
   assert.match(r.stdout, /RESULT=PASS_READ_ONLY/);
 });
 
