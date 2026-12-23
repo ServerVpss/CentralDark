@@ -420,3 +420,10 @@ Vale para qualquer motor (Claude, ChatGPT, Codex, Gemini, Grok, Hermes, CI). Dis
 
 > **Binding vigente (2026-10-04):** `PIVETE` não é papel técnico. `SOL=coordenação`; `HERMES=execução/preservação/continuidade`. Ocorrência operacional antiga deve ser normalizada automaticamente; texto histórico permanece como proveniência.
 <!-- Temporary commit from Hermes at 2026-10-17T22:25:36.847708 -->
+
+
+### Biblioteca de skills — subtração em 23/12/2026
+
+A fonte canônica permanece em `.agents/skills/` (5.747 arquivos nesta revisão). O antigo espelho `skills/` do Core passou de 5.080 para 132 arquivos: 4.948 duplicatas exatas retiradas; os arquivos exclusivos e versões divergentes ficam para reconciliação própria. O sync canônico existente continua sendo o único owner. Não confundir com o `skills/` da raiz do monorepo Hermes.
+
+A decisão posterior do CHEFE elimina também os 132 arquivos residuais do espelho `skills/` do Core (116 exclusivos e 16 variantes divergentes), preservados somente no histórico Git. Fonte única do Core: `.agents/skills/`; o `skills/` nativo da raiz Hermes permanece intacto.
