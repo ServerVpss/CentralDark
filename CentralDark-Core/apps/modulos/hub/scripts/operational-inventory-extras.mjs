@@ -2,13 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { INVENTORY_GROUPS } from './house-inventory-core.mjs';
 
-const PERSONA_ROOT = 'apps/modulos/WebUI/personas';
 const AGENT_ROOT = '.agents';
 const SNAPSHOT_ROOT = 'apps/modulos/hub/scripts/inventory-snapshots';
 const GROUP_SET = new Set(INVENTORY_GROUPS);
 
 export const OPERATIONAL_INVENTORY_SOURCES = Object.freeze([
-  'REPOSITORY_PERSONAS',
   'REPOSITORY_AGENT_AGREEMENTS',
   'SANITIZED_LOCAL_SNAPSHOTS',
 ]);
@@ -63,31 +61,6 @@ function item({
     temporal_scope,
     summary: String(summary || '').replace(/\s+/g, ' ').trim().slice(0, 240),
   };
-}
-
-function scanPersonas(repoRoot) {
-  const root = path.resolve(repoRoot, PERSONA_ROOT);
-  if (!fs.existsSync(root)) return [];
-
-  return fs.readdirSync(root, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.md'))
-    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-    .map((entry) => {
-      const absolute = path.join(root, entry.name);
-      const owner = relative(repoRoot, absolute);
-      const text = fs.readFileSync(absolute, 'utf8');
-      const heading = text.match(/^#\s+(.+?)\s*$/m)?.[1]?.trim();
-      return item({
-        id: `persona:${safeId(entry.name)}`,
-        name: heading || humanize(entry.name),
-        group: 'CAPACIDADES',
-        type: 'PERSONA',
-        status: 'OWNER_PRESENT',
-        owner,
-        consumers: ['AGENTES', 'INVENTARIO', 'WEBUI'],
-        summary: `Persona física registrada em ${owner}; presença no owner não afirma sessão ativa.`,
-      });
-    });
 }
 
 function scanAgentAgreements(repoRoot) {
@@ -359,7 +332,6 @@ function scanSanitizedSnapshots(repoRoot) {
 export function buildOperationalInventoryExtras(repoRoot) {
   const resolvedRoot = path.resolve(repoRoot);
   const items = [
-    ...scanPersonas(resolvedRoot),
     ...scanAgentAgreements(resolvedRoot),
     ...scanSanitizedSnapshots(resolvedRoot),
   ];

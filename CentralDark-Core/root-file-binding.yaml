@@ -81,7 +81,6 @@ utility_scripts:
   - payload_test.py
   - probe.py
   - script.js
-  - smoke_test.ts
 build_config:
   note: Padrão Node/Vite. Não requer binding especial além de registro.
   files:

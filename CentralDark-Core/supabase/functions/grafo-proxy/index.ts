@@ -3,7 +3,7 @@
 const API_GRAPH_URL = "https://api.centralldark.com/api/graph";
 const ALLOWED_ORIGINS = new Set(
   (Deno.env.get("CENTRALDARK_ALLOWED_ORIGINS") ??
-    "https://centraldark.com,https://www.centraldark.com,https://ui.centralldark.com")
+    "https://centraldark.com,https://www.centraldark.com")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean),
