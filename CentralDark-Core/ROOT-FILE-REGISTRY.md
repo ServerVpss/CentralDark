@@ -16,98 +16,118 @@ Arquivo novo na raiz sem entrada neste registro é bloqueado pelo pre-commit hoo
 | Skill agente | `.agents/skills/root-file-contract-router/SKILL.md` |
 | Git hook | `.githooks/pre-commit-root-contract.sh` |
 
-## Entrada e contratos registrados (consulta pertinente)
+## Inventário reconciliado da raiz — 23/12/2026
 
-| Arquivo | Papel | Ordem no catálogo | Status |
-|---|---|---|---|
-| `LEIA-ME-IA.md` | Entrypoint canônico de toda IA | 1 | ✅ linked |
-| `AGENTS.md` | Contrato operacional | 2 | ✅ linked |
-| `CLAUDE.md` | Bridge adapter Claude Code/Cowork (condicional) | 3 | ✅ linked |
-| `CENTRALDARK_AI_BOOT.yaml` | Config de boot YAML | — | ✅ linked |
-| `SOURCES.json` | Registro de fontes | — | ✅ linked |
-| `SECOND-BRAIN.yml` | Config do brain | — | ✅ linked |
-| `ARCHITECTURE.mmd` | Diagrama de arquitetura | — | ✅ linked |
-| `README.md` | GitHub readme | — | standard |
+Inventário estrutural: **71 − 26 = 45 arquivos**. Base: `3c0f1c4a558418fd447cb4e4e9c90c1397ebc0b2`. O estado de cada item descreve seu registro no contrato, não uma prova de execução. Arquivos aposentados permanecem apenas no histórico Git.
 
-**A ordem no catálogo não é uma exigência de leitura integral:** a porta é `LEIA-ME-IA.md`; adaptadores carregam apenas quando pertinentes à superfície.
+A porta de entrada obedece ao BOOT vigente; adaptadores por engine apontam para `LEIA-ME-IA.md` e são carregados conforme a superfície. Não duplicar identidade, autoridade, merge policy nem memória. Contagem de linhas não é contrato.
 
-## Model Routers — Adaptadores por Engine
+### core
 
-Cada adaptador aponta para `LEIA-ME-IA.md` e identifica apenas a superfície. Não define identidade, autoridade, merge policy nem segunda memória. `00-COMECE-AQUI-IA.md` é ponte de descoberta; `CLAUDE.md` permanece adaptador de Claude, não constituição universal.
+Porta e contratos registrados por ordem de descoberta; leitura conforme o escopo, com adaptadores condicionais.
 
-**Não manter número de linhas como contrato:** esse valor muda a cada commit. Para auditoria, medir diretamente o arquivo na ref/SHA inspecionada, sem propagar contagens históricas.
-
-| Arquivo | Superfície | Papel |
+| Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `00-COMECE-AQUI-IA.md` | Universal | Ponte de descoberta |
-| `CHATGPT.md` | ChatGPT | Adaptador |
-| `CODEX.md` | Codex | Adaptador |
-| `GEMINI.md` | Gemini | Adaptador |
-| `GROK.md` | Grok | Adaptador |
-| `.windsurfrules` | Windsurf | Adaptador |
+| `LEIA-ME-IA.md` | canonical_entrypoint | linked |
+| `AGENTS.md` | operational_contract | linked |
+| `CLAUDE.md` | engine_bridge_adapter | linked |
+| `CENTRALDARK_AI_BOOT.yaml` | boot_config_yaml | linked |
+| `SOURCES.json` | source_registry | linked |
+| `SECOND-BRAIN.yml` | brain_config | linked |
+| `ARCHITECTURE.mmd` | architecture_diagram | linked |
+| `README.md` | github_readme | standard |
+| `ROOT-FILE-REGISTRY.json` | root_file_registry_machine | standard |
+| `ROOT-FILE-REGISTRY.md` | root_file_registry_human | standard |
+| `RULES.md` | operational_rules | linked |
+| `root-file-binding.yaml` | root_file_binding | standard |
 
-## Docs Operacionais
+### model_routers
 
-| Arquivo | Papel | Linhas |
+Adaptadores finos por engine/modelo. Apontam para LEIA-ME-IA.md. Linhas são medidas no SHA consultado, nunca fixadas neste registro.
+
+| Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `CENTRALDARK_HANDOFF.md` | Protocolo de handoff | 136 |
-| `CONTINGENCY.md` | Plano de contingência | 34 |
-| `DELTA-CONTINUO.md` | Protocolo delta contínuo | 90 |
-| `FIO_3H_FLUXO.md` | Fluxo de trabalho 3h | 65 |
-| `INSTALACAO.md` | Guia de instalação | 84 |
-| `_HANDOFF_CHRISTOFER_20260901.md` | Handoff específico (arquivo) | 155 |
+| `00-COMECE-AQUI-IA.md` | universal_ia_entrypoint | now-linked |
+| `CHATGPT.md` | chatgpt_adapter | now-linked |
+| `CODEX.md` | codex_adapter | now-linked |
+| `GEMINI.md` | gemini_adapter | now-linked |
+| `GROK.md` | grok_adapter | now-linked |
+| `.windsurfrules` | windsurf_adapter | now-linked |
 
-## Scripts de Segurança
+### operational_docs
 
-| Arquivo | Função | Linhas |
+Documentação operacional vigente ou ainda pendente de decisão.
+
+| Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `busca_profunda.sh` | Busca profunda de segurança | 9 |
-| `recon.sh` | Reconhecimento | 39 |
-| `test_leak.py` | Teste de vazamento | 76 |
-| `varredura_chaves.sh` | Varredura de chaves | 17 |
-| `varredura_prod.sh` | Varredura de produção | 26 |
+| `CENTRALDARK_HANDOFF.md` | handoff_protocol | now-linked |
+| `CONTINGENCY.md` | contingency_plan | now-linked |
+| `DELTA-CONTINUO.md` | delta_continuous_protocol | now-linked |
 
-## Scripts de Monitoramento
+### security_scripts
 
-| Arquivo | Função | Linhas |
+Scripts de segurança remanescentes; não remover proteções compartilhadas.
+
+| Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `monitor_centraldark.sh` | Monitor de serviços | 15 |
-| `monitor_unificado.sh` | Monitor unificado | 35 |
-| `ver_logs.sh` | Visualizador de logs | 19 |
-| `ver_logs_api.sh` | Visualizador de logs API | 11 |
+| `busca_profunda.sh` | deep_search_security | now-linked |
+| `varredura_chaves.sh` | key_sweep | now-linked |
+| `varredura_prod.sh` | prod_sweep | now-linked |
 
-## Scripts Utilitários
+### monitoring_scripts
 
-| Arquivo | Função | Linhas |
+Scripts de monitoramento e visualização de logs.
+
+| Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `analyze_workflows.py` | Analisador de workflows | 73 |
-| `central_horario.py` | Utilitário de scheduling | 33 |
-| `payload_test.py` | Testador de payloads | 23 |
-| `probe.py` | Probe de serviços | 58 |
-| `script.js` | Script principal JS | 659 |
+| `monitor_centraldark.sh` | service_monitor | now-linked |
+| `monitor_unificado.sh` | unified_monitor | now-linked |
+| `ver_logs.sh` | log_viewer | now-linked |
+| `ver_logs_api.sh` | api_log_viewer | now-linked |
 
-## Build Config (padrão Node/Vite — não requer binding especial)
+### utility_scripts
 
-`ecosystem.config.cjs` · `package.json` · `eslint.config.js` · `style.css`
+Scripts utilitários remanescentes, sem inferir execução.
 
-Aplicação Web raiz aposentada na PR #2319; configurações exclusivas Vite, Vitest, Tailwind, PostCSS e TypeScript do frontend retiradas.
+| Arquivo | Papel registrado | Estado do registro |
+|---|---|---|
+| `analyze_workflows.py` | workflow_analyzer | now-linked |
+| `central_horario.py` | scheduling_utility | now-linked |
+| `listar_tools_api.sh` | standalone_api_listing | review-pending |
 
-## IDE Config
+### build_config
 
-`CentralDark.code-workspace` · `.coderabbit.yaml` · `.graphifyignore`
+Configurações e ferramentas existentes. Frontend Web raiz aposentado na PR #2319; presença não comprova uso atual.
 
-## Legacy/Backup — Candidatos a remoção
+| Arquivo | Papel registrado | Estado do registro |
+|---|---|---|
+| `ecosystem.config.cjs` | pm2_config_active | standard |
+| `package.json` | node_manifest | standard |
+| `package-lock.json` | node_lockfile | standard |
+| `eslint.config.js` | linter_config | standard |
+| `audio-player-sw.js` | duplicate_audio_service_worker | review-pending |
+| `audio-player.html` | duplicate_audio_player | review-pending |
+| `audio-player.webmanifest` | duplicate_audio_manifest | review-pending |
+| `install.sh` | existing_installer_mixed_scope | review-pending |
 
-| Arquivo | Nota |
-|---|---|
-| `ecosystem.config.example.js` | Exemplo antigo |
-| `ecosystem.config.js` | Superseded por `.cjs` |
-| `ecosystem.config.js.bak-*` (3) | Backups antigos |
-| `ecosystem.config.cjs.bak-*` (1) | Backup antigo |
+### ide_config
 
-## Limpos neste commit
+Configuração de IDEs e ferramentas externas.
 
-`Diagnóstico` (vazio) · `Regra` (vazio) · `Solução` (vazio) · `2026-09-24T00:00:00Z` (vazio) · `boot_receipt.txt` · `legacy_scripts.txt` · `novo_scripts.txt` · `graphify-debug.log3`
+| Arquivo | Papel registrado | Estado do registro |
+|---|---|---|
+| `CentralDark.code-workspace` | vscode_workspace | standard |
+| `.coderabbit.yaml` | coderabbit_config | standard |
+| `.graphifyignore` | graphify_ignore | standard |
+| `.gitattributes` | git_attributes | standard |
+| `.gitignore` | git_ignore | standard |
+| `CentralDark sshSegredo-VPS.code-workspace` | vscode_remote_workspace | review-pending |
+
+### legacy_backup
+
+Backups e arquivos aposentados: histórico Git, sem entradas ativas nesta revisão.
+
+Sem arquivos ativos.
 
 ## Regras
 
