@@ -19,7 +19,6 @@ mcp.centralldark.com {
 	# --- CORS pros painéis e builders do CentralDark ---
 	@cors_origin header Origin "https://status.centralldark.com"
 	@cors_origin_install header Origin "https://install.centralldark.com"
-	@cors_origin_ui header Origin "https://ui.centralldark.com"
 	@cors_origin_builder header Origin "https://builder.centralldark.com"
 
 	header @cors_origin {
@@ -32,14 +31,6 @@ mcp.centralldark.com {
 	}
 	header @cors_origin_install {
 		Access-Control-Allow-Origin "https://install.centralldark.com"
-		Access-Control-Allow-Methods "GET, POST, OPTIONS"
-		Access-Control-Allow-Headers "Content-Type, Authorization, mcp-protocol-version, mcp-session-id"
-		Access-Control-Expose-Headers "mcp-session-id"
-		Access-Control-Max-Age "86400"
-		Vary "Origin"
-	}
-	header @cors_origin_ui {
-		Access-Control-Allow-Origin "https://ui.centralldark.com"
 		Access-Control-Allow-Methods "GET, POST, OPTIONS"
 		Access-Control-Allow-Headers "Content-Type, Authorization, mcp-protocol-version, mcp-session-id"
 		Access-Control-Expose-Headers "mcp-session-id"
