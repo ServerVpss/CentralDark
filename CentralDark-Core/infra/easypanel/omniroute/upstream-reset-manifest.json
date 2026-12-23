@@ -1,0 +1,52 @@
+{
+  "repository": "cheaper-inference/OmniRoute",
+  "commit": "07315b10ac3293c54187b125a8041b097937bd19",
+  "version": "3.8.55",
+  "files": [
+    {
+      "path": "bin/reset-password.mjs",
+      "blob": "ab40282b0dedb67a97c23b678acb99567faa8f74",
+      "sha256": "80c60f2a19de0ae0c4a321f7fb7992e30d4ce3f78a7a925a4c440175a16c978f"
+    },
+    {
+      "path": "bin/cli/data-dir.mjs",
+      "blob": "92d59bb579035b164deae409ab3a780b5ffda3db",
+      "sha256": "3308874014405672d291c152474904dc64ba41b8dd2caa536e8593ebf126700f"
+    },
+    {
+      "path": "bin/cli/sqlite.mjs",
+      "blob": "751995f64216bed85dae0f5849c79ecf5d5bae06",
+      "sha256": "a8a2112129728aa2f83c6b9a5f913c8aa70940cd3c19062f77a9ce1ddfbbe172"
+    },
+    {
+      "path": "bin/cli/provider-store.mjs",
+      "blob": "1078012b29e4253499d05c37336ff203302b477e",
+      "sha256": "dd9c78ff0c1ded539ae8eea6e26f56f508197aab38be3f8b3c10bffad6e48e0a"
+    },
+    {
+      "path": "bin/cli/settings-store.mjs",
+      "blob": "dc780d20468c6d6217ff35f9b80cb2a76fd7e29d",
+      "sha256": "34ab1c2218ab1afdf9fdc73fa659ceab3d2cd0d099ee97a896b120021fcb366d"
+    },
+    {
+      "path": "bin/cli/encryption.mjs",
+      "blob": "007b7091f2ce05a1b11988ce00ace5be2ce054e9",
+      "sha256": "a38c87374af722f2f2eac32b5ee25ec97602fd480ea7fe547a90382251bd7a8b"
+    },
+    {
+      "path": "src/lib/db/newConnectionProxy.mjs",
+      "blob": "52b46c9492f9e48247085a247662e76e53a081ea",
+      "sha256": "39717cf4252c9dc25e03019bf33c70a1268b87d6964cd8f2260ab30759ba341a"
+    },
+    {
+      "path": "src/shared/constants/newConnectionProxy.mjs",
+      "blob": "3cf2d0ecca5a351103fb164a56f00e5c39a6277e",
+      "sha256": "626d5280e1b7a949e0f3d79d852f8e1004646236fb07b80e7c55115dc5feb768"
+    },
+    {
+      "path": "LICENSE",
+      "blob": "34931721bc4518c195d98e18d67efd4843e489f3",
+      "sha256": "2ab9085b357418a8827735e1f2e8eab8d01f731c3ec12a9c9a14ff92b1db446b"
+    }
+  ]
+}
