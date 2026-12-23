@@ -252,11 +252,6 @@
       "reason": "Agentes e skills"
     },
     {
-      "path": ".lovable/",
-      "since": null,
-      "reason": "Ponte Lovable"
-    },
-    {
       "path": "infra/caddy/",
       "since": null,
       "reason": "Roteamento de subdomínios"

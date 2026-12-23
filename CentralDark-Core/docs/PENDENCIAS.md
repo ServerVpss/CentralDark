@@ -1260,6 +1260,8 @@ Aplicar !ANTECIPAR e !EVOLVE no mesmo plano comercial e owners existentes: (1) i
 
 ###### H.3 — Lei da Subtração: arquitetura ativa mínima (23/12/2026)
 
+**Corte complementar autorizado:** retirar as sete raízes legadas `tmp-hub-refactor/`, `MODULES/`, `WSL/`, `EMERGENCIA/`, `Remote-Tray/`, `.lovable/` e `_archive/` do Core, inventário de 111 arquivos no HEAD `2c96d10ff57f06a46e75e8d4123cf81797438036`, e as duas rotinas exclusivas de sincronização Web aposentada. Preservar o conteúdo útil de segurança no contrato MCP e a configuração de notificações no owner existente; histórico completo no Git. Não restaurar frontend, HUB, openKylin ou cópias antigas. Os oito módulos sobreviventes e o Olympus permanecem; nenhum efeito de deploy ou merge inferido.
+
 **Decisão do CHEFE:** manter somente os oito owners do [mapa setorial](../apps/modulos/HERMES-SECTOR-MAP.json), incluindo Grafo e Segredo Agente Remoto; retirar os módulos restantes e os dois scripts avulsos autorizados. Hermes permanece motor, OmniRoute oficial roteia inferência, Composio fornece ferramentas, MCP Core administra e OpenCode programa. Obsidian permanece integração futura. O diretório `segredo-agente-remoto/` é o owner; Halo é função interna. Não criar segunda arquitetura.
 
 **Estado:** exclusão e renomeação estrutural registradas na PR #2319; reconciliar consumidores ativos, contratos de validação, Casa, serviços e publicação pelo fluxo autorizado. Não declarar integração funcional ou MAIN sem prova. Históricos anteriores não são instruções de reativação.

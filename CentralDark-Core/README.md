@@ -84,6 +84,8 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 
 
 
+**Corte complementar — 23/12/2026:** `tmp-hub-refactor`, `MODULES`, `WSL`, `EMERGENCIA`, `Remote-Tray`, `.lovable` e `_archive` da raiz do Core aposentados por ordem do CHEFE; histórico preservado no Git. Os scripts exclusivos de sincronização do frontend aposentado também foram retirados. O conhecimento de segurança permanece no contrato MCP; notificações permanecem no owner `docs/NOTIFY`. Não restaurar pastas antigas para satisfazer referências históricas.
+
 ## Navegação operacional — Casa, Forja 1, GitHub e VPS
 
 > **Raiz descoberta em cada runtime, não por letra de disco.** Identificar a localização real do checkout, validar `git rev-parse --show-toplevel`, o remote Git, o HEAD e o owner consumidor. Histórico físico anterior pertence aos receipts datados; não define o caminho CURRENT da Casa, Hostinger, VM ou VPS. Presença de arquivo ≠ execução, skill carregada ou sync comprovado.
@@ -277,7 +279,7 @@ Texto legado conflitante perde para o owner canônico.
 
 > ⚠️ **DESIGN EM RECONCILIAÇÃO — preservar owners e evitar recoloração automática**
 >
-> O design **Esmeralda / Sistema 3D Tátil** foi documentado como regra global no período TelePainel; a UI atual do Instinto Superior possui identidade própria, já publicada. Este README **não revoga o owner histórico de design** e **não autoriza recolorir o Instinto**. Manter os tokens existentes onde são usados e resolver a divergência com `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md`, `.lovable/memory/design/sistema-3d-tatil.md` e o código visual do Instinto, antes de mexer na UI.
+> O design **Esmeralda / Sistema 3D Tátil** foi documentado como regra global no período TelePainel; a UI atual do Instinto Superior possui identidade própria, já publicada. Este README **não revoga o owner histórico de design** e **não autoriza recolorir o Instinto**. Manter os tokens existentes onde são usados e resolver a divergência com `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e o código visual do Instinto, antes de mexer na UI.
 
 > 🎴 **PADRÃO OFICIAL DE NOTIFICAÇÃO TELEGRAM: Card Hermes v1.2**
 >
