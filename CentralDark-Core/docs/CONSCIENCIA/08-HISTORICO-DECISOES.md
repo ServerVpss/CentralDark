@@ -645,3 +645,14 @@ O efeito era sutil e por isso passou despercebido: o `actions/checkout` **conclu
 **Governança estava invertida — corrigido.** `mapa-canonico.json` (`consolidated_areas`, desde 05/07/2026, "TelePainel consolidado") e `.github/CODEOWNERS` protegiam `apps/modulos/telepainel/` — a casca vazia — deixando os 103 arquivos reais em `src/apps/modulos/telepainel/` **sem CODEOWNER e fora do mapa**. Ambas as superfícies foram repontadas para o caminho real. `CLAUDE.md` §9.2 não menciona telepainel, nada a alterar ali.
 
 **Padrão sistêmico, não caso isolado.** É a terceira ocorrência da mesma classe de defeito: área marcada como `CONSOLIDADA` no mapa canônico sem que o conteúdo exista no caminho declarado — ver item **28** (`Monitoramento24h`, removido) e as issues abertas **#419** (Monitoramento24h) e **#420** (`clone-deck` "declarado consolidado mas só existe o script"). Pela regra da `meta-lupa` (Gate de Consolidação exige TESTES/REVISÃO/SHA), nenhuma dessas entradas deveria ter recebido esse status. Fica registrado como pendência de arquitetura: o validador do mapa deveria **falhar** quando um `consolidated_areas[].path` não contém arquivo rastreado, transformando essa classe de erro em gate automático em vez de descoberta manual.
+
+## 2026-12-23 — Retirada integral do Open WebUI legado
+
+**Ordem do CHEFE:** excluir a pasta do modulo antigo e suas dependencias exclusivas, sem retirar o Hermes nativo, o MCP geral ou as protecoes dos outros modulos.
+
+- Base Git: 8011fa9a846492bf6d5612b13d1532429d33aa02. Pasta retirada: `apps/modulos/WebUI/` (18 arquivos rastreados). As versoes antigas ficam recuperaveis pelo Git.
+- VPS: retirada da pasta do container Hermes comprovada pelo PID 1290073; processo Hermes em running e pasta MCP preservada. Nao houve reinicio.
+- Escopo deste commit: testes exclusivos, catalogo de personas, mapa, workspace, regras de caminho obsoletas, logs, origem CORS antiga, tutoriais e documentacao operacional do modulo retirado. As verificacoes genericas de identidade, seguranca e demais modulos permanecem.
+- Os relatos anteriores sobre esta interface sao historicos; nao autorizam reinstalar o modulo. O motor Hermes e os demais clientes web nativos nao sao este Open WebUI.
+- Testes locais do candidato: identidade operacional 46/46; inventario complementar 2/2; Omega 25/25; sintaxe dos arquivos editados e git diff --check aprovados. Publicacao, CI e deploy sao provas separadas.
+<!-- #OBSERVACOES# | owner: docs/CONSCIENCIA/08-HISTORICO-DECISOES.md | last_updated: 2026-12-23T01:06:53+00:00 | escopo: retirada Open WebUI legado -->
