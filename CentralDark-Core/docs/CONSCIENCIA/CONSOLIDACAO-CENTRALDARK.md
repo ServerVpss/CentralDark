@@ -234,7 +234,7 @@ ServerVpss/CentralDark/
 | `docs/CRON_JOBS_SETUP.md` | Setup de cron jobs |
 | `docs/BOT_COMMANDS.md` | Comandos do bot documentados |
 | `infra/notify/notify.py` + `notify.sh` | Scripts Python/Bash de notificação local |
-| `INSTALACAO.md` | Guia de instalação específico do painel |
+| Histórico Git | Guia do painel aposentado; não é receita vigente |
 
 ---
 
