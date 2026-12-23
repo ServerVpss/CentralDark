@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CentralOverlay } from "../../../../modulos/centraldark-halo-main/src/components/CentralOverlay";
-import type { HaloState } from "../../../../modulos/centraldark-halo-main/src/types/state";
-import type { ThemeId } from "../../../../modulos/centraldark-halo-main/src/types/themes";
+import { CentralOverlay } from "../../../../modulos/segredo-agente-remoto/src/components/CentralOverlay";
+import type { HaloState } from "../../../../modulos/segredo-agente-remoto/src/types/state";
+import type { ThemeId } from "../../../../modulos/segredo-agente-remoto/src/types/themes";
 // Load original Halo CSS as text, not global rules: the upstream stylesheet
 // includes html/body overflow:hidden and background resets, incompatible with Cockpit.
-import haloStyles from "../../../../modulos/centraldark-halo-main/src/App.css?inline";
+import haloStyles from "../../../../modulos/segredo-agente-remoto/src/App.css?inline";
 import type { EstadoOperacional } from "./EstadoCentralDark";
 
 const STATE_BY_OPERATIONAL: Record<EstadoOperacional, HaloState> = {

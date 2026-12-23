@@ -357,7 +357,6 @@ COPY scripts/build/*.mjs scripts/build/
 # change reuses this layer and the build below reuses its install.
 RUN node apps/desktop/scripts/build-webapp.mjs --deps-only
 COPY apps/ apps/
-COPY CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts
 RUN node apps/desktop/scripts/build-webapp.mjs
 
 FROM python_deps AS runtime

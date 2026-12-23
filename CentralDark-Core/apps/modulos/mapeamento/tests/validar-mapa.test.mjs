@@ -357,3 +357,34 @@ test('nested Core: inventories beyond 1 MiB and proves actual Git blob identity'
     assert.equal(validarRepositorioGlobal({ repoRoot: core, map: bad }).ok, false);
   } finally { fs.rmSync(parent, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); }
 });
+
+// PR #2319: a mudança de owner não cria versões paralelas; cópia, novo
+// arquivo, alteração do blob e ausência de autorização continuam bloqueados.
+for (const scenario of ['move', 'copy', 'changed', 'new-file', 'unapproved']) {
+  test(`migração de owner com nome versionado: ${scenario}`, () => {
+    const root = repoTemporario();
+    const oldRoot = 'apps/modulos/existente/';
+    const newRoot = 'apps/modulos/renomeado/';
+    const versioned = 'docs/RELEASE_NOTES_v0.1.0.md';
+    write(root, oldRoot + versioned, 'registro histórico imutável\n');
+    git(root, 'add', '.');
+    git(root, 'commit', '-qm', 'existing release note');
+    const baseSha = git(root, 'rev-parse', 'HEAD');
+    if (scenario === 'copy') fs.cpSync(path.join(root, oldRoot), path.join(root, newRoot), { recursive: true });
+    else fs.renameSync(path.join(root, oldRoot), path.join(root, newRoot));
+    if (scenario === 'changed') write(root, newRoot + versioned, 'registro alterado\n');
+    if (scenario === 'new-file') write(root, newRoot + 'docs/extra-v2.md', 'arquivo novo\n');
+    git(root, 'add', '.');
+    git(root, 'commit', '-qm', 'owner move');
+    const headSha = git(root, 'rev-parse', 'HEAD');
+    const map = {
+      ...baseMap,
+      sectors: [{ id: 'execucao', label: 'EXECUÇÃO', paths: [newRoot] }],
+      forbidden_roots: [{ path: oldRoot, canonical: newRoot, reason: 'move autorizado', preserve_names_on_approved_move: true }],
+      consolidated_areas: [{ path: newRoot, reason: 'owner canônico' }],
+    };
+    const result = validarMudanca({ repoRoot: root, baseSha, headSha, approved: scenario !== 'unapproved', map });
+    assert.equal(result.ok, scenario === 'move', result.erros.join('\n'));
+    if (scenario !== 'move') assert.match(result.erros.join('\n'), /versão paralela/);
+  });
+}

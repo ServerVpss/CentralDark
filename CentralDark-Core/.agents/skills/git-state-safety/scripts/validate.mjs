@@ -17,7 +17,6 @@ const skillPath = '.agents/skills/git-state-safety/SKILL.md';
 const permissionsPath = 'docs/CONSCIENCIA/02-PERMISSOES.md';
 const cognitiveOwner = 'docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/CAPACIDADES-COGNITIVAS.md';
 const helperPath = 'scripts/webhook/lib/safe-git-deploy.mjs';
-const consumerPath = 'scripts/webhook/telepainel-deploy.mjs';
 const testPath = 'scripts/webhook/lib/safe-git-deploy.test.mjs';
 
 let contract;
@@ -32,7 +31,6 @@ const skill = read(skillPath);
 const permissions = read(permissionsPath);
 const owner = read(cognitiveOwner);
 const helper = read(helperPath);
-const consumer = read(consumerPath);
 const regression = read(testPath);
 
 if (contract.schema_version !== 1) errors.push('SCHEMA_VERSION_INVALID');
@@ -75,16 +73,8 @@ if (/git\(\[\s*['"]push['"][^\]]*['"]--force/.test(helper)) errors.push('FORCE_P
 if (helper.includes('safeResetToOrigin')) errors.push('LEGACY_RESET_API_PRESENT');
 if (!helper.includes("reason: 'REMOTE_REWRITE'")) errors.push('REMOTE_REWRITE_BLOCK_MISSING');
 
-if (!consumer.includes("import { safeUpdateFromOrigin } from './lib/safe-git-deploy.mjs'")) errors.push('CONSUMER_IMPORT_INVALID');
-const safeUpdateCall = consumer.match(/await\s+safeUpdateFromOrigin\(\{([\s\S]*?)\}\)/);
-const safeUpdateArgs = safeUpdateCall?.[1] || '';
-if (
-  !safeUpdateCall ||
-  !/\brepoPath\s*:\s*REPO_PATH\b/.test(safeUpdateArgs) ||
-  !/\bbranch\s*:\s*['"]main['"]/.test(safeUpdateArgs) ||
-  !/(?:^|,)\s*log\s*(?:,|$)/m.test(safeUpdateArgs)
-) errors.push('CONSUMER_CALL_INVALID');
-if (!consumer.includes('estado local preservado')) errors.push('CONSUMER_PRESERVATION_RECEIPT_MISSING');
+// Listener TelePainel retirado na PR #2319. O contrato e os testes do helper
+// compartilhado acima/abaixo permanecem; não exigir um consumidor aposentado.
 
 for (const marker of ['DIRTY_WORKTREE', 'LOCAL_AHEAD', 'DIVERGED', 'REMOTE_REWRITE', 'DETACHED_HEAD', 'PASS fast-forward']) {
   if (!regression.includes(marker)) errors.push(`REGRESSION_COVERAGE_MISSING:${marker}`);
