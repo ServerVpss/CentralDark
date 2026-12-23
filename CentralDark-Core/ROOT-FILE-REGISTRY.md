@@ -18,23 +18,19 @@ Arquivo novo na raiz sem entrada neste registro é bloqueado pelo pre-commit hoo
 
 ## Inventário reconciliado da raiz — 23/12/2026
 
-Inventário estrutural: **71 − 26 = 45 arquivos**. Base: `3c0f1c4a558418fd447cb4e4e9c90c1397ebc0b2`. O estado de cada item descreve seu registro no contrato, não uma prova de execução. Arquivos aposentados permanecem apenas no histórico Git.
+Inventário estrutural: **45 − 31 = 14 arquivos**. Base: `61fe2e4e6de5f20a193f59c1bc22703f1aa1a4ae`. O estado de cada item descreve seu registro no contrato, não uma prova de execução. Arquivos aposentados permanecem apenas no histórico Git.
 
-A porta de entrada obedece ao BOOT vigente; adaptadores por engine apontam para `LEIA-ME-IA.md` e são carregados conforme a superfície. Não duplicar identidade, autoridade, merge policy nem memória. Contagem de linhas não é contrato.
+A porta de entrada permanece no BOOT, LEIA-ME-IA e AGENTS. Os adaptadores avulsos da raiz foram aposentados por decisão do CHEFE. Não duplicar identidade, autoridade, merge policy nem memória. Contagem de linhas não é contrato.
 
 ### core
 
-Porta e contratos registrados por ordem de descoberta; leitura conforme o escopo, com adaptadores condicionais.
+Porta e contratos canônicos remanescentes; leitura conforme o escopo.
 
 | Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
 | `LEIA-ME-IA.md` | canonical_entrypoint | linked |
 | `AGENTS.md` | operational_contract | linked |
-| `CLAUDE.md` | engine_bridge_adapter | linked |
 | `CENTRALDARK_AI_BOOT.yaml` | boot_config_yaml | linked |
-| `SOURCES.json` | source_registry | linked |
-| `SECOND-BRAIN.yml` | brain_config | linked |
-| `ARCHITECTURE.mmd` | architecture_diagram | linked |
 | `README.md` | github_readme | standard |
 | `ROOT-FILE-REGISTRY.json` | root_file_registry_machine | standard |
 | `ROOT-FILE-REGISTRY.md` | root_file_registry_human | standard |
@@ -43,57 +39,33 @@ Porta e contratos registrados por ordem de descoberta; leitura conforme o escopo
 
 ### model_routers
 
-Adaptadores finos por engine/modelo. Apontam para LEIA-ME-IA.md. Linhas são medidas no SHA consultado, nunca fixadas neste registro.
+Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.
 
-| Arquivo | Papel registrado | Estado do registro |
-|---|---|---|
-| `00-COMECE-AQUI-IA.md` | universal_ia_entrypoint | now-linked |
-| `CHATGPT.md` | chatgpt_adapter | now-linked |
-| `CODEX.md` | codex_adapter | now-linked |
-| `GEMINI.md` | gemini_adapter | now-linked |
-| `GROK.md` | grok_adapter | now-linked |
-| `.windsurfrules` | windsurf_adapter | now-linked |
+Sem arquivos ativos.
 
 ### operational_docs
 
-Documentação operacional vigente ou ainda pendente de decisão.
+Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.
 
-| Arquivo | Papel registrado | Estado do registro |
-|---|---|---|
-| `CENTRALDARK_HANDOFF.md` | handoff_protocol | now-linked |
-| `CONTINGENCY.md` | contingency_plan | now-linked |
-| `DELTA-CONTINUO.md` | delta_continuous_protocol | now-linked |
+Sem arquivos ativos.
 
 ### security_scripts
 
-Scripts de segurança remanescentes; não remover proteções compartilhadas.
+Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.
 
-| Arquivo | Papel registrado | Estado do registro |
-|---|---|---|
-| `busca_profunda.sh` | deep_search_security | now-linked |
-| `varredura_chaves.sh` | key_sweep | now-linked |
-| `varredura_prod.sh` | prod_sweep | now-linked |
+Sem arquivos ativos.
 
 ### monitoring_scripts
 
-Scripts de monitoramento e visualização de logs.
+Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.
 
-| Arquivo | Papel registrado | Estado do registro |
-|---|---|---|
-| `monitor_centraldark.sh` | service_monitor | now-linked |
-| `monitor_unificado.sh` | unified_monitor | now-linked |
-| `ver_logs.sh` | log_viewer | now-linked |
-| `ver_logs_api.sh` | api_log_viewer | now-linked |
+Sem arquivos ativos.
 
 ### utility_scripts
 
-Scripts utilitários remanescentes, sem inferir execução.
+Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.
 
-| Arquivo | Papel registrado | Estado do registro |
-|---|---|---|
-| `analyze_workflows.py` | workflow_analyzer | now-linked |
-| `central_horario.py` | scheduling_utility | now-linked |
-| `listar_tools_api.sh` | standalone_api_listing | review-pending |
+Sem arquivos ativos.
 
 ### build_config
 
@@ -101,14 +73,9 @@ Configurações e ferramentas existentes. Frontend Web raiz aposentado na PR #23
 
 | Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `ecosystem.config.cjs` | pm2_config_active | standard |
-| `package.json` | node_manifest | standard |
-| `package-lock.json` | node_lockfile | standard |
-| `eslint.config.js` | linter_config | standard |
 | `audio-player-sw.js` | duplicate_audio_service_worker | review-pending |
 | `audio-player.html` | duplicate_audio_player | review-pending |
 | `audio-player.webmanifest` | duplicate_audio_manifest | review-pending |
-| `install.sh` | existing_installer_mixed_scope | review-pending |
 
 ### ide_config
 
@@ -116,12 +83,9 @@ Configuração de IDEs e ferramentas externas.
 
 | Arquivo | Papel registrado | Estado do registro |
 |---|---|---|
-| `CentralDark.code-workspace` | vscode_workspace | standard |
 | `.coderabbit.yaml` | coderabbit_config | standard |
-| `.graphifyignore` | graphify_ignore | standard |
 | `.gitattributes` | git_attributes | standard |
 | `.gitignore` | git_ignore | standard |
-| `CentralDark sshSegredo-VPS.code-workspace` | vscode_remote_workspace | review-pending |
 
 ### legacy_backup
 
