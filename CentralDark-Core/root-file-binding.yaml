@@ -23,62 +23,24 @@ core_boot_sequence:
   order: 2
   role: operational_contract
   immutable: true
-- path: CLAUDE.md
-  order: 3
-  role: engine_bridge_adapter
 - path: CENTRALDARK_AI_BOOT.yaml
   role: boot_config
-- path: SOURCES.json
-  role: source_registry
-- path: SECOND-BRAIN.yml
-  role: brain_config
-- path: ARCHITECTURE.mmd
-  role: architecture_diagram
 model_routers:
-  contract: Cada router DEVE apontar para LEIA-ME-IA.md. NÃO define identidade, autoridade
-    ou merge policy.
-  files:
-  - 00-COMECE-AQUI-IA.md
-  - CHATGPT.md
-  - CODEX.md
-  - GEMINI.md
-  - GROK.md
-  - .windsurfrules
+  files: []
 operational_docs:
-  files:
-  - path: CENTRALDARK_HANDOFF.md
-    role: handoff_protocol
-  - path: CONTINGENCY.md
-    role: contingency_plan
-  - path: DELTA-CONTINUO.md
-    role: delta_continuous
+  files: []
 security_scripts:
   owner: SOL
-  files:
-  - busca_profunda.sh
-  - varredura_chaves.sh
-  - varredura_prod.sh
+  files: []
 monitoring_scripts:
   owner: SOL
-  files:
-  - monitor_centraldark.sh
-  - monitor_unificado.sh
-  - ver_logs.sh
-  - ver_logs_api.sh
+  files: []
 utility_scripts:
   owner: SOL
-  files:
-  - analyze_workflows.py
-  - central_horario.py
-  - listar_tools_api.sh
+  files: []
 build_config:
-  note: Ferramentas Node e processos preservados. Frontend Web raiz aposentado na PR #2319.
+  note: Frontend Web e manifesto Node da raiz aposentados por decisão do CHEFE. Manifests de módulos fora do escopo; player de áudio permanece para análise.
   files:
-  - ecosystem.config.cjs
-  - package.json
-  - eslint.config.js
-  - package-lock.json
-  - install.sh
   - audio-player.html
   - audio-player-sw.js
   - audio-player.webmanifest
