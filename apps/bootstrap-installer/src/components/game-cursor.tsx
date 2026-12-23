@@ -1,7 +1,7 @@
-import { invoke } from '@tauri-apps/api/core'
-import { useEffect, useRef, useState, type RefObject } from 'react'
-
 import './game-cursor.css'
+
+import { invoke } from '@tauri-apps/api/core'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 
 const NATIVE_TARGETS = '[data-native-cursor], [data-tauri-drag-region], textarea, select, input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]), [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="slider"], :disabled, [aria-disabled="true"]'
 const CLICK_TARGETS = 'button, a[href], summary, [role="button"], [role="link"], [role="menuitem"], [role="tab"], [role="option"], input[type="button"], input[type="submit"], input[type="reset"], input[type="checkbox"], input[type="radio"], label[for]'
@@ -36,6 +36,7 @@ async function loadCursorAsset(): Promise<CursorAsset | null> {
     try {
       const asset = await invoke<NativeCursorAsset>('get_ragnarok_cursor_asset')
       const url = URL.createObjectURL(new Blob([new Uint8Array(asset.png)], { type: 'image/png' }))
+
       return { ...asset, url, revoke: true }
     } catch {
       return null
@@ -44,10 +45,13 @@ async function loadCursorAsset(): Promise<CursorAsset | null> {
 
   try {
     const response = await fetch(DEFAULT_DEV_SHEET, { cache: 'no-store' })
+
     if (!response.ok) {return null}
     const blob = await response.blob()
+
     if (blob.type !== 'image/png' || blob.size !== 15882) {return null}
     const url = URL.createObjectURL(blob)
+
     return {
       url,
       frameWidth: 50,
@@ -79,13 +83,17 @@ export function GameCursor({ surface, viewKey }: {
     void loadCursorAsset().then(result => {
       if (disposed) {
         if (result?.revoke) {URL.revokeObjectURL(result.url)}
+
         return
       }
+
       loaded = result
       setAsset(result)
     })
+
     return () => {
       disposed = true
+
       if (loaded?.revoke) {URL.revokeObjectURL(loaded.url)}
     }
   }, [])
@@ -94,6 +102,7 @@ export function GameCursor({ surface, viewKey }: {
     const root = surface.current
     const cursor = cursorRef.current
     const frame = frameRef.current
+
     if (!root || !cursor || !frame || !asset) {return}
 
     frame.style.width = asset.frameWidth + 'px'
@@ -107,6 +116,7 @@ export function GameCursor({ surface, viewKey }: {
     const contrast = window.matchMedia('(forced-colors: active)')
 
     let pose: Pose = 'arrow'
+
     const paintFrame = (index: number) => {
       if (index === lastFrameRef.current) {return}
       lastFrameRef.current = index
@@ -134,6 +144,7 @@ export function GameCursor({ surface, viewKey }: {
     const show = () => {
       cursor.hidden = false
       root.dataset.gameCursor = 'ragnarok'
+
       if (!rafRef.current) {rafRef.current = requestAnimationFrame(animate)}
     }
 
@@ -145,20 +156,25 @@ export function GameCursor({ surface, viewKey }: {
 
     const draw = (event: PointerEvent) => {
       const target = event.target
+
       if (event.pointerType !== 'mouse' || contrast.matches || document.hidden ||
         !(target instanceof Element) || !root.contains(target) ||
         target.closest(NATIVE_TARGETS) || (event.buttons & 2) !== 0) {
         hide()
+
         return
       }
+
       const action = Boolean(target.closest(CLICK_TARGETS))
       const nextPose: Pose = action ? ((event.buttons & 1) !== 0 ? 'pressed' : 'hand') : 'arrow'
+
       if (pose !== nextPose || cursor.hidden) {
         pose = nextPose
         cursor.dataset.pose = pose
         startRef.current = 0
         paintFrame(pose === 'arrow' ? asset.sequence[0] : pose === 'pressed' ? 14 : CLICK_SEQUENCE[0])
       }
+
       // Both DEFAULT and CLICK use the original (0,0) hotspot.
       cursor.style.transform = 'translate3d(' + event.clientX + 'px,' + event.clientY + 'px,0)'
       show()
@@ -170,6 +186,7 @@ export function GameCursor({ surface, viewKey }: {
     }
 
     const events = ['pointerover', 'pointermove', 'pointerdown', 'pointerup'] as const
+
     for (const event of events) {root.addEventListener(event, draw, { passive: true })}
     root.addEventListener('pointerleave', hide)
     root.addEventListener('pointercancel', hide)

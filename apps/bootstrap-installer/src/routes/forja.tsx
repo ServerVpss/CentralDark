@@ -4,8 +4,9 @@ import {
   HardDrive, MessageSquare, Monitor, Network, RefreshCw, ShieldCheck, Terminal
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { parseForjaObservations, type Observation } from '../lib/forja-observation'
+
 import { forjaViews, projectForjaOutput } from '../lib/forja-menu'
+import { type Observation, parseForjaObservations } from '../lib/forja-observation'
 
 // #OBSERVACOES# @owner apps/bootstrap-installer · @doc_ref apps/desktop/DESIGN.md
 // @last_updated 2026-12-06 · group navigation reuses the existing Core section IPC.
@@ -35,7 +36,8 @@ export interface Result {
 }
 
 function observationSummary(observation: Observation) {
-  if (observation.id === 6 && observation.summary === 'Servico parado') return 'Serviço parado'
+  if (observation.id === 6 && observation.summary === 'Servico parado') {return 'Serviço parado'}
+
   return observation.summary
 }
 
@@ -58,26 +60,30 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   const GroupIcon = selectedGroup?.icon
   const groupViews = group === null ? [] : forjaViews(group, discoveryOnly)
   const selectedView = groupViews.find(row => row.id === viewId)
+
   const canQuery = (id: number) => !busy && (discoveryOnly
     ? (id === 13 && Boolean(webDiscovery)) || observations.some(row => row.id === id)
     : !unavailableReason && Boolean(root) && !(readOnly && (id === 7 || id === 15)))
+
   const outputForView = (output: string) => group === null ? output : projectForjaOutput(output, group, viewId, discoveryOnly)
 
   useEffect(() => {
-    if (!discoveryOnly || !import.meta.env.DEV || import.meta.env.BASE_URL !== '/install/') return
+    if (!discoveryOnly || !import.meta.env.DEV || import.meta.env.BASE_URL !== '/install/') {return}
     const controller = new AbortController()
     void fetch(import.meta.env.BASE_URL + '__forja-observation', {
       credentials: 'same-origin', redirect: 'error', cache: 'no-store',
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
     }).then(async response => {
-      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {return}
       const data = await response.json()
       const snapshot = parseForjaObservations(data)
+
       if (!controller.signal.aborted) {
         setObservations(snapshot.sections)
         setObservationOwner(snapshot.ownerBlob)
       }
     }).catch(() => { /* No observation is not proof of offline. */ })
+
     return () => controller.abort()
   }, [discoveryOnly])
 
@@ -112,24 +118,29 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const select = (id: number) => {
-    if (!canQuery(id)) return
+    if (!canQuery(id)) {return}
+
     if (discoveryOnly && observations.some(row => row.id === id)) {
       setActive(id)
       setError('')
       setResult(null)
       setDiscovery(null)
+
       return
     }
+
     if (discoveryOnly && id === 13 && webDiscovery) {
-      if (busy) return
+      if (busy) {return}
       setActive(id)
       setError('')
       setResult(null)
       setDiscovery(null)
       setBusy(true)
       void webDiscovery().then(setDiscovery).catch(err => setError(String(err))).finally(() => setBusy(false))
+
       return
     }
+
     if (id === 7 || id === 15) {
       setPending(id)
       setActive(id)
@@ -144,7 +155,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const openGroup = (id: number | null) => {
-    if (busy) return
+    if (busy) {return}
     setGroup(id)
     setActive(null)
     setViewId('complete')
@@ -156,9 +167,10 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
   }
 
   const selectView = (id: string, refresh = false) => {
-    if (group === null || !canQuery(group)) return
+    if (group === null || !canQuery(group)) {return}
     setViewId(id)
-    if (refresh || group === 7 || group === 15 || active !== group || (!result && discovery === null && !activeObservation)) select(group)
+
+    if (refresh || group === 7 || group === 15 || active !== group || (!result && discovery === null && !activeObservation)) {select(group)}
   }
 
   return (
@@ -180,6 +192,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       {group === null && <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {sections.map(({ id, title, description, icon: Icon }) => {
           const observation = discoveryOnly ? observations.find(row => row.id === id) : undefined
+
           return (
           <button aria-label={title + ' · abrir submenu'} className="flex min-h-16 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-left transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50" disabled={busy} key={id}
             onClick={() => openGroup(id)}
@@ -247,7 +260,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
           </div>
         </div>
       )}
-      <div aria-live="polite" aria-busy={busy} className="mt-4">
+      <div aria-busy={busy} aria-live="polite" className="mt-4">
         {selectedGroup && active === group && <p className="mb-2 text-xs text-primary">{selectedGroup.title} / {selectedView?.title ?? 'Visão completa'}</p>}
         {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
         {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
@@ -266,7 +279,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
             <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{outputForView(discovery)}</pre>
             <div className="mt-3 border-t border-border pt-3">
               <p className="text-xs text-muted-foreground">A descoberta pública não valida a sessão deste navegador. Use a conta CentralDark existente e vincule o dispositivo pelo Agente Remoto; pareamento não concede execução ao vivo.</p>
-              <a className="mt-2 inline-flex rounded-md border border-border px-3 py-2 text-sm hover:border-primary" href="https://mcp.centralldark.com/conta#dispositivos" target="_blank" rel="noopener noreferrer">Abrir conta / dispositivos</a>
+              <a className="mt-2 inline-flex rounded-md border border-border px-3 py-2 text-sm hover:border-primary" href="https://mcp.centralldark.com/conta#dispositivos" rel="noopener noreferrer" target="_blank">Abrir conta / dispositivos</a>
             </div>
           </div>
         )}

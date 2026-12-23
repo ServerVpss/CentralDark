@@ -19,6 +19,7 @@ import UpdatePresentation from './update-presentation'
 
 const native = isTauri()
 const loadReleaseInventory = native ? () => invoke<InstalledComponent[]>('get_release_inventory') : undefined
+
 // Public discovery is a real, read-only HTTPS request. It cannot pair a device
 // or execute a local command. Keep it separate from the native Core API.
 async function discoverMcp() {
@@ -26,13 +27,17 @@ async function discoverMcp() {
     credentials: 'omit', redirect: 'error', cache: 'no-store',
     signal: AbortSignal.timeout(8000), headers: { Accept: 'application/json' }
   })
+
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('Descoberta MCP indisponível (HTTP ' + response.status + ').')
   }
+
   const info = await response.json()
+
   if (info.protocol !== 'centraldark-device-v1' || info.supabaseUrl?.replace(/\/$/, '') !== 'https://lyoigsqluyktoclwdaft.supabase.co') {
     throw new Error('Identidade do servidor MCP não confirmada.')
   }
+
   return [
     'Servidor: https://mcp.centralldark.com',
     'Descoberta HTTPS: HTTP ' + response.status,
@@ -48,6 +53,7 @@ const forjaApi = {
   info: () => invoke<string>('forja_info'),
   run: (section: number, confirmed: boolean, question: string | null) => invoke<Result>('run_forja_section', { section, confirmed, question })
 }
+
 type ResizeDirection = 'East' | 'North' | 'NorthEast' | 'NorthWest' | 'South' | 'SouthEast' | 'SouthWest' | 'West'
 
 const resizeEdges: { direction: ResizeDirection; className: string }[] = [
@@ -77,10 +83,14 @@ export default function App() {
   const [modeReady, setModeReady] = useState(!native)
 
   useEffect(() => {
-    if (!native) { void initialize(); return }
+    if (!native) { void initialize();
+
+ return }
+
     void invoke<'install' | 'update' | 'presentation'>('get_mode').then(mode => {
       if (mode === 'presentation') { document.title = 'Atualização do CentralDark · OS'; setPresentation(true) }
       else { void initialize() }
+
       setModeReady(true)
     }).catch(() => { void initialize(); setModeReady(true) })
   }, [])
