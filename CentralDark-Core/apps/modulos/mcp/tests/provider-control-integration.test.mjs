@@ -12,7 +12,7 @@ const index = read("../src/index.js");
 const adapter = read("../src/modes/admin/tools/admin-provider-control.js");
 const dispatcher = read("../src/tools/core/mcp-admin.js");
 const destructiveManifest = JSON.parse(read("../manifesto-destrutivas.json"));
-const migration = read("../../hub/supabase/migrations/20260815_provider_control_plane.sql");
+const migration = read("../docs/20260815_provider_control_plane.sql");
 const ui = read("../../../../src/apps/modulos/telepainel/components/cofre/ProviderControlPlane.tsx");
 const cofre = read("../../../../src/apps/modulos/telepainel/pages/Cofre.tsx");
 
@@ -22,7 +22,7 @@ test("Cofre reaproveita a rota existente e renderiza o cockpit sem segundo paine
   assert.doesNotMatch(cofre, /BillingV2|ProviderV2|SecurityV2/);
 });
 
-test("browser usa JWT HUB e nunca recebe chave de provider ou ponte de agente", () => {
+test("browser usa JWT Supabase e nunca recebe chave de provider ou ponte de agente", () => {
   assert.match(ui, /supabase\.auth\.getSession\(\)/);
   assert.match(ui, /Authorization: `Bearer \$\{accessToken\}`/);
   assert.doesNotMatch(ui, /x-ponte-chave/i);
@@ -30,7 +30,7 @@ test("browser usa JWT HUB e nunca recebe chave de provider ou ponte de agente", 
   assert.doesNotMatch(bridge, /x-ponte-chave/i);
 });
 
-test("bridge revalida usuario + admin no HUB e limita chamada a provider tools", () => {
+test("bridge revalida usuario + admin no Supabase e limita chamada a provider tools", () => {
   assert.match(bridge, /\/auth\/v1\/user/);
   assert.match(bridge, /\/rest\/v1\/rpc\/has_role/);
   assert.match(bridge, /PROVIDER_TOOLS/);

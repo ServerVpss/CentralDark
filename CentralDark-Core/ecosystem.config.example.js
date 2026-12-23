@@ -96,14 +96,6 @@ module.exports = {
       instances: 1,
     },
     {
-      name: "CentralDark-TelePainelDeploy",
-      script: "./scripts/webhook/telepainel-deploy.mjs",
-      cwd: "/root/CentralDark/scripts/webhook",
-      interpreter: "/usr/bin/node",
-      exec_mode: "fork_mode",
-      instances: 1,
-    },
-    {
       name: "CentralDark-EvolucaoIAs",
       script: "./apps/bot-telegram/evolucao-ias.cjs",
       cwd: "/root/CentralDark",

@@ -33,7 +33,9 @@ process.on("uncaughtException", (err) => {
     try {
         writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] uncaughtException\n${err?.stack || String(err)}\n\n`, { flag: "a" });
     }
-    catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_1"); }
+    catch {
+        console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_1");
+    }
     process.exit(1);
 });
 process.on("unhandledRejection", (reason) => {
@@ -41,7 +43,9 @@ process.on("unhandledRejection", (reason) => {
     try {
         writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] unhandledRejection\n${reason?.stack || String(reason)}\n\n`, { flag: "a" });
     }
-    catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_2"); }
+    catch {
+        console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_2");
+    }
     process.exit(1);
 });
 // ─────────────────────── Validação de env obrigatórias (v2.3) ───────────────────────
@@ -60,7 +64,9 @@ function validarEnvsObrigatorias() {
         try {
             writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] BOOT ABORTADO — envs faltando: ${faltando.join(", ")}\n\n`, { flag: "a" });
         }
-        catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_3"); }
+        catch {
+            console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_3");
+        }
         process.exit(2);
     }
     console.log("[BOOT] Todas envs obrigatórias presentes ✓");
@@ -902,3 +908,4 @@ app.listen(config.port, process.env.MCP_HOST || "127.0.0.1", () => {
     });
 });
 export { codeReviewerToolDefinition } from "./tools/code-reviewer.js";
+//# sourceMappingURL=index.js.map

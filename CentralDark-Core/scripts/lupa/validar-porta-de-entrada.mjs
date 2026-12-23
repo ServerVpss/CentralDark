@@ -74,7 +74,6 @@ const DEPLOY_GATE_ENFORCED_FILES = [
   "scripts/vps-deploy.sh",
   "scripts/webhook/deploy-job.sh",
   "scripts/clone-deck-gh-pull-with-deploy.sh",
-  "scripts/webhook/telepainel-deploy.mjs",
   "scripts/remote-bridge/canonical/CENTRALDARK-VPS-UPDATE.ps1",
 ];
 const existe = (relativePath) => existsSync(join(ROOT, relativePath));
