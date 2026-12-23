@@ -149,6 +149,20 @@ A sessão existente não foi copiada nem tratada como uma API key.
 Conectar provedores pelo login nativo do OmniRoute é uma etapa pendente,
 separada da instalação e da administração.
 
+## Verificador HTTP e proteção da Cloudflare
+
+Na contraprova final, o identificador genérico do Python urllib recebeu
+HTTP 403 com código Cloudflare 1010. O cliente identificado como
+`CentralDark-OmniRoute-functional-check/1.0` recebeu health 200, login 200
+ e API sem chave 401. O navegador também carregou a tela de login.
+Nenhuma proteção da Cloudflare foi desabilitada ou alterada para esse teste.
+
+Identificar a aplicação no User-Agent segue a
+[orientação oficial da Cloudflare](https://developers.cloudflare.com/waf/tools/browser-integrity-check/).
+Não interpretar a rejeição de um identificador genérico como falha do contêiner.
+Usar o identificador próprio do monitor nas verificações públicas; no Hermes,
+o endereço privado já foi comprovado sem depender do caminho da Cloudflare.
+
 ## Continuidade e reversão
 
 Owner único: esta pasta sob `infra/easypanel`.
