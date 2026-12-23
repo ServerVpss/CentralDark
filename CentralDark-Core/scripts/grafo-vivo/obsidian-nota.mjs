@@ -21,7 +21,7 @@ import {
 
 const ROOT = process.env.CENTRALDARK_ROOT || dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const PROJECTION_SCHEMA = 'graph-snapshot-scope-v1';
-const GRAPH_RELATIVE = 'apps/modulos/status/graph-data.json';
+const GRAPH_RELATIVE = 'apps/modulos/graph-panel/data/graph-data.json';
 const GRAPH = `${ROOT}/${GRAPH_RELATIVE}`;
 const PRIMARY_NOTE = `${ROOT}/docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md`;
 const LEGACY_NOTE = `${ROOT}/docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md`;
@@ -108,7 +108,7 @@ status: "DERIVED_CURRENT_PROJECTION"
 date: 2026-07-03
 tags: ["grafo", "arquitetura", "saude", "tempo-real", "mermaid", "sistema"]
 updated: ${new Date().toISOString().slice(0, 10)}
-source: "apps/modulos/status/graph-data.json"
+source: "apps/modulos/graph-panel/data/graph-data.json"
 source_class: "RUNTIME_DERIVED"
 snapshot_source_time: "${sourceTime}"
 source_rule: "LIVE_GRAPH_DATA -> BRAIN_PROJECTION; GRAPH != AUTHORITY"

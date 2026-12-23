@@ -51,8 +51,6 @@ fi
 declare -A DAEMONS=(
   ["CentralDark-HubBot"]="pm2 start apps/bot-telegram/hub.ecosystem.config.cjs"
   ["CentralDark-HermesThinker"]="pm2 start apps/modulos/hermes-thinker/src/index.mjs --name CentralDark-HermesThinker --time"
-  ["CentralDark-Memoria"]="pm2 start apps/modulos/memoria-api/index.mjs --name CentralDark-Memoria --time"
-  ["CentralDark-PiveteSync"]="pm2 start apps/modulos/pivete-sync/ecosystem.config.cjs"
 )
 
 cd "$ROOT" || exit 1
