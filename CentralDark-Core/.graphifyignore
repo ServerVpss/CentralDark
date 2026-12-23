@@ -99,15 +99,11 @@ apps/modulos/mcp/dist/
 apps/modulos/mcp/node_modules/
 apps/modulos/Bolt/dist/
 apps/modulos/Bolt/node_modules/
-apps/modulos/WebUI/dist/
-apps/modulos/WebUI/node_modules/
 
 # Contas / dados de usuario
 contas/
 **/contas/
 
 # Docker runtime dentro de modulos (containers, snapshots, logs — dezenas de GB)
-apps/modulos/WebUI/var/
-**/WebUI/var/
 **/var/lib/docker/
 **/var/lib/containerd/
