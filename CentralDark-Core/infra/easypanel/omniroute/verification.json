@@ -212,6 +212,76 @@
     "regression-proof.json": "beac774166c16208e9a70a025548e22a28f61951f21a84fe747609edcdb03392",
     "cloudflare-publication.json": "ff1b21e3798713a65c52ab3a3eb6b63bdd33f441449ede384cdbd12983fa4955",
     "traefik-proof.json": "280f4272ff44446e4e0d21cfbc9c2000ff99541daeca6ad07453da31211d1756",
-    "compose.yaml": "7db41d6a3afdc6133cb11776eaf05c380c877fe318c33669b9ff405915785635"
+    "compose.yaml": "7db41d6a3afdc6133cb11776eaf05c380c877fe318c33669b9ff405915785635",
+    "final-readback.json": "2f28041febe635ae24df96c2ca83379f268337a5a5be5342c33a2de398c86708"
+  },
+  "final_after_publication": {
+    "at": "2026-12-23T03:33:05.089220+00:00",
+    "core_containers_preserved": [
+      {
+        "name": "easypanel.1.s33gmzwrwfzcx2xt2wrpe5w7x",
+        "same_container": true,
+        "same_start": true,
+        "same_config": true
+      },
+      {
+        "name": "hermes",
+        "same_container": true,
+        "same_start": true,
+        "same_config": true
+      },
+      {
+        "name": "easypanel-traefik.1.pt69i6exrarvxxgwle1q3pkby",
+        "same_container": true,
+        "same_start": true,
+        "same_config": true
+      },
+      {
+        "name": "centraldark-mcp-cloudflared",
+        "same_container": true,
+        "same_start": true,
+        "same_config": true
+      }
+    ],
+    "new_containers": [
+      {
+        "name": "/centraldark_omniroute-omniroute-1",
+        "health": "healthy",
+        "ports": {}
+      },
+      {
+        "name": "/centraldark_omniroute-redis-1",
+        "health": "healthy",
+        "ports": {}
+      }
+    ],
+    "recipe_matches_runtime": true,
+    "hermes_config_preserved": true,
+    "generic_python_client": {
+      "status": 403,
+      "body": "error code: 1010\n"
+    },
+    "identified_application_client": {
+      "user_agent": "CentralDark-OmniRoute-functional-check/1.0",
+      "at": "2026-12-23T03:34:05.827464+00:00",
+      "checks": [
+        {
+          "path": "/healthz",
+          "status": 200,
+          "expected": 200
+        },
+        {
+          "path": "/v1/models",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "expected": 200
+        }
+      ]
+    },
+    "cloudflare_security_changed": false
   }
 }
