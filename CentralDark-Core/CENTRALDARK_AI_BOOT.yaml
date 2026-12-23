@@ -116,7 +116,6 @@ CENTRALDARK_AI_BOOT:
         core_relative_root: "apps/modulos/checkpoint/"
         git_relative_root: "CentralDark-Core/apps/modulos/checkpoint/"
         exact_files_relative_to_root:
-          centraldark-halo-main: "segredo-agente-remoto.md"
           segredo-agente-remoto: "segredo-agente-remoto.md"
           mcp: "mcp.md"
           obsidian-plugin-grafo-vivo: "obsidian-plugin-grafo-vivo.md"
@@ -1587,9 +1586,9 @@ CENTRALDARK_AI_BOOT:
 
   knowledge_hub:
     one_hub_only: true
-    memory_api: "apps/modulos/memoria-api/"
+    memory_api: "RETIRED_NO_ACTIVE_ENDPOINT"
     graph_projection: "apps/modulos/graph-panel/"
-    graph_runtime_source: "apps/modulos/status/graph-data.json"
+    graph_runtime_source: "apps/modulos/graph-panel/data/graph-data.json"
     graph_projection_writer: "scripts/grafo-vivo/obsidian-nota.mjs"
     brain_graph_primary: "docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md"
     brain_graph_legacy_compat: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"
@@ -1598,7 +1597,7 @@ CENTRALDARK_AI_BOOT:
     brain_graph_is_authority: false
     stale_brain_graph_is_current: false
     obsidian_plugin: "apps/modulos/obsidian-plugin-grafo-vivo/"
-    obsidian_and_runtime_webhook_ingest: "POST https://api.centralldark.com/memoria/ingest"
+    obsidian_and_runtime_webhook_ingest: "PENDING_CURRENT_OWNER_RECONCILIATION"
     graph_read: "https://grafo.centralldark.com/api/graph?mode=vivo"
     raw_event_is_not_canonical: true
     direct_raw_event_to_main: false
@@ -1932,8 +1931,9 @@ global_cross_context_response_preflight:
     sieve_before_human_return: true
 
 hud_current_projection:
-  HUD_CURRENT_OWNER: "apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx"
-  HUD_CURRENT_SOURCE: "apps/modulos/Bolt/source/app/routes/api.github-stats.ts"
+  HUD_CURRENT_OWNER: "PENDING_HARNESS_RECONCILIATION"
+  HUD_CURRENT_SOURCE: "docs/HUD/README.md"
+  HUD_PROJECTION_RUNTIME_STATUS: "NOT_PROVEN"
   HUD_IS_CURRENT_PROJECTION: true
   HUD_IS_NOT_AUTHORITY: true
   CHECKLIST_DAILY_OWNER: "HUD"

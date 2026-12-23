@@ -155,11 +155,13 @@ token trocam. `emerald` continua o tema padrão atual.
 
 Reusar estes — não criar segundo sistema de design nem árvore de tokens paralela:
 
-| Superfície | Owner | Estado medido em 2026-08-24 |
+| Superfície | Owner | Estado da fonte em 2026-12-23 |
 | --- | --- | --- |
 | App principal / TelePainel / portal | `src/shared/theme/ThemeProvider.tsx`, `ThemeToggle.tsx`, `src/index.css` | Só `light/dark/system`; falta dimensão de paleta |
-| Bolt / Hermes Desktop | `apps/modulos/Bolt/source/app/lib/stores/theme.ts`, `app/styles/variables.scss` | `emerald` é o default de perfil novo; `dark/light/operational/forge` continuam selecionáveis; build/render ainda precisam provar cobertura física |
-| Hub | `apps/modulos/hub/src/App.tsx` | Força tema claro; ainda sem mecanismo de tema |
+| Hermes Desktop | `apps/desktop/src/themes/context.tsx`, `apps/desktop/src/themes/presets.ts` (relativos à raiz do repositório) | Fonte atual localizada; equivalência dos temas institucionais e renderização ainda pendentes |
+| Cockpit no Desktop | `apps/desktop/DESIGN.md`, `apps/desktop/src/app/native-os/native-shell.css` (relativos à raiz do repositório) | Contrato do consumidor identificado; cobertura visual pendente |
+
+Bolt e HUB foram aposentados no candidato da PR #2319; não são owners ativos nem alvos de restauração.
 
 `GLOBAL_COVERAGE` só é verdadeiro quando as 3 superfícies acima consumirem o
 mesmo `ThemeId` e o mesmo conjunto de tokens semânticos. Enquanto isso não
@@ -182,7 +184,7 @@ O acabamento em `apps/instinto-superior/src/styles.css` evolui apenas a regra es
 
 **Rastro vivo obrigatório:** em qualquer mudança futura de acabamento, o agente que editar `styles.css` deve atualizar `@last_updated` do arquivo e da observação Esmeralda, ajustar este owner de design com o novo estado e data/hora, e preservar `@code_ref` para permitir comparação automática por diff. Não confundir imagem HTML independente com capacidade integrada.
 
-**Gate de promoção:** build no mesmo SHA, seleção em tempo real, persistência após reload, preservação de aba/formulário/sessão, teste de navegação autenticada, capturas desktop/mobile e comparação de regressão das outras peles. `STATIC_CHECK_PASS != BUILD_PASS != LIVE_RUNTIME_PASS`. Aplicação global em Hub e Bolt continua **não comprovada** até reconciliar os respectivos owners de tema.
+**Gate de promoção:** build no mesmo SHA, seleção em tempo real, persistência após reload, preservação de aba/formulário/sessão, teste de navegação autenticada, capturas desktop/mobile e comparação de regressão das outras peles. `STATIC_CHECK_PASS != BUILD_PASS != LIVE_RUNTIME_PASS`. Aplicação global no Desktop atual continua **não comprovada** até validar o owner vigente; HUB e Bolt aposentados não integram o denominador de cobertura.
 
 
 
@@ -270,7 +272,7 @@ grafos são projeções reconstruíveis.
 
 **DECISÃO DO CHEFE:** trazer `emerald`, `operational` e `forge` para o **Design Center → Temas globais · 3 prévias**; exibir as cores reais dos owners existentes e a composição do Cockpit para comparar antes de decidir se deve fundir temas. Os três permanecem **independentes**, **não** viram mais três peles do Cockpit, **não** entram no seletor atual e **não** modificam `bolt_theme` nem `centraldark.cockpit.pele`.
 
-**Fonte auditável dos tokens:** `apps/modulos/Bolt/source/app/styles/variables.scss` (`[data-theme='emerald']`, `[data-theme='operational']`, `[data-theme='forge']`) + `apps/modulos/Bolt/source/app/lib/stores/theme.ts` (identificadores do Shell). O menu/paleta de quatro peles é `apps/instinto-superior/src/components/central/DesignCenter.tsx` e `styles.css`. Os valores abaixo são amostras reais do código atual, **apenas fixtures de miniatura** e não uma engine de tema duplicada.
+**Proveniência histórica dos tokens:** os valores de miniatura a seguir vieram do Bolt aposentado; não são fonte ativa nem prova de equivalência. O owner Desktop atual está identificado na tabela de consumidores acima. O menu/paleta de quatro peles é `apps/instinto-superior/src/components/central/DesignCenter.tsx` e `styles.css`. Os valores abaixo são amostras reais do código atual, **apenas fixtures de miniatura** e não uma engine de tema duplicada.
 
 | Tema global independente | Fundo dos tokens do Bolt | Painel | Cor de ação |
 | --- | --- | --- | --- |

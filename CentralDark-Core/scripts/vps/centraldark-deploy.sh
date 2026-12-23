@@ -40,7 +40,7 @@ RUNTIME_CHURN_ALLOWLIST=(
   "apps/bot-telegram/skills/config/memory.json"
   "apps/bot-telegram/skills/config/skills.json"
   "apps/modulos/graph-panel/data/graph.json"
-  "apps/modulos/status/graph-data.json"
+  "apps/modulos/graph-panel/data/graph-data.json"
   "docs/CONSCIENCIA/APRENDIZADOS.md"
 )
 GLOBAL_CONTRACT_GATE="$REPO_DIR/scripts/agent-call.mjs"
@@ -295,10 +295,6 @@ normalize_runtime_churn() {
       git restore --source="origin/$BRANCH" --worktree -- "$path" || return 1
     fi
   done
-  if [[ -d apps/modulos/grupo-evolucao/missions ]]; then
-    git restore --source="origin/$BRANCH" --worktree -- apps/modulos/grupo-evolucao/missions 2>/dev/null || true
-    git clean -f -- apps/modulos/grupo-evolucao/missions >/dev/null 2>&1 || true
-  fi
   log "RUNTIME_CHURN_NORMALIZED=PASS"
 }
 settle_runtime_churn() {

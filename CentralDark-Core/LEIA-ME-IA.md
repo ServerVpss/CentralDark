@@ -1492,8 +1492,9 @@ SPECIALISTS_ARE_OPTIONAL_CAPABILITIES_NOT_REQUIRED_IDENTITIES=true
 
 
 
-HUD_CURRENT_OWNER=apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx
-HUD_CURRENT_SOURCE=apps/modulos/Bolt/source/app/routes/api.github-stats.ts
+HUD_CURRENT_OWNER=PENDING_HARNESS_RECONCILIATION
+HUD_CURRENT_SOURCE=docs/HUD/README.md
+HUD_PROJECTION_RUNTIME_STATUS=NOT_PROVEN
 HUD_IS_CURRENT_PROJECTION=true
 HUD_IS_NOT_AUTHORITY=true
 CHECKLIST_DAILY_OWNER=HUD
@@ -1531,3 +1532,7 @@ Evitar:
 
 A verificação de adoção deve testar respostas reais em texto e áudio nas superfícies disponíveis. Registrar quais foram testadas e quais ainda não foram; não declarar adoção global sem readback e teste de runtime.
 <!-- /CENTRALDARK_NATURAL_LANGUAGE_GLOBAL_CONTRACT_20261023 -->
+
+## Arquitetura ativa após a Lei da Subtração — 23/12/2026
+
+Hermes permanece o motor. OmniRoute oficial é a camada auxiliar de modelos; Composio fornece ferramentas sob demanda, MCP Core administra e OpenCode executa programação. A lista vigente está em [HERMES-SECTOR-MAP.json](apps/modulos/HERMES-SECTOR-MAP.json). O único owner do Agente Remoto é `apps/modulos/segredo-agente-remoto/`; Halo é função interna. Não restaurar módulos aposentados, launchers ou antigos proprietários do HUD por instrução histórica. Consultar [método OmniRoute](docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md) e [HUD](docs/HUD/README.md). O HUD operacional continua pelo contrato e recibos existentes; integração visual e novos bindings de memória/telemetria exigem prova própria. Preservar segurança e gates.
