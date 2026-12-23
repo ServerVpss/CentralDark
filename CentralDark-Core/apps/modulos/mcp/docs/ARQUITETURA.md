@@ -1,5 +1,9 @@
 # 🏗️ Arquitetura do MCP CentralDark
 
+## Lei da Subtração — 23/12/2026
+
+HUB aposentado: worker e broker exclusivos foram retirados. O dispatcher administrativo existente conserva autorização, schema, auditoria, quarentena de mutações e os contratos de privacidade, idempotência e orçamento. A [definição SQL original](./20260815_provider_control_plane.sql), blob `830059e02509bde8da1014ac2f6b9b7cf05b67d4`, foi preservada sem alteração de bytes junto ao consumidor MCP que ainda usa os RPCs. É referência de contrato para os testes, não uma nova migração executada nem autorização de deploy ou de gasto. A aplicação física e a prontidão do runtime não foram medidas nesta retirada. Não reativar HUB para atender ao teste.
+
 > Documentação técnica para **recriar ou aprender** com esta estrutura no futuro.
 > Levantada em 30/06/2026 a partir do código vivo (`dist/`). Mantém-se junto com o código.
 

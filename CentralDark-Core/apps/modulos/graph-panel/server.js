@@ -12,11 +12,11 @@ const SCRIPTS_DIR = join(ROOT, "scripts");
 // Feeds (padrão 2026: Graphify + GrafoVivo + plugin consome API):
 // - UI (default): data/graph.json — import Graphify reduzido (~2.5k nós)
 // - full: data/graph-full.json — Graphify completo (~25k)
-// - vivo: status/graph-data.json — PM2 operacional (~68)
+// - vivo: data/graph-data.json — projeção operacional
 const UI_GRAPH = join(DATA_DIR, "graph.json");
 const FULL_GRAPH = join(DATA_DIR, "graph-full.json");
 const VIVO_GRAPH = process.env.GRAPH_DATA_PATH
-  || join(ROOT, "..", "status", "graph-data.json");
+  || join(DATA_DIR, "graph-data.json");
 
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
