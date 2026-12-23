@@ -33,7 +33,6 @@ A causa nao e falta de ferramenta — e ausencia de **um owner canonico** e de
 | `00 - Mapa do Sistema` | `00-mapa-do-sistema` |
 | `docs/receipts/` + `docs/RECEIPTS/` | `docs/receipts/` (uma so) |
 | `ecosystem.config.js.bak-20260705-133220` | `ecosystem.config.js-v2026-07-05` |
-| `_PLANO_MIGRACAO_F_PARA_K.md` | `plano-migracao-f-para-k.md` |
 
 ## 3. Arquivamento — uma unica valvula
 
