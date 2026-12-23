@@ -27,7 +27,6 @@
 /apps/bot-telegram/**                   @ServerVpss
 /apps/modulos/status/**                 @ServerVpss
 /apps/modulos/Bolt/**                   @ServerVpss
-/apps/modulos/WebUI/**                  @ServerVpss
 /apps/modulos/graph-panel/**            @ServerVpss
 /apps/modulos/elite-anthropic-proxy/**  @ServerVpss
 /apps/modulos/HERMES-CORE/**            @ServerVpss

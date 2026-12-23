@@ -237,11 +237,6 @@
       "reason": "Construtor oficial"
     },
     {
-      "path": "apps/modulos/WebUI/",
-      "since": "2026-07-02",
-      "reason": "Web UI oficial"
-    },
-    {
       "path": "apps/modulos/graph-panel/",
       "since": "2026-07-02",
       "reason": "Painel de grafo consolidado"
