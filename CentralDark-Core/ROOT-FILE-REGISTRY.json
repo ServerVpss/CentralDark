@@ -102,6 +102,38 @@
             "github"
           ],
           "status": "standard"
+        },
+        "ROOT-FILE-REGISTRY.json": {
+          "role": "root_file_registry_machine",
+          "status": "standard",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "ROOT-FILE-REGISTRY.md": {
+          "role": "root_file_registry_human",
+          "status": "standard",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "RULES.md": {
+          "role": "operational_rules",
+          "status": "linked",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "root-file-binding.yaml": {
+          "role": "root_file_binding",
+          "status": "standard",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
         }
       }
     },
@@ -159,7 +191,7 @@
       }
     },
     "operational_docs": {
-      "description": "Documentação operacional: handoff, contingência, fluxos, instalação.",
+      "description": "Documentação operacional vigente ou ainda pendente de decisão.",
       "files": {
         "CENTRALDARK_HANDOFF.md": {
           "role": "handoff_protocol",
@@ -187,62 +219,16 @@
             "this-registry"
           ],
           "status": "now-linked"
-        },
-        "FIO_3H_FLUXO.md": {
-          "role": "3h_flow_protocol",
-          "owner": "SOL",
-          "lines": 65,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "INSTALACAO.md": {
-          "role": "installation_guide",
-          "owner": "SOL",
-          "lines": 84,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "_HANDOFF_CHRISTOFER_20260901.md": {
-          "role": "specific_handoff_archive",
-          "owner": "SOL",
-          "lines": 155,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked",
-          "note": "Handoff específico datado. Considerar mover para docs/HANDOFFS/"
         }
       }
     },
     "security_scripts": {
-      "description": "Scripts de segurança, varredura, recon e leak detection.",
+      "description": "Scripts de segurança remanescentes; não remover proteções compartilhadas.",
       "files": {
         "busca_profunda.sh": {
           "role": "deep_search_security",
           "owner": "SOL",
           "lines": 9,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "recon.sh": {
-          "role": "reconnaissance",
-          "owner": "SOL",
-          "lines": 39,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "test_leak.py": {
-          "role": "leak_detection_test",
-          "owner": "SOL",
-          "lines": 76,
           "surfaces": [
             "this-registry"
           ],
@@ -310,7 +296,7 @@
       }
     },
     "utility_scripts": {
-      "description": "Scripts utilitários: análise, testes, scheduling.",
+      "description": "Scripts utilitários remanescentes, sem inferir execução.",
       "files": {
         "analyze_workflows.py": {
           "role": "workflow_analyzer",
@@ -330,38 +316,18 @@
           ],
           "status": "now-linked"
         },
-        "payload_test.py": {
-          "role": "payload_tester",
+        "listar_tools_api.sh": {
+          "role": "standalone_api_listing",
+          "status": "review-pending",
           "owner": "SOL",
-          "lines": 23,
           "surfaces": [
             "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "probe.py": {
-          "role": "service_probe",
-          "owner": "SOL",
-          "lines": 58,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "script.js": {
-          "role": "main_utility_script",
-          "owner": "SOL",
-          "lines": 659,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked",
-          "note": "Script principal JS. Verificar se deve ser movido para scripts/"
+          ]
         }
       }
     },
     "build_config": {
-      "description": "Configuração de ferramentas Node e processos preservados; aplicação Web raiz aposentada na PR #2319.",
+      "description": "Configurações e ferramentas existentes. Frontend Web raiz aposentado na PR #2319; presença não comprova uso atual.",
       "files": {
         "ecosystem.config.cjs": {
           "role": "pm2_config_active",
@@ -383,9 +349,37 @@
           "role": "linter_config",
           "status": "standard"
         },
-        "style.css": {
-          "role": "global_styles",
-          "status": "standard"
+        "audio-player-sw.js": {
+          "role": "duplicate_audio_service_worker",
+          "status": "review-pending",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "audio-player.html": {
+          "role": "duplicate_audio_player",
+          "status": "review-pending",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "audio-player.webmanifest": {
+          "role": "duplicate_audio_manifest",
+          "status": "review-pending",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "install.sh": {
+          "role": "existing_installer_mixed_scope",
+          "status": "review-pending",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
         }
       }
     },
@@ -403,49 +397,36 @@
         ".graphifyignore": {
           "role": "graphify_ignore",
           "status": "standard"
+        },
+        ".gitattributes": {
+          "role": "git_attributes",
+          "status": "standard",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        ".gitignore": {
+          "role": "git_ignore",
+          "status": "standard",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
+        },
+        "CentralDark sshSegredo-VPS.code-workspace": {
+          "role": "vscode_remote_workspace",
+          "status": "review-pending",
+          "owner": "SOL",
+          "surfaces": [
+            "this-registry"
+          ]
         }
       }
     },
     "legacy_backup": {
-      "description": "Arquivos legados e backups. Candidatos a limpeza ou arquivamento.",
-      "files": {
-        "ecosystem.config.example.js": {
-          "role": "pm2_example_legacy",
-          "status": "legacy",
-          "action": "consider_removal"
-        },
-        "ecosystem.config.js": {
-          "role": "pm2_config_old",
-          "status": "legacy",
-          "note": "Superseded by ecosystem.config.cjs",
-          "action": "consider_removal"
-        },
-        "ecosystem.config.js.bak-20260705-133220": {
-          "role": "backup",
-          "status": "legacy",
-          "action": "remove"
-        },
-        "ecosystem.config.js.bak-20260705-133359": {
-          "role": "backup",
-          "status": "legacy",
-          "action": "remove"
-        },
-        "ecosystem.config.js.bak-20260705-134317": {
-          "role": "backup",
-          "status": "legacy",
-          "action": "remove"
-        },
-        "ecosystem.config.js.bak-mcplogdir-20260728115631": {
-          "role": "backup",
-          "status": "legacy",
-          "action": "remove"
-        },
-        "ecosystem.config.cjs.bak-mcplogdir-20260728115631": {
-          "role": "backup",
-          "status": "legacy",
-          "action": "remove"
-        }
-      }
+      "description": "Backups e arquivos aposentados: histórico Git, sem entradas ativas nesta revisão.",
+      "files": {}
     }
   },
   "rules": {
@@ -456,12 +437,14 @@
     "core_files_immutable_without_chefe_approval": true
   },
   "stats": {
-    "total_root_files": 43,
+    "total_root_files": 45,
     "linked": 8,
-    "now_linked": 23,
-    "standard": 8,
-    "legacy": 7,
-    "cleaned_this_commit": 8
+    "now_linked": 18,
+    "standard": 13,
+    "legacy": 0,
+    "review_pending": 6,
+    "cleaned_this_commit": 26,
+    "previous_total_root_files": 71
   },
   "integrity_gate": {
     "schema": "centraldark.root-file-registry-integrity.v1",
