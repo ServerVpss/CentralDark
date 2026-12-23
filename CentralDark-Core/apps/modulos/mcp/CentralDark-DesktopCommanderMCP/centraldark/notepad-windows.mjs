@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { win32 } from "node:path";
 
 // Reutiliza a abordagem EnumWindows/GetWindowThreadProcessId de
-// apps/modulos/centraldark-halo-main/scripts/windows/Test-State.ps1, sem
+// apps/modulos/segredo-agente-remoto/scripts/windows/Test-State.ps1, sem
 // executar esse script (que também escreve o estado do Halo).
 const SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'

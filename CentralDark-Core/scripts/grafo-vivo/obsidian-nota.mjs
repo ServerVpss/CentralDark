@@ -130,7 +130,7 @@ legacy_compat_mirror: "docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md"
 ┌────────────────────────────────────────────────────────┐
 │  🕸️ GRAFO VIVO · nota gerada ${agoraBR.padEnd(24)}│
 │  ${String(s.total_nodes ?? projection.nodes.length).padStart(3)} nós · ${String(s.total_edges ?? projection.edges.length).padStart(3)} arestas · ${String(s.online ?? 0).padStart(2)} 🟢 online · ${String(s.offline ?? 0).padStart(2)} 🔴 off       │
-│  ${String(s.processos_vivos ?? 0).padStart(2)} processos PM2 · ${String(s.gateway_req_15min ?? 0).padStart(3)} req ChatGPT/15min                │
+│  ${String(s.processos_vivos ?? 0).padStart(2)} processos PM2 · inferência OmniRoute: ${s.gateway_req_15min == null ? "UNKNOWN" : String(s.gateway_req_15min)}                │
 └────────────────────────────────────────────────────────┘
 \`\`\`
 
