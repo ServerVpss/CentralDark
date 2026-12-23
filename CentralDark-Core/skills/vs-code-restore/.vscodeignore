@@ -1,5 +1,0 @@
-node_modules/**
-*.vsix
-ui-accessibility-*.json
-*.log
-.vscode-test/**
