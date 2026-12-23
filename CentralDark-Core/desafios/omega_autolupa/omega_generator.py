@@ -20,7 +20,6 @@ def make_bundle(seed: int) -> tuple[dict, dict]:
         "status": ("UP", False),
         "gateway-multizap": ("DOWN", True),
         "install": ("DOWN", True),
-        "open-webui": ("DOWN", True),
         "builder": ("DOWN", True),
     }
 

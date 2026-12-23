@@ -357,15 +357,6 @@
           ],
           "status": "now-linked",
           "note": "Script principal JS. Verificar se deve ser movido para scripts/"
-        },
-        "smoke_test.ts": {
-          "role": "smoke_test",
-          "owner": "SOL",
-          "lines": 128,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
         }
       }
     },
@@ -497,9 +488,9 @@
     "core_files_immutable_without_chefe_approval": true
   },
   "stats": {
-    "total_root_files": 52,
+    "total_root_files": 51,
     "linked": 8,
-    "now_linked": 24,
+    "now_linked": 23,
     "standard": 16,
     "legacy": 7,
     "cleaned_this_commit": 8

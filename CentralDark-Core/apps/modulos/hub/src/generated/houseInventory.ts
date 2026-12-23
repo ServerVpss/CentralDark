@@ -16,7 +16,7 @@ export const HOUSE_INVENTORY = {
     "FERRAMENTAS"
   ],
   "counts": {
-    "CAPACIDADES": 34,
+    "CAPACIDADES": 31,
     "SKILLS": 52,
     "APRENDIZADOS": 46,
     "MINERACAO": 3,
@@ -24,7 +24,7 @@ export const HOUSE_INVENTORY = {
     "ARTEFATOS": 64,
     "FERRAMENTAS": 36
   },
-  "total": 260,
+  "total": 257,
   "items": [
     {
       "id": "learning:c6f9f2fcffb4",
@@ -2783,63 +2783,6 @@ export const HOUSE_INVENTORY = {
       "summary": "Quatro ataques: lógica, implementação, regressão/falso-verde e simplificação; realidade decide, não votação de modelo."
     },
     {
-      "id": "persona:pivete-system-md",
-      "name": "Persona `pivete` — alias legado de compatibilidade",
-      "group": "CAPACIDADES",
-      "type": "PERSONA",
-      "status": "OWNER_PRESENT",
-      "owner": "apps/modulos/WebUI/personas/pivete-system.md",
-      "where": "apps/modulos/WebUI/personas/pivete-system.md",
-      "consumers": [
-        "AGENTES",
-        "INVENTARIO",
-        "WEBUI"
-      ],
-      "proof": "apps/modulos/WebUI/personas/pivete-system.md",
-      "source": "apps/modulos/WebUI/personas/pivete-system.md",
-      "recorded_at": null,
-      "temporal_scope": "CURRENT_OWNER",
-      "summary": "Persona física registrada em apps/modulos/WebUI/personas/pivete-system.md; presença no owner não afirma sessão ativa."
-    },
-    {
-      "id": "persona:fabler-system-md",
-      "name": "Persona: Fabler — System Prompt",
-      "group": "CAPACIDADES",
-      "type": "PERSONA",
-      "status": "OWNER_PRESENT",
-      "owner": "apps/modulos/WebUI/personas/fabler-system.md",
-      "where": "apps/modulos/WebUI/personas/fabler-system.md",
-      "consumers": [
-        "AGENTES",
-        "INVENTARIO",
-        "WEBUI"
-      ],
-      "proof": "apps/modulos/WebUI/personas/fabler-system.md",
-      "source": "apps/modulos/WebUI/personas/fabler-system.md",
-      "recorded_at": null,
-      "temporal_scope": "CURRENT_OWNER",
-      "summary": "Persona física registrada em apps/modulos/WebUI/personas/fabler-system.md; presença no owner não afirma sessão ativa."
-    },
-    {
-      "id": "persona:hermes-system-md",
-      "name": "Persona: Hermes — System Prompt",
-      "group": "CAPACIDADES",
-      "type": "PERSONA",
-      "status": "OWNER_PRESENT",
-      "owner": "apps/modulos/WebUI/personas/hermes-system.md",
-      "where": "apps/modulos/WebUI/personas/hermes-system.md",
-      "consumers": [
-        "AGENTES",
-        "INVENTARIO",
-        "WEBUI"
-      ],
-      "proof": "apps/modulos/WebUI/personas/hermes-system.md",
-      "source": "apps/modulos/WebUI/personas/hermes-system.md",
-      "recorded_at": null,
-      "temporal_scope": "CURRENT_OWNER",
-      "summary": "Persona física registrada em apps/modulos/WebUI/personas/hermes-system.md; presença no owner não afirma sessão ativa."
-    },
-    {
       "id": "capability:model-routing",
       "name": "Roteamento de Modelos",
       "group": "CAPACIDADES",
@@ -5534,7 +5477,6 @@ export const HOUSE_INVENTORY = {
     }
   ],
   "supplemental_sources": [
-    "REPOSITORY_PERSONAS",
     "REPOSITORY_AGENT_AGREEMENTS",
     "SANITIZED_LOCAL_SNAPSHOTS",
     "SANITIZED_INVENTORY_SUPPLEMENTS"
