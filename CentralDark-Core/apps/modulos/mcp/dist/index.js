@@ -17,7 +17,6 @@ import { handleSkillsList, handleSkillManifest, handleSkillRaw, handleSkillInsta
 import { correlationMiddleware, withCid } from "./correlation.js";
 import { healthDeep } from "./health-deep.js";
 import { getOperationalSnapshot } from "./operational-telemetry.js";
-import { startHubMissionConsumer, getHubMissionConsumerStatus } from "./hub-mission-consumer.js";
 import { providerAdminBridge } from "./provider-admin-bridge.js";
 import { getAgentObservabilityStatus, scheduleAgentLogIngest } from "./agent-observability.js";
 import { handleBuildkiteWebhook } from "./buildkite-integration.js";
@@ -34,7 +33,7 @@ process.on("uncaughtException", (err) => {
     try {
         writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] uncaughtException\n${err?.stack || String(err)}\n\n`, { flag: "a" });
     }
-    catch { }
+    catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_1"); }
     process.exit(1);
 });
 process.on("unhandledRejection", (reason) => {
@@ -42,7 +41,7 @@ process.on("unhandledRejection", (reason) => {
     try {
         writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] unhandledRejection\n${reason?.stack || String(reason)}\n\n`, { flag: "a" });
     }
-    catch { }
+    catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_2"); }
     process.exit(1);
 });
 // ─────────────────────── Validação de env obrigatórias (v2.3) ───────────────────────
@@ -61,7 +60,7 @@ function validarEnvsObrigatorias() {
         try {
             writeFileSync("<caminho-vps>", `[${new Date().toISOString()}] BOOT ABORTADO — envs faltando: ${faltando.join(", ")}\n\n`, { flag: "a" });
         }
-        catch { }
+        catch { console.warn("MCP_BOOT_DIAGNOSTIC_WRITE_FAILED_3"); }
         process.exit(2);
     }
     console.log("[BOOT] Todas envs obrigatórias presentes ✓");
@@ -69,9 +68,6 @@ function validarEnvsObrigatorias() {
 validarEnvsObrigatorias();
 // Captura logs pro buffer do painel /admin (deve rodar ANTES do primeiro log)
 bootstrapAdminLogCapture();
-// O consumer nasce somente no bootstrap explícito do processo. /health é puro
-// observador e importar o módulo não pode reclamar missão nem mutar estado.
-startHubMissionConsumer();
 const app = express();
 app.disable("x-powered-by");
 app.get("/", (_req, res) => {
@@ -335,7 +331,6 @@ app.get("/heartbeat", (_req, res) => {
     }
     catch { /* first beat */ }
     const lagMs = prev?.t ? nowMs - Date.parse(prev.t) : null;
-    const hub = getHubMissionConsumerStatus();
     const sse = getSseDiagnostics();
     const ingestScheduled = scheduleAgentLogIngest();
     const observability = getAgentObservabilityStatus();
@@ -351,12 +346,6 @@ app.get("/heartbeat", (_req, res) => {
         self,
         service: "mcp-centraldark",
         version: "0.4.0",
-        hub_mission: {
-            enabled: hub.enabled,
-            status: hub.status,
-            lastError: hub.lastError || null,
-            lastPollAt: hub.lastPollAt || null,
-        },
         sse: {
             conexoesAtivas: sse.conexoesAtivas,
             eventosPorMinuto: sse.eventosPorMinuto,
@@ -913,4 +902,3 @@ app.listen(config.port, process.env.MCP_HOST || "127.0.0.1", () => {
     });
 });
 export { codeReviewerToolDefinition } from "./tools/code-reviewer.js";
-//# sourceMappingURL=index.js.map
