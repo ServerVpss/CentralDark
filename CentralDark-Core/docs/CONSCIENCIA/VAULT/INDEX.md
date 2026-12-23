@@ -18,7 +18,6 @@
 | **lembranças** | `docs/CONSCIENCIA/LEMBRANCAS/` | Memória curto prazo do Pivete |
 | **arsenal** | `docs/CONSCIENCIA/ARSENAL/` | Conselho de IAs (/router, /debate, /refinar) |
 | **darkai** | `docs/CONSCIENCIA/DARKAI/` | CLI `darkai` (proxy Gemini/GPT-5) |
-| **webui** | `apps/modulos/WebUI/` | Open WebUI docker + custom CSS Esmeralda |
 | **bolt** | `apps/modulos/Bolt/` | Construtor de site próprio |
 | **status** | `apps/modulos/status/` | status.centralldark.com |
 | **bot-hub** | `apps/bot-telegram/` | @srver1bot (protegido) |
@@ -33,7 +32,7 @@
 
 ## 🔒 Áreas protegidas (nunca tocar sem "PERMITO SEGREDO")
 
-`apps/bot-telegram/` · `apps/modulos/status/` · `apps/modulos/Bolt/` · `apps/modulos/WebUI/` · `whatsapp-server` (PM2 id 1, estado `stopped` é o correto) · `infra/caddy/` · `secrets/` · `docs/CONSCIENCIA/LEMBRANCAS/`
+`apps/bot-telegram/` · `apps/modulos/status/` · `apps/modulos/Bolt/` · `whatsapp-server` (PM2 id 1, estado `stopped` é o correto) · `infra/caddy/` · `secrets/` · `docs/CONSCIENCIA/LEMBRANCAS/`
 
 ## 🌐 Servir Vault localmente
 
