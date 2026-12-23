@@ -24,7 +24,7 @@ owner: centraldark-operational-method
 | `_toolchain\` | Node 24.22.1 portatil, ZIP e checksums | Nao alterar Node global |
 | `C:\CentralDarkSrc` | Junction de compatibilidade da source original, nao outra source | Preservar ate reconciliacao |
 
-**Arquitetura:** unica raiz operacional; source original e ZIP intactos. `build/` e `node_modules/` nativos pertencem a source; VS Code dev gera `out/` na propria source. Nao dizer que SOURCE/BUILD estao fisicamente isolados ate configurar e comprovar saida separada. Setup.exe verificado deve ir a `instalador/` ao final. Builder do projeto ja existente `F:\CentralDark\BUILD-CENTRALDARK-DESKTOP.cmd` ainda usa a source Bolt; **nao o rodar supondo Code-OSS** nem sobrescrever mudancas locais antes de reconciliar.
+**Arquitetura:** unica raiz operacional; source original e ZIP intactos. `build/` e `node_modules/` nativos pertencem a source; VS Code dev gera `out/` na propria source. Nao dizer que SOURCE/BUILD estao fisicamente isolados ate configurar e comprovar saida separada. Setup.exe verificado deve ir a `instalador/` ao final. O inicializador antigo do Bolt foi retirado da raiz por ordem do CHEFE em 23/12/2026; consultar somente o histórico Git, sem recriá-lo. Não sobrescrever mudanças locais antes de reconciliar.
 
 ## Metodo operacional nativo — microestados reutilizaveis
 
