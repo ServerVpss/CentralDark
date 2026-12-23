@@ -73,6 +73,12 @@
       "path": "docs/CONSCIENCIA/BRAIN/",
       "canonical": "docs/BRAIN/",
       "reason": "segunda árvore de memória sem consumidores ativos"
+    },
+    {
+      "path": "apps/modulos/centraldark-halo-main/",
+      "canonical": "apps/modulos/segredo-agente-remoto/",
+      "reason": "Renomeação autorizada na PR #2319. Raiz antiga proibida; conservar somente nomes preexistentes de arquivos cuja identidade Git permaneceu igual.",
+      "preserve_names_on_approved_move": true
     }
   ],
   "historical_roots": [
