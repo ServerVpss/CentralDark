@@ -160,9 +160,8 @@ Reusar estes — não criar segundo sistema de design nem árvore de tokens para
 | App principal / TelePainel / portal | `src/shared/theme/ThemeProvider.tsx`, `ThemeToggle.tsx`, `src/index.css` | Só `light/dark/system`; falta dimensão de paleta |
 | Bolt / Hermes Desktop | `apps/modulos/Bolt/source/app/lib/stores/theme.ts`, `app/styles/variables.scss` | `emerald` é o default de perfil novo; `dark/light/operational/forge` continuam selecionáveis; build/render ainda precisam provar cobertura física |
 | Hub | `apps/modulos/hub/src/App.tsx` | Força tema claro; ainda sem mecanismo de tema |
-| Open WebUI | `apps/modulos/WebUI/custom-css/esmeralda.css` | Só Esmeralda, força light |
 
-`GLOBAL_COVERAGE` só é verdadeiro quando as 4 superfícies acima consumirem o
+`GLOBAL_COVERAGE` só é verdadeiro quando as 3 superfícies acima consumirem o
 mesmo `ThemeId` e o mesmo conjunto de tokens semânticos. Enquanto isso não
 estiver provado (build + render real de cada superfície nos 3 temas), tratar
 como `PARTIAL_COVERAGE`, nunca como concluído.
@@ -183,7 +182,7 @@ O acabamento em `apps/instinto-superior/src/styles.css` evolui apenas a regra es
 
 **Rastro vivo obrigatório:** em qualquer mudança futura de acabamento, o agente que editar `styles.css` deve atualizar `@last_updated` do arquivo e da observação Esmeralda, ajustar este owner de design com o novo estado e data/hora, e preservar `@code_ref` para permitir comparação automática por diff. Não confundir imagem HTML independente com capacidade integrada.
 
-**Gate de promoção:** build no mesmo SHA, seleção em tempo real, persistência após reload, preservação de aba/formulário/sessão, teste de navegação autenticada, capturas desktop/mobile e comparação de regressão das outras peles. `STATIC_CHECK_PASS != BUILD_PASS != LIVE_RUNTIME_PASS`. Aplicação global em Hub, Bolt e Open WebUI continua **não comprovada** até reconciliar os respectivos owners de tema.
+**Gate de promoção:** build no mesmo SHA, seleção em tempo real, persistência após reload, preservação de aba/formulário/sessão, teste de navegação autenticada, capturas desktop/mobile e comparação de regressão das outras peles. `STATIC_CHECK_PASS != BUILD_PASS != LIVE_RUNTIME_PASS`. Aplicação global em Hub e Bolt continua **não comprovada** até reconciliar os respectivos owners de tema.
 
 
 

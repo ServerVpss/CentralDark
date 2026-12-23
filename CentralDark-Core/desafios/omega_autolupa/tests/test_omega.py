@@ -58,7 +58,7 @@ class OmegaReconciliationTests(unittest.TestCase):
     def test_007_intentional_off_is_not_failure(self):
         bundle, _ = make_bundle(5)
         services = solve(bundle)["services"]
-        for name in ("gateway-multizap", "install", "open-webui", "builder"):
+        for name in ("gateway-multizap", "install", "builder"):
             self.assertEqual(services[name], "EXPECTED_OFF")
 
     def test_008_authorization_scope(self):
