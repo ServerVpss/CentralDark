@@ -105,7 +105,7 @@ O Python confere identidade da janela com `GetWindowThreadProcessId`, retangulo 
 
 **Lease e seguranca:** nenhum modo infinito ou processo autonomo: duracao maxima por chamada 120s; a renovacao exige atividade real do chamador no mesmo processo. `finally` encerra overlay e a propria sessao Cua. Expiracao, troca de geometria, falta de writer, falha de host ou EOF encerram o recurso sem tocar sessoes de terceiros. Isso nao garante moldura visivel durante toda inferencia futura fora de uma chamada ativa; o orquestrador deve invocar o modo novamente por operacao autorizada.
 
-**Fonte cruzada:** os logs de extensao Claude Code e Codex no VS Code registram sessoes, mas nao provaram chamadas diretas de `cua-driver` ou `blink_cursor.py`. O metodo visual com estados e watcher foi identificado no source `apps/modulos/centraldark-halo-main/src-tauri/src/lib.rs`, e a rota de input Cua e o overlay WPF pertencem a esta Skill Mae. Nao declarar equivalencia tecnica nao provada entre agentes.
+**Fonte cruzada:** os logs de extensao Claude Code e Codex no VS Code registram sessoes, mas nao provaram chamadas diretas de `cua-driver` ou `blink_cursor.py`. O metodo visual com estados e watcher foi identificado no source `apps/modulos/segredo-agente-remoto/src-tauri/src/lib.rs`, e a rota de input Cua e o overlay WPF pertencem a esta Skill Mae. Nao declarar equivalencia tecnica nao provada entre agentes.
 
 **Prova exigida:** `AST_PASS`, `git diff --check`, build do mesmo `native/HermesVisual.csproj` no SDK pinado, run com `execution=started` e `completed`, encerramento de `HermesVisual` e conferencia visual humana independente. `INPUT_DISPATCHED != EFFECT_PROVEN`; `OVERLAY_EXECUTED != OVERLAY_VISIBLE_CONFIRMED`. Publicacao GitHub e sincronizacao entre Casa e main exigem recibos separados.
 
@@ -336,7 +336,7 @@ Delta do codigo: o clique Cua usa HWND explicito e falha fechado quando o driver
 <!-- CENTRALDARK_HALO_CANONICAL_VISUAL_20261126 -->
 ## 26/11/2026 - Halo nativo oficial da Skill Mae (confirmacao humana)
 
-Owner de renderizacao: centraldark-halo-main, aplicativo ja em execucao.
+Owner de renderizacao: segredo-agente-remoto, aplicativo ja em execucao.
 A Skill Mae e os agentes reutilizam a entrada de estado existente do Halo;
 Cua e o atuador de mouse virtual e input; Blink e a sinalizacao do alvo.
 Nao criar outro aplicativo, renderer, cursor, daemon ou API concorrente.
@@ -374,7 +374,7 @@ duplicado. Medir latencia real; nao extrapolar ganho percentual.
 <!-- CENTRALDARK_HALO_HUMAN_VISUAL_GATE_20261129 -->
 ## 29/11/2026 - ROV Halo + mouse virtual: pergunta natural, contraprova e cadeado
 
-**Owner:** mesmo Agente Remoto `apps/modulos/centraldark-halo-main/`, orquestrado por esta Skill e pela Skill Mãe. Reutilizar `scripts/windows/Test-State.ps1`, renderer Halo por monitor/HWND, watcher de state.json e cursor Cua já presentes. Jarvis/Chat internos não substituem a moldura operacional; não criar outro aplicativo, driver, overlay concorrente ou motor.
+**Owner:** mesmo Agente Remoto `apps/modulos/segredo-agente-remoto/`, orquestrado por esta Skill e pela Skill Mãe. Reutilizar `scripts/windows/Test-State.ps1`, renderer Halo por monitor/HWND, watcher de state.json e cursor Cua já presentes. Jarvis/Chat internos não substituem a moldura operacional; não criar outro aplicativo, driver, overlay concorrente ou motor.
 
 **Gate de validação humana solicitado pelo CHEFE:** no início de cada teste visual que precisa de aceite humano, anunciar o monitor/efeito, acionar a receita autorizada e, assim que o sinal estiver ativo, emitir a pergunta natural determinística, com emojis, na primeira resposta útil:
 

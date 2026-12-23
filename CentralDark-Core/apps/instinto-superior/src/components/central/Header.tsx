@@ -18,7 +18,6 @@ const SECTIONS = [
 
 const OPERACOES = [
   { to: "/cockpit", label: "Cockpit" },
-  { to: "/roteador", label: "Roteador" },
   { to: "/repositorio", label: "Repositório" },
 ] as const;
 

@@ -82,19 +82,11 @@ utility_scripts:
   - probe.py
   - script.js
 build_config:
-  note: Padrão Node/Vite. Não requer binding especial além de registro.
+  note: Ferramentas Node e processos preservados. Frontend Web raiz aposentado na PR #2319.
   files:
   - ecosystem.config.cjs
   - package.json
   - eslint.config.js
-  - postcss.config.js
-  - tailwind.config.ts
-  - tsconfig.json
-  - tsconfig.app.json
-  - tsconfig.node.json
-  - vite.config.ts
-  - vitest.config.ts
-  - components.json
   - style.css
 rules:
   new_file_in_root:

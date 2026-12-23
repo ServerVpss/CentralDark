@@ -2,7 +2,7 @@
 # postdeploy-healthcheck.sh — validação pós-deploy do MCP CentralDark.
 # Rodar automaticamente pelo webhook logo após pm2 restart.
 # Só marca o serviço como "PRONTO" se AMBOS responderem:
-#   • /health/deep       → HTTP 200 + score >= 60 + hub_mission_consumer crítico OK
+#   • /health/deep       → HTTP 200 + score >= 60 + catálogo e OAuth OK + nenhuma falha crítica
 #   • /admin/logs/stream → HTTP 200 + content-type text/event-stream + primeiro frame
 # Retorno 0 = OK, retorno 2 = falhou (webhook deve chamar rollback-mcp.sh rollback).
 set -euo pipefail
@@ -23,16 +23,18 @@ process.stdin.on("end", () => {
   try {
     const json = JSON.parse(body || "{}");
     const checks = Array.isArray(json.checks) ? json.checks : [];
-    const hub = checks.find((item) => item && item.key === "hub_mission_consumer");
+    const required = ["mcp_catalog", "oauth"];
+    const requiredOk = required.every(key => checks.some(item => item && item.key === key && item.ok === true));
+    const criticalOk = Array.isArray(json.criticalFailures) && json.criticalFailures.length === 0;
     const score = Number(json.score || 0);
-    const ok = json.ok === true && json.status !== "unhealthy" && score >= 60 && hub && hub.ok === true;
+    const ok = json.ok === true && json.status !== "unhealthy" && score >= 60 && requiredOk && criticalOk;
     if (!ok) {
       console.error(JSON.stringify({
         ok: json.ok,
         status: json.status,
         score,
         criticalFailures: json.criticalFailures || [],
-        hub_mission_consumer: hub || null,
+        required_checks_ok: requiredOk,
       }));
       process.exit(1);
     }
@@ -54,10 +56,10 @@ while :; do
     STATUS=$(echo "$RESP" | grep -oE '"status":[[:space:]]*"[^"]+"' | head -1 | cut -d'"' -f4 || echo unknown)
     VERSAO=$(echo "$RESP" | grep -oE '"versao":[[:space:]]*"[^"]+"' | head -1 | cut -d'"' -f4 || echo "?")
     if echo "$RESP" | health_ready; then
-      log "✅ /health/deep OK — score=$SCORE status=$STATUS versao=$VERSAO hub_mission_consumer=OK"
+      log "✅ /health/deep OK — score=$SCORE status=$STATUS versao=$VERSAO catalog_oauth=OK critical_failures=0"
       break
     fi
-    log "⏳ /health/deep ainda não pronto — score=$SCORE status=$STATUS hub_mission_consumer precisa estar OK"
+    log "⏳ /health/deep ainda não pronto — score=$SCORE status=$STATUS catálogo, OAuth e falhas críticas precisam estar OK"
   fi
   if [ "$(date +%s)" -ge "$DEADLINE" ]; then
     log "❌ /health/deep não respondeu ok em ${TIMEOUT_SEG}s"

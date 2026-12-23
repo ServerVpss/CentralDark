@@ -8,7 +8,7 @@
   "modules": [
     {
       "id": "centraldark-halo",
-      "owner": "apps/modulos/centraldark-halo-main",
+      "owner": "apps/modulos/segredo-agente-remoto",
       "transport": "native-cockpit-import",
       "runtime_status": "UNKNOWN",
       "integration_owner": "apps/instinto-superior/src/components/central/CentralDarkHaloHarness.tsx",
@@ -101,10 +101,10 @@
       "transport": "Supabase notifications_log/RLS → Central de Notificações",
       "runtime_status": "SOURCE_PROVED_DISPATCH_NOT_CONNECTED",
       "paired_skill": ".agents/skills/skill-workshop/SKILL.md",
-      "execution_owner": "apps/modulos/hub/supabase/functions/hub-command/index.ts",
-      "integration": "aviso → expandir receita → copiar; broker hub-command EXISTE no HUB Supabase mas auth de projeto separado não foi provada no cockpit",
+      "execution_owner": "PENDING_CURRENT_MCP_OWNER",
+      "integration": "aviso → expandir receita → copiar; despacho legado aposentado, binding nativo pendente de prova",
       "evidence_owner": "apps/instinto-superior/src/hooks/useNotificationsLog.ts",
-      "paired_capability": "apps/modulos/hub/src/components/missions/MissionsTab.tsx"
+      "paired_capability": "PENDING_HERMES_NATIVE_CAPABILITY"
     },
     {
       "id": "voice-semantic",

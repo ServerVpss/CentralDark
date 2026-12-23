@@ -20,6 +20,21 @@ const SHARED_WRITER_PUSH = "scripts/lupa/writer-safe-push-main.sh";
 const COMMIT_COMPASS_OWNER = "DELTA-CONTINUO.md";
 const REMOVED_MAIN_WRITERS = Object.freeze([
   {
+    path: ".github/workflows/painel-vivo.yml",
+    decision: "REMOVED_BY_DESIGN",
+    owner: "docs/PENDENCIAS.md",
+  },
+  {
+    path: ".github/workflows/painel-validacao.yml",
+    decision: "REMOVED_BY_DESIGN",
+    owner: "docs/PENDENCIAS.md",
+  },
+  {
+    path: ".github/workflows/painel-auto-update.yml",
+    decision: "REMOVED_BY_DESIGN",
+    owner: "docs/PENDENCIAS.md",
+  },
+  {
     path: ".github/workflows/linear-pendencias-sync.yml",
     decision: "REMOVED_BY_DESIGN",
     owner: "docs/CAPACIDADES/pendencias-painel-centraldark.md",
@@ -28,11 +43,8 @@ const REMOVED_MAIN_WRITERS = Object.freeze([
 
 const MAIN_WRITERS = Object.freeze([
   ".github/workflows/notion-sync.yml",
-  ".github/workflows/painel-vivo.yml",
   ".github/workflows/obsidian-index.yml",
   ".github/workflows/estado-retomada.yml",
-  ".github/workflows/painel-validacao.yml",
-  ".github/workflows/painel-auto-update.yml",
 ]);
 const PRE_MAIN_GATES = Object.freeze([
   "node scripts/lupa/validar-continuidade-global.mjs",
