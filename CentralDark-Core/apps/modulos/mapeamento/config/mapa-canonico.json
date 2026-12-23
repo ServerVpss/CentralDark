@@ -89,7 +89,6 @@
     "docs/CONSCIENCIA/REGRA-OFICIAL-GUARDIAO-V2-ANALISTA.md",
     "docs/CONSCIENCIA/04-MCP-E-CONECTORES/ARQUITETURA-MCP-V2.md",
     "apps/modulos/graph-panel/public/",
-    "apps/modulos/hub/README.md.hub-antigo",
     "apps/modulos/mcp/tsconfig.json.bak.20260705-170747",
     "apps/modulos/obsidian-plugin-grafo-vivo/PLANO-ENXAME-v0.3+.md",
     "backups/",
@@ -145,7 +144,6 @@
       "id": "memoria",
       "label": "MEMÓRIA",
       "paths": [
-        "apps/modulos/memoria-api/",
         "docs/CONSCIENCIA/",
         "docs/CONSCIENCIA/LEMBRANCAS/"
       ]
@@ -155,17 +153,14 @@
       "label": "EXECUÇÃO",
       "paths": [
         "apps/modulos/mcp/",
-        "apps/modulos/artifacts-builder/"
+        "apps/modulos/segredo-agente-remoto/"
       ]
     },
     {
       "id": "logistica",
       "label": "LOGÍSTICA",
       "paths": [
-        "scripts/webhook/",
-        "apps/modulos/pivete-sync/",
-        "apps/modulos/oauth-broker/",
-        "apps/modulos/status/"
+        "scripts/webhook/"
       ]
     }
   ],
@@ -219,16 +214,6 @@
       "path": "apps/bot-telegram/",
       "since": "2026-06-28",
       "reason": "Bot central restaurado e testado"
-    },
-    {
-      "path": "apps/modulos/status/",
-      "since": "2026-07-02",
-      "reason": "Página oficial de status consolidada"
-    },
-    {
-      "path": "apps/modulos/Bolt/",
-      "since": "2026-07-02",
-      "reason": "Construtor oficial"
     },
     {
       "path": "apps/modulos/graph-panel/",
@@ -291,29 +276,9 @@
       "reason": "Fonte oficial do mapa vivo"
     },
     {
-      "path": "apps/modulos/memoria-api/",
-      "since": "2026-07-05",
-      "reason": "API de memória consolidada"
-    },
-    {
-      "path": "apps/modulos/oauth-broker/",
-      "since": "2026-07-05",
-      "reason": "OAuth Broker consolidado"
-    },
-    {
-      "path": "apps/modulos/artifacts-builder/",
-      "since": "2026-07-05",
-      "reason": "Builder consolidado"
-    },
-    {
       "path": "src/apps/modulos/telepainel/",
       "since": "2026-07-05",
       "reason": "TelePainel consolidado (caminho real; a casca apps/modulos/telepainel era gitlink orfao)"
-    },
-    {
-      "path": "apps/modulos/hub/",
-      "since": "2026-07-05",
-      "reason": "HUB consolidado"
     },
     {
       "path": "apps/modulos/clone-deck/",
@@ -321,14 +286,14 @@
       "reason": "Clone-deck consolidado"
     },
     {
-      "path": "apps/modulos/pivete-sync/",
-      "since": "2026-07-05",
-      "reason": "Sincronizador consolidado"
-    },
-    {
       "path": "apps/modulos/obsidian-plugin-grafo-vivo/",
       "since": "2026-07-05",
       "reason": "Plugin do Grafo Vivo consolidado"
+    },
+    {
+      "path": "apps/modulos/segredo-agente-remoto/",
+      "since": "2026-12-23",
+      "reason": "Owner renomeado por ordem do CHEFE; validacao de referencias e runtime pendente"
     }
   ]
 }
