@@ -50,26 +50,21 @@ FONTE/API
 
 `ETag` sozinho é sensor de transporte; a decisão material usa SHA/release/content hash/capability fingerprint. Troca de ETag com conteúdo material idêntico não fabrica melhoria.
 
-## Chat ativo e HUB
+## Chat ativo e integração vigente
 
 ```text
 CHAT_COM_INTENCAO_ATIVA
 → agente usa SOURCE_DELTA durante a própria missão
 → não pergunta qual melhoria/fatia quando a intenção já cobre leitura, comparação e correção reversível
-
-SEM_CHAT
-→ HUB/Admin
-→ botão "Buscar / Aplicar Melhorias"
-→ mesmo SOURCE_DELTA
-→ adapters cadastrados
-→ só delta material acorda a refinaria
 ```
 
-O botão não transforma fonte em Writer. Absorção automática só existe quando o delta possui owner, consumidor, prova aplicável, segurança/licença aceitável e escopo autorizado. O restante fica `PENDING_REFINERY|REJECTED`, nunca falso verde.
+O HUB foi aposentado no candidato da PR #2319. Seu botão, inventário visual e watcher de deploy não são consumidores ativos comprovados. A ligação a uma interface substituta permanece PENDENTE; não reativar o HUB nem inferir execução sem chat. O catálogo e os testes dos componentes compartilhados permanecem.
+
+A fonte não se torna Writer. Absorção automática só existe quando o delta possui owner, consumidor, prova aplicável, segurança/licença aceitável e escopo autorizado. O restante fica `PENDING_REFINERY|REJECTED`, nunca falso verde.
 
 ## Adapters físicos atuais
 
-O owner runtime existente `supabase/functions/catalog-sync/index.ts` foi convertido no ponto único de SOURCE_DELTA do HUB, sem criar nova Edge Function:
+O owner runtime existente `supabase/functions/catalog-sync/index.ts` permanece como ponto único de SOURCE_DELTA, sem criar nova Edge Function:
 
 - `mcp-tools:centraldark`: usa o catálogo MCP existente e absorve deterministicamente metadata/schema de tools no catálogo quando há delta real;
 - `github-release:<owner/repo>`: adapters cadastrados por `SOURCE_GITHUB_REPOS`; detectam release nova por API condicional e encaminham o delta para a refinaria sem autoabsorver código externo.

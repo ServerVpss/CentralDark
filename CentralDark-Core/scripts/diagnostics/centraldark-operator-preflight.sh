@@ -83,7 +83,7 @@ else
 fi
 
 # 3) Caminhos canônicos: path é path, não comando shell.
-for rel in   "apps/bot-telegram/skills/core/consciousness.cjs"   "apps/modulos/mcp/src/hub-mission-consumer.js"
+for rel in   "apps/bot-telegram/skills/core/consciousness.cjs"   "apps/modulos/mcp/src/index.js"
 do
   if [ -f "${ROOT}/${rel}" ]; then
     echo "CANONICAL_PATH=${rel}:PRESENT"

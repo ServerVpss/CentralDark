@@ -381,7 +381,7 @@ test("catálogo único de provedores e sininho mantêm limites de prova", () => 
   const admin = read("apps/instinto-superior/src/components/central/PainelAdminCentralDark.tsx");
   const bell = read("apps/instinto-superior/src/components/central/CentralNotificacoes.tsx");
   const hook = read("apps/instinto-superior/src/hooks/useNotificationsLog.ts");
-  const config = JSON.parse(read("MODULES/HUB/controls/notifications-and-sensors.json"));
+  const config = JSON.parse(read("docs/NOTIFY/notifications-and-sensors.json"));
   for (const name of ["CentralDark", "Cloudflare", "Figma", "Gmail",
     "Google Drive", "Lovable", "Notion", "PostHog",
     "Remote Desktop Commander", "Supabase", "Writing Style"]) {
