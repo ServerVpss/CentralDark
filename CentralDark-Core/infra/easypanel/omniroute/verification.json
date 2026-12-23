@@ -1,0 +1,217 @@
+{
+  "recorded_at_utc": "2026-12-23T03:30:19.331461+00:00",
+  "scope": "OmniRoute installation, administration, HTTPS and existing-service preservation",
+  "public_access": {
+    "at": "2026-12-23T03:26:04.789066+00:00",
+    "url": "https://omni.centralldark.com",
+    "tls_validation": "system CA and hostname verification enabled",
+    "checks": [
+      {
+        "path": "/healthz",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "path": "/api/auth/status",
+        "status": 200,
+        "expected": 200,
+        "flags": {
+          "authenticated": false
+        }
+      },
+      {
+        "path": "/api/settings/require-login",
+        "status": 200,
+        "expected": 200,
+        "flags": {
+          "authenticated": false,
+          "requireLogin": true,
+          "hasPassword": true,
+          "setupComplete": true,
+          "nodeCompatible": true
+        }
+      },
+      {
+        "path": "/api/settings",
+        "status": 401,
+        "expected": 401
+      },
+      {
+        "path": "/api/providers",
+        "status": 401,
+        "expected": 401
+      },
+      {
+        "path": "/v1/models",
+        "status": 401,
+        "expected": 401
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "expected": 200
+      }
+    ],
+    "login": {
+      "status": 200,
+      "success": true,
+      "secure_cookie": true,
+      "cookie_present": true
+    },
+    "session": {
+      "status": 200,
+      "authenticated": true
+    },
+    "providers": {
+      "status": 200,
+      "count": 0,
+      "total": 0
+    }
+  },
+  "private_cookie_flags": {
+    "status": 200,
+    "success": true,
+    "cookie_present": true,
+    "http_only": true,
+    "secure": true,
+    "same_site": "lax"
+  },
+  "password_reset": {
+    "at": "2026-12-23T03:22:53.455288+00:00",
+    "helper_exit": 0,
+    "both_prompts": true,
+    "secret_echoed": false,
+    "new_password_login": 200,
+    "old_password_rejected": 401,
+    "persisted_db": true
+  },
+  "routing": {
+    "tunnel": {
+      "before_version": 14,
+      "after_version": 15,
+      "existing_rules_preserved": true,
+      "existing_rule_count": 9,
+      "route": {
+        "service": "http://127.0.0.1:80",
+        "hostname": "omni.centralldark.com",
+        "originRequest": {
+          "httpHostHeader": "omni.centralldark.com"
+        }
+      },
+      "warp-routing": {
+        "enabled": false
+      }
+    },
+    "dns": [
+      {
+        "id": "0f1262939861d41d827997acd60d5e8d",
+        "type": "CNAME",
+        "name": "omni.centralldark.com",
+        "content": "e1717ca5-7992-4daf-9290-575377ef980a.cfargotunnel.com",
+        "proxied": true,
+        "ttl": 1
+      }
+    ],
+    "success": true
+  },
+  "traefik": {
+    "deploy_exit": 0,
+    "aliases": [
+      "centraldark_omniroute-omniroute-1",
+      "omniroute",
+      "centraldark-omniroute",
+      "centraldark_omniroute_omniroute"
+    ],
+    "status": 200,
+    "body": "ok\n"
+  },
+  "regression": {
+    "baseline_containers": 54,
+    "existing_container_configs_unchanged": true,
+    "existing_containers_without_restart_delta": 43,
+    "preexisting_restart_loops_observed": 11,
+    "preexisting_loop_names": [
+      "segredo-gsm-storage-1",
+      "segredo-gsm-auth-1",
+      "segredo-gsm-rest-1",
+      "segredo-gsm-edge-dhrufusion-orders-1",
+      "segredo-gsm-edge-dhrufusion-services-1",
+      "segredo-gsm-edge-dhrufusion-sync-1",
+      "segredo-gsm-edge-ai-assistant-1",
+      "segredo-gsm-edge-voice-session-token-1",
+      "segredo-gsm-edge-cron-jobs-1",
+      "segredo-gsm-edge-elevenlabs-tts-1",
+      "segredo-gsm-edge-dhrufusion-account-1"
+    ],
+    "existing_domains_changed": [],
+    "original_checkout_unchanged": true,
+    "original_checkout_dirty_entries": 6,
+    "hermes_config_unchanged": true,
+    "new_containers": [
+      {
+        "name": "/centraldark_omniroute-omniroute-1",
+        "status": "running",
+        "health": "healthy",
+        "image": "cheaperinference/omniroute@sha256:cf580ab2d06161e1b5ab56fc16474344a6fb6c3dac336c7483052ca95fcaded6",
+        "ports": {},
+        "networks": [
+          "centraldark_omniroute_backend",
+          "centraldark_omniroute_default",
+          "easypanel"
+        ]
+      },
+      {
+        "name": "/centraldark_omniroute-redis-1",
+        "status": "running",
+        "health": "healthy",
+        "image": "redis@sha256:cd218f4b106a332c5c992e38a9480bfb9d7e9f8f7b0ec9a0023bfa36d9a408f9",
+        "ports": {},
+        "networks": [
+          "centraldark_omniroute_backend"
+        ]
+      }
+    ]
+  },
+  "hermes_transport": {
+    "exit": 0,
+    "checks": "{\"path\": \"/healthz\", \"status\": 200}\n{\"path\": \"/v1/models\", \"status\": 401}\n",
+    "error": ""
+  },
+  "resources": {
+    "cpu_count": 8,
+    "memory_total_GiB": 23.47,
+    "memory_available_GiB": 8.84,
+    "memory_used_percent": 62.3,
+    "disk_total_GiB": 289.56,
+    "disk_free_GiB": 114.67,
+    "disk_used_percent": 60.4
+  },
+  "browser": {
+    "url": "https://omni.centralldark.com/login",
+    "title": "OmniRoute — AI Gateway for Multi-Provider LLMs",
+    "visible": [
+      "Sign in",
+      "Password",
+      "Continue"
+    ],
+    "observed_in_current_turn": true,
+    "authenticated_dashboard_visual_test": false
+  },
+  "provider_status": {
+    "connected": 0,
+    "inference_tested": false,
+    "installed_opencode_version": "2.5.1",
+    "opencode_4096_listener_present": false,
+    "native_opencode_integration_support": "v1 only in OmniRoute 3.8.55"
+  },
+  "evidence_sha256": {
+    "baseline.json": "670bcab367b3d7172f319cf54b6c44c7bed45c7d316962d777bdc8e92c44ba2b",
+    "private-auth-proof.json": "10b1488f2a9048ed37373f8b709dbf85b7d22124c50e5b8930340bb7ef9fd8ec",
+    "public-auth-proof.json": "633f6f546a52ee1fdd5315009c47281a2cf16422fe71a2686a0f73c33afb7552",
+    "reset-proof.json": "e719b92266069ba358cf42f89303fb893e5e3f6e6ce06e9aa0b62ba9b5f3d2c5",
+    "regression-proof.json": "beac774166c16208e9a70a025548e22a28f61951f21a84fe747609edcdb03392",
+    "cloudflare-publication.json": "ff1b21e3798713a65c52ab3a3eb6b63bdd33f441449ede384cdbd12983fa4955",
+    "traefik-proof.json": "280f4272ff44446e4e0d21cfbc9c2000ff99541daeca6ad07453da31211d1756",
+    "compose.yaml": "7db41d6a3afdc6133cb11776eaf05c380c877fe318c33669b9ff405915785635"
+  }
+}
