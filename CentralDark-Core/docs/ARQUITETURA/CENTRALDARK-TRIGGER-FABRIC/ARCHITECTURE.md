@@ -195,7 +195,7 @@ O owner dessa distinção é `SECOND-BRAIN.yml`; este mapa apenas a projeta.
 | Agent call | `scripts/agent-call.mjs` |
 | Missões Hermes | `apps/modulos/HERMES-CORE/core/orchestrator.mjs` |
 | Hermes Core | `apps/modulos/HERMES-CORE/` |
-| Omni Router | `apps/modulos/elite-gateway/scripts/centraldark_omni_router.py` |
+| OmniRoute oficial | `infra/easypanel/omniroute/` — método em `docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md` |
 | Engine gap closure | `.agents/skills/engine-gap-closure/` |
 | Evidence Envelope | `supabase/functions/_shared/evidence-envelope.mjs` |
 | Evidence ingest | `supabase/functions/agent-log/index.ts` |
@@ -208,7 +208,7 @@ O owner dessa distinção é `SECOND-BRAIN.yml`; este mapa apenas a projeta.
 | Evolution series | `.agents/skills/meta-lupa/scripts/evolution_series_gate.py` |
 | AGI external claim gate | `.agents/skills/meta-lupa/scripts/agi_claim_gate.py` |
 | Proof ownership | `docs/CONSCIENCIA/PROOF-OWNERSHIP.json` |
-| Builder | `apps/modulos/Bolt/` |
+| Programação | OpenCode e ferramentas nativas do Hermes; integração efetiva por recibo |
 | Gate global de entrada | `.github/workflows/porta-de-entrada.yml` |
 | Juiz/promotor | `.github/workflows/autonomia-promocao.yml` |
 | Pacote/counterproof | `.github/workflows/trigger-fabric-package.yml` |
@@ -397,19 +397,9 @@ ativo.
 
 Preservar no mapa não significa instalar, ligar ou promover.
 
-## 9. Builder — owner presente, gaps explícitos
+## 9. Programação e construção — owner atual
 
-O owner é `apps/modulos/Bolt/`. Estado preservado:
-
-```text
-BUILDER_CODE_PRESENT=true
-PREVIEW_RUNTIME=UNPROVEN
-WORKSPACE_PER_PROJECT=NOT_IMPLEMENTED
-HERMES_INTEGRATION=NOT_IMPLEMENTED
-OPEN_LOVABLE_BRIDGE=NOT_IMPLEMENTED
-```
-
-Open-Lovable é fonte externa de padrão, não segundo Builder.
+O Builder próprio foi aposentado por decisão do CHEFE. Usar OpenCode e mecanismos nativos do Hermes já existentes. A UI, preview e build do produto conservado exigem prova no owner real; não reconstruir o Builder antigo nem alegar equivalência funcional sem teste.
 
 ## 10. Ouro útil pós-PR-mãe #1189
 

@@ -108,7 +108,7 @@ PERMISSAO_HISTORICA != PERMISSAO_ATUAL
 O Grafo Vivo do BRAIN é **projeção derivada** do source vivo, nunca um segundo owner:
 
 ```text
-SOURCE=apps/modulos/status/graph-data.json
+SOURCE=apps/modulos/graph-panel/data/graph-data.json
 WRITER=scripts/grafo-vivo/obsidian-nota.mjs
 PRIMARY=docs/BRAIN/00-MAPA-SISTEMA/02-GRAFOS/GRAFO-VIVO.md
 LEGACY_COMPAT=docs/BRAIN/00 - Mapa do Sistema/GRAFO-VIVO.md

@@ -715,14 +715,9 @@
     "routing_fallback_analytics_live_behind_gateway": true,
     "new_direct_provider_bypass": "FORBIDDEN",
     "existing_direct_provider_debt": "INVENTORY_AND_MIGRATE_WITHOUT_BREAKING",
-    "provider_upstream_allowed_only_inside": [
-      "apps/modulos/arsenal-openai-adapter/",
-      "apps/modulos/elite-anthropic-proxy/",
-      "apps/modulos/elite-gateway/",
-      "apps/modulos/proxy/",
-      "apps/modulos/lovable-proxy/",
-      "apps/modulos/oauth-broker/"
-    ]
+    "provider_upstream_allowed_only_inside": [],
+    "private_inference_origin": "http://centraldark-omniroute:20128/v1",
+    "private_inference_status": "PENDING_PROVIDER_PROOF"
   },
   "workflow_policy": {
     "marker": "WORKFLOW_REUSE_REQUIRED",
@@ -1063,7 +1058,9 @@
     "checklist_role": "OPERATIONAL_HUD_NOT_SOURCE_OF_TRUTH",
     "current_over_history": true,
     "unknown_is_not_pass": true,
-    "projection_owner": "apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx",
+    "projection_owner": "PENDING_HARNESS_RECONCILIATION",
+    "projection_contract_owner": "docs/HUD/README.md",
+    "projection_runtime_status": "NOT_PROVEN",
     "projection_owner_required": true,
     "history_owner": "docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md",
     "no_daily_pr": true,
@@ -1275,7 +1272,8 @@
       "compare_active_branches": true,
       "principal_projection_resolution": "HUD_CURRENT_PROJECTION",
       "register_convergence_in_hud": true,
-      "hud_owner": "apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx",
+      "hud_owner": "PENDING_HARNESS_RECONCILIATION",
+      "hud_contract_owner": "docs/HUD/README.md",
       "hud_is_authority": false,
       "hud_is_runtime_proof": false,
       "legacy_pr_mothers": [
@@ -2435,19 +2433,15 @@
   },
   "vps_kernel_delta_stream_contract": {
     "marker": "CENTRALDARK_VPS_KERNEL_DELTA_STREAM_REQUIRED",
-    "status": "MANDATORY_FOR_VPS_OBSERVABILITY",
-    "intent": "DELTA_UTIL_DO_STREAM_PERCORRE_VPS_PELO_MOTOR_FASTAPI_SEM_REMOVER_STREAM_BRUTO",
+    "status": "PENDING_OWNER_RECONCILIATION",
+    "intent": "DELTA_UTIL_DO_STREAM_SEM_REMOVER_STREAM_BRUTO",
     "new_parallel_service": false,
-    "engine_owner": "apps/modulos/elite-gateway/scripts/centraldark_omni_router.py",
-    "transport": "FASTAPI",
+    "engine_owner": "PENDING_CURRENT_MCP_OWNER_REBIND",
+    "transport": "PENDING_OWNER_RECONCILIATION",
     "public_control_api": "https://api.centralldark.com",
     "one_heart": "https://api.centralldark.com/heartbeat",
-    "endpoints": [
-      "/kernel/vps/delta",
-      "/kernel/vps/delta/raw",
-      "/kernel/vps/delta/stream",
-      "/kernel/vps/delta/health"
-    ],
+    "endpoints": [],
+    "endpoint_binding_status": "NOT_PROVEN",
     "source_classes": [
       "MCP_JSONL",
       "PM2_LOGS",
@@ -2476,7 +2470,7 @@
     },
     "flow": [
       "VPS_ALLOWLISTED_SENSORS",
-      "FASTAPI_OMNI_ROUTER",
+      "EXISTING_AUTHORIZED_MCP_OWNER_PENDING",
       "SANITIZE_AND_NORMALIZE",
       "DELTA_USEFUL_DEDUPE",
       "TRIGGER_FABRIC_MATERIALITY",
@@ -2500,7 +2494,7 @@
       "global_contract_entry_exit_required_for_fix": true
     },
     "runtime_proof_required": [
-      "FASTAPI_PROCESS_OWNER",
+      "CURRENT_PROCESS_OWNER",
       "LISTENER_PORT",
       "ROUTE_BINDING",
       "AUTH_BOUNDARY",

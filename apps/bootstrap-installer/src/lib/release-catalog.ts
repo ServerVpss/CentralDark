@@ -1,7 +1,7 @@
-// Single catalog owner shared by the Cockpit and native installer.
-export * from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts'
+// Native installer owns the public release catalogue.
+export * from './release-catalog-core.ts'
 
-import { fetchReleaseCatalog as sharedFetch, RELEASE_SOURCES } from '../../../../CentralDark-Core/apps/instinto-superior/src/lib/release-catalog.ts'
+import { fetchReleaseCatalog as sharedFetch, RELEASE_SOURCES } from './release-catalog-core.ts'
 
 // Reuse the shared parser and sources. The loopback DEV surfaces and protected
 // /install/ preview use the existing authenticated, public-only release feed.
