@@ -51,47 +51,12 @@
           "boot_order": 2,
           "status": "linked"
         },
-        "CLAUDE.md": {
-          "role": "engine_bridge_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "boot-universal-rule",
-            "intent-deploy-binding"
-          ],
-          "boot_order": 3,
-          "status": "linked",
-          "note": "Adapter para Claude Code/Cowork. Aponta para LEIA-ME-IA.md e AGENTS.md."
-        },
         "CENTRALDARK_AI_BOOT.yaml": {
           "role": "boot_config_yaml",
           "owner": "SOL",
           "surfaces": [
             "LEIA-ME-IA.md",
             "AGENTS.md"
-          ],
-          "status": "linked"
-        },
-        "SOURCES.json": {
-          "role": "source_registry",
-          "owner": "SOL",
-          "surfaces": [
-            "LEIA-ME-IA.md"
-          ],
-          "status": "linked"
-        },
-        "SECOND-BRAIN.yml": {
-          "role": "brain_config",
-          "owner": "SOL",
-          "surfaces": [
-            "LEIA-ME-IA.md"
-          ],
-          "status": "linked"
-        },
-        "ARCHITECTURE.mmd": {
-          "role": "architecture_diagram",
-          "owner": "SOL",
-          "surfaces": [
-            "LEIA-ME-IA.md"
           ],
           "status": "linked"
         },
@@ -138,217 +103,28 @@
       }
     },
     "model_routers": {
-      "description": "Adaptadores finos por engine/modelo. Apontam para LEIA-ME-IA.md. Linhas são medidas no SHA consultado, nunca fixadas neste registro.",
-      "files": {
-        "00-COMECE-AQUI-IA.md": {
-          "role": "universal_ia_entrypoint",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "CHATGPT.md": {
-          "role": "chatgpt_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "CODEX.md": {
-          "role": "codex_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "GEMINI.md": {
-          "role": "gemini_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "GROK.md": {
-          "role": "grok_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        ".windsurfrules": {
-          "role": "windsurf_adapter",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        }
-      }
+      "description": "Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.",
+      "files": {}
     },
     "operational_docs": {
-      "description": "Documentação operacional vigente ou ainda pendente de decisão.",
-      "files": {
-        "CENTRALDARK_HANDOFF.md": {
-          "role": "handoff_protocol",
-          "owner": "SOL",
-          "lines": 136,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "CONTINGENCY.md": {
-          "role": "contingency_plan",
-          "owner": "SEGREDO/CHEFE",
-          "lines": 34,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "DELTA-CONTINUO.md": {
-          "role": "delta_continuous_protocol",
-          "owner": "SOL",
-          "lines": 90,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        }
-      }
+      "description": "Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.",
+      "files": {}
     },
     "security_scripts": {
-      "description": "Scripts de segurança remanescentes; não remover proteções compartilhadas.",
-      "files": {
-        "busca_profunda.sh": {
-          "role": "deep_search_security",
-          "owner": "SOL",
-          "lines": 9,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "varredura_chaves.sh": {
-          "role": "key_sweep",
-          "owner": "SOL",
-          "lines": 17,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "varredura_prod.sh": {
-          "role": "prod_sweep",
-          "owner": "SOL",
-          "lines": 26,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        }
-      }
+      "description": "Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.",
+      "files": {}
     },
     "monitoring_scripts": {
-      "description": "Scripts de monitoramento e visualização de logs.",
-      "files": {
-        "monitor_centraldark.sh": {
-          "role": "service_monitor",
-          "owner": "SOL",
-          "lines": 15,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "monitor_unificado.sh": {
-          "role": "unified_monitor",
-          "owner": "SOL",
-          "lines": 35,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "ver_logs.sh": {
-          "role": "log_viewer",
-          "owner": "SOL",
-          "lines": 19,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "ver_logs_api.sh": {
-          "role": "api_log_viewer",
-          "owner": "SOL",
-          "lines": 11,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        }
-      }
+      "description": "Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.",
+      "files": {}
     },
     "utility_scripts": {
-      "description": "Scripts utilitários remanescentes, sem inferir execução.",
-      "files": {
-        "analyze_workflows.py": {
-          "role": "workflow_analyzer",
-          "owner": "SOL",
-          "lines": 73,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "central_horario.py": {
-          "role": "scheduling_utility",
-          "owner": "SOL",
-          "lines": 33,
-          "surfaces": [
-            "this-registry"
-          ],
-          "status": "now-linked"
-        },
-        "listar_tools_api.sh": {
-          "role": "standalone_api_listing",
-          "status": "review-pending",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ]
-        }
-      }
+      "description": "Sem arquivos ativos na raiz após decisão expressa do CHEFE; histórico preservado no Git.",
+      "files": {}
     },
     "build_config": {
       "description": "Configurações e ferramentas existentes. Frontend Web raiz aposentado na PR #2319; presença não comprova uso atual.",
       "files": {
-        "ecosystem.config.cjs": {
-          "role": "pm2_config_active",
-          "owner": "SOL",
-          "surfaces": [
-            "pm2-runtime"
-          ],
-          "status": "standard"
-        },
-        "package.json": {
-          "role": "node_manifest",
-          "status": "standard"
-        },
-        "package-lock.json": {
-          "role": "node_lockfile",
-          "status": "standard"
-        },
-        "eslint.config.js": {
-          "role": "linter_config",
-          "status": "standard"
-        },
         "audio-player-sw.js": {
           "role": "duplicate_audio_service_worker",
           "status": "review-pending",
@@ -372,30 +148,14 @@
           "surfaces": [
             "this-registry"
           ]
-        },
-        "install.sh": {
-          "role": "existing_installer_mixed_scope",
-          "status": "review-pending",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ]
         }
       }
     },
     "ide_config": {
       "description": "Configuração de IDEs e ferramentas externas.",
       "files": {
-        "CentralDark.code-workspace": {
-          "role": "vscode_workspace",
-          "status": "standard"
-        },
         ".coderabbit.yaml": {
           "role": "coderabbit_config",
-          "status": "standard"
-        },
-        ".graphifyignore": {
-          "role": "graphify_ignore",
           "status": "standard"
         },
         ".gitattributes": {
@@ -409,14 +169,6 @@
         ".gitignore": {
           "role": "git_ignore",
           "status": "standard",
-          "owner": "SOL",
-          "surfaces": [
-            "this-registry"
-          ]
-        },
-        "CentralDark sshSegredo-VPS.code-workspace": {
-          "role": "vscode_remote_workspace",
-          "status": "review-pending",
           "owner": "SOL",
           "surfaces": [
             "this-registry"
@@ -437,14 +189,14 @@
     "core_files_immutable_without_chefe_approval": true
   },
   "stats": {
-    "total_root_files": 45,
-    "linked": 8,
-    "now_linked": 18,
-    "standard": 13,
+    "total_root_files": 14,
+    "linked": 4,
+    "now_linked": 0,
+    "standard": 7,
     "legacy": 0,
-    "review_pending": 6,
-    "cleaned_this_commit": 26,
-    "previous_total_root_files": 71
+    "review_pending": 3,
+    "cleaned_this_commit": 31,
+    "previous_total_root_files": 45
   },
   "integrity_gate": {
     "schema": "centraldark.root-file-registry-integrity.v1",
