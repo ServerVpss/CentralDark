@@ -85,7 +85,6 @@ Cada adaptador aponta para `LEIA-ME-IA.md` e identifica apenas a superfície. N�
 | `payload_test.py` | Testador de payloads | 23 |
 | `probe.py` | Probe de serviços | 58 |
 | `script.js` | Script principal JS | 659 |
-| `smoke_test.ts` | Smoke test | 128 |
 
 ## Build Config (padrão Node/Vite — não requer binding especial)
 

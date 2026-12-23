@@ -11,10 +11,9 @@ function write(root, relativePath, content) {
   fs.writeFileSync(target, content, 'utf8');
 }
 
-test('indexes personas, agent agreements and sanitized Codex snapshot', () => {
+test('indexes agent agreements and sanitized Codex snapshot', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'centraldark-inventory-'));
   try {
-    write(root, 'apps/modulos/WebUI/personas/hermes-system.md', '# HERMES System\n');
     write(root, '.agents/ACORDO.json', JSON.stringify({
       metadata: { status: 'ATIVO', participantes: ['Codex', 'Connector'] },
     }));
@@ -39,7 +38,7 @@ test('indexes personas, agent agreements and sanitized Codex snapshot', () => {
     }));
 
     const items = buildOperationalInventoryExtras(root);
-    assert.ok(items.some((entry) => entry.type === 'PERSONA' && entry.name === 'HERMES System'));
+    assert.equal(items.some((entry) => entry.type === 'PERSONA'), false);
     assert.deepEqual(
       items.filter((entry) => entry.type === 'AGENT_PARTICIPANT').map((entry) => entry.name).sort(),
       ['Codex', 'Connector'],
