@@ -426,5 +426,212 @@ class JourneyFiscalTests(unittest.TestCase):
         self.assertEqual("FAIL",M.verify_journey_receipt(p,REPO,b,n)["verdict"])
 
 
+class McccFiscalTests(unittest.TestCase):
+    # Ordem independente do executor: evita que alterar a tupla e o teste juntos
+    # transforme 28 campos em 29/29.
+    fields = """MISSION_ID CHECKPOINT_ID DELTA_ID FINDING_ID DATA_ISO AGENTE OWNER REPO BRANCH MAIN_SHA HEAD_SHA BLOB_SHA ARQUIVO LINHA DESCOBERTA HIPOTESE CAUSA BASELINE_T0 MENOR_DELTA TESTE RESULTADO_T1 CONTRAPROVA EVIDENCIA_SHA256 RECIBO STATUS DEPENDENCIAS ULTIMO_PASS NEXT_CURSOR FIXED_POINT""".split()
+
+    def fixture(self):
+        content = "prova UTF-8: ação\n"
+        raw = content.encode()
+        record = dict.fromkeys(self.fields, "valor de fixture")
+        record.update(MISSION_ID="M1", CHECKPOINT_ID="C1", DELTA_ID="D1", FINDING_ID="F1",
+                      DATA_ISO="2026-12-17T22:24:23Z", REPO=REPO, BRANCH="main",
+                      HEAD_SHA=FULL, MAIN_SHA=FULL, ARQUIVO=PATH,
+                      BLOB_SHA=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                      EVIDENCIA_SHA256=hashlib.sha256(raw).hexdigest(),
+                      RECIBO=f"https://github.com/{REPO}/blob/{FULL}/{PATH}#L1",
+                      STATUS="PENDENTE", FIXED_POINT="PENDENTE")
+        return record, backend(content)
+
+    def render(self, record):
+        import json
+        fence = chr(96)*3
+        return fence+"yaml\n" + "\n".join(k+": "+json.dumps(v, ensure_ascii=False) for k,v in record.items())+"\n"+fence+"\n"
+
+    def test_mccc_exact_order_and_verified_source(self):
+        p,b=self.fixture()
+        self.assertEqual(29, len(self.fields))
+        self.assertEqual(tuple(self.fields), M.MCCC_FIELDS)
+        r=M.verify_checkpoint_records(self.render(p),REPO,b,[("M1","C1","D1","F1")])
+        self.assertEqual(("PASS","PASS","PASS"),(r["verdict"],r["structure_verdict"],r["evidence_verdict"]))
+        self.assertEqual("NOT_EVALUATED",r["mission_fixed_point"])
+        self.assertFalse(r["modified_checkpoint"])
+        self.assertEqual(29,r["records"][0]["fields"])
+
+    def test_mccc_all_29_single_omissions_fail(self):
+        p,b=self.fixture()
+        for k in self.fields:
+            with self.subTest(k=k):
+                q=p.copy();del q[k]
+                r=M.verify_checkpoint_records(self.render(q),REPO,b)
+                self.assertEqual("FAIL",r["structure_verdict"])
+                self.assertTrue(any(k in c["detail"] for c in r["checks"]))
+
+    def test_mccc_order_duplicate_empty_extra_and_unclosed_fail(self):
+        p,b=self.fixture()
+        s=self.render(p)
+        reversed_keys=dict(reversed(list(p.items())))
+        variants=[self.render(reversed_keys), s.replace('FINDING_ID: "F1"','FINDING_ID: "F1"\nFINDING_ID: "F1"'),
+                  s.replace('CAUSA: "valor de fixture"','CAUSA: ""'),
+                  s.replace('CAUSA: "valor de fixture"','CAUSA: null'),
+                  s.replace('CAUSA: "valor de fixture"','CAUSA: # sem dado'),
+                  s.replace('CAUSA: "valor de fixture"','CAUSA: "valor"\nEXTRA: "valor"'),
+                  s.rsplit(chr(96)*3,1)[0], s+s]
+        for variant in variants:
+            with self.subTest(variant=variant[:60]):
+                self.assertEqual("FAIL",M.verify_checkpoint_records(variant,REPO,b)["structure_verdict"])
+
+    def test_mccc_expected_record_cannot_be_replaced_by_history(self):
+        p,b=self.fixture()
+        self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(p),REPO,b,[("M1","C1","D2","F2")])["verdict"])
+        self.assertEqual("FAIL",M.verify_checkpoint_records("# sem registro",REPO,b)["verdict"])
+
+    def test_mccc_invalid_hash_date_repo_and_receipt_fail(self):
+        p,b=self.fixture()
+        for k,value in [("MAIN_SHA","abc"),("HEAD_SHA","PENDENTE"),("BLOB_SHA","inventado"),
+                        ("EVIDENCIA_SHA256","123"),("DATA_ISO","2026-12-17T22:24:23"),
+                        ("REPO","Other/repo"),("RECIBO","https://github.com/Other/repo/commit/"+FULL)]:
+            with self.subTest(k=k):
+                q=p.copy();q[k]=value
+                self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(q),REPO,b)["structure_verdict"])
+
+    def test_mccc_pending_reason_is_structural_pass_not_proof(self):
+        p,b=self.fixture()
+        p["EVIDENCIA_SHA256"]="UNKNOWN: artefato ainda não relido"
+        r=M.verify_checkpoint_records(self.render(p),REPO,b)
+        self.assertEqual(("UNKNOWN","PASS","UNKNOWN"),(r["verdict"],r["structure_verdict"],r["evidence_verdict"]))
+        p["BLOB_SHA"]="PENDENTE_ATE_PUBLICACAO_DO_DELTA"
+        self.assertEqual("UNKNOWN",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+
+    def test_mccc_bad_blob_commit_and_wrong_comment_fail(self):
+        p,b=self.fixture()
+        p["BLOB_SHA"]="b"*40
+        self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(p),REPO,b)["evidence_verdict"])
+        p,b=self.fixture();p["MAIN_SHA"]="b"*40
+        self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(p),REPO,b)["evidence_verdict"])
+        p,b=self.fixture();p["RECIBO"]=f"https://github.com/{REPO}/pull/3#issuecomment-42"
+        b.comments[42]={"issue_url":f"https://api.github.com/repos/{REPO}/issues/99","body":FULL}
+        self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(p),REPO,b)["evidence_verdict"])
+
+    def test_mccc_hash_unbound_and_network_not_green(self):
+        p,b=self.fixture()
+        p["EVIDENCIA_SHA256"]="b"*64
+        self.assertEqual("UNKNOWN",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+        p,b=self.fixture();b.unavailable=True
+        self.assertEqual("UNKNOWN",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+
+    def test_mccc_normal_fiscal_detects_incomplete_record(self):
+        p,b=self.fixture();del p["TESTE"]
+        r=M.verify_text(self.render(p),REPO,b)
+        self.assertEqual("FAIL",r.verdict)
+        self.assertTrue(any(c.name.endswith("_structure") for c in r.checks))
+
+    def test_mccc_unknown_test_or_counterproof_never_promoted(self):
+        p,b=self.fixture()
+        for key in ("TESTE","RESULTADO_T1","CONTRAPROVA","ULTIMO_PASS","CAUSA","BASELINE_T0"):
+            with self.subTest(key=key):
+                q=p.copy();q[key]="UNKNOWN"
+                self.assertEqual("FAIL",M.verify_checkpoint_records(self.render(q),REPO,b)["structure_verdict"])
+                q[key]="UNKNOWN: prova não medida"
+                r=M.verify_checkpoint_records(self.render(q),REPO,b)
+                self.assertEqual(("PASS","UNKNOWN"),(r["structure_verdict"],r["verdict"]))
+        p["LINHA"]="NAO_APLICAVEL: novo pacote"
+        self.assertEqual("PASS",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+
+    def test_mccc_quoted_commands_and_list_text_are_scalars(self):
+        p,b=self.fixture()
+        p["TESTE"]="!MCCC: teste autorizado"
+        p["MENOR_DELTA"]="[texto de descrição, não lista YAML]"
+        self.assertEqual("PASS",M.verify_checkpoint_records(self.render(p),REPO,b)["verdict"])
+        raw=self.render(p).replace('MENOR_DELTA: "[texto de descrição, não lista YAML]"','MENOR_DELTA: [a, b]')
+        self.assertEqual("FAIL",M.verify_checkpoint_records(raw,REPO,b)["structure_verdict"])
+
+    def commit_fixture(self):
+        p,b=self.fixture()
+        block=self.render(p)
+        message="fix: prova\n\n#OBSERVACOES#\n"+block
+        path="checkpoint/README.md"
+        sha="c"*40
+        b.commits[sha]={path:"# Checkpoint\n"+block}
+        original=b.commit
+        b.commit=lambda value: {"sha":sha,"commit":{"message":message}} if value==sha and not b.unavailable else original(value)
+        return p,b,block,message,path,sha
+
+    def test_commit_mccc_same_record_and_exact_sha(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        r=M.verify_published_commit(sha,path,REPO,b,[("M1","C1","D1","F1")])
+        self.assertEqual(("PASS","PASS","PASS"),(r["verdict"],r["structure_verdict"],r["commit_checkpoint_verdict"]))
+        self.assertEqual("NOT_EVALUATED",r["mission_fixed_point"])
+        self.assertEqual(sha,r["commit_sha"])
+
+    def test_commit_mccc_all_29_omissions_and_wrong_marker_fail(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        for key in self.fields:
+            with self.subTest(key=key):
+                q=p.copy();del q[key]
+                r=M.verify_commit_message("fix\n\n#OBSERVACOES#\n"+self.render(q),block,REPO,b)
+                self.assertEqual("FAIL",r["verdict"])
+        for msg in ("fix", "fix\n"+block, msg+ "\n#OBSERVACOES#\n", block+"\n#OBSERVACOES#"):
+            self.assertEqual("FAIL",M.verify_commit_message(msg,block,REPO,b)["verdict"])
+
+    def test_commit_mccc_mismatch_missing_duplicate_and_wrong_identity_fail(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        q=p.copy();q["TESTE"]="outro teste"
+        for checkpoint in ("# vazio", self.render(q), block+block, block+self.render(q)):
+            self.assertEqual("FAIL",M.verify_commit_message(msg,checkpoint,REPO,b)["commit_checkpoint_verdict"])
+        self.assertEqual("FAIL",M.verify_commit_message(msg,block,REPO,b,[("M1","C1","D2","F2")])["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit(sha,"outro.md",REPO,b)["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit("c"*12,path,REPO,b)["verdict"])
+        self.assertEqual("FAIL",M.verify_published_commit(sha,"../checkpoint.md",REPO,b)["verdict"])
+
+    def test_commit_mccc_unknown_does_not_become_pass(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        p["EVIDENCIA_SHA256"]="UNKNOWN: ainda não medido"
+        block=self.render(p)
+        r=M.verify_commit_message("#OBSERVACOES#\n"+block,block,REPO,b)
+        self.assertEqual(("UNKNOWN","PASS"),(r["verdict"],r["commit_checkpoint_verdict"]))
+        b.unavailable=True
+        self.assertEqual("UNKNOWN",M.verify_published_commit(sha,path,REPO,b)["verdict"])
+
+    def test_commit_mccc_old_incomplete_message_detected(self):
+        p,b,block,msg,path,sha=self.commit_fixture()
+        b.commit=lambda value: {"sha":sha,"commit":{"message":"fix: legado"}} if value==sha else {"sha":value}
+        r=M.verify_published_commit(sha,path,REPO,b)
+        self.assertEqual("FAIL",r["verdict"])
+
+    def test_commit_mccc_cli_remote_and_candidate(self):
+        import tempfile
+        import contextlib
+        import io
+        from unittest.mock import patch
+        p,b,block,msg,path,sha=self.commit_fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            m=pathlib.Path(tmp)/"message.txt";m.write_text(msg,encoding="utf-8")
+            c=m.with_name("checkpoint.md");c.write_text(block,encoding="utf-8")
+            with patch.object(M,"GitHubBackend",return_value=b),contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(0,M.main(["--repo",REPO,"--commit-sha",sha,"--checkpoint-path",path]))
+                self.assertEqual(0,M.main(["--repo",REPO,"--checkpoint-file",str(c),"--commit-message-file",str(m)]))
+                m.write_text("fix: sem recibo",encoding="utf-8")
+                self.assertEqual(1,M.main(["--repo",REPO,"--checkpoint-file",str(c),"--commit-message-file",str(m)]))
+
+    def test_mccc_cli_exit_codes(self):
+        import tempfile
+        import contextlib
+        import io
+        from unittest.mock import patch
+        p,b=self.fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            f=pathlib.Path(tmp)/"checkpoint.md"
+            with patch.object(M,"GitHubBackend",return_value=b),contextlib.redirect_stdout(io.StringIO()):
+                f.write_text(self.render(p),encoding="utf-8")
+                self.assertEqual(0,M.main(["--checkpoint-file",str(f),"--expect-record","M1","C1","D1","F1","--repo",REPO]))
+                self.assertEqual(1,M.main(["--checkpoint-file",str(f),"--expect-record","M1","C1","D2","F2","--repo",REPO]))
+                p["EVIDENCIA_SHA256"]="UNKNOWN: sem hash"
+                f.write_text(self.render(p),encoding="utf-8")
+                self.assertEqual(2,M.main(["--checkpoint-file",str(f),"--repo",REPO]))
+                self.assertEqual(2,M.main(["--checkpoint-file",str(f.with_name("ausente.md")),"--repo",REPO]))
+
+
 if __name__ == "__main__":
     unittest.main()

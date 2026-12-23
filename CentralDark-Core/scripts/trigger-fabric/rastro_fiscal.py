@@ -540,6 +540,304 @@ def _aggregate(checks: Iterable[Check]) -> str:
     return "PASS"
 
 
+# !MCCC: o mesmo fiscal verifica o recibo no checkpoint existente.
+MCCC_FIELDS = (
+    "MISSION_ID", "CHECKPOINT_ID", "DELTA_ID", "FINDING_ID", "DATA_ISO",
+    "AGENTE", "OWNER", "REPO", "BRANCH", "MAIN_SHA", "HEAD_SHA", "BLOB_SHA",
+    "ARQUIVO", "LINHA", "DESCOBERTA", "HIPOTESE", "CAUSA", "BASELINE_T0",
+    "MENOR_DELTA", "TESTE", "RESULTADO_T1", "CONTRAPROVA", "EVIDENCIA_SHA256",
+    "RECIBO", "STATUS", "DEPENDENCIAS", "ULTIMO_PASS", "NEXT_CURSOR", "FIXED_POINT",
+)
+MCCC_SCHEMA = "centraldark.rastro-mccc.v1"
+MCCC_KEY_RE = re.compile(r"^([A-Z][A-Z0-9_]*):[ \t]*(.*)$")
+MCCC_PENDING_RE = re.compile(r"^(?:UNKNOWN|PENDENTE|NAO_APLICAVEL|NÃO_APLICÁVEL)(?:\s*[:;-]\s*\S.*|_[A-Z0-9_]+)$", re.I)
+MCCC_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}", re.I)
+MCCC_HASH_RE = re.compile(r"(?:sha256:)?[0-9a-f]{64}", re.I)
+MCCC_COMMENT_RE = re.compile(r"https://github\.com/([^/\s]+)/([^/\s]+)/(?:pull|issues)/(\d+)#issuecomment-(\d+)(?!\d)", re.I)
+
+
+def _mccc_blocks(text: str) -> list[tuple[int, list[str], bool]]:
+    """Somente blocos YAML de recibos; não interpreta outros metadados da nota."""
+    blocks = []
+    inside = False
+    yaml = False
+    body: list[str] = []
+    start = 0
+    fence = ""
+    for lineno, line in enumerate(text.splitlines(), 1):
+        if not inside:
+            opening = re.fullmatch(r"\s*(\x60{3,}|~{3,})[ \t]*([^\s]*)[ \t]*", line)
+            if opening:
+                inside = True
+                fence = opening[1]
+                yaml = opening[2].lower() in {"yaml", "yml"}
+                body = []
+                start = lineno
+        elif re.fullmatch(r"\s*" + re.escape(fence[0]) + "{" + str(len(fence)) + r",}[ \t]*", line):
+            if yaml:
+                blocks.append((start, body, True))
+            inside = False
+        elif yaml:
+            body.append(line)
+    if inside and yaml:
+        blocks.append((start, body, False))
+    def candidate(lines: list[str]) -> bool:
+        keys = {m[1] for line in lines if (m := MCCC_KEY_RE.fullmatch(line))}
+        return ("FINDING_ID" in keys or
+                ("DELTA_ID" in keys and bool(keys & {"MISSION_ID", "CHECKPOINT_ID"}))
+                or len(keys & set(MCCC_FIELDS)) >= 10)
+    return [(line, body, closed) for line, body, closed in blocks if candidate(body)]
+
+
+def _mccc_value(raw: str) -> str:
+    # Formato escalar já utilizado pelos checkpoints: texto simples ou string
+    # JSON/YAML entre aspas, uma linha por campo. Não executa YAML nem tags.
+    raw = raw.strip()
+    quoted = raw.startswith(('"', "'"))
+    if raw.startswith('"'):
+        value = json.loads(raw)
+        if not isinstance(value, str):
+            raise ValueError("expected string")
+        raw = value.strip()
+    elif raw.startswith("'"):
+        if not re.fullmatch(r"'(?:[^']|'')*'", raw):
+            raise ValueError("invalid quoted scalar")
+        raw = raw[1:-1].replace("''", "'").strip()
+    if raw.lower() in {"", "null", "~"} or (not quoted and raw.startswith(("#", "|", ">", "!", "&", "*", "{", "["))):
+        raise ValueError("empty or non-scalar field")
+    return raw
+
+
+def verify_checkpoint_records(text: str, repo: str, backend: Any,
+                              expected: Iterable[tuple[str, ...]] = ()) -> dict[str, Any]:
+    """Confere estrutura e proveniência; não promove missão nem altera checkpoint."""
+    structure: list[Check] = []
+    evidence: list[Check] = []
+    records = []
+    identities: set[tuple[str, ...]] = set()
+    blocks = _mccc_blocks(text)
+    if not blocks:
+        structure.append(Check("mccc_records_present", "FAIL", "nenhum recibo !MCCC localizado"))
+    for line, body, closed in blocks:
+        label = f"mccc_l{line}"
+        fields: dict[str, str] = {}
+        order = []
+        errors = []
+        for item in body:
+            if not item.strip() or item.lstrip().startswith("#"):
+                continue
+            m = MCCC_KEY_RE.fullmatch(item)
+            if not m:
+                errors.append("linha não escalar")
+                continue
+            key, value = m.groups()
+            order.append(key)
+            if key in fields:
+                errors.append("duplicado: " + key)
+            try:
+                fields[key] = _mccc_value(value)
+            except (ValueError, TypeError):
+                errors.append("valor vazio/inválido: " + key)
+        missing = [k for k in MCCC_FIELDS if k not in fields]
+        extra = [k for k in order if k not in MCCC_FIELDS]
+        if missing:
+            errors.append("ausentes: " + ",".join(missing))
+        if extra:
+            errors.append("extras: " + ",".join(extra))
+        if tuple(order) != MCCC_FIELDS:
+            errors.append("ordem/quantidade diferente do contrato 29")
+        if not closed:
+            errors.append("bloco YAML sem fechamento")
+        if not errors:
+            if not _timezone_timestamp(fields["DATA_ISO"]):
+                errors.append("DATA_ISO sem fuso ou inválida")
+            if fields["REPO"].lower() != repo.lower():
+                errors.append("REPO diferente do owner consultado")
+            for key, value in fields.items():
+                if key not in {"STATUS", "FIXED_POINT"} and value.upper() in {"UNKNOWN", "PENDENTE", "NAO_APLICAVEL", "NÃO_APLICÁVEL"}:
+                    errors.append(key + " exige motivo da pendência/não aplicação")
+            for key in ("MAIN_SHA", "HEAD_SHA", "BLOB_SHA", "EVIDENCIA_SHA256"):
+                pattern = MCCC_HASH_RE if key == "EVIDENCIA_SHA256" else MCCC_GIT_SHA_RE
+                if not (pattern.fullmatch(fields[key]) or MCCC_PENDING_RE.fullmatch(fields[key])):
+                    errors.append(key + " inválido; exigir hash integral ou pendência justificada")
+            for key in MCCC_FIELDS[:4]:
+                if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", fields[key]):
+                    errors.append(key + " inválido")
+            identity = tuple(fields[k] for k in MCCC_FIELDS[:4])
+            if identity in identities:
+                errors.append("identidade de achado duplicada")
+            identities.add(identity)
+            if not (re.search(r"https://github\.com/" + re.escape(repo) + r"/(?:commit|blob|pull|issues)/", fields["RECIBO"], re.I)
+                    or MCCC_PENDING_RE.fullmatch(fields["RECIBO"])):
+                errors.append("RECIBO sem link direto do repositório ou pendência justificada")
+        structure.append(Check(label + "_structure", "FAIL" if errors else "PASS",
+                               "; ".join(errors) if errors else "29/29 campos na ordem exata"))
+        records.append({"line": line, "fields": len(set(fields) & set(MCCC_FIELDS)),
+                        "structure": "FAIL" if errors else "PASS"})
+        if errors:
+            continue
+        def add(name: str, verdict: str, detail: str) -> None:
+            evidence.append(Check(label + "_" + name, verdict, detail))
+        # Uma fonte relida não transforma TESTE/CONTRAPROVA explicitamente
+        # desconhecidos em prova. STATUS/FIXED_POINT continuam fora do veredito.
+        for key in ("TESTE", "RESULTADO_T1", "CONTRAPROVA", "ULTIMO_PASS", "CAUSA", "BASELINE_T0"):
+            if MCCC_PENDING_RE.fullmatch(fields[key]):
+                add("unresolved_" + key.lower(), "UNKNOWN", key + " registra ausência de prova aplicável")
+        resolved = {}
+        for key in ("MAIN_SHA", "HEAD_SHA"):
+            value = fields[key]
+            if not MCCC_GIT_SHA_RE.fullmatch(value):
+                add(key.lower(), "UNKNOWN", "commit pendente ou não aplicável")
+                continue
+            try:
+                obj = backend.commit(value)
+                matched = isinstance(obj, dict) and str(obj.get("sha", "")).lower() == value.lower()
+                add(key.lower(), "PASS" if matched else "FAIL", "commit histórico relido" if matched else "commit declarado não encontrado")
+                resolved[key] = matched
+            except BackendUnavailable:
+                add(key.lower(), "UNKNOWN", "GitHub indisponível")
+        source = None
+        path = fields["ARQUIVO"]
+        head = fields["HEAD_SHA"]
+        # A lista de arquivos de um delta não é um caminho único verificável.
+        single = bool(re.fullmatch(r"[A-Za-z0-9_./ -]+", path) and not path.startswith("/")
+                      and all(p not in {"", ".", ".."} for p in path.split("/")))
+        if MCCC_GIT_SHA_RE.fullmatch(fields["BLOB_SHA"]) and resolved.get("HEAD_SHA") and single:
+            try:
+                source = backend.file_at(path, head)
+                if source is None:
+                    add("blob", "FAIL", "arquivo declarado ausente no HEAD")
+                elif "\ufffd" in source:
+                    add("blob", "UNKNOWN", "bytes originais não comprovados pelo backend textual")
+                    source = None
+                else:
+                    raw = source.encode("utf-8")
+                    blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                    add("blob", "PASS" if blob.lower() == fields["BLOB_SHA"].lower() else "FAIL", "blob Git recalculado no HEAD")
+            except BackendUnavailable:
+                add("blob", "UNKNOWN", "arquivo não relido")
+        else:
+            add("blob", "UNKNOWN", "blob pendente ou arquivo múltiplo/não resolvido")
+        # Um recibo precisa apontar ao HEAD citado; links de referência a outras
+        # revisões podem coexistir, mas não provam esta revisão.
+        link = fields["RECIBO"]
+        linked = False
+        for m in COMMIT_URL_RE.finditer(link):
+            if f"{m['owner']}/{m['repo']}".lower() == repo.lower() and m["sha"].lower() == head.lower() and resolved.get("HEAD_SHA"):
+                linked = True
+        for m in BLOB_URL_RE.finditer(link):
+            if (f"{m['owner']}/{m['repo']}".lower() == repo.lower() and m["ref"].lower() == head.lower()
+                    and urllib.parse.unquote(m["path"]) == path and source is not None):
+                linked = True
+        for m in MCCC_COMMENT_RE.finditer(link):
+            if f"{m[1]}/{m[2]}".lower() != repo.lower():
+                continue
+            try:
+                obj = backend.issue_comment(int(m[4]))
+                if obj is None:
+                    add("receipt_comment", "FAIL", "comentário citado ausente")
+                    continue
+                issue = f"https://api.github.com/repos/{repo}/issues/{m[3]}"
+                if str(obj.get("issue_url", "")).lower() != issue.lower():
+                    add("receipt_comment", "FAIL", "comentário pertence a outro fio")
+                elif MCCC_GIT_SHA_RE.fullmatch(head) and head.lower() in str(obj.get("body", "")).lower():
+                    linked = True
+            except BackendUnavailable:
+                add("receipt_comment", "UNKNOWN", "comentário não relido")
+        add("receipt", "PASS" if linked else "UNKNOWN", "referência do HEAD relida" if linked else "vínculo do recibo ao HEAD não comprovado")
+        claimed = fields["EVIDENCIA_SHA256"]
+        if (source is not None and MCCC_HASH_RE.fullmatch(claimed)
+                and hashlib.sha256(source.encode("utf-8")).hexdigest() == claimed.split(":")[-1].lower()):
+            add("evidence_sha256", "PASS", "SHA-256 coincide com arquivo relido; efeito no runtime não avaliado")
+        else:
+            add("evidence_sha256", "UNKNOWN", "artefato do hash não comprovado pelo arquivo citado; não inferir execução")
+    for identity in expected:
+        if tuple(identity) not in identities:
+            structure.append(Check("mccc_expected_record", "FAIL", "recibo exigido do delta/achado ausente"))
+    structure_verdict = _aggregate(structure)
+    evidence_verdict = _aggregate(evidence) if evidence else "UNKNOWN"
+    verdict = "FAIL" if "FAIL" in (structure_verdict, evidence_verdict) else "UNKNOWN" if "UNKNOWN" in (structure_verdict, evidence_verdict) else "PASS"
+    return {"schema": MCCC_SCHEMA, "repo": repo, "verdict": verdict,
+            "structure_verdict": structure_verdict, "evidence_verdict": evidence_verdict,
+            "records": records, "checks": [asdict(c) for c in structure + evidence],
+            "modified_checkpoint": False, "mission_fixed_point": "NOT_EVALUATED"}
+
+
+def verify_commit_message(message: str, checkpoint: str, repo: str, backend: Any,
+                          expected: Iterable[tuple[str, ...]] = ()) -> dict[str, Any]:
+    """Mesmo contrato de 29 campos no commit e no checkpoint; sem auto-hash."""
+    result = verify_checkpoint_records(message, repo, backend, expected)
+    checks = []
+    markers = [i for i, line in enumerate(message.splitlines(), 1)
+               if line.strip() == "#OBSERVACOES#"]
+    blocks = _mccc_blocks(message)
+    saved = _mccc_blocks(checkpoint)
+    valid_marker = len(markers) == 1 and bool(blocks) and all(
+        line > markers[0] for line, _, _ in blocks)
+    checks.append(Check("mccc_commit_observacoes", "PASS" if valid_marker else "FAIL",
+                        "blocos após #OBSERVACOES#"
+                        if valid_marker else "marcador único e recibos após o marcador exigidos"))
+    for line, body, closed in blocks:
+        # Comparação literal do bloco, não apenas dos IDs. O mesmo recibo deve
+        # existir exatamente uma vez no checkpoint do próprio commit.
+        def identity(lines: list[str]) -> tuple[str, ...]:
+            values = {}
+            for item in lines:
+                m = MCCC_KEY_RE.fullmatch(item)
+                if m and m[1] in MCCC_FIELDS[:4]:
+                    try:
+                        values[m[1]] = _mccc_value(m[2])
+                    except (ValueError, TypeError):
+                        return ()
+            return tuple(values[k] for k in MCCC_FIELDS[:4]) if all(k in values for k in MCCC_FIELDS[:4]) else ()
+        target = identity(body)
+        matches = sum(1 for _, other, other_closed in saved
+                      if closed and other_closed and body == other)
+        same_id = sum(1 for _, other, _ in saved if target and identity(other) == target)
+        good = matches == same_id == 1
+        checks.append(Check(f"mccc_commit_l{line}_checkpoint_match",
+                            "PASS" if good else "FAIL",
+                            "recibo idêntico e identidade única no checkpoint" if good
+                            else f"recibo idêntico esperado uma vez, encontrado {matches}; identidade {same_id} vez(es)"))
+    consistency = _aggregate(checks)
+    result["commit_checkpoint_verdict"] = consistency
+    result["checks"].extend(asdict(c) for c in checks)
+    if consistency == "FAIL":
+        result["verdict"] = "FAIL"
+    return result
+
+
+def verify_published_commit(sha: str, checkpoint_path: str, repo: str, backend: Any,
+                            expected: Iterable[tuple[str, ...]] = ()) -> dict[str, Any]:
+    """Lê mensagem e checkpoint no mesmo SHA imutável; nunca usa HEAD móvel."""
+    def unresolved(verdict: str, reason: str) -> dict[str, Any]:
+        return {"schema": MCCC_SCHEMA, "verdict": verdict,
+                "commit_sha": sha, "checkpoint_path": checkpoint_path,
+                "reason": reason, "mission_fixed_point": "NOT_EVALUATED"}
+    if not MCCC_GIT_SHA_RE.fullmatch(sha):
+        return unresolved("FAIL", "COMMIT_SHA_INTEGRAL_EXIGIDO")
+    if (not checkpoint_path or checkpoint_path.startswith("/") or "\\" in checkpoint_path
+            or any(p in {"", ".", ".."} for p in checkpoint_path.split("/"))):
+        return unresolved("FAIL", "CAMINHO_CHECKPOINT_RELATIVO_EXIGIDO")
+    try:
+        commit = backend.commit(sha)
+        if not commit or str(commit.get("sha", "")).lower() != sha.lower():
+            return unresolved("FAIL", "COMMIT_NAO_ENCONTRADO")
+        message = (commit.get("commit") or {}).get("message")
+        if not isinstance(message, str):
+            return unresolved("UNKNOWN", "MENSAGEM_NAO_RELIDA")
+        checkpoint = backend.file_at(checkpoint_path, sha)
+        if checkpoint is None:
+            return unresolved("FAIL", "CHECKPOINT_AUSENTE_NO_COMMIT")
+        if "\ufffd" in checkpoint or "\ufffd" in message:
+            return unresolved("UNKNOWN", "UTF8_NAO_COMPROVADO")
+    except BackendUnavailable:
+        return unresolved("UNKNOWN", "GITHUB_INDISPONIVEL")
+    result = verify_commit_message(message, checkpoint, repo, backend, expected)
+    result.update(commit_sha=sha, checkpoint_path=checkpoint_path)
+    return result
+
+
 def verify_text(text: str, repo: str, backend: Any) -> FiscalResult:
     data = extract(text, repo)
     checks: list[Check] = []
@@ -716,6 +1014,12 @@ def verify_text(text: str, repo: str, backend: Any) -> FiscalResult:
                     checks.append(Check("ledger_active", "FAIL", "direct-main commit absent from active ledger/receipt"))
                 else:
                     checks.append(Check("ledger_active", "UNKNOWN", "ledger could not be verified"))
+
+    # Recibos !MCCC já presentes não escapam do fiscal normal. A entrada
+    # explícita --checkpoint-file também detecta ausência total do recibo.
+    if _mccc_blocks(text):
+        mccc = verify_checkpoint_records(text, repo, backend)
+        checks.extend(Check(**c) for c in mccc["checks"])
 
     # A material trace with no checkable claim is not green.
     if not checks:
@@ -968,6 +1272,13 @@ def main(argv: Optional[list[str]] = None) -> int:
     src.add_argument("--text")
     src.add_argument("--file")
     src.add_argument("--journey-receipt", help="Verify mission journey against GitHub and vault")
+    src.add_argument("--checkpoint-file", help="Verifica os recibos !MCCC no checkpoint existente")
+    src.add_argument("--commit-sha", help="Relê mensagem e checkpoint no mesmo commit publicado")
+    parser.add_argument("--checkpoint-path", help="Caminho Git do checkpoint no commit publicado")
+    parser.add_argument("--commit-message-file", help="Mensagem candidata a comparar com --checkpoint-file")
+    parser.add_argument("--expect-record", nargs=4, action="append", default=[],
+                        metavar=("MISSION_ID", "CHECKPOINT_ID", "DELTA_ID", "FINDING_ID"),
+                        help="Exige o achado do delta atual; pode repetir")
     parser.add_argument("--checklist-local-file", help="Actual checklist from Obsidian vault")
     parser.add_argument("--note-file", help="Read-only metadata verification for touched Markdown notes")
     parser.add_argument("--pretty", action="store_true")
@@ -975,6 +1286,39 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--replay-digest", action="store_true", help="Exibe veredito e hash canônico para comparar ambientes")
     parser.add_argument("--replay-execution-metadata", action="store_true", help="Inclui horário e sistema fora de REPLAY_RESULT")
     args = parser.parse_args(argv)
+
+    if args.expect_record and not (args.checkpoint_file or args.commit_sha):
+        parser.error("--expect-record requires --checkpoint-file or --commit-sha")
+    if args.commit_message_file and not args.checkpoint_file:
+        parser.error("--commit-message-file requires --checkpoint-file")
+    if bool(args.checkpoint_path) != bool(args.commit_sha):
+        parser.error("--checkpoint-path and --commit-sha must be used together")
+    if args.commit_sha:
+        if args.note_file or args.replay_receipt or args.checklist_local_file:
+            parser.error("--commit-sha não combina com note/journey/replay")
+        result = verify_published_commit(args.commit_sha, args.checkpoint_path, args.repo,
+                                         GitHubBackend(args.repo), args.expect_record)
+        print(json.dumps(result, ensure_ascii=False, indent=2 if args.pretty else None))
+        return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result["verdict"]]
+    if args.checkpoint_file:
+        if args.note_file or args.replay_receipt or args.checklist_local_file:
+            parser.error("--checkpoint-file não combina com note/journey/replay")
+        try:
+            checkpoint = Path(args.checkpoint_file).read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            print(json.dumps({"schema": MCCC_SCHEMA, "verdict": "UNKNOWN", "reason": "CHECKPOINT_NOT_READABLE"}))
+            return 2
+        if args.commit_message_file:
+            try:
+                message = Path(args.commit_message_file).read_text(encoding="utf-8")
+            except (OSError, UnicodeError):
+                print(json.dumps({"schema": MCCC_SCHEMA, "verdict": "UNKNOWN", "reason": "COMMIT_MESSAGE_NOT_READABLE"}))
+                return 2
+            result = verify_commit_message(message, checkpoint, args.repo, GitHubBackend(args.repo), args.expect_record)
+        else:
+            result = verify_checkpoint_records(checkpoint, args.repo, GitHubBackend(args.repo), args.expect_record)
+        print(json.dumps(result, ensure_ascii=False, indent=2 if args.pretty else None))
+        return {"PASS": 0, "FAIL": 1, "UNKNOWN": 2}[result["verdict"]]
 
     if args.checklist_local_file and not args.journey_receipt:
         parser.error("--checklist-local-file requires --journey-receipt")

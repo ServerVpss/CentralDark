@@ -427,3 +427,6 @@ Vale para qualquer motor (Claude, ChatGPT, Codex, Gemini, Grok, Hermes, CI). Dis
 A fonte canônica permanece em `.agents/skills/` (5.747 arquivos nesta revisão). O antigo espelho `skills/` do Core passou de 5.080 para 132 arquivos: 4.948 duplicatas exatas retiradas; os arquivos exclusivos e versões divergentes ficam para reconciliação própria. O sync canônico existente continua sendo o único owner. Não confundir com o `skills/` da raiz do monorepo Hermes.
 
 A decisão posterior do CHEFE elimina também os 132 arquivos residuais do espelho `skills/` do Core (116 exclusivos e 16 variantes divergentes), preservados somente no histórico Git. Fonte única do Core: `.agents/skills/`; o `skills/` nativo da raiz Hermes permanece intacto.
+
+
+**Convergência Hermes nativo — 23/12/2026:** o Core não espelha skills que o Hermes já fornece. Primeiro lote: 31 pacotes / 57 arquivos retirados de `.agents/skills/`, com conteúdo integral preservado no `skills/` ou `optional-skills/` nativo. Permanecem 5.690 arquivos no Core para classificação; variantes e pacotes mistos serão reconciliados antes de cortar partes necessárias. Usar instalação/carregamento nativos, sem segundo motor. Ver `docs/PENDENCIAS.md`, H.3, para inventário e owners. Não inferir instalação ou efeito em runtime.

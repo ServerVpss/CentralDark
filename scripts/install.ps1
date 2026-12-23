@@ -1622,8 +1622,8 @@ function New-DesktopShortcuts {
         # embedded resource. An explicit .ico path is more stable across update
         # cycles: pointing at "$TargetExe,0" makes Windows cache the icon it
         # extracted from the exe at shortcut-creation time, and that cached
-        # bitmap can persist (showing the OLD/Electron icon) even after the exe
-        # is re-stamped on update. A dedicated .ico sidesteps that extraction.
+        # bitmap can persist (showing an OLD/Electron icon) even after the exe
+        # is re-stamped on update. A dedicated CentralDark .ico sidesteps that extraction.
         $iconIco = Join-Path $workDir 'resources\icon.ico'
         if (Test-Path $iconIco) {
             $iconLocation = "$iconIco,0"
@@ -1631,10 +1631,18 @@ function New-DesktopShortcuts {
             $iconLocation = "$TargetExe,0"
         }
 
+        $programsDir = [Environment]::GetFolderPath('Programs')
+        $desktopDir = [Environment]::GetFolderPath('Desktop')
         $targets = @(
-            (Join-Path ([Environment]::GetFolderPath('Programs')) 'Hermes.lnk'),
-            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hermes.lnk')
+            (Join-Path $programsDir 'CentralDark · OS.lnk'),
+            (Join-Path $desktopDir 'CentralDark · OS.lnk')
         )
+        $legacyTargets = @(
+            (Join-Path $programsDir 'Hermes.lnk'),
+            (Join-Path $desktopDir 'Hermes.lnk')
+        )
+        $createdParents = @()
+        $expectedTarget = [IO.Path]::GetFullPath($TargetExe)
 
         foreach ($lnkPath in $targets) {
             try {
@@ -1648,18 +1656,50 @@ function New-DesktopShortcuts {
                 # that outlives the app then blocks the next update's swap (#101789).
                 $sc.WorkingDirectory = $env:USERPROFILE
                 $sc.IconLocation = $iconLocation
-                $sc.Description = 'CentralDark OS'
+                $sc.Description = 'CentralDark · OS'
                 $sc.Save()
-                Write-Ok "Shortcut created: $lnkPath"
+
+                # Verify the new public shortcut before retiring a legacy alias.
+                $readback = $shell.CreateShortcut($lnkPath)
+                if (
+                    [string]::Equals([IO.Path]::GetFullPath($readback.TargetPath), $expectedTarget, [StringComparison]::OrdinalIgnoreCase) -and
+                    [string]::Equals($readback.IconLocation, $iconLocation, [StringComparison]::OrdinalIgnoreCase) -and
+                    $readback.Description -eq 'CentralDark · OS'
+                ) {
+                    $createdParents += $parent
+                    Write-Ok "Shortcut created: $lnkPath"
+                } else {
+                    Write-Warn "Shortcut readback did not match the CentralDark OS target: $lnkPath"
+                }
             } catch {
                 Write-Warn "Could not create shortcut $lnkPath : $($_.Exception.Message)"
+            }
+        }
+
+        # Remove only the matching Hermes alias after its CentralDark replacement
+        # has been read back successfully in the same folder. Preserve unrelated
+        # upstream Hermes shortcuts and any legacy target that differs.
+        foreach ($legacyPath in $legacyTargets) {
+            $legacyParent = Split-Path -Parent $legacyPath
+            if ($createdParents -notcontains $legacyParent -or -not (Test-Path -LiteralPath $legacyPath)) {
+                continue
+            }
+            try {
+                $legacy = $shell.CreateShortcut($legacyPath)
+                $legacyTarget = [IO.Path]::GetFullPath($legacy.TargetPath)
+                if ([string]::Equals($legacyTarget, $expectedTarget, [StringComparison]::OrdinalIgnoreCase)) {
+                    Remove-Item -LiteralPath $legacyPath -Force
+                    Write-Ok "Legacy Hermes shortcut retired: $legacyPath"
+                }
+            } catch {
+                Write-Warn "Could not retire legacy shortcut $legacyPath : $($_.Exception.Message)"
             }
         }
 
         # Bust the Windows shell icon cache so the desktop/Start-Menu shortcut
         # repaints with the (possibly newly-stamped) icon instead of a stale
         # cached bitmap. Critical on the --update path: the exe was re-stamped
-        # with the Hermes icon, but without this the shortcut can keep drawing
+        # with the CentralDark icon, but without this the shortcut can keep drawing
         # the old Electron icon until the user manually refreshes / reboots.
         # Best-effort and silent -- never fail the install over a cosmetic cache.
         try {

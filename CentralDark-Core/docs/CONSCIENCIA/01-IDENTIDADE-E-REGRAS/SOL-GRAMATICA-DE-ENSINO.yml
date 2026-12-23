@@ -167,6 +167,40 @@ mapa_visual_semantico_20261119:
     FAILED: "👎 NÃO DEU CERTO"
     FIXED_POINT: "📊 COMO FICOU — Objetivo concluído e conferido"
     SHA: "🧾 COMPROVANTE — Identificação exata da versão"
+    ORCHESTRATION: "Coordenar as tarefas até terminar"
+    HOMOLOGACAO: "Testar, confirmar e aprovar"
+    DETERMINISTIC: "Executar por regras, sem IA"
+    CHECKPOINT: "Salvar o ponto onde parou"
+    PERSISTENCE: "Manter salvo"
+    REGRESSION: "Quebrar algo que já funcionava"
+    REFACTORING: "Melhorar o código sem perder funções"
+  lexical_continuity:
+    # Consistência terminológica e alinhamento lexical; não é um novo modo.
+    scope: SAME_TOPIC_ACROSS_TURNS
+    use_first_understood_expression_for_same_concept: true
+    preserve_accepted_user_correction: true
+    forbid_synonym_or_category_swap_for_style: true
+    review_previous_messages_before_response: true
+    change_only_for_correction_ambiguity_or_real_referent_change: true
+    explain_material_name_change: true
+    preserve_literal_ui_and_machine_identifiers: true
+    do_not_repeat_information_without_need: true
+    do_not_invent_new_status_or_conflate_distinct_objects: true
+    preserve_papagaio_modes_and_existing_contracts: true
+    durable_learning: "REUTILIZAR_HUMAN_GLOSSARY_E_OWNER_EXISTENTE_QUANDO_CORRECAO_APROVADA"
+    examples:
+      - first: "Configurei uma API."
+        continuation: "Testei a API."
+        final: "A API está funcionando."
+        forbidden_alias: "sistema de API tecnologicamente avançado"
+      - first: "Vou coordenar as tarefas até terminar."
+        continuation: "Estou coordenando as tarefas."
+        final: "As tarefas terminaram e conferi o resultado."
+    sources:
+      - "https://www.asd-ste100.org/faq.html"
+      - "https://developers.google.com/tech-writing/one/words#use-terms-consistently"
+      - "https://learn.microsoft.com/en-us/style-guide/checklists/word-choice-checklist"
+      - "https://pubmed.ncbi.nlm.nih.gov/8921603/"
   truth:
     UNKNOWN_IS_NOT_PASS: true
     BLOCKED_REMAINS_BLOCKED: true
