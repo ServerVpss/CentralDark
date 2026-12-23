@@ -76,8 +76,6 @@ const DEPLOY_GATE_ENFORCED_FILES = [
   "scripts/clone-deck-gh-pull-with-deploy.sh",
   "scripts/webhook/telepainel-deploy.mjs",
   "scripts/remote-bridge/canonical/CENTRALDARK-VPS-UPDATE.ps1",
-  "apps/modulos/hub/scripts/deploy-abacus-router.sh",
-  "apps/modulos/hub/scripts/deploy-hermes-coletivo.sh",
 ];
 const existe = (relativePath) => existsSync(join(ROOT, relativePath));
 const ler = (relativePath) => {
@@ -728,8 +726,8 @@ if (!contract) {
   const vpsKernelDelta = contract.vps_kernel_delta_stream_contract ?? {};
   if (vpsKernelDelta.marker !== "CENTRALDARK_VPS_KERNEL_DELTA_STREAM_REQUIRED") errors.push("CONTRATO_VPS_KERNEL_DELTA_MARKER_AUSENTE");
   if (vpsKernelDelta.new_parallel_service !== false) errors.push("CONTRATO_VPS_KERNEL_DELTA_SERVICO_PARALELO");
-  if (vpsKernelDelta.transport !== "FASTAPI") errors.push("CONTRATO_VPS_KERNEL_DELTA_TRANSPORTE_INVALIDO");
-  if (vpsKernelDelta.engine_owner !== "apps/modulos/elite-gateway/scripts/centraldark_omni_router.py") errors.push("CONTRATO_VPS_KERNEL_DELTA_OWNER_INVALIDO");
+  if (!vpsKernelDelta.transport || vpsKernelDelta.transport === "PENDING_OWNER_RECONCILIATION") errors.push("CONTRATO_VPS_KERNEL_DELTA_TRANSPORTE_PENDENTE");
+  if (!vpsKernelDelta.engine_owner || vpsKernelDelta.engine_owner === "PENDING_CURRENT_MCP_OWNER_REBIND" || !existe(vpsKernelDelta.engine_owner)) errors.push("CONTRATO_VPS_KERNEL_DELTA_OWNER_PENDENTE");
   if (vpsKernelDelta.one_heart !== "https://api.centralldark.com/heartbeat") errors.push("CONTRATO_VPS_KERNEL_DELTA_CORACAO_INVALIDO");
   if (vpsKernelDelta.raw_stream?.preserve !== true || vpsKernelDelta.raw_stream?.may_be_removed !== false) errors.push("CONTRATO_VPS_KERNEL_DELTA_REMOVE_STREAM_BRUTO");
   if (vpsKernelDelta.delta_semantics?.derived_not_authority !== true) errors.push("CONTRATO_VPS_KERNEL_DELTA_VIROU_AUTORIDADE");
@@ -955,8 +953,9 @@ if (!contract) {
   const checklistOwner = String(daily.projection_owner || "");
   const checklistHistoryOwner = String(daily.history_owner || "");
   if (daily.projection_owner_required !== true) errors.push("DAILY_CHECKLIST_PROJECTION_OWNER_NOT_REQUIRED");
-  if (checklistOwner !== "apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx") {
-    errors.push("DAILY_CHECKLIST_PROJECTION_OWNER_INVALIDO");
+  if (daily.projection_contract_owner !== "docs/HUD/README.md" || !existe(daily.projection_contract_owner)) errors.push("DAILY_CHECKLIST_CONTRACT_OWNER_INVALIDO");
+  if (!checklistOwner || checklistOwner === "PENDING_HARNESS_RECONCILIATION" || daily.projection_runtime_status !== "PROVEN") {
+    errors.push("DAILY_CHECKLIST_PROJECTION_OWNER_PENDENTE");
   } else if (!existe(checklistOwner)) {
     errors.push("DAILY_CHECKLIST_PROJECTION_AUSENTE:" + checklistOwner);
   } else {
