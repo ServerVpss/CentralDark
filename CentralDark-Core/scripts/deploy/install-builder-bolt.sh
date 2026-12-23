@@ -53,7 +53,7 @@ write_report() {
 ## Restrições respeitadas
 
 - Não reinicia Docker global.
-- Não toca em Open WebUI, WuzAPI, WhatsApp, CRM, Supabase, banco real ou containers antigos.
+- Não toca em WuzAPI, WhatsApp, CRM, Supabase, banco real ou containers antigos.
 - Não lê nem imprime secrets.
 - Sobe apenas o compose do Builder Bolt quando executado com confirmação operacional explícita (`CD_CONFIRM_BUILDER_BOLT=1`).
 - Não usa porta 3000 e bloqueia host port 3000.
@@ -75,7 +75,7 @@ assert_safe_scope() {
   fi
 
   if [[ "$BOLT_HOST_PORT" == "3000" || "$BOLT_INTERNAL_PORT" == "3000" ]]; then
-    fail "Porta 3000 é protegida pelo Open WebUI e não pode ser usada pelo Builder Bolt."
+    fail "Porta 3000 permanece reservada e não pode ser usada pelo Builder Bolt."
   fi
 }
 

@@ -100,19 +100,6 @@ const CANONICAL = Object.freeze({
     '"executor": "HERMES"',
     "A rota NÃO concatena mais docs/CONSCIENCIA/PIVETE-IA/*.md",
   ],
-  "apps/modulos/WebUI/custom-css/pivete-invocacao.js": [
-    "CANONICAL_CONTEXT_ALLOWLIST",
-    "SEGREDO/CHEFE = humano e autoridade final",
-    "HERMES = executor, preservação e continuidade",
-    "localStorage.removeItem('pivete_system_prompt')",
-  ],
-  "apps/modulos/WebUI/custom-css/pivete-persona.json": [
-    '"system_prompt_strategy": "canonical_allowlist"',
-    '"authority": "SEGREDO/CHEFE"',
-    '"coordinator": "SOL"',
-    '"executor": "HERMES"',
-    '"legacy_sources_excluded"',
-  ],
   "apps/modulos/pivete-sync/pivete-sync.mjs": [
     "LEGACY_SYNC_DISABLED_CANONICAL_GIT_ONLY",
     "GIT_CANONICAL=true",
@@ -144,7 +131,6 @@ const ACTIVE_IDENTITY_SURFACES = Object.freeze([
   "docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/REGRA-OFICIAL-MULTI-AGENTE-SEMANTICO.md",
   "docs/CONSCIENCIA/ARTEFATOS/BOOT-CENTRALDARK-MODOS.md",
   "docs/CONSCIENCIA/ARTEFATOS/centraldark-prompt-universal.md",
-  "apps/modulos/WebUI/personas/pivete-system.md",
 ]);
 
 const FORBIDDEN_CANONICAL = Object.freeze([
@@ -216,8 +202,6 @@ const FORBIDDEN_LOADER = Object.freeze([
 
 const LOADER_SURFACES = Object.freeze([
   "apps/modulos/elite-gateway/scripts/pivete_routes.py",
-  "apps/modulos/WebUI/custom-css/pivete-invocacao.js",
-  "apps/modulos/WebUI/custom-css/pivete-persona.json",
 ]);
 
 const FORBIDDEN_SYNC = Object.freeze([
