@@ -1209,6 +1209,95 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 **Estado:** decisão empresarial registrada; arquitetura privada preservada; OpenBot é a frente comercial identificada pelo CHEFE; aplicativo independente derivado do Hermes e eventual distribuição do OS são possibilidades futuras, não projetos adicionais iniciados por este registro. Esta decisão complementa e esclarece a intenção `CENTRALDARK_CORE_PRIVADO_INTENCAO_20261209`: separar acesso e distribuição quando necessário, não separar fisicamente o sistema privado agora. Preservar os trabalhos, PRs, testes e decisões válidos. Nenhuma mudança de runtime, compra, publicação comercial ou autorização de deploy é decorrente deste registro.
 <!-- /CENTRALDARK_DIVISAO_EMPRESARIAL_20261210 -->
 
+<!-- CENTRALDARK_PLANO_COMERCIAL_INTEGRADO_20261222 -->
+#### 👑 Plano comercial integrado — dois produtos independentes, inteligência própria e administração única (22/12/2026, Bahia)
+
+**Decisão do CHEFE:** cristalizar a conversa de 22/12/2026 neste item 62, sem abrir outro plano, repositório, motor, catálogo, banco de identidade ou sistema de administração concorrente. Este complemento atualiza a direção empresarial de 10/12 e incorpora a fronteira de produtos de 19/12 ([owner arquitetural](ARQUITETURA/CENTRALDARK-REMOTE-MCP-GATEWAY.md#cd-product-boundary-20261219)). As decisões anteriores ficam preservadas como histórico; o presente bloco prevalece nas divergências sobre a oferta comercial e a independência dos produtos. Registro de intenção e evidências observadas, não autorização para compra, publicação comercial, migração de produção ou alteração de serviços.
+
+##### A — Constituição empresarial: quem é quem
+
+| Frente | Finalidade e fronteira |
+| --- | --- |
+| CentralDark OS / Harness | Base privada do CHEFE para trabalhar, programar, administrar clientes, produtos, assinaturas e missões. Não é obrigatório vender o OS inteiro. |
+| CentralDark-Core | Patrimônio intelectual interno: métodos, regras, conhecimento cristalizado, skills, scripts, memória e provas. Não incluir integralmente nos artefatos de clientes. |
+| Hermes nativo / Olympus | Motor e inteligência particular do CHEFE. Preservar recursos nativos, integrar identidade e menus CentralDark por cima, sem duplicar o motor. Oferecer capacidades autorizadas da inteligência por API conforme contratação; não entregar o contexto administrativo privado. |
+| Produto comercial 01 — CentralDark Commander MCP | Fork [ServerVpss/CentralDarkDesktopCommanderMCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP), motor, site, instalador, conta, pareamento, ferramentas e distribuição próprios. Independente do Hermes e do MCP geral interno. |
+| Produto comercial 02 — CentralDark OS Bot | Fork [ServerVpss/Centraldark-OS-Bot](https://github.com/ServerVpss/Centraldark-OS-Bot), derivado do OpenBot. Produto distinto para clientes e equipes, com distribuição, runtime, configurações, agentes, atualização e ciclo de publicação próprios. Não expor o Hermes administrativo do CHEFE a funcionários ou clientes. |
+| Agente Remoto | Capacidade de execução nos dispositivos próprios/autorizados, com identidade de produto e pareamento preservados. Não confundir o produto comercial Commander, o agente instalado, a inteligência Hermes e o MCP geral do Core. |
+| Demais produtos | CRM e outros aplicativos que o CHEFE decidir desenvolver/comercializar. Integração opcional por capacidade; não são novas frentes de lançamento aprovadas por este registro. |
+
+**Dois produtos de distribuição já identificados:** Commander MCP e CentralDark OS Bot. A inteligência Hermes é uma oferta/capacidade adicional por API, inclusive em assinatura independente. O Harness é a central privada de administração. Os produtos podem consumir a inteligência contratada, mas não são obrigados a depender do Hermes. O núcleo permanece privado; o modelo de IA pode ser substituído sem trocar o método, os dados ou o produto.
+
+##### B — Uma entrada comercial do Commander, sem dependência artificial
+
+Endereço comercial escolhido: `https://mcp.centralldark.com/api/mcp`. O mesmo domínio `mcp.centralldark.com` reúne site e entrada da API do Commander. O cliente conecta esse produto a um cliente MCP compatível; o Gateway Hermes é apenas um consumidor opcional, quando o CHEFE quiser utilizá-lo. O motor comercial não deve passar pelo MCP geral de administração. Dentro da VPS, reaproveitar o encaminhamento privado e a rede já existentes; não exigir outro domínio público apenas para comunicação interna. O domínio intermediário `commandermcp.centralldark.com` foi observado na configuração existente: registro DNS criado em 20/12/2026 às 14:47:44 (Bahia), direcionado pelo túnel ao backend de porta 9100. A direção nova é simplificar para um domínio comercial único, preservando a autenticação, o pareamento, as rotas existentes e a separação entre produtos. Não considerar a simplificação já realizada, nem excluir o endereço intermediário antes de comprovar que deixou de ser necessário. A leitura de metadados HTTP não equivale a uma ferramenta executada. O [checkpoint comercial vigente](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/3) permanece no fork; não replicar sua execução no Core.
+
+##### C — Inteligência cristalizada e contratação por capacidade
+
+O Hermes aprende o jeito de trabalhar do CHEFE: intenção, planejamento, memória, métodos, conhecimento, tarefas, coordenação e resultados verificáveis. A CentralDark disponibiliza aos usuários autorizados a experiência dessa inteligência pela API existente, com contexto e permissões próprios de cada usuário. A integração com o Bot, Commander, CRM ou outro aplicativo é opcional, conforme o contrato comercial. O cliente pode usar o produto contratado em interfaces compatíveis, inclusive conversar com um agente autorizado em seu próprio ambiente, sem instalar todo o Core privado.
+
+Exemplos de oferta, sem fixar preço, quantidade de ferramentas ou franquia:
+
+- **Somente Hermes IA:** acesso às capacidades da inteligência contratada, sem obrigar a aquisição do Commander ou do Bot.
+- **Somente Commander MCP:** acesso às funcionalidades autorizadas do produto remoto, em dispositivos do próprio cliente, sem depender da inteligência Hermes.
+- **Somente CentralDark OS Bot:** experiência do Bot e suas capacidades contratadas, sem entregar o painel administrativo do CHEFE; seus modelos/integrações seguem o contrato do produto.
+- **Combinações:** Hermes + Commander; Hermes + Bot; Commander + Bot; ou todos, conforme seleção e vigência. Outros produtos podem integrar a oferta depois de decisão do CHEFE.
+- Um plano pode limitar quantidade de dispositivos, uso de capacidades e consumo. Assinaturas de um mês ou outros períodos configuráveis. Valores mencionados em conversas anteriores são hipóteses, não tabela de preços aprovada.
+
+##### D — Supabase: conta, planos e assinatura
+
+Reutilizar o Supabase e os owners existentes. Mapear antes de criar tabelas novas; separar dados específicos de cada produto e preservar a identidade comum quando a integração for compatível. A estrutura abaixo é lógica, não nomes de tabelas confirmados: usuários/identidade, catálogo de produtos, planos, assinatura e vigência, capacidades contratadas, vínculo de dispositivos autorizados, consumo e histórico de alterações. O login reconhece a conta e o produto contratado; o acesso efetivo é limitado às capacidades da assinatura válida. Uma conta pode possuir vários produtos, sem comprar tudo obrigatoriamente. Preservar dados, sessões e permissões distintos de clientes; cancelamento, vencimento e revogação afetam o acesso correspondente, não outros contratos. O banco local e os mecanismos próprios do Bot não devem ser substituídos por suposição; a integração de identidade e assinaturas com Supabase ainda deve ser validada por produto. Não executar migrações nem criar tabelas por esta nota.
+
+##### E — Harness: a central do CHEFE, em casa e na rua
+
+A casca CentralDark sobre o Hermes nativo/Olympus concentra as funções administrativas: visão geral; clientes; produtos; planos e assinaturas; dispositivos; consumo; conexões; tarefas e missões; biblioteca, memória e RASTRO. Reaproveitar menus e componentes existentes, sem abrir outro painel concorrente para administrar cada produto. O Windows oferece a experiência robusta de trabalho, com múltiplas telas e painéis destacáveis. A Web em nuvem permite continuar o acesso à mesma central, aos mesmos registros e missões quando o CHEFE estiver fora de casa. Não tratar Desktop e Web como sistemas independentes nem presumir paridade já demonstrada. A integração atual do Olympus segue seu [fio existente #2275](https://github.com/ServerVpss/CentralDark/pull/2275), preservando as capacidades nativas e a identidade CentralDark aprovada. O aplicativo comercial do Bot continua independente mesmo quando acessado/administrado pelo Harness.
+
+##### F — Distribuição e trabalho coordenado
+
+Manter os canais próprios de releases dos dois forks, os mecanismos nativos de atualização, o empacotamento por plataforma e a infraestrutura atual. Publicar artefatos da versão aprovada sem exigir recompilação integral na máquina do consumidor. O Bot conserva o instalador, a janela e os recursos derivados do OpenBot; reaproveitar configurações e atualizações upstream pelo fork. O Commander conserva seu motor e instalador. Windows e Linux conforme destino e capacidade; acesso Web para uso em nuvem. O agente coordenador poderá dividir tarefas benignas autorizadas entre agentes disponíveis em ambientes do próprio cliente, sem exigir vários painéis abertos nem acesso administrativo ao ambiente do CHEFE. Preservar escopo, escritor único, recibos e resultado real. Medir redução de alternância de aplicativos, custo de modelos, latência e taxa de reutilização; economia é objetivo, não garantia de crédito gratuito ou consumo zero. NorbiAI não é requisito do Bot: conservar a decisão anterior de não ativá-lo por esta missão. Não iniciar novo serviço, mecanismo de execução ou compra por esta nota.
+
+##### G — Instinto Superior: subtrair excesso sem perder função
+
+O alvo da limpeza é `CentralDark-Core/apps`, preservando o motor nativo, as capacidades úteis, a memória e a continuidade. Inventariar owners, usos reais, dependências, código duplicado e funções nativas equivalentes antes da retirada. A régua é reduzir duplicação e legado sem regressão das capacidades necessárias.
+
+- WebUI legado: [commit f65a5f5e9778](https://github.com/ServerVpss/CentralDark/commit/f65a5f5e9778a29531bfea5daec1f43f77b3a54d), 22 arquivos retirados, 27 alterados, 73/73 testes locais; ausência confirmada na VPS e na árvore Git. CI remoto e imagem reconstruída não foram aferidos.
+- Inventário preliminar da rodada anterior: 24 diretórios em `apps/modulos` na listagem efetiva (corrige a contagem narrativa de 23), além de quatro aplicações não ocultas fora de `modulos`. `artifacts-builder/public` e `cockpit-unified` apresentam 14 subárvores Git idênticas no commit acima. Identidade de conteúdo não comprova que ambos não tenham consumidores. Identificar a origem única antes de retirar cópias.
+- Preservar o bot interno do Telegram e a integração nativa `apps/hermes-plugins/centraldark-telegram-surface` enquanto se mede sua utilização. Não confundir `apps/bot-telegram` com o fork comercial CentralDark OS Bot.
+- Instinto Superior: preservar a apresentação `src/routes/index.tsx` e seus componentes utilizados; avaliar a antiga superfície `src/routes/cockpit.tsx` frente ao Harness nativo. O serviço Web ainda foi observado ativo.
+- Proteger HERMES-CORE, MCP geral, checkpoint, memória/documentos, Segredo Agente Remoto e funções utilizadas. Comparar Bolt, Hub, artifacts-builder, cockpit-unified, graph-panel, fixed-point-fabric e grupo-evolucao com o Olympus e seus consumidores. Avaliar os adaptadores/gateways/voz/integrações pelo uso comprovado; preservar o mapeamento para a triagem. `pivete-sync` contém sincronização legada desativada, mas mantém sinalização de compatibilidade; retirar somente se os consumidores não precisarem dela. Nenhuma nova exclusão foi autorizada por esta consolidação. Conservar o histórico Git.
+
+##### H — Prova atual do produto 02: CentralDark OS Bot
+
+Inspeção somente leitura na VPS Contabo em 22/12/2026 (Bahia), recibo de processo 1515028, exit 0:
+
+- Contêiner `centraldarkbot_centraldarkbot-openbot-1`: running desde 18/12/2026 15:55:08 UTC; 0 reinicializações observadas; imagem `ghcr.io/servervpss/centraldark-os-bot:producao`, versão 0.90.0, revisão `1699341514eb7d24773799de660b5fae5e849f9f`; a própria imagem aponta para o fork Centraldark-OS-Bot.
+- Diretório Compose: `/etc/easypanel/projects/centraldarkbot/centraldarkbot/code/docker`. Menu existente: `/srv/centraldarkbot/menu.sh`. Área DEV: `/srv/centraldarkbot/dev`, HEAD `6bfd9960554b61f4882d9973653304cab763397b`, duas alterações locais observadas e preservadas.
+- MAIN do Bot consultada: [892e81b62007](https://github.com/ServerVpss/Centraldark-OS-Bot/commit/892e81b62007eb2260f194fd413bb03983b05325). [PR #7](https://github.com/ServerVpss/Centraldark-OS-Bot/pull/7) aberta, HEAD igual ao DEV medido; escopo de CI para uso confiável de runner dedicado. A revisão instalada não é a MAIN nem o HEAD do PR. Canal próprio de publicação permanece objetivo; a consulta de latest release retornou 404, o que não prova ausência de todos os releases.
+- OpenPanel (dashboard, API, worker, Caddy, Redis, bancos, Geo), Signal e TURN observados em execução na infraestrutura do Bot. Signal/TURN e Geo reportaram healthy. Não inferir teste integral de login, assinatura, automação, domínio comercial ou integração Hermes/Supabase a partir de processos ativos.
+- Nenhum reinício, atualização, deploy, alteração de arquivos, autenticação, conta ou banco do Bot realizado nesta leitura. Prosseguir no owner próprio do Bot, preservando a frente atual do PR #7 e as alterações locais, sem absorvê-lo fisicamente pelo Core.
+
+##### I — 🎮 Campanha comercial e critérios de vitória
+
+Placar por prova, não por estimativa de código. Preservar cada frente ativa e seus checkpoints; as fases independentes podem avançar em paralelo, um responsável por escopo.
+
+| Nível | Missão | Aceite observável | Estado inicial |
+| --- | --- | --- | --- |
+| 01 | Tesoura amolada | Inventário, decisões recuperadas, duplicações e legado classificados, funções necessárias preservadas, teste da retirada seletiva | Parcial: WebUI retirado, triagem iniciada |
+| 02 | Commander comercial | Um domínio comercial, pareamento autorizado, capacidade contratada e resultado efetivo no dispositivo de teste; produto independente | Em desenvolvimento; efeito completo não demonstrado nesta rodada |
+| 03 | Bot comercial | Fork, artefato e versão instalada reconciliados; conta, tarefas e atualização próprias verificadas; não expor Hermes administrativo | Runtime em execução, DEV e MAIN distintos; aceite integral não medido |
+| 04 | Olympus / cristalização | Identidade CentralDark preservando motor, recursos e extensão nativos; provas do aplicativo real | Em desenvolvimento no fio #2275 |
+| 05 | Reino das assinaturas | Conta comum compatível; planos individuais e combinados, vigência e separação de clientes verificadas | Planejamento; implementação não comprovada |
+| 06 | Distribuição da inteligência | Hermes por API autorizada para clientes que contratam essa capacidade; produto independente funciona sem essa contratação | Planejamento; oferta não homologada |
+| 07 | Coordenação e economia | Tarefas autorizadas, resultados e recibos por agente; custo e latência medidos | Proposta; aceite não medido |
+| 08 | Sala de comando | Harness administra Bot, Commander, Hermes e demais ofertas sem segundo painel obrigatório | Em planejamento/integração |
+| 09 | Mobilidade e releases | Desktop Windows e Web consultam a mesma central; distribuição e atualização próprias dos produtos, sem recompilação desnecessária | Planejamento; provas por produto |
+| 10 | Boss final | Testar assinaturas isoladas e combinadas, continuidade, segregação de clientes, atualização e ausência de regressão | Futuro |
+
+**Próximo cursor comercial:** manter a entrega independente do Bot no seu fork, consolidar a conexão comercial do Commander no fork correspondente, continuar Olympus no writer vigente e preparar o inventário das estruturas de conta/assinatura existentes. A campanha de limpeza avança por classificação e prova antes de exclusão; não interrompe produtos ativos. A ordem específica de execução respeita a prioridade atual do CHEFE, não inicia dez projetos por escrever este roadmap.
+
+**RASTRO:** base Core `f65a5f5e9778a29531bfea5daec1f43f77b3a54d`; BOOT blob `2484e88a5004c1e40f166553cbfb49723197543f`; LEIA blob `47a66ae7f49e7636fd2e9d80aa041af593914e15`; item 62 original blob `8a42d4e8d47f35ba3157cd936681f5e1a9335f30`; provas do Bot acima. Responsável documental: owner existente do item 62. Evidência do escopo: atualização documental e leitura de metadados; nenhum deploy ou homologação adicional. O estado da arquitetura é intenção registrada e evidência parcial, não FIXED_POINT. [HUD vigente](https://github.com/ServerVpss/CentralDark/pull/1977). O histórico anterior do item é mantido integralmente.
+<!-- /CENTRALDARK_PLANO_COMERCIAL_INTEGRADO_20261222 -->
+
 <!-- CENTRALDARK_DISTRIBUICAO_PRECOMPILADA_NEGOCIO_20261213 -->
 #### Visão empresarial — distribuição pré-compilada e atualização centralizada (13/12/2026) — ⚪ FUTURO
 
