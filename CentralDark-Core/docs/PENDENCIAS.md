@@ -1265,6 +1265,41 @@ Aplicar !ANTECIPAR e !EVOLVE no mesmo plano comercial e owners existentes: (1) i
 
 **Convergência para Hermes nativo — decisão CHEFE:** preservar integralmente `agent/`, `hermes_cli/`, `skills/` e `optional-skills/` da raiz. A CentralDark se adapta ao carregamento nativo, sem novo mecanismo e sem modificar o motor. Base `87a72338bda89c4015dfa2987706fc3015279cd3`: 5.747 arquivos no Core; 264 duplicatas por caminho relativo, modo e blob Git, 151 variantes no mesmo caminho e 5.332 sem correspondência de caminho. Primeiro corte: 31 pacotes integralmente fornecidos pelo Hermes, 57 arquivos removidos do Core. Não remover fragmentos de pacotes divergentes: 207 duplicatas restantes ficam para reconciliação conjunta de cada pacote/categoria. 5.747 − 57 = 5.690 arquivos próprios ainda a classificar. Skills opcionais seguem o mecanismo nativo de instalação sob demanda, sem instalação ou habilitação automática. Skills privadas e melhorias úteis preservadas. Busca dos caminhos explícitos não encontrou consumidor operacional ativo fora de projeções/recibos históricos; não afirmar busca exaustiva ou carregamento em runtime. Casa/VPS fora do escopo. Pacotes retirados (Core → owner nativo): `apple/apple-notes` → `skills/` (1); `apple/apple-reminders` → `skills/` (1); `apple/findmy` → `skills/` (1); `apple/imessage` → `skills/` (1); `autonomous-ai-agents/codex` → `skills/` (1); `autonomous-ai-agents/opencode` → `optional-skills/` (1); `creative/architecture-diagram` → `skills/` (2); `creative/ascii-video` → `skills/` (9); `creative/design-md` → `optional-skills/` (2); `creative/excalidraw` → `optional-skills/` (5); `creative/humanizer` → `skills/` (2); `creative/songwriting-and-ai-music` → `skills/` (1); `devops/sdlc-review` → `skills/` (1); `email/email-inbox-triage` → `skills/` (1); `email/himalaya` → `skills/` (3); `media/gif-search` → `optional-skills/` (1); `media/songsee` → `optional-skills/` (1); `mlops/inference/llama-cpp` → `optional-skills/` (7); `note-taking/obsidian` → `skills/` (1); `productivity/maps` → `skills/` (2); `productivity/teams-meeting-pipeline` → `skills/` (1); `research/arxiv` → `skills/` (2); `research/competitor-news-monitor` → `skills/` (1); `research/llm-wiki` → `optional-skills/` (1); `social-media/xurl` → `skills/` (1); `software-development/codebase-inspection` → `skills/` (1); `software-development/requesting-code-review` → `skills/` (1); `software-development/spike` → `skills/` (1); `software-development/systematic-debugging` → `skills/` (1); `software-development/test-driven-development` → `skills/` (1); `web/blocked-page-recovery` → `skills/` (2).
 
+**Segundo corte — convergência nativa, 23/12/2026:** base `852429bbcf3e728ce3e90ab395c3d7c98b9b3dba`; 5.690 − 105 = 5.585 arquivos em `.agents/skills/`. Retirados 4 pacotes completos: `creative/baoyu-infographic` → `skills/` (47; 46 idênticos e nota de port superada pela versão nativa que documenta clarify em lote); `creative/pretext` → `optional-skills/` (4; 3 idênticos e instruções nativas de cache/Python); `software-development/dogfood` → `skills/` (3; 2 idênticos e uso nativo de browser_exec); `research/research-paper-writing` → `optional-skills/` (51; 50 idênticos e referência experimental atualizada; pacote Core não tinha SKILL.md, nativo tem 56 arquivos). Nenhuma melhoria própria identificada nas quatro variantes após comparação textual; histórico Git preservado. 101 duplicatas exatas retiradas, 4 variantes superadas; restam 106 duplicatas, 147 variantes e 5.332 sem caminho correspondente. Acumulado: 162 arquivos/35 pacotes retirados desde 5.747. Contraprova de árvore: todos os sobreviventes e os diretórios nativos intactos; nenhuma mudança no motor, instalador, mecanismos de carregamento ou gates. Busca por caminhos não exaustiva; runtime e sincronização Casa/VPS não medidos. O RASTRO abaixo prova o recorte candidato, não o merge.
+
+```yaml
+MISSION_ID: "CD-SUBTRACAO-HERMES-NATIVO-20261223"
+CHECKPOINT_ID: "CD-PENDENCIAS-H3-LEI-SUBTRACAO"
+DELTA_ID: "D02-QUATRO-PACOTES-NATIVOS"
+FINDING_ID: "F02-QUATRO-VARIANTES-SUPERADAS"
+DATA_ISO: "2026-12-23T14:55:00-03:00"
+AGENTE: "ChatGPT"
+OWNER: "CentralDark-Core/.agents/skills; owners nativos skills e optional-skills; plano H.3"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "chore/reconcile-four-native-skill-packages-20261223"
+MAIN_SHA: "852429bbcf3e728ce3e90ab395c3d7c98b9b3dba"
+HEAD_SHA: "852429bbcf3e728ce3e90ab395c3d7c98b9b3dba"
+BLOB_SHA: "2a5dd091c7d3139ca62896f5dde3cb4afcf3e5d0"
+ARQUIVO: "skills/creative/baoyu-infographic/PORT_NOTES.md"
+LINHA: "15; demais provas na comparacao das quatro arvores pinadas"
+DESCOBERTA: "Quatro pacotes restantes sao integralmente cobertos pelo Hermes; 101 blobs iguais por caminho e modo, quatro variantes antigas sem melhoria propria identificada."
+HIPOTESE: "Reutilizar os pacotes nativos completos evita fragmentar referencias e elimina a copia do Core."
+CAUSA: "Biblioteca do Core preservava versoes antigas de skills upstream e um conjunto residual de referencias e templates sem SKILL.md."
+BASELINE_T0: "5690 arquivos no Core; 207 duplicatas no mesmo caminho; 151 variantes; 5332 sem caminho correspondente; PR 2324 ja removeu 57 arquivos."
+MENOR_DELTA: "Retirar quatro pacotes completos do Core: baoyu-infographic (47), pretext (4), dogfood (3), research-paper-writing (51); registrar no owner H.3. Nenhum arquivo novo."
+TESTE: "GitHub git/trees recursivo sem truncamento; compara caminhos, modos, blobs e quatro diferencas textuais; SHA1 Git da nota nativa recalculado; arvore candidata conferida."
+RESULTADO_T1: "Arvore candidata d8f8c773f22ff5f7e81cd0e4503b343f6d18ab3f: 105 removidos, 5585 restantes, 106 duplicatas, 147 variantes, 5332 sem caminho equivalente; motor e bibliotecas nativas iguais."
+CONTRAPROVA: "Comparacao de mapas antes/depois: somente os 105 caminhos autorizados ausentes, todos os sobreviventes com modo e blob iguais; arvores fora do Core identicas. Busca explicita encontrou documentacao nativa e snapshot legado, nao prova ausencia universal de consumidor."
+EVIDENCIA_SHA256: "0af9566829593fca09a077b8d9f31ae024237721826769b889800f804ca7114e"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/852429bbcf3e728ce3e90ab395c3d7c98b9b3dba/skills/creative/baoyu-infographic/PORT_NOTES.md ; https://github.com/ServerVpss/CentralDark/pull/2324"
+STATUS: "APROVADO para comparacao estrutural e candidato; PENDENTE para publicacao e consumo real."
+DEPENDENCIAS: "Hermes carrega skills pelo mecanismo nativo; optional-skills sob demanda; sem mudanca de motor ou instalacao. Casa/VPS fora do escopo."
+ULTIMO_PASS: "PR 2324 integrada; contraprova estrutural da arvore candidata com 105 exclusoes exatas."
+NEXT_CURSOR: "Publicar pelo fluxo GitHub; reler MAIN; reconciliar os demais pacotes mistos preservando melhorias CentralDark."
+FIXED_POINT: "PENDENTE: merge/readback e consumo runtime nao aferidos."
+```
+
+
 
 **Subtração das skills duplicadas:** 5.080 − 4.948 = 132 arquivos em `CentralDark-Core/skills/`; `.agents/skills/` mantém os 5.747 originais. Os 4.948 pares tinham caminho relativo, modo e blob Git idênticos. Preservados 783 exclusivos da fonte canônica, 116 exclusivos do acervo residual e os dois lados dos 16 pares divergentes. Não recriar espelho. `skills/` da raiz Hermes, sync e runtime não alterados; não afirmar implantação. Inventário anterior pinado em `61fe2e4e6de5f20a193f59c1bc22703f1aa1a4ae`.
 
