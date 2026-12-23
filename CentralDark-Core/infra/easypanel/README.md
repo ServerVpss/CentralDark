@@ -140,3 +140,9 @@ Reutilizar a [receita canônica de operações](../../.agents/skills/centraldark
 JSON do Traefik parseado; 15 caminhos distintos no router positivo; alias/porta correspondem ao Compose; negação padrão e negação de outros hosts preservadas. O Compose fonte foi parseado e projetado com os quatro valores de configuração não secretos e referências de ambiente. Hashes de Traefik/firewall conferidos. Provas HTTP prévias na mesma configuração: health/metadata 200, MCP anônimo 401, rotas não publicadas 418. Nenhuma aplicação, alteração de firewall, restart ou nova implantação nesta versionagem. O webhook de deploy segue pendente de assinatura, autorização de publicação e integração seletiva à esteira. A atualização automatizada e o stamp da imagem ativa seguem pendentes.
 
 Fonte de política: [API-CENTRALDARK.md](../../docs/DOMINIOS/API-CENTRALDARK.md).
+
+## OmniRoute — 2026-12-23
+
+Serviço Compose `centraldark/omniroute`, com HTTPS em `https://omni.centralldark.com`,
+volumes próprios, autenticação administrativa e reset por terminal.
+Receita, origem upstream, provas e limites: [omniroute/README.md](omniroute/README.md).
