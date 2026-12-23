@@ -1223,7 +1223,7 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 | Hermes nativo / Olympus | Motor e inteligência particular do CHEFE. Preservar recursos nativos, integrar identidade e menus CentralDark por cima, sem duplicar o motor. Oferecer capacidades autorizadas da inteligência por API conforme contratação; não entregar o contexto administrativo privado. |
 | Produto comercial 01 — CentralDark Commander MCP | Fork [ServerVpss/CentralDarkDesktopCommanderMCP](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP), motor, site, instalador, conta, pareamento, ferramentas e distribuição próprios. Independente do Hermes e do MCP geral interno. |
 | Produto comercial 02 — CentralDark OS Bot | Fork [ServerVpss/Centraldark-OS-Bot](https://github.com/ServerVpss/Centraldark-OS-Bot), derivado do OpenBot. Produto distinto para clientes e equipes, com distribuição, runtime, configurações, agentes, atualização e ciclo de publicação próprios. Não expor o Hermes administrativo do CHEFE a funcionários ou clientes. |
-| Agente Remoto | Capacidade de execução nos dispositivos próprios/autorizados, com identidade de produto e pareamento preservados. Não confundir o produto comercial Commander, o agente instalado, a inteligência Hermes e o MCP geral do Core. |
+| Segredo Agente Remoto | Componente cliente do mesmo produto comercial Commander MCP, instalado no dispositivo próprio/autorizado. Servidor e cliente formam um par bidirecional; não são duas ofertas comerciais obrigatoriamente separadas. |
 | Demais produtos | CRM e outros aplicativos que o CHEFE decidir desenvolver/comercializar. Integração opcional por capacidade; não são novas frentes de lançamento aprovadas por este registro. |
 
 **Dois produtos de distribuição já identificados:** Commander MCP e CentralDark OS Bot. A inteligência Hermes é uma oferta/capacidade adicional por API, inclusive em assinatura independente. O Harness é a central privada de administração. Os produtos podem consumir a inteligência contratada, mas não são obrigados a depender do Hermes. O núcleo permanece privado; o modelo de IA pode ser substituído sem trocar o método, os dados ou o produto.
@@ -1231,6 +1231,26 @@ BRAIN_GRAPH_IS_DERIVED_NAVIGATION=true
 ##### B — Uma entrada comercial do Commander, sem dependência artificial
 
 Endereço comercial escolhido: `https://mcp.centralldark.com/api/mcp`. O mesmo domínio `mcp.centralldark.com` reúne site e entrada da API do Commander. O cliente conecta esse produto a um cliente MCP compatível; o Gateway Hermes é apenas um consumidor opcional, quando o CHEFE quiser utilizá-lo. O motor comercial não deve passar pelo MCP geral de administração. Dentro da VPS, reaproveitar o encaminhamento privado e a rede já existentes; não exigir outro domínio público apenas para comunicação interna. O domínio intermediário `commandermcp.centralldark.com` foi observado na configuração existente: registro DNS criado em 20/12/2026 às 14:47:44 (Bahia), direcionado pelo túnel ao backend de porta 9100. A direção nova é simplificar para um domínio comercial único, preservando a autenticação, o pareamento, as rotas existentes e a separação entre produtos. Não considerar a simplificação já realizada, nem excluir o endereço intermediário antes de comprovar que deixou de ser necessário. A leitura de metadados HTTP não equivale a uma ferramenta executada. O [checkpoint comercial vigente](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/pull/3) permanece no fork; não replicar sua execução no Core.
+
+###### B.1 — Par servidor/cliente e homologação Linux primeiro (CHEFE, 22/12/2026)
+
+```text
+       ChatGPT / Claude / Hermes (cliente opcional)
+                         ↕
+          mcp.centralldark.com/api/mcp
+                         ↕
+        COMMANDER MCP — servidor comercial
+         Conta · assinatura · pareamento
+              ↓ comandos autorizados
+              ↑ resultados e estado
+      SEGREDO AGENTE REMOTO — cliente pareado
+         Windows: aplicativo na bandeja
+         Linux/VPS: modalidade CLI disponível
+```
+
+**Um produto, dois componentes complementares.** O Commander MCP mantém o motor comercial e a entrada de distribuição; o Segredo Agente Remoto mantém a conexão e a execução no dispositivo do cliente. Para uma ação no dispositivo, o par correspondente precisa estar conectado e autorizado. O aplicativo Windows, que permanece junto ao relógio, deve aproveitar o motor remoto existente por baixo do capô, sem obrigar o usuário a digitar o comando NPX remote. Preservar a modalidade por terminal, especialmente para Linux/VPS e ambientes sem interface gráfica. O comando não será abolido. O aplicativo conserva sua interface interativa, Halo (Hallo), Cua, driver, cursor virtual e chat; a integração da inteligência Hermes é opcional conforme contratação. Preservar o owner e os contratos nativos do agente, sem outro motor remoto, renderer ou mecanismo de pareamento concorrente.
+
+**Prioridade imediata do CHEFE:** primeiro homologar a conexão comercial via MCP no Linux/VPS, com o par autorizado, uma ferramenta inofensiva de leitura/diagnóstico e o resultado efetivo recebido pelo cliente. Distinguir conexão, catálogo e execução: anúncio de ferramentas, HTTP 200 ou recibo de encaminhamento sem resultado não constituem aceite da execução. O CHEFE relata que o aplicativo já está funcionando e considera que pode faltar apenas a execução de ferramentas; esta é a hipótese de trabalho, não uma causa confirmada nem um percentual técnico medido. Uma vez comprovado o percurso no Linux, reutilizar o mecanismo validado na integração do aplicativo Windows da Casa. Confirmar a manutenção da conexão, o retorno da ferramenta e a experiência nativa sem exigir terminal manual. Não reiniciar, alterar DNS, mudar autorização ou publicar versões por efeito deste registro. Conservar o Bot no seu próprio fio.
 
 ##### C — Inteligência cristalizada e contratação por capacidade
 
@@ -1283,7 +1303,7 @@ Placar por prova, não por estimativa de código. Preservar cada frente ativa e 
 | Nível | Missão | Aceite observável | Estado inicial |
 | --- | --- | --- | --- |
 | 01 | Tesoura amolada | Inventário, decisões recuperadas, duplicações e legado classificados, funções necessárias preservadas, teste da retirada seletiva | Parcial: WebUI retirado, triagem iniciada |
-| 02 | Commander comercial | Um domínio comercial, pareamento autorizado, capacidade contratada e resultado efetivo no dispositivo de teste; produto independente | Em desenvolvimento; efeito completo não demonstrado nesta rodada |
+| 02 | Commander comercial + Agente Remoto | Par bidirecional do mesmo produto; um domínio comercial; primeiro provar execução autorizada e retorno no Linux/VPS, depois reaproveitar o mecanismo no Windows nativo; preservar a opção CLI | Aplicativo funcional segundo relato do CHEFE; execução ponta a ponta ainda não comprovada nesta rodada |
 | 03 | Bot comercial | Fork, artefato e versão instalada reconciliados; conta, tarefas e atualização próprias verificadas; não expor Hermes administrativo | Runtime em execução, DEV e MAIN distintos; aceite integral não medido |
 | 04 | Olympus / cristalização | Identidade CentralDark preservando motor, recursos e extensão nativos; provas do aplicativo real | Em desenvolvimento no fio #2275 |
 | 05 | Reino das assinaturas | Conta comum compatível; planos individuais e combinados, vigência e separação de clientes verificadas | Planejamento; implementação não comprovada |
@@ -1293,7 +1313,7 @@ Placar por prova, não por estimativa de código. Preservar cada frente ativa e 
 | 09 | Mobilidade e releases | Desktop Windows e Web consultam a mesma central; distribuição e atualização próprias dos produtos, sem recompilação desnecessária | Planejamento; provas por produto |
 | 10 | Boss final | Testar assinaturas isoladas e combinadas, continuidade, segregação de clientes, atualização e ausência de regressão | Futuro |
 
-**Próximo cursor comercial:** manter a entrega independente do Bot no seu fork, consolidar a conexão comercial do Commander no fork correspondente, continuar Olympus no writer vigente e preparar o inventário das estruturas de conta/assinatura existentes. A campanha de limpeza avança por classificação e prova antes de exclusão; não interrompe produtos ativos. A ordem específica de execução respeita a prioridade atual do CHEFE, não inicia dez projetos por escrever este roadmap.
+**Próximo cursor comercial:** primeiro testar o par Commander MCP e cliente remoto pelo MCP comercial no Linux/VPS, com resultado efetivo de leitura autorizada; depois reaproveitar a conexão comprovada no aplicativo Windows da Casa. Manter a entrega independente do Bot no seu fork, continuar Olympus no writer vigente e preparar o inventário das estruturas de conta/assinatura existentes. A campanha de limpeza avança por classificação e prova antes de exclusão; não interrompe produtos ativos. A ordem específica de execução respeita a prioridade atual do CHEFE, não inicia dez projetos por escrever este roadmap.
 
 **RASTRO:** base Core `f65a5f5e9778a29531bfea5daec1f43f77b3a54d`; BOOT blob `2484e88a5004c1e40f166553cbfb49723197543f`; LEIA blob `47a66ae7f49e7636fd2e9d80aa041af593914e15`; item 62 original blob `8a42d4e8d47f35ba3157cd936681f5e1a9335f30`; provas do Bot acima. Responsável documental: owner existente do item 62. Evidência do escopo: atualização documental e leitura de metadados; nenhum deploy ou homologação adicional. O estado da arquitetura é intenção registrada e evidência parcial, não FIXED_POINT. [HUD vigente](https://github.com/ServerVpss/CentralDark/pull/1977). O histórico anterior do item é mantido integralmente.
 <!-- /CENTRALDARK_PLANO_COMERCIAL_INTEGRADO_20261222 -->
