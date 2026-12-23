@@ -612,7 +612,6 @@ INTENÇÃO DO CHEFE
 | ⚓ PR-MÃE | PR `#1562` | ledger/rendezvous permanente | receipt/handoff; não é segundo writer |
 | 🖥️ Cockpit/UI atual | `apps/modulos/Bolt/source/` + Hub inventory | superfície visual atual | visual != autoridade |
 | 🧩 AionUi/AionCore | integração alvo/donor medida em 2026-10-01 | shell/cockpit + agent bus reutilizáveis | TARGET/DONOR; não promover a owner atual sem integração provada |
-| 🧪 Hermes WebUI antiga | `apps/modulos/WebUI/` | DONOR de capacidades/UX | DONOR_IS_NOT_SOURCE_OF_TRUTH |
 | 🌐 Rede privada | Tailscale + `scripts/remote-bridge/README-HUMANO-BRIDGE-TAILSCALE-OAUTH.md` | PRIVATE_SPINE | transporte != GUI |
 | ⌨️ Controle remoto textual | SSH + `docs/CONSCIENCIA/05-SSH-VPS.md` | CONTROL_PLANE | usar para reparar serviços/GUI quando shell estiver vivo |
 | 🪟→🐧 Terminal SSH já aberto Casa→Linux | Skill Mãe + `centraldark-hermes-visual-computer-use` + `centraldark-ops` | reutilizar a sessão SSH visível como superfície de comando do Linux | `CASA_EXISTING_SSH_TERMINAL_TO_LINUX`: probe visível primeiro; janela focada ≠ aba correta; comando enviado ≠ efeito remoto provado |
