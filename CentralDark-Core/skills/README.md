@@ -1,3 +1,7 @@
+## Subtração da biblioteca duplicada — 23/12/2026
+
+Por ordem do CHEFE, a fonte canônica de skills do Core é `CentralDark-Core/.agents/skills/`, como já resolve `scripts/skill-sync-check.sh`. A biblioteca `CentralDark-Core/skills/` deixa de ser uma cópia integral: foram retirados 4.948 arquivos com mesmo caminho relativo, modo e blob Git na fonte canônica. Restam 116 arquivos exclusivos e 16 variantes divergentes (132 arquivos); seu conteúdo e paths foram preservados nesta rodada, sem escolher uma variante por inferência. Consultar a fonte canônica para os arquivos retirados. Não recriar o espelho, não ampliar opt-in de sync, não interpretar bytes em Git como skill carregada. A biblioteca `skills/` na raiz do monorepo Hermes e o runtime Hermes permanecem fora do corte. Base de prova: `61fe2e4e6de5f20a193f59c1bc22703f1aa1a4ae`.
+
 # Skills Mermaid Integradas — CentralDark
 
 Duas skills de diagramação Mermaid integradas na Casa, cada uma com foco diferente.
