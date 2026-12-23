@@ -412,7 +412,9 @@ export function RemoteAgentLogin() {
         return () => {
           active = false;
           if (retry !== undefined) window.clearTimeout(retry);
-          if (streamId !== undefined) void invoke("stop_local_health_stream", { streamId }).catch(() => {});
+          if (streamId !== undefined) void invoke("stop_local_health_stream", { streamId }).catch(() => {
+            console.warn("LOCAL_HEALTH_STREAM_STOP_FAILED");
+          });
         };
       } : undefined,
       subscribeRealtime: native && remember ? subscribeRealtime : undefined,

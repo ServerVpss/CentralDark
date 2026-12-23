@@ -114,7 +114,9 @@ export function JarvisParticleOrb({
         } catch {
           /* source already released */
         }
-        void link.context.close().catch(() => {});
+        void link.context.close().catch(() => {
+          console.warn("JARVIS_AUDIO_CONTEXT_CLOSE_FAILED");
+        });
       }
     };
     const onAudio = (event: Event) => {
