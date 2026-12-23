@@ -15,12 +15,12 @@ import {
   verifyWorkflowFamilyContract,
 } from "./workflow-family-dispatcher.mjs";
 
-test("74 workflows pertencem exatamente a 7 familias", () => {
+test("67 workflows pertencem exatamente a 7 familias", () => {
   const registry = loadRegistry();
   const registered = registeredWorkflowSet(registry);
   assert.equal(Object.keys(registry.families).length, 7);
-  assert.equal(registered.size, 74);
-  assert.equal(registry.invariants.WORKFLOW_COUNT_BASELINE, 74);
+  assert.equal(registered.size, 67);
+  assert.equal(registry.invariants.WORKFLOW_COUNT_BASELINE, 67);
   for (const family of Object.values(registry.families)) {
     assert.equal(family.count, family.workflows.length);
   }
@@ -48,12 +48,12 @@ test("clock sem owner correto ou pausa nao comprovada continua reprovado", () =>
   }
 });
 
-test("20 capabilities declaram ARM_ROUTER sem criar segundo relogio", () => {
+test("19 capabilities declaram ARM_ROUTER sem criar segundo relogio", () => {
   const registry = loadRegistry();
   const report = verifyWorkflowFamilyContract(undefined, registry);
   assert.equal(report.ok, true, report.errors.join("\n"));
-  assert.equal(report.schedule_bindings, 20);
-  assert.equal(report.capability_count, 20);
+  assert.equal(report.schedule_bindings, 19);
+  assert.equal(report.capability_count, 19);
   for (const binding of registry.schedule_bindings) {
     const arms = resolveCapabilityArms(binding, registry);
     assert.ok(arms.length >= 1, binding.capability);
@@ -83,7 +83,7 @@ test("watchdog sem registro continua reprovado por identidade e denominador", ()
   const report = verifyWorkflowFamilyContract(undefined, registry);
   assert.equal(report.ok, false);
   assert.ok(report.errors.includes("UNREGISTERED_WORKFLOW:.github/workflows/ci-failed-run-watchdog.yml"));
-  assert.ok(report.errors.includes("WORKFLOW_DENOMINATOR:live=74:declared=73"));
+  assert.ok(report.errors.includes("WORKFLOW_DENOMINATOR:live=67:declared=66"));
 });
 
 test("cron autonomo reintroduzido no watchdog continua bloqueado", () => {

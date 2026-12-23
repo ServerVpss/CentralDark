@@ -22,7 +22,6 @@ AGENT_EMOJI_MAP = {
     "CentralDark-EliteAnthropicProxy": "🔌",
     "CentralDark-EvolucaoIAs": "🧬",
     "CentralDark-WebhookDeploy": "🚀",
-    "CentralDark-TelePainelDeploy": "📦",
     "CentralDark-Respiracao": "🌬️",
     "CentralDark-SyncDrive": "☁️",
     "elite-http-gateway": "🌐",
