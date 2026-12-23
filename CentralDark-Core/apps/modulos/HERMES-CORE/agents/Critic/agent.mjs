@@ -12,7 +12,7 @@ const MODELO_AUDITORIA = 'google/gemini-3-flash-preview';
 const TIMEOUT_MS = 12_000;
 
 const PROTEGIDAS = [
-  'apps/bot-telegram/', 'apps/modulos/status/', 'apps/modulos/Bolt/', 'apps/modulos/WebUI/',
+  'apps/bot-telegram/', 'apps/modulos/status/', 'apps/modulos/Bolt/',
   'apps/modulos/graph-panel/', 'apps/modulos/elite-anthropic-proxy/', 'scripts/webhook/',
   'scripts/contas-admin/', '.github/workflows/', 'infra/caddy/', 'secrets/',
 ];
