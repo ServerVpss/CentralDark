@@ -1518,12 +1518,6 @@ check('infra/guardiao/guardiao.py',[
  'LEIA-ME-IA.md',
  'CENTRALDARK_REPO_ROOT_NOT_FOUND',
 ], classification='PORTABLE_REPO_ROOT_EXECUTABLES')
-check('apps/modulos/elite-gateway/scripts/pivete_routes.py',[
- 'def _resolve_repo_root() -> Path:',
- 'CENTRALDARK_REPO_ROOT',
- 'LEIA-ME-IA.md',
- 'CENTRALDARK_REPO_ROOT_NOT_FOUND',
-], classification='PORTABLE_REPO_ROOT_EXECUTABLES')
 check('scripts/hooks/pre-push.main-pinned-runtime-fast-path.sh',[
  'CENTRALDARK_RUNTIME_ROOT',
  'ROOT%%/_worktrees/*',
@@ -1532,7 +1526,6 @@ check('scripts/hooks/pre-push.main-pinned-runtime-fast-path.sh',[
 check_absent('docs/agente/elite-mapper/config.py',[r'ROOT_DIR\s*=\s*Path\(["\']\/root\/CentralDark["\']\)'],classification='NO_HARDCODED_ELITE_MAPPER_ROOT')
 check_absent('docs/CONSCIENCIA/agente/elite-mapper/config.py',[r'ROOT_DIR\s*=\s*Path\(["\']\/root\/CentralDark["\']\)'],classification='NO_HARDCODED_ELITE_MAPPER_ROOT')
 check_absent('infra/guardiao/guardiao.py',[r'RAIZ\s*=\s*Path\(["\']\/root\/CentralDark["\']\)'],classification='NO_HARDCODED_GUARDIAO_ROOT')
-check_absent('apps/modulos/elite-gateway/scripts/pivete_routes.py',[r'REPO_ROOT\s*=\s*Path\(["\']\/root\/CentralDark["\']\)'],classification='NO_HARDCODED_ELITE_GATEWAY_ROOT')
 check_absent('scripts/hooks/pre-push.main-pinned-runtime-fast-path.sh',[
  r'RUNTIME_ROOT=["\']\/root\/CentralDark["\']',
  r'CANONICAL_SCRATCH_WORKTREE=["\']\/root\/CentralDark\/',
@@ -1923,31 +1916,6 @@ check('docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ENGINE_BINDING.yml',[
  'agent_runtimes:', 'role: EXECUTION_CONTINUITY_RUNTIME', 'model_catalog_member: false', 'selectable_as_engine: false',
  'SELF_HEALING_FAILURE_LOOP','ANY_PR_OR_COMMIT_GATE','CANONICAL_SELF_HOSTED_RUNNER_POLICY'
 ], classification='ENGINE_AND_AGENT_RUNTIME_SPLIT')
-check('apps/modulos/elite-gateway/scripts/centraldark_omni_router.py',[
- 'DEFAULT_FALLBACK_CHAIN = "nous,google,claude-code,xai,abacus,openai"',
- 'hermes_is_agent_runtime_not_engine',
- 'if normalized == "hermes":',
- 'ENGINE_PROVIDERS = frozenset(',
- 'default_engine_config_valid',
-], classification='OMNI_ROUTER_HERMES_NOT_ENGINE')
-check_absent('apps/modulos/elite-gateway/scripts/centraldark_omni_router.py',[
- r'HERMES_BASE_URL|HERMES_AUTH_TOKEN|HERMES_MODEL',
- r'DEFAULT_FALLBACK_CHAIN\s*=\s*["\'][^"\']*hermes',
- r'providers\s*=\s*\[[^\]]*["\']hermes["\']',
- r'for provider in \[[^\]]*["\']hermes["\']',
-], classification='OMNI_ROUTER_NO_HERMES_MODEL_SURFACE')
-check_absent('scripts/boot_omni_router.py',[
- r'HERMES_BASE_URL',
- r'CENTRALDARK_DEFAULT_ENGINE.{0,16}hermes',
-], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
-check_absent('scripts/launch_omni_router_direct.py',[
- r'HERMES_BASE_URL',
- r'CENTRALDARK_DEFAULT_ENGINE.{0,16}hermes',
-], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
-check_absent('scripts/launch_omni_router.sh',[
- r'HERMES_BASE_URL',
- r'CENTRALDARK_DEFAULT_ENGINE=\"hermes\"',
-], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
 check_absent('scripts/auto-redeploy-failover.mjs',[
  r'fallbackChain:\s*\[[^\]]*[\"\']hermes[\"\']',
 ], classification='OMNI_FAILOVER_HERMES_NOT_ENGINE')

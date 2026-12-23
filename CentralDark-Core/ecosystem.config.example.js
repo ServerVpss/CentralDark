@@ -48,23 +48,6 @@ module.exports = {
       exec_mode: "fork_mode",
     },
     {
-      name: "CentralDark-EliteWS",
-      // TODO: preencher após localizar o entrypoint real do Elite WS Gateway
-      script: "./PREENCHER/elite-ws/index.js",
-      cwd: "/root/CentralDark",
-      interpreter: "node",
-      exec_mode: "fork_mode",
-      instances: 1,
-    },
-    {
-      name: "CentralDark-EliteHTTP",
-      // TODO: preencher após localizar o entrypoint real do Elite HTTP Gateway
-      script: "./PREENCHER/elite-http/index.js",
-      cwd: "/root/CentralDark",
-      exec_mode: "fork_mode",
-      instances: 1,
-    },
-    {
       name: "CentralDark-HubBot",
       script: "./apps/bot-telegram/unified-bot.cjs",
       cwd: "/root/CentralDark/apps/bot-telegram",
@@ -132,14 +115,6 @@ module.exports = {
       name: "CentralDark-SyncDrive",
       script: "./scripts/sync-loop.sh",
       cwd: "/root/CentralDark",
-      interpreter: "bash",
-      exec_mode: "fork_mode",
-      instances: 1,
-    },
-    {
-      name: "CentralDark-EliteAnthropic",
-      script: "./apps/modulos/elite-anthropic-proxy/start.sh",
-      cwd: "/root/CentralDark/apps/modulos/elite-anthropic-proxy",
       interpreter: "bash",
       exec_mode: "fork_mode",
       instances: 1,

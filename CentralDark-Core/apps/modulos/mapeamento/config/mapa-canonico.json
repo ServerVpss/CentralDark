@@ -88,7 +88,6 @@
     "docs/CONSCIENCIA/REGISTRO-GUARDIAO-DECISOR-V3.md",
     "docs/CONSCIENCIA/REGRA-OFICIAL-GUARDIAO-V2-ANALISTA.md",
     "docs/CONSCIENCIA/04-MCP-E-CONECTORES/ARQUITETURA-MCP-V2.md",
-    "apps/modulos/elite-gateway/scripts/",
     "apps/modulos/graph-panel/public/",
     "apps/modulos/hub/README.md.hub-antigo",
     "apps/modulos/mcp/tsconfig.json.bak.20260705-170747",
@@ -122,7 +121,6 @@
       "id": "arsenal",
       "label": "ARSENAL",
       "paths": [
-        "apps/modulos/arsenal-openai-adapter/",
         "docs/CONSCIENCIA/ARSENAL/"
       ]
     },
@@ -157,10 +155,6 @@
       "label": "EXECUÇÃO",
       "paths": [
         "apps/modulos/mcp/",
-        "apps/modulos/elite-gateway/",
-        "apps/modulos/elite-anthropic-proxy/",
-        "apps/modulos/proxy/",
-        "apps/modulos/lovable-proxy/",
         "apps/modulos/artifacts-builder/"
       ]
     },
@@ -242,11 +236,6 @@
       "reason": "Painel de grafo consolidado"
     },
     {
-      "path": "apps/modulos/elite-anthropic-proxy/",
-      "since": "2026-07-02",
-      "reason": "Proxy legado protegido"
-    },
-    {
       "path": "scripts/webhook/",
       "since": "2026-06-28",
       "reason": "Deploy webhook consolidado"
@@ -312,29 +301,9 @@
       "reason": "OAuth Broker consolidado"
     },
     {
-      "path": "apps/modulos/arsenal-openai-adapter/",
-      "since": "2026-07-05",
-      "reason": "Adapter do Conselho consolidado"
-    },
-    {
-      "path": "apps/modulos/elite-gateway/",
-      "since": "2026-07-05",
-      "reason": "Gateway Elite consolidado"
-    },
-    {
       "path": "apps/modulos/artifacts-builder/",
       "since": "2026-07-05",
       "reason": "Builder consolidado"
-    },
-    {
-      "path": "apps/modulos/proxy/",
-      "since": "2026-07-05",
-      "reason": "Proxy de IA consolidado"
-    },
-    {
-      "path": "apps/modulos/lovable-proxy/",
-      "since": "2026-07-05",
-      "reason": "Proxy Lovable consolidado"
     },
     {
       "path": "src/apps/modulos/telepainel/",
