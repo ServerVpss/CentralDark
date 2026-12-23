@@ -1,5 +1,7 @@
 # CentralDark — Instinto Superior
 
+**Retirada seletiva — 23/12/2026, PR #2319:** o catálogo de releases pertence agora ao instalador nativo (`apps/bootstrap-installer/src/lib/release-catalog-core.ts`), sem dependência do antigo painel. O roteador Web `/roteador` foi aposentado; a inferência segue no owner OmniRoute. A landing, o cockpit autenticado e os fluxos de autorização ainda consumidos permanecem nesta etapa. Não reativar o roteador aposentado nem interpretar a presença da landing como substituição comprovada do Desktop.
+
 Corpo visual final da CentralDark. Este repositório reúne a landing trilíngue, autenticação Supabase, sala administrativa, cockpit de estado, comparação de repositório, Hermes, exportação e inventário do roteador.
 
 ## Autoridade e publicação

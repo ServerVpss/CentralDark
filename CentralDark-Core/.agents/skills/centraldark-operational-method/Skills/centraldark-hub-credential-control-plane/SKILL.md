@@ -14,12 +14,12 @@ oracle_review_on_change: true
 
 ## Quando usar
 
-Use quando a intencao for conectar provider/capacidade pelo HUB, testar rota, aplicar credencial temporaria, trocar token, validar modelos ou registrar o que o painel realmente tem.
+Use quando a intencao for conectar provider/capacidade pelo owner autorizado existente, testar rota, aplicar credencial temporaria, trocar token ou validar modelos. O HUB legado foi aposentado; não recriá-lo.
 
 ## Regra curta
 
 ```text
-CHEFE -> HUB -> CONNECTOR -> OWNER_SECRET_OR_OAUTH -> TEST -> EFFECT -> RECEIPT_SEM_VALOR
+CHEFE -> OWNER_AUTORIZADO -> CONNECTOR -> OWNER_SECRET_OR_OAUTH -> TEST -> EFFECT -> RECEIPT_SEM_VALOR
 ```
 
 ## Secret transit
@@ -69,11 +69,9 @@ UNKNOWN != PASS
 
 ## Donos
 
-- conhecimento humano/maquina: `MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.*`
-- runtime visual: `apps/modulos/hub`
-- componentes: `apps/modulos/hub/src/components/connectors/`
-- servicos: `apps/modulos/hub/src/services/`
-- receipts: `MODULES/HUB/receipts/`
+- contrato de segurança: `docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md`
+- executor: `apps/modulos/mcp` e owner autorizado de cada conector, sem novo dispatcher.
+- receipts sem segredo: RASTRO existente; registros antigos no histórico Git.
 
 ## Recuperacao de credenciais de provedor — evidência por campo
 

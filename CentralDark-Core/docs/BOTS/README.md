@@ -59,10 +59,10 @@ Matriz oficial "quem faz o quê". Cada bot tem escopo fixo e label de assign. Se
        ↓
   ChatGPT valida cadeia 7 passos → fecha Issue
        ↓
-  Painel registra evento via painel-auto-update.yml
+  RASTRO existente registra o resultado; painel legado aposentado.
 ```
 
 ## Status ao vivo
 - Último relatório da sentinela: `docs/sentinela/last-report.md`
 - Último relatório do Supabase Bot: `docs/RELATORIOS/supabase-bot/latest.md`
-- Última validação do painel: `docs/RELATORIOS/painel-vivo-validacao/latest.md`
+- Painel de status antigo: aposentado na PR #2319; relatórios anteriores permanecem históricos.

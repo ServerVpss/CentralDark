@@ -55,7 +55,7 @@
     },
     {
       "id": "hub-credential-control-plane",
-      "path": "MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.md",
+      "path": "docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md",
       "type": "hub_provider_secret_control_plane",
       "owner": "SEGREDO/CHEFE",
       "mutable": true,
@@ -259,7 +259,7 @@
     },
     {
       "id": "centraldark-hub-credential-control-plane",
-      "path": ".agents/skills/centraldark-hub-credential-control-plane/SKILL.md",
+      "path": ".agents/skills/centraldark-operational-method/Skills/centraldark-hub-credential-control-plane/SKILL.md",
       "type": "operational",
       "category": "hub_provider_secret_oauth",
       "owner": "SEGREDO/CHEFE",
@@ -596,7 +596,7 @@
       "docs/CONSCIENCIA/01-IDENTIDADE.md",
       "docs/CONSCIENCIA/03-PR-MERGE-DEPLOYMENT.md",
       "docs/CONSCIENCIA/MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md",
-      "MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.md"
+      "docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md"
     ]
   },
   "orchestra": {
