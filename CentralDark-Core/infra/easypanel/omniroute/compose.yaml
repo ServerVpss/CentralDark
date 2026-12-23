@@ -1,0 +1,70 @@
+services:
+  redis:
+    image: redis@sha256:cd218f4b106a332c5c992e38a9480bfb9d7e9f8f7b0ec9a0023bfa36d9a408f9
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: 0.5
+    volumes:
+    - redis-data:/data
+    command: redis-server --save 60 1 --loglevel warning
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    networks:
+      backend: null
+  omniroute:
+    image: cheaperinference/omniroute@sha256:cf580ab2d06161e1b5ab56fc16474344a6fb6c3dac336c7483052ca95fcaded6
+    restart: unless-stopped
+    stop_grace_period: 40s
+    mem_limit: 3g
+    cpus: 2.0
+    pids_limit: 256
+    cap_drop:
+    - ALL
+    security_opt:
+    - no-new-privileges:true
+    env_file:
+    - /etc/easypanel/centraldark-private/omniroute/runtime.env
+    volumes:
+    - /etc/easypanel/projects/centraldark/omniroute/data:/app/data
+    - /etc/easypanel/projects/centraldark/omniroute/maintenance:/app/centraldark-ops:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      easypanel:
+        aliases:
+        - centraldark-omniroute
+      backend: null
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - healthcheck.mjs
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+volumes:
+  redis-data: null
+networks:
+  easypanel:
+    external: true
+    name: easypanel
+  backend:
+    internal: true
