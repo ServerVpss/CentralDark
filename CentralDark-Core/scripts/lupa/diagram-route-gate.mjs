@@ -286,6 +286,7 @@ export function detectAddedUnits(file, addedText) {
 export function collectAddedLines(baseRef, headRef) {
   const diff = git([
     "diff",
+    "--diff-filter=d", // Exclusões completas não contêm linhas adicionadas.
     "--unified=0",
     "--no-ext-diff",
     baseRef,

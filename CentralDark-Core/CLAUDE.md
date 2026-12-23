@@ -7,7 +7,7 @@ permission_mode: TOTAL_BYPASS_AUTO_APPROVAL
 tags: [boot, contrato, claude, ponte, intencao, live-editing]
 category: "A-Agentes"
 sensitivity: INTERNAL
-source: AGENTS.md + LEIA-ME-IA.md + docs/CONSCIENCIA/MICRO-DEPLOY/* + MODULES/HUB/*
+source: AGENTS.md + LEIA-ME-IA.md + docs/CONSCIENCIA/MICRO-DEPLOY/* + docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md
 source_class: INTERNAL
 source_rule: "CANONICO -> ARTEFATO; artefato nao inventa canonico"
 AI_UNIVERSAL_ENTRYPOINT=LEIA-ME-IA.md
@@ -124,7 +124,7 @@ TRIGGER_FABRIC = docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/
 ARTIFACT_PROPERTIES = docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml
 LIVE_EDITING_FABRIC = docs/CONSCIENCIA/MICRO-DEPLOY/CENTRALDARK-LIVE-EDITING-FABRIC.md
 MAIN_PINNED_FAST_PATH = docs/CONSCIENCIA/MICRO-DEPLOY/MAIN-PINNED-RUNTIME-FAST-PATH-FALLBACK.md
-HUB_CREDENTIAL_CONTROL_PLANE = MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.md
+HUB_CREDENTIAL_CONTROL_PLANE = docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md
 ```
 
 <!-- CENTRALDARK_26_APRENDIZADOS_20261017_BEGIN -->
@@ -463,21 +463,19 @@ LOCK
 → UNLOCK
 ```
 
-## HUB Credential Control Plane
+## Proteções de credenciais e conectores (HUB aposentado)
 
 Quando a intenção envolver conector, provider, OAuth, API key, modelo, Abacus, Tailscale, Supabase, Gmail, GitHub, Google Drive, Casa/VPS ou credencial temporária, Claude deve carregar o cristal:
 
 ```text
-MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.md
-MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.json
-MODULES/HUB/CENTRALDARK-HUB-CREDENTIAL-CONTROL-PLANE.yml
+docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md
 .agents/skills/centraldark-operational-method/Skills/centraldark-hub-credential-control-plane/SKILL.md
 ```
 
 Fluxo:
 
 ```text
-OPEN_HUB
+SELECT_EXISTING_AUTHORIZED_OWNER
 → LOGIN_HUMANO
 → SELECT_SCOPE(publico|casa|ambos)
 → CONNECT_PROVIDER

@@ -86,7 +86,7 @@ Execute:
 
 ```bash
 node .agents/skills/visual-design-method/scripts/validate-canonical-posters.mjs
-node --test tests/canonical-posters.test.mjs tests/bolt-theme-contract.test.mjs
+node --test tests/canonical-posters.test.mjs tests/visual-owner-contract.test.mjs
 ```
 
 Se um byte do cartaz mudar, um elo sumir, um owner deixar de existir ou surgir um quinto cartaz canônico sem contrato, o portão fecha.

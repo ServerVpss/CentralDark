@@ -462,12 +462,8 @@ prepare_structure() {
   local dirs=(
     "$CENTRALDARK_ROOT"
     "$CENTRALDARK_APPS"
-    "$CENTRALDARK_APPS/web"
-    "$CENTRALDARK_APPS/portal"
     "$CENTRALDARK_APPS/modulos"
     "$MULTIZAP_DIR"
-    "$CENTRALDARK_APPS/modulos/telepainel"
-    "$CENTRALDARK_APPS/modulos/financeiro"
     "$CENTRALDARK_ROOT/infra"
     "$CENTRALDARK_ROOT/infra/caddy"
     "$CENTRALDARK_ROOT/infra/docker"

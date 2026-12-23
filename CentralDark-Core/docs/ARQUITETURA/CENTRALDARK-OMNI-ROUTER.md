@@ -1,266 +1,69 @@
-# CentralDark Omni Router — uma porta, motores substituíveis
+# CentralDark — OmniRoute oficial integrado ao Hermes
 
-Status: `IMPLEMENTATION_CANDIDATE`
-Owner: CentralDark / routing
-Intenção: SEGREDO/CHEFE
-PR-mãe arquitetural: #1189
+Status: `INSTALACAO_COMPROVADA_INTEGRACAO_DE_INFERENCIA_PENDENTE`
+Owner de arquitetura: este documento.
+Intenção: SEGREDO/CHEFE — 2026-12-23.
+PR de aposentadoria do roteador próprio: [#2319](https://github.com/ServerVpss/CentralDark/pull/2319).
 
-## Contrato
+## Decisão atual
 
-```text
-ONE_SYSTEM_ONLY=true
-ONE_ENTRYPOINT=true
-MODEL_IS_REPLACEABLE=true
-APP_IDENTITY=CENTRALDARK
-REALITY_IS_JUDGE=true
-UNKNOWN_IS_NOT_PASS=true
-ACTION_IS_NOT_PROOF=true
-NO_SECOND_EVENT_BUS=true
-```
+O antigo CentralDark Omni Router e os cinco módulos legados de roteamento foram aposentados por decisão do CHEFE. Este documento conserva o nome e o caminho canônicos, mas descreve somente a arquitetura vigente. O histórico anterior permanece no Git; não é receita de instalação ou recuperação.
 
-## Fluxo
+**Hermes é o motor. OmniRoute oficial é a camada auxiliar de inferência, seleção de modelos, custo e cotas.** Não criar outro Gateway, proxy, motor ou barramento.
 
-```text
-CENTRALDARK APP
-→ CENTRALDARK OMNI ROUTER
-→ engine selecionado
-   ├─ Claude Code local CLI
-   ├─ OpenAI API oficial
-   ├─ Hermes endpoint compatível
-   └─ Nous Research inference
-→ resposta normalizada
-→ receipt de engine/modelo/duração
-→ MODEL_TOUCH opcional
-→ Evidence Envelope existente
-```
+Hermes permanece fora do catálogo de modelos de inferência: não é um provider/engine do catálogo do OmniRoute. Composio fornece ferramentas e aplicativos sob demanda, MCP Core administra a CentralDark, OpenCode executa programação e Obsidian permanece integração futura de conhecimento.
 
-## MODEL_TOUCH — reutilização do Evidence Envelope
+## Fonte e instalação existentes
 
-Owner de evidência:
+- Upstream oficial: [cheaper-inference/OmniRoute v3.8.55](https://github.com/cheaper-inference/OmniRoute/tree/07315b10ac3293c54187b125a8041b097937bd19).
+- Commit upstream instalado: `07315b10ac3293c54187b125a8041b097937bd19`.
+- Serviço existente: EasyPanel Compose `centraldark/omniroute` na Contabo, com Redis privado e dados persistentes.
+- Administração: https://omni.centralldark.com — HTTPS e autenticação pelo túnel e proxy existentes.
+- Owner de implantação: [infra/easypanel/omniroute/README.md](../../infra/easypanel/omniroute/README.md). Usar a receita, Compose e manutenção nativos desse mesmo owner; não duplicar instalação.
+- Provas registradas: [receipt.json](https://github.com/ServerVpss/CentralDark/blob/d2000a545554b032cb5cb79db681c8833dcaaab9/CentralDark-Core/infra/easypanel/omniroute/receipt.json) e [verification.json](https://github.com/ServerVpss/CentralDark/blob/d2000a545554b032cb5cb79db681c8833dcaaab9/CentralDark-Core/infra/easypanel/omniroute/verification.json).
+
+## Método atual
 
 ```text
-supabase/functions/_shared/evidence-envelope.mjs
+CentralDark OS
+  → Hermes (intenção, contexto, memória, coordenação e execução)
+      → OmniRoute oficial (API privada de inferência)
+          → modelos e provedores autorizados
+      → Composio (ferramentas sob demanda)
+      → MCP Core (administração CentralDark)
+      → OpenCode (programação)
 ```
 
-Entrada física existente:
+API de inferência existente: `http://centraldark-omniroute:20128/v1`.
 
-```text
-supabase/functions/agent-log/index.ts
-```
+MCP administrativo nativo do OmniRoute, previsto para integração privada: `http://centraldark-omniroute:20128/api/mcp/stream`. A rota administrativa tem permissões e credenciais distintas das de inferência; não a publicar na internet nem ativar novos túneis.
 
-O Router **não cria collector novo**. Se as duas variáveis abaixo estiverem
-configuradas no runtime, ele envia o evento ao `agent-log`:
+O Hermes mantém o contexto e o controle da missão. O OmniRoute fornece catálogo, cotas, custos, latência e seleção de modelos conforme as capacidades efetivamente habilitadas. Usar combinações e fallback somente entre provedores autorizados, sem trocar silenciosamente o modelo escolhido pelo CHEFE.
 
-```text
-CENTRALDARK_AGENT_LOG_URL
-AGENT_LOG_SECRET
-```
+Reutilizar os owners de telemetria e RASTRO atuais. A [skill existente de fechamento de lacunas](../../.agents/skills/engine-gap-closure/SKILL.md) aplica-se somente às capacidades que permanecem ativas; não reinstala nem exige o roteador aposentado.
 
-Campos de trace reaproveitados quando chegam na requisição:
+## Estado da integração
 
-```text
-X-Mission-Id
-X-Trace-Id
-X-Request-Id
-X-Correlation-Id
-X-Writer-Scope
-X-CentralDark-Sha
-```
+| Capacidade | Estado registrado |
+| --- | --- |
+| OmniRoute e Redis na Contabo | Instalação saudável no recibo de 23/12 |
+| HTTPS administrativo | Comprovado no recibo |
+| Transporte Hermes → OmniRoute | Health 200; catálogo sem chave 401, no recibo |
+| Inferência com provedor autorizado | Pendente de prova |
+| MCP administrativo privado | Pendente de habilitação e prova |
+| Catálogo, custo, cotas e telemetria no Hermes | Pendente de integração e medição |
 
-`mission_id` não é inventado quando ausente.
+Esses estados descrevem a última instalação registrada, não uma nova medição de runtime. A configuração original do Hermes permanece preservada. Não confundir health, autenticação ou documentação com inferência comprovada.
 
-Evento:
+A sequência futura de integração está no [plano comercial canônico, item 62 H.2](../PENDENCIAS.md#centraldark_antecipar_omniroute_api_mcp_20261223). Não executar a integração futura nem ativar provedores por efeito desta atualização documental.
 
-```text
-event=model_touch
-producer=centraldark-omni-router
-target=<engine>/<resolved_model>
-latency_ms=<observado>
-result=PASS|FAIL
-context.engine
-context.resolved_model
-context.fallback_used=false
-context.action_is_proof=false
-```
+## Limites
 
-A resposta de sucesso expõe o estado da entrega:
+- Uma arquitetura ativa, sem gateway adicional.
+- Credenciais exclusivas e menor privilégio.
+- Sem portas públicas adicionais, sem MCP administrativo público.
+- Sem Quick Tunnel, Tailscale Funnel ou ngrok.
+- Sem ressurreição dos módulos aposentados.
+- Preservar os controles gerais de segurança, o histórico e a distinção entre intenção e efeito comprovado.
 
-```text
-centraldark.model_touch.evidence_delivery:
-  configured
-  attempted
-  delivered
-  status
-```
-
-Portanto:
-
-```text
-PROVIDER_INVOCATION_PASS != TELEMETRY_DELIVERED
-TELEMETRY_FAILURE != PROVIDER_FAILURE
-TELEMETRY_FAILURE_MUST_BE_VISIBLE
-MODEL_TOUCH != ACTION_PROOF
-```
-
-Erros de provider tentam emitir `model_touch result=FAIL` quando a telemetria
-está configurada e depois preservam a exceção original.
-
-## Interface
-
-O router expõe uma superfície OpenAI-compatible local:
-
-```text
-GET  /health
-GET  /v1/models
-POST /v1/chat/completions
-```
-
-Seleção de engine por `model`:
-
-```text
-auto
-openai/<model>
-claude-code/<model>
-claude:<model>
-nous/<model>
-google/<model>
-xai/<model>
-abacus/<model>
-
-HERMES não é engine selecionável: é o runtime/agente executor que pode consumir este router como backend de inferência somente quando o contrato de tool-calls estiver provado end-to-end.
-```
-
-## Estado do legado
-
-```text
-elite-gateway/zendriver/chatgpt = FROZEN_NOT_DELETED
-```
-
-O transporte legado via automação de `chatgpt.com` não participa deste router.
-Código preservado para histórico/reconciliação não é rota ativa por presença.
-
-## Boundaries
-
-- sem segundo app;
-- sem segundo cérebro;
-- sem segundo event bus;
-- sem votação entre modelos como verdade;
-- sem fallback oculto;
-- sem segredo em log/evento;
-- sem browser automation como API escondida;
-- sem mutação/deploy automático;
-- runtime local continua `NOT_PROVEN` até execução real no alvo.
-
-## IA local
-
-Hermes permanece fora do catálogo de engines. Qualquer futuro modelo/runtime de inferência local plugável obedece:
-
-```text
-DECLARED
-→ CONFIGURED
-→ ROUTER_OBSERVED
-→ INVOCATION_OBSERVED
-→ COUNTERPROOF_SURVIVED
-```
-
-O router rejeita `hermes/<model>` explicitamente para impedir recursão `Hermes → Gateway → Hermes`.
-
-Na reconciliação do PR-mãe:
-
-```text
-LOCAL_AI_RUNTIME=UNKNOWN
-LOCAL_AI_DEFERRED_UNTIL_MEASURED=true
-CONFIGURED != INVOCATION_PROVEN
-ROUTER_HEALTH_PASS != PROVIDER_INVOCATION_PASS
-```
-
-ODS ou outro corpo local pode entrar futuramente como capacidade; não é
-promovido antes da medição.
-
-## Prova mínima
-
-```text
-python centraldark_omni_router.py --self-test
-```
-
-O self-test valida sem provedores externos:
-
-- roteamento;
-- normalização;
-- redaction;
-- shape `MODEL_TOUCH`;
-- reuso dos IDs fornecidos;
-- ausência de `mission_id` fabricado;
-- `action_is_proof=false`.
-
-Execução real de Claude/OpenAI/Nous/Google/XAI/Abacus exige configuração e invocação no
-runtime correspondente. Hermes consome o router como corpo agente quando o contrato E2E de tools estiver provado; n?o ? provider/engine do cat?logo.
-
-## Fechamento de lacunas amarelas
-
-O Omni Router permanece o único owner de roteamento. A skill
-`.agents/skills/engine-gap-closure/SKILL.md` adiciona procedimento de
-diagnóstico e fechamento sem criar novo motor.
-
-```text
-YELLOW_GAP
-→ DISCOVERY
-→ ENGINE_CAPABILITY_CARD
-→ SAFE_ZONE_CHECK
-→ BOUNDARY_GUARD_PROFILE
-→ WRITER_RESOLUTION
-→ RUNTIME_PROBE
-→ PROOF_DISCOVERY
-→ META_LUPA
-→ REALITY_JUDGE
-```
-
-### Boundary Guard derivado
-
-```text
-BOUNDARY_GUARD_PROFILE
-= TRUST_FIREWALL
-+ PERMISSIONS
-+ META_LUPA
-+ PROOF_OWNERSHIP
-+ OUTPUT_GUARD
-```
-
-### Engine capability card
-
-```text
-DECLARED
-→ CONFIGURED
-→ ROUTER_OBSERVED
-→ INVOCATION_OBSERVED
-→ COUNTERPROOF_SURVIVED
-```
-
-### Probe read-only
-
-```text
-python scripts/trigger-fabric/engine_gap_probe.py
-```
-
-```text
-ROUTER_HEALTH_PASS != PROVIDER_INVOCATION_PASS
-NO_STATUS_OBSERVED != CI_PASS
-WRITER_UNKNOWN != WRITER_NONE
-```
-
-### Fixed point do motor
-
-```text
-BOUNDARY_GUARD_BOUND
-AND WRITER_RESOLVED_FOR_MUTATION
-AND RUNTIME_CLAIM_MEASURED
-AND CI_CLAIM_HAS_APPLICABLE_EVIDENCE
-AND ENGINE_CARD_MATCHES_OBSERVED_STATE
-AND NO_MATERIAL_UNKNOWN_FOR_VERDICT
-AND COUNTERPROOF_SURVIVED
-→ ENGINE_GAP_FIXED_POINT
-```
-
-Ausência de um termo mantém somente o ponto afetado `UNKNOWN/NOT_PROVEN`; não
-converte UNKNOWN em PASS e não bloqueia trabalho independente comprovadamente
-seguro.
+#OBSERVACOES#: owner=CentralDark-Core/docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md; data=2026-12-23; doc_ref=infra/easypanel/omniroute/README.md e docs/PENDENCIAS.md item 62 H.2; escopo=substituição do método legado pela arquitetura oficial OmniRoute + Hermes; efeito=retirada da obrigação de manter o roteador próprio; teste=readback da branch e verificação de escopo; recibo=PR #2319; inferência e MCP administrativo=PENDENTE.
