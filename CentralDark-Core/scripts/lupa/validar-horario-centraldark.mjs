@@ -17,7 +17,6 @@ const REQUIRED_OWNER_FILES = [
 ];
 
 const WEB_SURFACES = [
-  { root: 'src/', bootstrap: 'src/main.tsx' },
   { root: 'apps/modulos/obsidian-plugin-grafo-vivo/src/', bootstrap: 'apps/modulos/obsidian-plugin-grafo-vivo/src/main.ts' },
 ];
 

@@ -13,20 +13,9 @@ const adapter = read("../src/modes/admin/tools/admin-provider-control.js");
 const dispatcher = read("../src/tools/core/mcp-admin.js");
 const destructiveManifest = JSON.parse(read("../manifesto-destrutivas.json"));
 const migration = read("../docs/20260815_provider_control_plane.sql");
-const ui = read("../../../../src/apps/modulos/telepainel/components/cofre/ProviderControlPlane.tsx");
-const cofre = read("../../../../src/apps/modulos/telepainel/pages/Cofre.tsx");
 
-test("Cofre reaproveita a rota existente e renderiza o cockpit sem segundo painel", () => {
-  assert.match(cofre, /<TabsTrigger value="infra">/);
-  assert.match(cofre, /<ProviderControlPlane\s*\/>/);
-  assert.doesNotMatch(cofre, /BillingV2|ProviderV2|SecurityV2/);
-});
-
-test("browser usa JWT Supabase e nunca recebe chave de provider ou ponte de agente", () => {
-  assert.match(ui, /supabase\.auth\.getSession\(\)/);
-  assert.match(ui, /Authorization: `Bearer \$\{accessToken\}`/);
-  assert.doesNotMatch(ui, /x-ponte-chave/i);
-  assert.doesNotMatch(ui, /CONTABO_CLIENT_SECRET|CONTABO_API_PASSWORD|CLOUDFLARE_API_TOKEN/);
+// PR #2319: a interface Web antiga foi retirada; a fronteira do MCP continua.
+test("bridge não aceita a chave privada de agente como entrada do browser", () => {
   assert.doesNotMatch(bridge, /x-ponte-chave/i);
 });
 
@@ -84,7 +73,7 @@ test("budget guard nasce 80/100/120 e nao vira autorizacao de gasto", () => {
   assert.match(migration, /warn_percent numeric\(7,2\) not null default 80/);
   assert.match(migration, /alert_percent numeric\(7,2\) not null default 100/);
   assert.match(migration, /block_optional_percent numeric\(7,2\) not null default 120/);
-  assert.match(ui, /nunca vira autorização automática de compra/);
+  assert.match(adapter, /QUARANTINED_UNTIL_RUNTIME_COMPENSATION_PROVEN/);
 });
 
 test("mutacao continua fail-closed em duas camadas", () => {

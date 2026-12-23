@@ -64,9 +64,9 @@ Este contrato vale para Claude, GPT/Codex, Gemini, Hermes e todos os agentes que
 **Regra de atualização deste índice:** registrar o SHA real do commit/receipt; o estado de outubro é histórico e não descreve automaticamente os runtimes atuais.
 <!-- /CENTRALDARK_LIVE_CONNECTION_CIRCUIT_20261026 -->
 
-# 🪬 CentralDark — Instinto Superior
+# 🪬 CentralDark — Hermes nativo
 
-**Uma CentralDark, um comando, vários módulos.** O **Instinto Superior** é a porta administrativa; o **Portal de Módulos** é a vitrine e entrada dos produtos; o **TelePainel** é um módulo dentro desse Portal. Hermes, CentralDarkBot, MCP, Omni Router, Hub de Contas e provedores têm owners internos e **não devem disputar o Admin**.
+**Lei da Subtração — 23/12/2026 (PR #2319):** por ordem expressa do CHEFE, com cópia anterior preservada pelo responsável, a aplicação Web React/Vite da raiz do Core (`src/`) foi aposentada integralmente, incluindo as duas árvores de TelePainel, CRM, Financeiro, WhatsApp e painel Hermes antigo. Seus build, inicialização, rotas e receitas exclusivas não são owners ativos. O motor e Desktop Hermes nativos, a landing Instinto Superior existente, MCP Core, OmniRoute, Composio, OpenCode, Telegram e os demais módulos autorizados permanecem. Não recriar o frontend aposentado para satisfazer links, testes ou projeções históricos. Referências antigas abaixo são históricas, não ordem de instalação, reativação ou deploy. Banco, credenciais e serviços externos não foram alterados.
 
 > **Para agentes e motores:** a única porta de boot da IA é [`LEIA-ME-IA.md`](LEIA-ME-IA.md), com `AGENTS.md` e os contratos da `main`. Este README organiza a identidade do produto; **não substitui os contratos operacionais**.
 

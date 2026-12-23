@@ -282,11 +282,6 @@
       "reason": "Fonte oficial do mapa vivo"
     },
     {
-      "path": "src/apps/modulos/telepainel/",
-      "since": "2026-07-05",
-      "reason": "TelePainel consolidado (caminho real; a casca apps/modulos/telepainel era gitlink orfao)"
-    },
-    {
       "path": "apps/modulos/clone-deck/",
       "since": "2026-07-05",
       "reason": "Clone-deck consolidado"
