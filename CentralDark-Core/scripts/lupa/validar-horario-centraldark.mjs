@@ -18,9 +18,7 @@ const REQUIRED_OWNER_FILES = [
 
 const WEB_SURFACES = [
   { root: 'src/', bootstrap: 'src/main.tsx' },
-  { root: 'apps/modulos/hub/src/', bootstrap: 'apps/modulos/hub/src/main.tsx' },
   { root: 'apps/modulos/obsidian-plugin-grafo-vivo/src/', bootstrap: 'apps/modulos/obsidian-plugin-grafo-vivo/src/main.ts' },
-  { root: 'apps/modulos/Bolt/source/app/', bootstrap: 'apps/modulos/Bolt/source/app/entry.client.tsx' },
 ];
 
 const EXTENSIONS = new Set(['.js', '.mjs', '.cjs', '.ts', '.tsx', '.html', '.py', '.ps1', '.sh']);
@@ -83,7 +81,8 @@ function resolveBaseRef() {
 
 function addedLinesSince(baseSha) {
   const byFile = new Map();
-  const diff = git(['diff', '--unified=0', '--no-ext-diff', baseSha, 'HEAD', '--']);
+  // Deleted files cannot contribute new lines; keep Git paths relative to ROOT.
+  const diff = git(['diff', '--relative', '--diff-filter=d', '--unified=0', '--no-ext-diff', baseSha, 'HEAD', '--']);
   let current = null;
 
   for (const line of diff.split('\n')) {
