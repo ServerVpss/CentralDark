@@ -73,7 +73,7 @@ write_report() {
     printf '## Travas\n\n'
     printf -- '- Sem CD_CONFIRM_CADDY_BUILDER_BOLT=1 e frase literal, nao copia snippet, nao altera Caddyfile real e nao faz reload.\n'
     printf -- '- Escopo limitado a builder.centralldark.com -> 127.0.0.1:5174.\n'
-    printf -- '- Nao toca Open WebUI, porta 3000, WuzAPI, WhatsApp, CRM, Supabase, banco real, secrets ou containers antigos.\n'
+    printf -- '- Nao toca porta 3000, WuzAPI, WhatsApp, CRM, Supabase, banco real, secrets ou containers antigos.\n'
   } > "$REPORT_FILE"
 }
 
