@@ -20,6 +20,8 @@
 6. **RECUPERAR SEM REPETIR:** diante de erro, ler logs da missão, causa real e proprietário do erro; tentar o menor ajuste correto sem criar tarefa concorrente.
 7. **RELATO PRECISO:** separar `CARD_CREATED`, `ASSIGNED`, `RUNNING`, `DONE`, `EFFECT_PROVED` e `BLOCKED`; informar ID e prova usada.
 
+**Aplicação dos seis princípios:** durante Construir, Integrar e Provar, consumir a [seção individual de Literalmente, Gradualmente, Deliberadamente, Pesquisa contínua, Generalização e Execução específica](../Skills/michelin-3-estrelas/SKILL.md#seis-princípios-de-execução-e-cristalização) vinculada ao [responsável normativo em RULES](../../../../RULES.md#literalmente-gradualmente-deliberadamente). A cristalização segue o [!EVOLVE existente](AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização), sem duplicar o método ou criar outra estrela.
+
 ## Três estrelas — avaliação proporcional ao alvo
 
 | Etapa | Trabalho obrigatório | Prova mínima |
