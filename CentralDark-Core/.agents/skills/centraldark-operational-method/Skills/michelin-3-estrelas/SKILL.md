@@ -44,6 +44,19 @@ Se delegar para Hermes, carregar também `../../../references/HERMES-KANBAN-RECE
 **FORJA_DISCOS:** K patrimônio; F temporários; C Windows e exceções reais, mas a intenção define o workspace da missão.
 **AGENTES:** reutilizar Hermes original, não recriar agentes. **REALIDADE_JUIZ:** UNKNOWN não é PASS, e a aparência não prova resultado.
 
+## Seis princípios de execução e cristalização
+
+Aplicar os seis princípios individualmente em toda operação Michelin, conforme o [EXECUTION_FIRST_PROTOCOL v3.0 — RULES](../../../../../RULES.md#literalmente-gradualmente-deliberadamente), único responsável normativo:
+
+- **Literalmente:** confirmar intenção, alvo, resultado e limites antes de agir.
+- **Gradualmente:** avançar em deltas comprováveis, na ordem das dependências; retomar o último checkpoint válido.
+- **Deliberadamente:** vincular cada ação a uma finalidade, efeito esperado e verificação proporcional.
+- **Pesquisa contínua:** durante as três estrelas, consultar fontes oficiais atuais quando houver lacuna material; confrontar a versão e a evidência real, reutilizando pesquisa válida.
+- **Generalização:** recuperar aprendizados pertinentes, fundir padrões comprovados no responsável existente por !MCCC e !EVOLVE; testar a transferência antes de promover o ganho.
+- **Execução específica (não genérica):** materializar a solução no alvo e revisão reais; verificar detalhes, estados e critérios aplicáveis, pixel a pixel ou byte a byte quando a intenção exigir essa fidelidade.
+
+**Cristalização — !EVOLVE:** aplicar ao concluir cada delta material o [Kaizen por execução existente](../../references/AUTO-MELHORIA-COM-PROVA.md#kaizen-por-execução--cristalização-veloz-e-organização): medir, contraprovar, classificar, consolidar somente o ganho demonstrado, registrar condições de uso, limites, SHA, recibo e próximo cursor, e comprovar a reutilização em execução posterior. Uma descoberta ou instrução documentada não é cristal de runtime aprovado. As três estrelas permanecem Construir, Integrar e Provar; cristalização é continuidade da mesma prova, não quarta estrela, novo gate ou requisito para parar frentes independentes.
+
 ## 🎯 Target Lock transversal — coordenadas lógica, relativa e absoluta
 
 Antes das três estrelas, resolver o alvo pelo contrato da Skill Mãe:
