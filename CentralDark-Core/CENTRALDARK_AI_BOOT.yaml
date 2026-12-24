@@ -271,7 +271,6 @@ CENTRALDARK_AI_BOOT:
       product: "CentralDark · OS"
       canonical_fork: "ServerVpss/CentralDark@main"
       upstream: "NousResearch/hermes-agent"
-      legacy_fork: "CentralDark-hermes-agent CONSOLIDADO_EM_2026_11_21"
       engine: "HERMES_CORE_NATIVO_DO_MESMO_REPOSITORIO"
       desktop_source: "apps/desktop/"
       core_sources: ["agent/","gateway/","hermes_cli/"]
@@ -280,11 +279,11 @@ CENTRALDARK_AI_BOOT:
       desktop_and_vps_same_project: true
       separate_runtime_instances_do_not_mean_separate_projects: true
       native_upstream_evolution_preserved: true
-      source_update_owner: "hermes update; scripts/centraldark-fork-auto-update.sh"
+      source_update_owner: "hermes update; hermes_cli/update_cmd.py"
       packaged_desktop_update_owner: "MECANISMO_NATIVO_DO_ARTEFATO_INSTALADO"
       local_or_remote_backend: "CONEXAO_ATIVA; NAO_INVENTAR_TOPOLOGIA"
       rule_owner: "RULES.md#CENTRALDARK_EXECUTION_FIRST_PROTOCOL"
-      source_of_truth_refs: ["../AGENTS.md#what-hermes-is","../apps/desktop/README.md","../scripts/centraldark-fork-auto-update.sh","docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md"]
+      source_of_truth_refs: ["../AGENTS.md#what-hermes-is","../apps/desktop/README.md","../hermes_cli/update_cmd.py","docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md"]
       reuse_known_project_identity_without_rediscovery: true
       repeat_question_about_same_project: false
       reopen_identity_only_on_material_counterevidence: true
