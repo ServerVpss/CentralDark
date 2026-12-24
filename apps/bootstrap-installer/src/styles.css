@@ -13,9 +13,9 @@
  *     against apps/bootstrap-installer/src/. Since both apps live two levels
  *     deep under the same repo root, `../../../node_modules` lands in the
  *     same place. (Verify if either app ever moves.)
- *   - The desktop's `@font-face url('@nous-research/ui/fonts/...')`
- *     references are package specifiers, which Vite resolves through the
- *     package's exports map, so they find the font from here too.
+ *   - The desktop's relative `url('./fonts/...')` and `url('./assets/...')`
+ *     references (JetBrains Mono, the brand wing) are rewritten against the
+ *     desktop stylesheet's own directory, so they resolve from here too.
  *
  * Follows the OS appearance: the installer has no in-app theme switcher, so
  * src/theme.ts tracks the Tauri window theme and toggles `.dark` on
@@ -25,7 +25,31 @@
  * :root.dark block at the end of this file.
  */
 @import '../../desktop/src/styles.css';
-@import './forja-shared.css';
+
+/* Installer-only additions: a fade-in animation and a warm radial glow
+   for the welcome screen. Everything else inherits from the desktop. */
+@keyframes hermes-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hermes-fade-in {
+  animation: hermes-fade-in 0.45s ease-out both;
+}
+
+.hermes-glow {
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--ui-warm) 18%, transparent) 0%,
+    transparent 60%
+  );
+}
 
 /*
  * Dark appearance — Nous dark seeds.
@@ -60,131 +84,4 @@
   --dt-primary-foreground: #0d2f86;
   --dt-destructive: #c0473a;
   --dt-destructive-foreground: #fef2f2;
-}
-
-/* Aparencia da abertura: mesma superficie, borda e brilho do Agente Remoto. */
-/* Moldura reutilizada do Agente Remoto: somente UI do instalador. */
-.centraldark-native-shell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100dvh;
-  min-width: 320px;
-  overflow: hidden;
-  border: 1px solid rgba(194, 151, 68, .3);
-  border-radius: 10px;
-  background: #0c1017;
-  color: #e8ebef;
-  box-shadow: inset 0 1px rgba(255, 255, 255, .04);
-  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
-}
-
-.centraldark-native-titlebar {
-  height: 48px;
-  min-height: 48px;
-  flex: 0 0 48px;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  background: linear-gradient(90deg, #151b23, #15171c 56%, #17191d);
-  border-bottom: 1px solid rgba(204, 162, 76, .24);
-  user-select: none;
-  z-index: 5;
-}
-
-.centraldark-titlebar-drag {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 0 14px;
-  cursor: default;
-}
-
-.centraldark-titlebar-icon {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 38px;
-  pointer-events: none;
-}
-.centraldark-titlebar-icon {
-  box-sizing: border-box;
-  border: 1px solid color-mix(in oklab, #cfac62 40%, transparent);
-  border-radius: 11px;
-  background: oklch(0.12 0.012 260);
-  color: #cfac62;
-}
-.centraldark-titlebar-icon svg { width: 25px; height: 25px; }
-.centraldark-titlebar-icon .centraldark-rov-eye { width: 25px; height: 25px; }
-
-.centraldark-titlebar-wordmark {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  pointer-events: none;
-}
-
-.centraldark-titlebar-eyebrow {
-  color: #cfac62;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .18em;
-  line-height: 1.1;
-}
-.centraldark-titlebar-wordmark strong {
-  color: #f0eef0;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -.01em;
-  white-space: nowrap;
-}
-.centraldark-titlebar-error {
-  align-self: center;
-  max-width: 28%;
-  color: #ffc7a6;
-  font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.centraldark-titlebar-controls { display: flex; align-items: stretch; flex: 0 0 auto; }
-.centraldark-chrome-button {
-  display: grid;
-  place-items: center;
-  width: 45px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #c5cbd2;
-  cursor: pointer;
-  outline-offset: -3px;
-}
-.centraldark-chrome-button:hover:not(:disabled) {
-  color: #fff;
-  background: rgba(203, 162, 73, .12);
-}
-.centraldark-chrome-button:focus-visible { outline: 2px solid #d6ad57; }
-.centraldark-chrome-button:disabled { opacity: .55; cursor: default; }
-.centraldark-chrome-close:hover:not(:disabled) { color: #fff; background: #b93540; }
-.centraldark-native-body { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
-.update-preview { display: grid; place-items: center; width: 100%; height: 100%; }
-.update-preview iframe { width: 280px; height: 320px; border: 0; border-radius: 8px; background: transparent; }
-.centraldark-resize-handle { position: absolute; z-index: 20; }
-.centraldark-resize-handle.north { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
-.centraldark-resize-handle.south { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
-.centraldark-resize-handle.east { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
-.centraldark-resize-handle.west { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
-.centraldark-resize-handle.north-east { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
-.centraldark-resize-handle.north-west { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
-.centraldark-resize-handle.south-east { bottom: 0; right: 0; width: 12px; height: 12px; cursor: nwse-resize; }
-.centraldark-resize-handle.south-west { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
-@media (max-width: 680px) {
-  .centraldark-chrome-button { width: 39px; }
-  .centraldark-titlebar-drag { gap: 7px; padding: 0 9px; }
 }

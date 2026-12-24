@@ -1,0 +1,504 @@
+{
+    "records":  [
+                    {
+                        "id":  "current",
+                        "date":  "Atual",
+                        "time":  "A verificar",
+                        "title":  "O que está aberto agora?",
+                        "detail":  "Casa · janelas dos monitores e painel",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Pendência",
+                        "basis":  "Falta verificar",
+                        "window":  "VS Code / Code-OSS",
+                        "monitor":  "A confirmar",
+                        "body":  "Faltam imagens recentes dos dois monitores. A etapa da instalação e a pasta do projeto também precisam de confirmação.",
+                        "missing":  "O que falta conferir: imagem, horário, nome da janela, monitor e registro do Hermes."
+                    },
+                    {
+                        "id":  "hud",
+                        "date":  "08 NOV",
+                        "time":  "Histórico",
+                        "title":  "Uma versão anterior do painel apareceu no editor",
+                        "detail":  "Casa · arquivo do painel aberto",
+                        "env":  "Casa · Windows",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por imagem",
+                        "window":  "VS Code / Code-OSS",
+                        "monitor":  "A confirmar",
+                        "file":  "docs/HUD/README.md",
+                        "lines":  "593–601 na captura",
+                        "body":  "A imagem mostra o arquivo do painel aberto na seção de sensores. Ainda falta confirmar em qual monitor a janela apareceu e o que está aberto agora.",
+                        "links":  [
+                                      [
+                                          "Imagem original",
+                                          "https://chatgpt.com/library?file_id=libfile_a3ea8b036af481918d047243aea31d80\u0026account_id=personal"
+                                      ],
+                                      [
+                                          "Instruções do painel no GitHub",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/docs/HUD/README.md#L1-L7"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "electron",
+                        "date":  "08 NOV",
+                        "time":  "Histórico",
+                        "title":  "Arquivo do Code-OSS encontrado",
+                        "detail":  "Casa · pasta do Code-OSS e janela do Electron",
+                        "env":  "Casa · Windows",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por imagem",
+                        "window":  "Explorer / Electron",
+                        "monitor":  "A confirmar",
+                        "file":  "Code - OSS.exe",
+                        "path":  "centraldark desktop-1145.2\\.build\\electron\\Code - OSS.exe",
+                        "image":  "electron",
+                        "body":  "A imagem mostra o arquivo do Code-OSS na pasta de desenvolvimento e o Electron aberto na tela inicial.",
+                        "missing":  "Falta confirmar a versão final, o idioma e o endereço completo da pasta do projeto."
+                    },
+                    {
+                        "id":  "launch",
+                        "date":  "08 NOV",
+                        "time":  "Histórico",
+                        "title":  "O Electron abriu na tela inicial",
+                        "detail":  "Casa · janela Electron",
+                        "env":  "Casa · Windows",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por imagem",
+                        "window":  "Explorer / Electron",
+                        "monitor":  "A confirmar",
+                        "file":  "Code - OSS.exe",
+                        "image":  "launch",
+                        "body":  "O Electron abriu na tela inicial e pediu o caminho do aplicativo.",
+                        "missing":  "Falta uma imagem do editor aberto para comparar."
+                    },
+                    {
+                        "id":  "done",
+                        "date":  "08 NOV",
+                        "time":  "02:57 BRT",
+                        "title":  "O relato diz que a instalação terminou",
+                        "detail":  "Casa · falta conferir o resultado",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Correção",
+                        "basis":  "Relato anterior",
+                        "window":  "Visual Studio Installer",
+                        "monitor":  "A confirmar",
+                        "file":  "vswhere",
+                        "tech":  "SDK result 0x0 · vswhere isComplete=True",
+                        "body":  "Um relato diz que o Windows SDK e o Spectre x64 foram instalados. Falta conferir o registro original e o estado atual.",
+                        "missing":  "O que falta conferir: registros do instalador e do vswhere com horário e origem."
+                    },
+                    {
+                        "id":  "sdk",
+                        "date":  "08 NOV",
+                        "time":  "02:29 BRT",
+                        "title":  "O instalador pediu um arquivo",
+                        "detail":  "Casa · Windows SDK DirectX x64 Remote",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Correção",
+                        "basis":  "Relato anterior",
+                        "window":  "Visual Studio Installer",
+                        "monitor":  "A confirmar",
+                        "file":  "MSI do Windows SDK",
+                        "tech":  "Windows SDK DirectX x64 Remote · MSI 10.1.26100.8249 · OK / Browse",
+                        "path":  "Endereço completo a confirmar",
+                        "body":  "Segundo o relato, o instalador pediu um arquivo do Windows SDK no pacote 1 de 51. A janela tinha os botões OK e Procurar (Browse). O relato diz que o arquivo foi reposto.",
+                        "missing":  "Faltam a imagem do aviso e o registro original para confirmar o endereço pedido."
+                    },
+                    {
+                        "id":  "monitor",
+                        "date":  "07 NOV",
+                        "time":  "Histórico",
+                        "title":  "VS Code localizado à direita",
+                        "detail":  "Casa · monitor 1 na direita, em pé",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Descoberta",
+                        "basis":  "Registro anterior",
+                        "window":  "VS Code / Code-OSS",
+                        "monitor":  "Direita · monitor 1",
+                        "tech":  "PID 31056 · HWND 329050",
+                        "body":  "Um registro anterior localizou o VS Code no monitor 1, à direita. Falta uma imagem que confirme a posição. A janela do monitor de cima ainda precisa ser identificada.",
+                        "links":  [
+                                      [
+                                          "Ver registro · linhas 1128–1136",
+                                          "https://chatgpt.com/library?file_id=libfile_6ffd3830eb008191927b8bc514659413\u0026account_id=personal"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "upper",
+                        "date":  "Atual",
+                        "time":  "A verificar",
+                        "title":  "Qual janela está no monitor de cima?",
+                        "detail":  "Casa · monitor superior",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Pendência",
+                        "basis":  "Falta verificar",
+                        "window":  "Janela a confirmar",
+                        "monitor":  "Superior",
+                        "body":  "Falta uma imagem recente do monitor de cima. Ainda não sabemos em qual monitor o instalador apareceu."
+                    },
+                    {
+                        "id":  "contract",
+                        "date":  "08 NOV",
+                        "time":  "Fonte",
+                        "title":  "Instruções do painel conferidas no GitHub",
+                        "detail":  "GitHub · arquivos que registram o progresso",
+                        "env":  "GitHub · main",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por registro",
+                        "window":  "GitHub",
+                        "file":  "docs/HUD/README.md",
+                        "lines":  "1–7",
+                        "branch":  "main",
+                        "commit":  "cc726d175a3a0430bd7ddaf9305d8c69e318347d",
+                        "tech":  "current.json · events.jsonl",
+                        "body":  "As instruções do painel indicam onde ficam o estado da tarefa e o histórico de verificações.",
+                        "links":  [
+                                      [
+                                          "README do HUD · linhas 1–7",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/docs/HUD/README.md#L1-L7"
+                                      ],
+                                      [
+                                          "Commit lido",
+                                          "https://github.com/ServerVpss/CentralDark/commit/cc726d175a3a0430bd7ddaf9305d8c69e318347d"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "owner",
+                        "date":  "08 NOV",
+                        "time":  "Fonte",
+                        "title":  "Código de leitura do progresso encontrado",
+                        "detail":  "GitHub · código da CentralDark",
+                        "env":  "GitHub · main",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por registro",
+                        "window":  "GitHub",
+                        "file":  "scripts/hermes/centraldark-entry.py",
+                        "lines":  "22–35",
+                        "branch":  "main",
+                        "commit":  "cc726d175a3a0430bd7ddaf9305d8c69e318347d",
+                        "body":  "O código lê o último registro e avisa quando ele está ausente ou quando a verificação do histórico falha.",
+                        "links":  [
+                                      [
+                                          "Código que lê o registro · linhas 22–35",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/scripts/hermes/centraldark-entry.py#L22-L35"
+                                      ],
+                                      [
+                                          "Código que guarda o registro · linhas 23–58",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/scripts/hermes/verified-checkpoint.py#L23-L58"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "reconcile",
+                        "date":  "07 NOV",
+                        "time":  "Histórico",
+                        "title":  "A sincronização com a Casa ficou bloqueada",
+                        "detail":  "GitHub · tentativa de 7 de novembro",
+                        "env":  "GitHub · main",
+                        "status":  "broken",
+                        "type":  "Pendência",
+                        "basis":  "Registro anterior",
+                        "window":  "GitHub",
+                        "file":  "docs/HUD/README.md",
+                        "lines":  "19–27",
+                        "branch":  "main",
+                        "commit":  "3abb839991ec829a5cdba1217a5d894541978cb0",
+                        "body":  "Em 7 de novembro, alterações locais bloquearam a sincronização. Falta comparar as versões atuais para saber se o bloqueio continua.",
+                        "links":  [
+                                      [
+                                          "Ver registro · linhas 19–27",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/docs/HUD/README.md#L19-L27"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "pr",
+                        "date":  "07 NOV",
+                        "time":  "Histórico",
+                        "title":  "O painel cita a revisão #1977",
+                        "detail":  "GitHub · Corpo Único",
+                        "env":  "GitHub · main",
+                        "status":  "proven",
+                        "type":  "Descoberta",
+                        "basis":  "Confirmado por registro",
+                        "window":  "GitHub",
+                        "file":  "docs/HUD/README.md",
+                        "lines":  "29–38",
+                        "pr":  "#1977",
+                        "commit":  "253ab540c5f60488ed3f514eb106a1def08a5efa",
+                        "body":  "As instruções do painel citam a revisão #1977 na aba Reconciliação. O estado atual da revisão precisa de uma consulta própria.",
+                        "links":  [
+                                      [
+                                          "Referência no HUD · linhas 29–38",
+                                          "https://github.com/ServerVpss/CentralDark/blob/cc726d175a3a0430bd7ddaf9305d8c69e318347d/docs/HUD/README.md#L29-L38"
+                                      ],
+                                      [
+                                          "PR #1977",
+                                          "https://github.com/ServerVpss/CentralDark/pull/1977"
+                                      ]
+                                  ]
+                    },
+                    {
+                        "id":  "vm",
+                        "date":  "Atual",
+                        "time":  "A verificar",
+                        "title":  "Tela da máquina virtual a confirmar",
+                        "detail":  "openKylin · faltam imagem e versão do projeto",
+                        "env":  "VM · openKylin",
+                        "status":  "missing",
+                        "type":  "Pendência",
+                        "basis":  "Falta verificar",
+                        "window":  "Janela a confirmar",
+                        "monitor":  "A confirmar",
+                        "body":  "Faltam uma imagem do openKylin, o nome da janela e a versão do projeto. Com esses dados dá para comparar a tela com a da Casa."
+                    },
+                    {
+                        "id":  "ptbr",
+                        "date":  "08 NOV",
+                        "time":  "Histórico",
+                        "title":  "O Code-OSS pode usar a tradução do VS Code?",
+                        "detail":  "Casa · idioma do Code-OSS",
+                        "env":  "Casa · Windows",
+                        "status":  "missing",
+                        "type":  "Hipótese",
+                        "basis":  "Hipótese",
+                        "window":  "VS Code / Code-OSS",
+                        "monitor":  "A confirmar",
+                        "body":  "A tradução do VS Code pode funcionar no Code-OSS. Falta conferir se as versões são compatíveis e ver o editor em português.",
+                        "missing":  "O que falta conferir: dados da tradução, versão do Code-OSS e imagem do editor."
+                    }
+                ],
+    "images":  {
+                   "electron":  {
+                                    "src":  "/native-evidence/electron.png",
+                                    "caption":  "Arquivo do Code-OSS e janela do Electron",
+                                    "alt":  "Captura histórica do Explorer em .build/electron e da janela Electron com a tela padrão",
+                                    "url":  "https://chatgpt.com/library?file_id=libfile_d96751a4047481919f146edc3931a5d6\u0026account_id=personal"
+                                },
+                   "launch":  {
+                                  "src":  "/native-evidence/launch.png",
+                                  "caption":  "Tela padrão do Electron",
+                                  "alt":  "Captura histórica do Electron com a instrução Code - OSS.exe path-to-app",
+                                  "url":  "https://chatgpt.com/library?file_id=libfile_d5d24b9ea3d88191a61b1cabd8bebf3a\u0026account_id=personal"
+                              }
+               },
+    "statuses":  {
+                     "missing":  "A confirmar",
+                     "proven":  "Confirmado",
+                     "broken":  "Com problema"
+                 },
+    "sections":  [
+                     {
+                         "label":  "Começar aqui",
+                         "icon":  "✦",
+                         "items":  [
+                                       [
+                                           "geral",
+                                           "Geral",
+                                           "◈"
+                                       ],
+                                       [
+                                           "visao",
+                                           "Resumo",
+                                           "◉"
+                                       ],
+                                       [
+                                           "jornada",
+                                           "Aprender jogando",
+                                           "◇"
+                                       ],
+                                       [
+                                           "portal",
+                                           "Portal",
+                                           "◎"
+                                       ]
+                                   ]
+                     },
+                     {
+                         "label":  "Acompanhar",
+                         "icon":  "◉",
+                         "items":  [
+                                       [
+                                           "sistema",
+                                           "Saúde do sistema",
+                                           "♡"
+                                       ],
+                                       [
+                                           "admin",
+                                           "Administração",
+                                           "♙"
+                                       ],
+                                       [
+                                           "sync",
+                                           "Minha oficina",
+                                           "⇄"
+                                       ],
+                                       [
+                                           "recibos",
+                                           "Comprovantes",
+                                           "✓"
+                                       ],
+                                       [
+                                           "raioxvivo",
+                                           "Raio-X",
+                                           "⌕"
+                                       ]
+                                   ]
+                     },
+                     {
+                         "label":  "Criar e montar",
+                         "icon":  "◇",
+                         "items":  [
+                                       [
+                                           "builder-bolt",
+                                           "Construtor",
+                                           "⚒"
+                                       ],
+                                       [
+                                           "centraldarkbot",
+                                           "Estúdio",
+                                           "▣"
+                                       ],
+                                       [
+                                           "design",
+                                           "Aparência",
+                                           "◈"
+                                       ],
+                                       [
+                                           "arquitetura",
+                                           "Mapa do sistema",
+                                           "⌘"
+                                       ],
+                                       [
+                                           "agent-mode",
+                                           "Modo assistente",
+                                           "✧"
+                                       ],
+                                       [
+                                           "html-consolidation",
+                                           "Histórico de páginas",
+                                           "▤"
+                                       ]
+                                   ]
+                     },
+                     {
+                         "label":  "Forja (ferramentas)",
+                         "icon":  "⚒",
+                         "items":  [
+                                       [
+                                           "forja",
+                                           "Forja",
+                                           "⚒"
+                                       ],
+                                       [
+                                           "forja-regras",
+                                           "Regras",
+                                           "≡"
+                                       ],
+                                       [
+                                           "forja-inventario",
+                                           "Inventário",
+                                           "▦"
+                                       ],
+                                       [
+                                           "gram-permissions",
+                                           "Permissões",
+                                           "♙"
+                                       ]
+                                   ]
+                     },
+                     {
+                         "label":  "Assistentes e ideias",
+                         "icon":  "✧",
+                         "items":  [
+                                       [
+                                           "hermes",
+                                           "Hermes",
+                                           "✦"
+                                       ],
+                                       [
+                                           "goals",
+                                           "Metas",
+                                           "◎"
+                                       ],
+                                       [
+                                           "dream-reviewer",
+                                           "Revisão noturna",
+                                           "☾"
+                                       ],
+                                       [
+                                           "genesis",
+                                           "Gênesis",
+                                           "◇"
+                                       ],
+                                       [
+                                           "obsidian",
+                                           "Obsidian",
+                                           "◈"
+                                       ],
+                                       [
+                                           "pr1873",
+                                           "Mapa de mudanças",
+                                           "⇢"
+                                       ],
+                                       [
+                                           "centraldark-halo",
+                                           "CentralDark Halo",
+                                           "◉"
+                                       ]
+                                   ]
+                     },
+                     {
+                         "label":  "Mensagens e arquivos",
+                         "icon":  "✉",
+                         "items":  [
+                                       [
+                                           "gram",
+                                           "Mensagens",
+                                           "✉"
+                                       ],
+                                       [
+                                           "unigram",
+                                           "Unigram",
+                                           "✉"
+                                       ],
+                                       [
+                                           "downloads",
+                                           "Baixar arquivos",
+                                           "⇩"
+                                       ]
+                                   ]
+                     }
+                 ],
+    "nextSteps":  [
+                      [
+                          "Identificar as duas janelas",
+                          "Conferir imagens recentes dos dois monitores. Anotar a janela, o monitor e o horário."
+                      ],
+                      [
+                          "Conferir a etapa do instalador",
+                          "Ler o registro da instalação. Conferir o pacote, a pasta pedida e o botão que apareceu."
+                      ],
+                      [
+                          "Comparar as versões do projeto",
+                          "Conferir a pasta e a versão do projeto na Casa e no openKylin. Comparar com o GitHub."
+                      ],
+                      [
+                          "Conferir o último registro do painel",
+                          "Ler o registro do Hermes e conferir o que já foi verificado e o que vem a seguir."
+                      ]
+                  ]
+}

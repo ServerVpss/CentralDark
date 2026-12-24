@@ -25,7 +25,7 @@ a2a_agents:
   researcher:
     url: "http://localhost:9999"
     auth: { type: bearer, token: "sk-..." }
-    timeout: 900   # optional, seconds (default 330); raise for slow peers
+    timeout: 120
     capabilities: [web_search, research]
 ```
 
@@ -34,7 +34,7 @@ a2a_agents:
 The agent gets five tools:
 
 - `a2a_discover(url)` — what can this agent do?
-- `a2a_call(agent, message, context_id?, timeout?)` — send it a task, get the reply.
+- `a2a_call(agent, message, context_id?)` — send it a task, get the reply.
 - `a2a_list()` — configured peers, saved conversations, metrics.
 - `a2a_history(context_id)` — recall a saved A2A conversation.
 - `a2a_orchestrate(capability, message, mode?)` — fan-out a task to every
@@ -65,11 +65,25 @@ via `tasks/get`.
   `A2A_PUBLIC_URL` to a name you control.
 - **Per-peer tokens**: `A2A_PEER_TOKENS="alice:tok1,bob:tok2"` gives each
   remote agent its own credential; that authenticated name (never anything
-  in the request body) drives rate limiting, trust, and audit.
+  in the request body) drives rate limiting, trust, and audit, and owns its
+  tasks and contexts: other peers cannot read, list, cancel, subscribe to or
+  continue them. Shared-token and localhost callers share one pool.
+  Conversations logged before this ownership existed, or while no named
+  peers were configured, have no owner: once named tokens are configured,
+  the first caller to send to one claims it, a shared-token caller included.
 - Inbound text — including `/`-prefixed text — is run through
   prompt-injection filters and framed as untrusted peer input; remote peers
-  cannot invoke operator slash commands.
+  cannot invoke operator slash commands, and `@` context references in their
+  text stay literal (nothing from this host is attached for them).
 - Outbound text is scrubbed of credential-shaped strings.
+- **Peer Agent Card signatures** (A2A v1.0 §8.4). A peer's card — its endpoints
+  and skills — is attacker-controlled until its signature is checked against a
+  key you trust. Configure `A2A_TRUSTED_SIGNERS` (a JWKS) and a card whose
+  signature does not verify against one of those keys is refused by
+  `a2a_discover` / `a2a_call`, so a card forged under a legitimate `kid` can no
+  longer steer a call. Inert until configured. An attacker who controls the
+  card can instead drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE` to
+  also reject unsigned or unfetchable peer cards.
 - Push callbacks are SSRF-guarded and HMAC-SHA256 signed (`X-A2A-Signature`).
 - Every exchange is logged to `~/.hermes/a2a_audit.jsonl`.
 - Conversations persist to `~/.hermes/a2a_conversations/` — they survive context
@@ -90,6 +104,8 @@ via `tasks/get`.
 | `A2A_RATE_LIMIT` | `60` | Requests/minute per identity. |
 | `A2A_MAX_PINGPONG_TURNS` | `5` | Anti-loop turn cap per context (max 20). |
 | `A2A_REPLY_TIMEOUT` | `300` | Seconds to wait for the agent's reply; the orphan sweep never fails a task before this window (floor 300s) or while a request still waits on it. |
+| `A2A_TRUSTED_SIGNERS` | _(unset)_ | JWKS (inline JSON or a path) of public keys that may sign a peer's Agent Card. When set, a card whose signature does not verify against one of these keys is refused. |
+| `A2A_REQUIRE_CARD_SIGNATURE` | `false` | Also refuse any peer card that is not signed by a trusted signer. |
 | `A2A_PUSH_SECRET` | bearer token | HMAC secret for push signing. |
 | `A2A_ADVERTISED_TOOLSETS` | all registered | Restrict skills on the Agent Card. |
 

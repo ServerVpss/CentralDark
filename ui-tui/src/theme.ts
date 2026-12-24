@@ -252,13 +252,13 @@ export function themeToneHex(tone: string): string {
 // ── Defaults ─────────────────────────────────────────────────────────
 
 const BRAND: ThemeBrand = {
-  name: 'CentralDark · Terminal',
-  icon: '◎',
+  name: 'Hermes Agent',
+  icon: '☤',
   prompt: '❯',
-  welcome: 'CentralDark · Terminal pronto. Digite sua mensagem ou /help para comandos.',
-  goodbye: 'Até logo.',
+  welcome: 'Type your message or /help for commands.',
+  goodbye: 'Goodbye! ☤',
   tool: '┊',
-  helpHeader: 'COMANDOS DISPONÍVEIS'
+  helpHeader: '(^_^)? Commands'
 }
 
 const cleanPromptSymbol = (s: string | undefined, fallback: string) => {

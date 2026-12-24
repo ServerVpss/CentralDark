@@ -11,6 +11,7 @@ import {
 import { reconcileSessionCompacting } from '@/store/compaction'
 import { $gateway, activeGatewayConnectionId } from '@/store/gateway'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
+import { notePromptSuggestionFrame } from '@/store/prompt-suggestion'
 import { replayPendingApproval } from '@/store/prompts'
 import { setSessionProviderWait } from '@/store/provider-wait'
 import { isSessionGone } from '@/store/session-gone-latch'
@@ -21,11 +22,13 @@ import { handleDeferredPickEvent } from './deferred-pick'
 import { handleDesktopBridgeEvent } from './desktop-bridge'
 import { handleFreeTierEvent } from './free-tier'
 import { handleInputRequestEvent } from './input-requests'
+import { recordStreamedItems } from './library-items'
 import { handleLifecycleEvent } from './lifecycle'
 import { handleMessageStreamEvent } from './message-stream'
 import { handleOnboardingEvent } from './onboarding'
+import { handlePluginCardEvent } from './plugin-card'
 import { handleControlEvent } from './session-control'
-import { handleSessionInfoEvent } from './session-info'
+import { handleSessionInfoEvent, handleSessionUpdatedEvent } from './session-info'
 import { handleStatusEvent } from './status'
 import { handleToolEvent, handleToolProgressEvent, retireTurnToolProgress } from './tools'
 import type { GatewayEventContext, GatewayEventDeps, GatewayEventHandler } from './types'
@@ -89,12 +92,14 @@ const HANDLERS: GatewayEventHandler[] = [
   handleOnboardingEvent,
   handleSessionInfoEvent,
   handleDeferredPickEvent,
+  handleSessionUpdatedEvent,
   handleControlEvent,
   handleMessageStreamEvent,
   handleToolProgressEvent,
   handleToolEvent,
   handleInputRequestEvent,
   handleDesktopBridgeEvent,
+  handlePluginCardEvent,
   handleStatusEvent
 ]
 
@@ -110,7 +115,7 @@ function gatewayEventOccurredAt(payload: GatewayEventPayload | undefined): numbe
 /** Fence the event against the session's claimed execution. Returns false
  *  when a stamped late frame must be dropped; an accepted newer owner
  *  start/snapshot retires the previous execution's interrupted latch. */
-function admitExecutionEvent(
+export function admitExecutionEvent(
   authorities: ExecutionAuthorities,
   event: GatewayEvent,
   sessionId: null | string,
@@ -125,6 +130,46 @@ function admitExecutionEvent(
   }
 
   const authority = authorities.get(authorityKey)
+
+  const epochValue = event.authority_epoch
+  const generation = event.execution_generation
+  const admissionId = event.admission_id
+  if (
+    sessionId &&
+    authority &&
+    typeof epochValue === 'number' &&
+    Number.isSafeInteger(epochValue) &&
+    String(epochValue) === authority.epoch &&
+    typeof generation === 'number' &&
+    Number.isSafeInteger(generation) &&
+    generation === authority.generation &&
+    typeof admissionId === 'string' &&
+    admissionId.length > 0 &&
+    typeof event.profile === 'string' &&
+    event.profile.trim().length > 0 &&
+    event.replayed !== true &&
+    typeof event.seq === 'number' &&
+    Number.isSafeInteger(event.seq) &&
+    event.seq >= 0
+  ) {
+    const connectionId = event.connectionId ?? null
+    const profile = event.profile.trim()
+    try {
+      deps.onAcceptedExecutionObservation?.({
+        event,
+        runtimeId: sessionId,
+        connectionId,
+        profile,
+        scopeKey: registryBackendScopeKey(connectionId, profile),
+        epoch: authority.epoch,
+        generation: authority.generation,
+        admissionId,
+        seq: event.seq
+      })
+    } catch {
+      console.warn('[gateway-event] accepted UI observer failed')
+    }
+  }
 
   if (
     sessionId &&
@@ -288,6 +333,10 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
         setSessionProviderWait(sessionId, '')
       }
 
+      // Before the family handlers: message.start/complete are consumed there, and the suggestion
+      // anchor must see every admitted frame in wire order.
+      notePromptSuggestionFrame(sessionId, event)
+
       const ctx: GatewayEventContext = {
         deps,
         event,
@@ -313,6 +362,7 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
         if (sessionId) {
           noteSessionEvent(sessionId)
           retireTurnToolProgress(event.type, sessionId)
+          recordStreamedItems(ctx)
         }
       }
     },
@@ -334,6 +384,7 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
       deps.hydrateFromStoredSession,
       deps.lastCwdInfoSessionRef,
       deps.nativeSubagentSessionsRef,
+      deps.onAcceptedExecutionObservation,
       deps.queryClient,
       scheduleConfigRefresh,
       deps.scheduleSessionsRefresh,

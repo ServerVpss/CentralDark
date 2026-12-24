@@ -1,0 +1,33 @@
+/* Presentation adapters for the existing Hermes rail. Native layout and handlers stay owned by Portal. */
+.cdos-sidebar .portal-nav-brand { font: 700 17px/1.2 system-ui,"Segoe UI",sans-serif; letter-spacing:-.025em; }
+.cdos-sidebar .portal-nav-brand small { display:block; color:var(--cdos-gold); font-size:9px; font-weight:750; letter-spacing:.075em; }
+.cdos-sidebar .portal-nav-wing-badge { display:grid; place-items:center; width:38px; height:38px; overflow:visible; border:1px solid color-mix(in oklab,var(--gold) 42%,var(--border)); border-radius:var(--radius-md); background:var(--background); color:var(--gold); }
+.cdos-sidebar .portal-nav-wing-badge:hover { background:var(--cdos-panel); }
+.cdos-sidebar .cdos-top-mark { width:29px; height:29px; }
+:is(.cdos-sidebar, .cdos-agent-bridge .bridge-brand-mark) .centraldark-rov-eye { display:block; width:29px; height:29px; }
+/* Use the existing sidebar's compact ROV identity in the Sala header too. */
+.cdos-agent-bridge .bridge-brand-mark {
+  --background: var(--vscode-editor-background);
+  --radius-md: calc(.75rem - 2px);
+}
+.cdos-agent-bridge .bridge-brand-mark .centraldark-rov-mark { color: inherit; }
+.cdos-sidebar .cdv-jarvis-label { display:flex; align-items:center; gap:9px; min-height:44px; margin:0 12px 4px; padding:10px 9px; border:1px solid transparent; border-radius:9px; background:transparent; color:var(--cdos-ink); font:650 13px/1.3 system-ui,"Segoe UI",sans-serif; text-align:left; white-space:nowrap; cursor:pointer; }
+.cdos-sidebar .cdv-jarvis-label:hover { background:#232428; }
+.cdos-sidebar .cdv-visual-nav { padding:0 12px 6px; }
+.cdos-sidebar .cdv-visual-nav .cdos-nav-entry.cdos-active { background:linear-gradient(125deg,#47371c,#2b2319); border-color:#b48944; color:#f3ca7d; box-shadow:inset 0 0 14px #c9a46312; }
+.cdos-sidebar [data-slot='rail-core'] { min-height:0; overflow-y:auto; align-items:stretch; gap:2px; padding:6px 12px 14px; scrollbar-color:#57575a transparent; scrollbar-width:thin; }
+.cdos-sidebar .cdv-nav-section { display:grid; gap:2px; width:100%; }
+.cdos-sidebar .cdv-nav-section > span { margin:17px 9px 9px; color:#b1b1b8; font-size:10px; font-weight:750; letter-spacing:.11em; }
+.cdos-sidebar .cdv-nav-pending { display:flex; align-items:center; gap:11px; width:100%; min-height:42px; padding:10px 9px; border:1px solid transparent; border-radius:9px; background:transparent; color:#d1d1d6; font:13px/1.3 system-ui,"Segoe UI",sans-serif; text-align:left; }
+.cdos-sidebar .cdv-nav-pending:disabled { cursor:default; }
+.cdos-sidebar .cdv-nav-lower { margin-top:16px; padding-top:10px; border-top:1px solid #434246; }
+.cdos-sidebar .cdv-foot-brand { display:flex; align-items:center; gap:9px; margin:9px 0; padding:9px; border:1px solid var(--cdos-border); border-radius:11px; background:var(--cdos-inset); color:var(--cdos-ink); font:700 15px/1.2 system-ui,"Segoe UI",sans-serif; }
+.cdos-sidebar .cdv-foot-brand span:last-child { display:flex; flex-direction:column; }
+.cdos-sidebar .cdv-foot-brand small { color:var(--cdos-gold); font-size:9px; letter-spacing:.075em; }
+.cdos-sidebar .cdv-foot-eye { display:grid; place-items:center; width:38px; height:38px; border:1px solid color-mix(in oklab,var(--gold) 42%,var(--border)); border-radius:var(--radius-md); color:var(--gold); }
+.cdos-sidebar .cdv-foot-eye svg { width:29px; height:29px; }
+.cdv-mascot-preview { position:fixed; left:24px; top:42vh; z-index:20; pointer-events:none; transform:scaleX(-1); }
+@media(max-width:760px) { .cdv-mascot-preview { left:8px; } }
+.cdos-sidebar[data-collapsed='true'] .cdv-foot-brand span:last-child,.cdos-sidebar[data-collapsed='true'] .cdv-nav-section > span { display:none; }
+.cdos-sidebar[data-collapsed='true'] .cdv-jarvis-label { justify-content:center; font-size:0; margin-inline:0; }
+.cdos-sidebar[data-collapsed='true'] .cdv-nav-pending { justify-content:center; font-size:0; }

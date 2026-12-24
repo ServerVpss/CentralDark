@@ -12,7 +12,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Collection, Optional
+from typing import Any, Collection, Optional
 
 from hermes_cli._early_recovery import _keep_aside
 from hermes_cli._early_recovery_zip import (
@@ -161,7 +161,7 @@ def _hardlink_backup(path: str, backup: str) -> bool:
     killed swap never leaves a short backup the restore would put back."""
     try:
         os.link(path, backup)
-    except OSError:
+    except (OSError, AttributeError):
         return False
     return True
 
@@ -416,7 +416,7 @@ def _link_or_copy_artifact(source: str, destination: str) -> None:
     where copy2 raises); byte copy otherwise."""
     try:
         os.link(source, destination)
-    except OSError:
+    except (OSError, AttributeError):
         shutil.copy2(source, destination)
 
 
@@ -467,6 +467,23 @@ def _drop_journal_if_clean(root: Path, entries: list[str], suffixes=(".hermes-up
     (root / ZIP_SWAP_JOURNAL).unlink(missing_ok=True)
 
 
+def _refuse_incompatible_zip_tree(extracted: str, staged: list, root: Path, entries: list[str], target_sha) -> None:
+    from hermes_cli.update_cmd import _m
+    from hermes_cli.update_state_compat import check_state_compat_for_tree, state_compat_refusal
+
+    report = check_state_compat_for_tree(Path(extracted))
+    label = str(target_sha)[:12] if target_sha else "ZIP archive"
+    refused = state_compat_refusal(report, target_label=label)
+    if refused is None:
+        return
+    stop_class, reason = refused
+    _discard_staged(staged)
+    _drop_journal_if_clean(root, entries)
+    print(reason)
+    _record_stop(stop_class)
+    _m().sys.exit(1)
+
+
 def _journaled_stage_and_swap(extracted: str, entries: list[str], root: Path, target_sha) -> list:
     """Stage + swap under the ZIP swap journal and its owner lock (``_early_recovery``), so a kill at
     any point is finished or rolled back by the next launch and no staging/backup sibling leaks."""
@@ -486,8 +503,8 @@ def _journaled_stage_and_swap(extracted: str, entries: list[str], root: Path, ta
         # Each entry also carries the identities recovery needs before it may delete anything (review
         # Z1): its staging copy's, recorded as the copy comes into existence, and the live entry's (the
         # one its backup links or renames), recorded at the swapping phase.
-        journal_entries = [[item, any(os.path.lexists(os.path.join(root, item + suffix))
-                                      for suffix in ("", ".hermes-update-old")), "", ""] for item in entries]
+        journal_entries: list[list[Any]] = [[item, any(os.path.lexists(os.path.join(root, item + suffix))
+                                                       for suffix in ("", ".hermes-update-old")), "", ""] for item in entries]
         gen = os.urandom(6).hex()
         write_zip_swap_journal(root, "staging", journal_entries, gen)
 
@@ -524,6 +541,14 @@ def _journaled_stage_and_swap(extracted: str, entries: list[str], root: Path, ta
         # under the interpreter the target admits (``startup_syntax_error``, review N15).
         if broken := _commit.tree_syntax_error(Path(extracted), _UPDATE_CRITICAL_FILES):
             raise SyntaxError(f"{broken[0]}: {broken[1]}")
+        _refuse_incompatible_zip_tree(extracted, staged, root, entries, target_sha)
+        # Shared atomic pre-commit cancel gate: abort untouched if Cancel won while downloading/staging.
+        if refused := _commit.claim_commit_gate_or_refuse():
+            _discard_staged(staged)
+            _drop_journal_if_clean(root, entries)
+            print(f"✗ {refused}.")
+            _record_stop("commit_point_refused")
+            _m().sys.exit(1)
         # The commit point: tail + fleet restart owed before the first live rename.
         _commit.arm_commit_obligations(root, target_sha or "")
         for entry in journal_entries:
@@ -562,37 +587,6 @@ def _zip_stop_class(exc: BaseException, *, downloaded: bool) -> str:
     return "zip_failed" if downloaded else "download_failed"
 
 
-def _fetch_update_zip(zip_url: str, zip_path: str) -> None:
-    """Use the existing PM transport, including its durable Range checkpoints.
-
-    The GitHub ZIP endpoint does not provide a pinned SHA256 in this flow.
-    Resume only when PM can bind the bytes to a strong remote validator;
-    the existing archive commit-identity check still runs before staging.
-    Local file fixtures keep their original non-network path.
-    """
-    from urllib.parse import urlsplit
-
-    if urlsplit(zip_url).scheme == "file":
-        from urllib.request import urlretrieve
-        urlretrieve(zip_url, zip_path)
-        return
-
-    from pm.downloader import Download, Source
-
-    last_bucket = -1
-
-    def progress(done: int, total: int, _ranges) -> None:
-        nonlocal last_bucket
-        if total <= 0:
-            return
-        bucket = min(10, (done * 10) // total)
-        if bucket > last_bucket:
-            last_bucket = bucket
-            print(f"  Download: {done}/{total} bytes ({done * 100 // total}%)", flush=True)
-
-    Download([Source(zip_url, Path(zip_path))], resume=True).run(progress)
-
-
 def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = None) -> Optional[str]:
     """Download the source ZIP for *branch* and two-phase swap it into the checkout; return the commit it
     installed: the archive's own, which must equal ``target_sha`` when one is pinned.
@@ -603,12 +597,13 @@ def _download_and_swap_zip(branch: str, zip_url: str, target_sha: str | None = N
     from hermes_cli.update_cmd import _m
 
     import tempfile
+    from urllib.request import urlretrieve
     print("→ Downloading latest version...")
     tmp_dir = tempfile.mkdtemp(prefix="hermes-update-")
     downloaded = False
     try:
         zip_path = os.path.join(tmp_dir, f"hermes-agent-{branch}.zip")
-        _fetch_update_zip(zip_url, zip_path)
+        urlretrieve(zip_url, zip_path)
         downloaded = True
         print("→ Extracting...")
         _extract_zip_safely(zip_path, tmp_dir)
