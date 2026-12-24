@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render as renderReact, type RenderOptions, screen, waitFor, within } from '@testing-library/react'
+import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/api/client'
@@ -32,6 +33,14 @@ import {
 import { AboutSettings } from './about-settings'
 import { machineVersionCopy } from './machine-version-copy'
 import { settingsPagesCopy } from './settings-pages-copy'
+
+// Existing English assertions must not depend on the product's Portuguese default.
+function render(ui: ReactNode, options: RenderOptions = {}) {
+  return renderReact(ui, {
+    wrapper: ({ children }) => <I18nProvider configClient={null} initialLocale="en">{children}</I18nProvider>,
+    ...options
+  })
+}
 
 const machineCopy = machineVersionCopy('en')
 const checkHermesUpdate = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
@@ -445,6 +454,25 @@ describe('AboutSettings', (): void => {
       expect(rowTitles(container).find(row => row.thisWindow)?.name).toBe('Studio box')
     })
 
+    it('localizes the built-in local machine label without renaming other machines', () => {
+      registry([
+        ...FLEET,
+        { id: 'remote-named', kind: 'remote', label: 'This device', tokenPreview: null, tokenSet: false },
+        { id: 'local-named', kind: 'local', label: 'Notebook do chefe', tokenPreview: null, tokenSet: false }
+      ])
+      const before = structuredClone($connectionsRegistry.get())
+      const { container } = render(
+        <I18nProvider configClient={null} initialLocale="pt-br">
+          <AboutSettings />
+        </I18nProvider>
+      )
+      const title = (id: string) => container.querySelector('[data-machine-id="' + id + '"] .truncate')?.textContent
+      expect(title('local')).toBe('Este dispositivo')
+      expect(title('remote-named')).toBe('This device')
+      expect(title('local-named')).toBe('Notebook do chefe')
+      expect($connectionsRegistry.get()).toEqual(before)
+    })
+
     it('reads the window machine’s whole row from its live update check, so status and Update never disagree', () => {
       registry(FLEET)
       $connection.set({ ...connection('remote'), connectionId: 'studio' })
@@ -737,7 +765,7 @@ describe('AboutSettings', (): void => {
       $backendUpdateStatus.set({ supported: true, behind: 0, channel: 'canary', channelSelectable: true })
 
       render(
-        <I18nProvider>
+        <I18nProvider configClient={null} initialLocale="en">
           <AboutSettings />
         </I18nProvider>
       )

@@ -2,6 +2,7 @@ import './visual.css'
 import './AgentBridgeView.css'
 import './native-sidebar.css'
 import { BridgePage } from './bridge-page'
+import { JarvisPage } from './jarvis-page'
 import { HistoricalRecordsPage } from './control-room-records'
 import { FollowupReferencePage } from './followup-reference'
 import { ReferenceSectorPage, sectorDestinations } from './reference-sectors/ReferenceSectorPage'
@@ -48,6 +49,8 @@ const plugin: HermesPlugin = {
       }
     })
     ctx.registerMany([
+      { id: 'jarvis-page', area: ROUTES_AREA, title: 'SEGREDO AGENTE/JARVIS', data: { path: '/centraldark-jarvis' } satisfies RouteContribution, render: () => <JarvisPage /> },
+      { id: 'jarvis-nav', area: SIDEBAR_NAV_AREA, order: 19, data: { codicon: 'comment-discussion', label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' } satisfies SidebarNavContribution },
       ...sectorDestinations.flatMap(({id,title},index)=>{
         const path='/centraldark-preview/'+id
         return [

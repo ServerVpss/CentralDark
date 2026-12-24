@@ -8,6 +8,7 @@ import type { DesktopRegistryConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
 import { Loader2, RefreshCw } from '@/lib/icons'
+import { LOCAL_MACHINE_LABEL } from '@/lib/machine-label'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { type MachineState, useMachineState } from '@/store/machine-status'
@@ -90,7 +91,12 @@ function WindowBackendUpdateAction({ badge }: { badge: null | string }) {
 function MachineVersionRow({ connection, liveBackend, thisWindow }: MachineVersionRowProps) {
   const copy = useMachineVersionCopy()
   const pages = useSettingsPagesCopy()
-  const status = useI18n().t.shell.gatewayMenu
+  const { t } = useI18n()
+  const status = t.shell.gatewayMenu
+  const label =
+    connection.kind === 'local' && connection.label === LOCAL_MACHINE_LABEL
+      ? t.commandCenter.thisDevice
+      : connection.label
   // The window's own remote machine reads its whole row (version, status, badge) from the live
   // check its Update button follows, so a channel switch can't leave the two disagreeing.
   // Only an answer for this machine (one from before a switch is the previous machine's), and a
@@ -132,7 +138,7 @@ function MachineVersionRow({ connection, liveBackend, thisWindow }: MachineVersi
         .join(' · ')}
       title={
         <span className="flex min-w-0 items-center gap-2" data-machine-id={connection.id} data-slot="machine-title">
-          <span className="truncate">{connection.label}</span>
+          <span className="truncate">{label}</span>
           {thisWindow && <Pill tone="primary">{copy.thisWindow}</Pill>}
         </span>
       }

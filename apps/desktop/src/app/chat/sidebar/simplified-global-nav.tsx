@@ -999,13 +999,14 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
 
   const primaryItems = items.slice(0, pluginSplit)
   const pluginItems = items.slice(pluginSplit)
+  const jarvisItem = items.find(item => item.area === 'plugin' && item.route === '/centraldark-jarvis')
   const visualItem = pluginItems.find(item => item.route === '/sala-de-controle')
   const recordItem = pluginItems.find(item => item.route === '/centraldark-registros')
   const followupRoutes = { overview: '/centraldark-visao-geral', compare: '/centraldark-comparar', register: '/centraldark-historico', queue: '/centraldark-o-que-falta' } as const
   const followupPaths: readonly string[] = Object.values(followupRoutes)
-  const remainingPluginItems = pluginItems.filter(item => item !== visualItem && item !== recordItem && (!item.route || (!followupPaths.includes(item.route) && !item.route.startsWith('/centraldark-preview/'))))
+  const remainingPluginItems = pluginItems.filter(item => item !== jarvisItem && item !== visualItem && item !== recordItem && (!item.route || (!followupPaths.includes(item.route) && !item.route.startsWith('/centraldark-preview/'))))
   const libraryItem = primaryItems.find(item => item.id === 'artifacts')
-  const mainItems = primaryItems.filter(item => item.id !== 'artifacts')
+  const mainItems = primaryItems.filter(item => item.id !== 'artifacts' && item !== jarvisItem)
 
   const renderRailItem = (item: (typeof items)[number]) => (
     <RailButton
@@ -1104,7 +1105,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
         )}
         data-slot="rail-core"
       >
-        <button aria-current={pathname === NEW_CHAT_ROUTE ? 'page' : undefined} className={cn('cdos-nav-entry cdos-prominent', pathname === NEW_CHAT_ROUTE && 'cdos-active')} onClick={() => onNavigate({ ...coreItem(anchored[0]), route: NEW_CHAT_ROUTE })} type="button"><PenSquare aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">SEGREDO AGENTE/JARVIS</span></button>
+        <button aria-current={jarvisItem?.active ? 'page' : undefined} className={cn('cdos-nav-entry cdos-prominent', jarvisItem?.active && 'cdos-active')} disabled={!jarvisItem} onClick={jarvisItem ? () => onNavigate(jarvisItem) : undefined} type="button"><PenSquare aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">SEGREDO AGENTE/JARVIS</span></button>
         {visualItem && renderRailItem(visualItem)}
         <div className="cdos-hermes-navigation">{mainItems.map(renderRailItem)}</div>
         <div className="cdos-heading">ACOMPANHAMENTO</div>

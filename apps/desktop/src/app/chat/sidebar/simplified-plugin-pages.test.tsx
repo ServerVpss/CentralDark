@@ -289,3 +289,20 @@ it('places the registered records destination in the existing CentralDark quick 
     setInterfaceMode(previousMode)
   }
 })
+
+it('keeps the dedicated Jarvis button distinct from Hermes Chats', () => {
+  const onNavigate = vi.fn()
+  const dispose = registry.registerMany([
+    { area: ROUTES_AREA, id: 'test-jarvis-route', data: { path: '/centraldark-jarvis' }, render: () => null },
+    { area: SIDEBAR_NAV_AREA, id: 'test-jarvis-nav', source: 'plugin:centraldark-visual', data: { label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' } }
+  ])
+  try {
+    render(<MemoryRouter initialEntries={['/centraldark-jarvis']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter>)
+    const jarvis = screen.getByRole('button', { name: 'SEGREDO AGENTE/JARVIS' })
+    expect(jarvis.getAttribute('aria-current')).toBe('page')
+    fireEvent.click(jarvis)
+    expect(onNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ route: '/centraldark-jarvis', area: 'plugin' }))
+    fireEvent.click(screen.getByRole('button', { name: en.simplifiedAgents.chats }))
+    expect(onNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ route: '/', area: 'chat' }))
+  } finally { cleanup(); dispose() }
+})
