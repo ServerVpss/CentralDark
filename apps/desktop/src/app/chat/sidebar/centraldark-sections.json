@@ -1,0 +1,185 @@
+{
+  "sections": [
+    {
+      "label": "Começar aqui",
+      "icon": "✦",
+      "items": [
+        [
+          "geral",
+          "Geral",
+          "◈"
+        ],
+        [
+          "visao",
+          "Resumo",
+          "◉"
+        ],
+        [
+          "jornada",
+          "Aprender jogando",
+          "◇"
+        ],
+        [
+          "portal",
+          "Portal",
+          "◎"
+        ]
+      ]
+    },
+    {
+      "label": "Acompanhar",
+      "icon": "◉",
+      "items": [
+        [
+          "sistema",
+          "Saúde do sistema",
+          "♡"
+        ],
+        [
+          "admin",
+          "Administração",
+          "♙"
+        ],
+        [
+          "sync",
+          "Minha oficina",
+          "⇄"
+        ],
+        [
+          "recibos",
+          "Comprovantes",
+          "✓"
+        ],
+        [
+          "raioxvivo",
+          "Raio-X",
+          "⌕"
+        ]
+      ]
+    },
+    {
+      "label": "Criar e montar",
+      "icon": "◇",
+      "items": [
+        [
+          "builder-bolt",
+          "Construtor",
+          "⚒"
+        ],
+        [
+          "centraldarkbot",
+          "Estúdio",
+          "▣"
+        ],
+        [
+          "design",
+          "Aparência",
+          "◈"
+        ],
+        [
+          "arquitetura",
+          "Mapa do sistema",
+          "⌘"
+        ],
+        [
+          "agent-mode",
+          "Modo assistente",
+          "✧"
+        ],
+        [
+          "html-consolidation",
+          "Histórico de páginas",
+          "▤"
+        ]
+      ]
+    },
+    {
+      "label": "Forja (ferramentas)",
+      "icon": "⚒",
+      "items": [
+        [
+          "forja",
+          "Forja",
+          "⚒"
+        ],
+        [
+          "forja-regras",
+          "Regras",
+          "≡"
+        ],
+        [
+          "forja-inventario",
+          "Inventário",
+          "▦"
+        ],
+        [
+          "gram-permissions",
+          "Permissões",
+          "♙"
+        ]
+      ]
+    },
+    {
+      "label": "Assistentes e ideias",
+      "icon": "✧",
+      "items": [
+        [
+          "hermes",
+          "Hermes",
+          "✦"
+        ],
+        [
+          "goals",
+          "Metas",
+          "◎"
+        ],
+        [
+          "dream-reviewer",
+          "Revisão noturna",
+          "☾"
+        ],
+        [
+          "genesis",
+          "Gênesis",
+          "◇"
+        ],
+        [
+          "obsidian",
+          "Obsidian",
+          "◈"
+        ],
+        [
+          "pr1873",
+          "Mapa de mudanças",
+          "⇢"
+        ],
+        [
+          "centraldark-halo",
+          "CentralDark Halo",
+          "◉"
+        ]
+      ]
+    },
+    {
+      "label": "Mensagens e arquivos",
+      "icon": "✉",
+      "items": [
+        [
+          "gram",
+          "Mensagens",
+          "✉"
+        ],
+        [
+          "unigram",
+          "Unigram",
+          "✉"
+        ],
+        [
+          "downloads",
+          "Baixar arquivos",
+          "⇩"
+        ]
+      ]
+    }
+  ]
+}

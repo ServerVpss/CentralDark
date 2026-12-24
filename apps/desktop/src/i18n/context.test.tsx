@@ -4,13 +4,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { HermesConfigRecord } from '@/hermes'
 
 import { TRANSLATIONS } from './catalog'
-import { type I18nConfigClient, I18nProvider, useI18n } from './context'
+import { type I18nConfigClient, I18nProvider, useI18n, useI18nConfigStatus } from './context'
 import { registerAppLocale } from './registry'
 import { $requestedLocale } from './runtime'
 import type { Locale } from './types'
 
 function LanguageProbe({ target = 'zh' }: { target?: Locale }) {
-  const { isLoadingConfig, isSavingLocale, locale, saveError, setLocale, t } = useI18n()
+  const { isSavingLocale, locale, saveError, setLocale, t } = useI18n()
+  const { isLoadingConfig } = useI18nConfigStatus()
 
   return (
     <div>
@@ -33,15 +34,15 @@ describe('I18nProvider', () => {
     vi.restoreAllMocks()
   })
 
-  it('defaults to Brazilian Portuguese without a config client', () => {
+  it('defaults to English without a config client', () => {
     render(
       <I18nProvider configClient={null}>
         <LanguageProbe />
       </I18nProvider>
     )
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
+    expect(screen.getByTestId('label').textContent).toBe('Language')
   })
 
   it('normalizes an initial locale alias and switches translations', async () => {
@@ -58,24 +59,6 @@ describe('I18nProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('en'))
     expect(screen.getByTestId('label').textContent).toBe('Language')
-  })
-
-  it('uses pt-br on first run when no display.language is saved', async () => {
-    const configClient: I18nConfigClient = {
-      getConfig: vi.fn().mockResolvedValue({}),
-      saveConfig: vi.fn()
-    }
-
-    render(
-      <I18nProvider configClient={configClient}>
-        <LanguageProbe />
-      </I18nProvider>
-    )
-
-    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
-    expect(configClient.saveConfig).not.toHaveBeenCalled()
   })
 
   it('loads the initial locale from display.language config', async () => {
@@ -122,7 +105,7 @@ describe('I18nProvider', () => {
     expect(configClient.saveConfig).not.toHaveBeenCalled()
   })
 
-  it('keeps Portuguese usable when config loading fails', async () => {
+  it('keeps English usable when config loading fails', async () => {
     const configClient: I18nConfigClient = {
       getConfig: vi.fn().mockRejectedValue(new Error('config unavailable')),
       saveConfig: vi.fn()
@@ -136,8 +119,8 @@ describe('I18nProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
+    expect(screen.getByTestId('label').textContent).toBe('Language')
     expect(configClient.saveConfig).not.toHaveBeenCalled()
   })
 
@@ -155,8 +138,8 @@ describe('I18nProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
+    expect(screen.getByTestId('label').textContent).toBe('Language')
     expect(configClient.saveConfig).not.toHaveBeenCalled()
     // …but remembers the ask so a backend pack for it can be fetched.
     expect($requestedLocale.get()).toBe('it')
@@ -175,7 +158,7 @@ describe('I18nProvider', () => {
     )
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
 
     const dispose = registerAppLocale(
       'pl',

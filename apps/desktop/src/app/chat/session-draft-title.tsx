@@ -1,6 +1,7 @@
 import { useI18n } from '@/i18n'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { $draftTitles, draftTitleIn } from '@/store/composer'
+import { usePortalShell } from '@/store/shell-variant'
 
 export interface SessionDraftTitleProps {
   /** The draft's composer key — a tile's stored session id, or null for the
@@ -22,5 +23,10 @@ export interface SessionDraftTitleProps {
  */
 export function SessionDraftTitle({ scope }: SessionDraftTitleProps) {
   const { t } = useI18n()
-  return useStoreSelector($draftTitles, titles => draftTitleIn(titles, scope)) || t.sidebar.nav['new-session']
+  const portal = usePortalShell()
+  const draft = useStoreSelector($draftTitles, titles => draftTitleIn(titles, scope))
+
+  // A draft placeholder follows the locale; a typed or stored title stays untouched.
+  // The redesign keeps its own untitled-chat wording (HADESK-587).
+  return draft || (portal ? t.sidebar.row.untitledPlaceholder : t.sidebar.nav['new-session'])
 }

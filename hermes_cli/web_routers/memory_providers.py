@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
 
 from hermes_cli.web_deps import late
 from hermes_cli.web_server_dashboard import _invalidate_plugins_hub_cache
@@ -24,7 +23,9 @@ from hermes_cli.web_server_memory import (
 )
 from hermes_cli.web_models import MemoryProviderConfigUpdate, MemoryProviderSetupRequest
 from hermes_cli.config_backend import CONFIG_MUTATION_LOCK
-from hermes_cli.web_routers._common import destructive_profile, scoped_to_thread
+from hermes_cli.web_routers._common import (
+    config_write_allowed_or_409, env_write_allowed_or_409, scoped_to_thread,
+)
 from plugins.memory.config_schema import (
     STORAGE_FLAT_JSON, STORAGE_PROVIDER, ProviderConfigSchema, ProviderField, get_provider_config_schema,
 )
@@ -52,11 +53,13 @@ def _unknown_provider(name: str) -> HTTPException:
 @contextlib.contextmanager
 def _value_errors_as_http(log_msg: str, name: str, *, passthrough_http: bool = True):
     """``ValueError`` -> 400 with its text; any other error -> logged 500 (an
-    ``HTTPException`` passes through unless ``passthrough_http`` is False)."""
+    ``HTTPException`` passes through unless ``passthrough_http`` is False). A 409 is a write-lock
+    refusal (managed install or administrator-pinned config/env) and always reaches the client:
+    answering 500 would read as a bug in the write, not as "this value is not yours to change"."""
     try:
         yield
-    except HTTPException:
-        if passthrough_http:
+    except HTTPException as exc:
+        if passthrough_http or exc.status_code == 409:
             raise
         _log.exception(log_msg, name)
         raise HTTPException(status_code=500, detail="Internal server error")
@@ -138,6 +141,14 @@ def _submitted_secrets(provider: ProviderConfigSchema, values: dict[str, str]) -
     """The ``(field, submitted)`` pairs of each non-blank secret submission."""
     pairs = ((field, (values.get(field.key) or "").strip()) for field in provider.fields if field.is_secret)
     return [(field, submitted) for field, submitted in pairs if submitted]
+
+
+def _require_secret_envs_writable(secrets: list) -> None:
+    """409 before ANY write when a submitted secret's ``.env`` key is locked (managed install or
+    administrator pin): ``save_env_value`` only prints its refusal and returns."""
+    for field, _submitted in secrets:
+        if field.env_key:
+            env_write_allowed_or_409(field.env_key, "set")
 
 
 def _save_submitted_secrets(provider: ProviderConfigSchema, values: dict[str, str]) -> list:
@@ -299,6 +310,7 @@ def _update_memory_provider_config(provider: ProviderConfigSchema, values: dict[
     writer = _STORAGE_WRITERS.get(provider.storage)
     if writer is None:  # an unknown kind must not fall back to writing a stray flat file
         raise ValueError(f"Memory provider {provider.name} declares unsupported config storage {provider.storage!r}")
+    _require_secret_envs_writable(_submitted_secrets(provider, values))
     writer(provider, values)
     with CONFIG_MUTATION_LOCK:  # RMW span vs. the dashboard's config autosave
         config = load_config()
@@ -364,7 +376,7 @@ def _install_memory_provider_external_dependencies(dependencies: list[dict[str, 
             continue
         if not install_cmd:
             continue
-        rc = _run_setup_step(
+        rc = _run_setup_step(  # noqa: S604 -- install step the provider's setup manifest declares, run on the user's setup request
             results, "external_install", name, install_cmd, lambda ok: "installed" if ok else "failed",
             shell=True, timeout=300,
         )
@@ -479,80 +491,14 @@ def _write_memory_provider_config_values(name: str, provider: Any, values: dict[
             continue
         raw = values[key] if key in values else existing.get(key, _field_default(field))
         config_values[key] = _coerce_schema_field(field, raw)
+    for env_key in secrets:
+        env_write_allowed_or_409(env_key, "set")
     _save_memory_provider_native_config(name, provider, config_values)
     for env_key, secret in secrets.items():
         save_env_value(env_key, secret)
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
-
-# Revisão de gravações persistentes: reutiliza o Write Gate.
-class MemoryWriteEditRequest(BaseModel):
-    content: str
-
-
-def _pending_id(value: str) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", value or ""):
-        raise HTTPException(400, detail="ID de memória inválido.")
-    return value
-
-
-@router.get("/api/memory/write-approval/pending")
-async def memory_pending(profile: Optional[str] = None):
-    def read():
-        from tools import write_approval as wa
-        return {"enabled": wa.write_approval_enabled(wa.MEMORY), "pending": wa.list_pending(wa.MEMORY)}
-    return await scoped_to_thread(profile, read)
-
-
-@router.post("/api/memory/write-approval/reject-all")
-async def memory_reject_all(profile: Optional[str] = None):
-    profile = destructive_profile(profile, "Rejeitar memórias pendentes")
-    def write():
-        from tools import write_approval as wa
-        records = wa.list_pending(wa.MEMORY)
-        count = sum(bool(wa.discard_pending(wa.MEMORY, row["id"])) for row in records)
-        return {"ok": count == len(records), "rejected": count}
-    return await scoped_to_thread(profile, write)
-
-
-@router.post("/api/memory/write-approval/{pending_id}/{decision}")
-async def memory_decide(pending_id: str, decision: str, profile: Optional[str] = None):
-    profile = destructive_profile(profile, "Decisão de memória")
-    _pending_id(pending_id)
-    if decision not in {"approve", "reject"}:
-        raise HTTPException(400, detail="Decisão inválida.")
-    def write():
-        from tools import write_approval as wa
-        record = wa.get_pending(wa.MEMORY, pending_id)
-        if record is None:
-            raise HTTPException(404, detail="Memória pendente não encontrada.")
-        if decision == "approve":
-            from tools.memory_tool import load_on_disk_store, apply_memory_pending
-            result = apply_memory_pending(record["payload"], load_on_disk_store())
-            if not result.get("success"):
-                raise HTTPException(409, detail=str(result.get("error") or "Não aplicada."))
-        if not wa.discard_pending(wa.MEMORY, pending_id):
-            raise HTTPException(409, detail="Fila alterada. Revise novamente.")
-        return {"ok": True, "id": pending_id, "decision": decision}
-    return await scoped_to_thread(profile, write)
-
-
-@router.put("/api/memory/write-approval/{pending_id}")
-async def memory_edit_pending(pending_id: str, body: MemoryWriteEditRequest,
-                              profile: Optional[str] = None):
-    profile = destructive_profile(profile, "Editar memória pendente")
-    _pending_id(pending_id)
-    def write():
-        from tools import write_approval as wa
-        try:
-            return {"ok": True, "pending": wa.edit_pending_memory(pending_id, body.content)}
-        except ValueError as exc:
-            raise HTTPException(400, detail=str(exc)) from exc
-    return await scoped_to_thread(profile, write)
-
-
-
 
 def _require_valid_memory_provider_name(name: str) -> None:
     """Reject provider names that could traverse outside the plugin dirs.
@@ -592,6 +538,8 @@ async def setup_memory_provider(name: str, body: MemoryProviderSetupRequest,
     _require_valid_memory_provider_name(name)
 
     def _run():
+        if body.values:
+            config_write_allowed_or_409(f"save memory provider {name} configuration")
         provider = _load_memory_provider(name)
         if provider is None and not _memory_provider_manifest(name):
             # No discoverable plugin directory -> no manifest that could declare
@@ -617,6 +565,7 @@ async def update_memory_provider_config(
     values = body.values or {}
 
     def _run():
+        config_write_allowed_or_409(f"save memory provider {name} configuration")
         if surface == "declared":
             declared = get_provider_config_schema(name)
             if declared is None:

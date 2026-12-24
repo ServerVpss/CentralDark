@@ -86,15 +86,24 @@ test('does not retry when the rcedit binary itself cannot be spawned (ENOENT/EAC
   }
 })
 
-test('stamps the visible CentralDark identity without renaming Hermes.exe', async () => {
+
+test('the Windows PE display name uses CENTRAL DARK and the native ICO without renaming the executable', async () => {
   const { exe, root } = makeDesktopRoot()
+  const calls = []
+
   try {
-    await stampExeIdentity(exe, root, { rcedit: async (target, options) => {
-      assert.equal(target, exe)
-      assert.equal(options.icon, path.join(root, 'assets', 'icon.ico'))
-      assert.equal(options['version-string'].ProductName, 'CentralDark OS')
-      assert.equal(options['version-string'].FileDescription, 'CentralDark OS')
-    } })
+    await stampExeIdentity(exe, root, {
+      rcedit: async (target, options) => calls.push({ target, options }),
+      sleep: async () => {}
+    })
+
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0].target, exe)
+    assert.equal(path.basename(exe), 'Hermes.exe')
+    assert.equal(calls[0].options.icon, path.join(root, 'assets', 'icon.ico'))
+    assert.equal(calls[0].options['version-string'].ProductName, 'CENTRAL DARK')
+    assert.equal(calls[0].options['version-string'].FileDescription, 'CENTRAL DARK')
+    assert.equal(calls[0].options['version-string'].CompanyName, 'Nous Research')
   } finally {
     fs.rmSync(root, { recursive: true, force: true })
   }

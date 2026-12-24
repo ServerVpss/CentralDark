@@ -12,8 +12,7 @@ from agent.i18n import t
 def hermes_home(tmp_path, monkeypatch):
     from pathlib import Path
 
-    from hermes_cli import goals
-
+    from hermes_cli.goals import manager as goals
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
@@ -27,7 +26,7 @@ def test_dock_paints_goal_on_top_and_queue_last_and_follows_their_lifecycle(herm
     from cli import _VoiceInputMessage
     from hermes_cli.cli_subagent_monitor import SubagentMonitor
     from hermes_cli.goals import GoalManager
-    from tools.process_registry_notifications import TimelineNotification
+    from agent.completion_notices.rendering import TimelineNotification
 
     mgr = GoalManager(session_id="sid-a", default_max_turns=20)
     mgr.set("ship the dock feature")
@@ -97,7 +96,7 @@ def test_dock_drops_the_prompt_a_turn_takes_from_the_queue_before_the_turn_runs(
     seen = []
     for attr, value in {"_pending_resume_sessions": [], "_typed_voice_stop": lambda t: False,
                         "handle_bang_shell": lambda t: False, "_turn_summary_begin": lambda: None,
-                        "_tui_after_turn": lambda: None, "_app": SimpleNamespace(invalidate=lambda: None),
+                        "_tui_after_turn": lambda **kwargs: None, "_app": SimpleNamespace(invalidate=lambda: None),
                         "chat": Mock(side_effect=lambda *a, **k: seen.append(list(monitor.queued)))}.items():
         setattr(cli, attr, value)
     cli._tui_process_one_input(cli._pending_input.get_nowait())
@@ -156,27 +155,3 @@ def test_dock_repaints_a_goal_a_tool_changed_mid_turn(hermes_home):
     _HANDLERS["session.control.update"](agent, {"control": {}}, None, {})
     assert dock.refresh() and "1 subgoal" in dock.dock_text(columns=80, rows=40).splitlines()[0]
     assert cli._automation_stale is False
-
-
-def test_goal_dock_portuguese_is_display_only(hermes_home, monkeypatch):
-    from agent import i18n
-    from hermes_cli.cli_session_dock import goal_line
-    from hermes_cli.goals import GoalManager
-
-    mgr = GoalManager(session_id="pt-goal", default_max_turns=20)
-    mgr.set("Preservar o Goal literal")
-    cli = SimpleNamespace(session_id="pt-goal", _goal_manager=mgr)
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    assert goal_line(cli) == "⊙ Missão em andamento · 0/20 ciclos — Preservar o Goal literal"
-    assert mgr.status_line() == "⊙ Goal (active, 0/20 turns): Preservar o Goal literal"
-
-    reason = "judged unachievable: CI obrigatório pendente"
-    mgr.pause(reason)
-    assert goal_line(cli) == (
-        "⏸ Missão pausada · 0/20 ciclos — Impedimento identificado: "
-        "CI obrigatório pendente — Preservar o Goal literal"
-    )
-    assert mgr.state.paused_reason == reason
-    assert mgr.state.status == "paused"
-    monkeypatch.setattr(i18n, "get_language", lambda: "en")
-    assert goal_line(cli) == mgr.status_line()

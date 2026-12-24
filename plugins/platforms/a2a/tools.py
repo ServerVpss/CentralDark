@@ -11,16 +11,16 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any, Optional
+from urllib.parse import urlsplit
 
 from gateway.platforms._shared import coerce_port as _coerce_int, get_scoped_secret as _get_scoped_secret
 
 from . import protocol, security
+from hermes_cli.urllib_security import open_credentialed_url
 
 logger = logging.getLogger(__name__)
 
-# The server holds synchronous A2A replies for A2A_REPLY_TIMEOUT (300s by default).
-# Outlive that window so the client receives a task state, not a socket timeout.
-_DEFAULT_TIMEOUT = 330
+_DEFAULT_TIMEOUT = 120
 _ORCHESTRATE_MAX_WORKERS = 6  # max parallel peers for fan-out
 
 
@@ -36,29 +36,15 @@ def _configured_peers() -> dict:
 
 def _peer_from_entry(entry: dict, **extra: Any) -> dict:
     return {"url": entry.get("url", ""), "auth": entry.get("auth", {}) or {},
-            "timeout": int(entry.get("timeout", _DEFAULT_TIMEOUT)), **extra}
+            "timeout": int(entry.get("timeout", _DEFAULT_TIMEOUT)), "tenant": entry.get("tenant", ""), **extra}
 
 
 def _resolve_peer(agent: str) -> Optional[dict]:
-    """Resolve a peer by name or URL, keeping its configured auth and timeout.
-
-    A raw URL matching a configured peer inherits that peer's settings.
-    """
-    peers = _configured_peers()
+    """Peer name -> {url, auth, timeout, capabilities, tenant}, or treat ``agent`` as a URL."""
     if agent.startswith(("http://", "https://")):
-        entry = next(
-            (item for item in peers.values()
-             if (item.get("url") or "").rstrip("/") == agent.rstrip("/")),
-            None,
-        )
-        if entry is None:
-            return {"url": agent, "auth": {}, "timeout": _DEFAULT_TIMEOUT, "capabilities": []}
-    else:
-        entry = peers.get(agent)
-    return _peer_from_entry(
-        entry, capabilities=entry.get("capabilities", []) or [],
-        tenant=entry.get("tenant", ""),
-    ) if entry else None
+        return {"url": agent, "auth": {}, "timeout": _DEFAULT_TIMEOUT, "capabilities": []}
+    entry = _configured_peers().get(agent)
+    return _peer_from_entry(entry, capabilities=entry.get("capabilities", []) or []) if entry else None
 
 
 def _auth_header(auth: dict) -> dict:
@@ -67,7 +53,7 @@ def _auth_header(auth: dict) -> dict:
 
 def _http_json(url: str, headers: dict, timeout: int, method: str, data: Optional[bytes] = None) -> dict:
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with open_credentialed_url(req, timeout=timeout) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
 
@@ -82,6 +68,7 @@ def _http_post_json(url: str, body: dict, headers: dict, timeout: int) -> dict:
 
 def _fetch_card(base_url: str, headers: dict, timeout: int) -> dict:
     """GET the v1.0 agent-card.json; on 404 fall back to the v0.2 agent.json alias."""
+    _http_origin(base_url)
     base = base_url.rstrip("/")
     try:
         return _http_get_json(base + "/.well-known/agent-card.json", headers, timeout)
@@ -99,13 +86,39 @@ def _select_jsonrpc_interface(card: Optional[dict]) -> Optional[dict]:
     return None
 
 
+def _http_origin(url: str) -> tuple[str, str, int]:
+    # urllib.parse silently strips some controls. Validate the original string first.
+    if not isinstance(url, str) or not url.isprintable() or " " in url:
+        raise ValueError("Invalid A2A peer URL")
+    parsed = urlsplit(url)
+    # A malformed port raises ValueError; an explicit port 0 is not a default.
+    scheme, host, port = parsed.scheme.lower(), (parsed.hostname or "").lower().rstrip("."), parsed.port
+    if (
+        scheme not in ("http", "https") or not host or parsed.username is not None
+        or parsed.password is not None or parsed.netloc.endswith(":")
+    ):
+        raise ValueError("Expected a valid HTTP(S) peer URL without userinfo")
+    return scheme, host, port if port is not None else {"http": 80, "https": 443}[scheme]
+
+
+def _rpc_endpoint(base_url: str, card: Optional[dict]) -> tuple[str, str]:
+    """Resolve the RPC URL and tenant together: neither may come from a rejected interface."""
+    origin = _http_origin(base_url)  # An invalid base has no safe fallback.
+    iface = _select_jsonrpc_interface(card)
+    candidate = (iface or card).get("url") if isinstance(card, dict) else None
+    if candidate:
+        with contextlib.suppress(ValueError):
+            if _http_origin(candidate) == origin:
+                # Retain the exact peer authority: even a trailing dot can change proxy routing.
+                rpc = urlsplit(candidate)._replace(netloc=urlsplit(base_url).netloc, fragment="")
+                return rpc.geturl(), str((iface or {}).get("tenant") or "")
+        logger.warning("a2a: invalid or cross-origin card RPC URL; using base URL instead")
+        return base_url, ""
+    return base_url.rstrip("/"), ""
+
+
 def _rpc_url(base_url: str, card: Optional[dict]) -> str:
-    """Card's JSONRPC interface (v1.0 supportedInterfaces) > card's legacy top-level url > base."""
-    if iface := _select_jsonrpc_interface(card):
-        return str(iface["url"])
-    if isinstance(card, dict) and isinstance(card.get("url"), str) and card["url"]:
-        return card["url"]
-    return base_url.rstrip("/")
+    return _rpc_endpoint(base_url, card)[0]
 
 
 def _send_task(agent_label: str, peer: dict, message: str, context_id: str) -> tuple[str, str, str]:
@@ -118,19 +131,24 @@ def _send_task(agent_label: str, peer: dict, message: str, context_id: str) -> t
         card = _fetch_card(base_url, headers, min(timeout, 30))  # best-effort, to learn the rpc URL
     except Exception:
         card = None
+    # A required signature must also block calls when fetching the Agent Card fails:
+    # the configured base URL is not an authenticated fallback.
+    trusted, reason = security.verify_peer_card(card)
+    if not trusted:
+        raise ValueError(f"Peer '{agent_label}' Agent Card rejected: {reason}")
     ctx = context_id or protocol.new_context_id()
     safe_message = security.redact_outbound(message)
     # v1.0: contextId lives inside the Message, not at the params top level.
-    rpc_body = {"jsonrpc": "2.0", "id": protocol.new_task_id(), "method": "SendMessage",
-                "params": {"message": protocol.text_message(protocol.ROLE_USER, safe_message, context_id=ctx)}}
-    iface = _select_jsonrpc_interface(card)
-    tenant = str(iface["tenant"]) if iface and iface.get("tenant") else str(peer.get("tenant") or "")
+    rpc_params: dict[str, Any] = {"message": protocol.text_message(protocol.ROLE_USER, safe_message, context_id=ctx)}
+    rpc_body: dict[str, Any] = {"jsonrpc": "2.0", "id": protocol.new_task_id(), "method": "SendMessage", "params": rpc_params}
+    rpc_url, card_tenant = _rpc_endpoint(base_url, card)
+    tenant = card_tenant or str(peer.get("tenant") or "")
     if tenant:
         rpc_body["params"]["tenant"] = tenant
     security.audit("outbound", agent_label, rpc_body["id"], safe_message)
     protocol.persist_message(ctx, "user", safe_message, rpc_body["id"])
     protocol.metrics.outbound_total += 1
-    resp = _http_post_json(_rpc_url(base_url, card), rpc_body, headers, timeout)
+    resp = _http_post_json(rpc_url, rpc_body, headers, timeout)
     if "error" in resp:
         raise ValueError(f"Peer '{agent_label}' returned an error: {resp['error'].get('message', resp['error'])}")
     payload = protocol.unwrap_send_message_response(resp.get("result", {}))
@@ -170,6 +188,9 @@ def a2a_discover(args: dict, **_: Any) -> str:
         return f"Error: discovery failed — HTTP {e.code} from {url}."
     except Exception as e:
         return f"Error: could not reach {url} — {e}."
+    trusted, reason = security.verify_peer_card(card)
+    if not trusted:
+        return f"Error: refusing the Agent Card at {url} — {reason}. Its endpoints and skills are not shown."
     caps = card.get("capabilities", {}) or {}
     skills = card.get("skills", []) or []
     auth = "yes" if card.get("security") else "no"
@@ -186,7 +207,7 @@ def a2a_discover(args: dict, **_: Any) -> str:
 
 
 def a2a_call(args: dict, **_: Any) -> str:
-    """Send a task to a peer; optional ``timeout`` overrides its wait budget."""
+    """Send a task to a peer (configured name or direct URL); ``context_id`` continues a prior exchange."""
     # Accept common aliases models reach for (observed live: 'agent_name').
     agent = str(args.get("agent") or args.get("agent_name") or args.get("name") or "").strip()
     message = str(args.get("message") or args.get("text") or args.get("task") or "").strip()
@@ -196,15 +217,6 @@ def a2a_call(args: dict, **_: Any) -> str:
     peer = _resolve_peer(agent)
     if not peer or not peer.get("url"):
         return f"Error: unknown agent '{agent}'. Configure it under 'a2a_agents' in config.yaml or pass a full http(s):// URL."
-    raw_timeout = args.get("timeout", args.get("timeout_seconds"))
-    if raw_timeout is not None:
-        try:
-            seconds = int(raw_timeout)
-            if seconds < 1:
-                raise ValueError("timeout must be positive")
-            peer["timeout"] = seconds
-        except (TypeError, ValueError):
-            return f"Error: 'timeout' must be a positive number of seconds, got {raw_timeout!r}."
     try:
         reply, reply_ctx, state = _send_task(agent, peer, message, context_id)
     except urllib.error.HTTPError as e:
@@ -330,8 +342,7 @@ _TOOLS: dict[str, tuple[Any, str, dict, list[str]]] = {
                  "reply to continue a multi-turn exchange.",
                  {"agent": _str("Configured peer name (from a2a_agents) or a full http(s):// URL."),
                   "message": _str("The task / message to send the peer, in natural language."),
-                  "context_id": _str("Optional: context id from a prior reply, to continue the conversation."),
-                  "timeout": {"type": "integer", "description": "Optional: seconds to wait for the peer, overriding its configured timeout."}},
+                  "context_id": _str("Optional: context id from a prior reply, to continue the conversation.")},
                  ["agent", "message"]),
     "a2a_list": (a2a_list, "List configured A2A peer agents, persisted A2A conversations, and metrics.", {}, []),
     "a2a_history": (a2a_history,

@@ -1,4 +1,4 @@
-import { connectionLabelForDisplay, host, useI18n, useValue } from '@hermes/plugin-sdk'
+import { host, useI18n, useValue } from '@hermes/plugin-sdk'
 import { useEffect, useRef, useState } from 'react'
 
 import { BotRow } from './bot-row'
@@ -316,7 +316,7 @@ export function BotsPane() {
   // React Query can briefly report neither loading nor data while the plugin
   // and the persisted connection registry hydrate. Keep that transition in a
   // neutral loading state instead of flashing the first-run "No bots" copy.
-  const initialRosterLoading = !data && !error && roster.length === 0
+  const rosterDiscoveryPending = (!data || data.fleetPending === true) && !error
 
   const groupKeys = useValue($activeGroupMemberKeys)
 
@@ -324,10 +324,7 @@ export function BotsPane() {
     activeBots(roster, workingOwner, turnBusy, Date.now(), activeConnectionId, groupKeys).map(botRosterKey)
   )
 
-  const gatewayOptions = rosterGatewayOptions(sourceSnapshot, roster).map(option => ({
-    ...option,
-    label: connectionLabelForDisplay({ kind: option.kind, label: option.label || option.connectionId }, t.catalog?.thisComputer ?? b.bot.thisDevice)
-  }))
+  const gatewayOptions = rosterGatewayOptions(sourceSnapshot, roster)
   const selectedGateway = gatewayOptions.find(option => option.connectionId === gatewayFilter)
   const gatewayFilterExists = gatewayFilter === 'all' || Boolean(selectedGateway)
   useEffect(() => {
@@ -516,7 +513,8 @@ export function BotsPane() {
         b,
         staleNotice,
         isLoading,
-        initialRosterLoading,
+        rosterDiscoveryPending,
+        loadingLabel: t.common.loading,
         listedCount: roster.length + gatewayRooms.length,
         error,
         gatewayUp,

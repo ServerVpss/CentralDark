@@ -89,24 +89,12 @@ apps/
 !apps/shared/**
 !apps/desktop/
 !apps/desktop/**
-# Browser renderer imports the installer brand and DEV release feed.
-!apps/bootstrap-installer/
-apps/bootstrap-installer/**
-!apps/bootstrap-installer/package.json
-!apps/bootstrap-installer/scripts/
-!apps/bootstrap-installer/scripts/release-feed-dev.ts
-!apps/bootstrap-installer/src/
-!apps/bootstrap-installer/src/**
 apps/desktop/dist/
 apps/desktop/dist-webapp/
 apps/desktop/build/
 apps/desktop/release/
 # The negations above override the global dependency and secret rules.
 apps/**/node_modules
-apps/bootstrap-installer/**/.env
-apps/bootstrap-installer/**/.env.*
-apps/bootstrap-installer/**/*.pem
-apps/bootstrap-installer/**/*.key
 apps/desktop/**/.env
 apps/desktop/**/.env.*
 apps/desktop/**/.vite
@@ -122,7 +110,9 @@ apps/desktop/**/*.key
 # Test suite — not shipped in production images
 tests/
 
-# Documentation site (Docusaurus)
+# Documentation site — apps/docs/ is excluded by the `apps/` pattern above
+# (only apps/shared and apps/desktop are re-included for the Webapp build).
+# Exclude the legacy compatibility copy and old local build outputs too.
 website/
 
 # Keep the source artwork needed by web's icon-generation prebuild.

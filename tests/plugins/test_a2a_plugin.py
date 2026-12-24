@@ -25,14 +25,7 @@ from types import SimpleNamespace
 import pytest
 
 from plugins.platforms.a2a import protocol, security, tools
-
-
-def _free_port() -> int:
-    s = socket.socket()
-    s.bind(("127.0.0.1", 0))
-    port = s.getsockname()[1]
-    s.close()
-    return port
+from tests.loopback_ports import listen_port as _free_port
 
 
 # --------------------------------------------------------------------------
@@ -315,6 +308,15 @@ class TestAudit:
         assert rec["peer"] == "peer-y"
         assert rec["task_id"] == "task-1"
 
+    @pytest.mark.parametrize("move", ("delete", "rename"))
+    def test_audit_skips_a_deleted_or_renamed_profile_home(self, monkeypatch, tmp_path, move):
+        from tests.fixtures.dead_profile_home import dead_named_home
+
+        home = dead_named_home(tmp_path, move)
+        monkeypatch.setenv("HERMES_HOME", str(home))
+        security.audit("inbound", "peer-y", "task-1", "hello world")  # never raises
+        assert not home.exists()
+
 
 # --------------------------------------------------------------------------
 # Protocol v1.0 shapes
@@ -489,6 +491,19 @@ class TestPersistence:
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         assert protocol.load_conversation("nope") == []
 
+    @pytest.mark.parametrize("move", ("delete", "rename"))
+    def test_persist_skips_a_deleted_or_renamed_profile_home(self, monkeypatch, tmp_path, move):
+        """Every security.audit() call is followed by persist_message(): both must skip a dead home."""
+        from tests.fixtures.dead_profile_home import dead_named_home
+
+        home = dead_named_home(tmp_path, move)
+        monkeypatch.setenv("HERMES_HOME", str(home))
+        monkeypatch.setattr(tools, "_fetch_card", lambda *a: None)
+        monkeypatch.setattr(tools, "_http_post_json", lambda url, body, *a: {"result": protocol.build_task(
+            "task-1", "ctx-abc", protocol.STATE_COMPLETED, "ok")})
+        assert tools._send_task("peer", {"url": "http://peer.example"}, "hello", "ctx-abc")[0] == "ok"
+        assert not home.exists()
+
     def test_a2a_history_tool_recalls_conversation(self, monkeypatch, tmp_path):
         """load_conversation is wired to production via the a2a_history tool."""
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -570,66 +585,16 @@ class TestClientTools:
 
     def test_rpc_url_prefers_supported_interfaces(self):
         card = {
-            "url": "http://legacy:1/",
+            "url": "http://base:3/legacy",
             "supportedInterfaces": [
-                {"url": "http://v1:2/", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"},
+                {"url": "http://base:3/v1", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"},
             ],
         }
-        assert tools._rpc_url("http://base:3", card) == "http://v1:2/"
-        assert tools._rpc_url("http://base:3", {"url": "http://legacy:1/"}) == "http://legacy:1/"
+        assert tools._rpc_url("http://base:3", card) == "http://base:3/v1"
+        assert tools._rpc_url("http://base:3", {"url": "http://base:3/legacy"}) == "http://base:3/legacy"
         assert tools._rpc_url("http://base:3/", None) == "http://base:3"
 
 
-    def test_default_timeout_exceeds_server_reply_window(self):
-        assert tools._DEFAULT_TIMEOUT > 300
-
-    def test_call_timeout_override(self, monkeypatch):
-        monkeypatch.setattr(tools, "_load_config",
-                            lambda: {"a2a_agents": {"r": {"url": "http://localhost:9999", "timeout": 5}}})
-        monkeypatch.setattr(tools, "_http_get_json", lambda url, headers, timeout: None)
-        captured = {}
-
-        def fake_post(url, body, headers, timeout):
-            captured["timeout"] = timeout
-            return protocol.jsonrpc_result(
-                body["id"], protocol.build_task("t", "ctx", protocol.STATE_COMPLETED, "reply"),
-            )
-
-        monkeypatch.setattr(tools, "_http_post_json", fake_post)
-        assert "reply" in tools.a2a_call({"agent": "r", "message": "hi", "timeout": 330})
-        assert captured["timeout"] == 330
-
-    def test_call_timeout_rejects_invalid_value(self, monkeypatch):
-        monkeypatch.setattr(tools, "_load_config",
-                            lambda: {"a2a_agents": {"r": {"url": "http://localhost:9999"}}})
-        for value in ("soon", 0, -1):
-            result = tools.a2a_call({"agent": "r", "message": "hi", "timeout": value})
-            assert "Error:" in result and "timeout" in result
-
-    def test_raw_url_inherits_named_peer_auth_and_timeout(self, monkeypatch):
-        monkeypatch.setattr(tools, "_load_config", lambda: {"a2a_agents": {"r": {
-            "url": "http://localhost:9999", "timeout": 777,
-            "auth": {"type": "bearer", "token": "dummy-test-token"},
-        }}})
-        monkeypatch.setattr(tools, "_http_get_json", lambda url, headers, timeout: None)
-        captured = {}
-
-        def fake_post(url, body, headers, timeout):
-            captured.update(headers=headers, timeout=timeout)
-            return protocol.jsonrpc_result(
-                body["id"], protocol.build_task("t", "ctx", protocol.STATE_COMPLETED, "reply"),
-            )
-
-        monkeypatch.setattr(tools, "_http_post_json", fake_post)
-        assert "reply" in tools.a2a_call({"agent": "http://localhost:9999/", "message": "hi"})
-        assert captured["timeout"] == 777
-        assert captured["headers"].get("Authorization") == "Bearer dummy-test-token"
-
-    def test_unknown_url_uses_default_without_auth(self, monkeypatch):
-        monkeypatch.setattr(tools, "_load_config", lambda: {"a2a_agents": {}})
-        peer = tools._resolve_peer("http://localhost:9998")
-        assert peer["timeout"] == tools._DEFAULT_TIMEOUT
-        assert peer["auth"] == {}
 
 class TestRegistryDispatchConvention:
     """Tools must accept the args-as-dict positional that registry.dispatch
@@ -1521,7 +1486,12 @@ class TestMultiAgentRouting:
     def test_path_routed_agent_card_uses_prefix_and_canonical_path(self, monkeypatch):
         from plugins.platforms.a2a.adapter import A2AAdapter
         from gateway.config import PlatformConfig
+        from tools.registry import registry
 
+        # The card asks the process-wide tool registry first; an earlier file in a
+        # pooled worker leaves real toolsets there ("web"), which narrows the skills
+        # to {"web"}. Pin the no-registry case so the configured capabilities apply.
+        monkeypatch.setattr(registry, "get_registered_toolset_names", list)
         adapter = A2AAdapter(PlatformConfig(enabled=True, extra={
             "agents": {
                 "research": {
@@ -1640,7 +1610,7 @@ class TestMultiAgentRouting:
 
         monkeypatch.setenv("A2A_MAX_PINGPONG_TURNS", "2")
         persisted = []
-        monkeypatch.setattr(protocol, "persist_message", lambda context_id, role, text, task_id="", input_id="": persisted.append(role))
+        monkeypatch.setattr(protocol, "persist_message", lambda context_id, role, text, task_id="", input_id="", **_kw: persisted.append(role))
         adapter = A2AAdapter(PlatformConfig(enabled=True, extra={
             "agents": {"dev": {"profile": "dev", "tenant": "dev"}}
         }))

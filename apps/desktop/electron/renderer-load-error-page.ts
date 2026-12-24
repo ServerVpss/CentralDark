@@ -60,13 +60,20 @@ function escapeInlineScriptJson(value: string): string {
     .replace(/\u2029/g, '\\u2029')
 }
 
+// Chromium refuses a data: document's navigation to a file: URL ("Not allowed to load local
+// resource"), so on a packaged install the page's own location.replace never leaves the error
+// page. Each click therefore also sets a title starting with this prefix (unique per click, so a
+// second click after a failed reload is seen too), and the main process, which may load any URL,
+// performs the reload when it sees one; see armMainProcessReload.
+export const RELOAD_REQUEST_TITLE = 'hermes-recovery:reload'
+
 function reloadButtonJs(details: RendererLoadErrorDetails): string {
   const target = details.reloadUrl
-    ? `location.replace(${escapeInlineScriptJson(JSON.stringify(details.reloadUrl))})`
+    ? `{ document.title = ${JSON.stringify(RELOAD_REQUEST_TITLE)} + Date.now(); location.replace(${escapeInlineScriptJson(JSON.stringify(details.reloadUrl))}) }`
     : 'location.reload()'
 
   return (
-    '<button id="reload" type="button">Recarregar</button>\n' +
+    '<button id="reload" type="button">Reload</button>\n' +
     `  <script>document.getElementById("reload").addEventListener("click", () => ${target})</script>`
   )
 }
@@ -89,9 +96,9 @@ function missingAssetsList(missingAssets?: string[]): string {
   const items = assets.map(asset => `<li><code>${escapeHtml(asset)}</code></li>`).join('')
 
   return (
-    `<p>Faltam ${missingAssets!.length} arquivo(s) de módulo da interface gráfica ` +
-    `(mostrando os primeiros ${assets.length}) — a última atualização substituiu o aplicativo enquanto ` +
-    `seus arquivos estavam bloqueados.</p><ul>${items}</ul>`
+    `<p>The renderer bundle is missing ${missingAssets!.length} module file(s) ` +
+    `(first ${assets.length} shown) — the last update replaced the app while ` +
+    `its files were locked.</p><ul>${items}</ul>`
   )
 }
 
@@ -104,13 +111,17 @@ export function buildRendererLoadErrorPage(details: RendererLoadErrorDetails = {
   const code =
     details.errorCode === undefined || details.errorCode === null ? '' : ` (${escapeHtml(details.errorCode)})`
 
-  const title = escapeHtml(details.title || 'O Instinto Superior não conseguiu iniciar a interface gráfica')
-  const description = escapeHtml(details.errorDescription || 'Não foi possível carregar a interface gráfica.')
+  const title = escapeHtml(details.title || 'Hermes couldn\u2019t start the desktop UI')
+  const description = escapeHtml(details.errorDescription || 'The desktop renderer failed to load.')
   const url = details.url ? `<p><code>${escapeHtml(details.url)}</code></p>` : ''
-  const repair = details.repairHint ? `<p>Para reparar, execute: <code>hermes desktop --force-build</code></p>` : ''
+  const repair = details.repairHint ? `<p>Repair with: <code>${escapeHtml(details.repairHint)}</code></p>` : ''
+  // Only a broken install is repaired by rebuilding; a terminated UI process just needs a restart.
+  const retry = details.repairHint
+    ? `check <code>logs/desktop.log</code> and try\n  <code>${escapeHtml(details.repairHint)}</code>, then restart the app.`
+    : 'check <code>logs/desktop.log</code> and restart the app.'
 
   return `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
@@ -165,8 +176,7 @@ export function buildRendererLoadErrorPage(details: RendererLoadErrorDetails = {
   ${url}
   ${missingAssetsList(details.missingAssets)}
   ${repair}
-  <p>Se o problema persistir, consulte <code>logs/desktop.log</code> e execute
-  <code>hermes desktop --force-build</code>, depois reinicie o aplicativo.</p>
+  <p>If this keeps happening, ${retry}</p>
   ${reloadButtonJs(details)}
 </main>
 </body>
@@ -176,6 +186,41 @@ export function buildRendererLoadErrorPage(details: RendererLoadErrorDetails = {
 /** Minimal structural surface of BrowserWindow used here. */
 export interface LoadErrorWindowLike {
   loadURL: (url: string) => Promise<unknown>
+  webContents?: {
+    on: (
+      event: 'page-title-updated',
+      listener: (event: { preventDefault: () => void }, title: string) => void
+    ) => unknown
+  }
+}
+
+// The URL each window's error page reloads to. One listener per window, installed on the first
+// error page; a later page replaces the target, so repeated failures never stack listeners.
+const reloadTargets = new WeakMap<object, string>()
+
+function armMainProcessReload(win: LoadErrorWindowLike, reloadUrl: string): void {
+  const contents = win.webContents
+
+  if (!contents) {
+    return
+  }
+
+  if (!reloadTargets.has(contents)) {
+    contents.on('page-title-updated', (event, title) => {
+      if (!title.startsWith(RELOAD_REQUEST_TITLE)) {
+        return
+      }
+
+      event.preventDefault()
+      const target = reloadTargets.get(contents)
+
+      if (target) {
+        void win.loadURL(target).catch(() => undefined)
+      }
+    })
+  }
+
+  reloadTargets.set(contents, reloadUrl)
 }
 
 const DATA_URL_PREFIX = 'data:text/html;charset=utf-8,'
@@ -190,6 +235,10 @@ export async function loadRendererLoadErrorPage(
   details: RendererLoadErrorDetails = {}
 ): Promise<void> {
   const url = `${DATA_URL_PREFIX}${encodeURIComponent(buildRendererLoadErrorPage(details))}`
+
+  if (details.reloadUrl) {
+    armMainProcessReload(win, details.reloadUrl)
+  }
 
   try {
     await win.loadURL(url)

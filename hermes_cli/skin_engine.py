@@ -57,16 +57,8 @@ def _wings(*glyphs) -> list[list[str]]:
 
 
 # Branding shared by every Hermes-named built-in (mono/daylight override help_header).
-# Keep the legacy Python identifier and skin ids for compatibility. Only the
-# human-facing identity of the existing terminal is now CentralDark.
-_HERMES_BRANDING: dict[str, str] = {
-    **_branding("Hermes", "☤", "Goodbye! ☤", prompt="❯"),
-    "agent_name": "CentralDark · Terminal",
-    "welcome": "CentralDark · Terminal pronto. Digite sua mensagem ou /help para comandos.",
-    "goodbye": "Até logo.",
-    "response_label": " ✦ CentralDark · Agente ",
-    "help_header": "COMANDOS DISPONÍVEIS",
-}
+_HERMES_BRANDING: dict[str, str] = _branding(
+    "Hermes", "☤", "Goodbye! ☤", prompt="❯", help_header="(^_^)? Available Commands")
 
 _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
     "default": {
@@ -350,7 +342,7 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
     }}
 
 _active_skin: Optional[SkinConfig] = None
-_active_skin_name: str = "central-dark"
+_active_skin_name: str = "default"
 # Routed multiplex profiles: (name, skin) per home key. ``display.skin`` and ``<home>/skins/*.yaml``
 # are per profile, and the relay display name / TUI skin payload are read under each profile's
 # override — one module slot would be last-writer-wins across profiles. Unscoped keeps the module slot.
@@ -372,13 +364,6 @@ def _profile_config() -> dict:
 
 def _skins_dir() -> Path:
     return get_hermes_home() / "skins"
-
-
-def _bundled_skins_dir() -> Path:
-    """Return skins shipped with this source tree, when present."""
-    from hermes_cli._startup_fast import project_root_str
-
-    return Path(project_root_str()) / "skins"
 
 
 def _load_skin_from_yaml(path: Path) -> Optional[dict[str, Any]]:
@@ -424,32 +409,22 @@ def _build_skin_config(data: dict[str, Any]) -> SkinConfig:
 
 
 def list_skins() -> list[dict[str, str]]:
-    """List built-in, bundled, and user-installed skins; user skins win by name."""
+    """List all available skins (built-in + user-installed); user skins never shadow built-ins."""
     result = [{"name": name, "description": data.get("description", ""), "source": "builtin"}
               for name, data in _BUILTIN_SKINS.items()]
-    bundled_path = _bundled_skins_dir()
-    for f in sorted(bundled_path.glob("*.yaml")) if bundled_path.is_dir() else ():
-        data = _load_skin_from_yaml(f)
-        if data and not any(s["name"] == data.get("name", f.stem) for s in result):
-            result.append({"name": data.get("name", f.stem), "description": data.get("description", ""),
-                           "source": "bundled"})
     skins_path = _skins_dir()
     for f in sorted(skins_path.glob("*.yaml")) if skins_path.is_dir() else ():
         data = _load_skin_from_yaml(f)
-        if data:
-            name = data.get("name", f.stem)
-            result = [s for s in result if s["name"] != name]
-            result.append({"name": name, "description": data.get("description", ""), "source": "user"})
+        if data and not any(s["name"] == data.get("name", f.stem) for s in result):
+            result.append({"name": data.get("name", f.stem), "description": data.get("description", ""),
+                           "source": "user"})
     return result
 
 
 def load_skin(name: str) -> SkinConfig:
-    """Load a skin by name: user, bundled, built-in, then default."""
+    """Load a skin by name: user skins first, then built-in, then default."""
     user_file = _skins_dir() / f"{name}.yaml"
     data = _load_skin_from_yaml(user_file) if user_file.is_file() else None
-    if not data:
-        bundled_file = _bundled_skins_dir() / f"{name}.yaml"
-        data = _load_skin_from_yaml(bundled_file) if bundled_file.is_file() else None
     if not data and name not in _BUILTIN_SKINS:
         logger.warning("Skin '%s' not found, using default", name)
     return _build_skin_config(data or _BUILTIN_SKINS.get(name) or _BUILTIN_SKINS["default"])
@@ -488,15 +463,20 @@ def get_active_skin_name() -> str:
     home_key = _routed_home_key()
     if home_key is not None:
         entry = _active_skin_by_home.get(home_key)
-        return entry[0] if entry else "central-dark"
+        return entry[0] if entry else "default"
     return _active_skin_name
+
+
+def configured_skin_name(config: object) -> str:
+    """Normalized ``display.skin`` setting (``"default"`` when config, display, or skin is malformed)."""
+    display = config.get("display") if isinstance(config, dict) else None
+    skin_name = display.get("skin", "default") if isinstance(display, dict) else "default"
+    return skin_name.strip() if isinstance(skin_name, str) and skin_name.strip() else "default"
 
 
 def init_skin_from_config(config: dict) -> None:
     """Initialize the active skin from CLI config at startup."""
-    display = config.get("display") or {}
-    skin_name = display.get("skin", "central-dark") if isinstance(display, dict) else "central-dark"
-    set_active_skin(skin_name.strip() if isinstance(skin_name, str) and skin_name.strip() else "central-dark")
+    set_active_skin(configured_skin_name(config))
 
 
 def _active_branding(key: str, fallback: str) -> str:

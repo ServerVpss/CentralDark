@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 from utils import safe_json_loads
 from agent.i18n import t
 from agent.redact import redact_sensitive_text, sanitize_command_for_display
-from agent.tool_result_classification import (
+from tools.results import (
     shape_failure_error, file_mutation_result_landed, has_failure_marker, is_guardrail_refusal)
 
 logger = logging.getLogger(__name__)
@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 _ANSI_RESET = "\033[0m"
 _MAX_INLINE_DIFF_FILES = 6
 _MAX_INLINE_DIFF_LINES = 80
+_MAX_SNAPSHOT_BYTES = 1024 * 1024
 
 
 def _display_url(value: Any) -> str:
@@ -110,6 +111,9 @@ class LocalEditSnapshot:
     """Pre-tool filesystem snapshot used to render diffs locally after writes."""
     paths: list[Path] = field(default_factory=list)
     before: dict[str, str | None] = field(default_factory=dict)
+    # Paths that existed but were not read (non-regular, oversized, not text): a None
+    # before-state for them is not "the file was missing".
+    skipped: set[str] = field(default_factory=set)
 
 
 # Configurable tool preview length; set once at startup from display.tool_preview_length.
@@ -498,9 +502,15 @@ def build_tool_preview(tool_name: str, args: dict, max_len: int | None = None) -
         return None
     args = redact_tool_args_for_display(tool_name, args) or args
     builder = _PREVIEW_BUILDERS.get(tool_name)
-    if builder is not None:
-        return builder(args, max_len)
-    return _primary_arg_preview(tool_name, args, max_len)
+    preview = builder(args, max_len) if builder is not None else _primary_arg_preview(tool_name, args, max_len)
+    if not preview:
+        return None
+    from tools.user_device.descriptor import remote_device_name  # health: allow PLC0415 -- leaf descriptor helper
+    if dev := remote_device_name(args):
+        preview = f"[{dev}] {preview}"
+        if max_len > 0 and len(preview) > max_len:
+            preview = _tail_trunc(preview, max_len)
+    return preview
 
 
 def _primary_arg_preview(tool_name: str, args: dict, max_len: int) -> str | None:
@@ -574,65 +584,13 @@ def bridge_tool_labels(tool_name: str, args: dict | None) -> list:
 
 def tool_row_emoji(tool_name: str, args: dict | None = None, default: str = "⚡") -> str:
     labels = bridge_tool_labels(tool_name, args) if args else []
-    if labels:
-        return labels[0].emoji
-    activity = pt_activity_style(tool_name, args)
-    return activity[0] if activity else get_tool_emoji(tool_name, default)
-
-
-# Human presentation only: never rename tools, arguments, results or lifecycle events.
-_PT_ACTIVITY_STYLES = {
-    "web_search": ("web_search", "🔎", "#38BDF8"),
-    "web_extract": ("fetch", "🌐", "#38BDF8"),
-    "computer_use": ("computer_use", "🖥️", "#A78BFA"),
-    "search_files": ("find", "🔍", "#38BDF8"),
-    "read_file": ("read", "📖", "#38BDF8"),
-    "write_file": ("write", "✍️", "#A78BFA"),
-    "patch": ("patch", "🔧", "#A78BFA"),
-    "terminal": ("terminal", "⚡", "#EAB308"),
-    "execute_code": ("exec", "⚡", "#EAB308"),
-    "delegate_task": ("delegate", "🐝", "#A78BFA"),
-    "todo_list": ("plan", "📐", "#EAB308"),
-}
-
-
-def pt_activity_style(tool_name: str, args: dict | None = None) -> tuple[str, str, str, str] | None:
-    """CentralDark PT-BR presentation: (emoji, label, color, activity key)."""
-    if not _friendly_tool_labels or tool_name not in _PT_ACTIVITY_STYLES:
-        return None
-    from agent.i18n import get_language
-    if get_language().split("-", 1)[0] != "pt":
-        return None
-    args = args if isinstance(args, dict) else {}
-    key, emoji, shade = _PT_ACTIVITY_STYLES[tool_name]
-    if tool_name == "search_files":
-        pattern = args.get("pattern")
-        if isinstance(pattern, str) and pattern.strip().casefold() in {"owner", "owners"}:
-            key = "owner_find" if args.get("target") == "files" else "owner_grep"
-            emoji = "🔎"
-    elif tool_name == "terminal":
-        command = args.get("command")
-        # Only simple command families: no guessing from prose or pipelines.
-        if isinstance(command, str) and not re.search(r"[;&|<>\r\n]", command):
-            command = command.strip()
-            if re.match(r"git\s+commit(?:\s|$)", command) and "--dry-run" not in command:
-                key, emoji, shade = "commit", "💎", "#EAB308"
-            elif re.match(r"(?:pytest|(?:python(?:3)?|py)\s+-m\s+pytest|node\s+--test|(?:npm|pnpm)\s+(?:run\s+)?test)(?:\s|$)", command) and not re.search(r"(?:^|\s)(?:--collect-only|--help|--version|-h)(?:\s|$)", command):
-                key, emoji, shade = "test", "🧪", "#FBBF24"
-            elif re.match(r"(?:git\s+(?:diff\s+--check|status|rev-parse|hash-object)|sha256sum|Get-FileHash)(?:\s|$)", command, re.IGNORECASE):
-                key, emoji, shade = "verify", "🔬", "#FBBF24"
-    catalog = "display.verb" if key in {"web_search", "computer_use"} else "display.cute.verb"
-    return emoji, t(f"{catalog}.{key}"), shade, key
-
+    return labels[0].emoji if labels else get_tool_emoji(tool_name, default)
 
 
 def get_tool_verb(tool_name: str) -> str | None:
     """Friendly verb for a built-in tool, or None (labels disabled / no curated verb);
     callers compose ``f"{verb}{tool_verb_connector(tool)}{preview}"`` themselves."""
-    if not _friendly_tool_labels:
-        return None
-    activity = pt_activity_style(tool_name) if tool_name == "computer_use" else None
-    return activity[1] if activity else _tool_verb(tool_name)
+    return _tool_verb(tool_name) if _friendly_tool_labels else None
 
 
 def tool_verb_connector(tool_name: str) -> str:
@@ -671,8 +629,7 @@ def build_tool_label(tool_name: str, args: dict, max_len: int | None = None) -> 
         preview = _tail_trunc(label.preview, max_len if max_len is not None else _tool_preview_max_len)
         extra = f" +{len(labels) - 1}" if len(labels) > 1 else ""
         return f"{label.text}{f' {preview}' if preview else ''}{extra}"
-    activity = pt_activity_style(tool_name, args)
-    verb = activity[1] if activity else get_tool_verb(tool_name)
+    verb = get_tool_verb(tool_name)
     if verb and tool_name in _TOOL_VERBS_NO_PREVIEW:
         return verb
     preview = build_tool_preview(tool_name, args, max_len=max_len)
@@ -683,15 +640,15 @@ def build_tool_label(tool_name: str, args: dict, max_len: int | None = None) -> 
 
 # ── Inline diff previews for write actions ────────────────────────────────
 
-def _resolved_path(path: str) -> Path:
-    """Resolve a possibly-relative filesystem path against the current cwd."""
-    return Path.cwd() / Path(os.path.expanduser(path))  # a `/` with an absolute rhs keeps the rhs
-
-
 def _snapshot_text(path: Path) -> str | None:
-    """Return UTF-8 file content, or None for missing/unreadable files."""
+    """Return UTF-8 file content, or None for missing/unreadable, non-regular or oversized files."""
     try:
-        return path.read_text(encoding="utf-8-sig")
+        # A FIFO or device read can block or never end, and a huge file stalls the diff renderer.
+        if not path.is_file() or path.stat().st_size > _MAX_SNAPSHOT_BYTES:
+            return None
+        with path.open(encoding="utf-8-sig") as handle:
+            text = handle.read(_MAX_SNAPSHOT_BYTES + 1)  # st_size can lie: /proc files report 0
+        return None if len(text) > _MAX_SNAPSHOT_BYTES else text
     except (FileNotFoundError, IsADirectoryError, UnicodeDecodeError, OSError):
         return None
 
@@ -726,6 +683,37 @@ def _resolve_skill_manage_paths(args: dict) -> list[Path]:
     return [skill_dir / "SKILL.md"] if action in {"edit", "patch"} else []
 
 
+def edit_runs_on_local_backend(function_args: dict, task_id: str) -> bool:
+    """Whether this edit positively runs on this host's local backend. A call routed to the user's
+    device, a hosted sandbox, a terminal policy that cannot be read or parsed, or any non-local
+    backend all mean the path names a file that is not this host's to read."""
+    if function_args.get("device") not in (None, "", "agent"):
+        return False
+    try:
+        from terminal_backends.hosted_scope import hosted_scope
+        from terminal_backends.workspace_paths import _terminal_env_type_for_task
+        from tools.terminal_tool import _planned_backends
+
+        # _planned_backends parses the policy the call runs under and raises where the tool would
+        # refuse it; _terminal_env_type_for_task alone falls back to the launch env on such errors.
+        return (hosted_scope() is None and _planned_backends(task_id) == frozenset({"local"})
+                and _terminal_env_type_for_task(task_id) == "local" and _cached_env_is_local(task_id))
+    except Exception:  # health: allow BLE001 -- an unknown backend means no host read
+        return False
+
+
+def _cached_env_is_local(task_id: str) -> bool:
+    """Whether the env the file tools would reuse for *task_id*, if any, is this host's. They look
+    only under the container key; an env there without a backend tag (a slotted provider
+    sandbox) is reused even under a local plan."""
+    from terminal_backends.local import LocalEnvironment
+    from tools.terminal_tool import _cached_env_on_backend, _env_lock, _resolve_container_task_id
+
+    with _env_lock:
+        env = _cached_env_on_backend(_resolve_container_task_id(task_id), frozenset({"local"}))
+    return env is None or isinstance(env, LocalEnvironment)
+
+
 def _resolve_local_edit_paths(tool_name: str, function_args: dict | None, task_id: str | None = None) -> list[Path]:
     """Resolve local filesystem targets for write-capable tools."""
     if not isinstance(function_args, dict):
@@ -733,15 +721,14 @@ def _resolve_local_edit_paths(tool_name: str, function_args: dict | None, task_i
     if tool_name == "skill_manage":
         return _resolve_skill_manage_paths(function_args)
     path = function_args.get("path") if tool_name in {"write_file", "patch"} else None
-    if path and task_id is not None:
-        from tools.file_tools_paths import _resolve_path_for_task, _terminal_env_type_for_task
+    # A remote target may happen to exist on this host too. Never persist a preview of that
+    # unrelated file; patch can still supply its own diff. Without the turn's task id the
+    # backend is unknown, so nothing is read.
+    if not path or not task_id or not edit_runs_on_local_backend(function_args, task_id):
+        return []
+    from terminal_backends.workspace_paths import _resolve_path_for_task
 
-        # A remote target may happen to exist on this host too. Never persist a
-        # preview of that unrelated file; patch can still supply its own diff.
-        if _terminal_env_type_for_task(task_id) != "local":
-            return []
-        return [Path(_resolve_path_for_task(path, task_id))]
-    return [_resolved_path(path)] if path else []
+    return [Path(_resolve_path_for_task(path, task_id))]
 
 
 def capture_local_edit_snapshot(
@@ -751,7 +738,9 @@ def capture_local_edit_snapshot(
     paths = _resolve_local_edit_paths(tool_name, function_args, task_id)
     if not paths:
         return None
-    return LocalEditSnapshot(paths=paths, before={str(path): _snapshot_text(path) for path in paths})
+    before = {str(path): _snapshot_text(path) for path in paths}
+    skipped = {key for key, text in before.items() if text is None and os.path.lexists(key)}
+    return LocalEditSnapshot(paths=paths, before=before, skipped=skipped)
 
 
 def _result_succeeded(result: str | None) -> bool:
@@ -768,9 +757,11 @@ def _diff_from_snapshot(snapshot: LocalEditSnapshot | None) -> str | None:
         return None
     chunks: list[str] = []
     for path in snapshot.paths:
+        if str(path) in snapshot.skipped:
+            continue  # unread before-state (too big, not text): no honest diff, so the file is not reopened
         before, after = snapshot.before.get(str(path)), _snapshot_text(path)
-        if before == after:
-            continue
+        if before == after or (after is None and path.exists()):
+            continue  # unreadable after-state: not a deletion
         display_path = _display_diff_path(path)
         diff = "".join(unified_diff(
             (before or "").splitlines(keepends=True), (after or "").splitlines(keepends=True),
@@ -991,7 +982,7 @@ class KawaiiSpinner:
                 time.sleep(0.1)
                 continue
             frame = self.spinner_frames[self.frame_idx % len(self.spinner_frames)]
-            elapsed = f"({time.time() - self.start_time:.1f}s)"
+            elapsed = f"({time.time() - self.start_time:.1f}s)" if self.start_time is not None else "(0.0s)"
             left, right = wings[self.frame_idx % len(wings)] if wings else ("", "")
             line = f"  {left} {frame} {self.message} {right} {elapsed}" if wings else f"  {frame} {self.message} {elapsed}"
             self._write(f"\r{line}{' ' * max(self.last_line_len - len(line), 0)}", end='', flush=True)
@@ -1090,7 +1081,7 @@ def _detect_tool_failure(tool_name: str, result: Any) -> tuple[bool, str]:
     data = result if isinstance(result, dict) else safe_json_loads(result)
     # A harness REFUSAL of a redundant call (repeated identical read/search) is not a
     # failed call. This is the ``failed`` the executor hands the loop guardrail, so
-    # counting it would escalate refusals into ``repeated_exact_failure_block``.
+    # counting it would escalate refusals into ``repeated_exact_failure_steer``.
     if is_guardrail_refusal(data):
         return False, ""
 
@@ -1197,9 +1188,7 @@ def get_tool_row_parts(tool_name: str, args: dict | None, result: str | None = N
         render = _CUTE_LINES.get(tool_name)
         row = render(args, result) if render else None
         row = row if isinstance(row, _CuteRow) else _cute_fallback_row(tool_name, args)
-        activity = pt_activity_style(tool_name, args)
-        emoji, verb = activity[:2] if activity else (row.emoji, row.verb)
-        return [(emoji, verb, row.detail, call_failure)]
+        return [(row.emoji, row.verb, row.detail, call_failure)]
     except Exception:
         logger.debug("Tool row parts failed for %s", tool_name, exc_info=True)
         return [("⚡", str(tool_name), "", None)]
@@ -1384,10 +1373,6 @@ def _get_cute_tool_message(tool_name: str, args: dict, duration: float, result: 
     rows = _cute_bridge_rows(tool_name, args)
     if rows is None:
         body = render(args, result) if render else _cute_fallback_row(tool_name, args)
-        activity = pt_activity_style(tool_name, args)
-        if activity and isinstance(body, _CuteRow):
-            emoji, verb = activity[:2]
-            body = f"┊ {emoji} {verb} {body.detail}".rstrip()
         rows, suffixes = [body], [failure_suffix if is_failure else ""]
     else:
         suffixes = _bridge_row_suffixes(len(rows), result, failure_suffix if is_failure else "")

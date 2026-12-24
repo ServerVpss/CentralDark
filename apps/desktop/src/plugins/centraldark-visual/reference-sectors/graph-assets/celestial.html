@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CentralDark · Grafo Celestial 2026</title>
+<style>
+*{box-sizing:border-box}
+html,body,#g{margin:0;width:100%;height:100%;overflow:hidden;
+background:radial-gradient(circle at 50% 42%,#0b0f24 0,#05060f 46%,#000 100%);
+font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#dfe6ff}
+.hud{position:fixed;z-index:10;pointer-events:none;text-shadow:0 0 10px rgba(150,170,255,.5)}
+#top{left:16px;top:14px;right:16px;display:flex;gap:14px;align-items:center;font-size:12px;letter-spacing:.12em}
+.brand{font-weight:800;color:#fff}
+.dim{opacity:.65}
+#st{margin-left:auto;opacity:.8}
+a.sw{position:fixed;right:16px;bottom:14px;z-index:11;color:#9fb0ff;font-size:11px;letter-spacing:.1em;text-decoration:none;opacity:.7}
+a.sw:hover{opacity:1}
+.tip{background:rgba(6,8,20,.92);border:1px solid rgba(160,170,255,.35);border-radius:8px;padding:6px 10px;font-size:12px;color:#ffe9d6}
+.tip span{display:block;font-size:10px;color:#9fb0ff;letter-spacing:.15em;text-transform:uppercase}
+</style>
+<style id="cd-modern-preview">
+:root{color-scheme:dark;--cd-accent:#22c77e;--cd-text:#ebebeb;--cd-muted:#a1a1aa;--cd-line:#292929}
+#top{pointer-events:auto;left:0;top:0;right:0;padding:14px 22px;background:#0f0f0ff2;border-bottom:1px solid var(--cd-line);letter-spacing:0;text-shadow:none;gap:16px;flex-wrap:wrap;font-family:Segoe UI,system-ui,sans-serif}
+.cd-nav{display:flex;gap:4px;align-items:center;background:#0a0a0a;border:1px solid var(--cd-line);border-radius:9px;padding:4px}
+.cd-nav a{font:600 12px Segoe UI,system-ui;color:#b7b7b7;text-decoration:none;padding:8px 12px;border-radius:6px;white-space:nowrap}
+.cd-nav a[aria-current=page]{background:#22c77e20;color:#61e5a1}
+.cd-tag{border:1px solid #e0a02055;color:#e0a020;padding:5px 8px;border-radius:6px;font-size:10px;letter-spacing:.06em}
+#g{background:radial-gradient(ellipse at 50% 45%,#101c19 0,#080e10 34%,#050709 72%,#030405 100%)}
+.cd-float{position:fixed;z-index:12;top:82px;width:260px;padding:16px;border:1px solid var(--cd-line);border-radius:14px;background:#0f0f0ff2;box-shadow:0 12px 40px #0006;max-height:calc(100vh - 150px);overflow:auto;color:var(--cd-text);font:13px/1.5 Segoe UI,system-ui,sans-serif}
+#cd-context{left:18px}#cd-inspect{right:18px}
+.cd-eyebrow{color:var(--cd-accent);font-weight:700;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.cd-float h2{font-size:20px;line-height:1.2;margin:9px 0;overflow-wrap:anywhere}
+.cd-float h3{font-size:12px;margin:18px 0 8px;color:var(--cd-muted);font-weight:600}
+.cd-float p,.cd-float small{font-size:12px;color:var(--cd-muted);overflow-wrap:anywhere}
+.cd-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+.cd-metrics div{border:1px solid var(--cd-line);background:#151515;border-radius:9px;padding:12px}
+.cd-metrics b{display:block;font-size:23px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.cd-metrics span{font-size:11px;color:var(--cd-muted)}
+.cd-float input,.cd-float select,.cd-float button{font:13px Segoe UI,system-ui;width:100%;padding:9px 10px;border:1px solid #333;border-radius:7px;background:#181818;color:#ebebeb;margin:4px 0}
+.cd-float button{cursor:pointer}.cd-float button:hover{border-color:var(--cd-accent)}
+.cd-float dl{font-size:12px;margin:12px 0;overflow-wrap:anywhere}.cd-float dt{color:var(--cd-muted);margin-top:12px}.cd-float dd{margin:4px 0;color:var(--cd-text)}
+.cd-line{border-top:1px solid var(--cd-line);margin:14px 0}
+.cd-state{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin:10px 0}.cd-state b{font-size:11px;color:#e0a020;font-weight:600}
+.cd-footer{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:12;background:#0f0f0fea;border:1px solid var(--cd-line);border-radius:10px;padding:10px 16px;font:12px Segoe UI,system-ui,sans-serif;color:#b7b7b7;text-align:center}
+@media(max-width:1000px){.cd-float{width:210px;padding:12px}#cd-context{left:10px}#cd-inspect{right:10px}.cd-footer{font-size:10px}}
+@media(max-width:720px){#cd-inspect{display:none}#cd-context{top:116px;width:190px}#top{padding:10px;gap:8px}.cd-footer{max-width:90%}}
+</style></head>
+<body>
+<div class="hud" id="top"><span class="brand">CENTRALDARK / GRAFO VIVO</span><nav class="cd-nav" aria-label="Visualizacoes"><a aria-current="page" href="celestial.html">Celestial 3D</a><a href="index.html">Investigação 2D</a></nav><span class="cd-tag">DEMONSTRAÇÃO LOCAL</span><span id="st" aria-live="polite">Carregando...</span></div>
+<aside class="cd-float" id="cd-context"><div class="cd-eyebrow">Universo de conhecimento</div><h2>Grafo Celestial</h2><p>Uma fonte de dados, duas formas de investigar.</p><div class="cd-metrics"><div><b id="cd-count-n">--</b><span>Nós</span></div><div><b id="cd-count-e">--</b><span>Conexões</span></div></div><div class="cd-state"><span>Fonte</span><b>Amostra local</b></div><div class="cd-state"><span>Dados vivos</span><b>Não conectados</b></div><div class="cd-line"></div><h3>Localizar conhecimento</h3><input id="cd-query" type="search" placeholder="Nome, ID ou comunidade" aria-label="Buscar no grafo"><select id="cd-state-filter" aria-label="Estado do no"><option value="">Todos os estados</option><option value="CURRENT">Atual (amostra)</option><option value="UNKNOWN">Desconhecido</option><option value="CONFLICT">Conflito</option><option value="HISTORICAL">Histórico</option></select><button id="cd-find">Localizar primeiro resultado</button><button id="cd-reset">Restaurar câmera</button><button id="cd-rotate">Pausar rotação</button><small id="cd-search-result" aria-live="polite">Clique em um nó para investigar.</small></aside>
+<aside class="cd-float" id="cd-inspect"><div class="cd-eyebrow">Lente de investigação</div><h2 id="cd-selected">Nenhum nó selecionado</h2><p id="cd-summary">Selecione um ponto da esfera para ver os dados da amostra e suas relações.</p><dl id="cd-details"></dl><div class="cd-line"></div><h3>Continuidade operacional</h3><div class="cd-state"><span>Gateway / Hermes</span><b>Sem telemetria</b></div><div class="cd-state"><span>Voz do Dot / Orb</span><b>Não conectado</b></div><p>O núcleo representa o foco visual. Não é um agente nem uma prova de atividade.</p><a href="index.html" style="color:var(--cd-accent);font-size:12px">Abrir investigação detalhada</a></aside>
+<div class="cd-footer"><strong>Núcleo de foco</strong> &middot; arraste para girar &middot; zoom para aproximar &middot; clique para inspecionar</div>
+<div id="g"></div>
+<script src="three-umd.js"></script>
+<script src="3d-force-graph.min.js"></script>
+<script src="three-spritetext.min.js"></script>
+<script>
+const qs=new URLSearchParams(location.search);
+const SRC=qs.get('src')||'/api/graph';
+const PAL={raiz:'#fff1e6',ts:'#ff9500',tsx:'#ff2d55',md:'#ffcc00',pasta:'#ff5e3a',js:'#ffd60a',json:'#c644fc',py:'#5ac8fa',sh:'#ff6b81'};
+function glowTexture(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+const gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');
+gr.addColorStop(0.3,'rgba(255,255,255,0.55)');gr.addColorStop(1,'rgba(255,255,255,0)');
+x.fillStyle=gr;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+fetch(SRC).then(r=>r.json()).then(raw=>{
+const nodes=(raw.nodes||[]).map(n=>({...n}));
+const links=(raw.links||raw.edges||[]).map(l=>({source:l.source??l.from,target:l.target??l.to}));
+nodes.forEach(n=>{if(n.group==='raiz'){n.fx=0;n.fy=0;n.fz=0;}});
+const TEX=glowTexture();
+const Graph=ForceGraph3D()(document.getElementById('g'))
+ .graphData({nodes,links})
+ .backgroundColor('rgba(0,0,0,0)')
+ .showNavInfo(false)
+ .nodeLabel(n=>`<div class="tip">${n.label||n.id}<span>${n.group||''}</span></div>`)
+ .nodeThreeObject(n=>{
+   const grp=new THREE.Group();
+   const cor=({CURRENT:'#22c77e',UNKNOWN:'#e0a020',CONFLICT:'#e05a4a',HISTORICAL:'#8492a6'})[n.state]||PAL[n.group]||'#7f96b6';
+   const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:cor,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+   const sz=(n.group==='raiz')?90:8+(n.size||4)*1.6;
+   spr.scale.set(sz,sz,1);grp.add(spr);
+   if((n.size||0)>=14||n.group==='raiz'){
+     const t=new SpriteText(n.label||n.id,4.5,'#ffe9d6');
+     t.position.y=sz*0.55+4;t.material.transparent=true;t.material.opacity=0.85;grp.add(t);
+   }
+   return grp;})
+ .linkColor(()=>'#738b84').linkOpacity(0.20).linkWidth(0.4).linkCurvature(0.22)
+ .linkDirectionalParticles(0).linkDirectionalParticleWidth(1.4)
+ .linkDirectionalParticleSpeed(0.004).linkDirectionalParticleColor(()=>'#ffb35c');
+const scene=Graph.scene();
+const R=1150;
+scene.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(R,28,18)),new THREE.LineBasicMaterial({color:0x8fa8ff,transparent:true,opacity:0.08})));
+const eq=new THREE.Mesh(new THREE.TorusGeometry(R,1.4,8,160),new THREE.MeshBasicMaterial({color:0xcfd8ff,transparent:true,opacity:0.28}));
+eq.rotation.x=Math.PI/2;scene.add(eq);
+const pos=[];for(let i=0;i<800;i++){const v=new THREE.Vector3().randomDirection().multiplyScalar(R*(0.25+Math.random()*0.72));pos.push(v.x,v.y,v.z);}
+const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xdfe8ff,size:1.6,transparent:true,opacity:0.55,depthWrite:false})));
+const core=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX,color:0x22c77e,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+core.scale.set(300,300,1);scene.add(core);
+const ico=new THREE.Mesh(new THREE.IcosahedronGeometry(24,1),new THREE.MeshBasicMaterial({color:0xebebeb}));
+scene.add(ico);
+const yr=new SpriteText('2 0 2 6',30,'#dfe6ff');
+yr.position.set(0,R+70,0);yr.material.transparent=true;yr.material.opacity=0.75;scene.add(yr);
+Graph.controls().autoRotate=true;Graph.controls().autoRotateSpeed=0.45;
+Graph.cameraPosition({x:0,y:R*0.35,z:R*1.9});
+const cdEl=id=>document.getElementById(id);
+const cdRaw=links.map(l=>({source:l.source?.id??l.source,target:l.target?.id??l.target}));
+function cdSelect(n,move=true){
+  cdEl('cd-selected').textContent=n.label||n.id;
+  cdEl('cd-summary').textContent=n.summary||'Sem resumo na fonte.';
+  const details=cdEl('cd-details'); details.replaceChildren();
+  const degree=cdRaw.filter(e=>e.source===n.id||e.target===n.id).length;
+  for(const [k,v] of [['ID',n.id],['Tipo',n.node_type||n.group],['Estado da amostra',n.state],['Comunidade',n.community],['Relacoes',degree],['Evidencia',n.evidence_id],['Observado em',n.observed_at]]){
+    const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=String(v??'Nao informado');details.append(dt,dd);
+  }
+  if(move&&[n.x,n.y,n.z].every(Number.isFinite)){Graph.controls().autoRotate=false;cdEl('cd-rotate').textContent='Retomar rotacao';const dist=Math.hypot(n.x,n.y,n.z)||1;const k=1+260/dist;Graph.cameraPosition({x:n.x*k,y:n.y*k,z:n.z*k},{x:n.x,y:n.y,z:n.z},900);}
+}
+Graph.onNodeClick(n=>cdSelect(n));
+cdEl('cd-count-n').textContent=nodes.length;cdEl('cd-count-e').textContent=links.length;
+cdEl('cd-find').onclick=()=>{const q=cdEl('cd-query').value.trim().toLowerCase(),s=cdEl('cd-state-filter').value;const hits=nodes.filter(n=>(!s||n.state===s)&&[n.label,n.id,n.community,n.node_type].some(v=>String(v??'').toLowerCase().includes(q)));cdEl('cd-search-result').textContent=hits.length+' resultado(s) na amostra';if(hits.length)cdSelect(hits[0]);};
+cdEl('cd-query').onkeydown=e=>{if(e.key==='Enter')cdEl('cd-find').click()};
+cdEl('cd-reset').onclick=()=>{Graph.cameraPosition({x:0,y:R*.35,z:R*1.9},{x:0,y:0,z:0},750);};
+cdEl('cd-rotate').onclick=()=>{const c=Graph.controls();c.autoRotate=!c.autoRotate;cdEl('cd-rotate').textContent=c.autoRotate?'Pausar rotacao':'Retomar rotacao';};
+
+(function pulse(t){requestAnimationFrame(pulse);const k=1+Math.sin((t||0)/900)*0.08;core.scale.set(300*k,300*k,1);ico.rotation.y+=0.004;})();
+document.getElementById('st').textContent='nós '+nodes.length+' · links '+links.length;
+}).catch(e=>{document.getElementById('st').textContent='erro ao carregar feed: '+e.message;});
+</script>
+</body>
+</html>

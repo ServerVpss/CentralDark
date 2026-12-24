@@ -7,20 +7,16 @@ import {
 
 import { en } from './en'
 import messages from './pt-br.messages.json'
+import { ptBrTypedOverrides } from './pt-br.overrides'
 import type { Translations } from './types'
 
 const overrides = adaptStringOverrides(
   en, unflattenMessages(messages, en)
 ) as TranslationOverride<Translations>
 
-const base = mergeTranslations<Translations>(en, overrides)
-
-export const ptBr: Translations = {
-  ...base,
+export const ptBrProductOverrides = {
   intro: {
-    ...base.intro,
     stock: {
-      ...base.intro.stock,
       none: [
         'Envie uma tarefa, um arquivo ou uma ideia. Vou investigar, sugerir os próximos passos e preservar o que já funciona.',
         'Descreva o que deseja construir. Vou analisar os arquivos antes de propor mudanças.',
@@ -36,7 +32,6 @@ export const ptBr: Translations = {
   },
   // Text packs only carry string leaves; keep non-string UI copy translated here.
   composer: {
-    ...base.composer,
     newSessionPlaceholders: [
       'O que vamos construir?',
       'Dê uma tarefa ao Hermes',
@@ -57,33 +52,15 @@ export const ptBr: Translations = {
     ]
   },
   sidebar: {
-    ...base.sidebar,
     projects: {
-      ...base.sidebar.projects,
       branchOff: () => ({ before: 'criar branch a partir de ', after: '' })
     }
-  },
-  // Backup & Transfer has two structured lists that a flat string catalog cannot carry.
-  // Keep these in the existing pt-br TypeScript owner, alongside other structured overrides.
-  settings: {
-    ...base.settings,
-    backup: {
-      ...base.settings.backup,
-      replaces: [
-        'Memória',
-        'Personalidade',
-        'Habilidades',
-        'Conversas',
-        'Tarefas agendadas',
-        'Configurações',
-        'Chaves de API e credenciais'
-      ],
-      keeps: [
-        'Acesso ao Nous Portal',
-        'Modelo e provedor',
-        'Ferramentas do Hermes Cloud',
-        'Configurações do agendador'
-      ]
-    }
   }
-}
+} satisfies TranslationOverride<Translations>
+
+export const ptBrOverrides: TranslationOverride<Translations> = mergeTranslations<TranslationOverride<Translations>>(
+  mergeTranslations<TranslationOverride<Translations>>(overrides, ptBrTypedOverrides),
+  ptBrProductOverrides
+)
+
+export const ptBr: Translations = mergeTranslations<Translations>(en, ptBrOverrides)

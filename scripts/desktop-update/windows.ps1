@@ -268,7 +268,7 @@ try {
     $OutputEncoding = [System.Text.Encoding]::UTF8
 } catch {}
 $script:Ui = $null
-$script:UiStage = "O CentralDark · OS abrirá quando a atualização terminar."   # until the first gate; matches ui.html
+$script:UiStage = "Hermes will open once done."   # until the first gate; matches ui.html
 $script:UiStopwatch = [System.Diagnostics.Stopwatch]::StartNew()
 
 # ── The shim: repo-owned HTML in a chromeless default-browser app window ───
@@ -286,8 +286,6 @@ $script:UiState = [hashtable]::Synchronized(@{
     clock      = $script:UiStopwatch
     receipt    = $null
     acknowledged_receipt = $null
-    presentation_expected = $false
-    host_ready = $false
 })
 $script:UiServer = $null     # @{ Listener; Runspace; PowerShell; Port; BrowserProc; Profile }
 # `hermes update` publishes its own stages (hermes_cli/update_stage.py: downloading, dependencies,
@@ -391,9 +389,6 @@ function Start-UiServer([string]$HtmlPath) {
                             receipt         = $State.receipt
                         } | ConvertTo-Json -Compress
                         Send-Response $stream "200 OK" "application/json; charset=utf-8" ([System.Text.Encoding]::UTF8.GetBytes($snapshot))
-                    } elseif ($request -match '^POST /ready HTTP/1\.[01]$' -and $State.presentation_expected) {
-                        Send-Response $stream "204 No Content" "text/plain" ([byte[]]@())
-                        $State.host_ready = $true
                     } elseif ($request -match "^POST /ack/([^ /?]+) HTTP/1\.[01]$") {
                         $receipt = $Matches[1]
                         if ($State.status -in @("done", "manual", "error") -and $State.receipt -and $receipt -ceq $State.receipt) {
@@ -516,38 +511,16 @@ function Publish-UiEvent([string]$Status, [string]$Message) {
     }
 }
 
-function Convert-UiDisplayText([string]$Message) {
-    # Tradução exclusiva da casca; etapas, recibos e comandos permanecem intactos.
-    $labels = @{
-        'Downloading updates' = 'Baixando atualizações'
-        'Updating Node dependencies' = 'Atualizando dependências do Node.js'
-        'Updating Python dependencies (PM)' = 'Atualizando dependências do Python (PM)'
-        'Updating dependencies' = 'Atualizando dependências'
-        'Updating code and dependencies' = 'Atualizando código e dependências'
-        'Waiting for Hermes to close' = 'Aguardando o CentralDark · OS fechar'
-        'Retrying update' = 'Tentando atualizar novamente'
-        'Rebuilding Desktop' = 'Recompilando o aplicativo'
-        'Opening Hermes' = 'Abrindo CentralDark · OS'
-        'Installing the new app' = 'Instalando o novo aplicativo'
-        'Testing quiet update' = 'Testando atualização silenciosa'
-        'Reopen Hermes to finish.' = 'Abra o CentralDark · OS novamente para concluir.'
-        'Update complete.' = 'Atualização concluída.'
-        'Update complete. Reopen Hermes to finish (it could not restart itself).' = 'Atualização concluída. Abra o CentralDark · OS novamente para finalizar (ele não conseguiu reiniciar automaticamente).'
-    }
-    if ($labels.ContainsKey($Message)) { return $labels[$Message] }
-    return $Message
-}
-
 function Get-UiElapsedText {
     $elapsed = [Math]::Floor($script:UiStopwatch.Elapsed.TotalSeconds)
-    if ($elapsed -lt 60) { return "${elapsed}s decorridos" }
+    if ($elapsed -lt 60) { return "${elapsed}s elapsed" }
     $minutes = [Math]::Floor($elapsed / 60)
     $seconds = $elapsed % 60
-    return "${minutes}min ${seconds}s decorridos"
+    return "${minutes}m ${seconds}s elapsed"
 }
 
 function Get-UiProgressLine {
-    return "$(Convert-UiDisplayText $script:UiStage)`r`n$(Get-UiElapsedText)"
+    return "$script:UiStage`r`n$(Get-UiElapsedText)"
 }
 
 function Publish-UiProgress([string]$Message) {
@@ -577,58 +550,17 @@ function Get-AppsUseLightTheme {
     } catch { return $true }
 }
 
-$script:PresentationHostSha256 = ''  # Seal only after the pinned release binary is built and signed.
-$script:PresentationReadyTimeoutMs = 5000
-
-function Get-TrustedPresentationHost {
-    if ($script:PresentationHostSha256 -notmatch '^[0-9A-Fa-f]{64}$') { return $null }
-    $path = Join-Path $HermesHome 'hermes-setup.exe'
-    try {
-        $file = Get-Item -LiteralPath $path -ErrorAction Stop
-        if (-not ($file -is [System.IO.FileInfo]) -or
-            ($file.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) { return $null }
-        $actual = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
-        if ($actual -cne $script:PresentationHostSha256.ToUpperInvariant()) { return $null }
-        return $file.FullName
-    } catch { return $null }
-}
-
 function Show-ProgressWindow {
     if ($NoUi) { return }
 
-    # The existing server and browser/WinForms fallback remain the update UI.
-    # A release-pinned copy of the existing Tauri installer may host its view.
+    # ── Primary: the HTML shim in a chromeless default-browser app window ──
+    # Same footprint as the card (280x320), spawned as a normal window: it
+    # claims attention once by appearing, then competes with nothing.
     $htmlPath = Get-UiHtmlPath
-    $hostExe = Get-TrustedPresentationHost
     $browser = Get-DefaultBrowserExe
-    if ($htmlPath -and ($hostExe -or $browser)) {
+    if ($htmlPath -and $browser) {
         $server = Start-UiServer $htmlPath
         if ($server) {
-            if ($hostExe) {
-                try {
-                    $script:UiState.presentation_expected = $true
-                    $script:UiState.host_ready = $false
-                    $hostProc = Start-Process -FilePath $hostExe -ArgumentList @("--presentation-only=$($server.Port)") -PassThru
-                    $deadline = [System.Diagnostics.Stopwatch]::StartNew()
-                    while (-not $script:UiState.host_ready -and -not $hostProc.HasExited -and
-                           $deadline.Elapsed.TotalMilliseconds -lt $script:PresentationReadyTimeoutMs) {
-                        Start-Sleep -Milliseconds 50
-                    }
-                    if ($script:UiState.host_ready -and -not $hostProc.HasExited) {
-                        $server.BrowserProc = $hostProc
-                        $script:UiServer = $server
-                        Write-HandoffLog "shim: verified Tauri presentation host on 127.0.0.1:$($server.Port)"
-                        return
-                    }
-                    if (-not $hostProc.HasExited) { [void]$hostProc.CloseMainWindow() }
-                    Write-HandoffLog 'shim: presentation host did not become ready; using fallback'
-                } catch {
-                    Write-HandoffLog "shim: presentation host launch failed; using fallback ($($_.Exception.Message))"
-                } finally {
-                    $script:UiState.presentation_expected = $false
-                }
-            }
-            if ($browser) {
             try {
                 # Dedicated tiny profile dir: guarantees a NEW WINDOW + process
                 # we own (a default-profile launch delegates to an existing
@@ -648,11 +580,9 @@ function Show-ProgressWindow {
                 Write-HandoffLog "shim: default-browser app window on 127.0.0.1:$($server.Port)"
                 return
             } catch {
-                Write-HandoffLog "shim: browser launch failed; using WinForms ($($_.Exception.Message))"
+                try { $server.Listener.Stop() } catch {}
+                # fall through to WinForms
             }
-            }
-            $script:UiServer = $server
-            Stop-UiServer
         }
     }
 
@@ -672,7 +602,7 @@ function Show-ProgressWindow {
             $mute = [System.Drawing.ColorTranslator]::FromHtml("#A8A8A8")
         }
         $form = New-Object System.Windows.Forms.Form
-        $form.Text = "CentralDark · OS"
+        $form.Text = "Hermes"
         $form.FormBorderStyle = "FixedSingle"
         $form.MaximizeBox = $false
         $form.MinimizeBox = $false
@@ -686,7 +616,7 @@ function Show-ProgressWindow {
         $bar.MarqueeAnimationSpeed = 30
         $bar.SetBounds(60, 128, 160, 8)
         $title = New-Object System.Windows.Forms.Label
-        $title.Text = "Atualizando CentralDark · OS"
+        $title.Text = "Updating Hermes"
         $title.Font = New-Object System.Drawing.Font("Segoe UI Semibold", 12)
         $title.ForeColor = $fore
         $title.TextAlign = "MiddleCenter"
@@ -743,10 +673,10 @@ function Show-ErrorFinale([string]$Message) {
         $ui = $script:Ui
         if ($ui.Timer) { $ui.Timer.Stop() }
         $ui.Bar.Visible = $false
-        $ui.Title.Text = "Falha na atualização"
-        $ui.Sub.Text = "Execute `"hermes debug share`" no terminal para enviar um relatório."
+        $ui.Title.Text = "Failed to update"
+        $ui.Sub.Text = "Run `"hermes debug share`" in a terminal to send a report."
         $close = New-Object System.Windows.Forms.Button
-        $close.Text = "Fechar"
+        $close.Text = "Close"
         $close.SetBounds(100, 252, 80, 28)
         $close.FlatStyle = "Flat"
         $close.ForeColor = $ui.Title.ForeColor
@@ -785,10 +715,10 @@ function Show-ManualFinale([string]$Message) {
         $ui = $script:Ui
         if ($ui.Timer) { $ui.Timer.Stop() }
         $ui.Bar.Visible = $false
-        $ui.Title.Text = "Atualização concluída"
-        $ui.Sub.Text = Convert-UiDisplayText $Message
+        $ui.Title.Text = "Update complete"
+        $ui.Sub.Text = $Message
         $close = New-Object System.Windows.Forms.Button
-        $close.Text = "Fechar"
+        $close.Text = "Close"
         $close.SetBounds(100, 252, 80, 28)
         $close.FlatStyle = "Flat"
         $close.ForeColor = $ui.Title.ForeColor
@@ -1243,7 +1173,7 @@ function Invoke-HermesStep([string]$Exe, [string[]]$HermesArgs, [string]$Tag) {
     # this script dies first), so no update work can run before the delegate
     # line is published under the marker lock -- and none runs when it can't be.
     if ($Tag -eq 'update') {
-        $delegate = Add-MarkerDelegate @($proc.Id)
+        $delegate = Add-MarkerDelegate @($proc.Id) -StartedProcess $proc
         if ($delegate -notin @('published', 'kept')) {
             [void][HermesUpdateJob]::TerminateAndWait($started.Job, 1, 5000)
             [HermesUpdateJob]::Close($started.Job)
@@ -1364,6 +1294,9 @@ function Invoke-HermesStep([string]$Exe, [string[]]$HermesArgs, [string]$Tag) {
     # redirected streams, which is the very wait we just bounded. HasExited is
     # already true here, so this call only settles ExitCode.
     [void]$proc.WaitForExit(5000)
+    # The update has exited under our own handle: the release must not take
+    # whatever process wears its pid by then for the update still running.
+    if ($Tag -eq 'update') { Complete-MarkerDelegate $proc.Id }
     if ($abandoned) {
         Write-HandoffLog ("{0}!| pipe drain abandoned after {1}s: '{0}' exited but a surviving descendant still holds its stdout/stderr handles. Continuing the hand-off with the output captured so far (#90455)." -f $Tag, $script:StepDrainGraceSeconds)
     }
@@ -1416,13 +1349,19 @@ function Get-CommittedReceiptOutcome {
     # hermes_constants.get_default_hermes_root: a <root>\profiles\<name> home files under <root>
     $parent = Split-Path -Parent $root
     if ($parent -and (Split-Path -Leaf $parent) -eq 'profiles') { $root = Split-Path -Parent $parent }
-    $path = Join-Path $root 'logs\update_receipts\latest.json'
-    $receipt = $null
-    try { $receipt = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json } catch { return $null }
-    if ($null -eq $receipt -or -not $script:UpdateCorrelation) { return $null }
-    if ([string]$receipt.correlation_id -cne $script:UpdateCorrelation -or -not $receipt.finished_at) { return $null }
-    $outcome = [string]$receipt.outcome
-    if ($outcome -cin @('success', 'partial', 'interrupted')) { return $outcome }
+    if (-not $script:UpdateCorrelation) { return $null }
+    # The first pointer holding this run closed: latest.json when latest-update.json is missing or
+    # unreadable, or still shows the run open because a pre-PMF-01 parent closed it in latest.json.
+    foreach ($name in @('latest-update.json', 'latest.json')) {
+        $path = Join-Path $root "logs\update_receipts\$name"
+        $receipt = $null
+        try { $receipt = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8) | ConvertFrom-Json } catch { continue }
+        if ($null -eq $receipt) { continue }
+        if ([string]$receipt.correlation_id -cne $script:UpdateCorrelation -or -not $receipt.finished_at) { continue }
+        $outcome = [string]$receipt.outcome
+        if ($outcome -cin @('success', 'partial', 'interrupted')) { return $outcome }
+        return $null
+    }
     return $null
 }
 
@@ -1504,7 +1443,7 @@ if ($SelfTestPipeDrain) {
     $childPs1 = Join-Path $TempDir "hermes-pipe-drain-$stamp.ps1"
     $floodPs1 = Join-Path $TempDir "hermes-pipe-flood-$stamp.ps1"
     $pidFile = Join-Path $TempDir "hermes-pipe-drain-$stamp.pid"
-    $stallPs1 = Join-Path $TempDir "hermes-step-stall-$stamp.ps1"
+    $stallExe = Join-Path $TempDir "hermes-step-stall-$stamp.exe"
     $stallPidFile = Join-Path $TempDir "hermes-step-stall-$stamp.pid"
     $stallGrandchildPidFile = Join-Path $TempDir "hermes-step-stall-grandchild-$stamp.pid"
     $logStallPs1 = Join-Path $TempDir "hermes-step-logstall-$stamp.ps1"
@@ -1540,19 +1479,31 @@ for ($i = 0; $i -lt [Math]::Ceiling($Kb / 128); $i++) { [Console]::Out.Write($ch
 exit 5
 '@
     $stallSource = @'
-param([int]$Hold, [string]$PidFile, [string]$GrandchildPidFile)
-[System.IO.File]::WriteAllText($PidFile, [string]$PID)
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = Join-Path $PSHOME "powershell.exe"
-$psi.Arguments = "-NoProfile -Command Start-Sleep -Seconds $Hold"
-$psi.UseShellExecute = $false
-$psi.CreateNoWindow = $true
-$grandchild = [System.Diagnostics.Process]::Start($psi)
-[System.IO.File]::WriteAllText($GrandchildPidFile, [string]$grandchild.Id)
-Write-Output "step entered silent finalization"
-[Console]::Out.Flush()
-Start-Sleep -Seconds $Hold
-exit 0
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Threading;
+
+public static class SilentStep {
+    public static void Main(string[] args) {
+        var self = Process.GetCurrentProcess();
+        int holdMs = int.Parse(args[0]) * 1000;
+        if (args.Length == 1) {
+            // No PowerShell engine / periodic timer in the supervised tree. The
+            // timeout is only a cleanup backstop if the watchdog never cancels.
+            using (var gate = new ManualResetEvent(false)) { gate.WaitOne(holdMs); }
+            return;
+        }
+        var start = new ProcessStartInfo(typeof(SilentStep).Assembly.Location, args[0]);
+        start.UseShellExecute = false;
+        using (var child = Process.Start(start)) {
+            File.WriteAllText(args[1], self.Id.ToString());
+            File.WriteAllText(args[2], child.Id.ToString());
+            Console.WriteLine("step entered silent finalization");
+            child.WaitForExit();
+        }
+    }
+}
 '@
     # Pipe-silent but log-writing: one stdout line, then only Add-Content to
     # the progress log every second. With Hold far above the idle ceiling,
@@ -1566,7 +1517,7 @@ exit 3
 '@
     [System.IO.File]::WriteAllText($childPs1, $childSource)
     [System.IO.File]::WriteAllText($floodPs1, $floodSource)
-    [System.IO.File]::WriteAllText($stallPs1, $stallSource)
+    Add-Type -TypeDefinition $stallSource -OutputAssembly $stallExe -OutputType ConsoleApplication -ErrorAction Stop
     [System.IO.File]::WriteAllText($logStallPs1, $logStallSource)
     # The leak arm measures post-exit draining, not cold PowerShell startup.
     $savedIdle = $script:StepIdleTimeoutSeconds
@@ -1605,11 +1556,7 @@ exit 3
     $floodBytes = $flood.Output.Length
 
     $stallSw = [System.Diagnostics.Stopwatch]::StartNew()
-    $stall = Invoke-HermesStep $powershell @(
-        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $stallPs1,
-        "-Hold", [string]$hold, "-PidFile", $stallPidFile,
-        "-GrandchildPidFile", $stallGrandchildPidFile
-    ) "stepstall"
+    $stall = Invoke-HermesStep $stallExe @([string]$hold, $stallPidFile, $stallGrandchildPidFile) "stepstall"
     $stallSw.Stop()
     $stallElapsed = [Math]::Round($stallSw.Elapsed.TotalSeconds, 2)
     $stallPid = 0
@@ -1642,7 +1589,7 @@ exit 3
     $logStallSw.Stop()
     $logStallElapsed = [Math]::Round($logStallSw.Elapsed.TotalSeconds, 2)
 
-    Remove-Item -LiteralPath $childPs1, $floodPs1, $stallPs1, $logStallPs1, $pidFile, $stallPidFile, $stallGrandchildPidFile, $logStallProgress -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $childPs1, $floodPs1, $stallExe, $logStallPs1, $pidFile, $stallPidFile, $stallGrandchildPidFile, $logStallProgress -Force -ErrorAction SilentlyContinue
 
     # The grandchild still being alive at return is what makes this a proof
     # rather than a timing coincidence: the pipe was demonstrably still open.
