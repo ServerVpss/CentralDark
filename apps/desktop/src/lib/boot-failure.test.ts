@@ -1,4 +1,4 @@
-import collapseBold from '@nous-research/ui/fonts/Collapse-Bold.woff2?url'
+// @vitest-environment jsdom
 import { within } from '@testing-library/dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -6,12 +6,15 @@ import { showBootFailure } from './boot-failure'
 import { bootRenderer } from './ui-preferences/boot'
 
 let root: HTMLDivElement
-const fontsDescriptor = Object.getOwnPropertyDescriptor(document, 'fonts')
+let previousDocumentLanguage: string
+
+/** The brand wing: the decorative block the notice opens with, just before its alert. */
+const wingOf = (alert: HTMLElement) => alert.previousElementSibling as HTMLElement
 
 beforeEach(() => {
+  previousDocumentLanguage = document.documentElement.lang
+  document.documentElement.lang = 'en'
   localStorage.clear()
-  vi.stubGlobal('FontFace', undefined)
-  Object.defineProperty(document, 'fonts', { configurable: true, value: undefined })
   root = document.createElement('div')
   root.id = 'root'
   document.body.append(root)
@@ -20,15 +23,10 @@ beforeEach(() => {
 
 afterEach(() => {
   root.remove()
+  document.documentElement.lang = previousDocumentLanguage
   window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-
-  if (fontsDescriptor) {
-    Object.defineProperty(document, 'fonts', fontsDescriptor)
-  } else {
-    Reflect.deleteProperty(document, 'fonts')
-  }
 })
 
 it('shows a rejected loader’s cause and reloads only when the user clicks Reload', async () => {
@@ -49,6 +47,38 @@ it('shows a rejected loader’s cause and reloads only when the user clicks Relo
   expect(reload).not.toHaveBeenCalled()
   button.click()
   expect(reload).toHaveBeenCalledTimes(1)
+})
+
+it('starts in classic through the shared store, the local cache and a forced reload query', () => {
+  const write = vi.fn(async () => ({ exists: true, revision: 1, values: {} }))
+  vi.stubGlobal('hermesDesktop', { uiPreferences: { write } })
+  const reload = vi.fn()
+
+  showBootFailure(new Error('Chunk failed'), reload)
+  within(root).getByRole('button', { name: 'Start in classic' }).click()
+
+  expect(reload).toHaveBeenCalledTimes(1)
+  expect(localStorage.getItem('hermes.desktop.agentShell.v1')).toBe('false')
+  expect(write).toHaveBeenCalledWith({ values: { 'hermes.desktop.agentShell.v1': 'false' } })
+  expect(new URL(String(reload.mock.calls[0][0])).searchParams.get('shell')).toBe('classic')
+})
+
+it('still reloads into forced classic when the shared store cannot be written', () => {
+  vi.stubGlobal('hermesDesktop', {
+    uiPreferences: {
+      write: async () => {
+        throw new Error('IPC unavailable')
+      }
+    }
+  })
+  const reload = vi.fn()
+
+  showBootFailure(new Error('Chunk failed'), reload)
+  within(root).getByRole('button', { name: 'Start in classic' }).click()
+
+  expect(reload).toHaveBeenCalledTimes(1)
+  expect(localStorage.getItem('hermes.desktop.agentShell.v1')).toBe('false')
+  expect(new URL(String(reload.mock.calls[0][0])).searchParams.get('shell')).toBe('classic')
 })
 
 it.each(['element', 'text'])('leaves mounted %s content untouched and still logs the cause', async kind => {
@@ -95,23 +125,31 @@ it('shows the notice in an opaque secondary window', () => {
   expect(within(root).getByRole('button', { name: 'Reload' })).toBeTruthy()
 })
 
-it('shows a decorative wordmark above the accessible heading without app CSS', () => {
+it('shows a decorative wing above the accessible heading without app CSS', () => {
   showBootFailure(new Error('CSS failed'), vi.fn())
 
-  const wordmark = within(root).getByText('CENTRALDARK · OS')
   const heading = within(root).getByRole('heading', { level: 1, name: 'Hermes couldn’t load' })
   const alert = within(root).getByRole('alert')
-  expect(wordmark.tagName).toBe('P')
-  expect(wordmark.getAttribute('aria-hidden')).toBe('true')
-  expect(wordmark.nextElementSibling).toBe(alert)
+  const wing = wingOf(alert)
+  expect(wing.getAttribute('aria-hidden')).toBe('true')
+  // The absolute decorative masks overlap the recovery controls at some viewport sizes.
+  // Native hit-testing is verified in Electron; this guards the CSS contract jsdom can observe.
+  expect(getComputedStyle(wing).pointerEvents).toBe('none')
+  expect([...wing.children].every(layer => {
+    const pointerEvents = (layer as HTMLElement).style.pointerEvents
+    return pointerEvents === '' || pointerEvents === 'none'
+  })).toBe(true)
+  expect(wing.textContent).toBe('')
   expect(alert.contains(heading)).toBe(true)
   expect(within(root).getByRole('main').getAttribute('lang')).toBe('en')
-  expect(wordmark.style.fontFamily).toBe('Collapse, system-ui, sans-serif')
-  expect(wordmark.style.fontWeight).toBe('700')
-  expect(wordmark.style.letterSpacing).toBe('0.08em')
-  expect(wordmark.style.lineHeight).toBe('0.9')
-  expect(wordmark.style.textTransform).toBe('uppercase')
-  expect(wordmark.style.marginBottom).toBe('24px')
+  // The wing in the brand blue, then its green and red fringes, on any theme.
+  expect(wing.style.color).toBe('rgb(0, 0, 242)')
+  expect(wing.style.marginBottom).toBe('24px')
+  expect([...wing.children].map(layer => (layer as HTMLElement).style.background)).toEqual([
+    'currentcolor',
+    'rgb(121, 242, 0)',
+    'rgb(242, 0, 0)'
+  ])
   expect(heading.style.fontSize).toBe('1.125rem')
   expect(heading.style.fontWeight).toBe('600')
   const message = within(alert).getByText('Part of the app didn’t load; reloading usually fixes it.')
@@ -143,7 +181,7 @@ it('paints its own background and ink from the theme snapshot, whatever the page
   expect(notice.style.color).toBe(palette.foreground)
   expect(notice.style.position).toBe('fixed')
   expect(notice.style.inset).toBe('0px')
-  expect(within(root).getByText('CENTRALDARK · OS').style.color).toBe(palette.accent)
+  expect(wingOf(within(root).getByRole('alert')).style.color).toBe('rgb(0, 0, 242)')
   const button = within(root).getByRole('button', { name: 'Reload' })
   expect(button.style.backgroundColor).toBe(palette.accent)
   expect(button.style.color).toBe(palette.accentForeground)
@@ -173,7 +211,6 @@ it.each([
   expect(notice.style.backgroundColor).toBe('')
   expect(notice.style.color).toBe('')
   expect(notice.style.position).toBe('')
-  expect(within(root).getByText('CENTRALDARK · OS').style.color).toBe('currentcolor')
   const button = within(root).getByRole('button', { name: 'Reload' })
   expect(button.style.backgroundColor).toBe('transparent')
   expect(button.style.color).toBe('inherit')
@@ -182,71 +219,29 @@ it.each([
   expect(button.style.borderTopColor).toBe('currentcolor')
 })
 
-it('registers the bundled Collapse face without waiting to show recovery', () => {
-  const face = { load: vi.fn(() => new Promise(() => {})) }
+it('draws its wing without another asset request', () => {
+  showBootFailure(new Error('Assets unavailable'), vi.fn())
 
-  const FontFace = vi.fn(function () {
-    return face
-  })
+  const mask = (wingOf(within(root).getByRole('alert')).firstElementChild as HTMLElement).style.mask
 
-  const add = vi.fn()
-  vi.stubGlobal('FontFace', FontFace)
-  Object.defineProperty(document, 'fonts', { configurable: true, value: { add } })
-
-  showBootFailure(new Error('CSS failed'), vi.fn())
-
-  expect(FontFace).toHaveBeenCalledWith('Collapse', `url("${collapseBold}")`, { weight: '700', display: 'swap' })
-  expect(add).toHaveBeenCalledWith(face)
-  expect(face.load).toHaveBeenCalledOnce()
-  expect(within(root).getByRole('button', { name: 'Reload' })).toBeTruthy()
+  expect(mask.startsWith('url("data:image/svg+xml')).toBe(true)
 })
 
-it.each(['FontFace', 'document.fonts'])('shows recovery when %s is unavailable', missing => {
-  const FontFace = vi.fn()
-  const add = vi.fn()
-  vi.stubGlobal('FontFace', missing === 'FontFace' ? undefined : FontFace)
-  Object.defineProperty(document, 'fonts', {
-    configurable: true,
-    value: missing === 'document.fonts' ? undefined : { add }
-  })
-
-  expect(() => showBootFailure(new Error('CSS failed'), vi.fn())).not.toThrow()
-  expect(FontFace).not.toHaveBeenCalled()
-  expect(add).not.toHaveBeenCalled()
-  expect(within(root).getByText('CENTRALDARK · OS').style.fontFamily).toContain('system-ui')
-})
-
-it.each(['constructor', 'load', 'rejection'])('keeps recovery usable after a font %s failure', async failure => {
-  const error = new Error('Font unavailable')
-
-  const face = {
-    load: vi.fn(() => {
-      if (failure === 'load') {
-        throw error
-      }
-
-      return Promise.reject(error)
-    })
-  }
-
-  vi.stubGlobal(
-    'FontFace',
-    vi.fn(function () {
-      if (failure === 'constructor') {
-        throw error
-      }
-
-      return face
-    })
-  )
-  Object.defineProperty(document, 'fonts', { configurable: true, value: { add: vi.fn() } })
+it('shows a self-contained Portuguese recovery notice when the document requests Portuguese', () => {
+  document.documentElement.lang = 'pt-BR'
   const reload = vi.fn()
 
-  showBootFailure(new Error('CSS failed'), reload)
-  // Let a rejected font request settle; Vitest also fails on unhandled rejections.
-  await new Promise(resolve => setTimeout(resolve, 0))
+  showBootFailure(new Error('Chunk failed'), reload)
 
+  expect(within(root).getByRole('main').lang).toBe('pt-br')
+  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('O Hermes não conseguiu abrir')
+  expect(within(root).getByRole('alert').textContent).toContain(
+    'Uma parte do aplicativo não carregou. Recarregue para tentar novamente.'
+  )
+  expect(within(root).getByRole('button', { name: 'Abrir no modo clássico' })).toBeTruthy()
+
+  const reloadButton = within(root).getByRole('button', { name: 'Recarregar' })
   expect(reload).not.toHaveBeenCalled()
-  within(root).getByRole('button', { name: 'Reload' }).click()
-  expect(reload).toHaveBeenCalledOnce()
+  reloadButton.click()
+  expect(reload).toHaveBeenCalledTimes(1)
 })

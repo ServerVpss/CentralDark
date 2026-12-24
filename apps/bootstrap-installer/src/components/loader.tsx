@@ -63,7 +63,7 @@ interface LoaderProps extends Omit<ComponentProps<'div'>, 'children'> {
 
 export function Loader({
   className,
-  label = 'Carregando',
+  label = 'Loading',
   pathSteps = 240,
   role = 'status',
   strokeScale = 1,

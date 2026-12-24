@@ -3,6 +3,8 @@ import path from 'node:path'
 
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 
+import { sendToEveryWindow } from './presence'
+
 export interface MinimizeToTrayStatus {
   enabled: boolean
   available: boolean
@@ -31,11 +33,7 @@ export function createMinimizeToTray(options: Options) {
   const status = (): MinimizeToTrayStatus => ({ enabled, available: !!tray && !tray.isDestroyed() })
 
   const broadcast = () => {
-    for (const win of BrowserWindow.getAllWindows()) {
-      if (!win.isDestroyed()) {
-        win.webContents.send('hermes:minimize-to-tray:changed', status())
-      }
-    }
+    sendToEveryWindow(BrowserWindow.getAllWindows(), 'hermes:minimize-to-tray:changed', status())
   }
 
   const showDock = () => {
@@ -183,13 +181,13 @@ export function createMinimizeToTray(options: Options) {
             height: process.platform === 'darwin' ? 18 : 24
           })
         )
-        tray.setToolTip('CENTRALDARK · OS')
+        tray.setToolTip('CENTRAL DARK')
         tray.setContextMenu(
           Menu.buildFromTemplate([
-            { label: 'Abrir CENTRALDARK · OS', click: restore },
+            { label: 'Abrir CENTRAL DARK', click: restore },
             { type: 'separator' },
             // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Sair do CENTRALDARK · OS', click: () => app.quit() }
+            { label: 'Sair do CENTRAL DARK', click: () => app.quit() }
           ])
         )
 

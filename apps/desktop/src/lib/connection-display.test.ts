@@ -4,9 +4,9 @@ import type { DesktopRegistryConnection } from '@/global'
 
 import {
   connectionEndpoint,
-  connectionLabelForDisplay,
   connectionMatchesQuery,
   connectionTooltip,
+  sameBackendPeerLabel,
   sortConnectionsForDisplay
 } from './connection-display'
 
@@ -17,16 +17,6 @@ const connection = (
 ): DesktopRegistryConnection => ({ id, kind, label, tokenPreview: null, tokenSet: false })
 
 describe('connection display helpers', () => {
-  it('shows a localized name for the default local gateway without mutating the saved registry', () => {
-    const local = connection('local', 'This device', 'local')
-    const remote = connection('work', 'Work VPS', 'remote')
-
-    expect(connectionLabelForDisplay(local, 'Este computador')).toBe('Este computador')
-    expect(local.label).toBe('This device')
-    expect(connectionLabelForDisplay(remote, 'Este computador')).toBe('Work VPS')
-    expect(connectionLabelForDisplay(connection('local', 'Minha Casa', 'local'), 'Este computador')).toBe('Minha Casa')
-  })
-
   it('anchors local first and sorts labels case-insensitively with numeric order', () => {
     const sorted = sortConnectionsForDisplay([
       connection('remote-10', 'Studio 10'),
@@ -90,5 +80,22 @@ describe('connection display helpers', () => {
     expect(connectionEndpoint(ssh)).toBe('hermes@studio.example.test:2222')
     expect(connectionTooltip(ssh)).not.toContain('/secret/key')
     expect(connectionTooltip(connection('local', 'This device', 'local'))).toBe('This device')
+  })
+})
+
+describe('sameBackendPeerLabel', () => {
+  it('hints "Same backend as" only on later rows sharing an install_id', () => {
+    const spark = { id: 'spark', installId: 'aaa', label: 'Spark' }
+    const sparkTs = { id: 'spark-ts', installId: 'aaa', label: 'Spark TS' }
+    const mini = { id: 'mini', installId: 'bbb', label: 'Mini' }
+    const legacy = { id: 'old', label: 'Old box' }
+    const connections = [spark, sparkTs, mini, legacy]
+
+    // The first occurrence carries no hint; the later duplicate points back.
+    expect(sameBackendPeerLabel(spark, connections)).toBeNull()
+    expect(sameBackendPeerLabel(sparkTs, connections)).toBe('Spark')
+    // Unique ids and id-less (older backend) rows never hint.
+    expect(sameBackendPeerLabel(mini, connections)).toBeNull()
+    expect(sameBackendPeerLabel(legacy, connections)).toBeNull()
   })
 })
