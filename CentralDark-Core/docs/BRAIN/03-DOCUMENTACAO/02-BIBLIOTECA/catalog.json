@@ -398,6 +398,20 @@
         "canonical_path": ".agents/skills/meta-lupa/KITS/METAGRILL-METALUPA/META-START-LINK/GANCHO.md",
         "observed_at": "2026-10-02"
       }
+    },
+    {
+      "source_id": "estudo-hermetica-referencias",
+      "title": "Hermetica — referências de estudo",
+      "formats": [
+        "txt"
+      ],
+      "status": "INDEXED_REFERENCE",
+      "classification": "PUBLIC_STUDY_CANDIDATE",
+      "provenance": {
+        "provider": "repository",
+        "canonical_path": "docs/BRAIN/03-DOCUMENTACAO/02-BIBLIOTECA/SOURCE-HERMETICA-REFERENCIAS.md",
+        "observed_at": "2026-12-24"
+      }
     }
   ],
   "entries": [
@@ -1807,6 +1821,31 @@
         "continuity",
         "semantic-search",
         "memory"
+      ]
+    },
+    {
+      "id": "hermetica-referencias-bibliograficas",
+      "source_id": "estudo-hermetica-referencias",
+      "reference": "SOURCE-HERMETICA-REFERENCIAS.md#fontes-publicas",
+      "kind": "page-reference",
+      "category": "historia-da-filosofia",
+      "state": "INDEXED_REFERENCE",
+      "summary": "Fontes acadêmicas sobre o Corpus Hermeticum, Asclepius, hermetismo e gnosticismo; interpretação contextual e proveniência do conhecimento.",
+      "tags": [
+        "tema/hermetismo",
+        "tema/hermes-trismegistus",
+        "tema/historia-da-filosofia",
+        "tema/proveniencia"
+      ],
+      "links": [
+        "[[CAPACIDADES-COGNITIVAS]]",
+        "[[SOURCE-CC2003-LOGICA-COMPUTACIONAL-23]]"
+      ],
+      "emojis": [],
+      "use": [
+        "cognition",
+        "conversation",
+        "semantic-search"
       ]
     }
   ]
