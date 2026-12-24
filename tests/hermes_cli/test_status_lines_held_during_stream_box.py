@@ -31,6 +31,27 @@ def cli_stub(monkeypatch):
     return cli, emitted
 
 
+def test_deltas_do_not_read_back_the_whole_turn(cli_stub):
+    cli, _ = cli_stub
+    reads = []
+
+    class CountReads(type(cli)):
+        def __getattribute__(self, name):
+            if name == "_streamed_text_this_turn":
+                reads.append(name)
+            return super().__getattribute__(name)
+
+    cli.__class__ = CountReads
+    cli._streamed_text_this_turn = ""
+    for text in ("First", " line.\n", None, "日本", "語\n"):
+        cli._stream_delta(text)
+    assert not reads
+    assert cli._streamed_text_this_turn == "First line.\n日本語\n"
+    cli._streamed_text_this_turn = ""
+    cli._stream_delta("Next turn.\n")
+    assert cli._streamed_text_this_turn == "Next turn.\n"
+
+
 def test_answer_streams_before_turn_end_after_reasoning(cli_stub):
     """#47116: with show_reasoning on, the reasoning box closes on the first content token so the
     answer streams mid-turn instead of being held until end of turn."""
@@ -117,105 +138,3 @@ def test_unstreamed_final_reply_after_streamed_segment_still_prints_panel(cli_st
                            result={"completed": True, "final_response": "Final B"})
     cli._chat_print_response_panel(turn, "Final B")
     assert len(printed) == 1
-
-
-@pytest.mark.parametrize("status, rgb, expected", [
-    ("preflight", "234;179;8", "Compactação preventiva: 207.038 tokens. Limite de 192.000 atingido."),
-    ("pre_api", "234;179;8", "Compactação preventiva: 282.520 tokens. Limite próximo."),
-    ("progress", "167;139;250", "Espremendo o contexto — preservando a continuidade..."),
-    ("heartbeat", "167;139;250", "Espremendo o contexto — resumo em andamento..."),
-    ("complete", "74;222;128", "Contexto compactado — retomando a missão."),
-])
-def test_pt_compaction_palette(monkeypatch, status, rgb, expected):
-    import agent.i18n as i18n
-    from agent.conversation_compression import (
-        PREFLIGHT_COMPRESSION_STATUS_TEMPLATE, PRE_API_COMPRESSION_STATUS_TEMPLATE, COMPACTION_STATUS,
-        COMPACTION_HEARTBEAT_STATUS, COMPACTION_DONE_STATUS,
-    )
-    from hermes_cli import colors
-    from hermes_cli.cli_stream_mixin import _present_compaction_status
-
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(colors, "should_use_color", lambda: True)
-    source = {
-        "preflight": PREFLIGHT_COMPRESSION_STATUS_TEMPLATE.format(tokens=207038, threshold=192000),
-        "pre_api": PRE_API_COMPRESSION_STATUS_TEMPLATE.format(tokens=282520),
-        "progress": COMPACTION_STATUS, "heartbeat": COMPACTION_HEARTBEAT_STATUS,
-        "complete": COMPACTION_DONE_STATUS,
-    }[status]
-    rendered = _present_compaction_status("  " + source)
-    assert rendered.startswith("  \033[38;2;" + rgb + "m")
-    assert rendered.endswith("\033[0m")
-    assert expected in _plain(rendered)
-
-
-def test_pt_compaction_abort_preserves_diagnostics_and_history(monkeypatch):
-    import agent.i18n as i18n
-    from hermes_cli import colors
-    from hermes_cli.cli_stream_mixin import _present_compaction_status
-
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(colors, "should_use_color", lambda: True)
-    suffix = (". No messages were dropped — conversation continues unchanged. "
-              "Run /compress to retry, or /new to start a fresh session.")
-    original = ("⚠ Compression aborted: Context compression summary was truncated (finish_reason=length): "
-                "generation hit the output token cap and the summary is incomplete (provider=test model=fixture)"
-                + suffix)
-    rendered = _present_compaction_status(original).splitlines()
-    assert len(rendered) == 3
-    assert rendered[0].startswith("\033[38;2;251;191;36m")
-    assert "o resumo atingiu o limite de tokens de saída" in rendered[0]
-    assert "(finish_reason=length)" in rendered[0]
-    assert "(provider=test model=fixture)" in rendered[0]
-    assert rendered[0].endswith("\033[0m")
-    assert rendered[1] == "\033[38;2;74;222;128m✓ Nenhuma mensagem foi perdida. Conversa preservada integralmente.\033[0m"
-    assert "/compress" in rendered[2] and "/new" in rendered[2]
-    unknown = _present_compaction_status("⚠ Compression aborted: auth failure" + suffix)
-    assert "auth failure" in unknown
-    assert "Nenhuma mensagem foi perdida" in unknown
-
-
-def test_pt_compaction_respects_language_color_policy_and_unrelated_notices(monkeypatch):
-    import agent.i18n as i18n
-    from agent.conversation_compression import COMPACTION_STATUS, PRE_API_COMPRESSION_STATUS_TEMPLATE
-    from hermes_cli import colors
-    from hermes_cli.cli_stream_mixin import _present_compaction_status
-
-    monkeypatch.setattr(i18n, "get_language", lambda: "en")
-    assert _present_compaction_status(COMPACTION_STATUS) == COMPACTION_STATUS
-    pre_api = PRE_API_COMPRESSION_STATUS_TEMPLATE.format(tokens=282520)
-    assert _present_compaction_status(pre_api) == pre_api
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(colors, "should_use_color", lambda: False)
-    translated = _present_compaction_status(COMPACTION_STATUS)
-    assert "\033[" not in translated and "Espremendo o contexto" in translated
-    assert _present_compaction_status("[agent] " + pre_api, log_prefix="[agent] ") == (
-        "[agent] 📦 Compactação preventiva: 282.520 tokens. Limite próximo."
-    )
-    for notice in ("  ✓ [set 1 · 1/1] worker (3.0s)", "⚠ Compression aborted: unrelated notice"):
-        assert _present_compaction_status(notice) == notice
-
-
-def test_pt_compaction_uses_existing_held_status_renderer(monkeypatch):
-    import agent.i18n as i18n
-    import cli
-    from types import SimpleNamespace
-    from agent.conversation_compression import COMPACTION_HEARTBEAT_STATUS
-    from hermes_cli import colors
-    from hermes_cli.cli_stream_mixin import CLIStreamMixin
-
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(colors, "should_use_color", lambda: True)
-    emitted = []
-    monkeypatch.setattr(cli, "_cprint", emitted.append)
-    view = CLIStreamMixin()
-    view.agent = SimpleNamespace(log_prefix="[agent] ")
-    view._stream_box_live = True
-    view._agent_status_print("[agent] " + COMPACTION_HEARTBEAT_STATUS)
-    assert not emitted
-    view._release_held_status_lines()
-    assert len(emitted) == 1
-    assert emitted[0].startswith("[agent] \033[38;2;167;139;250m")
-    assert "resumo em andamento" in emitted[0]
-    assert not view._held_status_lines
-

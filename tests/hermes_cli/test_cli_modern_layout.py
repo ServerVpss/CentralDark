@@ -189,7 +189,7 @@ def test_long_user_message_soft_wraps_so_a_resize_reflows_it(monkeypatch):
         for width in (60, 140):
             emitted: list[str] = []
             monkeypatch.setattr(climod, "_cprint", lambda s: emitted.append(_plain(s)))
-            monkeypatch.setattr(shutil, "get_terminal_size", lambda *_a, w=width: __import__("os").terminal_size((w, 40)))
+            monkeypatch.setattr(shutil, "get_terminal_size", lambda *_a, w=width, **_kw: __import__("os").terminal_size((w, 40)))
             cli._print_user_message_preview(text)
             out[width] = [line for line in "\n".join(emitted).split("\n") if line.strip()]
         assert out[60] == out[140], out
@@ -263,112 +263,63 @@ def test_every_block_is_framed_by_bars_and_blank_lines(monkeypatch):
                    "", "─"], got                   # footer
 
 
-@pytest.mark.parametrize("modern", [True, False])
-def test_skill_invocation_preview_hides_model_scaffold(monkeypatch, modern):
-    from types import SimpleNamespace
-    import cli as climod
+# ── display.answer_wrap ─────────────────────────────────────────────────────────────────────
+
+_PARAGRAPH = ("The factory conveyor moves each job from the research bay to the design bay and finally "
+              "to the listing bay, where a verifier checks every artifact before the gate opens.")
+
+
+def _run_wrapped_turn(monkeypatch, width: int, *, wrap: bool, modern: bool = True) -> list[str]:
     from cli import HermesCLI
+    import cli as climod
 
     cli = HermesCLI.__new__(HermesCLI)
-    cli._modern_layout = modern
-    output = []
-    monkeypatch.setattr(climod, "_cprint", lambda text: output.append(str(text)))
-    monkeypatch.setattr(climod, "ChatConsole", lambda: SimpleNamespace(
-        print=lambda text, **kwargs: output.append(str(text))))
-    monkeypatch.setattr(climod, "_accent_hex", lambda: "#ffff00")
-    scaffold = (
-        '[IMPORTANT: The user has invoked the "centraldark-test" skill, indicating they want '
-        'you to follow its instructions. The full skill content is loaded below.]'
-        '\n\nINTERNAL_SKILL_BODY'
-        '\n\nThe user has provided the following instruction alongside the skill invocation: '
-        '!PROSSIGA'
-    )
-    cli._print_user_message_preview(scaffold)
-    shown = "\n".join(output)
-    assert "/centraldark-test !PROSSIGA" in shown
-    assert "INTERNAL_SKILL_BODY" not in shown
-    assert "[IMPORTANT:" not in shown
-    output.clear()
-    cli._print_user_message_preview("Mensagem natural")
-    assert "Mensagem natural" in "\n".join(output)
+    cli._modern_layout, cli._answer_wrap_word = modern, wrap
+    cli.show_reasoning, cli.reasoning_full = False, False
+    cli.final_response_markdown, cli.show_timestamps = "raw", False
+    cli._reset_stream_state()
+    emitted: list[str] = []
+    monkeypatch.setattr(climod, "_cprint", lambda s: emitted.append(_plain(s)))
+    monkeypatch.setattr(climod, "_terminal_width_for_streaming", lambda: width)
+    if not modern:
+        monkeypatch.setattr(HermesCLI, "_scrollback_box_width", lambda self: width)
+    cli._stream_delta(_PARAGRAPH + "\n")
+    cli._flush_stream()
+    # Keep only the answer prose: drop the block framing (bars, box edges, the "☤ Hermes" label).
+    rows = [line for row in emitted for line in row.split("\n")]
+    return [row for row in rows
+            if row.strip() and not set(row.strip()) <= set("─╭╮╰╯") and "☤" not in row]
 
 
-@pytest.mark.parametrize("tool,args,label,emoji,rgb", [
-    ("search_files", {"target": "files", "pattern": "owner"}, "Cadê o dono desse trem?", "🔎", "56;189;248"),
-    ("search_files", {"target": "content", "pattern": "owners"}, "Caçando o responsável", "🔎", "56;189;248"),
-    ("search_files", {"pattern": "config"}, "Garimpando", "🔍", "56;189;248"),
-    ("read_file", {"path": "owner.md"}, "Lendo arquivos", "📖", "56;189;248"),
-    ("web_search", {"query": "fixture"}, "Garimpando na internet", "🔎", "56;189;248"),
-    ("web_extract", {"urls": ["https://example.com"]}, "Extraindo informações da internet", "🌐", "56;189;248"),
-    ("computer_use", {"action": "snapshot"}, "Pilotando a bancada", "🖥️", "167;139;250"),
-    ("write_file", {"path": "notes.md", "content": "fixture"}, "Escrevendo a parada", "✍️", "167;139;250"),
-    ("patch", {"path": "owner.md"}, "Curando a ferida", "🔧", "167;139;250"),
-    ("terminal", {"command": "git diff --check"}, "Passando a lupa", "🔬", "251;191;36"),
-    ("terminal", {"command": "python -m pytest -q"}, "Provando o negócio", "🧪", "251;191;36"),
-    ("terminal", {"command": "git commit -m fixture"}, "Cristalizando", "💎", "234;179;8"),
-    ("terminal", {"command": "echo pytest"}, "Botando pra torar", "⚡", "234;179;8"),
-    ("terminal", {"command": "pytest --collect-only"}, "Botando pra torar", "⚡", "234;179;8"),
-    ("terminal", {"command": "pytest && echo done"}, "Botando pra torar", "⚡", "234;179;8"),
-    ("delegate_task", {"goal": "fixture"}, "Despachando o enxame", "🐝", "167;139;250"),
-    ("todo_list", {"todos": []}, "Traçando a resenha", "📐", "234;179;8"),
-])
-def test_pt_baianes_activity_palette(monkeypatch, tool, args, label, emoji, rgb):
-    import agent.i18n as i18n
-    import agent.display as display
-    from hermes_cli import colors
-    from hermes_cli.cli_modern_layout import tool_row
+@pytest.mark.parametrize("modern", [True, False])
+def test_default_config_wraps_the_streamed_answer_between_words(monkeypatch, modern):
+    """Left to the terminal the paragraph is cut at the last cell, mid-word; the default config
+    breaks it on spaces instead, in both layouts, and display.answer_wrap: terminal opts out."""
+    from hermes_cli.cli_modern_layout import answer_wrap_from_config
 
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
-    monkeypatch.setattr(display, "_friendly_tool_labels", True)
-    monkeypatch.setattr(colors, "should_use_color", lambda: True)
-    style = display.pt_activity_style(tool, args)
-    assert style[:2] == (emoji, label)
-    rendered = tool_row(tool, args, 1.2)
-    assert _plain(rendered).startswith(emoji + " " + label)
-    assert "\x1b[1;38;2;" + rgb + "m" in rendered
-    assert label in display.get_cute_tool_message(tool, args, 1.2)
-    assert "1.2s" in rendered
+    wrapped = _run_wrapped_turn(monkeypatch, 40, wrap=answer_wrap_from_config({}), modern=modern)
+    assert len(wrapped) > 1
+    assert all(len(row) <= 40 for row in wrapped), wrapped
+    assert " ".join(wrapped) == _PARAGRAPH
+
+    monkeypatch.undo()
+    opted_out = answer_wrap_from_config({"answer_wrap": "terminal"})
+    assert _run_wrapped_turn(monkeypatch, 40, wrap=opted_out, modern=modern) == [_PARAGRAPH]
 
 
-def test_pt_baianes_never_marks_failed_or_unverified_test_green(monkeypatch):
-    import agent.i18n as i18n
-    import agent.display as display
-    from hermes_cli import colors, cli_modern_layout as layout
+def test_code_tables_and_wide_tokens_are_never_rewrapped():
+    """The rows a user copies stay whole: fenced code (also once strip mode deleted the fence
+    markers, and when the answer ends on the closing fence), a fence opened on a list item's
+    line, indented code, table rows, and a URL wider than the row; prose after a block wraps."""
+    from hermes_cli.cli_modern_layout import wrap_answer_rows
 
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
-    monkeypatch.setattr(layout, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
-    monkeypatch.setattr(display, "_friendly_tool_labels", True)
-    monkeypatch.setattr(colors, "should_use_color", lambda: True)
-    args = {"command": "pytest -q"}
-    for result, is_error in [(None, False), ('{"exit_code":1,"output":"failed"}', False),
-                             ('{"exit_code":0,"output":"error"}', True),
-                             ('{"output":"38/38 PASS"}', False), ('{"exit_code":false}', False)]:
-        assert "Tá no grau" not in layout.tool_row("terminal", args, 1.2, result, is_error)
-    success = layout.tool_row("terminal", args, 1.2, '{"exit_code":0,"output":"passed"}')
-    assert "\x1b[38;2;74;222;128m✓ Tá no grau — saída 0\x1b[0m" in success
-    assert "38/38" not in success
-
-
-def test_pt_baianes_respects_raw_labels_language_and_color_policy(monkeypatch):
-    import agent.i18n as i18n
-    import agent.display as display
-    from hermes_cli import colors
-    from hermes_cli.cli_modern_layout import tool_row
-
-    args = {"pattern": "owner"}
-    monkeypatch.setattr(display, "_friendly_tool_labels", True)
-    monkeypatch.setattr(i18n, "get_language", lambda: "en")
-    assert display.pt_activity_style("search_files", args) is None
-    monkeypatch.setattr(i18n, "get_language", lambda: "pt")
-    monkeypatch.setattr(display, "_friendly_tool_labels", False)
-    assert display.pt_activity_style("search_files", args) is None
-    monkeypatch.setattr(display, "_friendly_tool_labels", True)
-    assert display.pt_activity_style("mcp_custom", args) is None
-    monkeypatch.setattr(display, "t", lambda key, **kw: i18n.t(key, lang="pt", **kw))
-    monkeypatch.setattr(colors, "should_use_color", lambda: False)
-    rendered = tool_row("search_files", args, 0.0)
-    assert "Caçando o responsável" in rendered
-    assert "\x1b[1;38;2;56;189;248m" not in rendered
-
+    code = "print(" + ", ".join(f"value_{i}" for i in range(10)) + ")"
+    table = "alpha | beta | " + " | ".join(f"column_{i}" for i in range(8))
+    url = "https://example.com/" + "a-b" * 30
+    text = "\n".join(["```python", code, "```", "    " + code, table, "see " + url, _PARAGRAPH,
+                      "- ```sh", "  " + code, "  ```", "", _PARAGRAPH, "", "```", code, "```"])
+    for strip in (False, True):
+        rows = wrap_answer_rows(text, 40, strip=strip)
+        assert rows.count(code) == 2 and "    " + code in rows and "  " + code in rows, rows
+        assert table in rows and url in rows, rows
+        assert all(len(row) <= 40 for row in rows if row.startswith(("The", "to the", "where"))), rows

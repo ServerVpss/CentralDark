@@ -1,143 +1,100 @@
-import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from 'lucide-react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useStore } from '@nanostores/react'
+import { Info } from 'lucide-react'
+import { Switch, Tooltip } from 'radix-ui'
+import { useId } from 'react'
 
-import { BrandMark } from '../components/brand-mark'
 import { HackeryButton } from '../components/hackery-button'
-import { fetchReleaseCatalog, selectLauncherNews, RELEASE_SOURCES, type ReleaseResult } from '../lib/release-catalog'
+import { Wing } from '../components/wing'
+import { $installGatewayService, startInstall } from '../store'
+
+// Same words as the desktop's `gatewayAutostart` copy (apps/desktop/src/i18n/en_gateway_autostart.ts);
+// the desktop this installs opens in the redesigned shell, where the switch lives under System → Startup.
+const AUTOSTART_TITLE = 'Run Hermes in the background at login'
+const AUTOSTART_TOOLTIP =
+  'Routines and phone connections work without opening the app. If this is off, open Hermes after you log in to use them. You can change this anytime in Settings → System → Startup.'
 
 /*
  * Welcome screen.
  *
  * Mirrors the desktop's chat intro (apps/desktop/src/components/chat/intro.tsx):
- *   - HERMES AGENT wordmark rendered in Collapse Bold, uppercase, tracked
- *   - mix-blend-plus-lighter so the type "glows" on the canvas
- *   - fit-text utility so the wordmark sizes itself to the column
+ * the brand wing in the surface's ink, over one line of copy.
  *
  * No install-path footer. The default install location is correct for
  * 99% of users; the rest will use the CLI installer with a -HermesHome
  * flag. Showing %LOCALAPPDATA% to grandma is developer-brain.
+ *
+ * The one option is a single quiet line under Install with its why in an ⓘ tooltip, so the
+ * screen stays wing, sentence, button.
  */
-export default function Welcome({ onForja, onInstall, onCatalog, installLabel = "Instalar", embedded = false }: { onForja: () => void; onInstall: () => void; onCatalog?: () => void; installLabel?: string; embedded?: boolean }) {
-  if (onCatalog) {
-    return <LauncherWelcome onCatalog={onCatalog} onForja={onForja} onInstall={onInstall} installLabel={installLabel} embedded={embedded} />
-  }
-  return (
-    <div className="centraldark-install-screen hermes-fade-in flex h-full flex-col items-center justify-center gap-10 px-12 py-10">
-      {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
-      <div className="centraldark-install-card w-full max-w-2xl min-w-0 text-center">
-        <BrandMark className="centraldark-install-mark mx-auto mb-6" />
-        <p
-          className="centraldark-install-title fit-text mx-auto mb-4 w-full font-['Collapse'] font-bold uppercase leading-[0.9] tracking-[0.08em] text-midground mix-blend-plus-lighter dark:text-foreground/90"
-          style={
-            {
-              '--fit-text-line-height': '0.9',
-              '--fit-text-max': '6rem',
-              '--fit-text-min': '2.5rem'
-            } as CSSProperties
-          }
-        >
-          <span>
-            <span>CENTRALDARK-OS</span>
-          </span>
-          <span aria-hidden="true">CENTRALDARK-OS</span>
-        </p>
+export default function Welcome() {
+  const installGatewayService = useStore($installGatewayService)
+  const autostartId = useId()
 
-        <p className="m-0 text-center text-base leading-normal tracking-tight text-muted-foreground">
-          {embedded ? "Ambiente Linux opcional. Consulte o inventário e o plano incremental antes de instalar." : "O agente que cresce com você. Configuraremos tudo em segundo plano — leva apenas alguns minutos."}
+  return (
+    <div className="hermes-fade-in flex h-full flex-col items-center justify-center px-12 py-10">
+      {/* Hero — same recipe the desktop's chat/intro.tsx uses */}
+      <div className="w-full max-w-lg min-w-0 text-center">
+        <Wing className="mb-6" />
+
+        <p className="m-0 text-balance text-center text-base leading-normal tracking-tight text-muted-foreground">
+          The agent that grows with you. We&rsquo;ll set things up in the
+          background &mdash; takes a few minutes.
         </p>
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <HackeryButton className="centraldark-install-button" label={installLabel} onClick={onInstall} />
-          <HackeryButton className="centraldark-install-button" label="Inventário / DEV CASA" onClick={onForja} />
-        </div>
-        {onCatalog && <HackeryButton className="centraldark-install-button mt-3 w-full justify-center" label="Central de releases" onClick={onCatalog} />}
+      </div>
+
+      <HackeryButton
+        className="mt-8 border-primary bg-primary px-8 py-3 text-primary-foreground shadow-[0_6px_24px_color-mix(in_srgb,var(--theme-primary)_22%,transparent)] hover:border-primary hover:bg-primary/90 [&>span:first-child]:text-primary-foreground/55 [&>span:last-child]:text-primary-foreground/55 [&>span:first-child]:group-hover:text-primary-foreground [&>span:last-child]:group-hover:text-primary-foreground"
+        label="Install"
+        onClick={() => void startInstall()}
+      />
+
+      <div className="mt-6 flex items-center justify-center gap-2.5" data-slot="gateway-autostart">
+        <Switch.Root
+          aria-describedby={`${autostartId}-tooltip`}
+          aria-labelledby={`${autostartId}-title`}
+          checked={installGatewayService}
+          className="inline-flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full bg-foreground/15 p-0.5 ring-1 ring-inset ring-foreground/20 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60 data-[state=checked]:bg-primary/85 data-[state=checked]:ring-transparent"
+          id={autostartId}
+          onCheckedChange={checked => $installGatewayService.set(checked === true)}
+        >
+          <Switch.Thumb className="pointer-events-none block size-3 rounded-full bg-background shadow-xs transition-transform data-[state=checked]:translate-x-3 data-[state=checked]:bg-primary-foreground data-[state=unchecked]:translate-x-0" />
+        </Switch.Root>
+        <label
+          className="cursor-pointer select-none text-xs text-muted-foreground"
+          htmlFor={autostartId}
+          id={`${autostartId}-title`}
+        >
+          {AUTOSTART_TITLE}
+        </label>
+        <Tooltip.Provider delayDuration={200}>
+          <Tooltip.Root>
+            <Tooltip.Trigger asChild>
+              <button
+                aria-label="About running Hermes in the background"
+                className="inline-flex size-4 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/60"
+                type="button"
+              >
+                <Info size={14} />
+              </button>
+            </Tooltip.Trigger>
+            <Tooltip.Portal>
+              <Tooltip.Content
+                className="z-50 max-w-72 rounded-md bg-foreground px-2.5 py-1.5 text-[0.6875rem] leading-snug text-background shadow-md"
+                collisionPadding={12}
+                side="bottom"
+                sideOffset={6}
+              >
+                {AUTOSTART_TOOLTIP}
+                <Tooltip.Arrow className="fill-foreground" height={5} width={10} />
+              </Tooltip.Content>
+            </Tooltip.Portal>
+          </Tooltip.Root>
+        </Tooltip.Provider>
+        {/* The tooltip text, always in the accessibility tree, so the switch is described without a hover. */}
+        <span className="sr-only" id={`${autostartId}-tooltip`}>
+          {AUTOSTART_TOOLTIP}
+        </span>
       </div>
     </div>
-  )
-}
-
-function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded }: {
-  onForja: () => void
-  onInstall: () => void
-  onCatalog: () => void
-  installLabel: string
-  embedded: boolean
-}) {
-  const [rows, setRows] = useState<ReleaseResult[]>([])
-  const [loading, setLoading] = useState(true)
-  const [refresh, setRefresh] = useState(0)
-  const native = '__TAURI_INTERNALS__' in window
-  const simulated = !native && import.meta.env.DEV && new URLSearchParams(window.location.search).get('fake') === 'install'
-  useEffect(() => {
-    const controller = new AbortController()
-    void fetchReleaseCatalog(fetch, controller.signal).then(result => {
-      if (!controller.signal.aborted) {
-        setRows(result)
-        setLoading(false)
-      }
-    })
-    return () => controller.abort()
-  }, [refresh])
-  const news = selectLauncherNews(rows)
-  const featured = news[0]
-  const answered = rows.filter(row => row.status !== 'unavailable').length
-  const dateLabel = (value: string | null) => {
-    const parsed = Date.parse(value ?? '')
-    return Number.isFinite(parsed) ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeZone: 'UTC' }).format(parsed) : 'Data não informada'
-  }
-
-  return (
-    <section className="centraldark-launcher" aria-label="Central de instalações">
-      <div className="centraldark-launcher-grid">
-        <aside className="centraldark-launcher-news" aria-label="Notícias / Releases">
-          <header className="centraldark-launcher-news-head">
-            <span><Newspaper size={15} aria-hidden="true" /> Notícias / Releases</span>
-            <button type="button" aria-label="Consultar notícias" title="Consultar notícias" disabled={loading}
-              onClick={() => {setLoading(true); setRefresh(value => value + 1)}}><RefreshCw size={15} /></button>
-          </header>
-          <div className="centraldark-launcher-news-content" aria-live="polite" aria-busy={loading}>
-            {loading ? <p className="centraldark-launcher-muted">Consultando publicações...</p> : featured ? (
-              <>
-                <p className="centraldark-launcher-kicker">{featured.source.kind === 'fork' ? 'RELEASE PRÓPRIO' : 'UPSTREAM · REFERÊNCIA'} · {dateLabel(featured.item.publishedAt)}</p>
-                <h2>{featured.source.name}</h2>
-                <p className="centraldark-launcher-feature-tag">{featured.item.tag}</p>
-                <p className="centraldark-launcher-muted">{featured.item.prerelease ? 'Pré-release' : 'Release estável'} publicado. {featured.source.kind === 'upstream' ? 'Referência para avaliação do fork.' : 'Consulte os detalhes e a origem na central.'}</p>
-                <button type="button" className="centraldark-launcher-link" onClick={onCatalog}>Ver release <ArrowRight size={15} aria-hidden="true" /></button>
-                {news.length > 1 && <div className="centraldark-launcher-recent">
-                  <p className="centraldark-launcher-kicker">MAIS NOVIDADES</p>
-                  {news.slice(1, 4).map(({ source, item }) => (
-                    <button key={source.repo} type="button" className="centraldark-launcher-news-item" onClick={onCatalog}>
-                      <span><strong>{source.name}</strong><small>{item.tag} · {source.kind === 'fork' ? 'Próprio' : 'Upstream'}</small></span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>}
-              </>
-            ) : <p className="centraldark-launcher-muted">{answered ? 'Nenhuma publicação disponível nas fontes respondidas.' : 'Não foi possível consultar as fontes. Tente novamente.'}</p>}
-          </div>
-          <button type="button" className="centraldark-launcher-link centraldark-launcher-news-all" onClick={onCatalog}>Todas as publicações <ArrowRight size={15} aria-hidden="true" /></button>
-        </aside>
-
-        <div className="centraldark-launcher-hero">
-          <div className="centraldark-launcher-art" aria-hidden="true" />
-          <div className="centraldark-launcher-center centraldark-install-card">
-            <BrandMark className="centraldark-launcher-mark" />
-            <p className="centraldark-launcher-kicker">INSTALADOR UNIFICADO</p>
-            <h1>CENTRALDARK-OS</h1>
-            <p className="centraldark-launcher-subtitle">Um único ponto de entrada para instalar, inventariar e gerenciar seu ambiente.</p>
-            <div className="centraldark-launcher-actions">
-              <HackeryButton className="centraldark-launcher-primary" label={<><Download size={16} aria-hidden="true" /> {installLabel}</>}
-                disabled={!embedded && !native && !simulated} onClick={onInstall} />
-              <HackeryButton label={<><Boxes size={16} aria-hidden="true" /> Inventário / DEV CASA</>} onClick={onForja} />
-              <HackeryButton label={<><Layers size={16} aria-hidden="true" /> Central de releases</>} onClick={onCatalog} />
-            </div>
-          </div>
-        </div>
-      </div>
-      <footer className="centraldark-launcher-dock">
-        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / DEV CASA' : native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
-        <div aria-live="polite"><span>PUBLICAÇÕES</span><strong>{loading ? 'Consultando...' : answered + '/' + RELEASE_SOURCES.length + ' fontes responderam'}</strong></div>
-        <div><span>VERSÕES INSTALADAS</span><strong>Inventário a validar</strong></div>
-      </footer>
-    </section>
   )
 }

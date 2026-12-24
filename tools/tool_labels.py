@@ -4,9 +4,8 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
-from agent.i18n import get_language, t
 from tools.connectors.gateway.names import parse_connector_name
-from tools.mcp_tool_schema import MCP_TOOL_NAME_PREFIX
+from tools.mcp.schema import MCP_TOOL_NAME_PREFIX
 
 logger = logging.getLogger("tools.tool_labels")
 
@@ -98,16 +97,13 @@ def _arg_preview(name: str, arguments: Any) -> str:
 
 def _local_tool_label(name: str, arguments: Any) -> ToolLabel:
     verb = ""
-    activity = None
     try:
-        from agent.display import get_tool_verb, pt_activity_style
-        activity = pt_activity_style(name, arguments)
-        verb = activity[1] if activity else get_tool_verb(name) or ""
+        from agent.display import get_tool_verb
+        verb = get_tool_verb(name) or ""
     except Exception:
         logger.debug("friendly verb lookup failed for %s", name, exc_info=True)
     return ToolLabel(kind="tool", app=verb or app_title(name), action="",
-                     emoji=activity[0] if activity else _registry_emoji(name), name=name,
-                     preview=_arg_preview(name, arguments))
+                     emoji=_registry_emoji(name), name=name, preview=_arg_preview(name, arguments))
 
 
 def _unnamed_label(arguments: Any) -> ToolLabel:
@@ -139,16 +135,14 @@ def _bridge_labels(function_name: str, args: dict[str, Any]) -> list[ToolLabel]:
         queries = args.get("queries")
         queries = [queries] if isinstance(queries, str) else queries
         first = next((str(q) for q in queries if str(q or "").strip()), "") if isinstance(queries, list) else ""
-        return [ToolLabel(kind="tool", app=t("display.bridge_labels.tool_search"), action=first,
+        return [ToolLabel(kind="tool", app="Searching tools", action=first,
                           emoji=SEARCH_EMOJI, name=function_name)]
     names = args.get("names")
     names = [names] if isinstance(names, str) else names
     count = len(names) if isinstance(names, list) else 0
-    return [ToolLabel(kind="tool", app=t("display.bridge_labels.tool_describe"),
-                      action=t("display.bridge_labels.count_one" if count == 1
-                               else "display.bridge_labels.count_many", count=count),
-                      emoji="📚" if get_language().split("-", 1)[0] == "pt" else DESCRIBE_EMOJI,
-                      name=function_name)]
+    return [ToolLabel(kind="tool", app="Reading tool details",
+                      action=f"{count} tool" if count == 1 else f"{count} tools",
+                      emoji=DESCRIBE_EMOJI, name=function_name)]
 
 
 def labels_for_call(function_name: str, function_args: Any) -> list[ToolLabel]:
@@ -164,6 +158,7 @@ def labels_for_call(function_name: str, function_args: Any) -> list[ToolLabel]:
     for entry in entries:
         entry = entry if isinstance(entry, dict) else {}
         arguments = entry.get("arguments")
-        label = label_for_tool_name(entry.get("name"), arguments)
+        entry_name = entry.get("name")
+        label = label_for_tool_name(entry_name, arguments) if isinstance(entry_name, str) else None
         labels.append(label if label is not None else _unnamed_label(arguments))
     return labels

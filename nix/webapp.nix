@@ -7,8 +7,6 @@ hermesNpmLib.buildPnpmPackage {
   dirs = [
     "apps/desktop"
     "apps/shared"
-    "apps/bootstrap-installer/scripts/release-feed-dev.ts"
-    "apps/bootstrap-installer/src"
     "scripts/build/webapp.mjs"
     "scripts/build/node-deps.mjs"
     "scripts/build/node-deps-lock.mjs"
@@ -19,7 +17,6 @@ hermesNpmLib.buildPnpmPackage {
     "scripts/build/frontend-common.mjs"
   ];
   pname = "hermes-webapp";
-  pnpmWorkspaces = [ "{./apps/desktop}..." "{./apps/bootstrap-installer}..." ];
 
   doCheck = false;
 

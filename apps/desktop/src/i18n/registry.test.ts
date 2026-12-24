@@ -135,6 +135,24 @@ describe('registerAppLocale', () => {
     unregisterAppLocaleSource('plugin:x')
     expect(isRegisteredLocale('pl')).toBe(false)
   })
+
+  it('leaves the version alone when a swap re-registers what the source holds', () => {
+    const pack = [{ id: 'ko', endonym: '한국어', translations: { 'common.save': '저장' } }]
+    replaceAppLocaleSource('backend', pack)
+
+    const before = $appLocaleVersion.get()
+    replaceAppLocaleSource('backend', structuredClone(pack))
+    expect($appLocaleVersion.get()).toBe(before)
+
+    // A later layer now wins for ko: re-registering moves the backend back on top.
+    registerAppLocale('ko', { translations: { common: { save: 'x' } } }, 'plugin:y')
+    replaceAppLocaleSource('backend', structuredClone(pack))
+    expect($appLocaleVersion.get()).toBe(before + 2)
+    expect(resolveTranslations('ko').common.save).toBe('저장')
+
+    replaceAppLocaleSource('backend', [{ id: 'ko', endonym: '한국어', translations: { 'common.save': '保存' } }])
+    expect($appLocaleVersion.get()).toBe(before + 3)
+  })
 })
 
 describe('languages + registry', () => {
@@ -160,9 +178,8 @@ describe('languages + registry', () => {
     const options = languageOptions()
     const ids = options.map(option => option.id)
 
-    const bundledCount = Object.keys(TRANSLATIONS).length
-    expect(ids.slice(0, bundledCount)).toEqual(Object.keys(TRANSLATIONS))
-    expect(ids.slice(bundledCount)).toEqual(['he', 'pl'])
+    expect(ids.slice(0, 9)).toEqual(Object.keys(TRANSLATIONS))
+    expect(ids.slice(9)).toEqual(['he', 'pl'])
     expect(options.find(option => option.id === 'pl')).toMatchObject({
       endonym: 'Polski',
       englishName: 'Polish',

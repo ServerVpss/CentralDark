@@ -5,14 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "rootDir": "../..",
-    "outDir": ".cache/tsconfig-node"
+    "strict": true
   },
-  "include": [
-    "vite.config.ts",
-    "scripts/release-feed-dev.ts",
-    "src/lib/forja-observation.ts",
-    "src/lib/release-catalog-core.ts"
-  ]
+  "include": ["vite.config.ts"]
 }

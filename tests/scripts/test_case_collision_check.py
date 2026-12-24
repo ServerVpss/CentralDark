@@ -25,7 +25,7 @@ SCRIPT = REPO_ROOT / "scripts" / "check-case-collisions.py"
 def _git_blob_sha(data: bytes) -> str:
     """The git object hash for a blob with ``data`` as its content."""
     header = f"blob {len(data)}\0".encode("ascii")
-    return hashlib.sha1(header + data).hexdigest()
+    return hashlib.sha1(header + data, usedforsecurity=False).hexdigest()
 
 
 def _run_check(*args, root=None):
@@ -117,54 +117,3 @@ def test_same_name_in_different_dirs_is_not_a_collision(tmp_path):
 
     result = _run_check(root=repo)
     assert result.returncode == 0, f"expected clean, got:\n{result.stdout}"
-
-
-def _stage_core_paths(repo, *paths):
-    for path in paths:
-        subprocess.run(
-            ["git", "update-index", "--add", "--cacheinfo",
-             f"100644,{_git_blob_sha(b'core-root')},{path}"],
-            cwd=repo, check=True,
-        )
-
-
-def _stage_canonical_core(repo):
-    _stage_core_paths(
-        repo,
-        "CentralDark-Core/CENTRALDARK_AI_BOOT.yaml",
-        "CentralDark-Core/LEIA-ME-IA.md",
-    )
-
-
-def test_canonical_core_root_accepts_nested_name(tmp_path):
-    repo = _git_init(tmp_path)
-    _stage_canonical_core(repo)
-    _stage_core_paths(repo, "docs/CentralDark/example.md")
-    result = _run_check("--centraldark-core-root", root=repo)
-    assert result.returncode == 0, result.stdout
-
-
-def test_canonical_core_root_rejects_legacy_directory(tmp_path):
-    repo = _git_init(tmp_path)
-    _stage_canonical_core(repo)
-    _stage_core_paths(repo, "CentralDark/docs/old.md")
-    result = _run_check("--centraldark-core-root", root=repo)
-    assert result.returncode == 1, result.stdout
-    assert "Retired repository root CentralDark/" in result.stdout
-
-
-def test_canonical_core_root_rejects_case_variant(tmp_path):
-    repo = _git_init(tmp_path)
-    _stage_canonical_core(repo)
-    _stage_core_paths(repo, "CENTRALDARK/docs/old.md")
-    result = _run_check("--centraldark-core-root", root=repo)
-    assert result.returncode == 1, result.stdout
-    assert "Retired repository root CentralDark/" in result.stdout
-
-
-def test_canonical_core_root_rejects_missing_entry_files(tmp_path):
-    repo = _git_init(tmp_path)
-    _stage_core_paths(repo, "CentralDark-Core/README.md")
-    result = _run_check("--centraldark-core-root", root=repo)
-    assert result.returncode == 1, result.stdout
-    assert "Canonical CentralDark-Core entry files are missing" in result.stdout

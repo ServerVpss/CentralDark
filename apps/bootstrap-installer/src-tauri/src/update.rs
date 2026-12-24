@@ -47,8 +47,7 @@ static UPDATE_RUNNING: AtomicBool = AtomicBool::new(false);
 /// Frontend → Rust: kick off the update flow. Mirrors `start_bootstrap`'s
 /// fire-and-forget shape; progress arrives on the `bootstrap` event channel.
 #[tauri::command]
-pub async fn start_update(app: AppHandle, state: tauri::State<'_, std::sync::Arc<crate::AppState>>) -> Result<(), String> {
-    crate::ensure_motor_allowed(state.mode)?;
+pub async fn start_update(app: AppHandle) -> Result<(), String> {
     // Re-entrancy guard (see UPDATE_RUNNING). compare_exchange lets exactly one
     // caller flip false→true; any concurrent caller no-ops instead of spawning
     // a second racing update.

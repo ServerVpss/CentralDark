@@ -204,16 +204,12 @@ pub(crate) fn prepare_cached_script_bytes(kind: ScriptKind, bytes: &[u8]) -> Vec
 /// Explicit timeouts: this runs on every bootstrap, and a black-holed
 /// connection (captive portal, hung proxy) would otherwise hang forever
 /// instead of failing so the user can Retry.
-fn install_script_url(kind: ScriptKind, commit_or_ref: &str) -> String {
-    format!(
-        "https://raw.githubusercontent.com/ServerVpss/CentralDark/{}/scripts/{}",
+async fn download(kind: ScriptKind, commit_or_ref: &str, dest_path: &Path) -> Result<()> {
+    let url = format!(
+        "https://raw.githubusercontent.com/NousResearch/hermes-agent/{}/scripts/{}",
         commit_or_ref,
         kind.filename()
-    )
-}
-
-async fn download(kind: ScriptKind, commit_or_ref: &str, dest_path: &Path) -> Result<()> {
-    let url = install_script_url(kind, commit_or_ref);
+    );
 
     if let Some(parent) = dest_path.parent() {
         std::fs::create_dir_all(parent).with_context(|| {
@@ -280,18 +276,6 @@ async fn download(kind: ScriptKind, commit_or_ref: &str, dest_path: &Path) -> Re
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn download_source_is_the_centraldark_fork() {
-        assert_eq!(
-            install_script_url(ScriptKind::Ps1, "main"),
-            "https://raw.githubusercontent.com/ServerVpss/CentralDark/main/scripts/install.ps1"
-        );
-        assert_eq!(
-            install_script_url(ScriptKind::Sh, "main"),
-            "https://raw.githubusercontent.com/ServerVpss/CentralDark/main/scripts/install.sh"
-        );
-    }
 
     #[test]
     fn is_valid_commit_accepts_short_and_full_shas() {
