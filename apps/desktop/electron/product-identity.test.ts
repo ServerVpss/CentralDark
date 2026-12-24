@@ -212,8 +212,12 @@ test('packaging isolates boot metadata and executable names without renaming rel
   assert.equal(stable.extraMetadata.productName || pkg.productName, pkg.productName)
 
   process.env.HERMES_PAYLOAD_TAG = 'v0.28.0'
+  process.env.HERMES_PAYLOAD_VERSION = '0.28.0+canary.20260818T000000Z'
   process.env.HERMES_BUILD_COMMIT = ''
-  assert.equal(load().msix.customManifestPath, 'build/msix-manifest.xml')
+  const stableTagConfig: PackagingConfiguration = load()
+  assert.equal(stableTagConfig.msix.customManifestPath, 'build/msix-manifest.xml')
+  assert.equal(stableTagConfig.artifactName, stable.artifactName)
+  delete process.env.HERMES_PAYLOAD_VERSION
 
   for (const build of ['canary', 'abcdef1234567890abcdef1234567890abcdef12']) {
     process.env.HERMES_PAYLOAD_TAG = build === 'canary' ? 'canary.20260818T000000Z-v0.28.0' : ''
@@ -241,7 +245,12 @@ test('packaging isolates boot metadata and executable names without renaming rel
     // all consume this resolved name, not the display name.
     assert.equal(appInfo.productFilename, identity.windowsExecutableName)
     assert.equal(config.mac.extendInfo.CFBundleExecutable, config.executableName)
-    assert.equal(config.artifactName, stable.artifactName)
+    assert.equal(
+      config.artifactName,
+      build === 'canary'
+        ? 'HermesBundled-0.28.0_canary.20260818T000000Z-${os}-${arch}.${ext}'
+        : stable.artifactName
+    )
     assert.equal(config.msix.customManifestPath, 'build/msix-manifest.xml')
 
     const {
@@ -261,6 +270,12 @@ test('packaging isolates boot metadata and executable names without renaming rel
       assert.equal(config.mac.publish, null)
     }
   }
+
+  // Claimed commit tags keep the product prefix while replacing `+` with `_` in filenames.
+  process.env.HERMES_PAYLOAD_TAG = 'commit.20260818T000000Z-v0.28.0'
+  process.env.HERMES_BUILD_COMMIT = 'abcdef1234567890abcdef1234567890abcdef12'
+  process.env.HERMES_PAYLOAD_VERSION = '0.28.0+commit.20260818T000000Z'
+  assert.equal(load().artifactName, 'HermesBundled-0.28.0_commit.20260818T000000Z-${os}-${arch}.${ext}')
 })
 
 test('store inherits the bundled app identity (shared userData) but swaps the MSIX packaging identity', async (): Promise<void> => {
@@ -304,5 +319,53 @@ test('store carries the Partner Center MSIX identity and no other variant does',
 
   for (const v of [undefined, 'bundled', 'light'] as const) {
     assert.equal((await identityForVariant(v)).storeMsix, undefined, `variant ${v} must carry no storeMsix`)
+  }
+})
+
+
+test('Windows display branding preserves bootstrap metadata and installed identities', async (): Promise<void> => {
+  const previousTarget: string | undefined = process.env.HERMES_PREPARED_TARGET
+  process.env.HERMES_PREPARED_TARGET = 'win32-x64'
+
+  try {
+    const pkg: Metadata = require('../package.json')
+    assert.equal(pkg.name, 'hermes')
+    assert.equal(pkg.productName, 'Hermes')
+
+    for (const [tag, commit, expectedChannel] of [
+      ['', '', 'latest'],
+      ['canary.20260818T000000Z-v0.28.0', '', 'canary'],
+      ['', 'abcdef1234567890abcdef1234567890abcdef12', null]
+    ] as const) {
+      process.env.HERMES_PAYLOAD_TAG = tag
+      process.env.HERMES_BUILD_COMMIT = commit
+      const identity: ProductIdentity = await identityForVariant('bundled')
+      delete require.cache[require.resolve('../electron-builder.config.cjs')]
+      const config: PackagingConfiguration = require('../electron-builder.config.cjs')
+      const metadata: Metadata = { ...pkg, ...config.extraMetadata }
+      const beforeMetadata: string = JSON.stringify(metadata)
+      const beforeExtraMetadata: string = JSON.stringify(config.extraMetadata)
+      const { AppInfo }: { AppInfo: typeof BuilderAppInfo } = require('app-builder-lib')
+      const appInfo: BuilderAppInfo = new AppInfo({ config, metadata } as Packager, null, config.win)
+
+      assert.equal(config.productName, 'CENTRAL DARK')
+      assert.equal(config.msix.displayName, 'CENTRAL DARK')
+      assert.equal(appInfo.productName, 'CENTRAL DARK')
+      assert.equal(appInfo.productFilename, identity.windowsExecutableName)
+      assert.equal(config.win.executableName, identity.windowsExecutableName)
+      assert.equal(config.extraMetadata.name, identity.appNamePascal)
+      assert.equal(metadata.productName, tag || commit ? identity.displayName : 'Hermes')
+      assert.equal(config.extraMetadata.productName, tag || commit ? identity.displayName : undefined)
+      assert.equal(config.appId, identity.appId)
+      assert.equal(config.msix.identityName, identity.msixAppIdWithOrg)
+      assert.equal(config.msix.applicationId, identity.appNamePascal)
+      assert.equal(identity.channel, expectedChannel)
+      assert.deepEqual(config.protocols[0].schemes, ['hermes'])
+      assert.equal(JSON.stringify(metadata), beforeMetadata)
+      assert.equal(JSON.stringify(config.extraMetadata), beforeExtraMetadata)
+    }
+  } finally {
+    if (previousTarget === undefined) delete process.env.HERMES_PREPARED_TARGET
+    else process.env.HERMES_PREPARED_TARGET = previousTarget
   }
 })

@@ -1,0 +1,36 @@
+/* Only the explicitly enabled cursor surface. The browser renders one cursor, not an overlay. */
+.cd-ragnarok-ready,
+.cd-ragnarok-ready * {
+  cursor: var(--cd-ragnarok-arrow) !important;
+}
+.cd-ragnarok-ready :where(button:not(:disabled):not([aria-disabled="true"]), a[href], [role="button"]:not([aria-disabled="true"]), [role="menuitem"], [role="tab"], [role="link"], summary, input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), select:not(:disabled), label[for]),
+.cd-ragnarok-ready :where(button:not(:disabled):not([aria-disabled="true"]), a[href], [role="button"]:not([aria-disabled="true"]), [role="menuitem"], [role="tab"], [role="link"], summary, input[type="button"]:not(:disabled), input[type="submit"]:not(:disabled), input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), select:not(:disabled), label[for]) * {
+  cursor: var(--cd-ragnarok-hand) !important;
+}
+/* Harness renderer only: body also owns Radix/React portals outside the Shell.
+ * Keep existing agent-window rules, original sprites and a single timer per document. */
+body.cd-ragnarok-ready :is(.cursor-pointer, [class~="hover:cursor-pointer"]:hover, [style*="cursor: pointer"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="combobox"], [role="treeitem"]):not(:disabled):not([aria-disabled="true"]),
+body.cd-ragnarok-ready :is(.cursor-pointer, [class~="hover:cursor-pointer"]:hover, [style*="cursor: pointer"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="checkbox"], [role="radio"], [role="switch"], [role="option"], [role="combobox"], [role="treeitem"]):not(:disabled):not([aria-disabled="true"]) * {
+  cursor: var(--cd-ragnarok-hand) !important;
+}
+body.cd-ragnarok-ready :is(button:disabled, [aria-disabled="true"], [disabled]),
+body.cd-ragnarok-ready :is(button:disabled, [aria-disabled="true"], [disabled]) * {
+  cursor: var(--cd-ragnarok-arrow) !important;
+}
+/* Resize/drag feedback is functional, not a decorative pointer. */
+body.cd-ragnarok-ready :is(.cdos-resize, .portal-nav-resize-handle, .cursor-col-resize, [role="separator"][aria-orientation="vertical"], .cdos-resizing),
+body.cd-ragnarok-ready :is(.cdos-resize, .portal-nav-resize-handle, .cursor-col-resize, [role="separator"][aria-orientation="vertical"], .cdos-resizing) * {
+  cursor: col-resize !important;
+}
+body.cd-ragnarok-ready :is(.cursor-row-resize, [role="separator"][aria-orientation="horizontal"]),
+body.cd-ragnarok-ready :is(.cursor-row-resize, [role="separator"][aria-orientation="horizontal"]) * {
+  cursor: row-resize !important;
+}
+body.cd-ragnarok-ready :is(.cursor-grab, [draggable="true"]),
+body.cd-ragnarok-ready :is(.cursor-grab, [draggable="true"]) * {
+  cursor: grab !important;
+}
+body.cd-ragnarok-ready :is(.cursor-grabbing, [data-dragging="true"]),
+body.cd-ragnarok-ready :is(.cursor-grabbing, [data-dragging="true"]) * {
+  cursor: grabbing !important;
+}

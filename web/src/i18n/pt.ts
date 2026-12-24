@@ -50,8 +50,8 @@ export const pt: Translations = {
   },
 
   app: {
-    brand: "CentralDark · OS",
-    brandShort: "CD",
+    brand: "Hermes Agent",
+    brandShort: "HA",
     closeNavigation: "Fechar navegação",
     closeModelTools: "Fechar modelo e ferramentas",
     footer: {
@@ -129,8 +129,8 @@ export const pt: Translations = {
     starting: "A iniciar",
     startedInBackground: "Iniciado em segundo plano — verifique os registos para acompanhar",
     stopped: "Parado",
-    updateHermes: "Atualizar CentralDark · OS",
-    updatingHermes: "Atualizando CentralDark · OS…",
+    updateHermes: "Atualizar Hermes",
+    updatingHermes: "A atualizar Hermes…",
     waitingForOutput: "À espera de saída…",
   },
 
@@ -799,5 +799,18 @@ export const pt: Translations = {
       "caminho do espaço de trabalho (opcional, derivado do responsável se vazio)",
     logTruncated: "(a mostrar os últimos 100 KB — registo completo em ",
     logAt: ")",
+  },
+  channelsCatalog: {
+    title: "Disponível para instalar",
+    hint: "Plataformas de mensagens do catálogo de plugins do Hermes. Instalar uma adiciona e ativa o plugin e depois abre a configuração.",
+    badgeOfficial: "Oficial",
+    badgeVerified: "Verificado",
+    disclosure: "Aviso:",
+    lazyInstallsOff: "As instalações automáticas de plugins estão desativadas (security.allow_lazy_installs).",
+    run: "Execute:",
+    install: "Instalar",
+    installing: "Instalando…",
+    installed: (title: string) => `${title} instalado. Insira as credenciais para conectá-lo.`,
+    installFailed: (title: string) => `Não foi possível instalar ${title}`,
   },
 };

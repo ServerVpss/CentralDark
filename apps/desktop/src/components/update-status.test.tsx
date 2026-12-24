@@ -7,7 +7,6 @@ import { en } from '@/i18n/en'
 import type { UpdateApplyState } from '@/store/updates'
 import { $backendUpdateApply, $backendUpdateStatus, $updateApply, $updateStatus } from '@/store/updates'
 
-import { CentralDarkBrandMark } from './brand-mark'
 import { deriveUpdateStatus, UpdateStatusCard, VersionHero } from './update-status'
 
 // VersionHero is the shared About/overlay hero. Its module imports the real
@@ -43,19 +42,6 @@ const IDLE_APPLY: UpdateApplyState = {
 function derive(status: DesktopUpdateStatus | null, apply: UpdateApplyState = IDLE_APPLY, checking = false) {
   return deriveUpdateStatus({ apply, checking, status, target: 'client', u: en.updates })
 }
-
-
-describe('CentralDark update branding', () => {
-  it('uses the ROV vector and CentralDark OS wordmark instead of a bitmap', () => {
-    const { container } = render(<CentralDarkBrandMark />)
-
-    expect(screen.getByText('CentralDark')).toBeTruthy()
-    expect(screen.getByText('CENTRALDARK · OS')).toBeTruthy()
-    expect(container.querySelector('img')).toBeNull()
-    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 32 32')
-    expect(container.querySelector('path')?.getAttribute('d')).toBe('M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z')
-  })
-})
 
 describe('deriveUpdateStatus', () => {
   it('names the stable release only when the checkout is on it', () => {
@@ -222,6 +208,31 @@ describe('deriveUpdateStatus', () => {
     expect(view.line).toBe(en.updates.latestBody)
   })
 
+  it('pre-staged client update sets readyToRestart and swaps copy; background staging reports preparing copy', () => {
+    const staging = derive({
+      supported: true,
+      updateAvailable: true,
+      prestageStatus: 'staging',
+      prestageSupported: true
+    })
+
+    expect(staging.prestaging).toBe(true)
+    expect(staging.readyToRestart).toBe(false)
+    expect(staging.line).toBe(en.updates.updatePreparingBackground)
+
+    const ready = derive({
+      supported: true,
+      updateAvailable: true,
+      preparedVersion: '0.24.0',
+      prestageStatus: 'ready',
+      prestageSupported: true
+    })
+
+    expect(ready.readyToRestart).toBe(true)
+    expect(ready.prestaging).toBe(false)
+    expect(ready.line).toBe(en.updates.updateStagedReady)
+  })
+
   it('hides the client status card while a bundle restart is pending', () => {
     $updateApply.set(IDLE_APPLY)
     $updateStatus.set({ supported: true, error: 'check-failed', message: 'ECONNREFUSED' })
@@ -264,6 +275,146 @@ describe('deriveUpdateStatus', () => {
 
     expect(view.line).toBe(en.updates.latestBodyBackend)
   })
+
+  it('shows the backend update track when up to date and falls back cleanly for older backends', () => {
+    const deriveBackend = (status: DesktopUpdateStatus) =>
+      deriveUpdateStatus({
+        apply: IDLE_APPLY,
+        checking: false,
+        held: en.settings.about.channel.heldBody,
+        latestRelease: en.settings.about.channel.latestRelease,
+        status,
+        target: 'backend',
+        u: en.updates
+      })
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'stable',
+        sourceVersion: '0.23.6',
+        aheadOfRelease: false
+      }).line
+    ).toBe('The backend is running the latest version (Stable v0.23.6).')
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'stable',
+        sourceVersion: '0.23.6',
+        aheadOfRelease: true
+      }).line
+    ).toBe('The backend is ahead of the latest release (Stable v0.23.6).')
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'stable',
+        sourceVersion: '0.23.6'
+      }).line
+    ).toBe('The backend is running the latest version (Stable).')
+
+    expect(deriveBackend({ supported: true, behind: 0, branch: 'main' }).line).toBe(
+      'The backend is running the latest version (main).'
+    )
+
+    expect(deriveBackend({ supported: true, behind: 0, branch: 'feat/custom-track' }).line).toBe(
+      'The backend is running the latest version (feat/custom-track).'
+    )
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'canary',
+        sourceVersion: '0.24.0',
+        aheadOfRelease: false
+      }).line
+    ).toBe('The backend is running the latest version (Canary v0.24.0).')
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'canary',
+        branch: 'canary'
+      }).line
+    ).toBe('The backend is running the latest version (Canary).')
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'canary',
+        branch: 'release/0.24'
+      }).line
+    ).toBe('The backend is running the latest version (Canary, release/0.24).')
+
+    expect(
+      deriveBackend({
+        supported: true,
+        behind: 0,
+        channel: 'pm-preview',
+        sourceVersion: '0.24.0',
+        aheadOfRelease: false
+      }).line
+    ).toBe('The backend is running the latest version (pm-preview v0.24.0).')
+
+    expect(deriveBackend({ supported: true, behind: 0 }).line).toBe(en.updates.latestBodyBackend)
+    expect(deriveBackend({ supported: true, behind: 0, channel: '   ', branch: '' }).line).toBe(
+      en.updates.latestBodyBackend
+    )
+  })
+
+  it.each(Object.entries(TRANSLATIONS) as [Locale, Translations][])(
+    'localizes backend track and ahead-of-release copy in %s',
+    (_locale: Locale, copy: Translations): void => {
+      const stable = deriveUpdateStatus({
+        apply: IDLE_APPLY,
+        checking: false,
+        status: {
+          supported: true,
+          behind: 0,
+          channel: 'stable',
+          sourceVersion: '0.23.6',
+          aheadOfRelease: false
+        },
+        target: 'backend',
+        u: copy.updates
+      })
+
+      expect(stable.line).toBe(copy.updates.latestBodyBackendTrack(`${copy.updates.channels.stable} v0.23.6`))
+
+      const ahead = deriveUpdateStatus({
+        apply: IDLE_APPLY,
+        checking: false,
+        status: {
+          supported: true,
+          behind: 0,
+          channel: 'stable',
+          sourceVersion: '0.23.6',
+          aheadOfRelease: true
+        },
+        target: 'backend',
+        u: copy.updates
+      })
+
+      expect(ahead.line).toBe(copy.updates.latestBodyBackendAhead(`${copy.updates.channels.stable} v0.23.6`))
+
+      const main = deriveUpdateStatus({
+        apply: IDLE_APPLY,
+        checking: false,
+        status: { supported: true, behind: 0, branch: 'main' },
+        target: 'backend',
+        u: copy.updates
+      })
+
+      expect(main.line).toBe(copy.updates.latestBodyBackendTrack('main'))
+    }
+  )
 })
 
 describe('VersionHero bundle banners', () => {
@@ -285,24 +436,6 @@ describe('VersionHero bundle banners', () => {
 
     return relaunchApp
   }
-
-  it('uses the CentralDark OS brand on About without duplicating the visible title', () => {
-    const { container } = render(<VersionHero version={version({})} />)
-
-    expect(screen.getByText('CentralDark')).toBeTruthy()
-    expect(screen.getByText('CENTRALDARK · OS')).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'CentralDark · OS' })).toBeTruthy()
-    expect(screen.getByText(en.updates.version('0.19.0'))).toBeTruthy()
-    expect(container.querySelector('img')).toBeNull()
-    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 32 32')
-  })
-
-  it('keeps the accessible dialog title while displaying the same CentralDark mark', () => {
-    render(<VersionHero renderHeading={heading => <h2>{heading}</h2>} version={version({})} />)
-
-    expect(screen.getByRole('heading', { name: 'CentralDark · OS' })).toBeTruthy()
-    expect(screen.getByText('CENTRALDARK · OS')).toBeTruthy()
-  })
 
   it('shows an R2 channel name that is not a built-in translated label', (): void => {
     render(<VersionHero version={version({ channel: 'pm-preview' })} />)
@@ -371,4 +504,19 @@ describe('VersionHero bundle banners', () => {
     expect(screen.queryByText(en.updates.bundleOutOfSync)).toBeNull()
     expect(screen.queryByText(en.updates.bundleSwapPending)).toBeNull()
   })
+})
+
+it('shows a check error as a selectable log, and the retirement notice as prose', () => {
+  const failed = derive({ behind: 0, commits: [], error: 'Traceback\nyaml.ScannerError', supported: true })
+  expect(failed.errorIsLog).toBe(true)
+
+  const retired = derive({
+    behind: 0,
+    commits: [],
+    error: 'Traceback',
+    retirement: { destination: 'stable', state: 'discontinued', version: '1.0.0' },
+    supported: true
+  })
+  expect(retired.error).toBe(en.updates.discontinuedBody)
+  expect(retired.errorIsLog).toBeUndefined()
 })

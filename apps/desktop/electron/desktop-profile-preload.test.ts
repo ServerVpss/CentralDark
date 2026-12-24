@@ -19,9 +19,7 @@ vi.mock('electron', () => electron)
 
 test('the native preload exposes routed peer opening and default preference events with unsubscribe', async () => {
   await import('./preload')
-  const registration = electron.contextBridge.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'hermesDesktop')
-  assert.ok(registration)
-  const [name, bridge] = registration
+  const [name, bridge] = electron.contextBridge.exposeInMainWorld.mock.calls[0]
   assert.equal(name, 'hermesDesktop')
   const route = { connectionId: 'remote-work', profile: 'work' }
 
@@ -47,12 +45,15 @@ test('the native preload exposes routed peer opening and default preference even
   assert.deepEqual(electron.ipcRenderer.removeListener.mock.lastCall, [shortcutChannel, shortcutListener])
 
   const changes: unknown[] = []
-  const unsubscribe = bridge.profile.onDefaultChanged((value: unknown) => changes.push(value))
+  const unsubscribe = bridge.profile.onDefaultChanged((value: unknown, change?: string) => changes.push([value, change]))
   const [channel, listener] = electron.ipcRenderer.on.mock.lastCall!
   assert.equal(channel, 'hermes:profile:default:changed')
-  listener({}, route)
-  listener({}, null)
-  assert.deepEqual(changes, [route, null])
+  listener({}, route, 'renamed')
+  listener({}, null, 'removed')
+  assert.deepEqual(changes, [
+    [route, 'renamed'],
+    [null, 'removed']
+  ])
   unsubscribe()
   assert.deepEqual(electron.ipcRenderer.removeListener.mock.lastCall, [channel, listener])
 })

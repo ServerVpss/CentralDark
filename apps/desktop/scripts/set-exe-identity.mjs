@@ -86,8 +86,8 @@ async function stampExeIdentity(
   const options = {
     icon,
     'version-string': {
-      ProductName: 'CentralDark OS',
-      FileDescription: 'CentralDark OS',
+      ProductName: 'CENTRAL DARK',
+      FileDescription: 'CENTRAL DARK',
       CompanyName: 'Nous Research',
       LegalCopyright: 'Copyright (c) 2026 Nous Research'
     }
@@ -107,7 +107,7 @@ async function stampExeIdentity(
     }
   }
 
-  console.log('[set-exe-identity] done — CentralDark icon + identity stamped')
+  console.log('[set-exe-identity] done — CENTRAL DARK icon + identity stamped')
 }
 
 export { RCEDIT_COMMIT_RETRY_DELAYS_MS, stampExeIdentity }

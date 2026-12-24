@@ -6,6 +6,11 @@
 #   -NonInteractive       skip stages that need input
 #   -SkipSetup            deprecated alias for -NonInteractive
 #   -IncludeDesktop       add the desktop build stage
+#   -InstallGatewayService  run Hermes in the background at login, so routines
+#                         and phone connections work without opening Hermes
+#                         (best effort, also with -NonInteractive)
+#   -NoGatewayService     do not install the background service; the choice
+#                         is saved
 #   -ProtocolVersion      print the stage protocol version
 #   -SkipBrowser          do not install the browser (Chromium); remembered by
 #                         later installs and `hermes update`, undone by
@@ -36,6 +41,11 @@ param(
     [switch]$SkipSetup,
     [switch]$Json,
     [switch]$IncludeDesktop,
+    # Hermes-Setup's "Run Hermes in the background at login" box: -InstallGatewayService
+    # installs the login service best-effort even with -NonInteractive; -NoGatewayService
+    # records the opt-out. Neither: the gateway stage asks (interactive runs only).
+    [switch]$InstallGatewayService,
+    [switch]$NoGatewayService,
     # Same opt-out as install.sh --skip-browser: PM records it, so later
     # installs and `hermes update` keep the browser off until
     # `hermes pm install chromium` opts back in.
@@ -76,7 +86,7 @@ $script:BoundParams = $PSBoundParameters
 # Under iex, script scope is the caller's session and outlives a run; start
 # each run without the previous run's answer (see Set-LauncherUserPath).
 $script:BinDirOnCallerPath = $null
-$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/ServerVpss/CentralDark.git" }
+$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/NousResearch/hermes-agent.git" }
 
 # --- BEGIN GENERATED: bootstrap pins (scripts/gen-bootstrap-pins.py) ---
 # Derived from pm/lock.json. DO NOT EDIT BY HAND:
@@ -562,7 +572,12 @@ function Test-PinnedGitHttpsReady([string]$GitExe) {
     if (-not (Test-Path -LiteralPath $GitExe)) { return $false }
     $global:LASTEXITCODE = 0
     try {
-        $exec = Invoke-Native { & $GitExe --exec-path 2>$null }
+        # git writes --exec-path as UTF-8, and Windows PowerShell 5.1 decodes a captured native
+        # stdout with the console code page: an install under a profile name with an accent or a
+        # non-Latin character came back as mojibake, Test-Path failed, and every repair
+        # re-extracted the pinned tree and then refused it (git_extract_failed). Same seam as
+        # `uv python find` below.
+        $exec = Invoke-Native -Utf8Output { & $GitExe --exec-path 2>$null }
     } catch {
         return $false
     }
@@ -765,6 +780,20 @@ function Invoke-Logged {
         $logPath = Join-Path (Join-Path $HermesHome 'logs') 'install.log'
         try {
             New-Item -ItemType Directory -Force -Path (Split-Path -Parent $logPath) | Out-Null
+            # Restrict both new and existing logs before appending any child output.
+            $logPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($logPath)
+            if (-not (Test-Path -LiteralPath $logPath)) {
+                [IO.File]::Open($logPath, 'CreateNew', 'Write').Dispose()
+            }
+            $item = Get-Item -LiteralPath $logPath -Force
+            if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw 'Expected a regular install log'
+            }
+            $user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+            $acl = [Security.AccessControl.FileSecurity]::new()
+            $acl.SetAccessRuleProtection($true, $false)
+            $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($user, 'FullControl', 'Allow'))
+            Set-Acl -LiteralPath $logPath -AclObject $acl -ErrorAction Stop
             $logWriter = New-Object System.IO.StreamWriter($logPath, $true, (New-Object System.Text.UTF8Encoding($false)))
         } catch {
             # An unwritable log must not stop the install: stream instead.
@@ -1106,7 +1135,7 @@ function Stage-Repository {
         # just the first clone.
         if ($env:HERMES_REPO_URL) {
             Invoke-Native { git -C $InstallDir remote set-url origin $RepoUrl }
-            if ($LASTEXITCODE) { Fail "cannot point origin at $RepoUrl" git_fetch_failed }
+            if ($LASTEXITCODE) { Fail "cannot update origin URL" git_fetch_failed }
         }
         # No recorded choice: an official checkout tracks stable, as `hermes update` does.
         if (-not $chosen) {
@@ -1284,7 +1313,7 @@ function Stage-Repository {
                 # still resolve), file contents fetched on demand. Not treeless:
                 # a long-lived treeless checkout re-downloads whole trees on every
                 # checkout and history walk (#129712).
-                $cloneLabel = "Cloning $RepoUrl ($Branch) into $InstallDir"
+                $cloneLabel = "Cloning repository ($Branch) into $InstallDir"
                 if ($attempt -gt 1) { $cloneLabel += " (attempt $attempt of 3)" }
                 Invoke-Logged $cloneLabel { git clone @progress @longPaths --filter=blob:none @checkout --branch $Branch $RepoUrl $tree }
                 if (-not $LASTEXITCODE) { $cloned = $true; break }
@@ -1527,12 +1556,43 @@ function Invoke-InstalledHermes([string[]]$CommandArgs) {
     }
 }
 
+function Save-GatewayDecline {
+    try { Invoke-InstalledHermes @('gateway', 'install', '--decline') }
+    catch { $script:FailureClass = ""; Write-Warn "could not save the gateway service choice: $_" }
+}
+
+function Test-GatewayServiceEnabled {
+    # `gateway service-status --json` is read-only; any failure reads as "not enabled".
+    try {
+        $runtimeHelper = Join-Path $InstallDir 'scripts/desktop-update/runtime.ps1'
+        . ([ScriptBlock]::Create([IO.File]::ReadAllText($runtimeHelper)))
+        $runtimeCommand = @(Get-HermesRuntimeCommand -InstallRoot $InstallDir)
+        $runtimeArgs = @($runtimeCommand | Select-Object -Skip 1) + @('gateway', 'service-status', '--json')
+        $out = & $runtimeCommand[0] @runtimeArgs 2>$null | Out-String
+        return [bool](($out | ConvertFrom-Json).enabled)
+    } catch { return $false }
+}
+
 function Stage-Setup {
     if ($NonInteractive) { return }
+    # Save -NoGatewayService before setup runs, so setup never asks about the service.
+    if ($NoGatewayService) { Save-GatewayDecline }
     Invoke-InstalledHermes @('setup')
 }
 
 function Stage-Gateway {
+    if ($NoGatewayService) { Save-GatewayDecline; return }
+    if ($InstallGatewayService) {
+        # Best effort: a host that cannot run a login service must not fail the install. The
+        # frame's reason tells Hermes-Setup that login start did not turn on.
+        try { Invoke-InstalledHermes @('gateway', 'install', '--if-missing', '--start-on-login', '--no-start-now') }
+        catch { $script:FailureClass = ""; Write-Warn "gateway service install failed: $_" }
+        if (-not (Test-GatewayServiceEnabled)) {
+            $script:StageReason = "gateway service not enabled"
+            Write-Warn "gateway service not installed; run 'hermes gateway install' later"
+        }
+        return
+    }
     if ($NonInteractive) { return }
     # Setup installs the service when it handles the gateway; ask only if it did not.
     Invoke-InstalledHermes @('gateway', 'install', '--if-missing')
@@ -1622,8 +1682,8 @@ function New-DesktopShortcuts {
         # embedded resource. An explicit .ico path is more stable across update
         # cycles: pointing at "$TargetExe,0" makes Windows cache the icon it
         # extracted from the exe at shortcut-creation time, and that cached
-        # bitmap can persist (showing an OLD/Electron icon) even after the exe
-        # is re-stamped on update. A dedicated CentralDark .ico sidesteps that extraction.
+        # bitmap can persist (showing the OLD/Electron icon) even after the exe
+        # is re-stamped on update. A dedicated .ico sidesteps that extraction.
         $iconIco = Join-Path $workDir 'resources\icon.ico'
         if (Test-Path $iconIco) {
             $iconLocation = "$iconIco,0"
@@ -1631,18 +1691,10 @@ function New-DesktopShortcuts {
             $iconLocation = "$TargetExe,0"
         }
 
-        $programsDir = [Environment]::GetFolderPath('Programs')
-        $desktopDir = [Environment]::GetFolderPath('Desktop')
         $targets = @(
-            (Join-Path $programsDir 'CentralDark · OS.lnk'),
-            (Join-Path $desktopDir 'CentralDark · OS.lnk')
+            (Join-Path ([Environment]::GetFolderPath('Programs')) 'Hermes.lnk'),
+            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hermes.lnk')
         )
-        $legacyTargets = @(
-            (Join-Path $programsDir 'Hermes.lnk'),
-            (Join-Path $desktopDir 'Hermes.lnk')
-        )
-        $createdParents = @()
-        $expectedTarget = [IO.Path]::GetFullPath($TargetExe)
 
         foreach ($lnkPath in $targets) {
             try {
@@ -1656,50 +1708,18 @@ function New-DesktopShortcuts {
                 # that outlives the app then blocks the next update's swap (#101789).
                 $sc.WorkingDirectory = $env:USERPROFILE
                 $sc.IconLocation = $iconLocation
-                $sc.Description = 'CentralDark · OS'
+                $sc.Description = 'Hermes Agent'
                 $sc.Save()
-
-                # Verify the new public shortcut before retiring a legacy alias.
-                $readback = $shell.CreateShortcut($lnkPath)
-                if (
-                    [string]::Equals([IO.Path]::GetFullPath($readback.TargetPath), $expectedTarget, [StringComparison]::OrdinalIgnoreCase) -and
-                    [string]::Equals($readback.IconLocation, $iconLocation, [StringComparison]::OrdinalIgnoreCase) -and
-                    $readback.Description -eq 'CentralDark · OS'
-                ) {
-                    $createdParents += $parent
-                    Write-Ok "Shortcut created: $lnkPath"
-                } else {
-                    Write-Warn "Shortcut readback did not match the CentralDark OS target: $lnkPath"
-                }
+                Write-Ok "Shortcut created: $lnkPath"
             } catch {
                 Write-Warn "Could not create shortcut $lnkPath : $($_.Exception.Message)"
-            }
-        }
-
-        # Remove only the matching Hermes alias after its CentralDark replacement
-        # has been read back successfully in the same folder. Preserve unrelated
-        # upstream Hermes shortcuts and any legacy target that differs.
-        foreach ($legacyPath in $legacyTargets) {
-            $legacyParent = Split-Path -Parent $legacyPath
-            if ($createdParents -notcontains $legacyParent -or -not (Test-Path -LiteralPath $legacyPath)) {
-                continue
-            }
-            try {
-                $legacy = $shell.CreateShortcut($legacyPath)
-                $legacyTarget = [IO.Path]::GetFullPath($legacy.TargetPath)
-                if ([string]::Equals($legacyTarget, $expectedTarget, [StringComparison]::OrdinalIgnoreCase)) {
-                    Remove-Item -LiteralPath $legacyPath -Force
-                    Write-Ok "Legacy Hermes shortcut retired: $legacyPath"
-                }
-            } catch {
-                Write-Warn "Could not retire legacy shortcut $legacyPath : $($_.Exception.Message)"
             }
         }
 
         # Bust the Windows shell icon cache so the desktop/Start-Menu shortcut
         # repaints with the (possibly newly-stamped) icon instead of a stale
         # cached bitmap. Critical on the --update path: the exe was re-stamped
-        # with the CentralDark icon, but without this the shortcut can keep drawing
+        # with the Hermes icon, but without this the shortcut can keep drawing
         # the old Electron icon until the user manually refreshes / reboots.
         # Best-effort and silent -- never fail the install over a cosmetic cache.
         try {
@@ -1777,13 +1797,15 @@ if ($Stage) {
     }
     $stageDef = $Stages | Where-Object { $_.name -eq $Stage } | Select-Object -First 1
     $needsInput = $stageDef -and $stageDef.needs_user_input
+    # An explicit gateway-service choice needs no input, so it runs under -NonInteractive too.
+    if ($Stage -eq "gateway" -and ($InstallGatewayService -or $NoGatewayService)) { $needsInput = $false }
     if ($NonInteractive -and $needsInput) {
         if ($Json) { Emit-Frame $true $Stage $true "needs user input" }
         exit 0
     }
     try {
         Invoke-StageByName $Stage
-        if ($Json) { Emit-Frame $true $Stage $false }
+        if ($Json) { Emit-Frame $true $Stage $false $script:StageReason }
         exit 0
     } catch {
         Write-Err "$_"
