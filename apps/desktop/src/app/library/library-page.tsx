@@ -433,7 +433,7 @@ function LibraryItemsPage(props: ComponentProps<'section'>) {
                 <PageTabs
                   label={t.simplifiedAgents.library}
                   onChange={id => id === 'rov' ? navigate('/artifacts?tab=rov') : selectTab(id as ArtifactFilter)}
-                  tabs={[...tabItems, { id: 'rov', label: 'ROV Livraria', meta: 20 }]}
+                  tabs={[...tabItems, { id: 'rov', label: 'ROV Livraria', meta: null }]}
                   value={tab}
                 />
               }

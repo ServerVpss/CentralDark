@@ -1,0 +1,504 @@
+/* CD_ROV_MICHELIN_NATIVE_RESTORE_20261123
+   Faithful React port of the original ROV gallery (not an iframe).
+   Uses real 20 templates and metadata from CENTRALDARK-OS.html. */
+.cdos-rov {
+  --rov-bg: #0a0906;
+  --rov-panel: #15120c;
+  --rov-ink: #fff7e8;
+  --rov-muted: #c8b99e;
+  --rov-soft: #f0dfbf;
+  --rov-gold: #c0902b;
+  --rov-gold-hi: #e9b44c;
+  --rov-gold-pale: #f6e1a4;
+  --rov-cyan: #00eaff;
+  --rov-green: #88dfb0;
+  --rov-line: rgba(192,144,43,.25);
+  --rov-line-soft: rgba(246,240,223,.1);
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  min-height: 100%;
+  padding: 20px clamp(18px,4vw,58px) 54px;
+  color: var(--rov-ink);
+  background:
+    radial-gradient(circle at 82% 4%,rgba(0,234,255,.08),transparent 25rem),
+    radial-gradient(circle at 8% 22%,rgba(192,144,43,.12),transparent 28rem),
+    var(--rov-bg);
+  font-family: "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 21px;
+}
+.cdos-rov::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .22;
+  background-image:
+    linear-gradient(rgba(192,144,43,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(192,144,43,.08) 1px,transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(to bottom,black,transparent 84%);
+}
+.cdos-rov button,
+.cdos-rov input { font: inherit; }
+.cdos-rov button:focus-visible,
+.cdos-rov input:focus-visible { outline: 2px solid var(--rov-cyan); outline-offset: 3px; }
+
+/* Integrated in-panel category strip replaces the original duplicate inner sidebar. */
+.cdos-rov-categories {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(1320px, 100%);
+  overflow-x: auto;
+  padding: 5px 2px 17px;
+  margin: 0 auto 39px;
+  border-bottom: 1px solid var(--rov-line);
+  scrollbar-width: thin;
+}
+.cdos-rov-filter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 9px;
+  border: 1px solid var(--rov-line-soft);
+  border-radius: 9px;
+  background: rgba(246,240,223,.025);
+  color: var(--rov-muted);
+  cursor: pointer;
+  font: 12px/1.2 system-ui,"Segoe UI",sans-serif !important;
+  white-space: nowrap;
+  transition: color .2s,background-color .2s,border-color .2s,transform .2s;
+}
+.cdos-rov-filter:hover {
+  color: var(--rov-soft);
+  border-color: rgba(192,144,43,.55);
+  background: rgba(192,144,43,.09);
+  transform: translateY(-1px);
+}
+.cdos-rov-filter[aria-pressed="true"] {
+  color: var(--rov-gold-pale);
+  border-color: rgba(192,144,43,.48);
+  background: linear-gradient(90deg,rgba(192,144,43,.18),rgba(192,144,43,.025));
+}
+.cdos-rov-filter-icon {
+  display: grid;
+  flex: 0 0 23px;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border: 1px solid rgba(192,144,43,.32);
+  border-radius: 7px;
+  color: var(--rov-gold-hi);
+  background: rgba(192,144,43,.07);
+}
+.cdos-rov-filter[aria-pressed="true"] .cdos-rov-filter-icon {
+  color: var(--rov-cyan);
+  border-color: rgba(0,234,255,.32);
+  background: rgba(0,234,255,.07);
+}
+.cdos-rov-filter-count {
+  min-width: 21px;
+  padding: 2px 5px;
+  border: 1px solid var(--rov-line-soft);
+  border-radius: 99px;
+  color: var(--rov-soft);
+  font: 11px/1.2 ui-monospace,Consolas,monospace;
+  text-align: center;
+}
+
+/* Original gold headline, large breathing space and semantic provenance chips. */
+/* Original ROV invariant: navigation, hero, search and cards share one horizontal axis. */
+.cdos-rov-hero { width: min(1320px, 100%); max-width: 1320px; margin: 0 auto 40px; }
+.cdos-rov-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid rgba(192,144,43,.42);
+  border-radius: 99px;
+  background: rgba(192,144,43,.06);
+  color: var(--rov-gold-hi);
+  font: 700 11px/1.25 ui-monospace,Consolas,monospace;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.cdos-rov-eyebrow svg { color: var(--rov-cyan); }
+.cdos-page .cdos-rov .cdos-rov-hero h1 {
+  max-width: 850px;
+  margin: 23px 0 16px;
+  font-size: clamp(40px,5.5vw,80px);
+  line-height: .96;
+  letter-spacing: -.075em;
+  font-weight: 800;
+  text-wrap: balance;
+  color: var(--rov-ink);
+}
+.cdos-rov-hero h1 em {
+  color: var(--rov-gold-hi);
+  font-style: normal;
+  text-shadow: 0 0 30px rgba(192,144,43,.25);
+}
+.cdos-page .cdos-rov .cdos-rov-hero p {
+  max-width: 690px;
+  margin: 0;
+  color: var(--rov-muted);
+  font-size: clamp(14px,1.7vw,17px);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.cdos-rov-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+.cdos-rov-meta span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--rov-line-soft);
+  border-radius: 8px;
+  background: rgba(246,240,223,.03);
+  color: var(--rov-soft);
+  font: 12px/1.35 ui-monospace,Consolas,monospace;
+}
+.cdos-rov-meta strong { color: var(--rov-gold-hi); }
+.cdos-rov-meta b { color: var(--rov-cyan); }
+
+/* Three-column gallery, keeping the original accent colors by recipe. */
+.cdos-rov-workspace { width: 100%; max-width: 1320px; margin: 0 auto; }
+.cdos-rov-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.cdos-page .cdos-rov label.cdos-rov-search-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  height: 47px;
+  font-size: 13px;
+  font-weight: 400;
+  border: 1px solid var(--rov-line);
+  border-radius: 11px;
+  background: rgba(17,16,12,.85);
+  color: var(--rov-gold-hi);
+}
+.cdos-rov-search-wrap svg { flex: 0 0 auto; margin-left: 13px; }
+.cdos-page .cdos-rov .cdos-rov-search-wrap input {
+  display: block;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--rov-ink);
+  font: 13px/1.4 ui-sans-serif,system-ui,sans-serif;
+}
+.cdos-rov-search-wrap:focus-within {
+  border-color: var(--rov-gold);
+  box-shadow: 0 0 0 3px rgba(192,144,43,.13);
+}
+.cdos-page .cdos-rov .cdos-rov-search-wrap input::placeholder { color: #b9aa91; opacity: 1; }
+.cdos-rov-search-wrap kbd {
+  margin-right: 11px;
+  padding: 3px 7px;
+  border: 1px solid var(--rov-line-soft);
+  border-radius: 5px;
+  color: var(--rov-muted);
+  font: 11px/1.2 ui-monospace,Consolas,monospace;
+}
+.cdos-rov-result {
+  flex: 0 0 auto;
+  color: var(--rov-muted);
+  font: 12px/1.3 ui-monospace,Consolas,monospace;
+  white-space: nowrap;
+}
+.cdos-rov-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 13px;
+}
+.cdos-rov-card {
+  --rov-accent: var(--rov-gold-hi);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 238px;
+  overflow: hidden;
+  padding: 19px;
+  border: 1px solid var(--rov-line);
+  border-radius: 18px;
+  background: linear-gradient(145deg,rgba(30,26,17,.92),rgba(15,14,10,.95));
+  box-shadow: 0 18px 50px -42px #000;
+  transition: transform .25s,border-color .25s,box-shadow .25s;
+  animation: cdos-rov-enter .5s both;
+  animation-delay: calc(min(var(--rov-order),8) * 45ms);
+}
+.cdos-rov-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,var(--rov-accent),transparent);
+  opacity: .8;
+}
+.cdos-rov-card::after {
+  content: "";
+  position: absolute;
+  right: -50px;
+  bottom: -70px;
+  width: 170px;
+  height: 170px;
+  border: 1px solid var(--rov-accent);
+  border-radius: 50%;
+  opacity: .15;
+  transition: transform .35s;
+  pointer-events: none;
+}
+.cdos-rov-card:hover {
+  border-color: var(--rov-accent);
+  transform: translateY(-4px);
+  box-shadow: 0 24px 60px -42px var(--rov-accent);
+}
+.cdos-rov-card:hover::after { transform: scale(1.12); }
+.cdos-rov-card-top,
+.cdos-rov-card-bottom {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.cdos-rov-card-index {
+  color: var(--rov-accent);
+  font: 700 12px/1.2 ui-monospace,Consolas,monospace;
+  letter-spacing: .1em;
+}
+.cdos-rov-kind {
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--rov-line-soft);
+  border-radius: 6px;
+  color: var(--rov-muted);
+  font: 10px/1.2 ui-monospace,Consolas,monospace;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cdos-page .cdos-rov .cdos-rov-card h2 {
+  position: relative;
+  z-index: 1;
+  margin: 27px 0 10px;
+  color: var(--rov-ink);
+  font-size: 19px;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.cdos-page .cdos-rov .cdos-rov-card p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--rov-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cdos-rov-card-bottom { flex-wrap: wrap; margin-top: auto; padding-top: 20px; }
+.cdos-rov-filename {
+  flex: 1 1 auto;
+  max-width: min(60%,220px);
+  overflow: hidden;
+  color: var(--rov-soft);
+  font: 11px/1.35 ui-monospace,Consolas,monospace;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cdos-rov-card-bottom button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid var(--rov-accent);
+  border-radius: 8px;
+  color: var(--rov-ink);
+  background: rgba(192,144,43,.08);
+  font: 700 12px/1.1 ui-sans-serif,system-ui,sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cdos-rov-card-bottom button:hover { background: rgba(192,144,43,.2); }
+.cdos-rov-empty {
+  display: grid;
+  justify-items: center;
+  gap: 15px;
+  padding: 38px 20px;
+  border: 1px dashed var(--rov-line);
+  border-radius: 18px;
+  color: var(--rov-muted);
+  text-align: center;
+}
+.cdos-rov-empty button {
+  padding: 8px 14px;
+  border: 1px solid var(--rov-gold);
+  border-radius: 8px;
+  background: rgba(192,144,43,.12);
+  color: var(--rov-gold-pale);
+  cursor: pointer;
+}
+.cdos-rov-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  width: min(1320px, 100%);
+  margin: 35px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--rov-line-soft);
+  color: var(--rov-muted);
+  font: 12px/1.4 ui-monospace,Consolas,monospace;
+}
+.cdos-rov-footer svg { color: var(--rov-gold-hi); }
+.cdos-rov-footer strong { color: var(--rov-cyan); }
+
+/* Real template viewer: local content, copy button and accessible close. */
+.cdos-rov-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(10px);
+}
+.cdos-rov-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(900px,100%);
+  max-height: min(92vh,900px);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--rov-line);
+  border-radius: 18px;
+  background: #100f0b;
+  color: var(--rov-ink);
+  box-shadow: 0 28px 90px -42px #000;
+  animation: cdos-rov-enter .22s both;
+}
+.cdos-rov-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid var(--rov-line-soft);
+}
+.cdos-rov-dialog-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--rov-gold-hi);
+  font: 700 11px/1.4 ui-monospace,Consolas,monospace;
+  letter-spacing: .1em;
+  overflow-wrap: anywhere;
+}
+.cdos-page .cdos-rov .cdos-rov-dialog h2 {
+  margin: 0;
+  color: var(--rov-ink);
+  font-size: clamp(23px,3vw,32px);
+  letter-spacing: -.045em;
+}
+.cdos-rov-dialog-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cdos-rov-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--rov-line);
+  border-radius: 9px;
+  background: rgba(246,240,223,.04);
+  color: var(--rov-soft);
+  font: 700 12px/1.2 ui-sans-serif,system-ui,sans-serif;
+  cursor: pointer;
+}
+.cdos-rov-dialog-actions button.cdos-rov-primary {
+  border-color: rgba(0,234,255,.38);
+  color: #bfe6f2;
+  background: rgba(0,234,255,.08);
+}
+.cdos-rov-dialog-actions button:hover { background: rgba(246,240,223,.12); }
+.cdos-rov-dialog-body {
+  overflow-y: auto;
+  padding: 22px 24px 27px;
+  scrollbar-width: thin;
+}
+.cdos-rov-dialog-body pre {
+  margin: 0;
+  color: #f8ecd5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.78 ui-monospace,Consolas,monospace;
+}
+.cdos-rov-toast {
+  position: fixed;
+  z-index: 1500;
+  right: 25px;
+  bottom: 25px;
+  max-width: 340px;
+  padding: 11px 14px;
+  border: 1px solid rgba(136,223,176,.35);
+  border-radius: 10px;
+  background: #0e181b;
+  color: var(--rov-green);
+  font: 12px/1.4 ui-monospace,Consolas,monospace;
+  box-shadow: 0 12px 30px #0009;
+}
+@keyframes cdos-rov-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@container (max-width: 960px) {
+  .cdos-rov-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .cdos-rov-card-bottom { align-items: flex-start; }
+}
+@container (max-width: 595px) {
+  .cdos-rov-grid { grid-template-columns: minmax(0,1fr); }
+  .cdos-rov-hero { margin-bottom: 25px; }
+  .cdos-page .cdos-rov .cdos-rov-hero h1 { font-size: clamp(35px,9cqi,53px); }
+  .cdos-rov-toolbar { flex-wrap: wrap; }
+  .cdos-rov-result { width: 100%; }
+  .cdos-rov-dialog-header { flex-wrap: wrap; }
+}
+@media (max-width: 680px) {
+  .cdos-rov { padding-inline: 14px; }
+  .cdos-rov-categories { margin-bottom: 24px; }
+  .cdos-rov-card { min-height: 220px; }
+  .cdos-rov-dialog-header { padding: 17px; }
+  .cdos-rov-dialog-body { padding: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cdos-rov-card,.cdos-rov-dialog { animation: none !important; }
+  .cdos-rov-filter,.cdos-rov-card,.cdos-rov-card::after { transition: none !important; }
+}
+

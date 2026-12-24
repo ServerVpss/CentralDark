@@ -1,4 +1,6 @@
-import { act, cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render as renderReact, screen, within } from '@testing-library/react'
+import type { ReactNode } from 'react'
+import { I18nProvider } from '@/i18n'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -16,6 +18,9 @@ import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '../../routes'
 
 import { SimplifiedGlobalNav } from './simplified-global-nav'
 
+// The native English assertions use an explicit locale; the app default is pt-br.
+const render = (ui: ReactNode) => renderReact(<I18nProvider configClient={null} initialLocale="en">{ui}</I18nProvider>)
+
 afterEach(() => {
   cleanup()
   $layoutTree.set(null)
@@ -25,10 +30,10 @@ afterEach(() => {
 // Each destination is picked from another one: the open destination's button folds its panel instead.
 it.each([
   [en.simplifiedAgents.chats, '/', '/artifacts'],
-  [en.profiles.title, '/profiles', '/'],
+  ['Agents', '/profiles', '/'],
   ['Hermes Market', '/capabilities', '/'],
   [en.simplifiedAgents.library, '/artifacts', '/'],
-  [en.cron.title, '/cron', '/']
+  ['Routines', '/cron', '/']
 ])('navigates from the core %s destination to %s without plugin pages', (label, route, from) => {
   const onNavigate = vi.fn()
   render(
@@ -146,51 +151,38 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
   }
 })
 
-const railLabels = () =>
-  [...screen.getByRole('navigation').querySelectorAll('[data-slot="rail-core"] button, [data-slot="rail-plugins"] button, .portal-rail-foot button')]
+const coreRailLabels = () =>
+  [...screen.getByRole('navigation').querySelectorAll('.cdos-hermes-navigation button')]
     .map(button => button.getAttribute('aria-label'))
 
-it('applies nav preferences to the rail’s core destinations as classic does to its nav rows', () => {
+it('applies nav preferences within the CentralDark rail, preserving its dedicated Library placement', () => {
   const dispose = registry.registerMany([
     { area: SIDEBAR_NAV_AREA, id: 'mgr:board', source: 'plugin:mgr', data: { label: 'Board', path: '/board' } },
     {
       area: SIDEBAR_NAV_PREFS_AREA,
       id: 'mgr:prefs',
       source: 'plugin:mgr',
-      // `chat`, `profiles` and `settings` name no movable row: inert, like ids classic has no row for.
       data: { hide: ['cron', 'capabilities', 'chat', 'profiles', 'settings'], order: ['mgr:board', 'artifacts'] }
     }
   ])
-
   try {
-    render(
-      <MemoryRouter>
-        <RootTooltipProvider>
-          <SimplifiedGlobalNav onNavigate={vi.fn()} />
-        </RootTooltipProvider>
-      </MemoryRouter>
-    )
-
-    expect(railLabels()).toEqual([
-      en.simplifiedAgents.chats,
-      en.profiles.title,
-      'Board',
-      en.simplifiedAgents.library,
-      // Connections and Hermes Market both host setup surfaces; Hermes Market is never hidden.
-      'Connections',
-      'Hermes Market',
-      en.commandCenter.settings
-    ])
+    render(<MemoryRouter><RootTooltipProvider><SimplifiedGlobalNav onNavigate={vi.fn()} /></RootTooltipProvider></MemoryRouter>)
+    const library = screen.getByRole('button', { name: en.simplifiedAgents.library })
+    expect(library.closest('.cdos-section')).toBeTruthy()
+    expect(library.closest('.cdos-hermes-navigation')).toBeNull()
+    expect(screen.getAllByRole('button', { name: en.simplifiedAgents.library })).toHaveLength(1)
+    expect(coreRailLabels()).toEqual([en.simplifiedAgents.chats, 'Agents', 'Board', 'Connections', 'Hermes Market'])
+    expect(screen.queryByRole('button', { name: 'Routines' })).toBeNull()
+    expect(screen.getByRole('button', { name: en.commandCenter.settings })).toBeTruthy()
+    // Library remains in the fixed visual section but is still governed by its native visibility preference.
+    let showLibrary: (() => void) | undefined
+    act(() => { showLibrary = registry.register({ area: SIDEBAR_NAV_PREFS_AREA, id: 'mgr:hide-library', data: { hide: ['artifacts'] } }) })
+    expect(screen.queryByRole('button', { name: en.simplifiedAgents.library })).toBeNull()
+    act(() => showLibrary?.())
+    expect(screen.getByRole('button', { name: en.simplifiedAgents.library })).toBeTruthy()
     act(dispose)
-    expect(railLabels()).toEqual([
-      en.simplifiedAgents.chats,
-      en.profiles.title,
-      'Connections',
-      'Hermes Market',
-      en.simplifiedAgents.library,
-      en.cron.title,
-      en.commandCenter.settings
-    ])
+    expect(coreRailLabels()).toEqual([en.simplifiedAgents.chats, 'Agents', 'Connections', 'Hermes Market', 'Routines'])
+    expect(screen.getAllByRole('button', { name: en.simplifiedAgents.library })).toHaveLength(1)
   } finally {
     cleanup()
     dispose()
@@ -305,4 +297,13 @@ it('keeps the dedicated Jarvis button distinct from Hermes Chats', () => {
     fireEvent.click(screen.getByRole('button', { name: en.simplifiedAgents.chats }))
     expect(onNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ route: '/', area: 'chat' }))
   } finally { cleanup(); dispose() }
+})
+
+it('keeps the localized Library button on the native artifacts route', () => {
+  const onNavigate = vi.fn()
+  renderReact(<I18nProvider configClient={null} initialLocale="pt-br"><MemoryRouter initialEntries={['/']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter></I18nProvider>)
+  const library = screen.getByRole('button', { name: /^Biblioteca$/ })
+  expect(library.closest('.cdos-section')).toBeTruthy()
+  fireEvent.click(library)
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ route: '/artifacts', area: 'artifacts' }))
 })
