@@ -97,18 +97,22 @@ export function buildGraphDocument(html: string, libraries: readonly string[]) {
   if(pollStart<0||pollEnd<=pollStart||html.slice(pollStart,pollEnd).replace(/\r\n/g,"\n").trim()!==originalPoll)
     {throw new Error("Contrato de poll do renderer original mudou");}
   html=html.slice(0,pollStart)+[
-    "var graphReadSeq=0, graphAppliedSeq=0, graphLastView=null;",
+    "var graphReadSeq=0, graphAppliedSeq=0, graphLastView=null, graphResting=null, graphRestEpoch=0;",
     "async function poll(){",
-    " var seq=++graphReadSeq, view=currentView;",
+    " if(graphResting!==false)return;var seq=++graphReadSeq, view=currentView, epoch=graphRestEpoch;",
     " try{var d=await fetchJson('api/graph?mode='+graphMode());",
-    " if(view!==currentView||seq<graphAppliedSeq)return;graphAppliedSeq=seq;",
+    " if(graphResting||epoch!==graphRestEpoch||view!==currentView||seq<graphAppliedSeq)return;graphAppliedSeq=seq;",
     " applyDiff(projectView(d));graphLastView=view;",
     " var badge=document.getElementById('cd-graph-source');",
     " if(badge)badge.textContent=d.meta?.projection==='structural-partial'?'ESTRUTURAL PARCIAL':d.meta?.projection==='local-historical'?'FONTE LOCAL DATADA':graphMode()==='full'?'GRAPHIFY':'FONTE LOCAL';setError(null)}",
-    " catch(e){if(view!==currentView||seq<graphAppliedSeq)return;graphAppliedSeq=seq;",
+    " catch(e){if(graphResting||epoch!==graphRestEpoch||view!==currentView||seq<graphAppliedSeq)return;graphAppliedSeq=seq;",
     " if(graphLastView!==view)applyDiff({nodes:[],edges:[],servedAt:null});",
     " var badge=document.getElementById('cd-graph-source');if(badge)badge.textContent=graphLastView===view?'ULTIMA LEITURA':'INDISPONIVEL';setError(e.message||e)}",
     "}"
   ].join("\n")+"\n"+html.slice(pollEnd);
-  return html;
+  const originalTimers = "setInterval(function(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')},1000);\ntry{initGraph();applyView(currentView);pollTimer=setInterval(poll,3000);setInterval(pulse,60);setInterval(updateSectorLabels,600)}catch(e){setError(e.message||e)}";
+  const restTimers = "var restTimers=[];\nfunction updateGraphClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')}\nfunction syncGraphRest(){\n  var paused=document.documentElement.hasAttribute('data-renderer-animations-paused')||document.hidden;\n  if(paused===graphResting)return;\n  var prior=graphResting;graphResting=paused;graphRestEpoch++;\n  restTimers.forEach(clearInterval);restTimers=[];pollTimer=null;\n  if(paused){graph.pauseAnimation()}\n  else{\n    if(prior!==null)graph.resumeAnimation();\n    updateGraphClock();pulse();updateSectorLabels();void poll();\n    pollTimer=setInterval(poll,3000);restTimers=[pollTimer,setInterval(pulse,60),setInterval(updateSectorLabels,600),setInterval(updateGraphClock,1000)];\n  }\n  document.documentElement.dataset.cdGraphRest=paused?'paused':'running';\n}\ntry{initGraph();applyView(currentView);window.addEventListener('centraldark:visual-rest',syncGraphRest);document.addEventListener('visibilitychange',syncGraphRest);window.addEventListener('pagehide',function(){restTimers.forEach(clearInterval);restTimers=[];graphResting=true;graphRestEpoch++;graph.pauseAnimation()});syncGraphRest()}catch(e){setError(e.message||e)}";
+  const normalizedHtml = html.replace(/\r\n/g, "\n");
+  if (normalizedHtml.split(originalTimers).length !== 2) throw new Error("Contrato de descanso do Grafo mudou");
+  return normalizedHtml.replace(originalTimers, () => restTimers);
 }

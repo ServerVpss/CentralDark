@@ -119,3 +119,12 @@ O registro da missão permanece em `CentralDark-Core/apps/modulos/checkpoint/HER
 - R29's one-shot 700 ms animation ended while the physical pointer remained on the row. Reuse the original M1 lift (1 px / 1.06) and chevron (2 px) amplitude; repeat gently at 1.2 s only while hovered/focused.
 - Keep existing path-specific SVG effects and reduced-motion guards. Refine both green pulses: core opacity .82-1, scale .94-1.06, halo 2 px at 16%. Red offline and neutral pending remain static.
 - Physical host-to-Sandbox pointer and actual screen pixel capture validate this change; no new input path, state mutation or disabled action enabled.
+
+
+## R53–R55 — Descanso visual nativo do Hermes
+
+O plugin consome o marcador de pausa do renderer e a visibilidade da aba em \`native-visual-rest.ts\`. O grafo Celestial cancela o desenho contínuo; Grafo Vivo suspende consultas e relógios, descarta respostas antigas durante o descanso e atualiza uma vez ao retomar. As visualizações isoladas recebem apenas o estado booleano de pausa, preservando a política de isolamento. Olho, cursor, organograma e animações reaproveitam os controles nativos; o motor de tarefas permanece no seu owner. Nenhuma dependência nova.
+
+A publicação preserva os caminhos portáteis e a prioridade da fonte atual já presentes na MAIN: oito arquivos iguais à versão aprovada da Sandbox e dois reconciliados com a MAIN. A fonte histórica continua explicitamente datada; caminho ausente não vira dado ao vivo.
+
+#OBSERVACOES#: owner centraldark-visual; doc_ref apps/desktop/src/plugins/centraldark-visual/README.md; UTC 2026-12-24; escopo descanso visual e preservação de estado; teste: R53 execução visual, R54 três ciclos de consumo e recuperação dos 71 arquivos, R55 44 testes de oito suítes e typecheck nativo exit 0, contraprova da leitura portátil e do contrato de pausa; recibo: https://github.com/ServerVpss/CentralDark/pull/2328#issuecomment-8042512885. O ensaio visual combinado R55 ficou inconclusivo por falhas de localização/interação da janela interna no teste; a bancada R54 foi restaurada. Não se certifica pacote instalado, novo cold boot, deploy ou continuidade de tarefa real por esta publicação. GPU medida na máquina virtual, não isolada por renderer; RAM preserva estado e não possui promessa de redução.

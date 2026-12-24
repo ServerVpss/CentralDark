@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { CompactMarkdown } from "@/components/chat/compact-markdown";
 import { Button } from "./button";
+import { FRAME_REST_HEAD, useRestingFrame } from "../native-visual-rest";
 import { buildGraphDocument, GRAPH_BINDING, GRAPH_LIBRARIES, graphPath, graphReadComplete, isGraphMode, readGraphMode } from "./graph-native-document";
 import { type LensView, recoverLensDocument } from "./graph-recovered-lens";
 import { useCoreBinding } from "./core-location";
@@ -21,7 +22,7 @@ function offlineDocument(html: string) {
   // Retain the original page and its inline offline controls.
   const policy = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; connect-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
   if (!/<head(?:\s[^>]*)?>/i.test(html)) {throw new Error("Página offline inválida");}
-  return html.replace(/<head(?:\s[^>]*)?>/i, head => head + policy);
+  return html.replace(/<head(?:\s[^>]*)?>/i, head => head + policy + FRAME_REST_HEAD);
 }
 function VaultArtifactView({ view }: { view: VaultView }) {
   const [root, setRoot] = useCoreBinding(VAULT_BINDING, "docs/BRAIN");
@@ -30,6 +31,8 @@ function VaultArtifactView({ view }: { view: VaultView }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const station = view === "station";
+  const frame = useRef<HTMLIFrameElement>(null);
+  const syncFrameRest = useRestingFrame(frame);
   useEffect(() => {
     let current = true;
     setRecord(null); setError(""); setLoading(false);
@@ -83,7 +86,7 @@ function VaultArtifactView({ view }: { view: VaultView }) {
     {error && <p className="ws-muted" role="alert">{error}</p>}
     {record && <>
       {station
-        ? <iframe referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={offlineDocument(record.text)} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Estação Dot — Guardião da Memória"/>
+        ? <iframe ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={offlineDocument(record.text)} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Estação Dot — Guardião da Memória"/>
         : <article className="ws-panel" style={{padding:20,minWidth:0}}><CompactMarkdown text={record.text} /></article>}
       <p className="ws-muted" data-vault-sha={record.sha}>Origem: arquivo original do cofre (leitura local) · {record.bytes.toLocaleString("pt-BR")} bytes · Leitura: {record.readAt} · SHA-256 {record.sha.slice(0,12)} · Sincronização com a MAIN não verificada nesta leitura.</p>
     </>}
@@ -99,6 +102,7 @@ function GrafoVivoView() {
   const [loading, setLoading] = useState(false);
   const [source, setSource] = useState<{ mode: string; nodes: number; edges: number; at: string | null; partial: boolean; historical?:boolean } | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const syncFrameRest = useRestingFrame(frame);
   const read = (path: string) => window.hermesDesktop.readPluginSource?.(path) ?? window.hermesDesktop.readFileText(path);
   useEffect(() => {
     let current = true;
@@ -174,7 +178,7 @@ function GrafoVivoView() {
     {source && <p className="ws-muted" data-graph-edges={source.edges} data-graph-mode={source.mode} data-graph-nodes={source.nodes} data-graph-partial={String(source.partial)} role="status">
       {source.partial ? "Mapa estrutural parcial (BRAIN, arquitetura, HUD e módulos; Graphify completo indisponível)" : source.historical ? "Última fonte local datada (feed Vivo indisponível)" : "Fonte local original"} · {source.nodes} nós · {source.edges} conexões · Dados de {source.at ? new Date(source.at).toLocaleString("pt-BR") : "data não informada"}.
     </p>}
-    {html && <iframe key={revision} ref={frame} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html}
+    {html && <iframe key={revision} ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html}
       style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Grafo Vivo — Celestial 3D e 2D" />}
   </section>;
 }
@@ -186,6 +190,7 @@ function RecoveredGraphLens({ view, onView }: { view: LensView; onView: (view: L
   const [html, setHtml] = useState("");
   const [error, setError] = useState("");
   const frame = useRef<HTMLIFrameElement>(null);
+  const syncFrameRest = useRestingFrame(frame);
   useEffect(() => {
     let active = true;
     setHtml(""); setError("");
@@ -208,7 +213,7 @@ function RecoveredGraphLens({ view, onView }: { view: LensView; onView: (view: L
   return <section data-recovered-lens={view}>
     <p className="ws-muted" role="status">Visualização original recuperada — amostra de demonstração de 260 nós; sem telemetria ao vivo.</p>
     {error ? <p className="ws-muted" role="alert">{error}</p> : !html ? <p className="ws-muted" role="status">Carregando a lente original...</p> :
-      <iframe ref={frame} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}}
+      <iframe ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}}
         title={view === "celestial" ? "Celestial 3D original" : "Investigação 2D original"}/>}
   </section>;
 }

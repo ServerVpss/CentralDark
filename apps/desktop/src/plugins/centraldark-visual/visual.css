@@ -31,3 +31,15 @@
 .cdos-sidebar[data-collapsed='true'] .cdv-foot-brand span:last-child,.cdos-sidebar[data-collapsed='true'] .cdv-nav-section > span { display:none; }
 .cdos-sidebar[data-collapsed='true'] .cdv-jarvis-label { justify-content:center; font-size:0; margin-inline:0; }
 .cdos-sidebar[data-collapsed='true'] .cdv-nav-pending { justify-content:center; font-size:0; }
+
+/* CentralDark visual consumers of the Hermes native pause marker.
+   Scope to our surfaces; never pause the agent, gateway, or native overlays. */
+:is(:root[data-renderer-animations-paused], [data-pane-hidden], [data-route-covered="true"]:not(:root))
+  :is(.cdos-agent-bridge, .cdos-cockpit-bridge, .cdos-support-host, .cdos-followup-preview, .centraldark-embedded-forja, .cdos-constructor) *,
+:is(:root[data-renderer-animations-paused], [data-pane-hidden], [data-route-covered="true"]:not(:root))
+  :is(.cdos-agent-bridge, .cdos-cockpit-bridge, .cdos-support-host, .cdos-followup-preview, .centraldark-embedded-forja, .cdos-constructor) *::before,
+:is(:root[data-renderer-animations-paused], [data-pane-hidden], [data-route-covered="true"]:not(:root))
+  :is(.cdos-agent-bridge, .cdos-cockpit-bridge, .cdos-support-host, .cdos-followup-preview, .centraldark-embedded-forja, .cdos-constructor) *::after,
+:root[data-renderer-animations-paused] :is([data-centraldark-eye] *, .cdos-library-pulse, .centraldark-launcher-mark *, .cdos-timeline-dot, .cdos-status > span) {
+  animation-play-state: paused !important;
+}

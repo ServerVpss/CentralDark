@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNativeVisualRest } from './native-visual-rest'
 
 export function CentralDarkEye({ size = 25, className, animated = false, centerDot = false }: {
   size?: number | string
@@ -6,12 +7,13 @@ export function CentralDarkEye({ size = 25, className, animated = false, centerD
   animated?: boolean
   centerDot?: boolean
 }) {
+  const resting = useNativeVisualRest();
   const [blink, setBlink] = useState(false);
   const [gaze, setGaze] = useState(0);
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!animated) return
+    if (!animated || resting) return
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let blinkTimer: number | undefined, openTimer: number | undefined, gazeTimer: number | undefined, focusTimer: number | undefined, returnTimer: number | undefined;
     const scheduleBlink = () => {
@@ -56,7 +58,7 @@ export function CentralDarkEye({ size = 25, className, animated = false, centerD
       window.clearTimeout(focusTimer);
       window.clearTimeout(returnTimer);
     };
-  }, [animated]);
+  }, [animated, resting]);
 
   const iris = (
     <>

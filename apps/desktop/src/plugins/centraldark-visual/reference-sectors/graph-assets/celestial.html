@@ -122,7 +122,25 @@ cdEl('cd-query').onkeydown=e=>{if(e.key==='Enter')cdEl('cd-find').click()};
 cdEl('cd-reset').onclick=()=>{Graph.cameraPosition({x:0,y:R*.35,z:R*1.9},{x:0,y:0,z:0},750);};
 cdEl('cd-rotate').onclick=()=>{const c=Graph.controls();c.autoRotate=!c.autoRotate;cdEl('cd-rotate').textContent=c.autoRotate?'Pausar rotacao':'Retomar rotacao';};
 
-(function pulse(t){requestAnimationFrame(pulse);const k=1+Math.sin((t||0)/900)*0.08;core.scale.set(300*k,300*k,1);ico.rotation.y+=0.004;})();
+let pulseFrame=0, graphResting=null;
+function pulse(t){
+  pulseFrame=0;
+  if(graphResting)return;
+  const k=1+Math.sin((t||0)/900)*0.08;core.scale.set(300*k,300*k,1);ico.rotation.y+=0.004;
+  pulseFrame=requestAnimationFrame(pulse);
+}
+function syncGraphRest(){
+  const paused=document.documentElement.hasAttribute('data-renderer-animations-paused')||document.hidden;
+  if(paused===graphResting)return;
+  const prior=graphResting;graphResting=paused;
+  if(paused){if(pulseFrame){cancelAnimationFrame(pulseFrame);pulseFrame=0;}Graph.pauseAnimation();}
+  else{if(prior!==null)Graph.resumeAnimation();if(!pulseFrame)pulseFrame=requestAnimationFrame(pulse);}
+  document.documentElement.dataset.cdGraphRest=paused?'paused':'running';
+}
+window.addEventListener('centraldark:visual-rest',syncGraphRest);
+document.addEventListener('visibilitychange',syncGraphRest);
+window.addEventListener('pagehide',()=>{if(pulseFrame)cancelAnimationFrame(pulseFrame);pulseFrame=0;Graph.pauseAnimation();});
+syncGraphRest();
 document.getElementById('st').textContent='nós '+nodes.length+' · links '+links.length;
 }).catch(e=>{document.getElementById('st').textContent='erro ao carregar feed: '+e.message;});
 </script>

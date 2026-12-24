@@ -1,6 +1,7 @@
 import { registryBackendScopeKey } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
+import { useNativeVisualRest } from '../native-visual-rest'
 
 import { useStoreSelector } from '@/lib/use-session-slice'
 import type { TodoItem } from '@/lib/todos'
@@ -249,6 +250,7 @@ export function projectOrganogramRosterTaskId(
 }
 
 export function useHermesOrganogram() {
+  const resting = useNativeVisualRest()
   const gateway = useStore($gateway)
   const transport = useStore($gatewayState)
   const runtimeId = useStore($focusedRuntimeId)
@@ -311,7 +313,7 @@ export function useHermesOrganogram() {
   useEffect(() => {
     setPulses({})
     setPulseScope(scopeKey)
-    if (!gateway || transport !== 'open' || !scopeKey || !backendScope) return
+    if (resting || !gateway || transport !== 'open' || !scopeKey || !backendScope) return
     const seen = new Map<string, { seq: number; direction: OrganogramPulse['direction'] }>()
     const expirations = new Map<string, ReturnType<typeof setTimeout>>()
     const pulseCycles = new Map<string, string>()
@@ -399,7 +401,7 @@ export function useHermesOrganogram() {
       unsubscribe()
       for (const timer of expirations.values()) clearTimeout(timer)
     }
-  }, [backendScope, gateway, runtimeId, scopeKey, sessionAvailable, transport])
+  }, [backendScope, gateway, resting, runtimeId, scopeKey, sessionAvailable, transport])
   const work = projectHermesOrganogram(
     sessionAvailable
       ? { available, summary, children, todos, goal, turnLive, needsInput, model }

@@ -1,4 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useViewedInterval } from "@/hooks/use-viewed-interval";
+import { useNativeVisualRest } from "../../native-visual-rest";
 import arrow0 from "../assets/ragnarok-cursor/frame-0.png";
 import arrow1 from "../assets/ragnarok-cursor/frame-1.png";
 import arrow2 from "../assets/ragnarok-cursor/frame-2.png";
@@ -42,11 +44,15 @@ async function cursorBitmap(url: string): Promise<string> {
 }
 
 export function RagnarokCursor({ scope = ".agent-native-shell" }: { scope?: string } = {}) {
+  const resting = useNativeVisualRest();
+  const tickRef = useRef<(() => void) | null>(null);
+  const [ready, setReady] = useState(false);
+  useViewedInterval(() => tickRef.current?.(), 50, ready && !resting);
   useEffect(() => {
     const shell = document.querySelector<HTMLElement>(scope);
     if (!shell) return;
     let disposed = false;
-    let timer = 0;
+    setReady(false);
     let lastArrow = "";
     let lastHand = "";
     const unique = [...new Set([...arrowFrames, ...handFrames])];
@@ -69,11 +75,12 @@ export function RagnarokCursor({ scope = ".agent-native-shell" }: { scope?: stri
       }
       tick();
       shell.classList.add("cd-ragnarok-ready");
-      timer = window.setInterval(tick, 50);
+      tickRef.current = tick;
+      setReady(true);
     }).catch(() => { /* Keep the browser's cursor if any original frame fails. */ });
     return () => {
       disposed = true;
-      window.clearInterval(timer);
+      tickRef.current = null;
       shell.classList.remove("cd-ragnarok-ready");
       shell.style.removeProperty("--cd-ragnarok-arrow");
       shell.style.removeProperty("--cd-ragnarok-hand");
