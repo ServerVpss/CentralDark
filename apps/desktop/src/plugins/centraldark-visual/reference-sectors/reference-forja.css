@@ -3,8 +3,6 @@
  * Reusa os tokens existentes do desktop; nao copia CSS, motor ou componentes.
  * Vale para a aparencia clara/escura do sistema, pois esta pele e sempre escura.
  */
-:root:has(.centraldark-native-shell),
-:root.dark:has(.centraldark-native-shell),
 .centraldark-embedded-forja {
   --theme-foreground: #f4f4f5;
   --theme-primary: #d4a339;
