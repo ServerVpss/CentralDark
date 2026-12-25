@@ -60,14 +60,9 @@
       padding-block-start: 0;
     }
 
-    /* Native CentralDark Sala uses the original caption height (34px), not
+    /* Native CentralDark pages use the original caption height (34px), not
        the 48px Hermes chat bar. Keep the existing WindowControls handlers. */
-    :root[data-shell='portal'][data-window-controls-end]:has(
-      :is(
-        [data-pane-host][data-window-end]:not([data-zone-header]),
-        [data-tree-group][data-zone-page][data-window-top][data-window-end]:not([data-zone-header])
-      ) [data-plugin-page] > div > main.cdos-agent-bridge
-    ) [data-window-controls] {
+    :root[data-shell='portal'][data-window-controls-end][data-cd-native-caption] [data-window-controls] {
       height: var(--window-native-top, 2.125rem);
     }
   }

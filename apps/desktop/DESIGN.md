@@ -804,6 +804,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-spectrum-red` | `#aa1515` | ″ | The composer's spectrum edge (906:19872). |
 | `--portal-raw-spectrum-yellow` | `#ddd61c` | ″ |  |
 | `--portal-raw-gray` | `#797979` | ″ | The neutral of a hovered sidebar row's gradient (1089:8351): the selected row's brand ramp in grayscale. |
+| `--portal-raw-cdos-resize-grip` | `#c4c8cf` | ″ | Original CentralDark persistent resize grip, both themes. |
 | `--portal-raw-navy-channels` | `11 11 36` | ″ | The HUD's transcript sheet: the dark canvas navy as channels, laid at the HUD's own alphas (styles.css). Always dark, in both modes: its ink is white over someone else's window. |
 | `--portal-raw-shadow-4` | `rgb(0 0 0 / 0.04)` | ″ | Shadow inks. |
 | `--portal-raw-shadow-8` | `rgb(0 0 0 / 0.08)` | ″ |  |
@@ -1031,6 +1032,9 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-font-signal` | `var(--dt-font-chosen, var(--dt-font-mono)), var(--dt-font-mono)` | ″ | Signal text drawn in the mono face (Figma's Nous/Uppercase and Nous/Metadata: tags, statuses, eyebrows, keycaps, captions, status-bar chips, an agent's own words). It is read, not parsed, so a chosen font leads it too; without one it is the mono face Figma draws. |
 | `--portal-type-loading-headline-size` | `clamp(30px, 3.2vw, 34px)` | ″ | The loading screen's headline (HADESK-464): Oswald Regular, 34px at a wide window, down to 30 at a narrow one, on the display tracking step. |
 | `--portal-tracking-loading-headline` | `-1px` | ″ |  |
+| `--portal-type-cdos-jarvis-hero-size` | `clamp(28px, 3.4vw, 38px)` | ″ | CentralDark Jarvis hero: exact original responsive typography. |
+| `--portal-type-cdos-jarvis-hero-compact-size` | `27px` | ″ |  |
+| `--portal-tracking-cdos-jarvis-hero` | `-.035em` | ″ |  |
 | `--portal-type-display-xl-size` | `2.5rem` | ″ | Page H1, agent name (1036:7378). |
 | `--portal-type-display-lg-size` | `1.875rem` | ″ | Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). |
 | `--portal-type-display-md-size` | `2.25rem` | ″ | Messaging platform drawer title (HADESK-411, Figma 2937:10668: Oswald Light 36/44). |
@@ -1102,6 +1106,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-panel-width` | `var(--portal-sidebar-width, var(--sessions-pane-width))` | ″ | ONE sidebar column for every rail destination: page panels (Agents, Routines, Settings) take the chat sidebar's width — the user's sash width once they size it (published by the pane tree as --portal-sidebar-width), else its default — so switching destinations never moves the panel edge, its divider or the stage's content edge. |
 | `--portal-panel-width-compact` | `clamp(11rem, 34cqi, 13rem)` | ″ | Narrow split route tiles (portal-layout.css <= 48rem): keep list panels readable without crushing detail panes. |
 | `--portal-frame-inset` | `1.25rem` | ″ | The page-frame contract: a page's content column sits centred in its stage (the frame past the page's sidebar panel, where it has one), as the chat column does, and never closer to the stage's edges than this inset. Figma left-anchors the column; the owner centres it. `(max-width: 639.98px)`: `1rem`. |
+| `--portal-workspace-native-inset` | `0px` | ″ | Native desktop chrome is flush with the frame. |
 | `--portal-workspace-inset-top` | `0.375rem` | ″ | The workspace frame's gaps: the content container sits 6px from the window's top, end and floor and flush against the global rail's edge on the leading side. Only that outer container rounds (15px, --portal-radius-frame); the columns inside it keep square corners and are divided by 1px hairlines. The same gaps apply on every section, chat or not. |
 | `--portal-workspace-inset-end` | `0.375rem` | ″ |  |
 | `--portal-workspace-inset-bottom` | `0.375rem` | ″ |  |

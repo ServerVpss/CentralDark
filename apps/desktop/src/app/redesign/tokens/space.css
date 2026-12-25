@@ -85,6 +85,8 @@
      page's sidebar panel, where it has one), as the chat column does, and never closer to the
      stage's edges than this inset. Figma left-anchors the column; the owner centres it. */
   --portal-frame-inset: 1.25rem;
+  /* Native desktop chrome is flush with the frame. */
+  --portal-workspace-native-inset: 0px;
   /* The workspace frame's gaps: the content container sits 6px from the window's top, end and floor
      and flush against the global rail's edge on the leading side. Only that outer container rounds
      (15px, --portal-radius-frame); the columns inside it keep square corners and are divided by

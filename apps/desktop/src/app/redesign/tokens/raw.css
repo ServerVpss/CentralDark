@@ -101,6 +101,8 @@
   /* The neutral of a hovered sidebar row's gradient (1089:8351): the selected row's brand ramp in
      grayscale. */
   --portal-raw-gray: #797979;
+  /* Original CentralDark persistent resize grip, both themes. */
+  --portal-raw-cdos-resize-grip: #c4c8cf;
   /* The HUD's transcript sheet: the dark canvas navy as channels, laid at the HUD's own alphas
      (styles.css). Always dark, in both modes: its ink is white over someone else's window. */
   --portal-raw-navy-channels: 11 11 36;

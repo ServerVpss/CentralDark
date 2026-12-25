@@ -2136,8 +2136,8 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
    handlers and drag regions, and the existing global-nav sizing unchanged. */
 @media (min-width: 640px) {
   :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser']) {
-    --portal-workspace-inset-top: 0px;
-    --portal-workspace-inset-end: 0px;
+    --portal-workspace-inset-top: var(--portal-workspace-native-inset);
+    --portal-workspace-inset-end: var(--portal-workspace-native-inset);
   }
 
   :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])

@@ -282,7 +282,6 @@
 /* R45 - same native caption inset exception as the original Sala. */
 @media (min-width:930px){
 :root[data-shell="portal"][data-window-controls-end] :is([data-pane-host][data-window-end]:not([data-zone-header]),[data-tree-group][data-zone-page][data-window-top][data-window-end]:not([data-zone-header])) [data-plugin-page]:has(> div > .cdos-followup-preview){padding-block-start:0}
-:root[data-shell="portal"][data-window-controls-end]:has(:is([data-pane-host][data-window-end]:not([data-zone-header]),[data-tree-group][data-zone-page][data-window-top][data-window-end]:not([data-zone-header])) [data-plugin-page] > div > .cdos-followup-preview) [data-window-controls]{height:var(--window-native-top,2.125rem)}
 }
 .cdos-followup-preview .cdos-page > .cdos-breadcrumb{-webkit-app-region:drag;user-select:none}
 .cdos-followup-preview .cdos-breadcrumb :is(button,input){-webkit-app-region:no-drag}

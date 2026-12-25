@@ -56,11 +56,26 @@ import { type SetStatusbarItemGroup, StatusbarControls } from '../shell/statusba
 
 import { latestChatActions, latestSidebarActions } from './latest-actions'
 import { LocalStatsRoute } from './local-stats-route'
+import { useNativeCaptionHost } from './native-caption'
 import { setStatusbarItemGroup, useStatusbarContributions } from './panes'
 import { useStatusRequester } from './status-requester'
 import type { SidebarActions, WiringActions } from './types'
 
 
+
+/** Keep the native plugin frame, its boundary and its renderer identity unchanged. */
+function PluginPageFrame({ routeKey, path, render }: { routeKey: string; path: string; render: () => ReactNode }) {
+  const captionRef = useNativeCaptionHost(routeKey.startsWith('plugin:centraldark-visual:'))
+  return (
+    <div ref={captionRef} className="flex h-full min-h-0 w-full flex-col" data-plugin-page="">
+      <div className="relative flex min-h-0 w-full flex-1 flex-col">
+        <ContribBoundary id={routeKey}>
+          <LocalStatsRoute routeKey={routeKey} path={path} render={render} />
+        </ContribBoundary>
+      </div>
+    </div>
+  )
+}
 
 export function LegacySessionRedirect() {
   const { sessionId } = useParams()
@@ -338,13 +353,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
       {routeContributions.map(route => (
         <Route
           element={page(
-            <div className="flex h-full min-h-0 w-full flex-col" data-plugin-page="">
-              <div className="relative flex min-h-0 w-full flex-1 flex-col">
-                <ContribBoundary id={route.key}>
-                  <LocalStatsRoute routeKey={route.key} path={route.path} render={route.render} />
-                </ContribBoundary>
-              </div>
-            </div>
+            <PluginPageFrame routeKey={route.key} path={route.path} render={route.render} />
           )}
           key={route.key}
           path={route.path.slice(1)}

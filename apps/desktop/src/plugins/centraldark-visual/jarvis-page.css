@@ -460,10 +460,10 @@
 }
 .cdos-jarvis-preview .cdos-chat {color:var(--cdos-ink);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
 :root[data-shell='portal'] [data-page-surface].cdos-jarvis-preview .cdos-chat-hero h1 {
-  font-family:inherit;font-weight:400;color:inherit;
-  font-size:clamp(28px,3.4vw,38px);margin:11px 0 10px;line-height:1.2;letter-spacing:-.035em;
+  font-family:inherit;font-weight:var(--portal-weight-display);color:inherit;
+  font-size:var(--portal-type-cdos-jarvis-hero-size);margin:11px 0 10px;line-height:1.2;letter-spacing:var(--portal-tracking-cdos-jarvis-hero);
 }
-@media (max-height:660px){:root[data-shell='portal'] [data-page-surface].cdos-jarvis-preview .cdos-chat-hero h1{font-size:27px}}
+@media (max-height:660px){:root[data-shell='portal'] [data-page-surface].cdos-jarvis-preview .cdos-chat-hero h1{font-size:var(--portal-type-cdos-jarvis-hero-compact-size)}}
 .cdos-jarvis-preview .cdos-chat-hero p {font-size:13px;color:var(--cdos-muted);margin:0 auto}
 .cdos-jarvis-preview .cdos-chat :is(button,select,textarea){font-family:inherit}
 .cdos-jarvis-preview > .cdos-page[data-pele-cockpit="ouro"],.cdos-jarvis-preview .cdos-top-colors [data-pele-cockpit="ouro"]{--background:#0a0906;--foreground:#dcc9a2;--surface:#15120c;--surface-2:#1e1a11;--card:#15120c;--card-foreground:#dcc9a2;--popover:#15120c;--popover-foreground:#dcc9a2;--primary:#c0902b;--accent:#c0902b;--gold:#c0902b;--gold-soft:#e9b44c;--neon-green:#7bc96f;--destructive:#7c1f12;--muted:#1e1a11;--muted-foreground:#5b4a32;--border:#c0902b2e;--input:#c0902b38;--gradient-gold:linear-gradient(120deg, #f6e1a4, #b7862a 45%, #6a4b12)}

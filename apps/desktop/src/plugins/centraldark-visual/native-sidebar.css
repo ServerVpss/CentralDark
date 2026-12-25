@@ -68,8 +68,8 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   inset-inline-start: 5px;
   width: 2px;
   height: 34px;
-  border-radius: 3px;
-  background: #c4c8cf;
+  border-radius: var(--portal-radius-control);
+  background: var(--portal-raw-cdos-resize-grip);
 }
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail.cdos-sidebar .portal-nav-resize-handle:is(:hover,:focus-visible)::after,
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail.cdos-sidebar[data-dragging='true'] .portal-nav-resize-handle::after {
@@ -77,7 +77,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
 }
 /* A completed pointer drag may suppress the native hint; the grip stays visible. */
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail.cdos-sidebar[data-suppress-hover='true'] .portal-nav-resize-handle::after {
-  background: #c4c8cf;
+  background: var(--portal-raw-cdos-resize-grip);
 }
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail.cdos-sidebar .portal-nav-resize-handle:focus-visible {
   outline-offset: -2px;

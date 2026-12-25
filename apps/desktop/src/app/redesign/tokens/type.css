@@ -38,6 +38,10 @@
      at a narrow one, on the display tracking step. */
   --portal-type-loading-headline-size: clamp(30px, 3.2vw, 34px);
   --portal-tracking-loading-headline: -1px;
+  /* CentralDark Jarvis hero: exact original responsive typography. */
+  --portal-type-cdos-jarvis-hero-size: clamp(28px, 3.4vw, 38px);
+  --portal-type-cdos-jarvis-hero-compact-size: 27px;
+  --portal-tracking-cdos-jarvis-hero: -.035em;
   /* Page H1, agent name (1036:7378). */
   --portal-type-display-xl-size: 2.5rem;
   /* Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). */
