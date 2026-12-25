@@ -1,0 +1,89 @@
+name: CentralDark Hermes upstream integration
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a passing candidate to MAIN (false = test only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: centraldark-hermes-upstream-main
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'ServerVpss/CentralDark' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      source: ${{ steps.plan.outputs.source }}
+      tree: ${{ steps.plan.outputs.tree }}
+      base: ${{ steps.plan.outputs.base }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Select one exact compatible official change
+        id: plan
+        run: python3 scripts/ci/centraldark_upstream_sync.py plan --base "$GITHUB_SHA"
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.source != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Reuse locked Hermes test environment
+        id: pm
+        uses: ./.github/actions/setup-pm
+        with:
+          extras: '["all"]'
+          test-environment: 'true'
+          cache: 'false'
+          cache-python: 'false'
+          cache-node: 'false'
+          save-tools-cache: 'false'
+          save-python-cache: 'false'
+          save-node-cache: 'false'
+      - name: Test exact candidate with read-only permissions
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+          SOURCE: ${{ needs.plan.outputs.source }}
+          TREE: ${{ needs.plan.outputs.tree }}
+          TEST_PYTHON: ${{ steps.pm.outputs.python-path }}
+        run: python3 scripts/ci/centraldark_upstream_sync.py test --base "$BASE" --source "$SOURCE" --tree "$TREE" --python "$TEST_PYTHON"
+
+  publish:
+    needs: [plan, test]
+    if: needs.test.result == 'success' && (github.event_name == 'schedule' || inputs.publish == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          ref: ${{ needs.plan.outputs.base }}
+          fetch-depth: 0
+          filter: blob:none
+      - name: Publish only the tested tree without executing candidate code
+        env:
+          BASE: ${{ needs.plan.outputs.base }}
+          SOURCE: ${{ needs.plan.outputs.source }}
+          TREE: ${{ needs.plan.outputs.tree }}
+        run: python3 scripts/ci/centraldark_upstream_sync.py publish --base "$BASE" --source "$SOURCE" --tree "$TREE"
