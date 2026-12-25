@@ -93,6 +93,13 @@ jobs:
     env:
       APP_RUN_ID: ${{ inputs.app_run_id }}
     steps:
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           # A saved app is tested by the dispatched ref's specs; `commit` names a build.

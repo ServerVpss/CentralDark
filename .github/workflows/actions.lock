@@ -5,19 +5,70 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/archive-inputs.yml':
         - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/bootstrap-installer.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/catalog-tests.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/centraldark-hermes-upstream.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/ci.yaml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     '.github/workflows/codeql-canaries.yml': []
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    '.github/workflows/desktop-perf.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/docs-site-checks.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/e2e-desktop-core.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/e2e-desktop-update.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/js-tests.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/lint.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/nix.yml':
         - 'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342'
         - 'nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569'
         - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/osv-scanner.yml': []
+    '.github/workflows/remote-backends.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/repo-guards.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/rust-tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/tests-os.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/tests.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
+        - 'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39'
+        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/windows-install-update-e2e.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
@@ -35,6 +86,26 @@ dependencies:
         commit: 'sha1-f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c':
+        ref: 'v8.0.1'
+        commit: 'sha1-3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        owner_id: 44036562
+        repo_id: 192626254
+    'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020':
+        ref: 'v7.0.0'
+        commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
+        owner_id: 44036562
+        repo_id: 189476904
+    'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a':
+        ref: 'v7.0.1'
+        commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        owner_id: 44036562
+        repo_id: 192625955
+    'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39':
+        ref: 'v8.2.0'
+        commit: 'sha1-fac544c07dec837d0ccb6301d7b5580bf5edae39'
+        owner_id: 115962839
+        repo_id: 846733598
     'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342':
         ref: 'v31.11.0'
         commit: 'sha1-630ae543ea3a38a9a4166f03376c02c50f408342'
