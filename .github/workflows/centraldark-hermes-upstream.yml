@@ -48,18 +48,17 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Reuse locked Hermes test environment
+      - name: Read native Hermes PM pins
+        id: pm-prepare
+        run: |
+          python3 -S scripts/ci/setup_toolchain.py prepare --toolchain python --extras '["all"]' --home "$RUNNER_TEMP/setup-pm"
+      - name: Install and verify pinned native tools
+        run: |
+          python3 -S scripts/ci/setup_toolchain.py install --toolchain python --home "$HERMES_HOME"
+      - name: Install the native Hermes test environment
         id: pm
-        uses: ./.github/actions/setup-pm
-        with:
-          extras: '["all"]'
-          test-environment: 'true'
-          cache: 'false'
-          cache-python: 'false'
-          cache-node: 'false'
-          save-tools-cache: 'false'
-          save-python-cache: 'false'
-          save-node-cache: 'false'
+        run: |
+          "$HERMES_PYTHON" -S scripts/ci/setup_toolchain.py dependencies --toolchain python --extras '["all"]' --home "$HERMES_HOME" --test-environment
       - name: Test exact candidate with read-only permissions
         env:
           BASE: ${{ needs.plan.outputs.base }}
