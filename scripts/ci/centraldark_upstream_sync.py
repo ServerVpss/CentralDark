@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conservative upstream port: exact preimages, one tested commit per tick.
+"""Conservative upstream port: exact preimages, up to ten tested commits per tick.
 
 Run only in a disposable Actions checkout. The installed Hermes is not touched.
 The publisher rebuilds the tested index from trusted Git objects, never runs
@@ -16,6 +16,7 @@ IMPORT = "b1645bc40fa632d9a2abc3f683c8be608e53487f"
 SHA = re.compile(r"[0-9a-f]{40}\Z")
 PATH = re.compile(r"[A-Za-z0-9_./-]+\.py\Z")
 RISK = re.compile(r"auth|credential|secret|token|permission|approval|security|sandbox|subprocess|terminal|shell|exec|hook|update_cmd|mcp|policy|provider", re.I)
+MAX_BATCH = 10
 ENGINE = ("agent/", "gateway/", "hermes_cli/")
 TESTS = ("tests/agent/", "tests/gateway/", "tests/hermes_cli/")
 BASELINE_TESTS = ("tests/hermes_cli/test_update_fork_sync_identity.py",
@@ -118,10 +119,19 @@ def recorded(base):
                           git("log", "--format=%B", "6c431bc24498d054a9733ed130447686921584da^.." + base).decode("utf-8", "replace")))
 
 
+def advance(entries, rows):
+    """Advance only after exact preimages have been verified."""
+    if state(rows, entries) != "compatible":
+        raise RuntimeError("candidate out of scope or its exact parent blobs differ")
+    for path, oldmode, mode, old, new, status in rows:
+        entries[path] = (mode, new)
+
+
 def select(base, upstream):
     entries = snapshot(base)
     done = recorded(base)
-    stats = dict(ineligible=0, divergent=0, present=0)
+    selected = []
+    stats = dict(ineligible=0, divergent=0, present=0, eligible=0)
     for source in git("rev-list", "--reverse", "--topo-order", "--no-merges",
                       IMPORT + ".." + upstream).decode().splitlines():
         if source in done:
@@ -133,22 +143,61 @@ def select(base, upstream):
             continue
         classification = state(rows, entries)
         if classification == "compatible":
-            print("Selection:", stats, flush=True)
-            return source
-        stats[classification] += 1
-    print("No compatible tested candidate:", stats, flush=True)
-    return ""
+            advance(entries, rows)
+            selected.append(source)
+            stats["eligible"] += 1
+            if len(selected) == MAX_BATCH:
+                break
+        else:
+            stats[classification] += 1
+    print("Selection:", stats, "commits:", len(selected), flush=True)
+    return ",".join(selected)
+
+
+def sources(batch):
+    result = batch.split(",")
+    if (not 1 <= len(result) <= MAX_BATCH or len(result) != len(set(result))
+            or any(not SHA.fullmatch(source) for source in result)):
+        raise RuntimeError("invalid upstream batch")
+    return result
+
+
+def compose(base, batch, upstream):
+    initial = snapshot(base)
+    entries = dict(initial)
+    touched = {}
+    accepted = sources(batch)
+    done = recorded(base)
+    # Enforce official topological order as well as exact preimages.
+    official = git("rev-list", "--reverse", "--topo-order", "--no-merges",
+                   IMPORT + ".." + upstream).decode().splitlines()
+    wanted = set(accepted)
+    if [source for source in official if source in wanted] != accepted:
+        raise RuntimeError("batch is not in official upstream order")
+    for source in accepted:
+        if source in done:
+            raise RuntimeError("upstream commit already recorded")
+        rows = changes(source)
+        if not allowed(rows):
+            raise RuntimeError("candidate outside permitted scope")
+        advance(entries, rows)
+        for path, oldmode, mode, old, new, status in rows:
+            before_mode, before_blob = initial.get(path, ("000000", "0" * 40))
+            touched[path] = (path, before_mode, mode, before_blob, new,
+                             "A" if before_mode == "000000" else "M")
+    # Net-zero paths must not be staged; their tests are already at baseline.
+    net = [row for path, row in sorted(touched.items())
+           if initial.get(path) != entries[path]]
+    if not net:
+        raise RuntimeError("batch has no net changes")
+    return net
 
 
 def build(base, source, upstream):
-    if not SHA.fullmatch(source) or source == IMPORT or not ancestor(IMPORT, source) or not ancestor(source, upstream):
-        raise RuntimeError("candidate is not from verified official history")
-    rows = changes(source)
-    if not allowed(rows) or state(rows, snapshot(base)) != "compatible":
-        raise RuntimeError("candidate out of scope or its exact parent blobs differ")
+    rows = compose(base, source, upstream)
     git("read-tree", base)
     for path, oldmode, mode, old, new, status in rows:
-        git("cat-file", "blob", new)  # obtain only required missing blobs
+        git("cat-file", "blob", new)
         git("update-index", "--add", "--cacheinfo", mode + "," + new + "," + path)
     tree = oid(git("write-tree").decode().strip())
     changed = set(git("diff", "--cached", "--name-only", "-z", base).decode().split("\0")) - {""}
@@ -196,7 +245,9 @@ def main():
         for path in paths:
             with open(path, "rb") as f:
                 compile(f.read(), path, "exec")
-        tests = sorted(set(BASELINE_TESTS) | {p for p in paths if p.startswith(TESTS)})
+        test_paths = {row[0] for source in sources(args.source)
+                      for row in changes(source) if row[0].startswith(TESTS)}
+        tests = sorted(set(BASELINE_TESTS) | test_paths)
         subprocess.run([args.python, "-m", "pytest", "-q", "--maxfail=1", *tests], check=True)
         return
     # This job never checks out or executes candidate files. A concurrent
@@ -204,8 +255,8 @@ def main():
     current = git("ls-remote", "origin", "refs/heads/main").decode().split()[0]
     if current != args.base:
         raise RuntimeError("MAIN advanced; retry on the next tick")
-    msg = ("sync: incorporate tested Hermes upstream commit\n\n"
-           f"Upstream-Commit: {args.source}\n"
+    msg = ("sync: incorporate tested Hermes upstream batch\n\n"
+           + "".join(f"Upstream-Commit: {source}\n" for source in sources(args.source)) +
            f"Tested-Tree: {tree}\n"
            f"Actions-Run: {os.environ['GITHUB_RUN_ID']}\n"
            "Preserved: CentralDark-Core, desktop shell, updater, workflows, dependencies.\n")

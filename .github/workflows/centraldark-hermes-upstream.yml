@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - name: Select one exact compatible official change
+      - name: Select up to ten exact compatible official changes
         id: plan
         run: python3 scripts/ci/centraldark_upstream_sync.py plan --base "$GITHUB_SHA"
 
