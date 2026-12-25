@@ -79,6 +79,13 @@ jobs:
             # on 16 and 900-1001 s on 32 (benchmark runs 46730071083, 46771413306).
             runner: windows-latest-8-core-arm
     steps:
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           # Default to the exact candidate commit (github.sha); inputs.ref

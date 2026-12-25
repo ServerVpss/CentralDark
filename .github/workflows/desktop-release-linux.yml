@@ -141,6 +141,13 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ needs.validate.outputs.public-root }}
     steps: &linux-steps
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - name: Provision Git in the arm64 job container
         if: matrix.target.label == 'linux-arm64'
         shell: bash

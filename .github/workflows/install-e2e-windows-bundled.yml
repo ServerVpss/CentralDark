@@ -72,6 +72,13 @@ jobs:
     runs-on: ${{ inputs.bundle-arch == 'arm64' && 'windows-latest-32-arm-core' || 'windows-2025' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.tested-commit || inputs.commit || github.sha }}

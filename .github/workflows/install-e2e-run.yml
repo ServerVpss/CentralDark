@@ -106,6 +106,13 @@ jobs:
     steps:
       # The leg's own timers (--budget) must fire before the job timeout, and setup runs on the
       # job's clock first: the leg gets what is left, less 3 min for the evidence upload.
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - name: Start the leg's job clock
         shell: bash
         run: echo "LEG_JOB_DEADLINE=$(( $(date +%s) + ${{ inputs.timeout-minutes }} * 60 - 180 ))" >> "$GITHUB_ENV"

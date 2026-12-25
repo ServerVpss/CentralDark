@@ -158,6 +158,13 @@ jobs:
       CLOUDFLARE_R2_PUBLIC_URL: ${{ inputs.public-root || inputs.public-base }}
       R2_DISPOSABLE_RUN: ${{ inputs.disposable-run }}
     steps:
+      # Register exact workspace-local cache dependency; never execute.
+      - name: Register pinned PM cache dependency (never runs)
+        if: ${{ false }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ${{ runner.temp }}/lockfile-registration-only
+          key: lockfile-registration-only
       - name: Reject empty or unsupported native smoke jobs
         id: validate-target
         shell: bash
