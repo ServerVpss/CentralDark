@@ -69,7 +69,7 @@ jobs:
     if: inputs.install-method == 'packaged-app' && inputs.update-method == 'open-app-update'
     # GitHub-hosted on purpose: Blacksmith Windows runners can deny CreateProcess on the installed
     # MSIX exe under C:\Program Files\WindowsApps ("Access is denied.").
-    runs-on: ${{ inputs.bundle-arch == 'arm64' && 'windows-latest-32-arm-core' || 'windows-2025' }}
+    runs-on: ${{ inputs.bundle-arch == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       # Register exact workspace-local cache dependency; never execute.

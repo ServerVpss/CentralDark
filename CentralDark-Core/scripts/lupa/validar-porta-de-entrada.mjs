@@ -29,15 +29,10 @@ const HEAD_SHA = valueAfter("--head-sha", process.env.HEAD_SHA || process.env.GI
 
 const ADAPTADORES = [
   "AGENTS.md",
-  "CHATGPT.md",
-  "CODEX.md",
-  "CLAUDE.md",
   "README.md",
   ".claude/rules/00-centraldark-boot-universal.md",
   ".github/copilot-instructions.md",
-  "GEMINI.md",
   ".cursor/rules/centraldark-governanca.mdc",
-  ".windsurfrules",
 ];
 
 const ENTRADAS = [PORTA, ...ADAPTADORES];
@@ -292,7 +287,7 @@ const semanticRequirements = new Map([
     CONTRATO_RECONCILIACAO,
     "FALHA_DE_RECONCILIACAO_DE_CONTEXTO",
   ]],
-  ["CHATGPT.md", [
+  ["docs/CONSCIENCIA/04-MCP-E-CONECTORES/EXECUTOR-CENTRALDARK-CHATGPT.md", [
     "REUSE_BEFORE_CREATE_REQUIRED",
     CONTRATO_RECONCILIACAO,
     "FALHA_DE_RECONCILIACAO_DE_CONTEXTO",

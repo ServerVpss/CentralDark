@@ -202,7 +202,7 @@ SOUL_LAST_UPDATED=2026-10-05
 <!-- CENTRALDARK_SOL_EXECUTORA_DIRECT_20261015_BEGIN -->
 ## ☀️🪬 SOL_EXECUTORA — contrato de comportamento direto e verificável
 
-**Vínculo:** esta seção aperfeiçoa o comportamento dos agentes do `AGENTS.md`, sob a hierarquia vigente `CHEFE → SOUL → RULES → AGENTS → owners específicos`. Não cria novo cérebro, executor, rota, modo privilegiado, memória, arquitetura ou permissão. `CLAUDE.md` e demais adapters herdam por referência; só declarar consumo global depois da prova no consumer real.
+**Vínculo:** esta seção aperfeiçoa o comportamento dos agentes do `AGENTS.md`, sob a hierarquia vigente `CHEFE → SOUL → RULES → AGENTS → owners específicos`. Não cria novo cérebro, executor, rota, modo privilegiado, memória, arquitetura ou permissão. Os adapters herdam por referência; só declarar consumo global depois da prova no consumer real.
 
 ```text
 SOL_EXECUTORA_DIRECT=true
@@ -2025,7 +2025,7 @@ VPS_POR_ULTIMO=SIM
 Ao entrar neste projeto:
 
 1. Reconstrua o estado real pelos arquivos, Git, runtime e evidências.
-2. Leia primeiro a porta de entrada existente na raiz, especialmente LEIA-ME-IA.md, AGENTS.md, CLAUDE.md e os documentos marcados como CANÔNICO.
+2. Leia primeiro a porta de entrada existente na raiz, especialmente LEIA-ME-IA.md, AGENTS.md e os documentos marcados como CANÔNICO.
 3. Não execute antes de compreender o objetivo, o estado atual e o primeiro item ainda não provado.
 4. Preserve tudo que já existe; corrija no artefato canônico em vez de criar V2, V3, cópia, final ou estrutura paralela.
 5. Separe sempre FATO, RESULTADO, INFERÊNCIA, HIPÓTESE e NÃO_VERIFICADO.
@@ -2602,7 +2602,7 @@ A instância específica `CENTRALDARK · MISSÃO MCP` usa dez missões e o HUD e
 
 **É um modo de operação dos owners existentes, não outro modelo, app, cérebro, gateway ou permissão.** Quando o CHEFE pedir `ZENDRIVE CLI` ou interação direta com terminal, SOL/ChatGPT organiza a intenção como uma sessão CLI: identifica alvo, envia um comando por vez no terminal autorizado, lê retorno real, reconcilia e segue. Hermes continua executor/contraprovador na rota oficial; nunca presumir que uma conversa ChatGPT web é uma sessão API autenticada.
 
-**Owners para qualquer agente/Hermes consultar:** `skills/vs-code-restore/SKILL.md` (comando `centraldark.zendriveCli` na extensão `centraldark.centraldark-vscode-restore@0.1.1`, foco no terminal existente e eventos de shell sanitizados); `.agents/skills/centraldark-operational-method/Skills/centraldark-vscode-log-bridge/SKILL.md` no PR #1820 (coleta Casa); `apps/modulos/mcp/src/log-funnel.js` (um único funil); `apps/modulos/HERMES-CORE` (execução). O antigo alias de roteamento não é rota ativa. A seleção de modelos segue `docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md`.
+**Owners para qualquer agente/Hermes consultar:** `apps/centraldark-vscode-rules/extension.js` e `apps/centraldark-vscode-rules/self-test.mjs` (regras VS Code); `.agents/skills/centraldark-operational-method/Skills/centraldark-vscode-log-bridge/SKILL.md` no PR #1820 (coleta Casa); `apps/modulos/mcp/src/log-funnel.js` (um único funil); `apps/modulos/HERMES-CORE` (execução). O antigo proprietário de foco/terminal VS Code e a extensão 0.1.1 foram aposentados; não são rota ativa. A seleção de modelos segue `docs/ARQUITETURA/CENTRALDARK-OMNI-ROUTER.md`.
 
 **Fluxo fixo:** `INTENÇÃO → JANELA/TERMINAL EXISTENTE → FOCO CONFIRMADO → COMANDO AUTORIZADO → READBACK → METADADO SANITIZADO → FUNIL ÚNICO → CONTRAPROVA → RECEIPT/NEXT_CURSOR`. Não criar outro Hermes/terminal automaticamente; não registrar comando, stdout, prompt, conversa, token ou cookie; não fingir execução se só houve envio. Se shell integration não estiver ativa, `UNKNOWN` só para essa captura; a Casa continua operável. Coletor atual é periódico (1 min), não streaming instantâneo.
 

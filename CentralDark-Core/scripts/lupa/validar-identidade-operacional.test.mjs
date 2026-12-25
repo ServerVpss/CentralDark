@@ -74,8 +74,19 @@ function claimContract(overrides = {}) {
   return JSON.stringify({ ...base, ...overrides }, null, 2);
 }
 
+function gitRepo(root) {
+  git(root, ["init", "-q"]);
+  git(root, ["config", "user.email", "guard@centraldark.invalid"]);
+  git(root, ["config", "user.name", "CentralDark Guard"]);
+  git(root, ["add", "-A"]);
+  git(root, ["commit", "-q", "-m", "fixture"]);
+}
+
 function validRepo() {
   const root = mkdtempSync(join(tmpdir(), "centraldark-identidade-"));
+  git(root, ["init", "-q"]);
+  git(root, ["config", "user.email", "guard@centraldark.invalid"]);
+  git(root, ["config", "user.name", "CentralDark Guard"]);
   write(
     root,
     "LEIA-ME-IA.md",
@@ -119,6 +130,8 @@ function validRepo() {
     ".agents/skills/meta-lupa/AUTOLUPA_CANONICAL_SHA",
     "0123456789012345678901234567890123456789  .agents/skills/meta-lupa/SKILL.md\n# atualização exige autorização aplicável de SEGREDO/CHEFE\n",
   );
+  git(root, ["add", "-A"]);
+  git(root, ["commit", "-q", "-m", "fixture"]);
   write(root, "LEIA-ME-IA.md", [
     "SEGREDO/CHEFE COMANDA",
     "SOL ORGANIZA E RECONCILIA",
@@ -661,6 +674,7 @@ test("fronteira bloqueia projeto externo em superfície rastreável", () => {
   const root = mkdtempSync(join(tmpdir(), "centraldark-boundary-"));
   const dependency = ["@", "ai", "ox", "-squads/core"].join("");
   write(root, "src/adapter.ts", `import "${dependency}";\n`);
+  gitRepo(root);
   const findings = validateExternalSourceBoundary(root);
   assert.equal(findings.some((finding) => finding.code === "EXTERNAL_SOURCE_PROJECT_FORBIDDEN"), true);
   assert.equal(findings[0].path, "src/adapter.ts");
@@ -672,6 +686,7 @@ test("fronteira bloqueia organização externa em workflow", () => {
   const root = mkdtempSync(join(tmpdir(), "centraldark-boundary-"));
   const organization = String.fromCharCode(83, 121, 110, 107, 114, 97, 65, 73);
   write(root, ".github/workflows/import.yml", `uses: ${organization}/core/action@main\n`);
+  gitRepo(root);
   const findings = validateExternalSourceBoundary(root);
   assert.equal(findings.some((finding) => finding.code === "EXTERNAL_SOURCE_ORG_FORBIDDEN"), true);
 });
@@ -680,6 +695,7 @@ test("fronteira bloqueia domínio externo em configuração", () => {
   const root = mkdtempSync(join(tmpdir(), "centraldark-boundary-"));
   const domain = ["ai", "ox", "squad", ".", "ai"].join("");
   write(root, "config/vendor.json", JSON.stringify({ endpoint: `https://${domain}` }));
+  gitRepo(root);
   const findings = validateExternalSourceBoundary(root);
   assert.equal(findings.some((finding) => finding.code === "EXTERNAL_SOURCE_DOMAIN_FORBIDDEN"), true);
 });
@@ -688,6 +704,7 @@ test("fronteira cobre caminho sensível rastreado sem revelar conteúdo", () => 
   const root = mkdtempSync(join(tmpdir(), "centraldark-boundary-"));
   const organization = String.fromCharCode(83, 121, 110, 107, 114, 97, 65, 73);
   write(root, "secrets/vendor.yml", `source: ${organization}/core\nprivate_value: never-print-me\n`);
+  gitRepo(root);
   const findings = validateExternalSourceBoundary(root);
   assert.equal(findings.some((finding) => finding.code === "EXTERNAL_SOURCE_ORG_FORBIDDEN"), true);
   assert.equal(JSON.stringify(findings).includes("never-print-me"), false);

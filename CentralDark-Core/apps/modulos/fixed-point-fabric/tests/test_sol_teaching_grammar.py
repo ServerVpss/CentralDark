@@ -502,7 +502,6 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
             "AGENTS.md",
             "RULES.md",
             "LEIA-ME-IA.md",
-            "CLAUDE.md",
             "docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md",
             "apps/modulos/HERMES-CORE/prompts/hermes-core.md",
             "docs/CONSCIENCIA/GUIA-COMUNICACAO-SEGREDO-CHEFE.md",
