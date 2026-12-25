@@ -790,6 +790,37 @@ def check_absent(path, forbidden=(), classification='PROVEN_ABSENT_IN_REPO'):
         ok=not violations
     checks.append({'path':path,'classification':classification,'ok':ok,'missing':violations})
 
+def check_missing(path, forbidden=(), classification='PROVEN_ABSENT_IN_REPO'):
+    p=ROOT/path
+    if not p.exists():
+        checks.append({'path':path,'classification':classification,'ok':True,'missing':[]})
+        return
+    text=p.read_text(encoding='utf-8',errors='replace')
+    violations=[]
+    for pattern in forbidden:
+        if re.search(pattern,text): violations.append(pattern)
+    checks.append({'path':path,'classification':classification,'ok':False,
+                   'missing':violations or ['FILE_STILL_PRESENT']})
+
+check_missing('apps/modulos/elite-gateway/scripts/pivete_routes.py',[
+  r'REPO_ROOT',
+], classification='NO_HARDCODED_ELITE_GATEWAY_ROOT')
+check_missing('apps/modulos/elite-gateway/scripts/centraldark_omni_router.py',[
+  r'HERMES_BASE_URL|HERMES_MODEL',
+], classification='OMNI_ROUTER_NO_HERMES_MODEL_SURFACE')
+check_missing('scripts/boot_omni_router.py',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/launch_omni_router_direct.py',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/launch_omni_router.sh',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/verify_centraldark_router_capabilities.py',[
+  r'centraldark_omni_router.py',
+], classification='OMNI_LEGACY_CAPABILITY_VERIFIER_REMOVED')
+
 check('docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md',[
  'GENERAL=POSTURA_OPERACIONAL_TRANSPORTAVEL',
  'GENERAL_IS_NOT_NEW_BRAIN=true',

@@ -37,8 +37,8 @@ Esta skill faz parte da família `centraldark-ops`. Quando a reconciliação toc
 
 ## Owners tocados
 
-- Owner CURRENT do CHECK-LIST/Rendezvous: `apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx`.
-- Agregador já existente consumido pelo HUD: `apps/modulos/Bolt/source/app/routes/api.github-stats.ts`.
+- Owner CURRENT do CHECK-LIST/Rendezvous: `apps/instinto-superior/src/components/central/HudDeterministico.tsx` (o HUD); a shell que o monta é `apps/instinto-superior/src/components/central/CockpitShell.tsx`.
+- Agregador já existente consumido pelo HUD: `apps/instinto-superior/src/lib/sync.functions.ts#lerHudVigente` (dados ao vivo); a projeção é `apps/instinto-superior/src/components/central/HudDeterministico.tsx`.
 - Histórico/provenance do checklist: `docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md`.
 - Receipts duráveis continuam no repositório; HUD é projeção e nunca autoridade.
 - Espelhos Obsidian podem continuar como mirrors locais, mas não são owner nem gatilho para PR diária.
@@ -51,6 +51,11 @@ RECEIPTS_OWNER=repository
 PR_MOTHER_ROLE=RETIRED
 NO_NEW_PR_MOTHER=true
 NO_DAILY_PR=true
+receiptsFingerprint=repository
+nextCursor=<first BLOCKED/FAIL/UNKNOWN or FIXED_POINT_WAIT_FOR_DELTA>
+activeLanes=<open PRs excluding retired #1562/#1757>
+DISABLED/OFF != FAIL
+canonicalIcon=VISUAL-NAMING-REGISTRY.yml
 ```
 
 ## Como rodar
@@ -73,8 +78,9 @@ NO_DAILY_PR=true
      UNKNOWN, nunca como PASS.
 
 3. **Projetar CURRENT no HUD existente — nunca abrir PR diária.**
-   O estado vivo é derivado no owner já existente `/api/github-stats` e
-   renderizado em `CentralDarkUnifiedHud.client.tsx`. A reconciliação mede,
+   O estado vivo é derivado no owner já existente
+   `apps/instinto-superior/src/lib/sync.functions.ts#lerHudVigente` e
+   renderizado em `apps/instinto-superior/src/components/central/HudDeterministico.tsx`. A reconciliação mede,
    classifica e deixa o HUD refletir o estado atual sem criar branch,
    `cristal/<data>`, PR de checklist ou nova PR-MÃE.
    - PASS/FAIL/UNKNOWN/BLOCKED vêm da mesma medição do HUD.
@@ -102,13 +108,15 @@ mesma fonte viva que alimenta as lanes. `Pendências.md` e HUDs Obsidian antigos
 podem sobreviver como espelhos/histórico, mas não recebem escrita obrigatória e
 não criam segunda projeção.
 
-O HUD oficial é o `CentralDarkUnifiedHud` já montado no cockpit. Ele combina:
-- estado GitHub/current pela rota existente `/api/github-stats`;
+O HUD oficial é o `HudDeterministico` já montado no `CockpitShell`. Ele combina:
+- estado GitHub/current pela função existente `lerHudVigente` em `sync.functions.ts`;
 - runtime/health já medido pelo bridge e `/heartbeat` quando aplicável;
 - PASS/FAIL/UNKNOWN/BLOCKED sem inferir verde;
 - receipts fingerprint + source fingerprint + NEXT_CURSOR.
 
-Contrato: `ONE_HEART=true`; `HUD_CURRENT_OWNER=CentralDarkUnifiedHud`;
+Contrato: `ONE_HEART=true`; `HUD_CURRENT_OWNER=reconciliacao-diaria-centraldark`;
+`HUD_PROJECTION_OWNER=HudDeterministico`;
+`HUD_CURRENT_SOURCE=apps/instinto-superior/src/components/central/HudDeterministico.tsx`;
 `HUD_IS_CURRENT_PROJECTION=true`; `HUD_IS_NOT_AUTHORITY=true`;
 `CHECKLIST_DAILY_OWNER=HUD`; `UNKNOWN_ON_FETCH_FAILURE=true`;
 `NO_SECOND_HEALTH_AGGREGATOR=true`; `NO_DAILY_PR=true`.

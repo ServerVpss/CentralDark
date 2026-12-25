@@ -2,7 +2,7 @@
 title: "CHECK-LIST DIARIO CENTRALDARK — PROVENANCE DO HUD CURRENT"
 status: "HISTORICAL_PROVENANCE"
 authority: "SEGREDO/CHEFE"
-owner: "apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx"
+owner: "apps/instinto-superior/src/components/central/HudDeterministico.tsx"
 history_owner: "docs/BRAIN/00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md"
 pr_mother: "RETIRED"
 semantic_role: "hud_current_projection_history_and_learning_map"
@@ -43,8 +43,8 @@ estado_evidencia: UNKNOWN
 ## 🫀 CURRENT VIVO — PROJEÇÃO MIGRADA PARA O HUD — 2026-10-07
 
 ```text
-HUD_CURRENT_OWNER=apps/modulos/Bolt/source/app/components/centraldark/CentralDarkUnifiedHud.client.tsx
-HUD_CURRENT_SOURCE=apps/modulos/Bolt/source/app/routes/api.github-stats.ts
+HUD_CURRENT_OWNER=apps/instinto-superior/src/components/central/HudDeterministico.tsx
+HUD_CURRENT_SOURCE=apps/instinto-superior/src/lib/sync.functions.ts#lerHudVigente
 HUD_IS_CURRENT_PROJECTION=true
 HUD_IS_NOT_AUTHORITY=true
 CHECKLIST_DAILY_OWNER=HUD
@@ -54,6 +54,11 @@ PR_MOTHER_ROLE=RETIRED
 LEGACY_PR_MOTHERS=#1562,#1757
 NO_NEW_PR_MOTHER=true
 NO_DAILY_PR=true
+receiptsFingerprint=repository
+nextCursor=<first BLOCKED/FAIL/UNKNOWN or FIXED_POINT_WAIT_FOR_DELTA>
+activeLanes=<open PRs excluding retired #1562/#1757>
+DISABLED/OFF != FAIL
+canonicalIcon=VISUAL-NAMING-REGISTRY.yml
 CURRENT_OVER_HISTORY=true
 UNKNOWN_IS_NOT_PASS=true
 ```

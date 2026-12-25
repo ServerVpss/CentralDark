@@ -93,19 +93,8 @@ const CANONICAL = Object.freeze({
   [META_LUPA_IDENTITY_PATH]: [
     "SEGREDO/CHEFE",
   ],
-  "apps/modulos/elite-gateway/scripts/pivete_routes.py": [
-    "CANONICAL_CONTEXT",
-    "CANONICAL_CONTEXT_ALLOWLIST",
-    '"authority": "SEGREDO/CHEFE"',
-    '"executor": "HERMES"',
-    "A rota NÃO concatena mais docs/CONSCIENCIA/PIVETE-IA/*.md",
-  ],
-  "apps/modulos/pivete-sync/pivete-sync.mjs": [
-    "LEGACY_SYNC_DISABLED_CANONICAL_GIT_ONLY",
-    "GIT_CANONICAL=true",
-    "HUB_TO_GIT=false",
-    "GIT_TO_LEGACY_PIVETE_HUB=false",
-  ],
+  // Guardas de legado aposentado: não exigem existência do componente;
+  // as regras proibidas continuam em LOADER_SURFACES/SYNC_SURFACES.
 });
 
 const ACTIVE_IDENTITY_SURFACES = Object.freeze([
@@ -201,6 +190,8 @@ const FORBIDDEN_LOADER = Object.freeze([
 ]);
 
 const LOADER_SURFACES = Object.freeze([
+  // Guarda de legado: o arquivo foi aposentado, mas o scanner mantém a regra
+  // para recontratação. Não restaura o componente, só a proteção.
   "apps/modulos/elite-gateway/scripts/pivete_routes.py",
 ]);
 
@@ -434,7 +425,17 @@ export function validateExternalSourceBoundary(repoRoot) {
       excerpt: "Raiz do repositório ausente; validação não executada.",
     }];
   }
-  for (const file of walkExternalBoundaryFiles(repoRoot)) {
+  const tracked = new Set(
+    execFileSync("git", ["-C", repoRoot, "ls-files", "-z"], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split("\0")
+      .filter(Boolean),
+  );
+  for (const file of walkExternalBoundaryFiles(repoRoot).filter(
+    (file) => tracked.has(relative(repoRoot, file).replace(/\\/g, "/")),
+  )) {
     const text = safeRead(file, 16 * 1024 * 1024);
     if (text == null) {
       findings.push({

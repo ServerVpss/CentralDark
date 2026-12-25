@@ -19,7 +19,7 @@ updated: 2026-09-28
 **🧠 Responsabilidade assumida pelo agente — aprendizado útil e Auréola Canônica (22/11/2026):** o CHEFE não precisa executar testes, repetir leitura de arquivo disponível ou carregar manualmente a memória que o agente pode recuperar. Ao entrar na CentralDark, a IA assume a leitura na ordem BOOT → LEIA e mostra o YAML com prova real; somente depois segue o ciclo existente. Para cada descoberta ou correção **materialmente útil** na missão, aplicar `!DELTAÚTIL` e a `!AURÉOLA CANÔNICA` já existentes: recuperar o responsável, registrar a lição em `docs/CONSCIENCIA/APRENDIZADOS.md` ou no owner pertinente, executar o teste aplicável, conferir a versão publicada e entregar caminho, link, SHA e leitura de confirmação. Evitar gravar ruído ou duplicatas. Se não houver acesso ou autorização para registro, mostrar **PENDENTE** com motivo exato; nunca afirmar que foi salvo. O gatilho em instruções personalizadas do ChatGPT poderá ser acrescentado depois pelo CHEFE, mas **não é prova de conexão nem de execução automática**.
 
 **🧪 Contraprova do mesmo carregador:** `python scripts/trigger-fabric/centraldark_full_trigger_boot.py github-entry --repo .` lê os dois arquivos nesta ordem e imprime recibo YAML **do checkout local**. No ChatGPT/conector, os dois arquivos devem ser recuperados **via GitHub**; o recibo local não substitui leitura remota. Alterar estes documentos **não instala automaticamente um gatilho dentro do conector GitHub**: o agente precisa efetivamente fazer as chamadas e provar a aplicação.
-**Resolução de caminhos e contexto vigente (27/11/2026):** no GitHub, o monorepo `ServerVpss/CentralDark` contém o núcleo canônico em `CentralDark-Core/`. Usar o mapa `github_connector_entry.github_repository_paths` do BOOT: paths relativos à raiz Git, sem barra inicial. `RULES.md` e `.agents/skills/...` neste documento são relativos ao Core; se houver 404, resolver o prefixo `CentralDark-Core/` e repetir somente a leitura afetada, sem transferir a descoberta ao usuário. O `AGENTS.md` da raiz descreve o motor e módulos; `CentralDark-Core/AGENTS.md` descreve o comportamento CentralDark.
+**Resolução de caminhos e contexto vigente (27/11/2026):** no GitHub, o monorepo `ServerVpss/CentralDark` contém o núcleo canônico em `CentralDark-Core/`. Usar o mapa `github_connector_entry.github_repository_paths` do BOOT: paths relativos à raiz Git, sem barra inicial. `RULES.md` e `.agents/skills/...` neste documento são relativos ao Core; se houver 404, resolver o prefixo `CentralDark-Core/` e repetir somente a leitura afetada, sem transferir a descoberta ao usuário. O `AGENTS.md` do Core descreve o comportamento CentralDark; o motor e os módulos estão em `docs/CONSCIENCIA` e `apps/modulos`.
 
 **Alteração de qualquer arquivo e checkpoint obrigatório:** seguir [RULES — alteração de arquivos e continuidade](RULES.md#alterar-arquivos-sem-perder-continuidade) e o mapa `file_change_preflight` do BOOT. Antes de escrever, conferir MAIN, PRs, conflitos reais e responsável existente. Completar listagens grandes em subtarefas com cursor, usando Git nativo Casa/Forja DEV quando necessário. Ler o [checkpoint único do módulo afetado](apps/modulos/checkpoint/) na entrada e retomada, pelo nome exato do BOOT (raiz Git: `CentralDark-Core/apps/modulos/checkpoint/`). Fora de módulos, recuperar o responsável existente. Incorporar o menor delta nos arquivos, testar, contraprovar, publicar e conferir a MAIN; atualizar o mesmo checkpoint e RASTRO. Preservar o snapshot final concluído em Git antes de renovar o bloco ativo da próxima missão. Não duplicar arquitetura, checklist, roadmap ou receitas.
 
@@ -54,7 +54,7 @@ Este bloco é apenas um ponteiro: identidade permanece na SOUL, gates no `RULES.
 
 
 <!-- CENTRALDARK_VISUAL_HERANCA_20261124 -->
-**🎨 Porta de entrada — herança visual para qualquer projeto:** antes de criar ou alterar janelas, splash, instaladores, atualizadores, logins, painéis ou componentes UI, consumir **o único owner visual** `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e a receita `.agents/skills/visual-design-method/SKILL.md`. Herdar o tema/pele ativo e tokens/componentes do owner da aplicação (desktop: `apps/desktop/DESIGN.md`); não impor uma paleta global sobre todas as skins, não clonar apps. Para interfaces separadas como `scripts/desktop-update/ui.html`, exigir paridade visual com o OS sem alterar o mecanismo de atualização. O README apresenta o produto; não é segundo owner do Design System. Prova exige build, render e comportamento testados.
+**🎨 Porta de entrada — herança visual para qualquer projeto:** antes de criar ou alterar janelas, splash, instaladores, atualizadores, logins, painéis ou componentes UI, consumir **o único owner visual** `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` e a receita `.agents/skills/visual-design-method/SKILL.md`. Herdar o tema/pele ativo e tokens/componentes do owner da aplicação (desktop: `../apps/desktop/DESIGN.md`); não impor uma paleta global sobre todas as skins, não clonar apps. Para interfaces separadas como `scripts/desktop-update/ui.html`, exigir paridade visual com o OS sem alterar o mecanismo de atualização. O README apresenta o produto; não é segundo owner do Design System. Prova exige build, render e comportamento testados.
 <!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
 
 
@@ -1492,9 +1492,9 @@ SPECIALISTS_ARE_OPTIONAL_CAPABILITIES_NOT_REQUIRED_IDENTITIES=true
 
 
 
-HUD_CURRENT_OWNER=PENDING_HARNESS_RECONCILIATION
+HUD_CURRENT_OWNER=.agents/skills/centraldark-operational-method/Skills/reconciliacao-diaria-centraldark/SKILL.md
 HUD_CURRENT_SOURCE=docs/HUD/README.md
-HUD_PROJECTION_RUNTIME_STATUS=NOT_PROVEN
+HUD_PROJECTION_RUNTIME_STATUS=PROVEN
 HUD_IS_CURRENT_PROJECTION=true
 HUD_IS_NOT_AUTHORITY=true
 CHECKLIST_DAILY_OWNER=HUD
