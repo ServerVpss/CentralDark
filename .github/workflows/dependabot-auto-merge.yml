@@ -1,0 +1,97 @@
+name: Dependabot Auto Merge
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+      - Nix flake check
+      - Docker Build, Test, and Publish
+    types: [completed]
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    if: github.repository == 'ServerVpss/CentralDark'
+    runs-on: ubuntu-24.04
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+
+    steps:
+      - name: Merge Dependabot aprovado
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          PRS=$(gh pr list -R "$REPO" \
+            --state open --base main --limit 100 \
+            --json number,author,headRefOid,isDraft,isCrossRepository)
+
+          while read -r PR SHA; do
+
+            READY=true
+
+            for WF in ci.yaml nix.yml docker.yml; do
+              RUNS=$(gh api \
+                "repos/$REPO/actions/workflows/$WF/runs?head_sha=$SHA&event=pull_request")
+
+              if ! jq -e '
+                .workflow_runs |
+                sort_by(.created_at,.run_attempt) |
+                last |
+                .conclusion == "success"
+              ' <<< "$RUNS" >/dev/null; then
+                READY=false
+              fi
+            done
+
+            if [ "$READY" != true ]; then
+              echo "PR $PR: aguardando testes."
+              continue
+            fi
+
+            if ! CHECKS=$(gh pr checks "$PR" -R "$REPO" \
+              --json name,bucket,workflow); then
+              continue
+            fi
+
+            if jq -e '
+              any(.[];
+                .workflow == "CI" and
+                .name == "All required checks pass (v2)" and
+                .bucket == "pass"
+              ) and
+              all(.[];
+                .bucket == "pass" or .bucket == "skipping"
+              )
+            ' <<< "$CHECKS" >/dev/null; then
+
+              gh pr merge "$PR" -R "$REPO" \
+                --squash --match-head-commit "$SHA" ||
+                echo "PR $PR: requisitos de merge pendentes."
+
+            fi
+
+          done < <(jq -r '
+            .[] |
+            select(
+              .author.login == "dependabot[bot]" and
+              .isDraft == false and
+              .isCrossRepository == false
+            ) |
+            "\(.number) \(.headRefOid)"
+          ' <<< "$PRS")
