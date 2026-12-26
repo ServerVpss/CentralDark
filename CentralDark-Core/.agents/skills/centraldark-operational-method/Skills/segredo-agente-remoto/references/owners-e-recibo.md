@@ -2,7 +2,7 @@
 
 ## Fonte canonica
 
-Repositorio `ServerVpss/CentralDark@main`. Caminhos relativos a `CentralDark-Core/`:
+Repositorio [ServerVpss/CentralDark@main](https://github.com/ServerVpss/CentralDark/tree/main/CentralDark-Core). MAIN e a unica fonte canonica; caminhos locais e recibos antigos apenas descrevem onde a versao foi observada. Resolver a raiz e a revisao atuais no ambiente antes de usar os helpers. Caminhos relativos a `CentralDark-Core/`:
 
 | Recurso | Caminho |
 | --- | --- |

@@ -164,3 +164,38 @@ A raiz source definitiva e a organização persistente são TARGET, não migraç
 ## Delta de identidade — 2026-12-23 (PR #2319)
 
 Por ordem explícita do CHEFE, a árvore do owner `centraldark-halo-main/` foi movida integralmente para `segredo-agente-remoto/` no candidato de retirada dos módulos. Halo é função interna, não produto independente. Os arquivos do owner foram preservados; os links históricos a SHAs antigos continuam válidos. Reconciliar os consumidores ativos, paths de build/instalação e PR #2236 antes da promoção; nenhuma prova de build, Casa ou runtime foi produzida neste delta. FIXED_POINT=PENDENTE.
+
+
+### Delta !MCCC — fonte única da skill Segredo Agente Remoto (2026-12-26)
+
+```yaml
+MISSION_ID: "CD-SEGREDO-MAIN-FIRST-20261226"
+CHECKPOINT_ID: "CD-SEGREDO-AGENTE-REMOTO"
+DELTA_ID: "D01-FONTE-CANONICA-CONTINUIDADE"
+FINDING_ID: "F01-SKILL-DIVERGENTE-ALVO-RECUPERAVEL"
+DATA_ISO: "2026-12-26T22:44:03.1871309Z"
+AGENTE: "ChatGPT"
+OWNER: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "2c53bc246a6f1d931e0eed3e4b27267fe02d3b75"
+HEAD_SHA: "2c53bc246a6f1d931e0eed3e4b27267fe02d3b75"
+BLOB_SHA: "1e9bec10b11b0f9a9fc78de51615ed0960aec0f9"
+ARQUIVO: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md"
+LINHA: "Secoes 1 e 2 da revisao base; README Paperclip e owners-e-recibo"
+DESCOBERTA: "Biblioteca ChatGPT apontava para owner aposentado; Casa e VPS mantinham espelhos com divergencias. Mudanca recuperavel do titulo interrompeu a tentativa anterior antes de qualquer clique."
+HIPOTESE: "MAIN como fonte unica, localizadores de runtime medidos e retomada do alvo sem input duplicado reduzem a divergencia sem mudar os executores."
+CAUSA: "Referencias antigas no pacote instalado e tratamento indevido da mudanca de titulo como encerramento da tarefa."
+BASELINE_T0: "MAIN 2c53bc246a6f1d931e0eed3e4b27267fe02d3b75; pacote canonico 12 arquivos; entrada ChatGPT 13 arquivos, owner antigo e SVG distinto. Casa possui 30 alteracoes de trabalho fora do escopo, preservadas."
+MENOR_DELTA: "Tres documentos da skill existente: SKILL.md, paperclip/README.md, references/owners-e-recibo.md. MAIN-first e revalidacao focal; manter consentimento, limites reais e historico. Sem alterar executores, metadados ou SVG da MAIN."
+TESTE: "Candidato local: inventario e Git blobs da base 12/12; verify_evolution.py --self-test 23/23; paperclip/test_catalog.py 9/9; validacao do empacotador e leitura integral do ZIP 12/12."
+RESULTADO_T1: "PASS documental e pacote candidato SHA256 2d7c6320b389d75b7f8f93f824af402aef83211ace1b4ec78367e1345f8f5016. Candidato SKILL.md blob 7511db5fa8c4966dcabea5bdd9d6a17e0097981d. Publicacao, espelhos e consumo PENDENTES."
+CONTRAPROVA: "9/12 arquivos mantidos byte a byte, inclusive scripts, agents/openai.yaml e assets/icon.svg (XML valido, SHA256 9a9e787bb4f326deef5733aad02d078efd42a0d94a29300a531c730e67c9e2e6); backup do pacote instalado conferido. Nenhum clique, restart ou deploy produzido por este delta."
+EVIDENCIA_SHA256: "1c6c4365b08dd7869918886d97b861912103da3269ade3d1782335ea0a813095"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/2c53bc246a6f1d931e0eed3e4b27267fe02d3b75/CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md"
+STATUS: "PASS_CANDIDATO; PENDENTE publicacao e sincronizacao integral"
+DEPENDENCIAS: "MAIN confirmada, escritor unico, gates vigentes, sincronizador de pacote existente e readback Casa/VPS/ChatGPT."
+ULTIMO_PASS: "32 testes locais e pacote 12/12; SVG e metadados canonicos preservados."
+NEXT_CURSOR: "Publicar delta, conferir blobs, sincronizar apenas o pacote autorizado com backup e lock, entregar ZIP para a mesma entrada ChatGPT e provar consumo."
+FIXED_POINT: "PENDENTE: sincronizacao e consumo nao comprovados."
+```
