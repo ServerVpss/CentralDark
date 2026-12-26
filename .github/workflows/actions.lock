@@ -36,6 +36,7 @@ workflows:
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    '.github/workflows/dependabot-auto-merge.yml': []
     '.github/workflows/deploy-docs-vercel.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a'
