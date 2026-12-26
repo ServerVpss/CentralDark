@@ -4,15 +4,29 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/archive-inputs.yml':
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/bootstrap-installer-build.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
     '.github/workflows/bootstrap-installer.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/canary-e2e.yml': []
+    '.github/workflows/canary-release.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/catalog-core-imports.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
+    '.github/workflows/catalog-dead-repos.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/catalog-tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/centraldark-hermes-upstream.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/ci-review-comment.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/ci.yaml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -22,56 +36,89 @@ workflows:
     '.github/workflows/codeql.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    '.github/workflows/deploy-docs-vercel.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a'
+    '.github/workflows/deploy-site.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9'
     '.github/workflows/desktop-bundle-smoke.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/desktop-bundled-release.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
+    '.github/workflows/desktop-deps-warm.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/desktop-perf.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/desktop-release-linux.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/desktop-release-publish.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0'
     '.github/workflows/desktop-release-win32-bundle.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
-    '.github/workflows/docker.yml':
-        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+    '.github/workflows/docker-preview.yml':
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
+    '.github/workflows/docker.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
         - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
         - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
-        - 'useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
-        - 'useblacksmith/setup-docker-builder@19215110ab936351210feebdfa5b440b4493e184'
+    '.github/workflows/docs-search-monitor.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
     '.github/workflows/docs-site-checks.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/e2e-desktop-core.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/e2e-desktop-update.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/install-e2e-macos-bundled.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/install-e2e-macos-run.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/install-e2e-red.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/install-e2e-run.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/install-e2e-windows-bundled.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
@@ -85,61 +132,103 @@ workflows:
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/js-autofix.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
     '.github/workflows/js-tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/label-rerun.yml': []
+    '.github/workflows/language-packs-pin.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/lint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/live-providers.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39'
     '.github/workflows/nix.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342'
         - 'nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/osv-scanner.yml': []
     '.github/workflows/plugin-catalog-ci.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+    '.github/workflows/plugin-catalog-review-relay.yml': []
+    '.github/workflows/plugin-catalog-trusted-tier.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/pm-bundle.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/remote-backends.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/repo-guards.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/rust-tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/sandbox-image.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc'
+        - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
+        - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
+    '.github/workflows/sign-pm-inputs.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
+    '.github/workflows/skills-index-freshness.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+    '.github/workflows/skills-index.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+    '.github/workflows/stable-release-publication.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
+        - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
+    '.github/workflows/stable-release.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+        - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
+        - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
     '.github/workflows/termux-verify.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/tests-os.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
         - 'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/windows-bundle-sdk.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/windows-desktop-attach-e2e.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/windows-install-update-e2e.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
     '.github/workflows/windows-venv-e2e.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
-        - 'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
 dependencies:
     'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
         ref: 'v6.1.0'
@@ -156,11 +245,21 @@ dependencies:
         commit: 'sha1-f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1':
+        ref: 'v3.2.0'
+        commit: 'sha1-bcd2ba49218906704ab6c1aa796996da409d3eb1'
+        owner_id: 44036562
+        repo_id: 642580244
     'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c':
         ref: 'v8.0.1'
         commit: 'sha1-3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         owner_id: 44036562
         repo_id: 192626254
+    'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3':
+        ref: 'v9.0.0'
+        commit: 'sha1-3a2844b7e9c422d3c10d287c895573f7108da1b3'
+        owner_id: 44036562
+        repo_id: 205262760
     'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020':
         ref: 'v7.0.0'
         commit: 'sha1-820762786026740c76f36085b0efc47a31fe5020'
@@ -176,6 +275,23 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
+    'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f':
+        ref: 'v7.0.0'
+        commit: 'sha1-bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
+        owner_id: 44036562
+        repo_id: 192625955
+    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02':
+        ref: 'v4.6.2'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
+    'actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9':
+        ref: 'v5.0.0'
+        commit: 'sha1-fc324d3547104276b827a68afc52ff2a11cc49c9'
+        owner_id: 44036562
+        repo_id: 496012378
+        uses:
+            - 'actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f'
     'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39':
         ref: 'v8.2.0'
         commit: 'sha1-fac544c07dec837d0ccb6301d7b5580bf5edae39'
@@ -191,6 +307,11 @@ dependencies:
         commit: 'sha1-630ae543ea3a38a9a4166f03376c02c50f408342'
         owner_id: 36824654
         repo_id: 212301524
+    'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc':
+        ref: 'v7.4.0'
+        commit: 'sha1-c3c9e263c25d99ce0380d002d59b67737d91b0dc'
+        owner_id: 5429470
+        repo_id: 241092383
     'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121':
         ref: 'v4.1.0'
         commit: 'sha1-4907a6ddec9925e35a0a9e82d7399ccc52663121'
@@ -206,23 +327,18 @@ dependencies:
         commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
+    'microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0':
+        ref: 'v1.4'
+        commit: 'sha1-cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0'
+        owner_id: 6154722
+        repo_id: 616699846
     'nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569':
         ref: 'v7.0.2'
         commit: 'sha1-7df957e333c1e5da7721f60227dbba6d06080569'
         owner_id: 33221035
         repo_id: 660071037
-    'useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850':
-        ref: 'v2.3.0'
-        commit: 'sha1-9b0579bbec7a6cad2f171596c57e7ac1e7658850'
-        owner_id: 156274793
-        repo_id: 855945457
-    'useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a':
-        ref: 'v1.8.1'
-        commit: 'sha1-25227e61ff9dafe400e22fa487b673eac4e4409a'
-        owner_id: 156274793
-        repo_id: 1107788336
-    'useblacksmith/setup-docker-builder@19215110ab936351210feebdfa5b440b4493e184':
-        ref: 'v2.2.0'
-        commit: 'sha1-19215110ab936351210feebdfa5b440b4493e184'
-        owner_id: 156274793
-        repo_id: 1030038037
+    'vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a':
+        ref: 'v1.0.0'
+        commit: 'sha1-1d60c0e74a487523ecfe0345df7d8045e187d70a'
+        owner_id: 14985020
+        repo_id: 1325209471
