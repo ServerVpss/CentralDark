@@ -912,3 +912,40 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+
+### CentralDark: CI Review em linguagem natural (25/12/2026, Bahia)
+
+A camada de apresentacao do comentario em `scripts/ci/assemble_review_comment.py` traduz cabecalhos, falhas conhecidas, espera, resumos de cache, tempo e limite de execucao. Preserva dados, classificacoes, nomes originais das falhas, URLs, marcador de atualizacao e mensagens externas desconhecidas. Nao altera guards, agendamento, workflows nem permissoes. O publicador usa a MAIN; o comentario existente depende de nova execucao para refletir a mudanca.
+
+```yaml
+MISSION_ID: "CD-CI-REVIEW-PTBR-20261226"
+CHECKPOINT_ID: "CD-CI-REVIEW-COMMENT"
+DELTA_ID: "D01-APRESENTACAO"
+FINDING_ID: "F01-LINGUAGEM-NATURAL"
+DATA_ISO: "2026-12-26T02:51:03.045440+00:00"
+AGENTE: "ChatGPT / GH Casa"
+OWNER: "scripts/ci/assemble_review_comment.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+HEAD_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+BLOB_SHA: "f97c0ade8b64d26c949499640547ce3001689b05"
+ARQUIVO: "scripts/ci/assemble_review_comment.py"
+LINHA: "201"
+DESCOBERTA: "CHEFE pediu CI Review em linguagem natural, sem perda de dados."
+HIPOTESE: "Traduzir somente a camada visual preserva a coleta e as classificacoes."
+CAUSA: "Renderer e resumos conhecidos exibiam ingles."
+BASELINE_T0: "MAIN c6ff45f39fc0f87e463c6664ded2d0054f7e1b89; 10 testes focais originais PASS."
+MENOR_DELTA: "Localizar apresentacao; atualizar expectativas de texto e testes de paridade."
+TESTE: "Casa PID 23072: 12 testes focais PASS; pytest 24 passed, 3 skipped, exit 0."
+RESULTADO_T1: "Candidato aprovado em bancada; consumo real do comentario ainda nao medido."
+CONTRAPROVA: "Fixture conserva numeros, unidades, links, nomes de verificacoes, marker e estado de espera; mensagens externas desconhecidas preservadas."
+EVIDENCIA_SHA256: "f035215beb8ed54829f8e48b5cda2202a7bc0edea3e1fcdf6c9930f909fa8683"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/c6ff45f39fc0f87e463c6664ded2d0054f7e1b89/scripts/ci/assemble_review_comment.py"
+STATUS: "PASS_TESTE_LOCAL; PENDENTE_PUBLICACAO_E_RUNTIME"
+DEPENDENCIAS: "Owner CI review existente; GH Casa; sem alterar workflows, guards ou permissoes."
+ULTIMO_PASS: "24 testes PASS; 3 SKIP."
+NEXT_CURSOR: "Publicar delta focal pela politica vigente, reler blobs MAIN e verificar novo comentario real."
+FIXED_POINT: "PENDENTE: publicacao e consumo real nao comprovados."
+```

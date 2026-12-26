@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -63,10 +64,10 @@ _SEVERITY_ORDER = ["error", "action_required", "warning", "info", "debug"]
 _BLOCKING_SEVERITIES = ("error", "action_required", "warning")
 
 _SEVERITY_GROUP_HEADER = {
-    "error": "## ❌ Job failures",
-    "action_required": "## ⚠️ Action required",
-    "warning": "## ⚠️ Warnings",
-    "info": "## ℹ️ Details",
+    "error": "## ❌ Verificações que falharam",
+    "action_required": "## ⚠️ O que precisa ser resolvido",
+    "warning": "## ⚠️ Pontos de atenção",
+    "info": "## ℹ️ Detalhes",
 }
 
 
@@ -198,6 +199,76 @@ def collect_failed_jobs(
 # ---------------------------------------------------------------------------
 
 
+
+# Presentation only: retain all original review_status fields and job identifiers.
+def _pt_title(title: str) -> str:
+    labels = {
+        "CI caches": "Cache reaproveitado",
+        "CI timings": "Tempo das verificações",
+        "CI execution budget": "Limite de tempo das verificações",
+        "Reject profile exports in the checkout": "Exportações de perfil não permitidas",
+        "Require portable Bash shebangs": "Compatibilidade dos scripts Bash",
+        "Keep every AGENTS.md under its truncation cap": "Limite de tamanho dos arquivos AGENTS.md",
+        "Regenerate every icon target, verify structure, diff against committed": "Conferência dos ícones gerados",
+    }
+    return labels.get(title, labels.get(title.rsplit(" / ", 1)[-1], title))
+
+
+def _pt_summary(item: ReviewItem) -> str:
+    text = item.summary
+    if text == f"Job **{item.title}** failed.":
+        return f"A verificação **{item.title}** falhou."
+    if item.title == "CI caches":
+        text = re.sub(r"^(\d+) / (\d+) cache hits \((\d+) miss(?:es)?\)",
+                      r"Cache aproveitado em \1 de \2 tentativas (\3 sem acerto)", text)
+        for old, new in ((" not restored", " não recuperados"), (" restored", " recuperados"),
+                         (" saved", " salvos"), (" unknown sizes", " tamanhos desconhecidos"),
+                         ("? bytes", "bytes de tamanho desconhecido")):
+            text = text.replace(old, new)
+    elif item.title == "CI execution budget":
+        text = re.sub(r"^All (\d+) budgeted job\(s\) within execution budget\.$",
+                      r"Verificações dentro do limite de tempo: \1.", text)
+        text = re.sub(r"^(\d+) job\(s\) exceeded execution budget\.$",
+                      r"Verificações acima do limite de tempo: \1.", text)
+    elif item.title == "CI timings":
+        for old, new in (("Wall time ", "Tempo total: "), ("execution ", "execução "),
+                         ("queue ", "fila "), ("no baseline yet", "ainda sem referência anterior"),
+                         ("Without queue", "Sem contar a fila"), (", estimated", ", estimado"),
+                         (" job(s) slower", " verificações mais lentas"),
+                         (" faster", " mais rápidas"), (" unchanged", " sem alteração")):
+            text = text.replace(old, new)
+    return text
+
+
+def _pt_detail(item: ReviewItem) -> str:
+    text = item.detail
+    if item.title != "CI caches":
+        return text
+    for old, new in (
+        ("<summary>per-job cache results</summary>", "<summary>Cache por verificação</summary>"),
+        ("<h3>hits</h3>", "<h3>Cache encontrado</h3>"),
+        ("<h3>misses</h3>", "<h3>Cache não encontrado</h3>"),
+        ("<h3>unavailable</h3>", "<h3>Informação indisponível</h3>"),
+        ("<h3>saves without restore</h3>", "<h3>Cache salvo sem recuperação</h3>"),
+        ("<th>Job</th>", "<th>Verificação</th>"),
+        ("<th>Step</th>", "<th>Etapa</th>"),
+        ("<th>Logs</th>", "<th>Registros</th>"),
+        ("<th>Restored</th>", "<th>Recuperado</th>"),
+        ("<th>Saved</th>", "<th>Salvo</th>"),
+        ("<th>Status</th>", "<th>Situação</th>"),
+        ("<th>Δ vs main</th>", "<th>Diferença em relação à MAIN</th>"),
+        (">view step</a>", ">Ver etapa</a>"),
+        (">view job</a>", ">Ver verificação</a>"),
+    ):
+        text = text.replace(old, new)
+    return text
+
+
+def _pt_link(label: str) -> str:
+    return {"View report": "Ver relatório", "View logs": "Ver registros",
+            "View timing report": "Ver relatório de tempos"}.get(label, label)
+
+
 def _render_item(item: ReviewItem) -> str:
     """Render a single ReviewItem as a markdown block.
 
@@ -215,22 +286,24 @@ def _render_item(item: ReviewItem) -> str:
 
         {how_to_fix}
     """
-    title = f"### {item.title}"
+    title = f"### {_pt_title(item.title)}"
     # Build inline links next to the title.
     links: list[str] = []
     if item.link:
-        links.append(f"[{item.link_label}]({item.link})")
+        links.append(f"[{_pt_link(item.link_label)}]({item.link})")
     if item.job_url:
-        links.append(f"[View job]({item.job_url})")
+        links.append(f"[Ver verificação]({item.job_url})")
     if links:
         title += " · " + " · ".join(links)
 
-    parts = [title, "", item.summary]
+    parts = [title, "", _pt_summary(item)]
+    if _pt_title(item.title) != item.title and item.title not in item.summary and item.title not in ("CI caches", "CI timings", "CI execution budget"):
+        parts += ["", f"Verificação original: {item.title}"]
 
     if item.detail:
-        parts += ["", item.detail]
+        parts += ["", _pt_detail(item)]
     if item.how_to_fix:
-        parts += ["", "**How to fix:**", "", item.how_to_fix]
+        parts += ["", "**Como resolver:**", "", item.how_to_fix]
 
     return "\n".join(parts)
 
@@ -247,15 +320,15 @@ def _render_debug_details(items: list[ReviewItem]) -> str:
     for item in items:
         inner = _render_item(item)
         blocks.append(
-            f"<details>\n<summary>{item.title}</summary>\n\n{inner}\n\n</details>"
+            f"<details>\n<summary>{_pt_title(item.title)}</summary>\n\n{inner}\n\n</details>"
         )
-    return "### debug info\n\n" + "\n\n".join(blocks)
+    return "### Detalhes técnicos\n\n" + "\n\n".join(blocks)
 
 
 def _render_pending_items(pending_jobs: list[str]) -> str:
     """Render the dimmed ``<sub>`` items for jobs still running."""
     job_list = ", ".join(f"`{j}`" for j in sorted(pending_jobs))
-    return f"\n\n---\n\n<sub>Still running {len(pending_jobs)} job{'s' if len(pending_jobs) != 1 else ''}: {job_list}</sub>\n"
+    return f"\n\n---\n\n<sub>Verificações ainda em andamento ({len(pending_jobs)}): {job_list}</sub>\n"
 
 
 def render_comment(
@@ -292,15 +365,20 @@ def render_comment(
     info = by_severity.get("info", [])
     debug = by_severity.get("debug", [])
 
-    body = f"{MARKER}\n# ૮ >ﻌ< ა ci review\n\n"
+    body = f"{MARKER}\n# 👑 CentralDark — Resultado das verificações\n\n"
 
     if commit_info:
-        body += f"{commit_info}\n\n"
+        shown = commit_info
+        if shown.startswith("<sub>running on "):
+            shown = shown.replace("<sub>running on ", "<sub>Verificando a revisão ", 1)
+        elif shown.startswith("<sub>ran on "):
+            shown = shown.replace("<sub>ran on ", "<sub>Verificações da revisão ", 1)
+        body += f"{shown}\n\n"
 
     if not items and not pending:
         if waiting:
-            return f"{body}<sub>waiting for jobs to start…</sub>"
-        return f"{body}all good!"
+            return f"{body}<sub>Aguardando o início das verificações.</sub>"
+        return f"{body}Nenhuma falha ou alerta foi informado nesta execução."
 
     sections: list[str] = []
 
@@ -310,7 +388,7 @@ def render_comment(
             sections.append(_render_group(_SEVERITY_GROUP_HEADER[sev], group))
 
     if info:
-        sections.append(_render_group("## ℹ️ Info", info))
+        sections.append(_render_group("## ℹ️ Informações da execução", info))
 
     # Debug: collapsible <details>
     if debug:
@@ -319,7 +397,7 @@ def render_comment(
     if pending:
         body += _render_pending_items(pending)
     elif waiting:
-        body += "\n\n---\n\n<sub>waiting for more jobs to start…</sub>\n"
+        body += "\n\n---\n\n<sub>Aguardando o início das próximas verificações.</sub>\n"
 
     if sections:
         body += "\n\n---\n\n".join(sections)

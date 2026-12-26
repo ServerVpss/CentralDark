@@ -190,7 +190,7 @@ def test_the_posted_comment_names_the_red_step(monkeypatch, capsys):
     monkeypatch.setattr(_mod, "fetch_all_review_statuses", lambda *args: [])
     monkeypatch.setattr(_mod.time, "sleep", lambda seconds: None)
     assert _mod.run("token", "o/r", "1", "7", "RUN", dry_run=True) == 0
-    assert f"Job **{GUARDS} / Reject case-colliding filenames** failed." in capsys.readouterr().out
+    assert f"A verificação **{GUARDS} / Reject case-colliding filenames** falhou." in capsys.readouterr().out
 
 
 # ─── runs_all_completed ───────────────────────────────────────────────

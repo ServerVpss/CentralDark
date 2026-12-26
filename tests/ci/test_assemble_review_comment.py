@@ -106,21 +106,21 @@ def test_failed_jobs_excluded_by_source():
 def test_waiting_with_no_items_shows_waiting_not_all_good():
     """A run with no jobs yet must not render the final 'all good!' banner."""
     body = _mod.render_comment([], waiting=True)
-    assert "all good" not in body
-    assert "waiting for jobs to start" in body
+    assert "Nenhuma falha ou alerta" not in body
+    assert "Aguardando o início das verificações." in body
 
 
 def test_waiting_with_items_but_no_pending_keeps_a_live_footer():
     """Between job waves: results exist, nothing pending, run not done."""
     items = [ReviewItem(severity="info", title="lockfile", summary="No changes.")]
     body = _mod.render_comment(items, waiting=True)
-    assert "waiting for more jobs to start" in body
+    assert "Aguardando o início das próximas verificações." in body
     assert "### lockfile" in body
 
 
 def test_not_waiting_and_no_items_still_renders_all_good():
     body = _mod.render_comment([])
-    assert "all good!" in body
+    assert "Nenhuma falha ou alerta foi informado nesta execução." in body
 
 
 # ─── assemble (integration) ──────────────────────────────────────────
@@ -137,8 +137,8 @@ def test_assemble_with_timings_status():
     }])
     body = _mod.assemble(review_statuses_json=statuses)
     assert "<details>" in body
-    assert "### CI timings" in body
-    assert "Wall time 3m" in body
+    assert "### Tempo das verificações" in body
+    assert "Tempo total: 3m" in body
     assert "## ❌" not in body
     assert "## ⚠️" not in body
 
@@ -165,3 +165,33 @@ def test_attach_job_urls_fills_missing_links():
     # Second item keeps its existing link, job_url is set separately
     assert items[1].link == "https://report"
     assert items[1].job_url == "https://fallback"  # fell back to run_url
+
+
+def test_ptbr_real_example():
+    name = "Repository guards / Repository guards / Require portable Bash shebangs"
+    statuses = json.dumps([
+        {"source":"ci caches","results":[{"kind":"info","title":"CI caches",
+          "summary":"3 / 3 cache hits (0 misses)\n410.65 MiB restored\n0 B not restored.",
+          "detail":'<details><summary>per-job cache results</summary><a href="https://original">view step</a></details>',
+          "link":"https://cache"}]},
+        {"source":"ci timing","results":[{"kind":"debug","title":"CI timings",
+          "summary":"Wall time 2m18s (execution 2m13s, queue 5.0s; no baseline yet).","link":"https://timing"}]},
+        {"source":"ci budgets","results":[{"kind":"debug","title":"CI execution budget",
+          "summary":"All 1 budgeted job(s) within execution budget.","link":"https://budget"}]},
+    ])
+    body = _mod.assemble(needs_json=json.dumps({name:"failure"}),job_urls={name:"https://guard"},
+        review_statuses_json=statuses,commit_info="<sub>ran on [8e4de67](https://commit)</sub>")
+    for value in ("CentralDark","Compatibilidade dos scripts Bash",name,"falhou","3 de 3","0 sem acerto",
+      "410.65 MiB recuperados","0 B n\u00e3o recuperados","2m18s","execu\u00e7\u00e3o 2m13s","fila 5.0s",
+      "ainda sem refer\u00eancia anterior","dentro do limite de tempo: 1","Cache por verifica\u00e7\u00e3o",
+      "https://original","https://cache","https://timing","https://budget","https://guard","https://commit",_mod.MARKER):
+        assert value in body,(value,body)
+    assert body.count(_mod.MARKER)==1
+    assert "Job failures" not in body
+
+def test_external_status_preserved():
+    item=ReviewItem(severity="warning",title="Exact external name",summary="Original diagnostic 42",
+      detail="Original https://example/a",link="https://report",link_label="Custom report",how_to_fix="Run original command.")
+    body=_mod.render_comment([item],pending_jobs=["Exact pending name"])
+    for v in (item.title,item.summary,item.detail,item.link,item.link_label,item.how_to_fix,"Exact pending name"):
+        assert v in body
