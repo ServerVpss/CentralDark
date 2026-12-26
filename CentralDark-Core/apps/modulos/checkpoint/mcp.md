@@ -222,3 +222,91 @@ Aprovações acima se referem à leitura de fonte/contrato e recuperação de re
 
 Concluir 100% dos critérios obrigatórios do escopo; preservar suite, cenários positivos, negativos e adversariais, regressão, mutação controlada, contraprova independente e rastreabilidade; mínimo de 30 cenários integrados quando a missão material exigir essa régua do CHEFE. Registrar prova de runtime real quando aplicável, publicação e readback no mesmo HEAD, e rollback comprovado quando houver mudança operacional. Sem falso verde, sem afrouxar gates. Ao concluir, ROADMAP e CHECKLIST ficam CONCLUIDOS e o snapshot final é preservado na MAIN antes de substituir somente o bloco da missão no mesmo arquivo.
 
+## Continuidade do MCP administrativo - OAuth e tunel (25/12/2026 BRT; 26/12 UTC)
+
+**Missao:** CD-MCP-ADMIN-OAUTH-TUNNEL-20261226. Escopo: MCP geral interno / DEV Contabo, nao DesktopCommanderMCP comercial. Este delta preserva integralmente o checkpoint anterior e os recibos historicos. PR #2236 fechado; este e o novo fio documental, sem merge nesta etapa. Owner operacional: MCP existente; escritor desta entrega: ChatGPT via GH CLI da Casa, sem alterar checkout ativo.
+
+**Aceite CHEFE:** manter a tela de login e o 401 no dominio externo para clientes futuros; conectar o MCP administrativo do workspace por tunel autorizado sem login manual redundante, apenas apos comprovar mecanismo nativo e identidade/permissoes. Meta informada: 168 ferramentas; contagem ainda nao medida. Nao tratar credencial do tunel como identidade de usuario nem remover verificacao de acesso.
+
+### Roadmap cumulativo e HUD da missao
+
+- C01 PASS - cliente runtime v0.0.23 instalado (readback binario 4076364); chave carregada de forma mascarada na sessao SSH (32680).
+- C02 PASS - MCP DEV 127.0.0.1:9102/mcp identificado, exige Bearer; dominio antigo mcp-dev sem resposta nos testes efetuados.
+- C03 PASS focal - mudar origem OAuth e regra do Traefik existentes; metadata 200, issuer correto, autorizacao redireciona, tela 200, 401 preservado, Cockpit 200.
+- C04 PENDENTE - login/consentimento do cliente real, escopo administrativo e tools/list; verificar recurso canonico /api/mcp e alias /mcp.
+- C05 PENDENTE - conexao do tunel e identidade/autorizacao suportada, sem segundo login manual; nao houve implementacao de mTLS ou outro mecanismo neste delta.
+- C06 PENDENTE - contagem real de ferramentas (meta 168), contraprova de acesso negado e registro de persistencia do runtime no owner; CI/MAIN e FIXED_POINT.
+
+**Enderecos:** [MCP admin](https://admin.centralldark.com/mcp), [consentimento](https://admin.centralldark.com/mcp-autorizar), [metadata](https://admin.centralldark.com/.well-known/oauth-protected-resource). O 401 anuncia o metadata novo; o resource declarado e /api/mcp. O cliente de teste foi registrado e /authorize retornou 302; tela de consentimento respondeu HTTP 200. Nao confundir com login final. Um teste via urllib retornou 403; a repeticao via curl confirmou as respostas acima. A causa da divergencia de cliente nao foi medida.
+
+**Delta operacional realizado na VPS:** `/srv/centraldark/mcp-dev.override.yml` (MCP_PUBLIC_URL); `/etc/easypanel/traefik/config/centraldark-admin-mcp.yaml` (encaminhamento exato de /mcp, /api/mcp, /authorize, /token, /register e endpoints de descoberta OAuth). Compose validado, apenas servico DEV recriado. Cockpit preservado. Nao foi removido DNS antigo; URL anterior apenas substituida na configuracao DEV. Rollback operacional previsto no executor; nao acionado. Nao publicar segredo, chave OpenAI, Bearer, cookies, OAuth state ou registros de sessao.
+
+**NEXT_CURSOR:** concluir C04/C05 pelo cliente real, preservar 401 externo e registrar resultado positivo/negativo; somente entao validar C06. Nao reinstalar cliente, nao refazer C01-C03 sem mudanca material. Credencial carregada em sessao interativa nao prova persistencia. Status de tunel ativo nao confirmado.
+
+**Proveniencia:** BOOT blob 240374de45674bece4b1381aa6ddad9384de6fae; LEIA blob 63aa1df0330fd86c2a03febbd6879e63aa55f76c; Skill Mae blob e47551cdb230dd8abb9052e2719c56fa64224337. MAIN medida no GH da Casa: c6ff45f39fc0f87e463c6664ded2d0054f7e1b89. Os HEAD_SHA abaixo sao a revisao fonte observada antes do commit documental, nao SHA de deploy. Hashes de fonte Git nao sao hashes de configuracoes operacionais externas. A publicacao do PR nao comprova CI, merge ou deploy.
+
+### !MCCC - recibos de 29 campos
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "CD-MCP-CHECKPOINT"
+DELTA_ID: "D01-DOMINIO-ADMIN-E-TUNEL"
+FINDING_ID: "F01-OAUTH-DOMINIO"
+DATA_ISO: "2026-12-26T02:33:26.537315+00:00"
+AGENTE: "ChatGPT / GH CLI Casa SEGREDO"
+OWNER: "CentralDark-Core/apps/modulos/mcp (MCP geral interno, nao fork comercial)"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+HEAD_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+BLOB_SHA: "24525b6831300f9835949f59bfa72d01b9d9b915"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/oauth.js"
+LINHA: "322-340 (MAIN; runtime DEV distinto); config.js:79; index.js:617-657"
+DESCOBERTA: "O 401 de /mcp anunciava metadata do antigo mcp-dev; o host novo encaminhava apenas /mcp, demais rotas davam 404."
+HIPOTESE: "Alinhar MCP_PUBLIC_URL e rotas OAuth no mesmo DEV preserva o Bearer e o Cockpit."
+CAUSA: "MCP_PUBLIC_URL antigo no override Compose DEV e regra Traefik restrita a /mcp."
+BASELINE_T0: "Contabo: /mcp 401 com resource_metadata antigo; metadata e /authorize no host novo 404; porta 9102 loopback com 401; origem antiga sem resposta."
+MENOR_DELTA: "Na VPS, substituir MCP_PUBLIC_URL no override DEV, validar Compose e recriar somente o servico mcp; ampliar a regra existente para endpoints OAuth e alias /api/mcp. Nao alterar o Cockpit nem a autorizacao."
+TESTE: "RDC Casa SSH PID 30988 exit 0: issuer novo no DEV e regra aplicada. VPS PIDs 4148439, 4150782, 4152888: metadata e issuer corretos, /mcp e /api/mcp 401, /mcp-autorizar e /sala-controle 200. Registro OAuth de cliente de teste PID 4151981: sucesso; authorize 302."
+RESULTADO_T1: "Dominio https://admin.centralldark.com funcional para descoberta OAuth; login/consentimento final e tools/list autenticado ainda nao comprovados. SHA-256 refere-se a fonte Git relida, nao ao runtime."
+CONTRAPROVA: "Sem Bearer, ambos aliases mantiveram 401; Cockpit continuou 200. /authorize sem client_id devolve 400 invalid_client, comportamento esperado. Nao houve retirada de autenticao."
+EVIDENCIA_SHA256: "138f5b51bafb2a09bca32ac07f9bd4c9b390f6145e986d389a4766eb2d0af3e9"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/c6ff45f39fc0f87e463c6664ded2d0054f7e1b89/CentralDark-Core/apps/modulos/mcp/src/oauth.js"
+STATUS: "PASS_FOCAL_OAUTH_ROTAS; PENDENTE_LOGIN_E_CATALOGO"
+DEPENDENCIAS: "Mesmo container centraldark_mcp_dev-mcp-1, Compose e Traefik existentes; OAuth/PKCE; validar fluxo cliente real e escopo admin."
+ULTIMO_PASS: "Metadata publica 200, issuer novo, 401 preservado; tela de consentimento HTTP 200; Cockpit 200."
+NEXT_CURSOR: "Abrir conector no ChatGPT com https://admin.centralldark.com/mcp, autenticar via fluxo oficial, conferir consentimento e tools/list com contagem real."
+FIXED_POINT: "PENDENTE: login OAuth completo, catalogo administrativo, persistencia do delta operacional e CI/MAIN nao comprovados."
+```
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "CD-MCP-CHECKPOINT"
+DELTA_ID: "D01-DOMINIO-ADMIN-E-TUNEL"
+FINDING_ID: "F02-TUNEL-ESTADO"
+DATA_ISO: "2026-12-26T02:33:26.537315+00:00"
+AGENTE: "ChatGPT / GH CLI Casa SEGREDO"
+OWNER: "CentralDark-Core/apps/modulos/mcp (MCP geral interno, nao fork comercial)"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+HEAD_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+BLOB_SHA: "22e3ff0af2fadcb92f6f5bacb612f697131fd135"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/index.js"
+LINHA: "646-657 e 815 em diante (challenge OAuth de /mcp na MAIN; runtime precisa ser comparado)"
+DESCOBERTA: "Cliente OpenAI tunnel runtime instalado na Contabo, chave carregada em sessao SSH interativa; MCP DEV exige Bearer. A sessao ainda nao teve conexao e catalogo autenticado comprovados."
+HIPOTESE: "O cliente de tunel pode fornecer acesso com autorizacao suportada sem segundo login manual, mantendo o dominio externo protegido; validar contrato oficial antes de qualquer alteracao."
+CAUSA: "Destino administrativo retornava 401 sem Bearer; identidade e autorizacao por workspace/tunel ainda nao validadas de ponta a ponta."
+BASELINE_T0: "VPS 4097241: 127.0.0.1:9102/mcp 401 e 0 processos tunnel-client antes da tentativa."
+MENOR_DELTA: "Instalado tunnel-client-runtime 0.0.23; chave inserida de forma mascarada e apenas em sessao SSH; enviado comando de inicio ao MCP DEV ja existente. Nenhuma credencial persistida nesta documentacao."
+TESTE: "VPS 4076364 confirmou 0.0.23, git SHA 72a71696e39463b60e1b9a9eb87fe98d75c3aec1. Casa 32680: CHAVE_CARREGADA, sem revelar valor. Casa 9904: comando enviado uma vez; conexao nao comprovada."
+RESULTADO_T1: "Instalacao e presenca da variavel na sessao: PASS; processo ativo, autenticacao do tunel e tools/list: UNKNOWN. Hash deste recibo identifica fonte Git, nao binario nem chave."
+CONTRAPROVA: "MCP publico e alias continuaram 401 sem credencial apos alteracao de dominio; nao houve bypass do Bearer, nem teste destrutivo."
+EVIDENCIA_SHA256: "7877605c485b250be9aede079baff48d825437da1329faf5530b5251a2aa0273"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/c6ff45f39fc0f87e463c6664ded2d0054f7e1b89/CentralDark-Core/apps/modulos/mcp/src/index.js"
+STATUS: "PASS_INSTALACAO_E_ENTRADA_MASCARADA; PENDENTE_CONEXAO"
+DEPENDENCIAS: "Tunel tunnel_...6744 (ID completo no workspace OpenAI autorizado); cliente OpenAI, credencial autorizada em sessao existente, MCP DEV local 9102 e politica de acesso do workspace."
+ULTIMO_PASS: "Versao instalada 0.0.23; CHAVE_CARREGADA; desafio 401 ativo no MCP."
+NEXT_CURSOR: "Revalidar processo/tunel e status oficial; confirmar identidade e permissoes do workspace, depois autenticar sem expor credenciais; validar catalogo read-only. Nao desligar autenticacao nem presumir conexao."
+FIXED_POINT: "PENDENTE: conexao ativa, autenticacao real e contagem de 168 ferramentas nao medidas."
+```
