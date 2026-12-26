@@ -581,3 +581,38 @@ ULTIMO_PASS: "32 testes locais e pacote 12/12; SVG e metadados canonicos preserv
 NEXT_CURSOR: "Publicar delta, conferir blobs, sincronizar apenas o pacote autorizado com backup e lock, entregar ZIP para a mesma entrada ChatGPT e provar consumo."
 FIXED_POINT: "PENDENTE: sincronizacao e consumo nao comprovados."
 ```
+
+
+### Delta !MCCC — sincronização MAIN, Casa e VPS (2026-12-26)
+
+```yaml
+MISSION_ID: "CD-SEGREDO-MAIN-FIRST-20261226"
+CHECKPOINT_ID: "CD-SEGREDO-AGENTE-REMOTO"
+DELTA_ID: "D02-READBACK-TRES-AMBIENTES"
+FINDING_ID: "F02-SINCRONIZACAO-CONFERIDA"
+DATA_ISO: "2026-12-26T22:52:23Z"
+AGENTE: "ChatGPT"
+OWNER: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "06ec445a289ad5a022200e07c3a345df39b8a4b1"
+HEAD_SHA: "06ec445a289ad5a022200e07c3a345df39b8a4b1"
+BLOB_SHA: "7511db5fa8c4966dcabea5bdd9d6a17e0097981d"
+ARQUIVO: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md"
+LINHA: "Pacote integral de 12 arquivos"
+DESCOBERTA: "MAIN publicada; Casa e VPS possuíam arquivos legados e divergências nos espelhos."
+HIPOTESE: "Recuperar os bytes canônicos sob o lock existente, preservar os legados em backup e conferir projeto e runtime."
+CAUSA: "Diferença entre versões instaladas; primeira tentativa de extração na Casa teve BLOB_MISMATCH e primeiro SSH VPS falhou por aspas."
+BASELINE_T0: "Commit 06ec445a; runtime Casa com documento antigo de VS Code; runtime VPS com recibo histórico divergente."
+MENOR_DELTA: "Reconciliar apenas o pacote autorizado da skill, sem reset global, reinício ou deploy. Arquivos antigos preservados fora da árvore ativa."
+TESTE: "Casa PID 31360: PROJECT=PASS e RUNTIME=PASS 12/12. VPS PID 33764: sincronizador canônico --apply --package segredo-agente-remoto, PACKAGE_BACKUP=PASS, PACKAGE_FULL=PASS, PROJECT=PASS e RUNTIME=PASS 12/12, exit 0."
+RESULTADO_T1: "MAIN, Casa projeto/runtime e VPS projeto/runtime conferidos contra os mesmos bytes dos 12 blobs. ChatGPT: ZIP entregue; substituição da entrada existente e consumo em sessão nova não comprovados."
+CONTRAPROVA: "SHA256 SKILL.md idêntico nos quatro espelhos 0432ce6459ef9fc43a08cc6f03c6887b4811c11234e380a535ebaaea9e9d8f40; SVG idêntico 9a9e787bb4f326deef5733aad02d078efd42a0d94a29300a531c730e67c9e2e6. Backups integrais comparados; sem alteração de SVG ou metadados."
+EVIDENCIA_SHA256: "0432ce6459ef9fc43a08cc6f03c6887b4811c11234e380a535ebaaea9e9d8f40"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/06ec445a289ad5a022200e07c3a345df39b8a4b1/CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/segredo-agente-remoto/SKILL.md"
+STATUS: "PASS_MAIN_CASA_VPS; PENDENTE_CHATGPT_CONSUMO"
+DEPENDENCIAS: "Atualização manual da mesma entrada ChatGPT; sessão nova e prova de consumo. Fiscal integral não executado neste fechamento."
+ULTIMO_PASS: "VPS_SCOPED_SYNC=PASS e CASA_SCOPED_SYNC=PASS; 12/12 em projeto e runtime de cada ambiente."
+NEXT_CURSOR: "Substituir pacote na mesma skill ChatGPT usando ZIP SHA256 2d7c6320b389d75b7f8f93f824af402aef83211ace1b4ec78367e1345f8f5016; conferir leitura e testar continuidade autorizada."
+FIXED_POINT: "PENDENTE apenas para biblioteca ChatGPT e consumo funcional; os três destinos solicitados estão sincronizados."
+```
