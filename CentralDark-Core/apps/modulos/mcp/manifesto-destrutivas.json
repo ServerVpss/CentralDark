@@ -500,7 +500,7 @@
       "anunciadaEmToolsJson": false,
       "provider": "Hermes API nativa / rede interna EasyPanel",
       "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
-      "efeitoAtual": "QUARENTENA de delegar e demais chamadas mutantes/indeterminadas. Status, consultar, descobrir, descrever e apenas duas chamadas executar_leitura são somente-leitura pelo dispatcher: EasyPanel search_procedures (query literal list projects, risk query) e execute_query (procedure listProjects, input vazio; nomes somente). Não admite outras consultas ou mutações.",
+      "efeitoAtual": "QUARENTENA de delegar e demais chamadas mutantes/indeterminadas. Status, status_jarvis (capacidades e metadados do Bot Chat do perfil fixo, sem execução), consultar, descobrir, descrever e apenas duas chamadas executar_leitura são somente-leitura pelo dispatcher: EasyPanel search_procedures (query literal list projects, risk query) e execute_query (procedure listProjects, input vazio; nomes somente). Não admite outras chamadas diretas ou mutações.",
       "porQueNaoPassa": "A admissão de uma tarefa autônoma pode produzir mutações; HTTP 202 e testes simulados não provam efeito, persistência e compensação real.",
       "compensacaoAConstruir": "Reutilizar os controles nativos do run, verificar estado anterior, stop e efeitos reais; não prometer rollback de efeitos externos pelo simples cancelamento do run.",
       "comoDescobrir": "Provar admissão autorizada e leitura do mesmo run_id, efeitos limitados, cancelamento e contraprova pelo dispatcher canônico.",

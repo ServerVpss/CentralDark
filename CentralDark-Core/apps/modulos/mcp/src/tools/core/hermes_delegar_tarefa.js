@@ -10,6 +10,12 @@ const RUN_ID = /^run_[a-f0-9]{32}$/;
 const ID = /^[A-Za-z0-9._:@-]{1,160}$/;
 const TOOL_NAME = /^[A-Za-z0-9_.:-]{1,160}$/;
 const FIXED_KEY_FILE = "/run/secrets/centraldark_hermes_api_key";
+const JARVIS_KEY_FILE = "/run/secrets/centraldark_hermes_jarvis_api_key";
+const exactJarvisStatus = input => input?.acao === "status_jarvis" && Object.keys(input).length === 1;
+const canonicalJarvisBotChat = session => !!session && typeof session === "object" &&
+  !Array.isArray(session) && typeof session.id === "string" && session.id.length === 70 && /^local-[0-9a-f]{64}$/.test(session.id) &&
+  session.title === "Bot Chat" && session.source === "local" &&
+  session.archived === false && session.hidden === true;
 const DISCOVERY_ACTIONS = new Set(["descobrir", "descrever"]);
 const PILOT_NAME = "mcp__EASYPANEL_MCP__search_procedures";
 const PILOT_MATCHES = new Set(["listProjects", "listProjectsAndServices", "listPorts", "listMounts", "listVolumeMounts"]);
@@ -33,7 +39,8 @@ function exactProjectsRead(input) {
     Object.keys(args.input).length === 0;
 }
 const exactGatewayRead = input => exactReadPilot(input) || exactProjectsRead(input);
-const STATES = new Set(["queued", "started", "running", "completed", "failed", "cancelled", "interrupted", "unknown"]);
+// Native RUN approval wait is an observed nonterminal state, never execution proof.
+const STATES = new Set(["queued", "started", "running", "waiting_for_approval", "completed", "failed", "cancelled", "interrupted", "unknown"]);
 
 function result(ok, status, extra = {}) {
   const text = JSON.stringify({ ok, tool: NAME, status, ...extra, effectVerified: false });
@@ -52,7 +59,7 @@ function adminContext(ctx) {
     && typeof ctx?.callerUser === "string" && Boolean(ctx.callerUser.trim())
     && typeof ctx?.correlationId === "string" && Boolean(ctx.correlationId.trim());
 }
-function config() {
+function config(jarvis = false) {
   const raw = process.env.CENTRALDARK_HERMES_API_URL?.trim();
   if (!raw) return { error: "HERMES_NATIVE_URL_REQUIRED" };
   try {
@@ -62,14 +69,15 @@ function config() {
     if (u.protocol !== "http:" || u.username || u.password || u.pathname !== "/"
       || u.search || u.hash || !allowedOrigin)
       return { error: "HERMES_NATIVE_TARGET_NOT_ALLOWED" };
-    const envKey = process.env.CENTRALDARK_HERMES_API_KEY || "";
-    const keyFile = process.env.CENTRALDARK_HERMES_API_KEY_FILE;
+    const envKey = jarvis ? "" : (process.env.CENTRALDARK_HERMES_API_KEY || "");
+    const keyFile = jarvis ? process.env.CENTRALDARK_HERMES_JARVIS_API_KEY_FILE : process.env.CENTRALDARK_HERMES_API_KEY_FILE;
+    if (jarvis && keyFile === undefined) return { error: "HERMES_NATIVE_JARVIS_KEY_REQUIRED" };
     let key = envKey;
     if (keyFile !== undefined) {
-      if (keyFile !== FIXED_KEY_FILE) return { error: "HERMES_NATIVE_KEY_FILE_INVALID" };
+      if (keyFile !== (jarvis ? JARVIS_KEY_FILE : FIXED_KEY_FILE)) return { error: "HERMES_NATIVE_KEY_FILE_INVALID" };
       let fd;
       try {
-        fd = openSync(FIXED_KEY_FILE, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+        fd = openSync(keyFile, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
         const stat = fstatSync(fd);
         if (!stat.isFile() || stat.size < 1 || stat.size > 4096)
           return { error: "HERMES_NATIVE_KEY_FILE_INVALID" };
@@ -83,7 +91,7 @@ function config() {
       } catch { return { error: "HERMES_NATIVE_KEY_FILE_INVALID" }; }
       finally { if (fd !== undefined) closeSync(fd); }
     }
-    return { base: u.origin, key: key && key.length <= 4096 && !/[\r\n]/.test(key) ? key : "" };
+    return { base: u.origin + (jarvis ? "/p/jarvis" : ""), key: key && key.length <= 4096 && !/[\r\n]/.test(key) ? key : "" };
   } catch { return { error: "HERMES_NATIVE_TARGET_INVALID" }; }
 }
 async function request(cfg, path, { body, idempotency } = {}) {
@@ -128,7 +136,7 @@ function receiptRun(cfg, ctx, receipt) {
   return timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex")) ? runId : null;
 }
 const inputSchema = z.object({
-  acao: z.enum(["status", "delegar", "consultar", "descobrir", "descrever", "executar_leitura"]).default("delegar"),
+  acao: z.enum(["status", "status_jarvis", "delegar", "consultar", "descobrir", "descrever", "executar_leitura"]).default("delegar"),
   query: z.string().max(128).optional(),
   name: z.string().regex(TOOL_NAME).optional(),
   arguments: z.record(z.string(), z.unknown()).optional(),
@@ -141,6 +149,8 @@ const inputSchema = z.object({
   autorizacoes: z.array(z.string().max(200)).max(30).optional(),
   recibo: z.string().max(120).optional(),
 }).passthrough().superRefine((v, ctx) => {
+  if (v.acao === "status_jarvis" && !exactJarvisStatus(v))
+    ctx.addIssue({ code: "custom", message: "Status Jarvis usa somente a ação e o perfil fixo do servidor." });
   if (v.acao === "executar_leitura" && !exactGatewayRead(v))
     ctx.addIssue({ code: "custom", message: "Leitura admite exclusivamente a busca fixa de procedimentos e listProjects com input vazio pela ferramenta EasyPanel registrada." });
   if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
@@ -154,10 +164,10 @@ const inputSchema = z.object({
 });
 const DELEGATION_A2A_TOOL = {
   name: NAME,
-  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
   inputSchema,
-  classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
+  classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
   handler: async (raw, ctx) => {
     if (!adminContext(ctx)) return result(false, "ESCOPO_ADMIN_NECESSARIO");
     const parsed = inputSchema.safeParse(raw);
@@ -166,8 +176,31 @@ const DELEGATION_A2A_TOOL = {
     // Only the independently proven native read pilot is admitted; no other call is routed.
     if (input.acao === "executar_leitura" && !exactGatewayRead(input))
       return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
-    const cfg = config();
+    const cfg = config(exactJarvisStatus(input));
     if (cfg.error) return result(false, cfg.error);
+    if (exactJarvisStatus(input)) {
+      if (!cfg.key) return result(false, "HERMES_NATIVE_JARVIS_KEY_REQUIRED");
+      const cap = await request(cfg, "/v1/capabilities");
+      if (!cap.ok) return result(false, cap.state, { http: cap.http });
+      const sessions = await request(cfg, "/api/sessions?title=Bot%20Chat&include_hidden=true&limit=20");
+      if (!sessions.ok) return result(false, sessions.state, { http: sessions.http });
+      const listing = sessions.data;
+      if (listing.has_more !== false || !Array.isArray(listing.data) ||
+          listing.data.length !== 1 || !canonicalJarvisBotChat(listing.data[0]))
+        return result(false, "HERMES_NATIVE_JARVIS_BOT_CHAT_UNVERIFIED");
+      const id = listing.data[0].id;
+      const detail = await request(cfg, "/api/sessions/" + id);
+      if (!detail.ok) return result(false, detail.state, { http: detail.http });
+      const session = detail.data.session;
+      if (!canonicalJarvisBotChat(session) || session.id !== id ||
+          !Number.isSafeInteger(session.message_count) || session.message_count < 0)
+        return result(false, "HERMES_NATIVE_JARVIS_BOT_CHAT_UNVERIFIED");
+      return result(true, "HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED", {
+        profile: "jarvis", capabilitiesHttp: cap.http, canonicalFound: true,
+        messageCount: session.message_count, archived: false,
+        proof: "AUTHENTICATED_PROFILE_BOT_CHAT_METADATA_ONLY_NOT_RUN_STATUS",
+      });
+    }
     if (input.acao === "status") {
       const health = await request({ ...cfg, key: "" }, "/health");
       if (!health.ok) return result(false, health.state, { http: health.http });

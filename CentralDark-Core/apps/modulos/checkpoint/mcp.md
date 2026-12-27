@@ -594,3 +594,40 @@ ULTIMO_PASS: "RUN native Jarvis 202→completed, sessão exata e nonce; GET capa
 NEXT_CURSOR: "Selar docs/checkpoint, implementar status Jarvis com key-file fixo no mesmo adapter e prova isolada; promover somente após teste. Delegação genérica e aprovação nativa real continuam em investigação; não classificar RUN mutante como leitura."
 FIXED_POINT: "APROVADO subescopo autenticação/retorno nativo Jarvis; PENDENTE MC-ADMIN target status/execução e fluxo de autorização."
 ```
+
+
+### Gateway Integral — status Jarvis pelo MC-ADMIN em produção
+
+A fatia de observação está comprovada; não amplia autorização de execução.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-GATEWAY-INTEGRAL-STATUS-JARVIS-20261227"
+FINDING_ID: "CD-GATEWAY-JARVIS-STATUS-MC-ADMIN-PROD-20261227"
+DATA_ISO: "2026-12-27T21:02:49Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA + contraprova independente"
+OWNER: "CentralDark-Core/apps/modulos/mcp/README.md; adapter Hermes existente"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc"
+HEAD_SHA: "ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc"
+BLOB_SHA: "7e2a439fa956e5632e47b4637f49777b9f6b1675"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "config, exactJarvisStatus, canonicalJarvisBotChat, STATES e handler status_jarvis"
+DESCOBERTA: "Gateway já comprovava perfil Jarvis e Bot Chat por API nativa; MC-ADMIN não expunha esse acompanhamento sem clique e não reconhecia waiting_for_approval."
+HIPOTESE: "Reutilizar mesmo dispatcher, perfil fixo, segredo próprio, listagem única e detalhe do Bot Chat; distinguir metadados, aprovação pendente e execução."
+CAUSA: "Adapter anterior usava apenas destino default; não havia chave própria Jarvis montada nem ação limitada para observar seu Bot Chat."
+BASELINE_T0: "MAIN ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc, blob anterior do adapter 7e2a439fa956e5632e47b4637f49777b9f6b1675; descoberta/descrição e dois pilotos EasyPanel funcionais, 159 ferramentas e fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa. Credencial do perfil nativo e canário RUN já comprovados separadamente."
+MENOR_DELTA: "Adicionar somente status_jarvis ao adapter existente, lista única e detalhe com ID exato, projeção de metadados e waiting_for_approval no enum; key-file Jarvis fixo, sem aceitar parâmetros ou fallback de chave default. Dist, fixture, manifesto informativo e Compose existente atualizados. Guard, quarentena de delegar, fingerprint e dois pilotos preservados."
+TESTE: "Build e typecheck PASS; tests/hermes-native 14/14 src + 14/14 dist; OAuth real fixture 14/14 src + 14/14 dist; dispatcher 14 internos; guard 46/46; QA independente 26/26 + 28/28 regressão; teste de caminho inválido corrigido com 14+14 novamente. JARVIS_STATUS_INTERNAL_PASS, PID7412 exit0. Provas reais MC-ADMIN e 12323 HTTP200."
+RESULTADO_T1: "MC-ADMIN e 12323: HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED, profile jarvis, capabilitiesHTTP200, canonicalFound true, messageCount238, archived false, effectVerified false; 159 ferramentas preservadas, fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa. Promoção sem restart Hermes; ListProjects real 2/2 (centraldark e centraldarkbot), busca anterior 2/2 cinco resultados. MAIN de código/documentação em selagem."
+CONTRAPROVA: "Fixtures negam chave default, token incorreto, key-file ausente/inválido, campos adicionais, perfil/URL/token fornecidos pelo cliente, sessão ambígua/ausente/arquivada, ID divergente/inválido, conta não admin; nenhum ID bruto/preview/output/segredo retornado. Quarentena mutante preservada. ended_at não prova RUN; metadados não provam execução; aprovação humana de operação genérica não comprovada."
+EVIDENCIA_SHA256: "410f934e7ea3747eb6acbad3c726a88b62f68eabc28022db3b4e482be8c525d8"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; https://github.com/ServerVpss/CentralDark/pull/2332 ; evidência SHA256 do blob imutável anterior; correlações MC-ADMIN 80f7913a-442e-4cfa-b9e7-bad422f0edf7 e 12323 9b7480df-f167-4eef-b83c-126160a1c271; patch ccbed3f635562a4b4b7fee88d3642aac5b340ac4eeb55afda085dfefcf619feb, fonte aa14af40fd55253b3f33d1f4f04c5a8ef7d608d6b6511f10f733658faa9a18d0, dist b7c59cd1ddd5a68699798bf02f1ffdee5884354993b6fb3618f0eac5a63e0a2b; Compose live SHA 0def730e8a920126681b5e0d1f968c0044798b6ddb37466712c09ab74457b7ed; manifesto live SHA d257c97ea43f7120ae6ab5e0e6c86df31e42d8ec1a8f9e7f3193be2e58d315c7. Patch final 5c6f9229d69cace8d05f496155cc91fc403096cbc9ad244e8c63acbabbb5f2c9 (somente literal de fixture inválido ajustado antes da publicação; fonte/dist/manifesto intactos); rollback stage3 preservado; nenhum valor de segredo no recibo."
+STATUS: "APROVADO status Jarvis como leitura de metadados via ambos conectores em produção; PENDENTE selo MAIN e execução delegada autorizada."
+DEPENDENCIAS: "OAuth admin e identidade auditável, key-file próprio e prefixo fixo Jarvis, transporte privado existente, sessão nativa canônica, guard/manifesto de destrutivas e rollback stage3."
+ULTIMO_PASS: "JARVIS_STATUS_INTERNAL_PASS exit0; ambas chamadas reais HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED HTTP200, 159 e fingerprint intactos; build/typecheck e suites aprovadas; sem restart Hermes."
+NEXT_CURSOR: "Publicar código e docs exatos na MAIN, reler e fiscalizar 29 campos no PR vigente. Preservar status; delegação mutante deve passar contrato canônico e aprovação por operação com compensação comprovada, sem abrir quarentena nem prometer rollback externo por cancelamento."
+FIXED_POINT: "APROVADO subescopo acompanhamento de metadados Jarvis no MC-ADMIN; PENDENTE selo MAIN e delegação integral autorizada. Não é status RUN nem FIXED_POINT geral."
+```
