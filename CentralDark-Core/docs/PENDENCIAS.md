@@ -123,34 +123,6 @@ CHEFE → OpenBot / SOL [intenção e responsável]
 
 ---
 
-## 🟡 #1 — Migração centralldark.com + telepainel.centralldark.com ✅ concluído
-**Status:** concluído (código pronto, executado na VPS)
-**Sintoma:** site só responde pelo preview do Lovable; domínios próprios ainda não apontam.
-**Como fechar:**
-1. Apontar DNS dos 3 hostnames pro IP da VPS (`<servidor-publico>`):
-   - `centralldark.com` → A `<servidor-publico>`
-   - `www.centralldark.com` → A `<servidor-publico>`
-   - `telepainel.centralldark.com` → A `<servidor-publico>`
-2. Na VPS rodar `bash install.sh setup_centraldark_portal` (cria pastas, clona, builda).
-3. Confirmar comigo pra eu editar o Caddyfile (regra: Caddy não muda sem OK).
-4. `curl -I https://centralldark.com` e `curl -I https://telepainel.centralldark.com/dashboard` devem retornar `200`.
-5. Atualizar este item pra ✅ com a data.
-+ 6. Atualizar o Megapanel/SDK com a nova URL e redeploy do painel.
-
-Detalhes técnicos: `docs/INSTALADOR/13-centraldark-portal.md`.
-
----
-
-## ✅ #2 — Reestruturação do repo no padrão VPS (concluído 2026-06-20)
-**O que foi feito:** `src/` reorganizado pra espelhar `<caminho-vps>`.
-Páginas e componentes do TelePainel movidos pra `src/apps/modulos/telepainel/`,
-landings dos outros módulos pra `src/apps/modulos/{bot-whatsapp,crm,financeiro}/`,
-portal público pra `src/apps/web/`, código compartilhado pra `src/shared/`.
-READMEs criados em cada módulo + `INSTALACAO.md` na raiz com mapa de migração.
-**Exceção mantida:** `src/integrations/` ficou no lugar (regra Lovable: auto-gerado).
-
----
-
 ## 🟡 #3 — bot-whatsapp, crm, financeiro são só landing
 **Sintoma:** os três módulos têm página pública bonita, mas zero produto por trás.
 **Como fechar:** definir escopo de cada um, modelar tabelas, implementar.
@@ -567,19 +539,13 @@ Cada módulo tem seu README com a lista do que falta.
 
 Quando você quiser revisar, abre item por item (5.1 → 5.21) e me fala "executa 5.X" — aí eu migro/descarto/arquivo conforme sua decisão e mudo o status do item pra ✅ aqui.
 ### 1. MCP Server Local com STDIO (FastMCP) — IA privada rápida dentro da VPS — 🔴 ABERTO (25/06/2026, 10:02 BRT)
-### 2. VPS — ✅ CONCLUÍDO em 2026-06-25
 ### 3. MCP-CentralDark — criar .env real e fazer o servidor lê-lo (não usa dotenv) — 🟡 ABERTO (25/06/2026, 19:46 BRT)
-### 4. Reativar workflow wuzapi-sessions-monitor e processos PM2 de WhatsApp — ✅ CONCLUÍDO em 2026-06-25
 ### 5. Reativar stack WhatsApp/WuzAPI completa — 🟡 ABERTO (25/06/2026, 21:14 BRT)
 ### 6. Investigação: index.html do painel some sozinho — 🟡 ABERTO (26/06/2026, 03:45 BRT)
 ### 7. Avaliar migração de secrets para Supabase Vault — 🟢 ABERTO (28/06/2026, 07:29 BRT)
 - **Sintoma:** Secrets hoje vivem em arquivos .env (modo 0600) na VPS. Pivete cogitou centralizar no Supabase. Risco: tabela public exporia tudo via service_key.
 - **Onde mexer:** secrets/ na VPS + extensão supabase_vault no projeto lyoigsqluyktoclwdaft
 - **Critério pra fechar:** Se migrar, usar EXTENSÃO supabase_vault (criptografado em repouso), NUNCA tabela public. Projeto separado, sem pressa. Hoje o modelo 0600 já é seguro.
-### 8. Revisar exposição de vps_write_file_safe no /mcp-public sem auth — ✅ CONCLUÍDO em 30/06/2026
-- **Sintoma:** vps_write_file_safe estava exposta no endpoint /mcp-public SEM Bearer token (desde 27/06). Qualquer um com a URL podia escrever arquivos na VPS (exceto paths bloqueados).
-- **O que foi feito:** endpoint `/mcp-public` removido por completo (rotas GET/POST em `dist/index.js` + whitelist `PUBLIC_CALLABLE_TOOL_NAMES` em `dist/mcp-server.js`, esvaziada). Decisão do Pivete: nenhuma IA externa sem terminal vai usar esse caminho — toda chamada ao MCP agora exige OAuth via `/mcp`. Confirmado `curl /mcp-public` → 404 após restart do `CentralDark-MCP`.
-- **O que ficou no ar:** a edição foi feita direto em `dist/` porque não existe `src/` versionado no módulo MCP (ver achado paralelo na pendência #9) — não sobrevive a um rebuild do zero. Precisa portar pro source assim que o `src/` for reconstruído.
 ### 9. Refatorar fonte da verdade: universalizar + remover legados + regra ferramenta-ausente — 🟡 ABERTO (28/06/2026, 07:50 BRT — atualizado 30/06/2026 com mapeamento completo)
 - **Sintoma:** CONSCIENCIA.md e 00-PORTA-DE-ENTRADA-IA.md com legado Multizap/clone-deck, nomes PM2 errados, agentes listados por nome (sem Claude/sem universal), snapshot de pendências velho. LEIA-ME-IA.md referenciado no fluxo mas foi pra ARQUIVO-MORTO (404).
 - **Onde mexer:** docs/CONSCIENCIA/CONSCIENCIA.md + docs/CONSCIENCIA/00-PORTA-DE-ENTRADA-IA.md
@@ -599,21 +565,12 @@ Quando você quiser revisar, abre item por item (5.1 → 5.21) e me fala "execut
 **Achado 8 (30/06/2026):** módulo MCP (`apps/modulos/mcp/`) não tem pasta `src/` versionada no Git — só `dist/` (compilado, gitignored) + `package.json` + `tsconfig.json`. Toda edição em `dist/` (como a remoção do `/mcp-public`) é a única cópia existente e não sobrevive a um rebuild do zero. Isso é a raiz do problema já citado em `09-ESTADO-ATUAL.md` ("fix do /openapi.json só existe no dist"). Precisa decidir: reconstruir o `src/` a partir do `dist/` atual, ou aceitar editar `dist/` como prática permanente (arriscado).
 
 - **Critério pra fechar (mapeamento):** revisar item por item com o Pivete antes de qualquer edição em `docs/CONSCIENCIA/` (área protegida — Seção 9 do CLAUDE.md). Registrar cada decisão em `08-HISTORICO-DECISOES.md` conforme for fechando.
-### 10. Processos fantasma no PM2 — id 3, 4, 6 com pid N/A — 🟡 ABERTO (30/06/2026, 22:15 BRT) — ✅ CONCLUÍDO em 2026-07-06
-- **Nota final:** Confirmado via enxame (06/07): CentralDark-BotServer, MultiZap-Gateway e CloneDeck-CRM não aparecem mais nem no runtime PM2 nem no dump.pm2 salvo. Fantasmas eliminados sem necessidade de ação — não existe mais processo pra apagar. Fechado.
-- **Sintoma:** `pm2 list` mostra 3 processos como "online" mas sem PID real (não estão de fato rodando): `CentralDark-BotServer` (id 4), `MultiZap-Gateway` (id 3), `CloneDeck-CRM` (id 6).
-- **Causa identificada:** `CentralDark-BotServer` aponta pro script `apps/bot-server/start.sh`, que não existe mais — sumiu na reestruturação pra `apps/bot-telegram/` (o bot real que roda é `CentralDark-HubBot`, id 27, via `unified-bot.cjs`). `MultiZap-Gateway` e `CloneDeck-CRM` apontam pra `<caminho-vps>` — sistema legado (CentralDark1VPS).
-- **Onde mexer:** PM2 (`pm2 delete`/`pm2 restart` conforme decisão) + `dump.pm2` (rodar `pm2 save` depois)
-- **Critério pra fechar:** Decidir com o Pivete: (a) apagar os 3 do PM2 por serem ghost/legado, ou (b) para o id 4 especificamente, corrigir o script path pra apontar pro lugar certo se ele tiver uso real separado do HubBot. Os ids 3 e 6 são do sistema legado `CentralDark1VPS` — não mexer sem "Migração de Automação" (regra da Seção 8 do CLAUDE.md).
-
 ### 11. Avaliar destravar modo `auto` do Guardião da Consciência — 🟢 ABERTO (30/06/2026, 23:40 BRT)
 - **Sintoma:** `CentralDark-GuardiaoConsciencia` (PM2 28, `infra/guardiao/guardiao.py`) está travado em modo "propor" (nunca move arquivo sozinho) até `08/07/2026`, por `REGRA-OFICIAL-GUARDIAO-MODO-PROPOR.md`. Essa data está perto de vencer.
 - **Por que não decidir agora:** a regra oficial exige cumulativamente — 7-10 dias úteis de propostas reais validadas pelo admin, E lógica de movimentação de arquivo implementada e revisada. Hoje `guardiao.py` só tem o branch `propor`, a lógica de mover de fato **não existe ainda**. Destravar a data sozinha não muda comportamento nenhum até essa lógica ser escrita.
 - **Onde mexer:** `infra/guardiao/guardiao.py` (implementar branch `auto`) + `REGRA-OFICIAL-GUARDIAO-MODO-PROPOR.md` (atualizar critério/data)
 - **Critério pra fechar:** Decisão explícita do Pivete — não é automática só porque a data passou. Avaliar histórico de propostas em `fila/events.jsonl` antes de decidir.
 
-### 12. Provedores LLM extras — REGISTRO HISTÓRICO (30/06/2026)
-- Configuração anterior preservada no histórico Git. Consultar o catálogo atual de provedores autorizados no OmniRoute; não reutilizar configuração de proxy aposentado.
 ### 13. Faxina de numeração em docs/CONSCIENCIA — números duplicados e fora de ordem — 🟡 ABERTO (30/06/2026)
 - **Problema:** prefixos numéricos duplicados — `00`, `01`, `02`, `11`, `12` (triplicado!), `21` — além de possíveis números fora de ordem / buracos na sequência. Bagunça visual que o Pivete quer eliminar (regra: pastas/arquivos organizados, sem número torto).
 - **Onde:** `docs/CONSCIENCIA/*.md`.
@@ -724,16 +681,6 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 5. Remover só depois de confirmação do Pivete.
 
 **Regra:** NÃO mexer agora. Só registro pra não esquecer.
-### 15–16. Catálogo MCP no HUB legado — ENCERRADAS POR APOSENTADORIA (23/12/2026)
-- A administração MCP permanece no MCP Core. Não recriar o HUB nem seu cron.
-### 17. Referências do Gateway legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-### 18. Enxame de bots por persona no HUB legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-### 19. Vinculação Telegram pelo HUB legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-### 20. Configuração do roteador DARKAI legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
 ### 21. Hermes Grok Watcher — subir no PM2 com token do bot — 🟡 ABERTO (04/07/2026, 04:04 BRT)
 ### 22. Plugin Obsidian v0.4 — vista Grafo 3D embutida + camada BRAIN — 🟡 ABERTO (04/07/2026, 18:35 BRT)
 - **Atualização 15/12 — PARCIAL:** fonte 2D/3D localizada, plugin 0.5.0 instalado. Não criar outra view. Reconciliar bundle, resolver 525, provar cofre real, release e rollback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
@@ -745,10 +692,6 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 - **Sintoma:** Auditoria enxame 04/07: faltam ícone IA nos nós, labels sempre visíveis, agrupamento por setor/módulo, partículas pulsando nas arestas, tempo real (polling/ws) e movimento visível dos agentes. Pivete vai coordenar o sistema por esse painel.
 - **Onde mexer:** apps/modulos — source não-minificado do grafo/painel; rascunho de patch em /tmp/enxame/painel-patch.md (Gemini Pro)
 - **Critério pra fechar:** Painel exibindo em tempo real: nós com label+ícone IA agrupados por setor, arestas pulsando com partículas, agentes se movendo entre nós — validado visualmente pelo Pivete
-### 24. DECISÃO SELADA: Sentry descartado, monitoramento fica 100% local via PM2 — ✅ CONCLUÍDO em 2026-08-29
-- **Resumo do fechamento:** Fechamento por reclassificação (auditoria Fabler 29/08/2026). Item é um REGISTRO DE DECISÃO, não uma tarefa: o critério "nunca reabrir pedido de configurar Sentry" é política permanente, não entregável — nunca poderia ser marcado como feito, ficando aberto para sempre e poluindo o backlog. Decisão permanece válida e selada: monitoramento 100% local via pm2 logs + deploy_status; Sentry descartado como dependência externa desnecessária.
-- **Sintoma:** sentry_listar_issues falha por falta de SENTRY_ORG — decisão: não usar Sentry, é serviço externo desnecessário
-- **Critério pra fechar:** Nunca reabrir pedido de configurar Sentry. Monitoramento de erro é local: pm2 logs + deploy_status.
 ### 25. Hermes parou de notificar no Telegram (notify falhou no heartbeat) — 🔴 ABERTO (05/07/2026, 23:55 BRT)
 - **Sintoma:** Hermes 'notify falhou: Command failed' a cada 5min no heartbeat — script de notify Telegram quebrado (Command failed ao chamar node). Por isso parou de notificar.
 - **Critério pra fechar:** Telegram volta a receber heartbeat do Hermes
@@ -771,50 +714,27 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 - **Sintoma:** Pivete tem muitos componentes (Hermes, Hermes-Thinker, Guardião, SyncDrive, ArtifactsCrafter/Builder, etc) e não tem onde consultar rapidamente "o que cada coisa faz" sem perguntar de novo toda vez.
 - **Onde mexer:** docs/CONSCIENCIA/ ou docs/ raiz — decidir 1 arquivo só quando for fazer
 - **Critério pra fechar:** 1 página única (não criar várias) em docs/ listando cada processo/módulo ativo com: nome, o que faz em 1-2 frases, onde mexer, e como saber se tá saudável. Atualizar incrementalmente, não de uma vez.
-### 32. Grupo da Evolução legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-### 33. Ativação do Grupo da Evolução legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
 ### 34. Arquitetura do Grafo — fonte única viva — 🟡 PENDENTE DE RECONCILIAÇÃO (23/12/2026)
 - Preservar BRAIN/CONSCIENCIA, `apps/modulos/graph-panel/` e plugin Obsidian; o grafo é projeção, não autoridade.
 - Reconciliar o writer existente `scripts/grafo-vivo/gerar-grafo-vivo.mjs` e o caminho `apps/modulos/graph-panel/data/graph-data.json`. Confirmar consumo comum, dados reais e frescor; instalação e runtime não são comprovados por este ajuste.
-### 35a. Gateway público próprio (antiga duplicata do número 35) — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
 ### 35. Central de Comando Mobile — consolidar pack e construir PWA (voz + texto) — 🔴 ABERTO (07/07/2026, 07:01 BRT)
 - **Sintoma:** Pack base pronto em apps/modulos/comando-mobile (renomeado de centraldecomandomobile): assets, design-system, arquitetura, api-map e esqueleto Expo. Falta decidir e executar a rota de entrega. Decisão: PWA-first no Lovable (mobile.centralldark.com) reusando os tokens do pack; esqueleto Expo congelado como fase 2.
 - **Onde mexer:** apps/modulos/comando-mobile/ + projeto Lovable CentralDark (rota /mobile + manifest PWA) + Settings→Domains
 - **Critério pra fechar:** PWA no ar em mobile.centralldark.com com chat Jarvis, botão de voz, cards de status PM2, notificações Hermes e atalhos de módulos — validado no iPhone do Pivete
-### 36. Portal de comando do status legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
 ### 37. Organização de serviços — RECONCILIAR COM OWNERS ATUAIS (23/12/2026)
 - Preservar isolamento, limites, logs e restart seletivo de serviços efetivamente ativos. Usar EasyPanel/Docker ou PM2 conforme owner real. Não reativar o piloto de containerização do gateway aposentado.
 ### 38. Sanear main local divergente com commits automáticos de painel — 🔴 ABERTO (07/07/2026, 09:17 BRT)
 - **Sintoma:** Branch local main ficou 87 commits à frente e 2 atrás de origin/main. Dos 87, 86 são commits repetitivos 'chore(painel): IA atualiza painel — atualização' gerados em loop; 1 commit é correção real dos workflows supabase-bot/painel-validacao. Push direto foi rejeitado e seria prejudicial por carregar ruído e deletar relatórios notion-sync presentes no remoto.
 - **Onde mexer:** Git local da VPS/ambiente de trabalho; automação que atualiza painel-data.json; workflows supabase-bot e painel-validacao
 - **Critério pra fechar:** Criar backup da main local, aplicar apenas o commit real em branch/commit limpo baseado em origin/main, investigar e corrigir a automação que gerou commits a cada minuto, e só depois realinhar a main local sem force-push.
-### 39. Card de contas Lovable no HUB legado — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-### 40–50. WebUI — ENCERRADAS POR APOSENTADORIA
-- O módulo foi retirado. Receitas de correção e reativação permanecem no histórico Git. Eventual exposição de segredo requer tratamento independente no owner de segurança; exclusão de código não equivale a revogação.
 ### 51. Arsenal — mapa dos setores — RECONCILIADO ESTRUTURALMENTE (23/12/2026)
 - Fonte atual: [mapa canônico](../apps/modulos/mapeamento/config/mapa-canonico.json) e [mapa setorial](../apps/modulos/HERMES-SECTOR-MAP.json). O mapa anterior permanece no histórico, não descreve o runtime atual.
 ### 52. Merge PR #142 — sanitize tool_call.id > 64 chars — 🔴 ABERTO (09/07/2026, 11:31 BRT)
 - **Onde mexer:** https://github.com/ServerVpss/CentralDark/pull/142
-### 53. ActionRunner do Builder antigo — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
 ### 54. Reconciliar dominios de produto pra 1 site + 1 API + 1 MCP (frontend primeiro, Caddy so com veredito humano) — 🟡 ABERTO (29/08/2026, 11:41 BRT)
 - **Sintoma:** Arquitetura hoje expõe whatsapp./crm./financeiro./telepainel.centralldark.com como vhosts proprios servindo o mesmo build via hostname-detect, quando o path-routing equivalente ja existe no codigo.
 - **Onde mexer:** src/app/rotas/rotas-portal-publico.tsx (RaizPorHost), src/compartilhado/utilitarios/hostRouting.ts, infra/caddy/deploy-centraldark.Caddyfile (so com aprovacao humana explicita, ver docs/CONSCIENCIA/PLANO-RECONCILIACAO-DOMINIOS.md)
 - **Critério pra fechar:** RaizPorHost renderiza LandingCentralDark sempre; subdominios legados passam a 301 pro path equivalente via Caddy (apos veredito humano); api. e mcp. permanecem inalterados.
-### 55. Rota TTS do adaptador antigo — ENCERRADA POR APOSENTADORIA (23/12/2026)
-- Não executar a receita anterior; histórico no Git. A aposentadoria não comprova funcionamento de substituto nem resolve eventual exposição de credenciais.
-- Nova integração de voz deve reutilizar a capacidade nativa efetivamente disponível no Hermes, com aceite separado.
-### 56. Commit 41f1f7e85 é falso verde — ✅ CONCLUÍDO em 2026-08-29
-- **Resumo do fechamento:** Remediado no commit 328dfb027: os 3 canvas vazios foram destrackeados do PR #1369 (git rm --cached, arquivos preservados no disco conforme DETECT != DELETE). A mensagem enganosa do 41f1f7e85 fica no histórico como registro do erro, com o commit corretivo explicando a divergência. Aprendizado #33 registra a lei extraída: mensagem de commit não é prova, conteúdo de commit é prova — rodar git diff --cached --stat antes de declarar recibo, nunca git add -A cego.
-- **Sintoma:** O commit 41f1f7e85 na branch reconciliacao/casa-20260829-consolidacao tem mensagem "docs(reconciliation): inventory of K:\ — SOBRA_BRAIN classification, proof of mirrors" mas contém apenas 3 arquivos canvas vazios (docs/BRAIN/Sem título*.canvas, 1 linha cada), pegos por um git add -A cego. O relatório de inventário citado na mensagem nunca entrou no repositório.
-- **Onde mexer:** PR #1369, branch reconciliacao/casa-20260829-consolidacao, commit 41f1f7e85, arquivos docs/BRAIN/Sem título*.canvas
-- **Critério pra fechar:** Os 3 canvas vazios removidos do PR #1369 (não pertencem ao escopo), e o commit reescrito ou seguido de commit corretivo cuja mensagem descreva o que realmente contém. Nenhum commit do PR anuncia prova que não esteja no diff.
-
 ---
 
 ## 🟢 #143 — GPU dedicada na VPS — capacidade futura
