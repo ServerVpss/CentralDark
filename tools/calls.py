@@ -308,8 +308,13 @@ def _approval_observability(ids: CallIds):
             pass
 
 
+final_registry_guard: ContextVar = ContextVar("final_registry_guard", default=None)
+
 def dispatch_registry(function_name: str, args: dict, ids: CallIds, kwargs: dict) -> Any:
     record = tool_context.before_tool_handler.get()
+    guard = final_registry_guard.get()
+    if guard is not None:
+        kwargs = {**kwargs, "_final_guard": guard}
     if record is None:
         return registry.dispatch(function_name, args, **kwargs)
     token = tool_context.before_tool_handler.set(None)

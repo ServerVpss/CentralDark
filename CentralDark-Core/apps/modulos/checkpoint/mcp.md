@@ -405,3 +405,43 @@ ULTIMO_PASS: "Descoberta real stage1 recuperada nas duas conexões; piloto isola
 NEXT_CURSOR: "Aguardar PID 30304, verificar status e contagem observados, teste direto e negativos no ambiente final; sem novo retry automático."
 FIXED_POINT: "PENDENTE chamada direta em produção; preservar etapa 1 e A2A separado."
 ```
+
+
+### Promoção piloto comprovada — 27/12/2026
+
+- [x] Readiness do Gateway e descoberta de quatro ferramentas.
+- [x] Execução de leitura focal `mcp__EASYPANEL_MCP__search_procedures` com argumentos exatos, 5 resultados nos dois conectores; 159 e fingerprint preservados.
+- [x] Contraprovas de acesso, parâmetros e regressão, suite permanente 7/7 no código ativo.
+- [ ] Readback da publicação e fiscal; não declarar catálogo executável universal nem A2A corrigido.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-READ-PILOT-PROD-20261227"
+DATA_ISO: "2026-12-27T19:41:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; gateway/platforms/api_server.py; tools/calls.py; tools/registry.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "2bf5f070ee582544784f4e6e54a2b5107c657e3c"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "Adapter existente, ações descobrir/descrever/executar_leitura; base publicada"
+DESCOBERTA: "Piloto focal pela conexão MC-ADMIN existente executa a busca de procedimentos EasyPanel pelo Gateway nativo, sem novo pareamento."
+HIPOTESE: "A primeira falha era de prontidão; a segunda tentativa observou HTTP0 no início e HTTP200 com 4 ferramentas na tentativa 12. Não afirmar exclusivamente timeout como causa interna."
+CAUSA: "Gateway sem resposta durante inicialização; janela maior e telemetria permitiram confirmar readiness e execução, sem alterar autenticação."
+BASELINE_T0: "Stage 1 em produção e MAIN; primeira promoção piloto FAIL discovery, rollback 200 nos dois conectores."
+MENOR_DELTA: "Promover somente POST read piloto com nome/args exatos list projects risk=query, guard final nativo, adapter e manifesto focal; teste permanente sem caminho /tmp e sem dependência pytest. Sem chamada genérica ou escrita/destrutiva."
+TESTE: "64/64 MC-ADMIN src/dist/OAuth/dispatcher; contraprova native fixture; nova suite permanente 7/7 usando runtime real isolado. Segunda promoção exit0; HTTP200 5 procedure matches e listProjects; 401 anônimo e 403 argumento adulterado."
+RESULTADO_T1: "MC-ADMIN e 12323 reais 2/2 HTTP200 HERMES_NATIVE_READ_PILOT_SEARCHED, 5 procedures cada; status 159 runtime,23 destructive,16 rotas, fingerprint idêntico b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa."
+CONTRAPROVA: "Anon401, showSecrets403, nome indevido/guard/policy/middleware negados na suite; 159/fingerprint preservados, sem efeito mutante. Busca não é listagem dos projetos; não prova capacidade universal."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "Base relida https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; produção src a7bba789f7ac1e9feb8c114d4cfc50068dc610e8b195aacb94a8ce0074df5905, API 283ed21825a9f70998cd974da0af6a1cc0ba78e70d1045c8aed2a52c35b589b0; correlações bc29ea3b-95e6-4738-9727-9342bc6c17a9 e 56728207-b1c0-4f61-9f9c-7fa16e66751a; rollback Axa3LA; suite SHA 47100f48bac5a566c2574d055b9c45db1ff60c47727b6d86d9426f51efcd04f7."
+STATUS: "APROVADO piloto focal em produção nas duas conexões; publicação código e fiscal em verificação."
+DEPENDENCIAS: "Gateway nativo perfil default, registry/guard/policy, EasyPanel autenticado, MC-ADMIN existente. A2A diferente do caminho local; retorno tardio ainda PENDENTE separado."
+ULTIMO_PASS: "Stage 2 pilot HTTP200 real 2/2, 5 procedures, negativos e catálogo preservado; 7/7 teste permanente."
+NEXT_CURSOR: "Publicar somente candidato exato acompanhado de testes e recibo; conferir MAIN/RASTRO/fiscal 29/29. Manter execução universal e outras operações fora deste piloto; recuperar retorno SOL/Jarvis separado."
+FIXED_POINT: "APROVADO funcional do piloto específico; PENDENTE readback publicação/RASTRO e demais critérios do objetivo Gateway completo não demonstrados."
+```

@@ -11,6 +11,15 @@ const ID = /^[A-Za-z0-9._:@-]{1,160}$/;
 const TOOL_NAME = /^[A-Za-z0-9_.:-]{1,160}$/;
 const FIXED_KEY_FILE = "/run/secrets/centraldark_hermes_api_key";
 const DISCOVERY_ACTIONS = new Set(["descobrir", "descrever"]);
+const PILOT_NAME = "mcp__EASYPANEL_MCP__search_procedures";
+const PILOT_MATCHES = new Set(["listProjects", "listProjectsAndServices", "listPorts", "listMounts", "listVolumeMounts"]);
+function exactReadPilot(input) {
+  if (!input || typeof input !== "object" || input.acao !== "executar_leitura" ||
+      input.name !== PILOT_NAME || Object.keys(input).length !== 3) return false;
+  const args = input.arguments;
+  return !!args && typeof args === "object" && !Array.isArray(args) &&
+    Object.keys(args).length === 2 && args.query === "list projects" && args.risk === "query";
+}
 const STATES = new Set(["queued", "started", "running", "completed", "failed", "cancelled", "interrupted", "unknown"]);
 
 function result(ok, status, extra = {}) {
@@ -118,7 +127,9 @@ const inputSchema = z.object({
   entregarEm: z.string().url().max(500).optional(),
   autorizacoes: z.array(z.string().max(200)).max(30).optional(),
   recibo: z.string().max(120).optional(),
-}).superRefine((v, ctx) => {
+}).passthrough().superRefine((v, ctx) => {
+  if (v.acao === "executar_leitura" && !exactReadPilot(v))
+    ctx.addIssue({ code: "custom", message: "Piloto de leitura admite exclusivamente a busca de projetos (risco query) pela ferramenta EasyPanel registrada." });
   if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
     ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estável." });
   if (v.acao === "delegar" && (v.entregarEm || v.autorizacoes?.length))
@@ -130,17 +141,18 @@ const inputSchema = z.object({
 });
 const DELEGATION_A2A_TOOL = {
   name: NAME,
-  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura permanece bloqueada até comprovação da guarda nativa. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura aceita apenas o piloto fixo EasyPanel search_procedures com query list projects e risk query, não executa procedimentos. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
   inputSchema,
-  classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) }),
+  classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactReadPilot(input) }),
   handler: async (raw, ctx) => {
     if (!adminContext(ctx)) return result(false, "ESCOPO_ADMIN_NECESSARIO");
     const parsed = inputSchema.safeParse(raw);
     if (!parsed.success) return result(false, "INPUT_INVALIDO");
     const input = parsed.data;
-    // Do not route execution through discovery metadata until native call policy is proven.
-    if (input.acao === "executar_leitura") return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
+    // Only the independently proven native read pilot is admitted; no other call is routed.
+    if (input.acao === "executar_leitura" && !exactReadPilot(input))
+      return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
     const cfg = config();
     if (cfg.error) return result(false, cfg.error);
     if (input.acao === "status") {
@@ -158,6 +170,27 @@ const DELEGATION_A2A_TOOL = {
       });
     }
     if (!cfg.key) return result(false, "HERMES_NATIVE_AUTH_REQUIRED");
+    if (exactReadPilot(input)) {
+      // Reconstruct rather than forward client data; no URLs, profiles, or secrets.
+      const r = await request(cfg, "/v1/mcp/tools/read", {
+        body: { name: PILOT_NAME, arguments: { query: "list projects", risk: "query" } },
+      });
+      if (!r.ok) return result(false, r.state, { http: r.http });
+      const d = r.data;
+      if (d.object !== "hermes.tool.read" || d.profile !== "default" || d.name !== PILOT_NAME ||
+          !Array.isArray(d.matches) || d.matches.length < 1 || d.matches.length > PILOT_MATCHES.size ||
+          !d.matches.every(x => x && typeof x === "object" &&
+            PILOT_MATCHES.has(x.name) && x.risk === "query" && x.destructive === false) ||
+          new Set(d.matches.map(x => x.name)).size !== d.matches.length ||
+          !d.matches.some(x => x.name === "listProjects"))
+        return result(false, "HERMES_NATIVE_INVALID_READ_PILOT");
+      const matches = d.matches.map(x => ({ name: x.name, risk: "query", destructive: false }));
+      // Never forward arbitrary upstream content, schema or raw procedure output.
+      return result(true, "HERMES_NATIVE_READ_PILOT_SEARCHED", {
+        name: PILOT_NAME, profile: "default", matches, http: r.http,
+        proof: "GATEWAY_READ_PILOT_SEARCH_ONLY_NOT_PROJECT_LIST",
+      });
+    }
     if (DISCOVERY_ACTIONS.has(input.acao)) {
       const describe = input.acao === "descrever";
       const path = describe ? "/v1/mcp/tools/" + encodeURIComponent(input.name) :

@@ -20,6 +20,12 @@ globalThis.fetch=async (target,options)=>{
   if(mode==="409") return new Response("secret fixture conflict",{status:409});
   if(mode==="json-error") return new Response(JSON.stringify({error:"secret fixture forbidden"}),{status:200});
   if(mode==="bad-json") return new Response("not json",{status:200});
+  if(target.endsWith("/v1/mcp/tools/read")) return Response.json({
+    object:"hermes.tool.read",profile:mode==="wrong-profile"?"sol":"default",
+    name:"mcp__EASYPANEL_MCP__search_procedures",matches:[
+      {name:mode==="wrong-match"?"deleteProjects":"listProjects",risk:mode==="wrong-risk"?"mutation":"query",destructive:mode==="destructive",raw:"fixture-private"},
+      {name:mode==="duplicate"?"listProjects":"listPorts",risk:"query",destructive:false}
+    ],raw:"fixture-private"});
   if(target.includes("/v1/mcp/tools?")) return Response.json({object:"hermes.tools",profile:mode==="wrong-profile"?"sol":"default",
     tools:[{name:"easypanel_search_procedures",provider:"easypanel",classification:mode==="wrong-classification"?"read":"unknown",ignored:"fixture-private"}],truncated:false});
   if(target.endsWith("/v1/mcp/tools/easypanel_search_procedures")) return Response.json({object:"hermes.tool",profile:"default",tool:{
@@ -135,7 +141,7 @@ test("Gateway metadata-only discovery/description, bounded query and fail-closed
   for(const action of [{acao:"descrever",name:"../private"},{acao:"descobrir",query:"x".repeat(129)}])
     assert.equal((await invoke(action)).status,"INPUT_INVALIDO");
   assert.equal((await invoke({acao:"descobrir"},{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
-  assert.equal((await invoke({acao:"executar_leitura",name:"easypanel_search_procedures",arguments:{showSecrets:true}})).status,"HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
+  assert.equal((await invoke({acao:"executar_leitura",name:"easypanel_search_procedures",arguments:{showSecrets:true}})).status,"INPUT_INVALIDO");
   assert.equal(calls.length,n);
   for (const m of ["wrong-profile","wrong-classification","401","timeout","json-error"]) {
     mode=m; const r=await invoke({acao:"descobrir"});
@@ -156,5 +162,42 @@ test("only exact private bridge and fixed secret reference admitted", async()=>{
   assert.equal((await invoke({acao:"descobrir"})).status,"HERMES_NATIVE_KEY_FILE_INVALID");
   assert.equal(calls.length,n);
   delete process.env.CENTRALDARK_HERMES_API_KEY_FILE;
+});
+test("exact read pilot only: fixed query, output whitelist, and no arbitrary action",async()=>{
+  const pilot={acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}};
+  assert.equal(tool.classifyInvocation(pilot).readOnly,true);
+  const good=await invoke(pilot);
+  assert.equal(good.status,"HERMES_NATIVE_READ_PILOT_SEARCHED");
+  assert.equal(good.proof,"GATEWAY_READ_PILOT_SEARCH_ONLY_NOT_PROJECT_LIST");
+  assert.equal(good.effectVerified,false);
+  assert.deepEqual(good.matches,[{name:"listProjects",risk:"query",destructive:false},{name:"listPorts",risk:"query",destructive:false}]);
+  assert.ok(!JSON.stringify(good).includes("fixture-private"));
+  assert.equal(calls.at(-1).target,url+"/v1/mcp/tools/read");
+  assert.equal(calls.at(-1).options.method,"POST");
+  assert.equal(calls.at(-1).options.headers.Authorization,"Bearer "+key);
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),{name:pilot.name,arguments:pilot.arguments});
+  const n=calls.length;
+  for (const bad of [
+    {...pilot,name:"mcp__EASYPANEL_MCP__execute_query"},
+    {...pilot,profile:"sol"},{...pilot,url:"https://evil.invalid"},
+    {...pilot,showSecrets:true},{...pilot,contexto:{}},
+    {...pilot,arguments:{...pilot.arguments,showSecrets:true}},
+    {...pilot,arguments:{query:"delete projects",risk:"query"}},
+    {...pilot,arguments:{query:"list projects",risk:"mutation"}},
+    {...pilot,arguments:{query:"list projects"}},
+  ]) {
+    assert.equal(tool.classifyInvocation(bad).readOnly,false);
+    assert.equal((await invoke(bad)).status,"INPUT_INVALIDO");
+  }
+  assert.equal((await invoke(pilot,{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+  assert.equal(calls.length,n);
+  for(const m of ["wrong-profile","wrong-match","wrong-risk","destructive","duplicate","401","timeout","json-error"]) {
+    mode=m;
+    const r=await invoke(pilot);
+    assert.equal(r.ok,false);
+    assert.equal(r.effectVerified,false);
+    assert.ok(!JSON.stringify(r).includes("fixture-private"));
+  }
+  mode="ok";
 });
 test.after(()=>{globalThis.fetch=original});

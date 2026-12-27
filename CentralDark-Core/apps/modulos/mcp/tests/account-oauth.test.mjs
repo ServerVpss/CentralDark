@@ -23,6 +23,12 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
         const url = new URL(input);
         if (url.origin === "http://centraldark_centraldark-agent:8642") {
             assert.equal(options.redirect, "error");
+            if (url.pathname === "/v1/mcp/tools/read") {
+                assert.equal(options.method, "POST");
+                assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
+                assert.deepEqual(JSON.parse(options.body),{name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}});
+                return Response.json({object:"hermes.tool.read",profile:"default",name:"mcp__EASYPANEL_MCP__search_procedures",matches:[{name:"listProjects",risk:"query",destructive:false}]});
+            }
             assert.equal(options.method, "GET", "fixture only allows native GET");
             if (url.pathname === "/health") {
                 assert.equal(options.headers.Authorization, undefined);
@@ -324,8 +330,14 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal(decode(discovered).status,"HERMES_NATIVE_TOOLS_DISCOVERED");
             assert.equal(decode(discovered).effectVerified,false);
             assert.equal(decode(discovered).tools[0].classification,"unknown");
-            const execution=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"easypanel_search_procedures"}});
-            assert.equal(decode(execution).status,"DESTRUTIVA_EM_QUARENTENA");
+            const pilot={tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",pilot)).body.result.isError,true);
+            const execution=await call(admin,"mcp_admin_call",pilot);
+            assert.equal(execution.body.result.isError,false);
+            assert.equal(decode(execution).status,"HERMES_NATIVE_READ_PILOT_SEARCHED");
+            assert.deepEqual(decode(execution).matches,[{name:"listProjects",risk:"query",destructive:false}]);
+            const wrong=await call(admin,"mcp_admin_call",{...pilot,input:{...pilot.input,profile:"sol"}});
+            assert.equal(decode(wrong).ok,false);
             const write=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"delegar",objetivo:"fixture",identificador:"fixture-guard"}});
             const rejected=decode(write);
             assert.equal(rejected.ok,false);
