@@ -2498,6 +2498,8 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
 
     _GATEWAY_READ_NAME = "mcp__EASYPANEL_MCP__search_procedures"
     _GATEWAY_READ_ARGS = {"query": "list projects", "risk": "query"}
+    _GATEWAY_PROJECT_NAME = "mcp__EASYPANEL_MCP__execute_query"
+    _GATEWAY_PROJECT_ARGS = {"procedure": "listProjects", "input": {}}
     _GATEWAY_READ_MATCHES = frozenset({
         "listProjects", "listProjectsAndServices", "listPorts", "listMounts", "listVolumeMounts",
     })
@@ -2530,14 +2532,48 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             raise ValueError("no allowed matches")
         return matches
 
-    def _gateway_execute_read(self):
+    @classmethod
+    def _gateway_project_projection(cls, result):
+        # Retain only the explicit, user-authorized project-name field.
+        if not isinstance(result, str) or len(result.encode()) > 65536:
+            raise ValueError("unusable result")
+        envelope = json.loads(result)
+        if not isinstance(envelope, dict) or envelope.get("error") or envelope.get("isError"):
+            raise ValueError("native failure")
+        payload = envelope.get("structuredContent", envelope.get("result"))
+        if isinstance(payload, str):
+            payload = json.loads(payload)
+        if not isinstance(payload, dict) or not isinstance(payload.get("result"), list):
+            raise ValueError("no structured projects")
+        projects = payload["result"]
+        if len(projects) > 200:
+            raise ValueError("project list too large")
+        names = []
+        for item in projects:
+            name = item.get("name") if isinstance(item, dict) else None
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
+                raise ValueError("invalid project name")
+            names.append({"name": name})
+        return names
+
+    def _gateway_execute_read(self, name=None):
+        from copy import deepcopy
         from uuid import uuid4
         from approval.context import set_current_session_key, reset_current_session_key
         from tools.calls import final_registry_guard, handle_function_call
         from tools.mcp.policy import _tool_is_read_only
         from tools.registry import registry
-        name = self._GATEWAY_READ_NAME
-        args = dict(self._GATEWAY_READ_ARGS)
+        name = name or self._GATEWAY_READ_NAME
+        if name == self._GATEWAY_READ_NAME:
+            args = deepcopy(self._GATEWAY_READ_ARGS)
+            native_name = "search_procedures"
+            project_query = False
+        elif name == self._GATEWAY_PROJECT_NAME:
+            args = deepcopy(self._GATEWAY_PROJECT_ARGS)
+            native_name = "execute_query"
+            project_query = True
+        else:
+            raise ValueError("read pilot denied")
         item = self._gateway_catalog_snapshot().get(name)
         entry = registry.get_entry(name)
         if item is None or item.get("provider") != "mcp-EASYPANEL-MCP" or entry is None:
@@ -2549,7 +2585,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                 raise ValueError("read pilot already dispatched")
             if (final_name != name or final_args != args or actual_entry is not entry
                     or registry.get_entry(name) is not entry
-                    or not _tool_is_read_only("EASYPANEL-MCP", "search_procedures")):
+                    or not _tool_is_read_only("EASYPANEL-MCP", native_name)):
                 raise ValueError("read pilot denied")
             admitted = True
         guard(name, args, entry)
@@ -2558,11 +2594,11 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         approval = set_current_session_key(session)
         token = final_registry_guard.set(guard)
         try:
-            result = handle_function_call(name, dict(args), task_id=session,
+            result = handle_function_call(name, deepcopy(args), task_id=session,
                                           session_id=session, tool_call_id=uuid4().hex)
             if not admitted:
                 raise ValueError("native dispatch not reached")
-            return self._gateway_read_projection(result)
+            return self._gateway_project_projection(result) if project_query else self._gateway_read_projection(result)
         finally:
             final_registry_guard.reset(token)
             reset_current_session_key(approval)
@@ -2577,17 +2613,22 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             return _error_response("Invalid read request", 400)
         try:
             body = await request.json()
-            if body != {"name": self._GATEWAY_READ_NAME, "arguments": self._GATEWAY_READ_ARGS}:
+            if body == {"name": self._GATEWAY_READ_NAME, "arguments": self._GATEWAY_READ_ARGS}:
+                name = self._GATEWAY_READ_NAME
+            elif body == {"name": self._GATEWAY_PROJECT_NAME, "arguments": self._GATEWAY_PROJECT_ARGS}:
+                name = self._GATEWAY_PROJECT_NAME
+            else:
                 return _error_response("Read pilot denied", 403)
         except Exception:
             return _error_response("Invalid read request", 400)
         try:
-            matches = await asyncio.to_thread(self._gateway_execute_read)
+            result = await asyncio.to_thread(self._gateway_execute_read, name)
         except Exception as exc:
             logger.warning("Gateway read unavailable: %s", type(exc).__name__)
             return _error_response("Gateway read unavailable", 503, err_type="server_error")
         return web.json_response({"object": "hermes.tool.read", "profile": "default",
-                                  "name": self._GATEWAY_READ_NAME, "matches": matches})
+                                  "name": name,
+                                  "projects" if name == self._GATEWAY_PROJECT_NAME else "matches": result})
 
     # -- /api/sessions: thin client/session resource API -------------------------------
 

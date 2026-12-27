@@ -20,6 +20,15 @@ globalThis.fetch=async (target,options)=>{
   if(mode==="409") return new Response("secret fixture conflict",{status:409});
   if(mode==="json-error") return new Response(JSON.stringify({error:"secret fixture forbidden"}),{status:200});
   if(mode==="bad-json") return new Response("not json",{status:200});
+  if(target.endsWith("/v1/mcp/tools/read") && JSON.parse(options.body).name === "mcp__EASYPANEL_MCP__execute_query") {
+    const projects = mode === "empty" ? [] : mode === "over-limit" ? Array.from({length:201},(_,i)=>({name:"p"+i})) : [
+      {name: mode === "invalid-name" ? "bad\n" : mode === "long-name" ? "a".repeat(65) : mode === "key-name" ? key : "fixture_project",secret:"fixture-private"},
+      {name: mode === "duplicate" ? "fixture_project" : "fixture-2",raw:"fixture-private"},
+    ];
+    return Response.json({object:mode==="wrong-object"?"other":"hermes.tool.read",profile:mode==="wrong-profile"?"sol":"default",
+      name:mode==="wrong-name"?"mcp__EASYPANEL_MCP__search_procedures":"mcp__EASYPANEL_MCP__execute_query",
+      projects:mode==="invalid-projects"?{}:projects,raw:"fixture-private"});
+  }
   if(target.endsWith("/v1/mcp/tools/read")) return Response.json({
     object:"hermes.tool.read",profile:mode==="wrong-profile"?"sol":"default",
     name:"mcp__EASYPANEL_MCP__search_procedures",matches:[
@@ -198,6 +207,48 @@ test("exact read pilot only: fixed query, output whitelist, and no arbitrary act
     assert.equal(r.effectVerified,false);
     assert.ok(!JSON.stringify(r).includes("fixture-private"));
   }
+  mode="ok";
+});
+test("exact listProjects read: names only; no arbitrary procedure, mutation, profile or args",async()=>{
+  const list={acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}};
+  assert.equal(tool.classifyInvocation(list).readOnly,true);
+  const good=await invoke(list);
+  assert.equal(good.status,"HERMES_NATIVE_PROJECTS_LISTED");
+  assert.equal(good.proof,"GATEWAY_READ_EASYPANEL_LISTPROJECTS_NAMES_ONLY");
+  assert.equal(good.effectVerified,false);
+  assert.deepEqual(good.projects,[{name:"fixture_project"},{name:"fixture-2"}]);
+  assert.ok(!JSON.stringify(good).includes("fixture-private"));
+  assert.deepEqual(JSON.parse(calls.at(-1).options.body),{name:list.name,arguments:list.arguments});
+  assert.equal(calls.at(-1).target,url+"/v1/mcp/tools/read");
+  assert.equal(calls.at(-1).options.method,"POST");
+  assert.equal(calls.at(-1).options.headers.Authorization,"Bearer "+key);
+  const n=calls.length;
+  for (const bad of [
+    {...list,profile:"sol"},{...list,url:"https://evil.invalid"},{...list,showSecrets:false},
+    {...list,name:"mcp__EASYPANEL_MCP__execute_mutation"},
+    {...list,arguments:{procedure:"listPorts",input:{}}},
+    {...list,arguments:{procedure:"listProjects",input:{showSecrets:false}}},
+    {...list,arguments:{procedure:"listProjects",input:{},showSecrets:true}},
+    {...list,arguments:{procedure:"listProjects",input:[]}},
+    {...list,arguments:{procedure:"listProjects",input:null}},
+    {...list,arguments:{procedure:"listProjects"}},
+  ]) {
+    assert.equal(tool.classifyInvocation(bad).readOnly,false);
+    assert.equal((await invoke(bad)).status,"INPUT_INVALIDO");
+  }
+  for(const c of [{...ctx,oauthScope:"mcp"},{...ctx,callerUser:null},{...ctx,correlationId:null}])
+    assert.equal((await invoke(list,c)).status,"ESCOPO_ADMIN_NECESSARIO");
+  assert.equal(calls.length,n);
+  for(const m of ["wrong-profile","wrong-name","wrong-object","invalid-name","long-name","key-name","duplicate","over-limit","invalid-projects","401","timeout","json-error"]) {
+    mode=m;
+    const r=await invoke(list);
+    assert.equal(r.ok,false,m);
+    assert.equal(r.effectVerified,false);
+    assert.ok(!JSON.stringify(r).includes("fixture-private"));
+    assert.ok(!JSON.stringify(r).includes(key));
+  }
+  mode="empty";
+  assert.deepEqual((await invoke(list)).projects,[]);
   mode="ok";
 });
 test.after(()=>{globalThis.fetch=original});

@@ -445,3 +445,43 @@ ULTIMO_PASS: "Stage 2 pilot HTTP200 real 2/2, 5 procedures, negativos e catálog
 NEXT_CURSOR: "Publicar somente candidato exato acompanhado de testes e recibo; conferir MAIN/RASTRO/fiscal 29/29. Manter execução universal e outras operações fora deste piloto; recuperar retorno SOL/Jarvis separado."
 FIXED_POINT: "APROVADO funcional do piloto específico; PENDENTE readback publicação/RASTRO e demais critérios do objetivo Gateway completo não demonstrados."
 ```
+
+
+### Consulta real dos projetos EasyPanel — 27/12/2026
+
+- [x] Contrato nativo estrito `execute_query`/`listProjects`, sem novo conector.
+- [x] Dois projetos reais por ambas as conexões, busca anterior preservada e catálogo 159/fingerprint idêntico.
+- [x] 66 testes de adapter, 9/9 suite Gateway e negativas de autorização, args e retorno.
+- [ ] Readback e fiscal do compromisso publicado. Não afirmar execução irrestrita.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-EASYPANEL-PROJECTS-PROD-20261227"
+DATA_ISO: "2026-12-27T20:06:05Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA"
+OWNER: "CentralDark-Core/apps/modulos/mcp; gateway/platforms/api_server.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "e46789638e2c0d7cf3cb30dfeadcfcfeaa89ee46"
+HEAD_SHA: "e46789638e2c0d7cf3cb30dfeadcfcfeaa89ee46"
+BLOB_SHA: "e4c63a4a0a9607a829b81388bf5ba134087ce8be"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "Ação executar_leitura, allowlist de search_procedures e nova execute_query listProjects"
+DESCOBERTA: "Consulta real listProjects por MC-ADMIN e 12323 retornou centraldark e centraldarkbot; CHEFE já contraprovara busca anterior no ChatGPT em 136ms."
+HIPOTESE: "Reutilizar o guard final e contrato da única porta para mais uma operação focal de leitura, sem duplicar integração nem credenciais."
+CAUSA: "Etapa 2 só permitia search_procedures; EasyPanel execute_query real exige procedure e recebe input, showSecrets opcional proibido no piloto."
+BASELINE_T0: "Etapa 2 funcional: busca 5 procedures, 159 runtime e fingerprint original; listagem real ainda bloqueada."
+MENOR_DELTA: "Somente nome mcp__EASYPANEL_MCP__execute_query e args {procedure:'listProjects',input:{}}; resposta projetada somente nomes, máx200, sem showSecrets; preserve busca anterior e guard native. Um escritor por escopo Gateway e adapter; candidato Compose focal, mesmas conexões."
+TESTE: "Native 9/9 testes duráveis e contraprova real isolada 2 projetos; adapter 66 funcionais, build/typecheck, E2E isolado quatro combinações src/dist. Promoção exit0, discovery attempt13 HTTP200 4, busca200 5, projetos200 2; anon401 e extras/other procedure403."
+RESULTADO_T1: "2/2 conectores HERMES_NATIVE_PROJECTS_LISTED HTTP200, centraldark e centraldarkbot; busca anterior 2/2 HTTP200 5; status 159 runtime/23 destructive/16 rotas e fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa."
+CONTRAPROVA: "Sem novo pareamento, 401 anônimo, 403 showSecrets mesmo false e listProjectsAndServices fora da allowlist; policy denial, middleware nested rewrite, validadores de saída. Nenhuma execução mutante ou destrutiva. A2A recovery pela sessão Jarvis original 310e4dbb... retornou SOL, mas late wake continua falho; não confundir."
+EVIDENCIA_SHA256: "a7bba789f7ac1e9feb8c114d4cfc50068dc610e8b195aacb94a8ce0074df5905"
+RECIBO: "Base https://github.com/ServerVpss/CentralDark/blob/e46789638e2c0d7cf3cb30dfeadcfcfeaa89ee46/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; produção src 410f934e7ea3747eb6acbad3c726a88b62f68eabc28022db3b4e482be8c525d8 API 5eb9aef74253e52a55668decb80309a7409135346429a179517d0567a79345c2; correlações 3eba0d28-d747-460f-979b-d3abea30280e e beab0732-d66e-478f-bcbe-aa2e27e7eeff; rollback hRRt7Q; PR #2332 atualizado a303a026e779207b508ac342d781f30d4f4320f9 sem conflito; CI separado."
+STATUS: "APROVADO consulta real em produção 2/2; publicação e fiscal em verificação."
+DEPENDENCIAS: "Gateway nativo perfil default, EasyPanel autenticado, MC-ADMIN existente, native registry guard. PR #2332 e CI independentes; sem liberar execução geral."
+ULTIMO_PASS: "Etapa 3 real 2 projetos; etapa 2 busca 5 preservada, 159 e fingerprint idênticos."
+NEXT_CURSOR: "Publicar lote exato e reler, fiscalizar 29/29 e PR. A seguir, CHEFE determinou tratar AGENTS cap separadamente; retorno tardio SOL/Jarvis com parecer recuperado mas correção pendente. Não ampliar leitor para operações não provadas."
+FIXED_POINT: "APROVADO subescopo consulta de projetos; PENDENTE publicação/RASTRO e objetivo Gateway integral além das duas chamadas focalizadas."
+```

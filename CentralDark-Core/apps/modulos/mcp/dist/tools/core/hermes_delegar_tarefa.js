@@ -20,6 +20,20 @@ function exactReadPilot(input) {
     return !!args && typeof args === "object" && !Array.isArray(args) &&
         Object.keys(args).length === 2 && args.query === "list projects" && args.risk === "query";
 }
+const PROJECTS_NAME = "mcp__EASYPANEL_MCP__execute_query";
+const PROJECT_NAME = /^[A-Za-z0-9_-]{1,64}$(?![\s\S])/;
+function exactProjectsRead(input) {
+    if (!input || typeof input !== "object" || input.acao !== "executar_leitura" ||
+        input.name !== PROJECTS_NAME || Object.keys(input).length !== 3)
+        return false;
+    const args = input.arguments;
+    return !!args && typeof args === "object" && !Array.isArray(args) &&
+        Object.keys(args).length === 2 && args.procedure === "listProjects" &&
+        !!args.input && typeof args.input === "object" && !Array.isArray(args.input) &&
+        (Object.getPrototypeOf(args.input) === Object.prototype || Object.getPrototypeOf(args.input) === null) &&
+        Object.keys(args.input).length === 0;
+}
+const exactGatewayRead = input => exactReadPilot(input) || exactProjectsRead(input);
 const STATES = new Set(["queued", "started", "running", "completed", "failed", "cancelled", "interrupted", "unknown"]);
 function result(ok, status, extra = {}) {
     const text = JSON.stringify({ ok, tool: NAME, status, ...extra, effectVerified: false });
@@ -147,8 +161,8 @@ const inputSchema = z.object({
     autorizacoes: z.array(z.string().max(200)).max(30).optional(),
     recibo: z.string().max(120).optional(),
 }).passthrough().superRefine((v, ctx) => {
-    if (v.acao === "executar_leitura" && !exactReadPilot(v))
-        ctx.addIssue({ code: "custom", message: "Piloto de leitura admite exclusivamente a busca de projetos (risco query) pela ferramenta EasyPanel registrada." });
+    if (v.acao === "executar_leitura" && !exactGatewayRead(v))
+        ctx.addIssue({ code: "custom", message: "Leitura admite exclusivamente a busca fixa de procedimentos e listProjects com input vazio pela ferramenta EasyPanel registrada." });
     if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
         ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estável." });
     if (v.acao === "delegar" && (v.entregarEm || v.autorizacoes?.length))
@@ -160,10 +174,10 @@ const inputSchema = z.object({
 });
 const DELEGATION_A2A_TOOL = {
     name: NAME,
-    description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura aceita apenas o piloto fixo EasyPanel search_procedures com query list projects e risk query, não executa procedimentos. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+    description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades, acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
     inputSchema,
-    classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactReadPilot(input) }),
+    classifyInvocation: input => ({ readOnly: input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
     handler: async (raw, ctx) => {
         if (!adminContext(ctx))
             return result(false, "ESCOPO_ADMIN_NECESSARIO");
@@ -172,7 +186,7 @@ const DELEGATION_A2A_TOOL = {
             return result(false, "INPUT_INVALIDO");
         const input = parsed.data;
         // Only the independently proven native read pilot is admitted; no other call is routed.
-        if (input.acao === "executar_leitura" && !exactReadPilot(input))
+        if (input.acao === "executar_leitura" && !exactGatewayRead(input))
             return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
         const cfg = config();
         if (cfg.error)
@@ -216,6 +230,27 @@ const DELEGATION_A2A_TOOL = {
             return result(true, "HERMES_NATIVE_READ_PILOT_SEARCHED", {
                 name: PILOT_NAME, profile: "default", matches, http: r.http,
                 proof: "GATEWAY_READ_PILOT_SEARCH_ONLY_NOT_PROJECT_LIST",
+            });
+        }
+        if (exactProjectsRead(input)) {
+            const r = await request(cfg, "/v1/mcp/tools/read", {
+                body: { name: PROJECTS_NAME, arguments: { procedure: "listProjects", input: {} } },
+            });
+            if (!r.ok)
+                return result(false, r.state, { http: r.http });
+            const d = r.data;
+            if (d.object !== "hermes.tool.read" || d.profile !== "default" || d.name !== PROJECTS_NAME ||
+                !Array.isArray(d.projects) || d.projects.length > 200 ||
+                !d.projects.every(x => x && typeof x === "object" && !Array.isArray(x) &&
+                    typeof x.name === "string" && PROJECT_NAME.test(x.name)) ||
+                new Set(d.projects.map(x => x.name)).size !== d.projects.length)
+                return result(false, "HERMES_NATIVE_INVALID_PROJECT_LIST");
+            const projects = d.projects.map(x => ({ name: x.name }));
+            if (JSON.stringify(projects).includes(cfg.key))
+                return result(false, "HERMES_NATIVE_INVALID_PROJECT_LIST");
+            return result(true, "HERMES_NATIVE_PROJECTS_LISTED", {
+                name: PROJECTS_NAME, profile: "default", projects, http: r.http,
+                proof: "GATEWAY_READ_EASYPANEL_LISTPROJECTS_NAMES_ONLY",
             });
         }
         if (DISCOVERY_ACTIONS.has(input.acao)) {
