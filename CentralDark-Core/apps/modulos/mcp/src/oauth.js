@@ -505,6 +505,9 @@ export async function handleAuthorize(req, res) {
         // for in-flight legacy requests. Origin selects presentation, never authority.
         const standardOAuthFromMcp = deviceClientId !== VSCODE_DEVICE_CLIENT_ID &&
             deviceClientId !== REMOTE_BRIDGE_DEVICE_CLIENT_ID && req.headers.origin === DESKTOP_ORIGIN;
+        // Cockpit consent with an authenticated administrator uses the same scoped account grant.
+        const standardOAuthFromCockpit = requestedJson && deviceClientId !== VSCODE_DEVICE_CLIENT_ID &&
+            deviceClientId !== REMOTE_BRIDGE_DEVICE_CLIENT_ID && req.headers.origin === "https://admin.centralldark.com";
         const desktopConfig = nativeMcpConsent ? getDesktopPairingConfig() : null;
         if ((desktopPair || (legacyNativePair && req.method === "POST")) && !desktopConfig)
             return oauthError(res, 503, "server_error", "Pareamento Desktop CentralDark indisponível.");
@@ -629,10 +632,12 @@ export async function handleAuthorize(req, res) {
         let account = null;
         let sessaoCockpit = false;
         let ownerToken = "";
-        if (standardOAuthFromMcp) {
+        if (standardOAuthFromMcp || standardOAuthFromCockpit) {
             if (!requestedJson) return oauthError(res, 403, "access_denied", "Confirme pelo login CentralDark.");
             account = await verifySupabaseAccount(req.headers.authorization);
             if (!account) return oauthError(res, 401, "access_denied", "Conta CentralDark sem sessao ou papel valido.");
+            if (standardOAuthFromCockpit && account.account_role !== "admin")
+                return oauthError(res, 403, "access_denied", "Sessao do Cockpit sem permissao de administrador.");
             if (!accountScopeAllowed(scope, account.account_role))
                 return oauthError(res, 403, "access_denied", "Escopo nao permitido para esta conta.");
             // Optional durable authority must be explicitly configured; never

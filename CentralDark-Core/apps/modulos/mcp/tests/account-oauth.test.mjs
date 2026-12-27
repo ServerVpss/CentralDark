@@ -126,8 +126,8 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
         return {response,data,verifier};
     };
     const receiptStatus=(receipt,a,originHeader=origin)=>form("/authorize",{action:"consent_status",receipt},{Origin:originHeader,Accept:"application/json",...(a?{Authorization:"Bearer "+a.bearer}:{})});
-    const authorize=async(client,a,scope="mcp")=>{
-        const {response,data,verifier}=await consent(client,a,scope);
+    const authorize=async(client,a,scope="mcp",headers={})=>{
+        const {response,data,verifier}=await consent(client,a,scope,{},headers);
         assert.equal(response.status,200,"consent status");
         const reply=await response.json();
         assert.equal(reply.ok,true);
@@ -198,6 +198,14 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal((await consent(client,accounts[0],"mcp",{}, {Origin:"https://other.invalid"})).response.status,403);
             assert.equal((await consent(client,accounts[0],"mcp",{redirect_uri:"https://other.invalid"})).response.status,400);
             assert.equal((await consent(client,accounts[0],"mcp",{code_challenge_method:"plain"})).response.status,400);
+        });
+        await t.test("Cockpit admin consent authenticates account without owner token",async()=>{
+            const headers={Origin:"https://admin.centralldark.com"};
+            assert.equal((await consent(client,null,"mcp admin",{},headers)).response.status,401);
+            assert.equal((await consent(client,accounts[0],"mcp admin",{},headers)).response.status,403);
+            assert.equal((await consent(client,accounts[1],"mcp",{},headers)).response.status,403);
+            const grant=await authorize(client,accounts[2],"mcp admin",headers);
+            assert.ok((await names(grant)).length>2);
         });
         await t.test("failed PKCE exchange cannot authenticate a completion receipt",async()=>{
             const {response,data}=await consent(client,accounts[0]);
