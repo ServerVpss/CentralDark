@@ -98,6 +98,76 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   falha de exibição no ChatGPT não foi reproduzida no servidor e fica do lado
   do cliente/plataforma. Os dois App IDs não podem ser associados pelo servidor
   porque ele não recebe o App ID. Sem delta de servidor: NOOP_JUSTIFIED.
+- **Paridade administrativa Hermes (2026-12-27; delta parcial, não FIXED_POINT):** o MCP `CENTRALDARK-ADMIN` foi cadastrado no mecanismo nativo de cada perfil (`default` Hermes, `hermes-casa` SOL e `jarvis` Jarvis); a conta autorizou separadamente o OAuth `mcp admin`. A configuração preservou os demais campos: duas linhas adicionadas por perfil. Três retornos de autorização e três chamadas nativas de leitura `mcp_admin_status` concluídas, com `ok=true` e `is_error=false`. Descoberta: 145 → 146; 118 leitura, 28 não leitura; `mcp_admin_call` presente sem execução. O catálogo `/tools.json` do mesmo serviço contém 164 descritores, 145 não destrutivos e 19 destrutivos incluindo o dispatcher; 18 não são anunciados diretamente. `runtimeTools=159` é a métrica distinta do registro administrativo. 168/169 são números históricos anteriores; não restaurar pela contagem. Os três `mcp_account_info` retornaram erro de sessão de conta. O registro de OAuth confirmou `mcp admin` e `mode=cockpit_session` nos três grants, não `account_session`; a identidade da conta ainda precisa ser reconciliada. Não copiar tokens ou inventar principal. O aviso de recarga do default referia-se a Buildkite e Cloudflare, não ao MCP CentralDark Admin. O Jarvis nativo recebeu a frente de investigação independente do catálogo para coordenar SOL/Hermes; aguarda retorno fiscalizado, não presumir entrega em cascata. Preservar todos os verdes, sem alterar a conexão ChatGPT nem chamar/destruir recursos. [Correção anterior da MAIN](https://github.com/ServerVpss/CentralDark/commit/5c3784562e8c148851cc457744972b9e7743c559) · [Mecanismo oficial de OAuth por perfil](https://github.com/NousResearch/hermes-agent/blob/03425d7634dfdbb7975386bcf4d44bbd205a4d08/apps/docs/content/en/reference/mcp-config-reference.md#L350-L353).
+
+```yaml
+MISSION_ID: CD-MCP-PARIDADE-3PERFIS
+CHECKPOINT_ID: MCP-REMOTE-PARITY-20261218
+DELTA_ID: CD-MCP-ADMIN-3PERFIS-20261227
+FINDING_ID: CD-MCP-ACCOUNT-LEGACY-20261227
+DATA_ISO: "2026-12-27T05:53:46Z"
+AGENTE: DOT/JARVIS
+OWNER: CentralDark-Core/apps/modulos/mcp
+REPO: ServerVpss/CentralDark
+BRANCH: main
+MAIN_SHA: 5c3784562e8c148851cc457744972b9e7743c559
+HEAD_SHA: 2c53bc246a6f1d931e0eed3e4b27267fe02d3b75
+BLOB_SHA: 80b639934f5f65da3d10e02c29437858bc5c1d5c
+ARQUIVO: CentralDark-Core/apps/modulos/mcp/src/oauth.js
+LINHA: "509-510,635-642,689-715"
+DESCOBERTA: "Catálogo administrativo 146 nos três perfis; identidade da conta ausente"
+HIPOTESE: "Origem/formato da requisição ou divergência do runtime impede ramo de conta"
+CAUSA: "OAuth registrou cockpit_session legado em vez de account_session; causa do seletor ainda em investigação"
+BASELINE_T0: "Hermes 145; Jarvis e SOL inicialmente sem cadastro; depois 145 por perfil, scope mcp"
+MENOR_DELTA: "Cadastrar os dois perfis faltantes; oauth.scope mcp admin nos três; consentimento OAuth individual"
+TESTE: "Descoberta + mcp_admin_status + mcp_account_info somente leitura por perfil"
+RESULTADO_T1: "3/3 status PASS e 146 descobertas; 0/3 identidade de conta PASS"
+CONTRAPROVA: "GET /tools.json 164; 145 não destrutivos + dispatcher; logs scope mcp admin e cockpit_session"
+EVIDENCIA_SHA256: aaa8f147ef50e7e5a60faf16aa4587ae90a70925b5bdb71bd359f6c99820a793
+RECIBO: "Resumo sanitizado dos três canários; autorização 05:51:20, 05:52:35, 05:53:45 UTC; nenhum segredo"
+STATUS: PENDENTE
+DEPENDENCIAS: "Consentimento Cockpit, ramo account grant, catálogo nativo existente"
+ULTIMO_PASS: "3/3 OAuth admin, descoberta 146 e status do MCP; 7/1/1 servidores preservados"
+NEXT_CURSOR: "Identificar o seletor legacy; contraprovar mcp_account_info com papel admin e scope mcp admin nos três; recuperar parecer Jarvis/SOL"
+FIXED_POINT: PENDENTE
+```
+
+- **Correção comprovada da identidade administrativa (27/12/2026, mesma frente):** PID 1 do MCP DEV executava `node src/index.js` e importava `./oauth.js` da pasta do host montada em `/srv/centraldark/source/CentralDark-Core/apps/modulos/mcp/src`. A imagem tinha o `dist` corrigido, mas o `src` carregado ainda emitia grants legados. Reaplicado somente o delta canônico [5c378456](https://github.com/ServerVpss/CentralDark/commit/5c3784562e8c148851cc457744972b9e7743c559) no arquivo efetivo: T0 falhou e T1 passou 30/30 em bancada isolada; reinício apenas MCP DEV. O primeiro OAuth real recusou `access_denied`: helper do bind ainda apontava ao Supabase cloud antigo e recusava a chave anon self-host. Reconciliados [a0d8147](https://github.com/ServerVpss/CentralDark/commit/a0d8147b2ac3c093156602b04dd7322d2101a0c1) (origem canônica fixa e chave anon/publishable) e [9a938979](https://github.com/ServerVpss/CentralDark/commit/9a9389799bc6e8b9f9b37503f88b7a819ab8ebbe) (emissor self-host autorizado após validação do Auth). Testes T1 posteriores: 30/30 HTTP + 5/5 configuração + 4/4 issuer, sem rede/dados de produção, e sintaxe PASS. Aplicados apenas dois arquivos no bind exclusivo do DEV; reinício isolado, catálogo preservado 164, anônimo 401, configuração válida, grants anteriores de Hermes/SOL/Jarvis preservados. OAuth individual dos três perfis renovado pela UI: eventos `account_session` às 06:14:10, 06:15:17 e 06:16:22 UTC e escopo `mcp admin`. **3/3** `mcp_account_info` e `mcp_admin_status` sem erro; role=admin, admin_authorized=true, 146 nomes exatamente iguais a 145 não destrutivas + dispatcher, 118 leitura/27 escrita/1 dispatcher destrutivo. 7/1/1 servidores por perfil, nenhum dispatcher/destrutiva invocado. ChatGPT conector preexistente respondeu status OK sem reautenticação. Não alegar que todas as 146 operações foram executadas nem que todo o roadmap foi concluído. O aceite do alvo de identidade é comprovado; o parecer independente de catálogo CD-MCP-CATALOGO-ADMIN-20261227 está pendente na cadeia Jarvis→SOL→Hermes (recibos de enfileiramento `9d73f160dc232992edbd004f007fa358c82bb39adece3f77606817091feda92a` e `77f25fdb57de85b52c50937f67e1042a50644501557f577e8f08bbc9d3d7179f`, processo `proc_af21dde7c5e1`; não reexecutar). Reutilizar a validação do arquivo realmente carregado, não apenas artefato compilado. Prova de não regressão limitada aos canários e controles citados.
+
+```yaml
+MISSION_ID: CD-MCP-PARIDADE-3PERFIS
+CHECKPOINT_ID: MCP-REMOTE-PARITY-20261218
+DELTA_ID: CD-MCP-ACCOUNT-SELFHOST-20261227
+FINDING_ID: CD-MCP-SRC-BIND-SELFHOST-20261227
+DATA_ISO: "2026-12-27T06:16:22Z"
+AGENTE: DOT/JARVIS
+OWNER: CentralDark-Core/apps/modulos/mcp
+REPO: ServerVpss/CentralDark
+BRANCH: main
+MAIN_SHA: d233e9453500a9fab08940080c6ed3cd5592e6d2
+HEAD_SHA: 2c53bc246a6f1d931e0eed3e4b27267fe02d3b75
+BLOB_SHA: "oauth.js 80b639934f5f65da3d10e02c29437858bc5c1d5c; desktop-pairing-config.js baefb8c55f3880be9ef95a437e399bccfacb5200"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/oauth.js; CentralDark-Core/apps/modulos/mcp/src/desktop-pairing-config.js"
+LINHA: "OAuth 85-92,509-510,635-642; helper 3,10-22 na MAIN"
+DESCOBERTA: "O runtime usa o src do bind, não o dist da imagem; origem/issuer do Supabase próprio estavam obsoletos"
+HIPOTESE: "Fluxo legado emitia grants sem principal; alteração do src carregado e helper corrige"
+CAUSA: "Confirmada divergência dos dois componentes carregados em DEV, com código canônico já na MAIN"
+BASELINE_T0: "146 ferramentas e 0/3 mcp_account_info; grant cockpit_session; primeiro OAuth conta negado antes do fetch por configuração antiga"
+MENOR_DELTA: "Reaplicar 5c378456, a0d8147 e 9a938979 somente nos dois arquivos src do bind DEV; reautorizar individualmente"
+TESTE: "T0 28/30; T1 30/30; self-host T1 39/39; três canários reais positivos de identidade/status e lista exata"
+RESULTADO_T1: "3/3 role admin, scope mcp admin, admin_authorized true; 146 tools cada; chat GPT status OK"
+CONTRAPROVA: "HTTP anônimo401, helper config válido, negativos URL/chave/issuer, grants antigos preservados; 164 catálogo e 146 nomes coincidentes"
+EVIDENCIA_SHA256: 90b30a7abd4f2f615c2d4b7761c8b16abe8bea89eee331be5c9e0bde93cf8b6e
+RECIBO: "OAuth T1 src SHA256 e0842acb06ec9c3661fa85ffb95ee842b0fb76ae3f985b136a6aeb32cc6fbede; helper SHA256 755b39411e56e1ce841a506ddc021dbc08a5413e17c3ee12807c40ed4ac70c2b; PID DEV final 4101573"
+STATUS: "APROVADO no subescopo identidade administrativa; missão geral PENDENTE"
+DEPENDENCIAS: "Supabase próprio, grant individual nativo, bind source DEV, validador e tokens existentes"
+ULTIMO_PASS: "3/3 identidade/admin/status, catálogo e conector ChatGPT anterior; source efetivo validado"
+NEXT_CURSOR: "Recuperar parecer independente SOL ao Jarvis; preservar demais conexões"
+FIXED_POINT: "APROVADO identidade do CENTRALDARK-ADMIN nos três perfis; PENDENTE missão de catálogo/paridade global"
+```
+
+  Contraprova anti-falso-verde cristalizada: [commit 7a38e49](https://github.com/ServerVpss/CentralDark/commit/7a38e49a4545dc38e1fae1e3b01c33d4677e07f2), fixture `CentralDark-Core/apps/modulos/mcp/tests/account-oauth.test.mjs`, blob `0c40dbd68d8d9e8738e51f2783a6e87e75609e17`, SHA256 `90e7425af7d18996b52a1510b09bb5b0446fd05472628dfe3dab98c55226c5ca`, base integral `d233e9453500a9fab08940080c6ed3cd5592e6d2`. `CD_ACCOUNT_TEST_TARGET=src/dist CD_TEST_DURABLE=1`: 30/30 + 30/30, containers independentes sem rede e sem dados de produção; readback MAIN byte a byte igual ao candidato. Teste de identidade, role, scope e step-up permanece no owner, sem alterar código/runtime. CI do novo commit é etapa separada.
+
 - **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
   para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
   `list_processes` retornou `completed`, `call_id`
@@ -222,6 +292,14 @@ Aprovações acima se referem à leitura de fonte/contrato e recuperação de re
 
 Concluir 100% dos critérios obrigatórios do escopo; preservar suite, cenários positivos, negativos e adversariais, regressão, mutação controlada, contraprova independente e rastreabilidade; mínimo de 30 cenários integrados quando a missão material exigir essa régua do CHEFE. Registrar prova de runtime real quando aplicável, publicação e readback no mesmo HEAD, e rollback comprovado quando houver mudança operacional. Sem falso verde, sem afrouxar gates. Ao concluir, ROADMAP e CHECKLIST ficam CONCLUIDOS e o snapshot final é preservado na MAIN antes de substituir somente o bloco da missão no mesmo arquivo.
 
+
+
+
+
+### Registro histórico preservado do PR #2332 — rodada 25/26 de dezembro
+
+O bloco original abaixo é histórico do mesmo checkpoint. Pendências e métricas antigas não reabrem os PASS posteriores da MAIN. O cursor vigente permanece nos incrementos seguintes.
+
 ## Continuidade do MCP administrativo - OAuth e tunel (25/12/2026 BRT; 26/12 UTC)
 
 **Missao:** CD-MCP-ADMIN-OAUTH-TUNNEL-20261226. Escopo: MCP geral interno / DEV Contabo, nao DesktopCommanderMCP comercial. Este delta preserva integralmente o checkpoint anterior e os recibos historicos. PR #2236 fechado; este e o novo fio documental, sem merge nesta etapa. Owner operacional: MCP existente; escritor desta entrega: ChatGPT via GH CLI da Casa, sem alterar checkout ativo.
@@ -309,4 +387,157 @@ DEPENDENCIAS: "Tunel tunnel_...6744 (ID completo no workspace OpenAI autorizado)
 ULTIMO_PASS: "Versao instalada 0.0.23; CHAVE_CARREGADA; desafio 401 ativo no MCP."
 NEXT_CURSOR: "Revalidar processo/tunel e status oficial; confirmar identidade e permissoes do workspace, depois autenticar sem expor credenciais; validar catalogo read-only. Nao desligar autenticacao nem presumir conexao."
 FIXED_POINT: "PENDENTE: conexao ativa, autenticacao real e contagem de 168 ferramentas nao medidas."
+```
+
+
+### Continuidade incremental — Gateway Integral (27/12/2026)
+
+Aproveitar o Gateway nativo Hermes pelo MC-ADMIN existente, sem cadastro duplicado. Mesmo ambiente: @menções / `message_agent` já demonstram o retorno; A2A permanece para interoperabilidade e não é requisito do circuito local. MCP é entrada principal do Dot; painel é contraprova de delegação, estado e retorno. Não ampliar para outras situações. Decisão CHEFE: promoção incremental, uma caneta por escopo, testes e contraprova, 29 campos no checkpoint e no RASTRO #2332.
+
+**Checklist do delta (não substitui o checklist geral):**
+- [x] Descoberta/descrição nativa, autenticação e preservação do catálogo legados em produção.
+- [x] Piloto de leitura em bancada e contraprova nativa (64/64 MC-ADMIN); candidato de promoção com SHA256 `db8d5ba944bf06b0770d22a72216b1b9a2a02d55c4eb62bcfc48d05f6a900059` relido na VPS.
+- [ ] Promover o piloto na janela segura, executar pelos dois conectores e preservar negativas/contagem/fingerprint. Hermes ainda claimed no recibo `42e975e1d3ae03ce55c0ff914d6792b0f1401c3dfb13d5d7dd8c7e32365eca2b` às 19:03 UTC; não interromper o retorno em andamento.
+- [ ] Publicar código validado pelo fluxo vigente e reler; fechar ficha técnica e FIXED_POINT apenas no escopo solicitado.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-DISCOVERY-PROD-20261227"
+DATA_ISO: "2026-12-27T19:03:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo, gateway/platforms/api_server.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "d163b24f8d72b9eb2e3b983218724e9f99d019d9"
+HEAD_SHA: "d163b24f8d72b9eb2e3b983218724e9f99d019d9"
+BLOB_SHA: "20b48037320f175095fc582f09e75b1744be331c"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "84-106, 114-172 na base Git relida; candidato amplia o mesmo owner"
+DESCOBERTA: "O Gateway nativo pode descobrir e descrever MCPs autorizados dinamicamente; o MCP administrativo existente reutiliza a mesma ferramenta."
+HIPOTESE: "Reusar catálogo/runtime e autenticação do Hermes, sem cadastrar uma segunda vez; execução direta somente após validação do contrato nativo."
+CAUSA: "A delegação anterior expunha somente status/delegar/consultar; não entregava descoberta/descrição direta. O catálogo nativo está em outro registro, não na lista estática do MCP."
+BASELINE_T0: "MC-ADMIN/12323 com runtimeTools=159, fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa; EasyPanel conectado ao Hermes, 4 ferramentas."
+MENOR_DELTA: "GET autenticado no Gateway + duas ações descobrir/descrever no owner hermes_delegar_tarefa, mesma conexão existente; segredo privado montado somente leitura. POST ainda bloqueado em produção."
+TESTE: "Gateway 12/12 e MC-ADMIN 62/62 em bancada; em produção ambos conectores descobriram 4 EasyPanel, descrição da busca; GitHub 33 e Composio 14 pelo mesmo catálogo; 200 resultados gerais truncados."
+RESULTADO_T1: "APROVADO descoberta/descrição em produção nas duas conexões, sem pareamento adicional. Candidato de execução direta de leitura passou 64/64 e contraprova nativa, ainda NÃO implantado."
+CONTRAPROVA: "Gateway anônimo 401, POST piloto ainda 405; mesmos 159 runtimeTools e fingerprint nos dois conectores; base de autorização anterior preservada. Busca real nativa list projects devolveu 5 procedures, não os dados dos projetos."
+EVIDENCIA_SHA256: "e610c35c9cb0d5cf53336d0e318787f839ac7c274adb30366fa2d2b988c8e8c1"
+RECIBO: "Base Git: https://github.com/ServerVpss/CentralDark/blob/d163b24f8d72b9eb2e3b983218724e9f99d019d9/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; SHA256 base no campo evidencia. Runtime Gateway 05639ea58cf7730614668bb8616acb850855332800a66521a91bcbf6b1f42a62; MCP src 55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b; correlações 704cba42-209b-4e1b-b78f-15f9fb7d8bd5 e 7ed48a69-8a37-4048-87a7-cb4c5b576277. Este recibo não é publicação do código candidato."
+STATUS: "APROVADO descoberta e descrição; PENDENTE chamada direta em produção e publicação código"
+DEPENDENCIAS: "Gateway Hermes, MC-ADMIN existente, sessão admin e credencial privada autorizada; mesma rota nativa; janela segura do esquadrão."
+ULTIMO_PASS: "Descoberta e descrição reais nos dois conectores, sem regressão do catálogo legado; piloto 64/64 isolado."
+NEXT_CURSOR: "Promover somente piloto de leitura validado após término seguro da missão Hermes ainda claimed; verificar ambos dispatchers reais e 159 fingerprint; não reiniciar missão ativa. Usar @/message_agent local, A2A interoperável separado, MCP como entrada e painel como contraprova."
+FIXED_POINT: "PENDENTE: execução real do piloto pela conexão existente, MAIN código e checkpoint/RASTRO readback; não ampliar escopo."
+```
+
+
+**Incremento publicado (27/12/2026, 19:10 UTC):** estágio 1 já funcional foi preservado na [MAIN 01fd196](https://github.com/ServerVpss/CentralDark/commit/01fd196cc215fc7c2126d22fa61db883b2270721), oito arquivos e readback 8/8; nenhum restart. O checklist anterior permanece histórico; a condição "publicar código validado" está APROVADA para descoberta/descrição e PENDENTE para piloto. Não declarar todos os critérios concluídos.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-DISCOVERY-MAIN-20261227"
+DATA_ISO: "2026-12-27T19:10:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "owner hermes_delegar_tarefa, ações descobrir/descrever"
+DESCOBERTA: "Estágio 1 já provado em produção preservado na MAIN, sem esperar o piloto."
+HIPOTESE: "Publicar só os oito arquivos já validados evita interromper Hermes e não habilita chamada direta."
+CAUSA: "A etapa de descoberta/descrição tinha runtime comprovado, mas código ainda não publicado."
+BASELINE_T0: "MAIN cb1c131f5e051520ec4ce856a2be6c86ac9da05e apenas checkpoint; fonte ainda com status/delegar/consultar."
+MENOR_DELTA: "Commit atômico dos oito caminhos verificados: src/dist, manifesto, dois testes MCP, API Gateway, teste de catálogo e README existente; sem force, sem reinício."
+TESTE: "Candidatos stage 1 12/12 Gateway e 62/62 MCP; hash dos oito candidatos, diff restrito e zero hits na busca dirigida de padrões de segredo; readback 8/8 no SHA publicado."
+RESULTADO_T1: "Commit 01fd196cc215fc7c2126d22fa61db883b2270721, referência MAIN atualizada fast-forward e 8/8 blobs relidos. Fonte idêntica à em produção. Nenhum POST piloto liberado."
+CONTRAPROVA: "Comparação somente oito caminhos, teste do catálogo 159/fingerprint nas duas conexões já comprovado no estágio 1; nenhuma alteração nova em runtime nesta publicação."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "https://github.com/ServerVpss/CentralDark/commit/01fd196cc215fc7c2126d22fa61db883b2270721 ; https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; fiscal anterior 29/29 PASS, PR #2332 https://github.com/ServerVpss/CentralDark/pull/2332#issuecomment-8128164583"
+STATUS: "APROVADO estágio 1 publicado, CI é verificação separada; PENDENTE piloto de execução direta"
+DEPENDENCIAS: "Autorização CHEFE promoção incremental; MAIN/PR e escopo reconciliados; preservação de autorização e runtime previamente validado."
+ULTIMO_PASS: "Stage 1 produção + 8/8 arquivos MAIN relidos; fiscal do recibo anterior PASS."
+NEXT_CURSOR: "Confirmar retorno/checkout seguro Hermes e promover o piloto restrito validado em bancada. Externo em ambos os conectores; preservar catálogo legado e negativos."
+FIXED_POINT: "PENDENTE piloto direto, ficha técnica final e readback de promoção; estágio 1 APROVADO."
+```
+
+
+**Primeiro piloto / recuperação (27/12):** a descoberta do Gateway não passou na janela de prontidão original. Reversão automática efetiva, ambas as conexões retornaram as quatro ferramentas, sem alteração do catálogo legado. A correção do script altera só espera/telemetria, não a política de autorização. Segunda tentativa em curso.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-PILOT-READINESS-20261227"
+DATA_ISO: "2026-12-27T19:40:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "fc38ff8650a94f4b239281a82ea8d3ec95be891a"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "Ações descobrir/descrever, referência da etapa 1 recuperada"
+DESCOBERTA: "Primeira promoção piloto abortou na descoberta após restart; rollback restaurou estágio 1 e ambas as conexões."
+HIPOTESE: "Janela de prontidão 60s pode ser insuficiente para inicialização do Gateway/MCP; confirmação depende da nova telemetria HTTP."
+CAUSA: "FAIL discovery após 30 polls, exit 1; início serviço 19:33:25, rollback 19:34:26 UTC. Causa interna ainda não conclusiva porque script ocultava status e contagem por tentativa."
+BASELINE_T0: "Stage 1 live 4 EasyPanel em ambos os conectores, código MAIN 01fd196; Hermes settled e sem entregas claimed/queued antes de reiniciar."
+MENOR_DELTA: "Restaurar automaticamente etapa 1; no script existente aumentar readiness de 30 para 90 polls e registrar somente HTTP/contagem por transição. Nenhuma permissão ou condição de sucesso afrouxada."
+TESTE: "Primeira promoção script db8d5ba944bf06b0770d22a72216b1b9a2a02d55c4eb62bcfc48d05f6a900059 exit 1; bash -n nova revisão PASS; retry único em curso."
+RESULTADO_T1: "Rollback confirmado SHA Gateway 05639ea58cf7730614668bb8616acb850855332800a66521a91bcbf6b1f42a62, MCP 55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b, ambas discovery HTTP200 e quatro ferramentas."
+CONTRAPROVA: "Hashes ativos voltaram ao stage1; localhost health 200, chamados externos retornaram as quatro ferramentas. A segunda tentativa não relaxa 401, parâmetros ou nome permitido."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; rollback TkcHxD; script revisado SHA256 b257e36e93255c3ab430f04571b597552d0a7b4d34df55c808fbfcc9e8cb8139, PID Casa 30304, rollback Axa3LA; não afirmar sucesso do retry."
+STATUS: "FALHOU primeiro piloto; APROVADO recuperação estágio 1; PENDENTE segunda prova"
+DEPENDENCIAS: "Gateway readiness após restart, sessão admin, chave privada existente, catálogo e contrato nativo; uma caneta por escopo."
+ULTIMO_PASS: "Descoberta real stage1 recuperada nas duas conexões; piloto isolado 64/64."
+NEXT_CURSOR: "Aguardar PID 30304, verificar status e contagem observados, teste direto e negativos no ambiente final; sem novo retry automático."
+FIXED_POINT: "PENDENTE chamada direta em produção; preservar etapa 1 e A2A separado."
+```
+
+
+### Promoção piloto comprovada — 27/12/2026
+
+- [x] Readiness do Gateway e descoberta de quatro ferramentas.
+- [x] Execução de leitura focal `mcp__EASYPANEL_MCP__search_procedures` com argumentos exatos, 5 resultados nos dois conectores; 159 e fingerprint preservados.
+- [x] Contraprovas de acesso, parâmetros e regressão, suite permanente 7/7 no código ativo.
+- [ ] Readback da publicação e fiscal; não declarar catálogo executável universal nem A2A corrigido.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-READ-PILOT-PROD-20261227"
+DATA_ISO: "2026-12-27T19:41:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; gateway/platforms/api_server.py; tools/calls.py; tools/registry.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "2bf5f070ee582544784f4e6e54a2b5107c657e3c"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "Adapter existente, ações descobrir/descrever/executar_leitura; base publicada"
+DESCOBERTA: "Piloto focal pela conexão MC-ADMIN existente executa a busca de procedimentos EasyPanel pelo Gateway nativo, sem novo pareamento."
+HIPOTESE: "A primeira falha era de prontidão; a segunda tentativa observou HTTP0 no início e HTTP200 com 4 ferramentas na tentativa 12. Não afirmar exclusivamente timeout como causa interna."
+CAUSA: "Gateway sem resposta durante inicialização; janela maior e telemetria permitiram confirmar readiness e execução, sem alterar autenticação."
+BASELINE_T0: "Stage 1 em produção e MAIN; primeira promoção piloto FAIL discovery, rollback 200 nos dois conectores."
+MENOR_DELTA: "Promover somente POST read piloto com nome/args exatos list projects risk=query, guard final nativo, adapter e manifesto focal; teste permanente sem caminho /tmp e sem dependência pytest. Sem chamada genérica ou escrita/destrutiva."
+TESTE: "64/64 MC-ADMIN src/dist/OAuth/dispatcher; contraprova native fixture; nova suite permanente 7/7 usando runtime real isolado. Segunda promoção exit0; HTTP200 5 procedure matches e listProjects; 401 anônimo e 403 argumento adulterado."
+RESULTADO_T1: "MC-ADMIN e 12323 reais 2/2 HTTP200 HERMES_NATIVE_READ_PILOT_SEARCHED, 5 procedures cada; status 159 runtime,23 destructive,16 rotas, fingerprint idêntico b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa."
+CONTRAPROVA: "Anon401, showSecrets403, nome indevido/guard/policy/middleware negados na suite; 159/fingerprint preservados, sem efeito mutante. Busca não é listagem dos projetos; não prova capacidade universal."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "Base relida https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; produção src a7bba789f7ac1e9feb8c114d4cfc50068dc610e8b195aacb94a8ce0074df5905, API 283ed21825a9f70998cd974da0af6a1cc0ba78e70d1045c8aed2a52c35b589b0; correlações bc29ea3b-95e6-4738-9727-9342bc6c17a9 e 56728207-b1c0-4f61-9f9c-7fa16e66751a; rollback Axa3LA; suite SHA 47100f48bac5a566c2574d055b9c45db1ff60c47727b6d86d9426f51efcd04f7."
+STATUS: "APROVADO piloto focal em produção nas duas conexões; publicação código e fiscal em verificação."
+DEPENDENCIAS: "Gateway nativo perfil default, registry/guard/policy, EasyPanel autenticado, MC-ADMIN existente. A2A diferente do caminho local; retorno tardio ainda PENDENTE separado."
+ULTIMO_PASS: "Stage 2 pilot HTTP200 real 2/2, 5 procedures, negativos e catálogo preservado; 7/7 teste permanente."
+NEXT_CURSOR: "Publicar somente candidato exato acompanhado de testes e recibo; conferir MAIN/RASTRO/fiscal 29/29. Manter execução universal e outras operações fora deste piloto; recuperar retorno SOL/Jarvis separado."
+FIXED_POINT: "APROVADO funcional do piloto específico; PENDENTE readback publicação/RASTRO e demais critérios do objetivo Gateway completo não demonstrados."
 ```

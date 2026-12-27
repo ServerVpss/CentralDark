@@ -23,6 +23,12 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
         const url = new URL(input);
         if (url.origin === "http://centraldark_centraldark-agent:8642") {
             assert.equal(options.redirect, "error");
+            if (url.pathname === "/v1/mcp/tools/read") {
+                assert.equal(options.method, "POST");
+                assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
+                assert.deepEqual(JSON.parse(options.body),{name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}});
+                return Response.json({object:"hermes.tool.read",profile:"default",name:"mcp__EASYPANEL_MCP__search_procedures",matches:[{name:"listProjects",risk:"query",destructive:false}]});
+            }
             assert.equal(options.method, "GET", "fixture only allows native GET");
             if (url.pathname === "/health") {
                 assert.equal(options.headers.Authorization, undefined);
@@ -31,6 +37,7 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
             assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
             const fixture = JSON.parse(readFileSync(process.env.CD_ACCOUNT_FIXTURE, "utf8"));
             if (fixture.hermesAuthRejected) return Response.json({}, {status:401});
+            if (url.pathname === "/v1/mcp/tools") return Response.json({object:"hermes.tools",profile:"default",tools:[{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown"}],truncated:false});
             if (url.pathname === "/v1/capabilities")
                 return Response.json({endpoints:{runs:"/v1/runs"},fixture:true});
             return Response.json({}, {status:404});
@@ -126,8 +133,8 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
         return {response,data,verifier};
     };
     const receiptStatus=(receipt,a,originHeader=origin)=>form("/authorize",{action:"consent_status",receipt},{Origin:originHeader,Accept:"application/json",...(a?{Authorization:"Bearer "+a.bearer}:{})});
-    const authorize=async(client,a,scope="mcp")=>{
-        const {response,data,verifier}=await consent(client,a,scope);
+    const authorize=async(client,a,scope="mcp",headers={})=>{
+        const {response,data,verifier}=await consent(client,a,scope,{},headers);
         assert.equal(response.status,200,"consent status");
         const reply=await response.json();
         assert.equal(reply.ok,true);
@@ -198,6 +205,29 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal((await consent(client,accounts[0],"mcp",{}, {Origin:"https://other.invalid"})).response.status,403);
             assert.equal((await consent(client,accounts[0],"mcp",{redirect_uri:"https://other.invalid"})).response.status,400);
             assert.equal((await consent(client,accounts[0],"mcp",{code_challenge_method:"plain"})).response.status,400);
+        });
+        await t.test("Cockpit admin consent authenticates account without owner token",async()=>{
+            const headers={Origin:"https://admin.centralldark.com"};
+            assert.equal((await consent(client,null,"mcp admin",{},headers)).response.status,401);
+            assert.equal((await consent(client,accounts[0],"mcp admin",{},headers)).response.status,403);
+            assert.equal((await consent(client,accounts[1],"mcp",{},headers)).response.status,403);
+            const grant=await authorize(client,accounts[2],"mcp admin",headers);
+            const catalog=await names(grant);
+            assert.ok(catalog.includes("mcp_admin_call"));
+            assert.ok(catalog.length>2);
+            assert.equal((await call(grant,"mcp_admin_status")).body.result.isError,false);
+            const infoResult=await call(grant,"mcp_account_info");
+            assert.equal(infoResult.body.result.isError,false);
+            const info=decode(infoResult);
+            assert.equal(info.user_id,ids[2]);
+            assert.equal(info.role,"admin");
+            assert.equal(info.admin_authorized,true);
+            assert.deepEqual(new Set(info.oauth_scope.split(/\s+/)),new Set(["mcp","admin"]));
+            const personal=await authorize(client,accounts[2],"mcp",headers);
+            assert.deepEqual(await names(personal),["mcp_account_info","mcp_admin_status","mcp_my_devices"]);
+            const stepUp=(await call(personal,"mcp_admin_status")).body.result;
+            assert.equal(stepUp.isError,true);
+            assert.match(stepUp._meta["mcp/www_authenticate"][0],/scope="mcp admin"/);
         });
         await t.test("failed PKCE exchange cannot authenticate a completion receipt",async()=>{
             const {response,data}=await consent(client,accounts[0]);
@@ -293,6 +323,21 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
                 delete fixture.hermesAuthRejected;
                 save();
             }
+            const discovery={tool:"hermes_delegar_tarefa",input:{acao:"descobrir",query:"easypanel"}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",discovery)).body.result.isError,true);
+            const discovered=await call(admin,"mcp_admin_call",discovery);
+            assert.equal(discovered.body.result.isError,false);
+            assert.equal(decode(discovered).status,"HERMES_NATIVE_TOOLS_DISCOVERED");
+            assert.equal(decode(discovered).effectVerified,false);
+            assert.equal(decode(discovered).tools[0].classification,"unknown");
+            const pilot={tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",pilot)).body.result.isError,true);
+            const execution=await call(admin,"mcp_admin_call",pilot);
+            assert.equal(execution.body.result.isError,false);
+            assert.equal(decode(execution).status,"HERMES_NATIVE_READ_PILOT_SEARCHED");
+            assert.deepEqual(decode(execution).matches,[{name:"listProjects",risk:"query",destructive:false}]);
+            const wrong=await call(admin,"mcp_admin_call",{...pilot,input:{...pilot.input,profile:"sol"}});
+            assert.equal(decode(wrong).ok,false);
             const write=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"delegar",objetivo:"fixture",identificador:"fixture-guard"}});
             const rejected=decode(write);
             assert.equal(rejected.ok,false);

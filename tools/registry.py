@@ -1016,7 +1016,8 @@ class ToolRegistry:
 
     def dispatch(
         self, name: str, args: dict, *, scope: Optional[str] = None,
-        _before_handler: Optional[Callable[[], None]] = None, **kwargs) -> str | dict:
+        _before_handler: Optional[Callable[[], None]] = None,
+        _final_guard: Optional[Callable] = None, **kwargs) -> str | dict:
         """Execute a tool handler by name: async handlers bridged via ``run_async()``,
         results normalized, every exception returned as ``{"error": ...}``."""
         if refusal := hosted_tool_refusal(name):  # deny-by-default in a hosted scope, before any handler
@@ -1037,6 +1038,8 @@ class ToolRegistry:
             def invoke():
                 if _before_handler is not None:
                     _before_handler()
+                if _final_guard is not None:
+                    _final_guard(name, args, entry)
                 return entry.handler(args, **kwargs)
 
             # The guard runs inside the coroutine: a Stop queued on the tool loop before it starts must win.

@@ -905,6 +905,32 @@ def write_target(path: Path, kind: str, data: bytes) -> None:
     path.write_bytes(data)
 
 
+
+# CentralDark's stable Windows identity uses the approved original M1 assets.
+# These inputs are independent of generated output paths: drift is repairable,
+# and a missing original fails rather than silently replacing the gold eye.
+def centraldark_windows_source(source: Path, rel: str, *, stable: bool) -> Path | None:
+    if not stable:
+        return None
+    originals = source / "assets" / "centraldark-windows"
+    if rel == "apps/desktop/assets/icon.ico":
+        return originals / "icon.ico"
+    if rel == "apps/desktop/public/apple-touch-icon.png":
+        return originals / "apple-touch-icon.png"
+    if rel.startswith(APPX_DIR + "/"):
+        return originals / "appx" / Path(rel).name
+    return None
+
+
+def bytes_for_target(source: Path, art: IconArt, desktop_art: IconArt,
+                     rel: str, kind: str, arg: object) -> bytes:
+    original = centraldark_windows_source(source, rel, stable=desktop_art is art)
+    if original is not None:
+        return original.read_bytes()
+    selected = desktop_art if rel.startswith("apps/desktop/") else art
+    return target_bytes(selected, kind, arg)
+
+
 def cmd_write(source: Path, out: Path) -> int:
     """Return failure when any target cannot be generated or verified."""
     art, desktop_art = build_art(source)
@@ -914,8 +940,13 @@ def cmd_write(source: Path, out: Path) -> int:
         path = out / rel
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            selected = desktop_art if rel.startswith("apps/desktop/") else art
-            write_target(path, kind, target_bytes(selected, kind, arg))
+            data = bytes_for_target(source, art, desktop_art, rel, kind, arg)
+            if centraldark_windows_source(source, rel, stable=desktop_art is art) is not None:
+                # The original M1 files are a byte-exact identity contract.
+                if not path.is_file() or path.read_bytes() != data:
+                    path.write_bytes(data)
+            else:
+                write_target(path, kind, data)
             written += 1
         except Exception as exc:
             failures += 1
@@ -960,8 +991,10 @@ def cmd_check(source: Path, out: Path) -> int:
     # every target must generate without error
     for rel, kind, arg in TARGETS:
         try:
-            selected = desktop_art if rel.startswith("apps/desktop/") else art
-            target_bytes(selected, kind, arg)
+            data = bytes_for_target(source, art, desktop_art, rel, kind, arg)
+            if centraldark_windows_source(source, rel, stable=desktop_art is art) is not None:
+                if not (out / rel).is_file() or (out / rel).read_bytes() != data:
+                    problems.append(f"{rel}: differs from the approved CentralDark Windows original")
         except Exception as exc:
             problems.append(f"{rel}: REGENERATE FAILED ({exc})")
 
