@@ -107,3 +107,31 @@ Rendezvous de API/MCP/One Heart corrente: **PR #1788**, enquanto aberto. Os `API
 
 `CONTRACT_DOCUMENTED != RUNTIME_HOOK_IMPLEMENTED`. Execução automática global só recebe PASS após teste no consumer existente.
 <!-- /PR1788_HUD_OBSIDIAN_DETERMINISTIC_SEAL_CONTINUITY_20261009 -->
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-14"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 14. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🟢 GitHub Entry HUD Gate — obrigação antes de responder
+
+Owner: `docs/ARQUITETURA/CENTRALDARK-GITHUB-ENTRY-HUD-GATE.md`
+
+```text
+GITHUB_ENTRY_HUD_FIRST=true
+FIRST_GITHUB_ACTION_MUST_REFRESH_HUD_CURRENT_PROJECTION=true
+AGENT_DEPENDENCY_MAP_REQUIRED=true
+GITHUB_REALITY_CROSSCHECK_REQUIRED=true
+UI_SURFACE_INVENTORY_REQUIRED=true
+SKILL_INVENTORY_REQUIRED=true
+WORKFLOW_INVENTORY_REQUIRED=true
+BUTTON_TAB_SECTOR_SURFACE_MAP_REQUIRED=true
+HUD_UPDATE_IS_ENTRY_GATE_NOT_OPTIONAL=true
+```
+
+Qualquer agente/superfície que entra pelo GitHub deve primeiro medir `main`, lanes/PRs abertos, checks, receipts fingerprint e dependências de agente; se o HUD CURRENT estiver stale, deve atualizá-lo ou marcar `HUD_STALE_BLOCKS_HUMAN_RETURN=true` para o escopo dependente. #1562/#1757 são somente provenance histórica.
+
+Regra de prova: GitHub real medido ganha de print, memória de chat, texto colado ou UI truncada. Skill, botão, aba, workflow ou serviço listado não é PASS até haver owner + consumer + readback aplicável.

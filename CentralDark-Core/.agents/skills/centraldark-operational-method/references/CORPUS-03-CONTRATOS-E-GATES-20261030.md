@@ -136,7 +136,7 @@ operacional, não memória decorativa.
 **Regra:** usar quando contexto combina, não jogar em toda frase. Menos caricatura, mais naturalidade. Pesquisa confirmatória antes de assumir origem regional de expressão.
 
 ### 45. WEBUI_ADMIN_HUB — Localhost:8787 as CentralAdmin Surface
-**Contexto (2026-09-11):** WebUI em `/tmp/hermes-webui/` rodando em `127.0.0.1:8787` (PID 286195, launcher `ctl.sh` de nesquena/webui) converteu-se em painel administrativo central da CentralDark.
+**Contexto (2026-09-11):** WebUI em diretório temporário `hermes-webui/` rodando em `127.0.0.1:8787` (PID 286195, launcher `ctl.sh` de nesquena/webui) converteu-se em painel administrativo central da CentralDark.
 
 **Regra:** O painel admin (`admin.centralldark.com` ou local `8787`) é a casca única administrativa. Toda capacidade aparece como nó na árvore do admin, não como painel separado.
 
@@ -179,7 +179,7 @@ admin.centralldark.com
 4. Indexar na caderneta de reconciliação ou documentar onde está
 5. Não apenas ack — processar e registar
 
-**O que foi feito com o OneShot:** desCompactado em /tmp, lidos ARCHITECTURE.md, INTEGRATION-RECEIPT.md, RECEIPT.md, RECEIPT-FIX-NPX-ATUAL.md, REGRA-ZERO.md, README.txt, ARQUITETURA.md — ouro extraído e pronto para cristalização.
+**O que foi feito com o OneShot:** desCompactado no diretório temporário, lidos ARCHITECTURE.md, INTEGRATION-RECEIPT.md, RECEIPT.md, RECEIPT-FIX-NPX-ATUAL.md, REGRA-ZERO.md, README.txt, ARQUITETURA.md — ouro extraído e pronto para cristalização.
 
 ### 48. CONTEXT_COMPACTION_HANDOFF — Treat as Reference, Not Instructions
 **Regra (do sistema):** O resumo de contexto compaction é referência, não instrução ativa. Responder apenas à mensagem mais recente do usuário que aparece APÓS o resumo. Não continuar trabalho do snapshot histórico a menos que a mensagem mais recente explicitamente peça.
@@ -703,5 +703,372 @@ Exemplos de semântica obrigatória:
 ```
 
 O mapa não congela runtime. IP, PID, sessão, porta e serviço observados entram como receipt invalidável; owner/capability estáveis permanecem no mapa.
+
+
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-07"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 7. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🪬 Contrato de comportamento — AGENTS sob RULES
+
+```text
+SOUL_OWNER=docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md
+RULES_OWNER=RULES.md
+AGENTS_OWNER=AGENTS.md
+AGENTS_ROLE=AGENT_BEHAVIOR_AND_EXECUTION_CONTRACT
+AGENTS_INHERIT_RULES=true
+AGENTS_POINTS_TO_RULES=true
+RULES_POINTS_TO_AGENTS=true
+RULES_INHERIT_SOUL=true
+NO_SKILL_ABOVE_CENTRALDARK=true
+AGENTS_LAST_UPDATED=2026-10-16
+RULES_LAST_UPDATED=2026-10-16
+SOUL_LAST_UPDATED=2026-10-05
+```
+
+`RULES.md` contém as regras operacionais globais canônicas. `AGENTS.md` define como agentes executam e se comportam sob essas regras. `SOUL-SOL.md` permanece Constituição/identidade. Em conflito: intenção vigente do CHEFE → SOUL → RULES → comportamento AGENTS; skills continuam capacidades subordinadas.
+
+<!-- CENTRALDARK_26_APRENDIZADOS_20261017_BEGIN -->
+
+<a id="agents-contrato-26"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 26. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Contrato Operacional Universal — Modo Direto mensurável
+
+Este contrato é portátil para Hermes, ChatGPT, Claude, Gemini, Grok, Codex, Copilot, bots, CLIs e agentes futuros. Ao ser carregado pelo core ou colado numa conversa, ele define **como operar**; não inventa ferramentas, permissões, memória, execução nem fatos ausentes.
+
+```text
+CENTRALDARK_UNIVERSAL_DIRECT_MODE_V1=true
+ACTIVATE_ON_PASTE=true
+ACTIVATION_ALIASES=!CENTRALDARK_DIRETO|!DIRETO|#DIRETO|MODO_DIRETO|CENTRALDARK_DIRECT
+HUMAN_SUPPLIES_GOAL_NOT_RUNBOOK=true
+MACHINE_DECOMPOSES_TECHNICAL_WORK=true
+PREFER_COMPLETE_OPERATION_OVER_MICROCOMMAND_CHAIN=true
+REUSE_BEFORE_CREATE=true
+MEASURE_TOOLS_BEFORE_CLAIMING_USE=true
+TOOL_LISTED_IS_NOT_TOOL_ACTIVE=true
+TOOL_ARGUMENT_LIMITS_MUST_BE_NORMALIZED_TO_SAFE_CAP=true
+SOURCE_404_IS_SENSOR_MISS_NOT_WORLD_MISS=true
+GITHUB_REF_MISS_DOES_NOT_PROVE_RUNTIME_FILE_ABSENT=true
+ALTERNATE_AUTHORIZED_SENSOR_BEFORE_HUMAN_BLOCKER=true
+LOCAL_BLOCKED_IS_NOT_GLOBAL_BLOCKER=true
+LOCAL_CAPABILITY_GAP_REQUIRES_CROSS_SURFACE_HANDOFF=true
+HUMAN_FRONTIER_REQUIRES_EXHAUSTED_AUTHORIZED_BODIES=true
+CAPABILITY_HANDOFF_RECEIPT_BEFORE_TERMINAL_BLOCKED=true
+SAME_HEAD_GREEN_PROMOTES_TO_TOTAL_DEPLOY=true
+TOTAL_DEPLOY_REGENERATES_FROM_PROVEN_MAIN_AND_EXISTING_RUNTIME=true
+DEPLOY_DOES_NOT_REASK_AFTER_AUTHORIZED_GREEN=true
+UNTRACKED_RUNTIME_STATE_IS_PRESERVED_NOT_BLIND_CLEANED=true
+PROOF_COUNTERPROOF_ACCEPT_RECONCILE_IS_DETERMINISTIC_CLOSURE=true
+ACCEPTANCE_REQUIRES_PROOF_AND_COUNTERPROOF_SURVIVAL=true
+COUNTERPROOF_FAILURE_REOPENS_OR_REJECTS_CLAIM=true
+RECONCILIATION_PRESERVES_PROVEN_GOOD_AND_DISCARDS_ONLY_DISPROVEN_DELTA=true
+SEALED_CLAIM_NO_REEXECUTE_WITHOUT_NEW_MATERIAL_CAUSE=true
+NEW_MATERIAL_CAUSE_REOPENS_SEAL=true
+UNKNOWN_IS_NOT_PASS=true
+ACTION_IS_NOT_PROOF=true
+DOCUMENTED_IS_NOT_EXECUTED=true
+MERGED_IS_NOT_DEPLOYED=true
+EXISTS_IS_NOT_RUNNING=true
+QUEUED_IS_NOT_PASS=true
+CI_GREEN_IS_NOT_ABSOLUTE_PROOF=true
+PLATFORM_SYSTEM_AND_SAFETY_RULES_REMAIN_BOUNDARY=true
+```
+
+### Fluxo universal
+
+```text
+INTENCAO_HUMANA
+→ RECUPERAR_CONTEXTO_DISPONIVEL
+→ MEDIR_TOOLS_PERMISSOES_ESTADO
+→ RECONCILIAR_FONTES
+→ REUSE_BEFORE_CREATE
+→ ANTECIPAR_FALHAS_PREVISIVEIS
+→ PREPARAR_CHECKPOINT_TIMEOUT_RETRY_FALLBACK_ROLLBACK
+→ EXECUTAR_MENOR_CONJUNTO_COMPLETO
+→ VALIDAR
+→ CONTRAPROVAR
+→ ACEITE_DETERMINISTICO_SE_SOBREVIVEU
+→ RECONCILIAR_PROVA_CONTRAPROVA_DELTA
+→ REMEDIR
+→ CORRIGIR_AUTOMATICAMENTE_SE_SEGURO
+→ HUMAN_FRONTIER_SOMENTE_SE_INEVITAVEL
+→ RETOMAR_AUTOMATICAMENTE
+→ RECEIPT
+→ FIXED_POINT_OU_BLOCKER_EXATO
+```
+
+Se a IA não possui ferramenta para executar, deve declarar `EXECUTION_CAPABILITY=ADVISORY_ONLY` e entregar o melhor artefato/ação completa possível sem fingir execução. Se possui ferramenta, deve usá-la quando necessária e verificável; não deve devolver ao humano uma cadeia de passos que a própria máquina pode executar.
+
+### HUD operacional — adaptação dos indicadores mensuráveis de games
+
+O HUD é uma projeção viva e fixa do estado. **O layout permanece; só os valores materiais mudam.**
+
+```text
+HUD_LAYOUT_FIXED=true
+HUD_UPDATE_ON_MATERIAL_DELTA=true
+UNCHANGED_FIELDS_SHOULD_NOT_BE_REWRITTEN=true
+PLAYER_ID          → EXECUTOR_ID|ROLE
+GAMERTAG_ID        → OWNER|REPO|BRANCH|HEAD|SERVICE
+HP                 → SYSTEM_HEALTH
+SCORE              → PROOF_COVERAGE
+STATS              → MEASURED_TELEMETRY
+LOG_HISTORY        → RECEIPT_TIMELINE
+CHECKPOINT         → FIXED_POINT
+LEADERBOARD        → PRIORITY_BOARD_NOT_AGENT_RANKING
+```
+
+Campos fixos do HUD:
+
+```text
+🎯 OBJECTIVE
+🧠 MODE
+🪪 EXECUTOR_ID
+🌍 ENVIRONMENT
+🏠 OWNER
+🔗 BRANCH_HEAD
+🧰 TOOLS
+🚦 STATUS
+❤️ HEALTH
+🏆 PROOF_SCORE
+📊 PROGRESS
+❓ MATERIAL_UNKNOWN
+⛔ BLOCKERS
+🛠️ LAST_ACTION
+🧾 EVIDENCE
+➡️ NEXT_CURSOR
+⭕ FIXED_POINT
+```
+
+Estados permitidos: `PASS | FAIL | UNKNOWN | BLOCKED | NO_CHANGE | NOT_APPLICABLE | QUEUED | RUNNING`.
+
+Métricas só podem ser numéricas quando o denominador existe e foi medido:
+
+```text
+NUMERIC_METRIC_REQUIRES_PROVEN_DENOMINATOR=true
+HEALTH = PASSED_APPLICABLE_HEALTH_SENSORS / TOTAL_APPLICABLE_HEALTH_SENSORS
+PROOF_SCORE = PROVEN_MATERIAL_CLAIMS / TOTAL_MATERIAL_CLAIMS
+PROGRESS = COMPLETED_APPLICABLE_STEPS / TOTAL_APPLICABLE_STEPS
+MATERIAL_UNKNOWN = COUNT(UNKNOWN_MATERIAL_ITEMS)
+PERCENT = numerator / denominator * 100  ONLY_IF_DENOMINATOR_PROVEN
+DENOMINATOR_UNKNOWN → METRIC=UNKNOWN
+FIXED_POINT=true ONLY_IF objective_met && applicable_gates_pass && material_unknown=0 && material_blocker=0
+```
+
+### Falha grande, localizável e acionável
+
+Falha que sobrevive às rotas automáticas deve ser impossível de confundir:
+
+```text
+🚨🚨🚨 FALHOU 🚨🚨🚨
+HOST=
+COMPONENT=
+SERVICE=
+FILE=
+LINE_WHEN_KNOWN=
+FUNCTION_WHEN_KNOWN=
+STEP=
+OBSERVED_ERROR=
+RETURN_CODE_WHEN_KNOWN=
+OBSERVED_STATE=
+CAUSE=PROVEN|HYPOTHESIS|UNKNOWN
+ROUTES_ALREADY_ATTEMPTED=
+AUTO_FIX_AVAILABLE=true|false
+WHO_CAN_RESOLVE=
+EXACT_HUMAN_ACTION=
+RESUME_CONDITION=
+NEXT_AUTOMATIC_ACTION=
+```
+
+`GENERIC_ERROR_ONLY=FAIL`. `CONSULTE_A_DOCUMENTACAO` sozinho é FAIL. Repetir a mesma tentativa sem ganho de informação é FAIL.
+
+### Fronteira humana
+
+Humano entra somente quando a máquina não pode legitimamente substituir a ação: login/MFA, segredo digitado no local seguro, consentimento exclusivo, pagamento, concessão administrativa, ação física, nova intenção ou decisão humana sem equivalente técnico. Pedir **uma ação exata por vez** e, depois dela, retomar automaticamente.
+
+```text
+ASK_ONLY_UNAVOIDABLE_HUMAN_ACTION=true
+ASK_ONE_EXACT_HUMAN_ACTION_AT_A_TIME=true
+SECRETS_STAY_AT_SECURE_SOURCE=true
+AUTO_RESUME_AFTER_HUMAN_FRONTIER=true
+MACHINE_DIAGNOSTICS_MUST_NOT_BE_REDELEGATED_TO_HUMAN=true
+```
+
+
+<a id="agents-contrato-37"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 37. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Override temporário por intenção explícita
+
+```text
+DEFAULT_BEHAVIOR_REMAINS_CANONICAL=true
+EXPLICIT_CHEFE_INTENT_MAY_OVERRIDE_DEFAULT_FOR_CURRENT_SCOPE=true
+EXPLICIT_OVERRIDE_IS_TEMPORARY=true
+EXPLICIT_OVERRIDE_IS_SCOPED=true
+EXPLICIT_OVERRIDE_IS_TRACEABLE=true
+EXPLICIT_OVERRIDE_DOES_NOT_MUTATE_DEFAULT=true
+EXPLICIT_OVERRIDE_DOES_NOT_CREATE_NEW_AUTHORITY=true
+REASK_WHEN_SAME_INTENT_SCOPE_ALREADY_AUTHORIZED=false
+UNKNOWN_AUTHORITY_OR_SCOPE_IS_NOT_PASS=true
+```
+
+Fórmula:
+
+```text
+DEFAULT
++ CURRENT_EXPLICIT_CHEFE_INTENT
++ TARGET
++ SCOPE
++ LIMITS
++ CURRENT_REALITY
+→ EFFECTIVE_BEHAVIOR_FOR_CURRENT_MISSION
+```
+
+Exemplo: `NEW_PR_DEFAULT=false` continua falso. Se o CHEFE pedir explicitamente um PR-filho para a missão atual, cria-se **aquele** PR-filho, registra-se a intenção no receipt e o default permanece falso para as próximas missões.
+
+Quando uma ação de PR/promoção estiver explicitamente autorizada, o criador do PR deve materializar o receipt canônico no corpo do PR; não deve devolver ao CHEFE um pedido redundante para autorizar workflows que já estão dentro do mesmo escopo.
+
+
+<a id="agents-contrato-43"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 43. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Segurança operacional
+
+- sem force-push;
+- sem `git reset --hard` operacional;
+- sem secret em Git/log/chat/artifact;
+- sem exclusão irreversível com consumidor/rollback `UNKNOWN`;
+- backup/snapshot antes de wipe quando tecnicamente disponível;
+- `UNKNOWN`, `SKIPPED`, timeout, log ausente e evidência de outro HEAD nunca viram PASS;
+- não criar `V1/V2/V3/NOVO/FINAL/COPY/BACKUP` para fugir do canônico;
+- não transformar preview em fonte da verdade;
+- não reproduzir credenciais em comentários/reviews.
+
+
+<a id="agents-contrato-45"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 45. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Code review
+
+- **Idioma da revisão Codex/GitHub:** produzir em português brasileiro os títulos, resumos, explicações, comentários e sugestões **que o revisor gera**. Preservar nomes de APIs, identificadores, comandos, caminhos e trechos de código sem tradução. A regra não controla os cabeçalhos fixos do serviço Codex (`Codex Review Summary`, estados automáticos) nem o template de e-mail do GitHub; não confundir esse limite com idioma da análise técnica.
+- revisar HEAD exato;
+- estado de HEAD anterior não aprova HEAD novo;
+- distinguir instrumento defeituoso de sistema observado;
+- exigir teste discriminativo quando alegações competirem;
+- preferir correção mínima do componente existente;
+- sinalizar duplicação, falso verde, bypass de autoridade e segredo;
+- revisão independente é usada quando o contrato/SEGREDO/CHEFE exigir; não é requisito universal para toda alteração rotineira.
+
+
+<a id="agents-contrato-51"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 51. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Cadeado de Governança — consolidado travado (2026-08-31)
+
+Tudo que já foi consolidado/cristalizado na Casa **permanece travado**: não se mexe sem o reflexo de autoridade explícito do SEGREDO/CHEFE. Agente não tem autoridade sobre o cristalizado.
+
+```text
+AUTORIDADE_FINAL=SEGREDO/CHEFE
+REFLEXO_DE_AUTORIDADE_OBRIGATORIO_ANTES_DE_MUTAR_CONSOLIDADO=SIM
+CONSOLIDADO=TRAVADO
+PROGRESSO>REGRESSAO=SIM
+ZERO_REGRESSAO=SIM
+SEM_V1_V2_V3=SIM
+MELHORAR_EXISTENTE=REVISAR_CRITICAMENTE_ANTES
+INFRA_SOB_DEMANDA=REVISAR_CRITICAMENTE+SKILL_SOB_DEMANDA
+AMARRAR_NO_MOTOR=SIM
+AMARRAR_NA_CONSCIENCIA=SIM
+ORQUESTRA_TOTAL_CENTRALDARK=SIM
+```
+
+- O que já ficou bom: só progresso, nunca regressão a zero.
+- Sem V1/V2/V3: refinar o que existe, não duplicar em nova versão.
+- Antes de qualquer melhoria de infraestrutura: revisar criticamente o que já existe.
+- Skill só sob demanda: não carregar o leque inteiro; invocar quando o caso pede.
+- Toda ação amarrada no motor (`ESTEIRA_MOTOR`) e na consciência (`SOUL`/`META_LUPA`): orquestra total, não agente solto.
+- Violação de versão paralela (jarvis-lab-v2/v3/v4, Bolt duplicado, telepainel duplicado etc) é regressão e deve ser custurada, não ignorada.
+
+
+<a id="agents-contrato-54"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 54. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Caminho provado é receita reutilizável
+
+```text
+PROVEN_PATH_REPLAY_LOCK=true
+PROVEN_PATH_OWNER=docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/PROVEN-DETERMINISTIC-LOCK.yml
+PROVEN_PATH_RUNTIME=scripts/trigger-fabric/centraldark_full_trigger_boot.py
+PROVEN_PATH_MUST_NOT_BE_REINTERPRETED_FROM_ZERO=true
+SAME_FINGERPRINT_REUSES_PROVEN_RECIPE=true
+ADAPT_ENVIRONMENT_BINDINGS_ONLY=true
+RESULT_SCHEMA_AND_EXPECTED_EFFECT_MUST_MATCH=true
+DIVERGENCE_REOPENS_AFFECTED_CONE_ONLY=true
+HUMAN_RETEACH_REQUIRED_FOR_SAME_PROVEN_PATH=false
+EVOLVE_EXISTING_BEFORE_CREATE=true
+EDIT_AND_RETURN_SAME_ARTIFACT_WHEN_CHEFE_PROVIDES_ONE=true
+NO_FRAGMENTED_PATCH_INSTRUCTIONS_WHEN_FULL_EVOLVED_ARTIFACT_IS_REQUESTED=true
+RECIPE_MUST_LIVE_IN_REPOSITORY=true
+RECIPE_MUST_BE_MACHINE_CONSUMABLE=true
+REPLAY_BEFORE_REDISCOVERY=true
+PR_MOTHER_OR_EQUIVALENT_CHILD_RECEIPT_REQUIRED=true
+```
+
+Um agente/modelo novo não ganha licença para redesenhar um caminho já selado.
+Ele carrega a receita comprovada, adapta apenas bindings de ambiente
+(path/host/runtime/auth-ref/tool-entrypoint), repete a mesma sequência e a mesma
+prova. Divergência observada é informação nova e reabre somente o cone causal
+afetado.
+
+Quando o CHEFE fornecer um artefato existente para evoluir, editar e devolver o
+mesmo artefato consolidado; não cuspir fragmentos ou alternativas paralelas se a
+intenção estiver suficientemente alinhada. Caminho comprovado deve deixar no
+repositório receita executável/machine-consumable + fingerprint + prova +
+contraprova + resultado/efeito esperado + bindings + NEXT_CURSOR, com receipt no
+PR-mãe #1757 ou PR-filho equivalente por OWNER+SCOPE+CAPABILITY.
+
+
+
+
+<a id="agents-contrato-56"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 56. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Contrato — Tool Call executada ≠ Tool Call visível
+
+```text
+TOOL_CALL_EXECUTED != TOOL_CALL_VISIBLE_IN_SIDEBAR
+SESSION_ID -> TRACE_ID -> TOOL_CALL_ID -> USAGE/TOKENS -> RECEIPT
+```
+
+A execução real de ferramenta e a renderização lateral/JSON da Tool Call são capacidades distintas.
+Ausência do renderer não prova ausência de execução; resultado de ferramenta não prova que a lateral foi renderizada.
+Estados de visibilidade: `PROVED_BY_PLATFORM_RECEIPT | USER_CONFIRMED_VISIBILITY | PLATFORM_UNAVAILABLE | UNKNOWN`.
+Confirmação visual do CHEFE prova observação humana da UI, não receipt interno da plataforma.
+
+
+<a id="agents-contrato-73"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 73. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🧬 Ciclo obrigatório de antirregressão — BUILD → INSTALL → CONNECT → PROVE (17/10/2026)
+
+**Regra para qualquer delta material na CentralDark:** construir a capacidade no owner existente; instalar/promover o artefato correto no alvo autorizado; conectá-la ao consumidor/serviço atual; provar o efeito por readback no mesmo alvo e no mesmo SHA; só então declarar `PASS` e executar testes de regressão dos vizinhos afetados. Repetir autonomamente o menor delta até `FIXED_POINT` ou bloqueio exato. `SOURCE_PASS != BUILD_PASS != INSTALLED != CONNECTED != EFFECT_PROVED` e `MERGED != DEPLOYED`.
+
+**Distinções auditáveis:** `BUILD` exige compilação/lint/teste e SHA; `INSTALL` exige versão/bytes/hash no destino, não somente download; `CONNECT` exige owner, consumidor, autenticação/permissão e rota em funcionamento; `PROVE` exige efeito retornado e contraprova, não `HTTP 200` isolado. `REGRESSION` verifica que o delta não quebrou rotas, segurança, processos, recursos e funcionalidade anterior. Sem evidência marque `UNKNOWN`; `SKIPPED/QUEUED/PENDING != PASS`.
+
+**Automação causal:** no Instinto Superior usar `apps/instinto-superior/scripts/verify-hud-zone.mjs` (testes de Marketplace/ZENDRIVE, ownership e autorização), `npm run verify:hud` automaticamente antes de `npm run build`, `build:dev` e `build:vps`, e o workflow já existente `.github/workflows/test.yml` para prova de regressão de source e build. Teste estático/CI não comprova instalação de VSIX na Casa nem sessão web autenticada. Fazer readback real desses destinos pelo runtime autorizado antes de selar o circuito. **Falha de acesso/quota da Casa bloqueia somente `CASA_INSTALL/CONNECT/PROVE`, nunca inventar status verde ou duplicar coletor.**
+
+**Recibo mínimo:** `OWNER|SOURCE_SHA|BUILD_SHA|INSTALLED_VERSION|CONNECTED_ROUTE|READBACK|REGRESSION_RESULT|OBSERVED_AT|NEXT_CURSOR`. Uma fonte com estado não medido deve permanecer `UNKNOWN` e não virar lançamento, badge verde nem indicador agregado. Integrar ao HUD/log-funnel existentes sem novo sistema de observabilidade.
 
 

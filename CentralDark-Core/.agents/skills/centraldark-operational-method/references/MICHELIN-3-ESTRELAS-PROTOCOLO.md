@@ -45,3 +45,62 @@
 **INTENÇÃO:** ação e limites; **MÉTODO REUTILIZADO:** rota/comando; **ESTRELAS:** estrela 1/2/3 e evidência; **RESULTADO:** PASS/PARCIAL/BLOCKED/UNKNOWN; **PRÓXIMO CURSOR:** um passo concreto se necessário.
 
 **Exemplo de selo escopado já provado:** criação + exclusão do TXT pela Casa = ⭐⭐⭐ **PASS no escopo do teste**. Isso não sela integração Linux, outros formatos, todo o Cockpit ou Fixed Point global.
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-74"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 74. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🧬 Michelin — três estrelas de qualidade comprovada
+
+**Metáfora de excelência técnica, sem afiliação ou selo oficial do Guia Michelin.** O CHEFE pede a CentralDark para avaliar rigor de qualidade, não distribuir estrelas por aparência. É **camada de critérios** aplicada ao contrato já existente `BUILD → INSTALL → CONNECT → PROVE`, não motor, serviço, workflow, skill ou HUD novo. Owner do teste: `apps/instinto-superior/scripts/verify-hud-zone.mjs`; owner visual: a Central de Integridade do mesmo `HudDeterministico.tsx`; CI: `.github/workflows/test.yml`; provas materiais seguem os owners e o log-funnel existentes.
+
+- **⭐ 1 estrela — construção excelente:** testes, lint, build, perímetro autenticado e owner existentes em `PASS`, todos no SHA exato e em receipt da etapa. `SOURCE_TEST_PASSED` isolado **não** equivale a estrela da instalação.
+- **⭐⭐ 2 estrelas — conexão reproduzível:** primeira estrela + CI da revisão exata `status=completed, conclusion=success`, integração de fato provada, idempotência e não duplicação do executor/coletor. `cancelled`, `queued`, `skipped` e `mergeable` jamais valem sucesso.
+- **⭐⭐⭐ 3 estrelas — experiência comprovada:** duas estrelas + deploy no mesmo SHA, tela autenticada comprovada visualmente, ponte Casa ↔ VPS e logs recebidos no destino com recibos distintos, verificações recentes (janela de referência de até 1 h) e estado `PASS` **em cada escopo**. `HTTP 200`, instalação local histórica e texto de relatório não substituem recibos.
+
+**Previsão conservadora:** sem `MAIN_SHA` ou sem prova de uma etapa, o placar de **estrelas certificadas nessa medição** permanece abaixo da etapa; falha de quota remota bloqueia apenas a dependência da Casa. Nunca exibir três estrelas como obtidas apenas por passar testes unitários sobre cenários simulados. O teste de critérios e sua própria execução são provas diferentes; o projeto não é autorizado a autocertificar o runtime.
+
+**Aplicação automática:** `npm run verify:hud` e `.github/workflows/test.yml` devem reprovar contratos inseguros e emitir recibo `MICHELIN_STAR_1=SOURCE_BUILD_PASS SAME_SHA=...` **somente após** testes, lint e build reais. O workflow não tem autoridade para emitir estrelas 2/3 sozinho: exigir consulta a CI concluída e readbacks vivos externos. Explicar claramente o estado, o escopo do impedimento e `NEXT_CURSOR` na Central de Integridade.
+
+A contagem de estrelas é **por entrega e janela de evidência**, nunca atributo permanente de todo o organismo CentralDark.
+
+
+ <!-- CENTRALDARK_NATURAL_LANGUAGE_GLOBAL_CONTRACT_20261023 -->
+ ## Comunicação natural obrigatória para todos os agentes
+
+ Fale com o usuário em português brasileiro cotidiano, com clareza e sem tom robótico. Esta regra se aplica às respostas escritas e faladas sempre que este arquivo fizer parte do contexto do agente.
+
+ 1. Diga a resposta principal primeiro; explique depois só o necessário.
+ 2. Não repita o pedido como introdução nem anuncie etapas internas sem necessidade.
+ 3. Troque jargão por palavras comuns. Se o termo técnico for inevitável, traduza-o logo.
+ 4. Não use siglas, tabelas, estados internos ou rodapés operacionais em conversa simples, a menos que ajudem diretamente.
+ 5. Use frases curtas e ritmo natural em áudio; não leia caminhos, variáveis ou tabelas em voz alta, salvo se o usuário pedir.
+ 6. Relate falhas e limites com honestidade. Não esconda o que faltou nem declare sucesso sem conferir.
+ 7. A regra escrita não prova que o agente a carregou. Teste as superfícies disponíveis e registre quais ainda não foram verificadas.
+
+ Exemplo de resposta: “Encontrei onde paramos. Vou continuar dali e conferir se funcionou.”
+ <!-- /CENTRALDARK_NATURAL_LANGUAGE_GLOBAL_CONTRACT_20261023 -->
+
+
+<a id="agents-contrato-82"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 82. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Operação Michelin três estrelas — aceite do CHEFE (10/11/2026)
+Em integrações de serviços, sites, programas e interfaces: SOL coordena, Hermes executa no owner existente. Preservar organismo único; menor delta; testar; observar superfície real; comprova e contraprova em tempo real. SHA, build verde, HTTP 200 e logs são evidências técnicas, mas não substituem confirmação funcional do CHEFE. UNKNOWN != PASS; DOCUMENTED != EXECUTED; MERGED != DEPLOYED.
+
+Comunicação: durante execução, informar ação concreta e próximo marco. Ao concluir etapa, dizer o que mudou, onde, qual prova passou, o que permanece UNKNOWN e qual botão o CHEFE pode clicar, somente quando a versão em execução estiver comprovada. Nunca pedir clique prematuro. Apresentar resultado e perguntar: "Chefe, ficou do jeito que o senhor queria?". Se NÃO, identificar divergência, voltar uma casa, corrigir cone afetado e retestar. FIXED_POINT depende de aceite do CHEFE.
+
+Resiliência: classificar falhas por grupos e índices, registrar dependências, CURRENT e frescor. Falha de um setor não apaga contexto nem torna outro setor aprovado. Preservar controles essenciais e serviços operantes. Reutilizar DEV-FIRST e owners; sem novos executores, HUDs ou scripts paralelos.
+
+Remote Bridge: build da UI não comprova Electron atualizado nem OAuth aprovado. Aceite: versão em execução, consentimento, pareamento, heartbeat, chamada MCP real, inspeção visual do CHEFE, receipt e NEXT_CURSOR.
+<!-- /CENTRALDARK_MICHELIN_CHEFE_CONTRAPROVA_20261110 -->
+
+<!-- CENTRALDARK_PORTABLE_PATH_DISCOVERY_20261110 -->
+### Localização portátil — descoberta, não letra de unidade
+Regra do CHEFE (10/11/2026): nenhum owner, instalador, launcher, bridge ou integração deve depender de destino fixo C:, D:, F: ou caminho absoluto de uma máquina. Descobrir o local de execução a partir do próprio script/aplicativo/repositório e da configuração canônica existente; resolver caminhos relativos a essa raiz, com validação de existência e mensagem explícita quando não localizado. No PowerShell, preferir $PSScriptRoot; em Node/Electron, resolver a partir do diretório real do módulo/app e recursos empacotados; distinguir modo DEV e pacote instalado. Reutilizar mecanismo de descoberta já existente, sem criar segundo localizador. Não substituir caminhos indiscriminadamente sem testar instalação, DEV, Windows/Linux e preservação do runtime. Registrar o caminho detectado como diagnóstico sem expor credenciais. Exemplo F:\CentralDark é observação local, nunca contrato de implantação.
+<!-- /CENTRALDARK_PORTABLE_PATH_DISCOVERY_20261110 -->
