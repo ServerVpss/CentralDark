@@ -149,9 +149,7 @@ export async function healthDeep(req, res) {
         const telegram = await checkTelegramSubsystem();
         const oauthOk = checkSecret("MCP_SESSION_SECRET").present
             && checkSecret("MCP_ADMIN_PASSWORD").present;
-        const githubOk = checkSecret("GITHUB_TOKEN").present
-            || checkSecret("GH_TOKEN").present;
-
+        const githubOk = checkSecret("GITHUB_TOKEN").present;
         const dependencias = [
             checkDependencia("mcp_catalog", summary.toolCount > 0, { toolCount: summary.toolCount }),
             checkDependencia("oauth", oauthOk, { secretsPresentes: oauthOk }),
@@ -209,3 +207,4 @@ function legivelTempo(seg) {
         partes.push(`${m}min`);
     return partes.join(" ");
 }
+//# sourceMappingURL=health-deep.js.map

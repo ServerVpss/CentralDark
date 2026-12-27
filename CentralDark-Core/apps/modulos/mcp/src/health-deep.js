@@ -154,8 +154,7 @@ export async function healthDeep(req, res) {
         const telegram = await checkTelegramSubsystem();
         const oauthOk = checkSecret("MCP_SESSION_SECRET").present
             && checkSecret("MCP_ADMIN_PASSWORD").present;
-        const githubOk = checkSecret("GITHUB_TOKEN").present
-            || checkSecret("GH_TOKEN").present;
+        const githubOk = checkSecret("GITHUB_TOKEN").present;
 
 
         const dependencias = [

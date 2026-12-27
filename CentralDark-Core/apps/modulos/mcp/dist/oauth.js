@@ -207,10 +207,14 @@ function accountGrantFields(grant) {
         } : {}) } : {};
 }
 export function getOwnerToolToken() {
-    // Reutiliza sessao gh somente apos OAuth admin autorizado; nao expor credencial.
+    // A conta administrativa autorizada usa primeiro o token canônico atual.
+    // Só sem token canônico configurado reutiliza a sessão gh; não expõe credencial.
+    const canonical = (process.env.GITHUB_TOKEN ?? "").trim();
+    if (canonical)
+        return canonical;
     if (ghCliAvailable())
         return GH_CLI_OWNER_MARKER;
-    return (process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN ?? process.env.MCP_OWNER_TOOL_TOKEN ?? "").trim();
+    return (process.env.MCP_OWNER_TOOL_TOKEN ?? "").trim();
 }
 function timingSafeEqualText(a, b) {
     const aa = Buffer.from(a);

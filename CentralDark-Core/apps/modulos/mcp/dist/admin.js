@@ -770,7 +770,7 @@ async function rodarE2EInterno({ comAdmin, cid }) {
         ok: !!code,
         status: authz.status,
         ms: authz.ms,
-        detalhe: code ? "code capturado automaticamente" : (authz.texto || authz.erro || "Falhou em emitir code; verifique MCP_ADMIN_PASSWORD/GH_TOKEN"),
+        detalhe: code ? "code capturado automaticamente" : (authz.texto || authz.erro || "Falhou em emitir code; verifique MCP_ADMIN_PASSWORD/GITHUB_TOKEN"),
     });
     if (!code) {
         falhouEm = "authorize";
