@@ -485,3 +485,40 @@ ULTIMO_PASS: "Etapa 3 real 2 projetos; etapa 2 busca 5 preservada, 159 e fingerp
 NEXT_CURSOR: "Publicar lote exato e reler, fiscalizar 29/29 e PR. A seguir, CHEFE determinou tratar AGENTS cap separadamente; retorno tardio SOL/Jarvis com parecer recuperado mas correção pendente. Não ampliar leitor para operações não provadas."
 FIXED_POINT: "APROVADO subescopo consulta de projetos; PENDENTE publicação/RASTRO e objetivo Gateway integral além das duas chamadas focalizadas."
 ```
+
+
+### PR #2332 — correção focal do limite AGENTS
+
+CHEFE autorizou o AGENTS conciso, apontando owners vigentes, sem cortar regra ou elevar cap. Correção de governança de entrada, separada do runtime MCP já aprovado. Não fechar CI inteiro por este delta; contraprova de carregamento no contexto 128k e guard original, preservar os outros gates.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-AGENTS-CAP-20261227"
+FINDING_ID: "CD-AGENTS-OWNER-PROGRESSIVE-READ-20261227"
+DATA_ISO: "2026-12-27T20:22:00Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA + leitores independentes"
+OWNER: "CentralDark-Core/AGENTS.md; Skill Mãe e owners existentes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "aa7eeab4035b944716a50bbba97e78bbc31661ac"
+HEAD_SHA: "6557185978af9e59b99747db625d16609fefd4da"
+BLOB_SHA: "8a629e642ef05d52bf06fe08cd8121839ea73565"
+ARQUIVO: "CentralDark-Core/AGENTS.md"
+LINHA: "Arquivo integral, entrada canônica, referências e vínculos consumidos"
+DESCOBERTA: "CI do PR #2332 acusa Core 181883 caracteres >32000; cadeia root+Core+descendente 202704 >30600. Teto real Core 9779."
+HIPOTESE: "AGENTS como índice nativo enxuto e regras nos owners existentes, leitura por intenção, preserva comportamento sem truncagem."
+CAUSA: "Acúmulo de 83 seções, muitas duplicadas ou históricas, acima do cap nativo; não elevar cap nem reduzir governança por corte cego."
+BASELINE_T0: "AGENTS Core 181883, root11946, maior descendente8875, cadeia202704, guard exit1. CI anterior também falha profile exports, shebang e literal caminho temporário; estes não são a causa do tamanho."
+MENOR_DELTA: "16 documentos existentes: AGENTS e Skill Mãe + 14 owners, 75 seções preservadas com âncoras e rebasing, 3 dedup exatos/5 pointers, 6 whitespace não significativo normalizados; 89 bindings críticos preservados. Históricos frequência AUTO/PR-mãe e ledger #175 segregados sem alterar política vigente."
+TESTE: "Guard nativo tamanho baseline FAIL→candidato PASS; 83/83 fontes, 75/75 migrações e 115/115 referências; loader real 128k 30420 chars, tails3/3 sem truncagem; diff check PASS, no_tmp PASS, portable-kernel/frequency/lineage251/portability PASS; auditoria independente."
+RESULTADO_T1: "AGENTS candidato 9529 caracteres, maior cadeia30350 (<30600), 250 caracteres de margem no Core, redução 94,76% do arquivo. Manifesto e hashes dos 16 paths exatos verificados; nenhuma alteração em runtime, guards ou cap."
+CONTRAPROVA: "Identidade/total-deploy/verify_repo_contract continuam falhando pela mesma ausência prévia de CLAUDE.md/workflow; entrada 22→19 erros baseline, sem novos; SOUL anchor já stale antes, não alegar fiscal global verde. Provas de tamanho, preservação e loader são escopos distintos, não consumo universal."
+EVIDENCIA_SHA256: "9de6192b9f64fa74b939fbca69d378d453629ce935b6d605ba7e671aaee39410"
+RECIBO: "Base relida https://github.com/ServerVpss/CentralDark/blob/6557185978af9e59b99747db625d16609fefd4da/CentralDark-Core/AGENTS.md ; candidato SHA 550aff5233c6f9d147dd0dfaa596ebb2c975efa2d332c3755232794685c9bd04, pacote SHA d607e8f2e33a321c266d625bc02c6d68f4b24d29880b4ec1e6cff0f2f8e32759, patch 7a8f884103de1386a1770d4bed8f6adb0c3e3b53d4feec8247679b05677bf8fb, migration manifest bb26b84cd8c5b4038d2012c7938dcd06655e4d717eaa2de010f37ff46991df06; CI anterior https://github.com/ServerVpss/CentralDark/actions/runs/52164659938."
+STATUS: "APROVADO tamanho e contraprovas focalizadas em candidato; publicação e CI do HEAD exato em verificação."
+DEPENDENCIAS: "BOOT/LEIA, RULES, SOUL, Skill Mãe e owners atuais; cap guard original, escopo por intenção, writer único e consumidores literais."
+ULTIMO_PASS: "Candidato 9529/30350, loader native 128k sem truncar, 83/75/115 provas, zero novos failures nos testes comparados; diff e no_tmp PASS."
+NEXT_CURSOR: "Publicar lote de 16 owners + recibo na MAIN, reler, fiscalizar 29/29 e atualizar PR sem merge. Conferir CI cap no HEAD exato; falhas independentes não são parte desta correção."
+FIXED_POINT: "PENDENTE readback/CI do HEAD novo e contratos globais preexistentes; aprovado tamanho e leitura nativa no candidato."
+```

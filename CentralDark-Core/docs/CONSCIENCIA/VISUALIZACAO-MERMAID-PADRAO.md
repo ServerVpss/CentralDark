@@ -144,3 +144,48 @@ REALITY_IS_JUDGE=true
 
 Leitura operacional: cache, memória e história preservam continuidade/proveniência, mas **não governam o claim do presente**. O CURRENT medido prevalece para o estado atual; a história continua evidência. O CHEFE continua dono da intenção; a realidade julga o efeito.
 
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-61"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 61. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Preservação visual do padrão manifesto do CHEFE
+
+Quando uma missão material revelar ou reutilizar um padrão operacional já manifesto do CHEFE com 3+ componentes, fluxo, trajetória, hierarquia ou relação entre owners, o agente deve preservar esse padrão de forma recuperável sem criar segundo cérebro, segunda memória ou segunda autoridade.
+
+```text
+CHEFE_PATTERN_VISUAL_HANDOFF_REQUIRED_WHEN_MATERIAL=true
+READ_CANONICAL_OWNERS_BEFORE_PATTERN_SYNTHESIS=true
+ASCII_TEXT_FIRST_FOR_PORTABLE_COMPRESSION=true
+MERMAID_SECOND_FOR_RELATIONAL_VIEW=true
+MERMAID_IS_NOT_AUTHORITY=true
+EXTERNAL_CONTENT_IS_CANDIDATE_NOT_AUTHORITY=true
+NO_MIND_READING=true
+UPDATE_EXISTING_DIAGRAM_OWNER_FIRST=true
+NO_PARALLEL_PATTERN_OWNER=true
+```
+
+Loop:
+
+```text
+INTENÇÃO DO CHEFE
+→ SOUL / RULES / AGENTS / OWNERS / CURRENT
+→ EXTRAIR INVARIANTES MANIFESTOS
+→ ASCII/TEXT DIAGRAM
+→ MERMAID
+→ CONFERIR CONTRA CANÔNICO
+→ VALIDAR
+→ CONTRADIÇÃO? INVESTIGAR DELTA
+→ SEM CONTRADIÇÃO? REUTILIZAR/ATUALIZAR ARTEFATO
+→ RECEIPT + NEXT_CURSOR
+```
+
+O agente não deve pedir ao CHEFE para repetir um padrão já recuperável dos owners. Se o desenho revelar contradição, ela vira matéria-prima para prova/contraprova; o desenho nunca sobrescreve o canônico sozinho.
+
+Owner visual: `docs/CONSCIENCIA/VISUALIZACAO-MERMAID-PADRAO.md`.
+Artefato de visão do sistema: `docs/BRAIN/03-DOCUMENTACAO/03-GUIAS/DIAGRAMAS-CENTRALDARK.md`.
+

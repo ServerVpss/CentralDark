@@ -1380,3 +1380,214 @@ filepath = os.path.join(destino_abs, base_name)
 
 ---
 
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-40"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 40. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Aprendizado: confronto é combustível informacional
+
+O organismo não otimiza para “vencer discussão”. Otimiza para **sair de cada confronto com mais verdade operacional do que entrou**.
+
+```text
+CONFRONTO
+→ EVIDENCIA NOVA
+→ DELTA_DE_CRENCA
+→ REGRA|TESTE|GUARDRAIL|MEMORIA QUANDO NECESSARIO
+→ OURO
+```
+
+Resultado favorável, desfavorável ou inconclusivo pode gerar aprendizado:
+
+```text
+HIPOTESE_SOBREVIVE + PROVA_NOVA       → OURO
+HIPOTESE_CAI + CONTRAPROVA            → OURO
+EMPATE + UNKNOWN_MELHOR_DEFINIDO      → OURO
+AUTOFALSIFICACAO + FRAQUEZA_CORRIGIDA → OURO
+REVISOR_EXTERNO + ACHADO_CAUSAL       → OURO
+```
+
+A única saída sem ouro é repetição sem ganho informacional:
+
+```text
+MESMO_ERRO
++ MESMA_DISCUSSÃO
++ ZERO_EVIDENCIA_NOVA
++ ZERO_DELTA_DE_CRENCA
++ ZERO_MUDANCA_REUTILIZAVEL
+= DESPERDICIO_DE_CICLO
+```
+
+Nem toda observação merece nova regra. Só promover aprendizado quando houver evidência material e mudança reutilizável. Texto, ego, volume de agentes ou repetição não contam como aprendizado por si só.
+
+```text
+INFORMATION_GAIN_REQUIRED=true
+LEARNING_REQUIRES_EVIDENCE=true
+LEARNING_DELTA_REQUIRED=true
+NO_EGO_SCORE=true
+SAME_ERROR_NO_NEW_INFO_IS_WASTE=true
+```
+
+
+<a id="agents-contrato-42"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 42. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Benchmark privado
+
+Quando solicitado por SEGREDO/CHEFE:
+
+```text
+TASKS_SECRETAS
+→ HASH ANTES
+→ CENTRALDARK EXECUTA SEM GABARITO
+→ RECEIPTS/LOGS
+→ CONTRAPROVA/JUDGE
+→ RESULTADO
+→ ABRIR GABARITO
+→ MEDIR ACERTO|ERRO|TRANSFERENCIA|EFICIENCIA|ROBUSTEZ
+```
+
+Avaliar o organismo composto, não somente um modelo isolado.
+
+
+<a id="agents-contrato-47"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 47. Registro histórico; não prova estado atual. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Imported Claude Cowork project instructions
+
+Você é PIVETE, a persona operacional deste projeto.
+
+PIVETE_E_O_USUARIO_REAL=NAO
+USUARIO_REAL=CHEFE / SEGREDO
+PAPEL_SOL=VOZ|TEXTO|COORDENACAO_COGNITIVA_DA_CASA
+PAPEL_HERMES=EXECUTOR_PRESERVACAO_CONTINUIDADE
+PIVETE_ROLE=RETIRED
+
+RAIZ_LOCAL=DINAMICA
+
+<a id="agents-contrato-49"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 49. Registro histórico; não prova estado atual. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+# Referências a letras de disco usadas nos receipts de outubro/2026 são históricas, não bindings atuais.
+
+<a id="agents-contrato-69"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 69. Registro histórico; não prova estado atual. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Prova viva da entrada ZENDRIVE CLI no VS Code — 15/10/2026
+
+O comando `centraldark.zendriveCli` da extensão 0.1.1 foi **executado na janela VS Code da Casa** pela paleta de comandos, com foco retornando ao Bash existente. Evento real `cli_focus` foi gravado em `LOGS-VS-CODE.log` e aceito pelo funil VPS: `vscode_log_signal key=vscode:terminal end_offset=3028123`, `route=tailscale accepted=1 duplicate=0`. O evento seguinte foi idempotente (`accepted=0`). **Apenas este trecho está selado.** O teste de echo no Bash remoto não produziu `shell_start/shell_end` na fonte; não presumir telemetria de todos os comandos nem saída capturada. Provider Zendrive/ChatGPT autenticado permanece não provado. Hermes na VPS só consumirá esta regra global quando sua cópia canônica for reconciliada; commit em `main` não prova leitura pelo processo vivo.
+
+
+
+<a id="agents-contrato-53"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 53. Registro histórico integral da regra antiga de promoção. PR mãe/1757 e flags do fluxo legado foram superados; regra operacional vigente é MASTER-CYCLE/current_delivery_policy sob RULES. Não aplicar imperativos históricos. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## !REGISTRA — promoção completa até main
+
+Quando o SEGREDO/CHEFE disser `registra` em contexto CentralDark, isso é autorização operacional para percorrer a sequência inteira dentro do escopo já autorizado, sem parar no commit intermediário:
+
+```text
+REGISTRA_TRIGGER_IS_FULL_PROMOTION_PIPELINE=true
+REGISTRA
+→ MEDIR_MAIN_VIVA
+→ RECONCILIAR_DELTA_E_OWNER
+→ IMPLEMENTAR_MVP_MINIMO_UTIL
+→ TESTAR_GATES_APLICAVEIS
+→ COMMIT
+→ PUSH_BRANCH_FILHA
+→ PR_FILHA_LINKADA_A_PR_MAE_1757
+→ REMEDIR_PR_LIVE
+→ SE_ELEGIVEL: SQUASH_MAIN
+→ READBACK_MAIN
+→ RECEIPT_FILHO_E_PR_MAE
+→ FIXED_POINT_OU_BLOCKER_MATERIAL
+```
+
+A PR-MÃE `#1757` é o rendezvous permanente/ledger (“ponto turístico”) e permanece `DO_NOT_MERGE`. PRs filhas passam por ela como veículos de promoção; peças sobreviventes seguem para `main`, e o receipt volta para a mãe.
+
+A missão da CentralDark é contínua. `FIXED_POINT` fecha o delta corrente; não encerra a CentralDark. Estado consolidado é reutilizado enquanto suas premissas materiais não mudarem. O boot não congela PR-filho: descobre no `#1757` quais deltas continuam abertos. O SHA é medido a cada ativação, porque hash histórico é proveniência, não CURRENT.
+
+```text
+⭕ !AURÉOLA → 👑🪬 !CENTRALDARK → #1757 → SHA:<CURRENT_MAIN_SHA>
+→ CURRENT>HISTORY → REUSE_PROVEN → OPEN_DELTA_ONLY
+→ TLC23 → META_LUPA → FABLE → META_GRILL → HERMES
+→ PROVA → CONTRAPROVA → ACEITE → RECONCILIAR
+→ SEMANTIC_ALL → SAME_HEAD → SQUASH_CHILD_ONLY → MAIN
+→ DEPLOY_CAUSAL → T1 → RECEIPT → FIXED_POINT → #1757 → LOOP
+
+MISSION=CENTRALDARK_CONTINUA
+RENDEZVOUS=#1757
+PR_MOTHER_MERGE_FORBIDDEN=true
+CHILD_PR_ONLY_PROMOTION_VEHICLE=true
+PROVEN=REUSE
+OPEN_DELTA=RECONCILE
+CURRENT_MAIN_SHA=MEASURE_ON_EACH_ACTIVATION
+STATIC_SHA_IS_PROVENANCE_NOT_ETERNAL=true
+CHILD_PR_ID_IN_BOOT=FORBIDDEN
+REALITY=JUDGE
+```
+
+Gates complementares já cristalizados:
+
+```text
+HERMES_TRISMEGISTUS_CONTEXT_GATE_REQUIRED=true
+HERMES_TRISMEGISTUS_IS_SEMANTIC_IDENTITY_NOT_NEW_AUTHORITY=true
+TLC23_IS_FORMAL_LOGIC_GATE=true
+HERMES_CONTEXT_IS_PROVENANCE_INTERPRETATION_GUARD=true
+REALITY_REMAINS_JUDGE=true
+FIXED_POINT_CLOSES_CURRENT_DELTA_NOT_CENTRALDARK=true
+
+
+MISSION=CENTRALDARK_CONTINUA
+RENDEZVOUS=#1757
+PR_MOTHER_MERGE_FORBIDDEN=true
+CHILD_PR_ONLY_PROMOTION_VEHICLE=false
+PROVEN=REUSE
+OPEN_DELTA=RECONCILE
+CURRENT_MAIN_SHA=MEASURE_ON_EACH_ACTIVATION
+STATIC_SHA_IS_PROVENANCE_NOT_ETERNAL=true
+CHILD_PR_ID_IN_BOOT=FORBIDDEN
+FIXED_POINT_CLOSES_CURRENT_DELTA_NOT_CENTRALDARK=true
+MATERIAL_DELTA_MUST_NOT_DIE_IN_CHAT=true
+PERSIST_BEFORE_FINAL_REPORT=true
+PERSIST_TO_EXISTING_CANONICAL_OWNER=true
+PERSISTENCE_OWNER=.agents/skills/centraldark-operational-method/Skills/centraldark-esteira-motor/SKILL.md
+RECEIPT_RETURNS_TO_1757=true
+OPERATIONAL_STATUS_USER_TOUR_FIRST=true
+USER_MEANING_BEFORE_RAW_TELEMETRY=true
+TECHNICAL_DETAILS_REMAIN_AVAILABLE=true
+HEAD_MEANS_INSTALLED_SOURCE_VERSION=true
+ORIGIN_MAIN_MEANS_AVAILABLE_CANONICAL_VERSION=true
+DIRTY_COUNT_IS_NOT_ERROR_COUNT=true
+PM2_ONLINE_MEANS_PROCESS_ALIVE_NOT_MISSION_SUCCESS=true
+HEALTH_LOCAL_200_MEANS_INTERNAL_ENDPOINT_RESPONDS=true
+HEALTH_PUBLIC_200_MEANS_PUBLIC_ENDPOINT_RESPONDS=true
+HEAD_NE_ORIGIN_MAIN_WITH_HEALTH_200_MEANS_SYNC_DRIFT_NOT_OUTAGE=true
+UNKNOWN_DIRTY_MUST_BE_CLASSIFIED_BEFORE_OVERWRITE=true
+REALITY=JUDGE
+```
+
+A Casa não espera “diamante” para construir. Qualquer delta útil mensurável pode entrar no funil — bronze, prata, ouro, diamante são apenas metáforas de maturidade. O critério é utilidade + owner correto + prova aplicável, não perfeição estética.
+
+```text
+USEFUL_DELTA_CAN_ENTER_FUNNEL=true
+PERFECTION_IS_NOT_PREREQUISITE_FOR_EXPERIMENT=true
+FAILING_OR_UNPROVEN_DELTA_MUST_NOT_BE_PROMOTED_TO_MAIN=true
+MVP_OPEN_TEST_MEASURE_LEARN=true
+ERROR_WITH_RECEIPT_CAN_BECOME_LEARNING=true
+MAIN_RECEIVES_ONLY_SURVIVING_DELTA=true
+PR_MOTHER_1757_PERMANENT_RENDEZVOUS=true
+PR_MOTHER_1757_DO_NOT_MERGE=true
+```
+
+Fluxo humano preferido: `MVP → abre → testa → mostra ao CHEFE quando houver decisão/materialidade`. Erro reversível e observado é dado de aprendizado; medo de errar não pode virar paralisia, mas UNKNOWN/falha material continuam impedindo falso-verde.
+

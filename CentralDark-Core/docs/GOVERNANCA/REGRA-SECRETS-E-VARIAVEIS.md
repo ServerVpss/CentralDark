@@ -116,3 +116,68 @@ Não ecoar por padrão; se o CHEFE pedir, exibir somente no chat privado autenti
 Não levar valor para GitHub/log persistente.
 Runtime/cofre autorizado pode usar/preservar quando a missão exigir.
 Rotacionar depois quando aplicável.
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-12"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 12. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🔐 Secrets — regra global
+Owner: `docs/GOVERNANCA/REGRA-SECRETS-E-VARIAVEIS.md`
+
+```text
+SECRET_SEEN != BLOCKER
+ASK_SANITIZED_COPY_BEFORE_WORK=false
+DO_NOT_ECHO_SECRET_VALUE=true
+DO_NOT_COMMIT_SECRET_VALUE=true
+AUTHORIZED_RUNTIME_MAY_USE_SECRET=true
+AUTHORIZED_VAULT_MAY_PRESERVE_SECRET=true
+ACCIDENTAL_EXPOSURE_ACTION=ROTATE_POST_ONLINE
+LOCAL_TOOL_DENIAL != GLOBAL_BLOCKER
+BLOCKER_MUST_NAME_EXACT_TOOL_OR_LAYER=true
+AUTHORIZED_ALTERNATE_ROUTE_BEFORE_HUMAN_BLOCKER=true
+```
+
+**Gatilhos MVP/teste autorizado (16/11/2026):** `estamos em MVP`, `em teste`, `não é nada oficial`, `autonomia executa teste autorizado` e `criar senhas quando pedir` acionam a receita em [REGRA-SECRETS-E-VARIAVEIS.md](REGRA-SECRETS-E-VARIAVEIS.md#mvp-e-teste-autorizado--autonomia-sem-bloqueio-artificial-16112026). Em sistema autorizado do CHEFE, executar teste reversível e entregar usuário/senha **de demonstração gerados** no chat privado quando solicitado; não exigir escolha de senha humana como etapa vazia. `SENHA_GERADA != CONTA_CRIADA != LOGIN_TESTADO`; preservar fronteiras de produção, terceiros e publicação de segredos.
+
+Texto legado conflitante perde para o owner canônico.
+<!-- /CENTRALDARK_SECRET_MVP_POLICY_V1 -->
+
+
+
+<a id="agents-contrato-20"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 20. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Secrets globais — REUSE_BEFORE_CREATION
+
+Toda superfície atual ou futura da CentralDark herda o contrato global de secrets do mesmo CORE.
+
+```text
+NEED_SECRET
+→ MEASURE_EXISTING_OWNER
+→ SEARCH_REPOSITORY_SECRETS
+→ SEARCH_/root/CentralDark/secrets
+→ SEARCH_RUNTIME_BINDINGS
+→ REUSE_MATCHING_EXISTING
+→ BIND_EXISTING_OWNER
+→ TEST
+→ RECEIPT
+
+NO_EQUIVALENT
+→ CREATE_MINIMUM_SECRET
+```
+
+`/root/CentralDark/secrets` é o cofre canônico. `/root/secrets` pode existir como entrada de compatibilidade/credencial operacional, mas não vira segundo cofre. Repository Secrets existentes e futuros são capacidades reutilizáveis por nome/owner; valores nunca entram no Git.
+
+
+<a id="agents-contrato-44"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 44. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Arquivos sensíveis
+
+Não ler, copiar, publicar ou usar valores de `.env`, `secrets/`, `tokens/`, `sessions/`, `.ssh/`, chaves privadas, cookies ou connection strings como contexto sem necessidade/autorização específica. Nunca reproduzir valores.

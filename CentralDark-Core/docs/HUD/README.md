@@ -629,3 +629,134 @@ A GenUI apresenta tudo em linguagem humana, sem alterar a arquitetura técnica.
 - Casa: `CASA_BRIDGE_TOKEN_NOT_CONFIGURED`; ponte: `TAILSCALE_OAUTH_BROKER_UNREACHABLE`.
 - conclusão: `SOURCE_READBACK=PASS`; `COCKPIT_RUNTIME_CONSUMPTION=UNKNOWN`; `WORKFLOW_STARTUP=QUEBRADO`; não atribuir o startup failure ao delta sem evidência causal.
 - `NEXT_CURSOR=RESTORE_WORKFLOW_STARTUP_OWNER → VALIDATE_COCKPIT_RUNTIME_CONSUMPTION → RECONCILE_CASA_BRIDGE`.
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-01"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 1. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## HUD operacional — detalhes sob pedido, conversa natural por padrão
+
+<!-- CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+**!EVOLVE — continuidade por execução:** aplicar [RULES.md — EVOLVE](../../RULES.md#evolve) e [receita EVOLVE da Skill Mãe](../../.agents/skills/centraldark-operational-method/references/AUTO-MELHORIA-COM-PROVA.md#evolve). Na saída material, rever cristais pertinentes, medir ganho/regressão com baseline comparável, reconciliar leituras paralelas com um escritor e guardar aprendizado útil comprovado; registrar pendência localizada e próximo cursor. Sem ganho, NOOP_JUSTIFIED. Não repetir provas válidas nem transformar hipóteses em PASS.
+<!-- /CENTRALDARK_EVOLVE_CRISTALIZACAO_INCREMENTAL_20261204 -->
+<!-- CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+**Agente dentro ou fora do repositório:** checkout, GitHub e MCP próprio usam o mesmo BOOT → LEIA → RULES → Skill Mãe pertinente. Reusar a [retomada em lotes seguros](../../RULES.md#retomada-em-lotes-seguros) em limites de despacho: reconciliar HEAD e recibos, fracionar só trabalho faltante, confirmar ref/arquivos; preservar autoridade e quotas.
+<!-- /CENTRALDARK_CONNECTOR_BATCH_RESUME_20261204 -->
+<!-- CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+**Decomposição e aceite antes do enxame:** aplicar [RULES.md — especificação](../../RULES.md#especificação-antes-da-delegação) e [DNA de critérios](../../.agents/skills/centraldark-operational-method/references/CORPUS-03-CONTRATOS-E-GATES-20261030.md#hereditary_criterion_dna--goalintent-fractal-no-owner-existente). O coordenador responde pela especificação fiel e entrega aos especialistas o aceite pai escrito; eles podem refinar, não mudar o problema. Tarefas pequenas, owner/escritor único, teste automatizado pertinente antes de merge no mesmo HEAD. Respeitar as fronteiras humanas de segredo, migração de produção e exclusão. Sem ambiguidade material, executar diretamente, sem microaprovação.
+<!-- /CENTRALDARK_SPEC_ACCEPTANCE_BEFORE_SWARM_20261204 -->
+
+
+
+<!-- CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
+**🗺️ Mapa visual semântico — 19/11/2026:** O método da Gramática SOL rege os textos humanos de todos os agentes: 🧾 COMPROVANTE, 🧪 TESTES, 🔎 CONFERÊNCIA, ⛔ O QUE ESTÁ IMPEDINDO, 👉 O QUE FAZER AGORA, etc., conforme pertinência. Não expor NEXT_CURSOR como título. Fonte de como formular: `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`; apresentação: `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md`; símbolos: `docs/CONSCIENCIA/PADRAO-EMOJIS.md`. `UNKNOWN` não vira aprovação. Aplicar só as seções necessárias e preservar formatos técnicos.
+<!-- /CENTRALDARK_MAPA_VISUAL_SEMANTICO_20261119 -->
+
+<!-- CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
+**🗣️ Comunicação obrigatória dos agentes:** toda resposta humana herda a Gramática SOL + a Skill Mãe operacional, com português claro, títulos cotidianos, espaçamento entre assuntos e emojis contextuais, nunca paleta fechada. Divisores `---` somente entre temas distintos; resposta curta não vira relatório. Em comprovantes, usar “Resultado: APROVADO/PENDENTE/FALHOU”, “Arquivo na versão principal” e “Código de verificação”, preservando IDs reais, SHA, caminhos, provas e estados técnicos. A regra está nos owners `docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOL-GRAMATICA-DE-ENSINO.yml`, `docs/CONSCIENCIA/PADRAO-RESPOSTA-SEGREDO-CHEFE.md` e `.agents/skills/centraldark-operational-method/SKILL.md`; **não criar outro contrato** nem declarar consumo sem teste.
+<!-- /CENTRALDARK_COMUNICACAO_PTBR_VISUAL_OBRIGATORIA_20261121 -->
+
+
+<!-- CENTRALDARK_MINIMUM_COMMIT_SYNC_RULE_20261107 -->
+**REGRA FIXA DO CHEFE — NENHUM DELTA SEM COMMIT; CASA SEM ATRASO:** toda alteração útil, por menor que seja, deve ser registrada no owner existente e receber commit específico, publicação na `main` conforme proteções e leitura de confirmação. Nunca encerrar um ciclo como sincronizado enquanto o checkout da Casa estiver com commits atrás da `main`.
+
+**SEQUÊNCIA OBRIGATÓRIA:** `INTENÇÃO → OWNER EXISTENTE → MENOR DELTA → CASA/OWNER (quando acessível) → TESTE/CONTRAPROVA → COMMIT MÍNIMO → PUSH MAIN → RECONCILIAR CASA COM MAIN → READBACK DO MESMO CONTEÚDO/SHA → RECEIPT → NEXT_CURSOR`. Arquivo gravado não equivale a commit; commit não equivale a push; GitHub atualizado não equivale ao checkout local sincronizado.
+
+**TRAVA DE PRESERVAÇÃO:** se o checkout tiver trabalho local de outros owners, conflitos, processo Git ou `.git/index.lock`, não executar `reset --hard`, `clean`, stash destrutivo, remover lock às cegas nem forçar pull. Preservar alterações, medir a causa, reconciliar com segurança e manter `CASA_MAIN_SYNC=PENDING/BLOCKED` até prova real. Nunca marcar 🟢 por intenção, cabeçalho ou histórico. Sem branch, writer, arquivo, HUD ou arquitetura paralelos quando o owner existente atende.
+<!-- /CENTRALDARK_MINIMUM_COMMIT_SYNC_RULE_20261107 -->
+
+GATILHOS: `!HUD`, `#HUD`, `!CENTRALDARK` (quando o contexto pedir HUD). CHEFE pode chamar o mesmo HUD em qualquer conversa/agente com acesso a este repo; sem acesso, informar `HUD_SOURCE=UNKNOWN` e pedir o checkpoint, nunca afirmar sincronizacao automatica. Este protocolo usa AGENTS.md e a Skill Mae existentes; NAO cria segundo aplicativo, estado, reconciliador ou arquitetura.
+
+RENDERIZACAO: responder primeiro ao CHEFE em português natural, sem siglas ou quadro obrigatório. Exibir quadro monoespaçado `┌─┐│├┤└─┘` somente quando o CHEFE solicitar HUD, auditoria ou relatório técnico completo. Neste caso preservar todos os quesitos, evidências, responsáveis e campos do MESMO inventário. Campos internos permanecem em registros e scripts, não devem ser ditados no chat/voz por padrão. Herdar a cláusula de fala humana da SOUL e o owner de apresentação existente; não criar segundo HUD.
+
+ESTADOS: 🟢 PROVADO no escopo declarado; 🟡 PENDENTE/UNKNOWN sem contraprova; 🔴 FALHOU com erro observado; ⚪ FUTURO. `CODIGO_ENCONTRADO != SERVICO_ATIVO`; `TESTE_EXISTE != TESTE_PASSOU`; `DOCUMENTADO != EXECUTADO`; `LOCAL != PUBLICADO`. Manter semaforo e textos historicos ate prova do quesito; descubrimentos parciais vao em evidencias/recibo sem promover status. Nunca omitir informacao apenas para compactar o quadro.
+
+CONTINUIDADE: nova mensagem e DELTA da missao atual. Quando CHEFE mudar/encerrar a missao, manter registro de missao anterior e suas evidencias no owner ja existente; atualizar o MESMO registro técnico com nome, quesitos e cursor da nova missao; exibir quadro somente se solicitado; nao transportar status verde de uma missao para outra. `HUD_FORMAT=APPROVED` registra aprovacao de apresentacao; `MISSION_FIXED_POINT` exige contraprova e aceite do CHEFE. Registros historicos nao sao estado ao vivo.
+
+FONTE/HANDOFF: recuperar checkpoint de execucao verificado no owner `scripts/hermes/verified-checkpoint.py` via `scripts/hermes/centraldark-entry.py` (`current.json`/`events.jsonl` fora do Git); depois conferir o recibo documental em `docs/HUD/README.md` e respeitar `scripts/centraldark-inventory-reconcile.sh`. O mais recente por tempo nem sempre e a missao ativa do CHEFE; confrontar INTENCAO+MISSION+RECEIPT_SHA+NEXT_CURSOR e estado vivo, nunca escolher so por data. Em novo chat sem acesso a arquivos, reconstruir quadro apenas com contexto disponivel e marcar verificacoes atuais UNKNOWN. Escritas: caminho + readback local; commit SHA + link + readback remoto apenas se realmente publicado. SEM AUTO-PUBLICAR/SEM SOBRESCREVER DELTAS.
+**LEITURA INTERCHATS DO FUNIL (!HUD / #HUD, 14/11/2026):** no mesmo protocolo, antes de responder com o estado da missao, localizar dinamicamente o unico PR aberto com `CENTRALDARK_HUD_FUNNEL_CONTINUITY` (sem fixar #1977), consultar sua conversa GitHub por `GET /repos/ServerVpss/CentralDark/issues/{PR}/comments?per_page=100&page=N`, paginando e preservando o autor/URL/id/data do recibo. Selecionar **somente** comentarios de missao com `<!-- CENTRALDARK_HUD_MISSION_ID:IDENTIFICADOR_ESTAVEL -->` (aceitar o marcador legado Halo `CENTRALDARK_HUD_REMOTE_AGENT_HALO_PENDING_20261114_COMMENT`). Confrontar MISSION_ID/intencao do CHEFE com o checkpoint Hermes verificado em `scripts/hermes/centraldark-entry.py`, o corpo do PR da missao e o estado vivo; nao escolher o comentario mais novo de outra missao por conveniencia. O mesmo owner `apps/instinto-superior/src/lib/sync.functions.ts#lerHudVigente` deve mostrar no HUD da UI comentario, estado declarado, checklist, prova e NEXT_CURSOR; comentario nao equivale a execucao.
+
+**ESCRITA DE STATUS / CHECKBOX:** a cada mudanca material, o writer autorizado registra no **mesmo PR de missao** o estado comprovado e atualiza o item correspondente no funil; para continuar a conversa, pode publicar novo recibo com o **mesmo MISSION_ID** (sem apagar o anterior). Marcar `[x]` somente com escopo, SHA, teste/contraprova, URL, autor e data verificados; nao marcar pela simples afirmacao de outro agente. Quando a mudanca for apenas rastro de missao, um comentario/edicao de PR com readback e suficiente; somente codigo/docs materialmente alterados exigem commit do owner. Nao inserir estado corrente no README historico, nao criar outro ledger, nao substituir o checkpoint local do Hermes e nunca alegar `HUD_RUNTIME_PASS` sem leitura no Cockpit publicado. Mais de um funil ou missao sem identidade unica = `UNKNOWN/BLOCKED`, nao falso PASS. A origem humana `C:\Users\Administrador\Downloads\PROMPT_METODO_PIVETE.md` foi consultada em 14/11 para a receita ler → validar → agir no minimo → provar → registrar → retomar o fio; nao replicar essa pasta para novos agentes.
+
+<!-- /CENTRALDARK_MISSION_HUD_FIXED_PROTOCOL -->
+<!-- CENTRALDARK_SOL_RESPONSE_GENUI_V12_20261109 -->
+
+<a id="agents-contrato-15"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 15. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🔒 HUD único — entrada canônica obrigatória (CHEFE 09/10)
+
+Owner de conteúdo: [HudDeterministico do Cockpit](../../apps/instinto-superior/src/components/central/HudDeterministico.tsx) em `ServerVpss/CentralDark@main`, conforme `hud_first_gate()` de `scripts/trigger-fabric/centraldark_full_trigger_boot.py`. A continuidade segue [docs/HUD/README.md](README.md). O HTML anterior foi retirado da árvore em `a29dacd4c40fcdabd49c5559d56eae4b7d6c0488`; sua [fonte histórica fixada](https://github.com/ServerVpss/CentralDark/blob/0f2b35f390a8f45330bd31a95aec355e1c58621c/docs/HUD/HUD.html) permanece ligada ao [inventário de migração](../../apps/instinto-superior/src/data/hud-migration.snapshot.json), que declara `full_migration_proven=false`. A presença do componente não comprova migração integral ou consumo no runtime. Esta é uma obrigação **causal de confiança do control plane**, sem segundo painel.
+
+```text
+GLOBAL_HUD_FIRST_MAIN_VPS_FAIL_CLOSED=true
+CANONICAL_HUD=apps/instinto-superior/src/components/central/HudDeterministico.tsx@main
+VPS_HUD_PROJECTION=EXPLICIT_CENTRALDARK_HUD_RUNTIME_PATH_ONLY
+READ_HUD_BEFORE_CENTRALDARK_GOAL=true
+MAIN_LIVE_HEAD_REQUIRED=true
+MATERIALIZED_BYTES_SHA256_MUST_MATCH_MAIN=true
+MISSING_OR_MISMATCHED_HUD=FAIL_CLOSED_FOR_NEW_CANONICAL_EXECUTION
+UNKNOWN_NEVER_PASS=true
+SCREENPIPE_KYLIN_OPTIONAL_FAILURE=PLACA_NO_HUD_AND_CONTINUE_UNAFFECTED
+OLD_HEALTHY_PROCESSES_NOT_KILLED_BY_GATE=true
+```
+
+**Ordem:** ler o componente do Cockpit no commit remoto vivo de `main` e confrontar o blob com o checkout, pelo gate existente. Espelho de runtime só é considerado quando informado explicitamente em `CENTRALDARK_HUD_RUNTIME_PATH`; nesse caso, conferir existência e bytes com a mesma fonte. A antiga projeção HTML na VPS é proveniência histórica, não destino presumido. Só com readback `PASS` do gate permitir **novo** boot, Goal de execução e promoção de deploy; a prova funcional da interface continua exigida para alegar consumo no runtime. Não tratar um `HTTP 200`, um `git HEAD` igual ou um arquivo existente como prova substituta. Gate reprovado não concede acesso administrativo, não autoriza sobrescrever checkout dirty, não mata serviços já vivos e não impede investigação/leitura para repará-lo. Com fonte íntegra, erros opcionais exibem **placa própria com motivo, prova, owner, receita e NEXT_CURSOR**, aproveitando a seção existente `Missões — clica, copia, cola onde for resolver`; não criam nova arquitetura. Uma superfície não ligada a esse gate permanece `UNKNOWN` — nunca declarar aplicação global comprovada só pelo documento.
+
+<!-- CENTRALDARK_HUD_FERIDA_PLACA_MVP_V1 -->
+
+<a id="agents-contrato-16"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 16. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🩹 HUD único — ferida, placa, receita e continuidade
+
+**Owner existente:** [HudDeterministico do Cockpit](../../apps/instinto-superior/src/components/central/HudDeterministico.tsx), com continuidade em [docs/HUD/README.md](README.md). Regra operacional de todas as superfícies e agentes que leem/escrevem status no HUD, sem criar outro HUD, serviço, gate ou contrato paralelo.
+
+```text
+YELLOW_OR_FAIL_OR_UNKNOWN_OR_PENDING -> VER_PENDENCIA_REQUIRED
+PLACA -> ESTADO + ROTA + OWNER + ARQUIVO + LINHA + ERRO + PROVA + NEXT_CURSOR
+NO_MEASURED_LINE_OR_ROUTE -> UNKNOWN
+CLICK_VER_PENDENCIA -> SHOW_CAUSE_AND_LOCATION
+PLACA_OPEN -> ACEITAR_MISSAO_COPIAR_RECEITA
+RECIPE -> INTENCAO + CURRENT + OWNER + FALHA + PROVA + MENOR_DELTA + TESTE + READBACK + NEXT_CURSOR
+APP_FALHOU != SISTEMA_INTEIRO_FALHOU
+OPERATIONAL_GATE_FAIL -> LOCAL_PLAQUE + CONTINUE_INDEPENDENT_ROUTES
+NO_DUPLICATE_PANEL=true
+NO_DUPLICATE_CAPTURE=true
+SECURITY_AND_AUTHORIZATION_STILL_REQUIRED=true
+UNKNOWN != PASS
+MERGED != DEPLOYED
+```
+
+Não inventar rota, linha ou causa. Se uma operação dependente não pode prosseguir, ela recebe placa específica; outras capacidades seguem. A opção de copiar missão jamais executa mudanças automaticamente nem dá autorização nova. Antes de adicionar controle, reutilizar o botão, o owner, a lista Missões e os fluxos já existentes. Contraprova em navegador e readback são a evidência de UI, não saúde global.
+<!-- /CENTRALDARK_HUD_FERIDA_PLACA_MVP_V1 -->
+
+
+<a id="agents-contrato-75"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 75. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🔒 Registro técnico de execução — FIX POINT
+
+Os campos abaixo pertencem ao avaliador técnico e às chamadas delegadas, não são um cabeçalho que o CHEFE precise ler em toda resposta. A verificação de dez critérios continua exigida quando aplicável; conversa humana permanece natural.
+
+FIXED_POINT_EXECUTION_HEADER_REQUIRED=true
+FIXED_POINT_EXECUTION_HEADER_OWNER=scripts/lupa/horn-reuse-fixed-point.mjs#validateFixedPointExecutionHeader
+FIXED_POINT_EXECUTION_HEADER_BUILDER=scripts/lupa/horn-reuse-fixed-point.mjs#buildFixedPointExecutionHeader
+FIXED_POINT_TEN_EVALUATOR=scripts/lupa/horn-reuse-fixed-point.mjs#evaluateFixedPointTen
+FIXED_POINT_HEADER_APPLIES_TO=ALL_CURRENT_AND_FUTURE_AGENTS
+FIXED_POINT_HEADER_PHASES=ENTRY|MATERIAL_DELTA|EXIT
+FIXED_POINT_HEADER_REQUIRED_CRITERIA=OWNER_UNIQUE|LOCKS_PRESERVED|MCP_PUBLIC_HEALTH|ONE_HEART_FRESH|SCREENPIPE_CURRENT|AIONUI_STDIO_CURRENT|LOG_PRIVACY_CURRENT|CHECKOUT_MAIN_SYNC|FORENSIC_FRESHNESS|RECEIPT_PRESENT
+FIXED_POINT_HEADER_MISSING=INVALID
+FIXED_POINT_HEADER_WITHOUT_TEN_CURRENT_ATTEMPTS=NOT_USED
+FIXED_POINT_HEADER_UNKNOWN_WITH_ATTEMPT_REF=USED_WITH_GAPS
+FIXED_POINT_HEADER_ALL_TEN_PASS_AND_GOAL_RECEIPT=USED_AND_FIXED_POINT
+HEADER_TEXT_OR_BADGE_ALONE_IS_NOT_EXECUTION_PROOF=true
+UNKNOWN_IS_NOT_PASS=true
+ACTION_IS_NOT_PROOF=true

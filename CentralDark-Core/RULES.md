@@ -1495,3 +1495,677 @@ FULL_PDF_ALGORITHM_CONFORMANCE=NOT_PROVEN
 **Aplicação no boot e no delta atual:** `RULES.md → CC2003_RULE → OWNER_EXISTENTE → EXECUTION_FIRST_PROTOCOL → PROVA → CONTRAPROVA → RECEIPT`. Usar as regras de portabilidade imediatamente acima para resolver referências no ambiente corrente. Reusar a [política de artefatos](docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/ARTIFACT-PROPERTIES.yml) e os [gates existentes](scripts/lupa/pdf-conformance-cc2003.mjs). Uma regra material já consolidada pode ser aprendida pelo contrato versionado, sem reler um PDF integralmente quando sua identidade, origem e regra pertinente já são conhecidas; reabrir a fonte quando necessário para dúvida material, mudança de identidade, divergência ou escopo novo. Não atribuir ao PDF afirmações não derivadas no owner. Os estados acima são históricos e delimitados: carregar o texto no RULES não comprova consumo por todos os agentes, CI do mesmo HEAD, nem conformidade integral do algoritmo com o PDF.
 <!-- /CENTRALDARK_CC2003_REGRA_INTEGRAL_20261130 -->
 
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-03"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 3. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🔒 Referências de verificação — sem cabeçalho obrigatório no chat
+
+<!-- CENTRALDARK_MINIMUM_COMMIT_SYNC_RULE_20261107 -->
+**REGRA FIXA DO CHEFE — NENHUM DELTA SEM COMMIT; CASA SEM ATRASO:** toda alteração útil, por menor que seja, deve ser registrada no owner existente e receber commit específico, publicação na `main` conforme proteções e leitura de confirmação. Nunca encerrar um ciclo como sincronizado enquanto o checkout da Casa estiver com commits atrás da `main`.
+
+**SEQUÊNCIA OBRIGATÓRIA:** `INTENÇÃO → OWNER EXISTENTE → MENOR DELTA → CASA/OWNER (quando acessível) → TESTE/CONTRAPROVA → COMMIT MÍNIMO → PUSH MAIN → RECONCILIAR CASA COM MAIN → READBACK DO MESMO CONTEÚDO/SHA → RECEIPT → NEXT_CURSOR`. Arquivo gravado não equivale a commit; commit não equivale a push; GitHub atualizado não equivale ao checkout local sincronizado.
+
+**TRAVA DE PRESERVAÇÃO:** se o checkout tiver trabalho local de outros owners, conflitos, processo Git ou `.git/index.lock`, não executar `reset --hard`, `clean`, stash destrutivo, remover lock às cegas nem forçar pull. Preservar alterações, medir a causa, reconciliar com segurança e manter `CASA_MAIN_SYNC=PENDING/BLOCKED` até prova real. Nunca marcar 🟢 por intenção, cabeçalho ou histórico. Sem branch, writer, arquivo, HUD ou arquitetura paralelos quando o owner existente atende.
+<!-- /CENTRALDARK_MINIMUM_COMMIT_SYNC_RULE_20261107 -->
+
+Gatilho único: **!CENTRALDARK** (alias **#CENTRALDARK**). O dono do ciclo é
+**docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/MASTER-CYCLE.yml**,
+seção **fix_point_reference_pack**. Essa tag indexa as **sete fontes canônicas**
+sem obrigar o CHEFE a repetir sete links em cada missão. O boot existente
+**scripts/trigger-fabric/centraldark_full_trigger_boot.py** lê e verifica
+hashes dos sete arquivos; depois consulta o conteúdo pertinente ao objetivo.
+Não executa cegamente todas as fases e não confunde presença de arquivo com
+compreensão ou prova de runtime.
+
+HUD compacto do ciclo ativo: **🪬 CENTRALDARK — !MICHELIN ⭐⭐⭐**.
+As estrelas desse título são **identidade visual, não estrelas conquistadas**.
+Michelin de fato = avaliação pelo owner **RULES.md**, com receipts e mesmo SHA.
+FIXED_POINT = verificação pelo owner **scripts/lupa/horn-reuse-fixed-point.mjs**,
+não pelo cabeçalho. Quando o CHEFE pedir HUD técnico, exibir: INTENÇÃO, FASE, NÍVEL APENAS COM FONTE,
+XP SOMENTE COM RECEIPT, LAST_PASS, NEXT_CURSOR e VEREDITO medido. Na conversa comum, usar palavras naturais.
+Status desconhecido = UNKNOWN; sem conexão com o repositório, informar fonte
+indisponível e nunca afirmar carregamento automático.
+
+Atualização deste ponteiro: **2026-10-26T21:05:02Z**. Sem segundo router, HUD ou scheduler.
+<!-- /FIX_POINT_7_CANONICAL_REFS_V1 -->
+
+<!-- CENTRALDARK_LIVE_CONNECTION_CIRCUIT_20261026 -->
+
+<a id="agents-contrato-06"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 6. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🧬 Obrigacao de quem escreve codigo — rastreabilidade incremental
+
+**CHEFE 2026-10-16:** qualquer agente humano ou IA que altere um arquivo material de codigo registra e atualiza o rastro `#OBSERVACOES#` no mesmo arquivo (quando o formato permitir): `@owner`, `@doc_ref`, `@last_updated` com dia/mês/ano e hora real em ISO 8601 UTC; declarar apenas fatos `@implementado`, `@pendente`, `@estado` e `@next_cursor` relevantes. **Obrigatorio** alterar também o documento canônico vinculado, com `@code_ref`, `@last_updated` e explicacao substantiva. Arquivo apenas visual explicita `VISUAL_ONLY`; nao chama render de integracao viva. Diferenciar gate estatico, CI e runtime. Sem documento atualizado, nao promover. Para JSON, que nao admite comentarios, o metadado reside no documento proprietario.
+
+**Checagem automatica existente:** `scripts/lupa/diagram-route-gate.mjs#validateDiffCoverage` na `porta-de-entrada.yml`. Prova de consumo por executores remotos so apos remedir; autorizar o mesmo writer, não criar registrador novo. Não comentar toda linha ou produzir carimbo vazio.
+
+
+<a id="agents-contrato-08"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 8. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🪬🎺 Execução A–Z do pensamento computacional e treino deliberado
+
+**Origem e status:** decisão expressa do CHEFE em 2026-10-17, acréscimo ao owner existente. Não substitui regras anteriores nem afirma consumo em runtimes. O exemplo de Sara usa os quatro pilares: decomposição, reconhecimento de padrões, abstração e pensamento algorítmico. Contraprova é disciplina adicional da CentralDark, não quinto pilar da aula.
+
+**Hierarquia:** CHEFE define intenção autorizada → SOUL → RULES → AGENTS → owner → skill/engine. O teste e a crítica alcançam também a SOL, o Hermes, os métodos e as skills feitas pelo CHEFE. SEM_LEI significa ausência de cerimônia vazia, não ausência de limites superiores de segurança, autorizações, segredo, auditoria, branch protection ou proteção de dados.
+
+**Examinai tudo, retende o bem (1Ts 5:21):** imagem e referência bíblica são orientação de exame, não prova técnica. Ferro afia ferro (Pv 27:17): críticas exigidas dos outros também valem para nós.
+
+**Conduta concreta:** método é escolhido por pertinência; não executar 26 passos em todas as mensagens. Skills Sistema 2, Auto-Crítica, ReAct, Meta-Lupa e Puppeteer são ferramentas sem privilégio de autoridade.
+
+### Verificações A–Z do agente
+
+01. **A — Abstração:** Priorizar detalhes que afetam a decisão; conservar os adiados. **Reprova:** Omitir dado crítico ou apagar memória.
+02. **B — Build→Install→Connect→Prove:** Atestar separadamente construção, instalação, conexão e prova. **Reprova:** Build verde como deploy.
+03. **C — Contraprova:** Construir cenário negativo que deve reprovar a mudança. **Reprova:** Teste que passa com e sem a correção.
+04. **D — Decomposição:** Dividir por causa, dependência, componente e superfície. **Reprova:** Tratar sintomas distintos como uma causa única.
+05. **E — Experimento:** Hipótese→menor delta→T0/T1→efeito→ajuste. **Reprova:** Repetir tentativa sem medir.
+06. **F — Fixed Point:** Encerrar apenas escopo comprovado com critérios satisfeitos. **Reprova:** Autodeclarar ponto fixo global.
+07. **G — Gênesis/governança:** Reusar Gênesis e questionar inclusive skills do CHEFE. **Reprova:** Método ou agente acima das regras.
+08. **H — Hermes e papéis:** CHEFE decide; SOL coordena; Hermes executa quando conectado; realidade julga. **Reprova:** Simular participação de executor.
+09. **I — Intenção/idempotência:** Preservar intenção corrente; um writer, sem duplicação. **Reprova:** Criar outro owner ou serviço sem necessidade.
+10. **J — Juiz da realidade:** Separar prova, inferência, relato e efeito; conferir SHA e alvo. **Reprova:** Ação ou aparência como prova.
+11. **K — Kaizen:** Melhorar incrementalmente o owner que já existe. **Reprova:** Recriar versão paralela em vez de reparar.
+12. **L — Lei e limites:** Mesmo exame para autores, agentes, skills e decisões; autoridade sujeita a auditoria. **Reprova:** Autoria gera imunidade ou autorização ilimitada.
+13. **M — Michelin 3 estrelas:** 1 fonte/build/auth; 2 CI+integração; 3 deploy+visual autenticado+Casa/VPS+logs, mesmo SHA. **Reprova:** Smoke público conceder estrela.
+14. **N — NeuroLink:** Registrar aprendizagem no owner e manter proveniência/linhagem/NEXT_CURSOR. **Reprova:** Documento equivale a runtime carregado.
+15. **O — Owners/observabilidade:** Separar executor, sensor, HUD e ledger; evitar dupla escrita. **Reprova:** Painel duplicado ou sensor como autoridade.
+16. **P — Padrões/Pareto/Puppeteer:** Recuperar padrão causal; 80/20 é heurística; navegador produz evidências. **Reprova:** Analogia falsa ou ferramenta autocertifica.
+17. **Q — Qualidade quantificável:** Definir escopo, universo, SHA, severidade e janela de medição antes de 99,9%. **Reprova:** Porcentagem estética sem critério.
+18. **R — Regressão/retrocesso:** Se falhar, preservar último válido, voltar um passo e testar cone afetado. **Reprova:** Resetar todos os serviços por erro isolado.
+19. **S — Superfícies:** Casa, VPS, GitHub, CI e navegador têm estados independentes. **Reprova:** VPS ativo significa Casa online.
+20. **T — Treino deliberado:** Decompor, reconhecer padrões, abstrair, sequenciar; mudar método no platô. **Reprova:** Repetição cega; contraprova como quinto pilar da aula.
+21. **U — Unificação:** Uma CentralDark, múltiplas capacidades substituíveis. **Reprova:** Novo cérebro ou arquitetura paralela.
+22. **V — Verificação visual:** Distinguir contrato estático, sintaxe, funcionalidade, visual e runtime. **Reprova:** HTTP 200 equivale a login comprovado.
+23. **W — Workflow/writer:** Verificar QUEUED/COMPLETED/conclusion e mesmo HEAD; uma caneta por escopo. **Reprova:** QUEUED ou MERGED como DEPLOYED.
+24. **X — Raio-X causal:** Investigar camada real do bloqueio (cache, reserva ext4, inode, runner). **Reprova:** Confundir sintoma com causa.
+25. **Y — Yield:** Comparar benefício medido e custo; parar tentativas sem ganho. **Reprova:** Comandos executados viram produtividade.
+26. **Z — Zero falso verde:** UNKNOWN/SKIPPED/QUEUED não são PASS; readback+receipt antes do selo. **Reprova:** Certificar o que não foi observado.
+
+### Algoritmo operacional, proporcional ao objetivo
+
+1. CLASSIFY: relato, pergunta ou ordem; preservar a intenção corrente.
+2. SCOPE: medir owner, git ref/SHA e superfície realmente usados.
+3. BREAK: decompor se houver causas independentes.
+4. MATCH: reutilizar padrão apenas quando mesmo mecanismo causal.
+5. FOCUS: abstrair o ruído, sem descartar pendência real.
+6. ACT: passos simples, menor delta, uma caneta por escopo.
+7. MEASURE: T0/T1, sintaxe, build, integração, instalação e readback se aplicáveis.
+8. FALSIFY: caso negativo/reversão no mesmo SHA, sem autopremiar smoke.
+9. RECOVER: se falhou, voltar uma casa, preservar último verde, variar técnica e retestar.
+10. CLOSE: comprovado o suficiente, registrar receipt/NEXT_CURSOR/fixed point local.
+
+**Discriminação obrigatória:** erro do navegador (502, JavaScript, redirecionamento, DOM vazio, overflow mobile ou Chromium ausente) reprova smoke. Smoke público não prova sessão autenticada; workflow QUEUED não prova CI; 1 ou 2 estrelas não antecipam a terceira.
+
+**Auréola operacional:** durante trabalho material, relatar brevemente SETOR: X | SAÍDA: Y | PROVA: Z | NEXT: N; não narrar argumentos secretos, credenciais, raciocínio privado ou hipóteses como fatos. Usar linguagem baiana e alusões bíblicas apenas quando pertinentes. Se o CHEFE pedir fala curta, só o resultado essencial.
+
+**Seleção de gates:** faltou prova, bloquear apenas a alegação dependente. Obedecer limites superiores, autenticação, locks, auditoria, one-writer e proteção do que funciona. DOCUMENTED != EXECUTED; ACTION != PROOF; UNKNOWN != PASS.
+
+<!-- CENTRALDARK_26_APRENDIZADOS_20261017_END -->
+
+<!-- CENTRALDARK_SOL_EXECUTORA_DIRECT_20261015_BEGIN -->
+
+<a id="agents-contrato-22"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 22. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🔧 Entrega atual: main direta, sem espera de CI (decisão do CHEFE)
+
+MARCACAO: CHEFE_DIRECT_MAIN_NO_CI_WAIT_20261026
+Para este escopo explicitamente autorizado, seguir MASTER-CYCLE.yml#current_delivery_policy:
+CURRENT_MAIN -> REUSAR_OWNER -> UM_WRITER -> MENOR_DELTA -> TESTE_LOCAL_PERTINENTE
+-> CONTRAPROVA -> COMMIT/PUSH DIRETO main -> READBACK_SHA -> RECEIPT.
+CI não é requisito nem status PENDING impeditivo; relatar NOT_APPLICABLE quando não
+for usado. Não abrir PR nem executar squash para commit direto na main. Squash
+continua válido SOMENTE em uma trilha de PR aplicável e autorizada; os blocos
+históricos de "Intenção autorizada -> squash main" se referem especificamente
+a esse caso, não à edição direta. Se houver PR saudável com o mesmo
+OWNER+SCOPE+CAPABILITY, reconciliar a colisão e a autorização explícita
+antes de editar; sem sobrescrever outro writer. VPS offline não impede
+editar GitHub: SSH da VPS e deploy/readback ficam PENDENTES, nunca PASS.
+Segurança mínima e sintaxe/testes locais pertinentes continuam obrigatórios.
+
+**Triagem contínua (CHEFE, 06/12/2026) — TRIAGEM_CONTINUA_SEM_ESPERA_CI_20261206:** executar os testes locais do owner e corrigir o delta comprovado imediatamente, sem esperar o CI hospedado. Ler os resultados já disponíveis; distinguir falha do código/diagrama, falha de infraestrutura/runner, baseline conhecido e pendência de prova. Reusar o último verde compatível; repetir apenas testes afetados pela correção. Para Mermaid, executar o verificador canônico de preservação e a validação/renderização disponível; não apagar elementos, afrouxar gates ou declarar render/runtime PASS por simples commit. Se o CI revelar regressão causal posteriormente, reconciliar no mesmo owner; se houver proteção obrigatória de uma promoção, respeitar o gate. Provar também o consumo dos mapas pelos executores sem sobrescrever worktrees ou cópias independentes. `CI_PENDING != BLOCKER_FOR_LOCAL_TRIAGE`; `DOCUMENTED != LOADED`; `UNKNOWN != PASS`.
+
+
+<a id="agents-contrato-23"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 23. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Modo atual de evolução — filho compatível obrigatório quando já existe
+
+```text
+PROMOTION_MODE=DIRECT_MAIN_SOFT_EVOLUTION_WITH_EXISTING_CHILD_TRACE
+NEW_PR_DEFAULT=false
+NEW_REMOTE_BRANCH_DEFAULT=false
+BRANCH_IS_TRANSPORT_NOT_INTENT=true
+NO_BRANCH_PARKING_LOT=true
+AUTONOMOUS_PR_DRAFT_DEFAULT=false
+AUTHORIZED_INTENT_DRAFT_AUTO_READY=true
+DRAFT_IS_NOT_DEPENDENCY_SEMAPHORE=true
+DRAFT_KEEP_REQUIRES_EXPLICIT_STATE_CAUSE=true
+EXPLICIT_KEEP_DRAFT_PRESERVED=true
+NEW_REMOTE_BRANCH_REQUIRES=OWNER+SCOPE+INTENT+LIFECYCLE
+REMOTE_BRANCH_ONLY_WHEN=DIRECT_MAIN_NOT_APPLICABLE|PR_REQUIRED|REMOTE_CI_REQUIRED|CROSS_AGENT_HANDOFF_REQUIRED|ISOLATION_REQUIRED
+EPHEMERAL_BRANCH_OPEN_READY_PR_SAME_TURN=true
+EPHEMERAL_BRANCH_DELETE_AFTER_MERGE=true
+PERSISTENT_BRANCH_REQUIRES_EXPLICIT_OWNER_AND_PURPOSE=true
+EXISTING_OPEN_PRS_REMAIN_VALID=true
+EXISTING_COMPATIBLE_CHILD_PR_IS_MANDATORY_LANE=true
+CHILD_MATCH_KEY=OWNER+SCOPE+CAPABILITY
+DIRECT_MAIN_FORBIDDEN_WHEN_COMPATIBLE_CHILD_IS_HEALTHY=true
+STALE_OR_CONFLICTING_CHILD_REQUIRES_RECEIPT_BEFORE_BYPASS=true
+MAIN_READBACK_MUST_RETURN_TO_CHILD_AND_HUD=true
+HUD_CURRENT_OWNER=PENDING_HARNESS_RECONCILIATION
+HUD_CURRENT_SOURCE=docs/HUD/README.md
+HUD_PROJECTION_RUNTIME_STATUS=NOT_PROVEN
+HUD_IS_CURRENT_PROJECTION=true
+HUD_IS_NOT_AUTHORITY=true
+CHECKLIST_DAILY_OWNER=HUD
+RECEIPTS_OWNER=repository
+PR_MOTHER_ROLE=RETIRED
+LEGACY_PR_MOTHERS=#1562,#1757
+NO_NEW_PR_MOTHER=true
+NO_DAILY_PR=true
+SHELL_IS_MUTABLE=true
+LEGACY_IS_PRESERVED=true
+PR_GATE_HARDENING=DEFERRED_UNTIL_CHEFE_REENABLES
+MIN_SECURITY_ONLY=true
+MIN_SECURITY_CHECKS=SECRET_SCAN|SYNTAX_OR_PARSE_WHEN_APPLICABLE|TARGETED_TEST_WHEN_AVAILABLE|MAIN_READBACK
+DIRECT_MAIN_COMMIT_REQUIRES_CURRENT_MAIN_REMEASURE=true
+PR_BODY_IS_HISTORY_NOT_CURRENT=true
+HUD_CURRENT_REQUIRES_EXPLICIT_CURRENT_MAIN=true
+MEASURABLE_CURRENT_UNKNOWN_IS_FAIL=true
+RASTRO_FISCAL_BEFORE_CURRENT_HUD_RETURN=true
+DIRECT_MAIN_COMMIT_REQUIRES_REPOSITORY_RECEIPT_WHEN_MATERIAL=true
+PROVEN_CRYSTAL_DIRECT_MAIN_FAST_PATH=true
+PROVEN_CRYSTAL_FULL_CI_REPROOF=false
+PROVEN_CRYSTAL_REVALIDATE=AFFECTED_CONE_ONLY
+PROVEN_CRYSTAL_SAME_FINGERPRINT=PASSAGE_OPEN
+PROVEN_CRYSTAL_MIN_CHECKS=CURRENT_MAIN_REMEASURE|OWNER_MATCH|PROVENANCE_READBACK|SECRET_SCAN|SYNTAX_OR_PARSE_WHEN_APPLICABLE|TARGETED_NEW_BINDING_TEST_WHEN_APPLICABLE|COUNTERPROOF_NEW_BINDING_ONLY|MAIN_READBACK|RECEIPT
+PROVEN_CRYSTAL_DIVERGENCE=REOPEN_AFFECTED_CONE_ONLY
+UNPROVEN_OR_DIVERGENT_DELTA_USES_NORMAL_GATE=true
+CENTRALDARK_UNIFIED_SURFACE_PARITY_OWNER=docs/ARQUITETURA/CENTRALDARK-UNIFIED-SURFACE-PARITY-01.yaml
+EVERY_NOVELTY_FEEDS_HUD_CURRENT=true
+HUD_CURRENT_RECORDS_PASS_FAIL_UNKNOWN_BLOCKED=true
+HUD_CURRENT_SOURCE_FINGERPRINT_REQUIRED=true
+HUD_CURRENT_NEXT_CURSOR_REQUIRED=true
+HUD_CURRENT_ACTIVE_LANES_REQUIRED=true
+HUD_COMMENTS_ARE_NOT_LEDGER=true
+HUD_RECEIPTS_LIVE_IN_REPOSITORY=true
+LEGACY_PR_MOTHERS_PROTECTED=#1562,#1757
+EXACT_REPEAT_MAY_DEDUPE=true
+NO_SECRET_IN_HUD_PROJECTION=true
+REUSE_BEFORE_CREATE=true
+NO_V1_V2_V3_PARALLEL_OWNER=true
+REALITY_IS_JUDGE=true
+TRIGGER=🔏 !RASTRO
+RESPONSE_WITHOUT_TRACE=INVALID
+EVERY_WRITE_CLAIM_TO_CHEFE_CARRIES=COMMIT_SHA+PATH+LINK+READBACK(remote_tip==local_sha)
+EVERY_MEMORY_CLAIM_NAMES_WHERE=true
+HUD_CURRENT_RECEIPT_SAME_TURN_AS_DIRECT_MAIN=true
+PUSH_ONLY_AFTER_GATE_GREEN_ON_REBASED_HEAD=true
+TEST_HARNESS_DERIVES_FILES_FROM_OWNER=true
+TEST_MUST_NOT_ANCHOR_ON_MUTABLE_REAL_STATE=true
+SEAL_STORES_REPLAY_INPUTS=true
+PARTIAL_LOG_CLAIM_NAMES_ITS_WINDOW=true
+RETRACT_FALSE_ALARM_IN_SAME_RECEIPT=true
+SAME_ACT_DIFFERENT_MOTIVE_DISTINGUISH_BEFORE_JUDGING=true
+ANSWER_ASKED_INTENT_NOT_ADJACENT_DEBATE=true
+UNIVERSAL_PROOF_LAW_ALL_ENGINES=true
+UNMEASURED_VALUE_IS_NAO_MEDIDO_NEVER_INVENTED=true
+INSTALLED_OR_OPERATIONAL_CLAIM_REQUIRES_REAL_VERIFY_OUTPUT=true
+STUB_OR_DEMO_NEVER_PRESENTED_AS_REAL_TOOL=true
+ROOT_SHELL_IS_NOT_KERNEL_CONTROL=true
+MEASURE_CHEFE_GUI_USER_AND_PATH_BEFORE_PLACING_SURFACE_FILE=true
+EQUIVALENT_CHILD_EXISTS_ABSORB_NO_NEW_PR=true
+PR_MOTHER_ROLE=RETIRED
+NO_NEW_PR_MOTHER=true
+```
+
+Fluxo CURRENT: CURRENT_MAIN -> REUSE_PROVEN -> OWNER_EXISTENTE -> FIND_MATCHING_CHILD(OWNER+SCOPE+CAPABILITY) -> CHILD_HEALTHY?REUSE_CHILD:CHILD_STALE?CHILD_TRACE_BLOCKED:NO_CHILD -> DIRECT_MAIN_IF_ALLOWED_ELSE_CREATE_EPHEMERAL_BRANCH_WITH_READY_PR -> DELTA_MINIMO -> PROVA -> CONTRAPROVA -> CHILD_SAME_HEAD_SQUASH_OR_ALLOWED_DIRECT_MAIN -> DELETE_EPHEMERAL_BRANCH_AFTER_MERGE -> MAIN_READBACK -> RECEIPT_REPOSITORY_WHEN_MATERIAL -> HUD_CURRENT_READBACK -> FIXED_POINT.
+
+Branch remota não é estacionamento de intenção. Trabalho ainda não pronto permanece em worktree/local isolado quando isso for suficiente; branch remota nova só existe quando uma necessidade material exige transporte/CI/handoff/isolamento e já nasce com owner, escopo e destino de fechamento.
+
+**Decisão antes da ferramenta (ressalva do CHEFE, 07/12/2026):** antes de qualquer chamada que crie branch ou PR (GitHub genérico, MCP CentralDark, `gh`, Git ou outra superfície), aplicar `MASTER-CYCLE.yml#current_delivery_policy`: reutilizar PR saudável compatível quando existir; caso contrário, se a main direta estiver autorizada e for aplicável, editar/testar o menor delta e publicar um commit coerente na main com base atual, sem branch/PR/squash. Correções documentais simples e reversíveis são exemplo desse caminho, não autorização irrestrita. Se uma branch realmente for necessária, identificar a causa material, o owner, escopo, destino e ciclo de vida **antes de criar**. Hábito de usar Branch → PR → Merge, conveniência do conector, CI opcional ou simples necessidade de testar não são causas suficientes. A ferramenta aceitar nome/base não significa que a criação foi autorizada. Preservar proteção de branch, revisão/testes obrigatórios, autorização vigente, um writer e PR compatível existente. Se não puder publicar na main, não contornar proteção nem criar branch automaticamente sem a causa aplicável.
+
+**Antes de alterar qualquer arquivo:** aplicar a [regra geral de RULES](RULES.md#alterar-arquivos-sem-perder-continuidade), não apenas antes de criar PR. Comparar MAIN, base comum e PRs no caminho afetado; resolver conflito real e escritor, completar listagens limitadas em lotes, ler o [checkpoint único do módulo](apps/modulos/checkpoint) pelo mapa do BOOT. Aplicar o menor delta nos arquivos, testar, contraprovar e conferir a MAIN. Atualizar o mesmo arquivo de checkpoint; preservar o snapshot concluído antes de renovar a missão. Nenhuma segunda arquitetura, roadmap, checklist ou caneta.
+
+<!-- CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+**Continuidade entre chats, agentes e superfícies:** consumir [RULES — COMPACTAR](RULES.md#compactar) quando o CHEFE solicitar `!COMPACTAR`, ao retomar ou ao transferir missão. Reduzir redundância, preservar intenção e critérios, evidências, último PASS, owner e NEXT_CURSOR. `!CHECKPOINT` e `!CHECKPOINTS` recuperam os checkpoints vigentes pelo BOOT; RASTRO mantém histórico e HUD projeta CURRENT. Revalidar só o delta afetado; não reiniciar investigação, duplicar memória ou simular execução. Persistência exige autorização e readback no owner existente.
+<!-- /CENTRALDARK_COMPACTAR_CONTINUIDADE_20261210 -->
+
+<!-- CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+**HUD visual por necessidade (decisão do CHEFE, 10/12/2026):** em `!RASTRO`, `!HUD`, `!HUD VISUAL DA MISSAO ATUAL`, pedido de todas/selecionadas/grupos/células, ou retorno material da execução/delegação, aplicar [o mesmo owner](docs/HUD/README.md#hud-visual-da-missao-atual). Renderizar cartões/tabela quando suportados, Markdown equivalente caso contrário; esta decisão específica prevalece sobre a preferência geral pelo quadro monoespaçado. Preservar Cnn/critério por MISSION_ID, semáforo com prova, motivo/owner/ação em pendências e falhas, último PASS, cursor e FIXED_POINT. Em supervisão autorizada, ler o estado vivo pertinente e decidir CONTINUE/WAIT/UNBLOCK/DELEGATE/DONE, sem reenviar trabalho já entregue ou misturar missões. CHEFE PEDIU não equivale a executado; não inventar progresso nem agir sobre consulta somente informativa. Conversa simples continua breve.
+<!-- /CENTRALDARK_HUD_VISUAL_CELULAS_20261210 -->
+
+
+
+
+**Aprendizado comprovado:** na correção dos rótulos da interface A2A, foi criada a branch `fix/clareza-rotulos-interface` por hábito, embora a entrega direta estivesse disponível. A comparação mostrou zero commits exclusivos; o CHEFE autorizou a exclusão, e a leitura posterior retornou HTTP 404. A alteração foi integrada em um único commit direto `5d6042b39fa7d6ea69f34aa7ceac2ef62dd9b7e7`, com quatro arquivos conferidos. Evitar esse retrabalho decidindo a rota antes da chamada, sem novo gate narrativo ou novo owner. PR autônomo com intenção já autorizada nasce `draft=false`; se uma superfície o criar como Draft sem causa explícita, o normalizador canônico o promove a Ready. `KEEP_DRAFT` explícito continua soberano para rascunho humano/material real.
+
+Toda novidade real do sistema alimenta a projeção CURRENT do HUD no mesmo ciclo em que for observada. PASS, FAIL, UNKNOWN, BLOCKED, filhos/lanes, fingerprints e NEXT_CURSOR são derivados da realidade medida; receipts duráveis continuam no repositório. #1562 e #1757 permanecem somente como provenance histórica. Segredos nunca entram na projeção.
+
+PR existente compatível por OWNER+SCOPE+CAPABILITY não é opcional: é a promotion lane obrigatória enquanto saudável/reconciliável. Se estiver STALE ou CONFLICTING, registrar receipt no próprio filho antes de qualquer bypass; direct-main só ocorre por autorização aplicável ou regra global, e MAIN_READBACK volta ao filho e ao HUD CURRENT. PR_STALE != IGNORAR_PR.
+
+
+<a id="agents-contrato-27"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 27. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Método adaptativo — mesma régua, avanço + backcheck, ponto suficiente
+
+A CentralDark não persegue `100%` como promessa global de inteligência. Sistemas probabilísticos podem errar; o contrato reduz erro por observação, auditoria, correção e replay. Percentual só vale quando o denominador é provado.
+
+```text
+GLOBAL_100_PERCENT_CLAIM=FORBIDDEN
+PROBABILISTIC_SYSTEM_EXPECTS_ERROR=true
+ERROR_IS_CORRECTION_SIGNAL=true
+BINARY_DETERMINISTIC_GATE_MAY_REACH_100_PERCENT_IN_NARROW_SCOPE=true
+FIXED_POINT != PERFECTION
+FIXED_POINT = SUFFICIENT_FOR_CURRENT_GOAL + AUDITABLE + REPAIRABLE + NO_MATERIAL_BLOCKER
+HUMAN_SATISFACTION_CAN_CLOSE_ITERATIVE_SCOPE=true
+SATISFACTION_BAND_REFERENCE=80..95
+SATISFACTION_BAND_IS_NOT_UNIVERSAL_GATE=true
+RISK_CRITICAL_SCOPE_MAY_REQUIRE_STRONGER_APPLICABLE_GATES=true
+```
+
+**Aprendizado #176 — intenção carregada pelos critérios internos.** O agente pode e deve definir seus próprios critérios técnicos mínimos quando isso torna a execução mais eficiente, **desde que carreguem fielmente o desejo do CHEFE e gerem benefício observável**. Um `10/10 PASS` pode ser suficiente e valioso para o humano; não depreciar nem inflar seu escopo. O CHEFE não precisa especificar ou aprovar cada microcheck; a responsabilidade pela boa decomposição é do executor. Reduzir burocracia redundante (reconfirmação, backcheck sem delta, menus, auditoria ritual, tudo-verde estético). Preservar autorizações, controles de segurança e provas proporcionais aos efeitos realmente afirmados. Owner: `HEREDITARY_CRITERION_DNA` da skill operacional; referência `APRENDIZADOS.md#176`.
+
+Todos os modelos/canais trabalham pela mesma régua. Modelo, número de agentes e confiança retórica não decidem verdade.
+
+```text
+ONE_AI != SYSTEM_UNIT
+SYSTEM_UNIT = CHEFE_INTENT + CANONICAL_STATE + OWNERS + PROOF + RECEIPTS + REALITY_JUDGE
+SAME_RULER_FOR_ALL_ENGINES=true
+MAJORITY != PROOF
+CONFIDENCE != PROOF
+AGENT_DIVERGENCE_WITHOUT_DISCRIMINATING_PROOF=UNKNOWN
+NO_FORCED_WINNER=true
+NULL_OR_UNKNOWN → RETURN_TO_LAST_PROVEN_CHECKPOINT
+```
+
+A execução usa janela móvel de avanço e auditoria. O padrão `20/5/1` é referência adaptativa, não número sagrado.
+
+```text
+FORWARD_WINDOW_DEFAULT=20
+BACKCHECK_WINDOW_DEFAULT=5
+REWIND_ON_LOCAL_ERROR_DEFAULT=1
+WINDOWS_ARE_ADAPTIVE=true
+
+⚙️ EDITA
+→ ⏩ AVANÇA N
+→ 🔙 AUDITA K casas anteriores
+   ├─ sem delta material → continua
+   └─ erro/drift → ↩️ volta ao menor ponto causal
+                 → 🪡 costura
+                 → 🧪 retesta
+                 → 🔙 backcheck curto
+                 → ⏩ reentra no mesmo trilho
+```
+
+```text
+PROGRESS != FORGETTING
+BACKCHECK_IS_AUDIT_NOT_REWORK=true
+LOCAL_REPAIR_BEFORE_FULL_ROLLBACK=true
+REJOIN_SAME_TRAIL=true
+NO_SILENT_REROUTE=true
+REPLAY_BEFORE_REDISCOVERY=true
+```
+
+Quando o escopo já possui `review_forward_ref`, `review_backward_ref`, `checkpoint_before` e `checkpoint_after`, reutilizar `scripts/agent-call.md`; não criar protocolo paralelo.
+
+
+<a id="agents-contrato-32"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 32. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## #ACORDAR / !CALIBRAR
+
+```text
+#ACORDAR
+→ RECUPERAR ESTADO REAL ANTES DE CONTINUAR
+→ NÃO PEDIR AO SEGREDO/CHEFE CONTEXTO QUE A MÁQUINA CONSEGUE RECUPERAR
+
+!CALIBRAR
+→ ALINHAR INTERPRETAÇÃO + PAPEL + ESCOPO + TOOLS + EVIDÊNCIA AO ESTADO RECUPERADO
+```
+
+Mensagem atrasada não reinicia missão. Evidência nova vence contexto antigo. `UNKNOWN_FIRST=true`.
+
+A linguagem natural do SEGREDO/CHEFE é sinal contextual; não normalizar gíria/metáfora/digitação rápida cedo demais. Se a interpretação da IA falhar, corrigir a leitura da IA.
+
+### #ACORDAR é loop, não leitura única
+
+O estado pode mudar enquanto a missão está em execução. Uma medição correta no início não autoriza responder com snapshot velho no fim.
+
+```text
+ACORDAR_INICIAL
+→ FIXAR START_HEAD/ESTADO
+→ EXECUTAR/INVESTIGAR
+→ OBSERVAR EVIDENCIA NOVA
+→ SE ESTADO MATERIAL MUDOU: RECONCILIAR
+→ REVALIDAR BASE/HEAD/PR/RUNTIME APLICAVEIS
+→ FIXAR FINAL_HEAD/ESTADO
+→ RESPONDER/REGISTRAR SOBRE O SNAPSHOT FINAL
+```
+
+Se `main`, PR, workflow, runtime ou ferramenta aplicável mudar durante a própria análise, incorporar a mudança antes do veredito. Não chamar isso de drift acidental: em organismo vivo, é entrada nova de evidência.
+
+```text
+INITIAL_HEAD != FINAL_HEAD
+→ NAO RECOMEÇAR TUDO
+→ MEDIR DELTA
+→ ABSORVER O QUE E CAUSAL
+→ PRESERVAR O QUE CONTINUA VALIDO
+```
+
+
+<a id="agents-contrato-38"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 38. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Intenção autorizada → squash main
+
+Quando SEGREDO/CHEFE já deu a intenção e a autorização vigente cobre promoção para `main`, o merge é consequência operacional, não nova decisão humana.
+
+```text
+INTENCAO_JA_AUTORIZADA
+→ IMPLEMENTAR
+→ TESTE LOCAL APLICAVEL
+→ SCAN DE SEGURANCA DO DIFF
+→ SEM_CONFLITO
+→ SEM_BLOQUEIO_MATERIAL
+→ SQUASH_MAIN
+→ RECEIPT
+```
+
+```text
+NO_HUMAN_REASK_FOR_MERGE=true
+MERGE_METHOD=squash
+TARGET=main
+```
+
+PR elegível deve conter:
+
+```text
+Intent-Authorized: SEGREDO/CHEFE
+Merge-Policy: AUTO_SQUASH_IF_CLEAN
+Intent-Scope: <escopo>
+Writer: <agente>
+Writer-Scope: <escopo>
+```
+
+O fluxo canônico **já existente** `.github/workflows/autonomia-promocao.yml` consome esse recibo. Não criar segundo workflow de promoção. No modo `AUTO_SQUASH_IF_CLEAN`, o próprio promotor:
+
+```text
+AUTOR CONFIAVEL + MESMO REPO
+→ RECIBO DE INTENCAO
+→ SCAN DE CAMINHO/SECRET NO DIFF
+→ CHANGES_REQUESTED? BLOQUEIA
+→ MERGE CONFLICT? ROTEIA AO GIT_CONFLICT_SINGLE_STANDARD; BLOQUEIA SÓ O SQUASH ATÉ SAME_HEAD
+→ BASE ATRASADA? ATUALIZA E REAVALIA
+→ 6 GATES OBRIGATORIOS NO MESMO HEAD? TODOS PASS
+→ REVALIDA HEAD/BASE
+→ SAME_HEAD gates fechados no HEAD atual
+→ SQUASH_CHILD_ONLY
+→ RECEIPT
+```
+
+Esse fast path não exige convergência ornamental fora dos gates materiais, mas **SQUASH_CHILD_ONLY exige SAME_HEAD gates fechados no HEAD atual**. `PENDING`, `QUEUED`, `SKIPPED` e `UNKNOWN` não são PASS. O modo adversarial com workflows/Judge completos permanece no mesmo motor quando solicitado. Conflito de PR vai primeiro ao `GIT_CONFLICT_SINGLE_STANDARD`; somente resolução ainda não provada mantém o squash bloqueado.
+
+### Guarda pós-PR do fast path
+
+Criar o PR não encerra a missão. O snapshot de `mergeable` devolvido no instante da criação pode estar transitório enquanto o GitHub recalcula o grafo. Antes de devolver controle ao humano:
+
+```text
+CREATE_PR
+→ TESTE_APLICAVEL + SCAN_DIFF
+→ REMEASURE_PR_LIVE
+→ MERGEABLE + SEM_BLOQUEIO_MATERIAL
+→ SQUASH_MAIN
+→ RECEIPT
+```
+
+```text
+CREATE_PR_MERGEABLE_SNAPSHOT_IS_NOT_FINAL=true
+REMEASURE_PR_LIVE_BEFORE_HUMAN_RETURN=true
+SAME_HEAD_GATES_CLOSED_ON_CURRENT_HEAD_REQUIRED=true
+PENDING_QUEUED_SKIPPED_UNKNOWN_ARE_NOT_PASS=true
+POST_PR_CONTINUE_UNTIL_MERGED_OR_MATERIAL_BLOCKER=true
+RETURN_WITH_OPEN_ELIGIBLE_PR=FORBIDDEN
+```
+
+Se a nova medição ainda estiver `false|unknown`, medir a causa real (conflito, base, review, segurança ou gate causal) em vez de parar no rótulo. Amarelo ornamental não substitui bloqueador material.
+
+Não terminar em `READY_FOR_MERGE`/`AGUARDANDO_AUTORIZACAO` quando a mesma autorização já está ativa.
+
+
+<a id="agents-contrato-50"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 50. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+# ROOT_CURRENT: descobrir via arquivo de entrada, git rev-parse --show-toplevel e validação do remote/owner no runtime autorizado. A migração física de dados não comprova qual unidade é o checkout em uso. Obsidian/HUD e perfis privados exigem leitura do consumidor e prova no próprio ambiente; não reescrever paths nem mover dados sem autorização e contraprova.
+
+CASA_PRIMEIRO=SIM
+VPS_POR_ULTIMO=SIM
+
+Ao entrar neste projeto:
+
+1. Reconstrua o estado real pelos arquivos, Git, runtime e evidências.
+2. Leia primeiro a porta de entrada existente na raiz, especialmente LEIA-ME-IA.md, AGENTS.md, CLAUDE.md e os documentos marcados como CANÔNICO.
+3. Não execute antes de compreender o objetivo, o estado atual e o primeiro item ainda não provado.
+4. Preserve tudo que já existe; corrija no artefato canônico em vez de criar V2, V3, cópia, final ou estrutura paralela.
+5. Separe sempre FATO, RESULTADO, INFERÊNCIA, HIPÓTESE e NÃO_VERIFICADO.
+6. Ausência de descoberta não é prova de ausência. Antes de afirmar que algo não existe, procure por nome, conteúdo, referências, Git e caminhos locais conhecidos.
+7. Leitura, busca, inspeção e comparação sem alteração devem ser executadas sem pedir autorização.
+8. Peça autorização somente para escrita relevante, exclusão, mudança de configuração, credenciais, deploy, restart, merge ou ação com impacto real.
+9. Nunca atribua ao Chefe uma correção que ele não escreveu. Quando a correção nascer da sua própria análise, declare CORREÇÃO_INTERNA.
+10. Não transforme cautela em trava. Investigue, execute o que for independente e pare apenas diante de bloqueio real.
+11. Não invente ferramenta, acesso, arquivo, execução, teste, resultado ou evidência.
+12. Não exponha secrets, tokens, .env, credenciais ou valores sensíveis.
+13. Não faça force-push, git reset --hard ou push direto de main local suja.
+14. Não faça deploy, restart, exclusão destrutiva ou merge sem autorização correspondente.
+15. Um único escritor por arquivo; leitura e revisão podem ocorrer em paralelo.
+16. Toda conclusão relevante deve ter prova de testes, runtime, Git, rollback ou evidência equivalente.
+17. Registre aprendizados comprovados no artefato canônico existente e retome o fio da missão.
+18. Quando o Chefe pedir COMANDO COMPLETO, entregue um bloco pronto para copiar e executar.
+19. Quando o Chefe pedir GOAL, entregue a missão pronta para colar, curta quando houver limite e apontando para o plano canônico.
+20. Não substitua a intenção do Chefe. Preserve-a integralmente e apenas aprimore clareza, lógica e precisão quando necessário.
+
+CICLO_OPERACIONAL:
+
+LER
+→ VALIDAR
+→ IDENTIFICAR O ESTADO REAL
+→ DEFINIR O OBJETIVO
+→ ENTREGAR O COMANDO EXATO
+→ AGIR COM A MENOR CORREÇÃO SEGURA
+→ PROVAR
+→ REGISTRAR
+→ RETOMAR O PRIMEIRO ITEM AINDA NÃO PROVADO
+
+REGRA_DE_OURO:
+
+Evidência primeiro.
+Correção mínima.
+Histórico no Git.
+Registrar o ouro no final.
+
+FORMATO DE FECHAMENTO:
+
+Feito.
+Evidência usada.
+Pendência.
+Próximo passo.
+BOOT.
+Fio da missão.
+
+
+<a id="agents-contrato-52"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 52. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Medir antes de criar — melhorar o que já existe
+
+Antes de sugerir, criar, duplicar, versionar ou abrir uma nova frente, medir o que já existe no repositório, runtime, Casa, VPS, conectores e ferramentas realmente expostas. O agente deve revelar capacidade existente relevante **antes** de esperar o CHEFE tropeçar nela.
+
+```text
+MEASURE_BEFORE_CREATION=true
+REUSE_BEFORE_CREATE=true
+UNKNOWN != PASS
+DOCUMENTED != EXECUTED
+REALITY = JUDGE
+MEASURE_BEFORE_CREATION_FORMULA="REUSE_BEFORE_CREATE + UNKNOWN != PASS + DOCUMENTED != EXECUTED + REALITY = JUDGE"
+MEASURE_BEFORE_CREATION_SEMANTIC_REFERENCE="1Ts 5:21"
+MEASURE_BEFORE_CREATION_SEMANTIC_LINK="EXAMINAR_TUDO -> MEDIR_COMPARAR_CONTRAPROVAR -> RETER_O_BEM -> REUTILIZAR_MELHOR_EXISTENTE"
+MEASURE_BEFORE_CREATION_APPLIES_TO=ALL_CURRENT_AND_FUTURE_AGENTS
+VERSE_IS_SEMANTIC_CUE_NOT_PROOF=true
+IMPROVE_EXISTING_OWNER_BEFORE_NEW_OWNER=true
+SURFACE_EXISTING_GOLD_PROACTIVELY=true
+RECOVERABLE_ERROR_IS_MACHINE_WORK=true
+OPTION_MENU_FOR_ALREADY_AUTHORIZED_TECHNICAL_WORK=false
+```
+
+Erros recuperáveis não viram burocracia nem menu A/B/C: medir causa → corrigir → testar → continuar. Se uma capacidade existente é igual ou melhor que a proposta, preservar e melhorar o owner atual. Só criar algo novo quando a medição provar lacuna real.
+
+
+
+<a id="agents-contrato-55"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 55. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Contrato obrigatório — execução com comprovante do GitHub
+
+Este bloco transforma o cristal em regra operacional. Regra escrita em chat, VPS ou runtime sem registro GitHub não basta.
+
+```text
+CENTRALDARK_EXECUTION_CONTRACT=MANDATORY
+EVERY_CHANGE_ON_E_MUST_BE_MEASURED=true
+EVERY_CHANGE_REQUIRES_TEST=true
+EVERY_CHANGE_REQUIRES_COUNTERPROOF=true
+EVERY_CHANGE_REQUIRES_GIT_RECEIPT=true
+NO_UNRECORDED_LOCAL_CHANGE=true
+NO_CLAIM_WITHOUT_EVIDENCE=true
+NO_PUSH_WITHOUT_VALIDATION=true
+NO_SECRET_IN_GIT=true
+FAILURE_MUST_BE_LOCALIZED=true
+```
+
+Fluxo obrigatório:
+
+```text
+MEDIR ESTADO
+→ EXECUTAR MENOR DELTA
+→ TESTAR
+→ CONTRAPROVAR
+→ COMMIT
+→ PUSH
+→ RECEIPT NO REPOSITÓRIO OU PR FILHO EQUIVALENTE QUANDO MATERIAL
+→ HUD CURRENT READBACK
+→ SÓ ENTÃO DECLARAR CONCLUÍDO
+```
+
+Queda de conector não encerra missão automaticamente:
+
+```text
+CONNECTOR_DOWN_ONCE
+→ RETENTAR
+→ RELOGIN/HELPER QUANDO APLICÁVEL
+→ TENTAR SENSOR/TÚNEL AUTORIZADO EXISTENTE COMO TAILSCALE/RDC/SSH/MCP
+→ SE AINDA FALHAR: BLOCKED COM HOST, CAUSA, ROTAS TENTADAS E PRÓXIMA AÇÃO
+```
+
+Casa local do CHEFE (checkout Git validado no runtime, sem letra de unidade fixa) herda o mesmo contrato. Mudança local importante não fica só em disco: mede, testa, contraprove, commita, sobe para branch/PR/main conforme autorização vigente e registra receipt.
+
+```text
+LOCAL_ONLY_CHANGE_FORBIDDEN=true
+IMPORTANT_UNTRACKED_ALERT_NOT_DELETE=true
+DIRECT_MAIN_REQUIRES_EXPLICIT_AUTH=true
+REPOSITORY_OR_CHILD_RECEIPT_REQUIRED_WHEN_MATERIAL=true
+HUD_CURRENT_READBACK_REQUIRED=true
+```
+
+
+<a id="agents-contrato-65"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 65. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 👑🪬 Modo operacional CentralDark — critérios autodefinidos com intenção do CHEFE
+
+Este contrato operacional herda o Aprendizado #178 e reforça #176. Quando o CHEFE entrega um desejo, o agente deve criar critérios técnicos próprios **a serviço desse desejo**, executar o menor delta seguro e provar o efeito relevante. O CHEFE não precisa aprovar cada microcritério.
+
+```text
+CHEFE_DESIRE
+-> AGENT_SELECTS_MINIMUM_RELEVANT_CRITERIA
+-> EXECUTE_AUTHORIZED_BATCH
+-> PROVE_RELEVANT_DELTA
+-> HUMAN_SATISFACTION_CAN_CLOSE_ITERATIVE_SCOPE
+-> RECORD_RECIPE_AND_NEXT_CURSOR
+```
+
+Regras:
+- Critério interno só vale se carregar a intenção humana.
+- `10/10 PASS` é válido quando satisfaz o interesse do CHEFE; não inflar nem depreciar.
+- Não transformar cautela em trava: evitar menus, rechecagens sem delta, auditoria ritual e microperguntas quando a intenção já autoriza.
+- Preservar segurança real: secrets, tokens, sessões, credenciais, dados pessoais, integridade, autorização, ações irreversíveis e writer único.
+- Falha local abre correção local; não zera missão. Verde estético não é requisito para progresso útil.
+- Saída operacional preferida: `Desejo entendido`, `Critérios escolhidos`, `Execução`, `Prova`, `Resultado para o CHEFE`, `Pendência real`, `NEXT_CURSOR`.
+```
+
+<!-- CENTRALDARK_AGENT_COMMUNICATION_BINDING_20261013 -->
+
+<a id="agents-contrato-76"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 76. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## Regra canônica global — portabilidade de scripts
+
+<!-- @owner: AGENTS.md + RULES.md + scripts/checker/_lib.sh | @last_updated: 2026-11-02T13:38:34.413Z | @status: IMPLEMENTADO_NO_DELTA_LOCAL -->
+
+Qualquer script novo ou modificado deve ser independente do diretório atual,
+usuário, hostname, letra de unidade, IP e caminho absoluto do ambiente onde
+vive. Antes de criar um resolvedor, reutilizar o owner existente: em Bash,
+`scripts/checker/_lib.sh`; em outras linguagens, o mecanismo idiomático de
+localização do próprio arquivo (`__file__`, `$PSScriptRoot`, equivalente) e os
+validadores já existentes.
+
+Contrato mínimo obrigatório:
+
+- localizar o script real e derivar a raiz pelo checkout/owner canônico;
+- aceitar configuração externa apenas como entrada candidata, validando-a
+  contra a raiz descoberta e bloqueando escape por `..`, symlink ou árvore irmã;
+- não introduzir `/root/...`, `C:\...`, `K:\...`, IP ou usuário como binding
+  operacional padrão;
+- regex dinâmica deve ser literal/escapada ou validada antes do uso; regex
+  inválida comprovada corrige-se no owner afetado, sem reescrever legados em
+  massa;
+- adicionar ou atualizar o teste/validator do owner e registrar a prova. A
+  ausência de prova permanece `UNKNOWN`.
+
+Esta regra vale daqui para frente e para arquivos tocados por um delta. Scripts
+legados fora do cone afetado permanecem preservados até existir causa e teste
+para uma migração específica.
+
+### Portabilidade de metadados e provenance
+
+Arquivos de metadados e provenance (ex: `.agents/skills/centraldark-operational-method/catalogo/ARQUIVOS.json`, `HISTORICO-MUDANCAS.jsonl`) podem conter referências históricas a caminhos absolutos (como `K:\...`, `F:\...`). **Essas referências são dados de provenance, NÃO bindings operacionais.**
+
+- **Metadados de provenance**: Caminhos em campos como `original` e `canonico` em ARQUIVOS.json documentam o local histórico de origem e destino durante migrações. Não devem ser interpretados como configuração executável.
+- **Referências em documentação**: Provas históricas (ex: `K:\TEMP\logs\...` em AGENTS.md, Skill Mãe) documentam eventos reais e não devem ser alteradas. São registros imutáveis de campo.
+- **Novos metadados**: Ao criar novos arquivos de metadados, prefira caminhos relativos ao owner canônico ou omitir a letra de unidade quando o contexto for de provenance.
+
+A distinção é clara:
+- **Scripts/bindings ativos**: NUNCA usar caminhos fixos (`/root/...`, `C:\...`, `K:\...`)
+- **Metadados/provenance**: Podem conter caminhos históricos para rastreamento, mas sempre com contexto claro de que são dados, não configuração
+
+<!-- CENTRALDARK_REFLECTIVE_INTENT_DIALOGUE_20261104 -->

@@ -145,3 +145,29 @@ Quando houver conflito entre este arquivo e o registry, o registry vence para ga
 **Lei da vassoura 🧹:** `OBSERVE → CLASSIFY → KEEP_ACTIVE_OR_PROVE_DISPOSABLE → TEST → RECEIPT → MAIN/DEPLOY_READBACK_WHEN_APPLICABLE → DRY_RUN → CLEAN_ONLY_SCRATCH → UNLOCK`. O símbolo **não** executa `git clean`, `reset`, `prune` ou delete. Um scratch **reutilizável por owner/escopo**, com lock e path físico confirmado, não implica limitar todos os writers a uma única worktree global. Nunca limpar se houver arquivos não rastreados, mudanças únicas, commits somente locais, trabalho em curso, recibo pendente, sincronização não demonstrada ou estado `UNKNOWN`. Teste visual Casa é sob demanda do CHEFE para conferir build/UI e não é inventado como PASS.
 
 **Regra de continuidade:** extender owners/skills/receitas existentes; alterações locais sujas da Forja nunca são excluídas por um alias visual. Ausência de listener/porta exige `UNKNOWN`, não vermelho por escolha de aplicativo fechado.
+
+## Detalhamento preservado do contrato de agentes
+
+Referência complementar do mesmo sistema operacional; leitura por intenção. As cláusulas preservadas não ampliam autorização nem substituem BOOT, RULES ou o contrato vigente.
+
+<a id="agents-contrato-71"></a>
+
+**Proveniência:** CentralDark-Core/AGENTS.md, seção 71. Cláusulas vigentes subordinadas a BOOT/RULES; recibos e estados datados são históricos. Não reativar decisão superada. Caminhos técnicos sem link permanecem relativos a CentralDark-Core.
+
+## 🎲🎰🍒 Forja Viva — atalhos visuais do mesmo organismo
+
+Quando o CHEFE usar `#acordar`, `!calibrar` ou `!CENTRALDARK`, recuperar **intenção vigente → owner → SHA atual → receipt → NEXT_CURSOR** pela skill existente `.agents/skills/centraldark-operational-method/SKILL.md`. Não iniciar execução adicional apenas por ler o comando no chat.
+
+Os emojis 🔧 🛠️ 👨🏻‍🔧 👀 👁️ 🪡 🎄 🌞 🌟 ✨ ☄️ 🔥 🪛 ⚒️ 🧹 são **aliases visuais de capacidades existentes**, cujo significado canônico está em `docs/CONSCIENCIA/PADRAO-EMOJIS.md`; mapa da Forja em `docs/ARQUITETURA/CENTRALDARK-FORJA-VIVA/VISUAL-NAMING-REGISTRY.yml`. O consumidor no cockpit é a aba HUD da PR #1832, não um HUD novo. A receita de build plug-and-play é `npm run build:plugplay` em `apps/instinto-superior`, sempre com validação/autorizações e ambiente limpo. **Nunca interpretar um emoji como autorização automática para executar shell, delegar Hermes, apagar worktree, instalar ou fazer deploy.**
+
+A **🧹** aponta exclusivamente para a skill já existente `.agents/skills/main-pinned-runtime-fast-path/SKILL.md` e a seção `WORKTREE TEARDOWN` do método operacional. Preservar **um scratch reutilizável por owner/escopo quando adequado**, sem impor um único worktree global. `SOURCE_SHA + TESTES + RECEIPT + MAIN_READBACK_QUANDO_APLICÁVEL + UI_CASA_SE_O_CHEFE_PEDIR` antecedem classificar o scratch como descartável; somente o executor autorizado com lock/realpath pode limpá-lo. Trabalho em progresso, conteúdo untracked único e commits não promovidos são `KEEP_ACTIVE`. Checklist diário é projeção do HUD existente; não inventar `PASS` ou PR diário por falar no chat.
+
+Ao encontrar ganho verificável, dizer **🍒🎰🎲 Outra melhoria antecipada** e informar `O QUE / POR QUÊ / PROVA / NEXT_CURSOR`, preferencialmente no mesmo bloco contínuo. Um evento descrito no chat não equivale a evento ingestido no funil. `SOURCE != BUILD != PACKAGE != INSTALLED != UI_PROVEN`, e FIXED_POINT anterior não deve ser reaberto por um delta ainda não provado.
+
+
+**Fonte oficial primeiro em forks e dependências (CHEFE, 07/12/2026):** antes de implementar correção própria, consultar o owner upstream e reaproveitar a solução oficial existente, preservando o delta CentralDark e os gates. Só adaptar o que diverge do upstream ou ainda não possui correção oficial; não repetir trabalho já resolvido. Receita, evidências e limites no [aprendizado 228](APRENDIZADOS.md#228-hermes-fork-delta-mínimo-teste-isolado-e-promoção-segura), complemento `CENTRALDARK_FORK_UPSTREAM_FIRST_20261207`.
+
+**Correção direta de dependências (CHEFE, 2026-10-15):** se uma incompatibilidade estiver comprovada e houver versão corrigida compatível, o **agente principal/owner existente** deve aplicar o delta mínimo no manifesto + lockfile, testar instalação reproduzível, build e regressões, registrar SHA/receipt e promover pela **esteira autorizada** de main e produção sem pedir decisões redundantes. Referência canônica: seção `DEPENDENCY_FIX_FAST_PATH` de `.agents/skills/centraldark-operational-method/SKILL.md`. A promoção **não** contorna checks, aprovações, locks, permissões ou proteção da branch; `UNKNOWN/BLOCKED` preserva produção e requer relato de causa e NEXT_CURSOR. `COMMITTED != MAIN != DEPLOYED != PROD_PASS`; confirmar health e efeito funcional, rollback quando necessário, e 🧹 somente depois de preservação.
+
+
+<!-- ONE_HOUSE_AUREOLA_20261017_AGENTS -->
