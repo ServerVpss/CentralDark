@@ -175,3 +175,40 @@ continuam em quarentena**; a leitura de metadados não libera essas
 operações, não oferece um endpoint de aprovação ao modelo e não confirma
 efeito externo. Ver o [checkpoint MCP](../checkpoint/mcp.md), no mesmo
 responsável, para recibos, testes e continuidade.
+
+
+## Gateway Integral — estado de RUN Jarvis pelo MC-ADMIN (2026-12-27)
+
+`@code_ref` `src/tools/core/hermes_delegar_tarefa.js`,
+`dist/tools/core/hermes_delegar_tarefa.js`, `manifesto-destrutivas.json`;
+`@last_updated` 2026-12-27T21:12:50Z.
+
+No mesmo dispatcher `mcp_admin_call`, chamar `hermes_delegar_tarefa`
+com `input: {"acao":"consultar_jarvis","run_id":"<run_id nativo existente>"}`.
+O ID deve ser exatamente `run_` seguido de 32 caracteres hexadecimais
+minúsculos. A consulta utiliza o perfil fixo Jarvis e sua chave privada
+existente, resolve o Bot Chat canônico (listagem única e detalhe exatos) e
+lê o RUN por GET. O ID retornado deve coincidir com o pedido e a sessão
+retornada deve pertencer ao Bot Chat resolvido. Caso a resposta declare
+um perfil, ele tem de ser Jarvis; o endpoint nativo atual não inclui esse
+campo, e a autenticação segregada protege a rota. Não aceita perfil, URL,
+token ou outros campos fornecidos pelo cliente.
+
+A resposta retorna apenas o ID de RUN já conhecido pelo solicitante,
+perfil, estado e evidência de leitura. Não retorna ID de sessão, texto,
+saída, credencial ou pedido de aprovação. É observação administrativa do
+RUN existente no Bot Chat compartilhado; não constitui recibo de admissão
+vinculado ao ator, nem permite criar, aprovar, cancelar ou repetir RUN.
+`waiting_for_approval` é estado de espera. `completed` não comprova efeito
+externo; `effectVerified` permanece false, `readbackRequired` true.
+
+**Prova em produção:** ambos MC-ADMIN e 12323 devolveram
+`HERMES_NATIVE_JARVIS_RUN_STATUS`, HTTP 200, completed,
+`readbackRequired=true` e `effectVerified=false`, usando o canário já
+existente. A primeira tentativa MC-ADMIN sofreu timeout de transporte;
+a repetição exclusivamente de leitura passou. Nenhum RUN novo foi
+criado. Status Jarvis anterior 2/2 e catálogo de 159 ferramentas
+preservado; os dois pilotos EasyPanel passaram em ambas conexões: listProjects retornou centraldark e centraldarkbot, e a busca retornou cinco resultados. A delegação mutante e as chamadas diretas genéricas
+continuam em quarentena.
+
+Recibos, SHA e contraprovas no [checkpoint MCP](../checkpoint/mcp.md).

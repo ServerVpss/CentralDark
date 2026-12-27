@@ -631,3 +631,40 @@ ULTIMO_PASS: "JARVIS_STATUS_INTERNAL_PASS exit0; ambas chamadas reais HERMES_NAT
 NEXT_CURSOR: "Fiscalizar 29 campos do recibo corrigido no PR vigente. Preservar status; delegação mutante deve passar contrato canônico e aprovação por operação com compensação comprovada, sem abrir quarentena nem prometer rollback externo por cancelamento."
 FIXED_POINT: "APROVADO subescopo acompanhamento de metadados Jarvis no MC-ADMIN; MAIN publicada e relida; PENDENTE fiscal e delegação integral autorizada. Não é status RUN nem FIXED_POINT geral."
 ```
+
+
+### Gateway Integral — consulta de estado do RUN Jarvis pelo MC-ADMIN em produção
+
+Leitura de RUN existente, sem criar tarefa e sem abrir quarentena.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-GATEWAY-INTEGRAL-RUN-STATUS-JARVIS-20261227"
+FINDING_ID: "CD-GATEWAY-JARVIS-RUN-STATUS-MC-ADMIN-PROD-20261227"
+DATA_ISO: "2026-12-27T21:12:50Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA + QA independente"
+OWNER: "CentralDark-Core/apps/modulos/mcp/README.md; adapter Hermes existente"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "6f29ed5607b83a6104cc6cf728f5d681d304e982"
+HEAD_SHA: "6f29ed5607b83a6104cc6cf728f5d681d304e982"
+BLOB_SHA: "0de16739dab0ab95a6eaaa40e6128c78691b1484"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "exactJarvisRun, inputSchema, classifyInvocation e handler consultar_jarvis; GET nativo após resolução canônica"
+DESCOBERTA: "O acompanhamento status_jarvis já comprovava metadados de Bot Chat, mas não o estado de um RUN; era necessário ler diretamente o RUN existente."
+HIPOTESE: "Reutilizar key-file Jarvis e resolução canônica para consulta GET restrita a run_id exato, validando que o RUN pertence à sessão identificada e projetando somente estado."
+CAUSA: "A ação consultar anterior era vinculada a recibo de admissão default; a API nativa Jarvis já expunha estado por GET com run_id e session_id, mas esse caminho não estava integrado ao MC-ADMIN."
+BASELINE_T0: "MAIN 6f29ed5607b83a6104cc6cf728f5d681d304e982, blob fonte 0de16739dab0ab95a6eaaa40e6128c78691b1484 e SHA256 aa14af40fd55253b3f33d1f4f04c5a8ef7d608d6b6511f10f733658faa9a18d0. status_jarvis em produção; dois pilotos EasyPanel previamente funcionais; 159 ferramentas e fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa. Canário existente run_94dad659c57248ad9b3fdf7fdc2a4ca1."
+MENOR_DELTA: "Adicionar consultar_jarvis estritamente {acao,run_id}; reusar configuração de perfil Jarvis e verificação listagem+detalhe Bot Chat, apenas GET de RUN existente. Validar id, sessão, estado e perfil quando declarado. Projeção de estado sem output ou segredo. Atualizar dist, fixtures e manifesto informativo, sem alterar guard, quarentena ou delegar."
+TESTE: "Build/typecheck PASS; adapter 14+14, OAuth HTTP fixture 14+14, dispatcher 14 internos, guard 46/46 (116 verificações). QA 34+28; GET real canário existente HTTP200 runIdMatches true/sessionMatches true, profile ausente, completed, sem conteúdo. JARVIS_RUN_STATUS_INTERNAL_PASS PID21660 exit0. MC-ADMIN e 12323 HTTP200 depois da promoção."
+RESULTADO_T1: "Ambas conexões HERMES_NATIVE_JARVIS_RUN_STATUS HTTP200 completed, readbackRequired true, effectVerified false. MC-ADMIN primeira tentativa timeout de transporte, repetição somente leitura passou; 12323 passou. status_jarvis 2/2, 159 ferramentas e fingerprint preservados. Contraprovas de regressão reais PASS: listProjects 2/2 centraldark+centraldarkbot e busca de procedimentos 2/2 cinco resultados."
+CONTRAPROVA: "Rejeita argumentos extras, ID vazio/fora do padrão, conta não admin, sessão canônica ambígua/arquivada/ID divergente, RUN de outra sessão, run_id divergente, perfil explícito incorreto e estado desconhecido. Não expõe IDs de sessão/saída/segredo. O perfil Jarvis é garantido por prefixo e segredo próprios, sem fallback; resposta nativa atual não inclui profile. completed não prova efeito externo; leitura não é admissão/recibo vinculado ao ator. Não foi criado RUN novo."
+EVIDENCIA_SHA256: "aa14af40fd55253b3f33d1f4f04c5a8ef7d608d6b6511f10f733658faa9a18d0"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/6f29ed5607b83a6104cc6cf728f5d681d304e982/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; https://github.com/ServerVpss/CentralDark/pull/2332 ; JARVIS_RUN_STATUS_INTERNAL_PASS PID21660 exit0; canário run_94dad659c57248ad9b3fdf7fdc2a4ca1; correlações MC-ADMIN 8dc3b536-2ef4-4056-90c8-ea238cc8ac42 e 12323 b6a39fc0-95ba-455c-a7f7-5bef87ac7829; patch c6e282f58161916e15fb46122c999daa0b960ebc25588a893420dc5fd7b69165, fonte 71cd4e96303f3b5ccdec714c01f182e5d37d8fafdd1a3eaaeca2561ac5cee90b, dist c4a0de0c3210faada8761b07eac5ea70587e4069ea5d12dc21d4b28e42af4a89, Compose live SHA8329c0e1a1c49286baf0f1ff3a553619af5c8b046e504225eb213f7929c32010, manifesto live c5d1efc03152e5bc265263be719f696763415b68e68d5cbfcae9928f444e926b. Regressões reais listProjects 2/2 e search 2/2, status 2/2 e fingerprint intacto; QA GET nativo independente HTTP200. Nenhum segredo no recibo."
+STATUS: "APROVADO leitura estado RUN existente em ambas conexões produção; Regressões dos pilotos PASS 2/2 cada; PENDENTE selar MAIN, delegação mutante continua em quarentena."
+DEPENDENCIAS: "OAuth admin e identidade auditável, chave própria Jarvis e rota privada/prefixo fixo, Bot Chat canônico único, RUN existente, guard/manifesto e política de aprovação nativa."
+ULTIMO_PASS: "JARVIS_RUN_STATUS_INTERNAL_PASS exit0; MC-ADMIN e 12323 200 completed com readbackRequired true/effectVerified false; status_jarvis 2/2 e 159/fingerprint preservados; 116 verificações e QA independente aprovadas; listProjects e busca 2/2 cada."
+NEXT_CURSOR: "Publicar arquivos e docs exatos, reler e fiscalizar 29 campos no PR vigente. Preservar leitura; delegar Jarvis e execução mutante genérica exigem contrato canônico próprio, autorização/compensação comprovadas, sem bypass."
+FIXED_POINT: "APROVADO subescopo leitura de estado RUN existente no Bot Chat Jarvis via MC-ADMIN; PENDENTE selo MAIN e execução/delegação integral autorizada. Não comprova efeito externo."
+```
