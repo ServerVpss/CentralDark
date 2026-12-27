@@ -83,31 +83,31 @@ function dataBR() {
 const readTools = [
     {
         name: "ler_consciencia",
-        description: "Lê o documento mestre `docs/CONSCIENCIA/CONSCIENCIA.md` do repo CentralDark. Contém todas as regras invioláveis, tom de voz, permissões e proibições do projeto. SEMPRE leia isso antes de agir.",
+        description: "Lê o documento mestre `CentralDark-Core/docs/CONSCIENCIA/CONSCIENCIA.md` do repo CentralDark. Contém todas as regras invioláveis, tom de voz, permissões e proibições do projeto. SEMPRE leia isso antes de agir.",
         annotations: { ...READ_ANNOT, title: "Ler Consciência mestra" },
         inputSchema: z.object({}),
-        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "docs/CONSCIENCIA/CONSCIENCIA.md")),
+        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "CentralDark-Core/docs/CONSCIENCIA/CONSCIENCIA.md")),
     },
     {
         name: "ler_pendencias",
-        description: "Lê `docs/PENDENCIAS.md` — setor único de pendências do projeto. Use quando o usuário perguntar 'o que tá pendente?' ou 'o que falta?'.",
+        description: "Lê `CentralDark-Core/docs/PENDENCIAS.md` — setor único de pendências do projeto. Use quando o usuário perguntar 'o que tá pendente?' ou 'o que falta?'.",
         annotations: { ...READ_ANNOT, title: "Ler pendências" },
         inputSchema: z.object({}),
-        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "docs/PENDENCIAS.md")),
+        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "CentralDark-Core/docs/PENDENCIAS.md")),
     },
     {
         name: "ler_regras_inviolaveis",
-        description: "Atalho rápido: lê só o `LEIA-ME-IA.md` da raiz do repo. Resumo das regras críticas em 1 página. Use no começo de cada conversa pra calibrar tom e limites.",
-        annotations: { ...READ_ANNOT, title: "Ler regras críticas (1 página)" },
+        description: "Lê o LEIA canônico `CentralDark-Core/LEIA-ME-IA.md` após o BOOT `CentralDark-Core/CENTRALDARK_AI_BOOT.yaml`. Use no começo de cada conversa pra calibrar tom e limites.",
+        annotations: { ...READ_ANNOT, title: "Ler regras críticas (LEIA canônico)" },
         inputSchema: z.object({}),
-        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "LEIA-ME-IA.md")),
+        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "CentralDark-Core/LEIA-ME-IA.md")),
     },
     {
         name: "ler_instalador",
-        description: "Lê o índice `docs/INSTALADOR/README.md` com a lista de todos os arquivos do instalador (arquitetura, dependências, portas, pastas, etc).",
+        description: "Lê o índice `CentralDark-Core/docs/INSTALADOR/README.md` com a lista de todos os arquivos do instalador (arquitetura, dependências, portas, pastas, etc).",
         annotations: { ...READ_ANNOT, title: "Ler índice do instalador" },
         inputSchema: z.object({}),
-        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "docs/INSTALADOR/README.md")),
+        handler: async (_input, ctx) => textBlock(await lerArquivo(ctx.token, "CentralDark-Core/docs/INSTALADOR/README.md")),
     },
 ];
 // ---------- Tools de ESCRITA ----------

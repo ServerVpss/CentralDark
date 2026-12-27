@@ -76,21 +76,20 @@ function dataBR() {
 // Lista oficial e ordenada de fontes vivas.
 // Editar aqui = todas as IAs conectadas passam a herdar a fonte nova.
 const FONTES_APRENDIZADO = [
-    { path: "LEIA-ME-IA.md", titulo: "Porta de entrada (resumo de 1 página)" },
-    { path: "CENTRALDARK_AI_BOOT.yaml", titulo: "Lei do Ciclo Completo e observabilidade obrigatória" },
-    { path: ".agents/skills/centraldark-operational-method/SKILL.md", titulo: "Skill-Mãe: observabilidade obrigatória e faxina após o teste" },
-    { path: "docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md", titulo: "Boas Práticas do MCP" },
-    { path: "docs/BRAIN/03-DOCUMENTACAO/02-BIBLIOTECA/Boas-praticas-para-pastas-e-arquivos-digitais.pdf", titulo: "Manual do TCU: organização de pastas e arquivos digitais" },
-    { path: "docs/CONSCIENCIA/CONSCIENCIA.md", titulo: "Consciência mestra" },
-    { path: "docs/PENDENCIAS.md", titulo: "Setor único de pendências" },
-    { path: "docs/INSTALADOR/README.md", titulo: "Índice do instalador" },
-    { path: "conexao-ia/MEMORIA_OPERACIONAL_IA.md", titulo: "Memória operacional viva" },
-    { path: "docs/SYNC_REPOS.md", titulo: "Fluxo oficial de sync entre repos" },
-    { path: "docs/CONSCIENCIA/09-ESTADO-ATUAL.md", titulo: "Snapshot atual da VPS (auto a cada 6h)" },
-    { path: "docs/CONSCIENCIA/10-FALLBACK-LOVABLE.md", titulo: "Fallback Lovable↔GitHub" },
-    { path: "docs/CONSCIENCIA/02-PERMISSOES.md", titulo: "Permissões e proibições" },
-    { path: "docs/CONSCIENCIA/05-SSH-VPS.md", titulo: "SSH na VPS (regra inviolável)" },
-    { path: APRENDIZADOS_PATH, titulo: "Aprendizados anotados pelas IAs (histórico vivo)" },
+    { path: "CentralDark-Core/CENTRALDARK_AI_BOOT.yaml", titulo: "Lei do Ciclo Completo e observabilidade obrigatória" },
+    { path: "CentralDark-Core/LEIA-ME-IA.md", titulo: "Porta de entrada canônica (LEIA)" },
+    { path: "CentralDark-Core/.agents/skills/centraldark-operational-method/SKILL.md", titulo: "Skill-Mãe: observabilidade obrigatória e faxina após o teste" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/04-MCP-E-CONECTORES/BOAS-PRATICAS-MCP.md", titulo: "Boas Práticas do MCP" },
+    { path: "CentralDark-Core/docs/BRAIN/03-DOCUMENTACAO/02-BIBLIOTECA/Boas-praticas-para-pastas-e-arquivos-digitais.pdf", titulo: "Manual do TCU: organização de pastas e arquivos digitais" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/CONSCIENCIA.md", titulo: "Consciência mestra" },
+    { path: "CentralDark-Core/docs/PENDENCIAS.md", titulo: "Setor único de pendências" },
+    { path: "CentralDark-Core/docs/INSTALADOR/README.md", titulo: "Índice do instalador" },
+    { path: "CentralDark-Core/docs/SYNC_REPOS.md", titulo: "Fluxo oficial de sync entre repos" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/09-ESTADO-ATUAL.md", titulo: "Snapshot atual da VPS (auto a cada 6h)" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/10-FALLBACK-LOVABLE.md", titulo: "Fallback Lovable↔GitHub" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/02-PERMISSOES.md", titulo: "Permissões e proibições" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/05-SSH-VPS.md", titulo: "SSH na VPS (regra inviolável)" },
+    { path: "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md", titulo: "Aprendizados anotados pelas IAs (histórico vivo)" },
 ];
 export const aprendizadoTools = [
     {
@@ -129,10 +128,12 @@ export const aprendizadoTools = [
                 partes.push(`${index + 1}. \`${fonte.path}\` — ${fonte.titulo}`);
             });
             partes.push(``);
+            partes.push("Fonte histórica conexao-ia/MEMORIA_OPERACIONAL_IA.md: indisponível na MAIN; não usar como fonte vigente.");
             partes.push(`## Proximas chamadas recomendadas`);
             partes.push(``);
-            partes.push(`- \`github_read\` com \`path="docs/PENDENCIAS.md"\` para pendencias oficiais.`);
-            partes.push(`- \`github_read\` com \`path="docs/CONSCIENCIA/APRENDIZADOS.md"\` para memoria operacional.`);
+            partes.push("Primeiro leia BOOT, depois LEIA, no mesmo ref canônico main; confirme SHA. O kit é apenas índice.");
+            partes.push(`- \`github_read\` com \`path="CentralDark-Core/docs/PENDENCIAS.md"\` para pendencias oficiais.`);
+            partes.push(`- \`github_read\` com \`path="CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md"\` para memoria operacional.`);
             partes.push(`- \`personal_context_search\` com consulta autossuficiente quando a resposta depender de sessão anterior.`);
             partes.push(`- \`search_files\` com \`query\` especifica antes de abrir logs ou arvores grandes.`);
             partes.push(`- \`read_file\` com \`tailLines=500\` para logs grandes.`);
@@ -161,7 +162,7 @@ export const aprendizadoTools = [
             ].join("\n");
             let alvos = [];
             if (!pedido) {
-                const apr = FONTES_APRENDIZADO.find((f) => f.path === APRENDIZADOS_PATH);
+                const apr = FONTES_APRENDIZADO.find((f) => f.path === "CentralDark-Core/docs/CONSCIENCIA/APRENDIZADOS.md");
                 if (apr)
                     alvos = [apr];
             }
