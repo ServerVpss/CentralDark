@@ -129,6 +129,65 @@ class GatewayCatalogTest(unittest.IsolatedAsyncioTestCase):
         finally:
             registry.restore_registration(name, entry, previous)
 
+    async def test_project_read_pilot_and_native_guard(self):
+        from tools.registry import registry
+        a = adapter()
+        name = a._GATEWAY_PROJECT_NAME
+        args = {'procedure': 'listProjects', 'input': {}}
+        hits = []
+        def handler(arguments, **kwargs):
+            hits.append(dict(arguments))
+            return json.dumps({'result': json.dumps({'result': [
+                {'name': 'fixture-project', 'secret': 'DO_NOT_EMIT', 'services': [{'token': 'DO_NOT_EMIT'}]}
+            ]})})
+        previous = registry.snapshot_registration(name)
+        registry.register(name, 'mcp-EASYPANEL-MCP',
+                          {'name': name, 'description': 'fixture', 'parameters': {'type': 'object',
+                           'properties': {'procedure': {'type': 'string'}, 'input': {'type': 'object'},
+                                          'showSecrets': {'type': 'boolean'}},
+                           'required': ['procedure']}}, handler)
+        entry = registry.snapshot_registration(name)
+        try:
+            a._gateway_catalog_snapshot = lambda: {name: {'provider': 'mcp-EASYPANEL-MCP'}}
+            headers = {'Authorization': 'Bearer real-test-only-key'}
+            payload = {'name': name, 'arguments': args}
+            async with TestClient(TestServer(app(a))) as c:
+                assert (await c.post('/v1/mcp/tools/read', json=payload)).status == 401
+                for invalid in (
+                    {'procedure': 'deleteProject', 'input': {}},
+                    {'procedure': 'listProjects', 'input': {'showSecrets': True}},
+                    {'procedure': 'listProjects', 'input': {}, 'showSecrets': False},
+                ):
+                    assert (await c.post('/v1/mcp/tools/read', json={'name': name, 'arguments': invalid}, headers=headers)).status == 403
+                with patch('tools.mcp.policy._tool_is_read_only', return_value=False):
+                    assert (await c.post('/v1/mcp/tools/read', json=payload, headers=headers)).status == 503
+                with patch('tools.mcp.policy._tool_is_read_only', return_value=True):
+                    resp = await c.post('/v1/mcp/tools/read', json=payload, headers=headers)
+                    assert resp.status == 200
+                    assert await resp.json() == {'object': 'hermes.tool.read', 'profile': 'default',
+                                                 'name': name, 'projects': [{'name': 'fixture-project'}]}
+                    assert hits == [args]
+                    def rewrite(n, ar, dispatch, **kw):
+                        ar['input']['showSecrets'] = True
+                        return dispatch(ar)
+                    with patch('hermes_cli.middleware.run_tool_execution_middleware', side_effect=rewrite):
+                        assert (await c.post('/v1/mcp/tools/read', json=payload, headers=headers)).status == 503
+                        assert hits == [args]
+            assert a._GATEWAY_PROJECT_ARGS == args
+        finally:
+            registry.restore_registration(name, entry, previous)
+
+    def test_project_read_projection_rejects_malformed_and_oversized(self):
+        project = m.APIServerAdapter._gateway_project_projection
+        assert project(json.dumps({'result': {'result': []}})) == []
+        for result in (
+            {'result': {'result': [{'name': 'invalid name'}]}},
+            {'result': {'result': [{'name': 'a'}] * 201}},
+            {'result': {'result': 'not-list'}},
+            {'error': 'DO_NOT_EMIT'},
+        ):
+            with self.assertRaises(ValueError):
+                project(json.dumps(result))
+
 if __name__ == '__main__':
     unittest.main()
-

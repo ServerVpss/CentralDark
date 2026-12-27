@@ -26,6 +26,11 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
             if (url.pathname === "/v1/mcp/tools/read") {
                 assert.equal(options.method, "POST");
                 assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
+                const body = JSON.parse(options.body);
+                if(body.name==="mcp__EASYPANEL_MCP__execute_query") {
+                    assert.deepEqual(body,{name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}});
+                    return Response.json({object:"hermes.tool.read",profile:"default",name:body.name,projects:[{name:"fixture_project",secret:"fixture-private"}]});
+                }
                 assert.deepEqual(JSON.parse(options.body),{name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}});
                 return Response.json({object:"hermes.tool.read",profile:"default",name:"mcp__EASYPANEL_MCP__search_procedures",matches:[{name:"listProjects",risk:"query",destructive:false}]});
             }
@@ -338,6 +343,15 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.deepEqual(decode(execution).matches,[{name:"listProjects",risk:"query",destructive:false}]);
             const wrong=await call(admin,"mcp_admin_call",{...pilot,input:{...pilot.input,profile:"sol"}});
             assert.equal(decode(wrong).ok,false);
+            const listProjects={tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",listProjects)).body.result.isError,true);
+            const projects=await call(admin,"mcp_admin_call",listProjects);
+            assert.equal(projects.body.result.isError,false);
+            assert.equal(decode(projects).status,"HERMES_NATIVE_PROJECTS_LISTED");
+            assert.deepEqual(decode(projects).projects,[{name:"fixture_project"}]);
+            assert.equal(decode(projects).effectVerified,false);
+            for(const input of [{...listProjects.input,profile:"sol"},{...listProjects.input,arguments:{procedure:"listPorts",input:{}}},{...listProjects.input,arguments:{procedure:"listProjects",input:{showSecrets:true}}}])
+                assert.equal(decode(await call(admin,"mcp_admin_call",{...listProjects,input})).ok,false);
             const write=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"delegar",objetivo:"fixture",identificador:"fixture-guard"}});
             const rejected=decode(write);
             assert.equal(rejected.ok,false);
