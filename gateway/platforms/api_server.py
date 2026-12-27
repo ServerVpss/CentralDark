@@ -69,7 +69,10 @@ _CAPABILITY_ENDPOINTS = (
     ("run_steer", ("POST", "/v1/runs/{run_id}/steer")),
     ("run_unknown_resolution", ("POST", "/v1/runs/{run_id}/resolve-unknown", "run_unknown_resolution")),
     ("run_stop", ("POST", "/v1/runs/{run_id}/stop")), ("skills", ("GET", "/v1/skills")),
-    ("toolsets", ("GET", "/v1/toolsets")), ("sessions", ("GET", "/api/sessions")),
+    ("toolsets", ("GET", "/v1/toolsets")),
+    ("gateway_tools", ("GET", "/v1/mcp/tools")),
+    ("gateway_tool", ("GET", "/v1/mcp/tools/{tool_name}")),
+    ("sessions", ("GET", "/api/sessions")),
     ("session_create", ("POST", "/api/sessions")),
     ("session", ("GET", "/api/sessions/{session_id}")),
     ("session_update", ("PATCH", "/api/sessions/{session_id}")),
@@ -1525,6 +1528,8 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             ("GET", "/v1/capabilities", self._handle_capabilities),
             ("GET", "/v1/skills", self._handle_skills),
             ("GET", "/v1/toolsets", self._handle_toolsets),
+            ("GET", "/v1/mcp/tools", self._handle_gateway_tools),
+            ("GET", "/v1/mcp/tools/{tool_name}", self._handle_gateway_tool),
             ("GET", "/api/sessions", self._handle_list_sessions),
             ("POST", "/api/sessions", self._handle_create_session),
             ("GET", "/api/sessions/{session_id}", self._handle_get_session),
@@ -2364,6 +2369,131 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             logger.exception("GET /v1/toolsets failed")
             return _error_response("Failed to enumerate toolsets", 500, err_type="server_error")
         return web.json_response({"object": "list", "platform": "api_server", "data": data})
+
+    @staticmethod
+    def _gateway_catalog_snapshot():
+        """Current default-profile api_server selection; use registry, never connection configuration."""
+        from agent.skill_utils import parse_config_string_list
+        from hermes_cli.config import load_config
+        from tools.registry import registry
+        from tools.schemas import get_tool_definitions
+        from tools.toolsets import _get_platform_tools, session_disabled_toolsets
+
+        config = load_config()
+        enabled = sorted(_get_platform_tools(config, "api_server", include_default_mcp_servers=True))
+        disabled = parse_config_string_list((config.get("agent") or {}).get("disabled_toolsets"))
+        disabled = session_disabled_toolsets(disabled, "api_server")
+        definitions = get_tool_definitions(
+            enabled_toolsets=enabled, disabled_toolsets=disabled,
+            quiet_mode=True, skip_tool_search_assembly=True) or []
+        found = {}
+        ambiguous = set()
+        for entry in definitions:
+            if not isinstance(entry, dict) or entry.get("type") != "function":
+                continue
+            fn = entry.get("function")
+            if not isinstance(fn, dict):
+                continue
+            name = fn.get("name")
+            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
+                continue
+            owner = registry.get_toolset_for_tool(name)
+            if not isinstance(owner, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", owner):
+                continue
+            # Duplicated names are ambiguous; they must not select a handler by accident.
+            if name in found or name in ambiguous:
+                found.pop(name, None)
+                ambiguous.add(name)
+            else:
+                found[name] = {"name": name, "provider": owner, "classification": "unknown", "_fn": fn}
+        return {name: item for name, item in found.items() if item is not None}
+
+    @staticmethod
+    def _gateway_safe_schema(value, *, depth=0, budget=None, map_keys=False):
+        """Bound and redact untrusted MCP metadata, never return defaults/examples."""
+        from agent.redact import redact_for_egress
+        if budget is None:
+            budget = [2048]
+        budget[0] -= 1
+        if budget[0] < 0 or depth > 16:
+            raise ValueError("schema exceeds safe limits")
+        if isinstance(value, str):
+            if len(value) > 8192:
+                raise ValueError("schema string exceeds safe limits")
+            return redact_for_egress(value, urls=True)
+        if value is None or isinstance(value, (bool, int, float)):
+            return value
+        if isinstance(value, list):
+            if len(value) > 256:
+                raise ValueError("schema array exceeds safe limits")
+            return [APIServerAdapter._gateway_safe_schema(v, depth=depth+1, budget=budget) for v in value]
+        if isinstance(value, dict):
+            if len(value) > 256:
+                raise ValueError("schema object exceeds safe limits")
+            result = {}
+            for key, item in value.items():
+                if not isinstance(key, str) or len(key) > 256:
+                    raise ValueError("invalid schema key")
+                if not map_keys and key.casefold() in {"default", "examples", "example"}:
+                    continue
+                # Refuse keys that need redaction rather than change the input contract.
+                if redact_for_egress(key, urls=True) != key:
+                    raise ValueError("unsafe schema key")
+                named_map = not map_keys and key in {
+                    "properties", "patternProperties", "$defs", "definitions",
+                    "dependentSchemas", "dependentRequired"}
+                result[key] = APIServerAdapter._gateway_safe_schema(
+                    item, depth=depth+1, budget=budget, map_keys=named_map)
+            return result
+        raise ValueError("invalid schema value")
+
+    def _gateway_catalog_authorized(self):
+        # _require_auth supports no-key local tests; this capability always requires a real configured key.
+        return bool(self._expected_api_key()) and _api_request_profile.get() in (None, "default")
+
+    @_require_auth
+    async def _handle_gateway_tools(self, request: web.Request) -> web.Response:
+        if not self._expected_api_key():
+            return self._auth_failed_response()
+        if not self._gateway_catalog_authorized():
+            return _error_response("Not found", 404)
+        query = request.query.get("query", "").strip()
+        if len(query) > 128 or len(request.query.getall("query", [])) > 1:
+            return _error_response("Invalid query", 400)
+        try:
+            catalog = await asyncio.to_thread(self._gateway_catalog_snapshot)
+            matching = [item for name, item in sorted(catalog.items())
+                        if query.casefold() in (name + " " + item["provider"]).casefold()]
+            tools = [{k: item[k] for k in ("name", "provider", "classification")} for item in matching[:200]]
+        except Exception as exc:
+            logger.warning("Gateway catalog unavailable: %s", type(exc).__name__)
+            return _error_response("Gateway catalog unavailable", 503, err_type="server_error")
+        return web.json_response({"object": "hermes.tools", "profile": "default", "tools": tools,
+                                  "truncated": len(matching) > len(tools)})
+
+    @_require_auth
+    async def _handle_gateway_tool(self, request: web.Request) -> web.Response:
+        if not self._expected_api_key():
+            return self._auth_failed_response()
+        if not self._gateway_catalog_authorized():
+            return _error_response("Not found", 404)
+        name = request.match_info.get("tool_name", "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
+            return _error_response("Not found", 404)
+        try:
+            item = (await asyncio.to_thread(self._gateway_catalog_snapshot)).get(name)
+            if item is None:
+                return _error_response("Not found", 404)
+            fn = item["_fn"]
+            tool = {k: item[k] for k in ("name", "provider", "classification")}
+            tool["description"] = self._gateway_safe_schema(fn.get("description", ""))
+            tool["parameters"] = self._gateway_safe_schema(fn.get("parameters", {}))
+            if len(json.dumps(tool, ensure_ascii=False).encode()) > 65536:
+                raise ValueError("schema exceeds byte limit")
+        except Exception as exc:
+            logger.warning("Gateway tool schema unavailable: %s", type(exc).__name__)
+            return _error_response("Gateway tool schema unavailable", 503, err_type="server_error")
+        return web.json_response({"object": "hermes.tool", "profile": "default", "tool": tool})
 
     # -- /api/sessions: thin client/session resource API -------------------------------
 

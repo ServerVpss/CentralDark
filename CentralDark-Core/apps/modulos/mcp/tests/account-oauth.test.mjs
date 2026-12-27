@@ -31,6 +31,7 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
             assert.equal(options.headers.Authorization, "Bearer fixture-hermes-key");
             const fixture = JSON.parse(readFileSync(process.env.CD_ACCOUNT_FIXTURE, "utf8"));
             if (fixture.hermesAuthRejected) return Response.json({}, {status:401});
+            if (url.pathname === "/v1/mcp/tools") return Response.json({object:"hermes.tools",profile:"default",tools:[{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown"}],truncated:false});
             if (url.pathname === "/v1/capabilities")
                 return Response.json({endpoints:{runs:"/v1/runs"},fixture:true});
             return Response.json({}, {status:404});
@@ -316,6 +317,15 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
                 delete fixture.hermesAuthRejected;
                 save();
             }
+            const discovery={tool:"hermes_delegar_tarefa",input:{acao:"descobrir",query:"easypanel"}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",discovery)).body.result.isError,true);
+            const discovered=await call(admin,"mcp_admin_call",discovery);
+            assert.equal(discovered.body.result.isError,false);
+            assert.equal(decode(discovered).status,"HERMES_NATIVE_TOOLS_DISCOVERED");
+            assert.equal(decode(discovered).effectVerified,false);
+            assert.equal(decode(discovered).tools[0].classification,"unknown");
+            const execution=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"easypanel_search_procedures"}});
+            assert.equal(decode(execution).status,"DESTRUTIVA_EM_QUARENTENA");
             const write=await call(admin,"mcp_admin_call",{tool:"hermes_delegar_tarefa",input:{acao:"delegar",objetivo:"fixture",identificador:"fixture-guard"}});
             const rejected=decode(write);
             assert.equal(rejected.ok,false);

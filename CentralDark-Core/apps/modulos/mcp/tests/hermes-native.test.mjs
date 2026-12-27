@@ -20,6 +20,11 @@ globalThis.fetch=async (target,options)=>{
   if(mode==="409") return new Response("secret fixture conflict",{status:409});
   if(mode==="json-error") return new Response(JSON.stringify({error:"secret fixture forbidden"}),{status:200});
   if(mode==="bad-json") return new Response("not json",{status:200});
+  if(target.includes("/v1/mcp/tools?")) return Response.json({object:"hermes.tools",profile:mode==="wrong-profile"?"sol":"default",
+    tools:[{name:"easypanel_search_procedures",provider:"easypanel",classification:mode==="wrong-classification"?"read":"unknown",ignored:"fixture-private"}],truncated:false});
+  if(target.endsWith("/v1/mcp/tools/easypanel_search_procedures")) return Response.json({object:"hermes.tool",profile:"default",tool:{
+    name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown",description:"Find procedures",
+    parameters:{type:"object",properties:{query:{type:"string",default:"fixture-private"},default:{type:"string",default:"fixture-private"},example:{type:"integer"},properties:{type:"string",example:"fixture-private"}},examples:["fixture-private"]}}});
   if(target.endsWith("/v1/runs")) return new Response(JSON.stringify({run_id:runId,status:"started"}),{status:mode==="wrong-status"?200:202,headers:{"Idempotency-Replayed":mode==="replay"?"true":"false"}});
   if(target.endsWith("/v1/runs/"+runId)) return new Response(JSON.stringify({run_id:runId,status:"completed",output:"fixture-private"}),{status:200});
   return new Response(JSON.stringify({endpoints:{runs:"/v1/runs"},runtime:{secret:"fixture-private"}}),{status:200});
@@ -112,5 +117,44 @@ test("admission rejection, conflict and ambiguous timeout never become green",as
     assert.equal(r.readbackRequired,true);
   }
   mode="ok";
+});
+test("Gateway metadata-only discovery/description, bounded query and fail-closed execution", async()=>{
+  const discovery=await invoke({acao:"descobrir",query:"easy panel & /"});
+  assert.equal(discovery.status,"HERMES_NATIVE_TOOLS_DISCOVERED");
+  assert.equal(discovery.effectVerified,false);
+  assert.deepEqual(discovery.tools,[{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown"}]);
+  assert.equal(calls.at(-1).target,url+"/v1/mcp/tools?query=easy%20panel%20%26%20%2F");
+  assert.equal(calls.at(-1).options.method,"GET");
+  const description=await invoke({acao:"descrever",name:"easypanel_search_procedures"});
+  assert.equal(description.status,"HERMES_NATIVE_TOOL_DESCRIBED");
+  assert.deepEqual(description.tool.parameters,{type:"object",properties:{query:{type:"string"},default:{type:"string"},example:{type:"integer"},properties:{type:"string"}}});
+  assert.equal(tool.classifyInvocation({acao:"descobrir"}).readOnly,true);
+  assert.equal(tool.classifyInvocation({acao:"descrever"}).readOnly,true);
+  assert.equal(tool.classifyInvocation({acao:"executar_leitura"}).readOnly,false);
+  const n=calls.length;
+  for(const action of [{acao:"descrever",name:"../private"},{acao:"descobrir",query:"x".repeat(129)}])
+    assert.equal((await invoke(action)).status,"INPUT_INVALIDO");
+  assert.equal((await invoke({acao:"descobrir"},{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+  assert.equal((await invoke({acao:"executar_leitura",name:"easypanel_search_procedures",arguments:{showSecrets:true}})).status,"HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
+  assert.equal(calls.length,n);
+  for (const m of ["wrong-profile","wrong-classification","401","timeout","json-error"]) {
+    mode=m; const r=await invoke({acao:"descobrir"});
+    assert.equal(r.ok,false); assert.equal(r.effectVerified,false);
+  }
+  mode="ok";
+});
+test("only exact private bridge and fixed secret reference admitted", async()=>{
+  process.env.CENTRALDARK_HERMES_API_URL="http://172.18.0.1:8643";
+  assert.equal((await invoke({acao:"descobrir"})).ok,true);
+  for(const bad of ["http://172.18.0.2:8643","http://172.18.0.1:8642","https://172.18.0.1:8643","http://172.18.0.1:8643/private","http://user:secret@172.18.0.1:8643","http://172.18.0.1:8643/?a=b"]) {
+    process.env.CENTRALDARK_HERMES_API_URL=bad;
+    const n=calls.length; assert.equal((await invoke({acao:"descobrir"})).status,"HERMES_NATIVE_TARGET_NOT_ALLOWED"); assert.equal(calls.length,n);
+  }
+  process.env.CENTRALDARK_HERMES_API_URL=url;
+  process.env.CENTRALDARK_HERMES_API_KEY_FILE="/tmp/not-an-authorized-secret";
+  const n=calls.length;
+  assert.equal((await invoke({acao:"descobrir"})).status,"HERMES_NATIVE_KEY_FILE_INVALID");
+  assert.equal(calls.length,n);
+  delete process.env.CENTRALDARK_HERMES_API_KEY_FILE;
 });
 test.after(()=>{globalThis.fetch=original});

@@ -500,7 +500,7 @@
       "anunciadaEmToolsJson": false,
       "provider": "Hermes API nativa / rede interna EasyPanel",
       "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
-      "efeitoAtual": "QUARENTENA da ação delegar; status e consultar são classificadas somente-leitura pelo dispatcher existente.",
+      "efeitoAtual": "QUARENTENA das ações delegar e executar_leitura; status, consultar, descobrir e descrever são somente-leitura pelo dispatcher existente. Descoberta é metadado, não execução.",
       "porQueNaoPassa": "A admissão de uma tarefa autônoma pode produzir mutações; HTTP 202 e testes simulados não provam efeito, persistência e compensação real.",
       "compensacaoAConstruir": "Reutilizar os controles nativos do run, verificar estado anterior, stop e efeitos reais; não prometer rollback de efeitos externos pelo simples cancelamento do run.",
       "comoDescobrir": "Provar admissão autorizada e leitura do mesmo run_id, efeitos limitados, cancelamento e contraprova pelo dispatcher canônico.",
