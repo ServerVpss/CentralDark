@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 const target = process.env.MCP_TEST_TARGET === "dist" ? "dist" : "src";
 const { DELEGATION_A2A_TOOL: tool } = await import("../" + target + "/tools/core/hermes_delegar_tarefa.js");
 
@@ -15,6 +17,18 @@ let mode="ok";
 globalThis.fetch=async (target,options)=>{
   calls.push({target,options});
   if(mode==="timeout") throw Error("simulated timeout");
+  if(target.includes("/p/jarvis/")) {
+    if(options.headers.Authorization!=="Bearer fixture-jarvis-only") return Response.json({}, {status:401});
+    if(mode==="jarvis-reject") return Response.json({}, {status:401});
+    if(target.endsWith("/v1/capabilities")) return Response.json({endpoints:{runs:"/v1/runs"},private:"fixture-private"});
+    const id="local-"+"a".repeat(64);
+    const item={id,title:"Bot Chat",source:"local",archived:false,hidden:true,message_count:233,preview:"fixture-private",user_id:"fixture-private"};
+    if(target.endsWith("/api/sessions?title=Bot%20Chat&include_hidden=true&limit=20"))
+      return Response.json({object:"list",data:mode==="jarvis-duplicate"?[item,item]:mode==="jarvis-none"?[]:mode==="jarvis-bad-id"?[{...item,id:id+"\n"}]:[item],has_more:mode==="jarvis-more"});
+    if(target.endsWith("/api/sessions/"+id))
+      return Response.json({object:"session",session:{...item,id:mode==="jarvis-other-session"?"local-"+"b".repeat(64):id,archived:mode==="jarvis-archived"}});
+    throw Error("Unexpected Jarvis path");
+  }
   if(target.endsWith("/health")) return new Response(JSON.stringify({status:"ok"}),{status:200});
   if(mode==="401") return new Response("secret fixture forbidden",{status:401});
   if(mode==="409") return new Response("secret fixture conflict",{status:409});
@@ -41,7 +55,7 @@ globalThis.fetch=async (target,options)=>{
     name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown",description:"Find procedures",
     parameters:{type:"object",properties:{query:{type:"string",default:"fixture-private"},default:{type:"string",default:"fixture-private"},example:{type:"integer"},properties:{type:"string",example:"fixture-private"}},examples:["fixture-private"]}}});
   if(target.endsWith("/v1/runs")) return new Response(JSON.stringify({run_id:runId,status:"started"}),{status:mode==="wrong-status"?200:202,headers:{"Idempotency-Replayed":mode==="replay"?"true":"false"}});
-  if(target.endsWith("/v1/runs/"+runId)) return new Response(JSON.stringify({run_id:runId,status:"completed",output:"fixture-private"}),{status:200});
+  if(target.endsWith("/v1/runs/"+runId)) return new Response(JSON.stringify({run_id:runId,status:mode==="waiting"?"waiting_for_approval":mode==="unknown-state"?"arbitrary": "completed",output:"fixture-private",request_id:"fixture-private-approval"}),{status:200});
   return new Response(JSON.stringify({endpoints:{runs:"/v1/runs"},runtime:{secret:"fixture-private"}}),{status:200});
 };
 const invoke = async (input, c=ctx) => {
@@ -62,6 +76,58 @@ test("native health and authenticated capabilities; no raw secret",async()=>{
   assert.equal(calls[1].options.headers.Authorization,"Bearer "+key);
   assert.equal(calls[1].options.redirect,"error");
   assert.ok(!JSON.stringify(r).includes("fixture-private"));
+});
+test("fixed Jarvis profile credentials never use default key or caller input",async()=>{
+  const n=calls.length;
+  const status={acao:"status_jarvis"};
+  assert.equal(tool.classifyInvocation(status).readOnly,true);
+  assert.equal((await invoke(status)).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
+  for (const invalid of [{...status,profile:"sol"},{...status,url:"http://localhost:8642"},{...status,token:"fixture-token"}]) {
+    assert.equal(tool.classifyInvocation(invalid).readOnly,false);
+    assert.equal((await invoke(invalid)).status,"INPUT_INVALIDO");
+  }
+  process.env.CENTRALDARK_HERMES_JARVIS_API_KEY_FILE="/run/secrets/fixture-wrong-path";
+  assert.equal((await invoke(status)).status,"HERMES_NATIVE_KEY_FILE_INVALID");
+  assert.equal(calls.length,n);
+  const path="/run/secrets/centraldark_hermes_jarvis_api_key";
+  const original={openSync:fs.openSync,fstatSync:fs.fstatSync,readSync:fs.readSync,closeSync:fs.closeSync};
+  const fakefd=991777;
+  let fixture="fixture-jarvis-only";
+  fs.openSync=(p,...args)=>p===path?fakefd:original.openSync(p,...args);
+  fs.fstatSync=(fd,...args)=>fd===fakefd?{isFile:()=>true,size:Buffer.byteLength(fixture)}:original.fstatSync(fd,...args);
+  fs.readSync=(fd,buf,...args)=>fd===fakefd?Buffer.from(fixture).copy(buf):original.readSync(fd,buf,...args);
+  fs.closeSync=(fd,...args)=>fd===fakefd?undefined:original.closeSync(fd,...args);
+  syncBuiltinESMExports();
+  process.env.CENTRALDARK_HERMES_JARVIS_API_KEY_FILE=path;
+  try {
+    assert.equal((await invoke(status,{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+    assert.equal(calls.length,n);
+    const r=await invoke(status);
+    assert.equal(r.ok,true,r.status);
+    assert.equal(r.profile,"jarvis");
+    assert.equal(r.canonicalFound,true);
+    assert.equal(r.runsAdvertised,undefined);
+    assert.equal(r.messageCount,233);
+    assert.equal(r.proof,"AUTHENTICATED_PROFILE_BOT_CHAT_METADATA_ONLY_NOT_RUN_STATUS");
+    assert.ok(!JSON.stringify(r).includes("local-"+"a".repeat(64)));
+    for (const m of ["jarvis-duplicate","jarvis-none","jarvis-more","jarvis-bad-id","jarvis-other-session","jarvis-archived"]) {
+      mode=m;assert.equal((await invoke(status)).status,"HERMES_NATIVE_JARVIS_BOT_CHAT_UNVERIFIED");
+    }
+    mode="ok";
+    assert.equal(r.effectVerified,false);
+    assert.ok(!JSON.stringify(r).includes("fixture-private"));
+    assert.equal(calls[n].target,url+"/p/jarvis/v1/capabilities");
+    assert.equal(calls[n].options.headers.Authorization,"Bearer fixture-jarvis-only");
+    fixture=key; // default key on Jarvis prefix rejected by fixture
+    assert.equal((await invoke(status)).status,"HERMES_NATIVE_AUTH_REQUIRED");
+    fixture="fixture-jarvis-only";
+    mode="jarvis-reject";
+    assert.equal((await invoke(status)).status,"HERMES_NATIVE_AUTH_REQUIRED");
+  } finally {
+    mode="ok";
+    Object.assign(fs,original);syncBuiltinESMExports();
+    delete process.env.CENTRALDARK_HERMES_JARVIS_API_KEY_FILE;
+  }
 });
 test("non-admin or missing audit identity denied without request",async()=>{
   const n=calls.length;
@@ -123,6 +189,28 @@ test("native admission, stable idempotency and actor-bound readback",async()=>{
   assert.equal((await invoke({acao:"consultar",recibo:r.recibo},{...ctx,callerUser:"other-account"})).status,"HERMES_RECEIPT_INVALID");
   assert.equal((await invoke({acao:"consultar",recibo:r.recibo.slice(0,-1)+"!"})).status,"HERMES_RECEIPT_INVALID");
   assert.equal(calls.length,n);
+});
+test("native approval wait is a nonterminal readback, not approval or execution",async()=>{
+  const admitted=await invoke(delegation);
+  const n=calls.length;
+  mode="waiting";
+  try {
+    const r=await invoke({acao:"consultar",recibo:admitted.recibo});
+    assert.equal(r.ok,true);
+    assert.equal(r.status,"HERMES_RUN_STATUS");
+    assert.equal(r.runState,"waiting_for_approval");
+    assert.equal(r.effectVerified,false);
+    assert.equal(r.readbackRequired,true);
+    assert.equal(r.proof,"RUN_STATUS_ONLY_NOT_EFFECT");
+    assert.ok(!JSON.stringify(r).includes("fixture-private"));
+    assert.equal(calls.length,n+1);
+    assert.equal(calls.at(-1).options.method,"GET");
+    assert.equal(calls.at(-1).target,url+"/v1/runs/"+runId);
+    assert.equal((await invoke({acao:"consultar",recibo:admitted.recibo},{...ctx,callerUser:"other-account"})).status,"HERMES_RECEIPT_INVALID");
+    assert.equal(calls.length,n+1);
+    mode="unknown-state";
+    assert.equal((await invoke({acao:"consultar",recibo:admitted.recibo})).status,"HERMES_NATIVE_INVALID_RUN_STATUS");
+  } finally { mode="ok"; }
 });
 test("admission rejection, conflict and ambiguous timeout never become green",async()=>{
   for(const m of ["401","409","json-error","bad-json","wrong-status","timeout"]){

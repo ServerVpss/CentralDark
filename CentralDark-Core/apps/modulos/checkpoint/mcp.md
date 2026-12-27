@@ -618,3 +618,112 @@ ULTIMO_PASS: "Candidato 9529/30350, loader native 128k sem truncar, 83/75/115 pr
 NEXT_CURSOR: "Publicar lote de 16 owners + recibo na MAIN, reler, fiscalizar 29/29 e atualizar PR sem merge. Conferir CI cap no HEAD exato; falhas independentes não são parte desta correção."
 FIXED_POINT: "PENDENTE readback/CI do HEAD novo e contratos globais preexistentes; aprovado tamanho e leitura nativa no candidato."
 ```
+
+
+**Confirmação CI — AGENTS e caminho temporário:** ambos os steps passaram no HEAD do PR atualizado. Export/shebang permanecem falhas independentes; o CI geral não está aprovado.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-AGENTS-CAP-20261227"
+FINDING_ID: "CD-AGENTS-CI-CAP-PASS-20261227"
+DATA_ISO: "2026-12-27T20:32:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/AGENTS.md; Skill Mãe e owners atuais"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "e198d8951bf025b6ff07012d8c05704c2fd13145"
+HEAD_SHA: "e198d8951bf025b6ff07012d8c05704c2fd13145"
+BLOB_SHA: "015381bdd15e131a0d51244a756f3ee8a2d43bf2"
+ARQUIVO: "CentralDark-Core/AGENTS.md"
+LINHA: "Índice conciso e vínculos normativos integralmente relidos"
+DESCOBERTA: "CI do PR #2332 confirmou o guard de cap dos AGENTS e o guard de caminhos temporários no código atualizado."
+HIPOTESE: "Redução por owners e correção descritiva do recibo eliminam somente os dois impedimentos respectivos."
+CAUSA: "Core e cadeia excediam cap; texto do próprio recibo continha referência literal a caminho temporário, sem depender dele."
+BASELINE_T0: "CI 52164659938: cap, caminho temporário, export e shebang falhavam."
+MENOR_DELTA: "Sem alteração de guard: AGENTS 9529 chars e migração por owners, errata da frase. PR atualizou para MAIN sem merge."
+TESTE: "CI run 52167377629 Repository guards job161314516539, steps Keep every AGENTS.md under its truncation cap e Forbid literal paths outside the baseline completed success."
+RESULTADO_T1: "2 steps anteriormente vermelhos agora success; MAIN e198d895, PR HEAD 33d3490b21b4efa0c664fce02125fec2738a9052, mergeable true, 17/17 paths readback, fiscal anterior 29/29 PASS."
+CONTRAPROVA: "Export profile e portable Bash shebang steps continuam failure preexistente; CI geral não verde. Native loader e links já provados. Não alterar cap, não confundir guard com consumo universal."
+EVIDENCIA_SHA256: "550aff5233c6f9d147dd0dfaa596ebb2c975efa2d332c3755232794685c9bd04"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/e198d8951bf025b6ff07012d8c05704c2fd13145/CentralDark-Core/AGENTS.md ; https://github.com/ServerVpss/CentralDark/actions/runs/52167377629/job/161314516539 ; https://github.com/ServerVpss/CentralDark/pull/2332#issuecomment-8129795902"
+STATUS: "APROVADO correção AGENTS cap e caminhos temporários no CI real. Não é CI global aprovado."
+DEPENDENCIAS: "Owners vigentes, guard nativo, PR atualizado, outros guards separados."
+ULTIMO_PASS: "AGENTS 9529 chars, 83/75/115 provas, loader native, CI dois steps success; fiscal e MAIN readback completos da etapa anterior."
+NEXT_CURSOR: "Preservar a aprovação; não repetir guard sem mudança. Export e shebang fora do delta AGENTS, lidar se autorizado; retorno tardio A2A em curso. Não mergear PR com falhas."
+FIXED_POINT: "APROVADO subescopo limite AGENTS/caminho temporário; PENDENTE CI global e retorno tardio A2A."
+```
+
+
+### Gateway Integral — prova nativa Jarvis sem clique
+
+Credencial de serviço própria do perfil, gerada e guardada internamente conforme autorização CHEFE, sem valor em Git. Autenticação/perfil e canário de RUN comprovados; adapter para status e execução via MC-ADMIN continua candidato, não declarar toda execução disponível.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-GATEWAY-INTEGRAL-NATIVE-JARVIS-20261227"
+FINDING_ID: "CD-GATEWAY-JARVIS-PROFILE-CANARY-20261227"
+DATA_ISO: "2026-12-27T20:52:00Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA"
+OWNER: "gateway/platforms/api_server.py; CentralDark-Core/infra/api/hermes/README.md"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "deeb04c894c35c8d1685639021a6c96e8a43681c"
+HEAD_SHA: "deeb04c894c35c8d1685639021a6c96e8a43681c"
+BLOB_SHA: "25cd72cbbcfa958c29b35999f16790faac15c1b1"
+ARQUIVO: "gateway/platforms/api_server.py"
+LINHA: "Profile prefix middleware; list/get session; _admit_to_live_bot_chat; RUN API"
+DESCOBERTA: "Gateway nativo alcança diretamente o Bot Chat canônico Jarvis pela API autenticada do perfil, sem clique e sem compartilhar a chave default."
+HIPOTESE: "Reutilizar prefixo nativo por perfil, segredo próprio e RUN/receipt existente para observar/delegar, sem outro Gateway."
+CAUSA: "Default key não autentica Jarvis e resolver nativo do perfil não tinha API_SERVER_KEY; adapter atual cria sessão própria default e delegação mutante está em quarentena."
+BASELINE_T0: "GET profile Jarvis com default key 401; API_SERVER_KEY ausente no resolver escopado; CLI nativa recuperava sessão, não endpoint MCP."
+MENOR_DELTA: "CHEFE autorizou gestão de credencial interna: provisionar exclusivamente chave própria do Jarvis pelo save_env_value nativo, no perfil privado, mode0600, sem restart/valor exibido; canário sem ferramentas via RUN para Bot Chat existente. Preparar key-file privado e Compose candidato, ainda não aplicar adapter."
+TESTE: "GET perfil/session200 exact Bot Chat; own capabilities200, default→Jarvis401, Jarvis→default401, Jarvis→SOL401. GET lista título exato + include_hidden true 200, 1 sessão, has_more false. POST canário 202 run_94dad659c57248ad9b3fdf7fdc2a4ca1; polling GET200 completed session_id exato, saída nonce confirmada."
+RESULTADO_T1: "Acesso e canário nativos do Jarvis APROVADOS, sem novo pareamento humano e sem restart. Não é ainda chamada pelo MC-ADMIN; adapter status em candidato."
+CONTRAPROVA: "Isolamento cross-profile 3 recusas, nenhuma ação externa solicitada, sem ferramenta/redelegação no canário. Recebimento202 não foi tratado como conclusão; retorno completed verificado. Runner estruturado/aprovação humana geral permanece não comprovado; readOnlyHint não autoriza."
+EVIDENCIA_SHA256: "5eb9aef74253e52a55668decb80309a7409135346429a179517d0567a79345c2"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/deeb04c894c35c8d1685639021a6c96e8a43681c/gateway/platforms/api_server.py ; Run run_94dad659c57248ad9b3fdf7fdc2a4ca1, idempotency CD-GATEWAY-JARVIS-API-CANARY-20261227; Compose candidato SHA 3e17a6a0b3ffbb832fe66e33e362e1fec517631ef88cc8b5bfa7a771ce176997 config PASS; segredo não registrado."
+STATUS: "APROVADO autenticação e canário de transporte nativo Jarvis; PENDENTE adapter MC-ADMIN e autorização de delegação genérica."
+DEPENDENCIAS: "Perfil Jarvis com chave própria, transporte privado já existente, API native, Bot Chat único; sem chave default como fallback. Native policy/approval e gate para delegação, sem nova política paralela."
+ULTIMO_PASS: "RUN native Jarvis 202→completed, sessão exata e nonce; GET capabilities200, 3 cross-profile 401, sem restart."
+NEXT_CURSOR: "Selar docs/checkpoint, implementar status Jarvis com key-file fixo no mesmo adapter e prova isolada; promover somente após teste. Delegação genérica e aprovação nativa real continuam em investigação; não classificar RUN mutante como leitura."
+FIXED_POINT: "APROVADO subescopo autenticação/retorno nativo Jarvis; PENDENTE MC-ADMIN target status/execução e fluxo de autorização."
+```
+
+
+### Gateway Integral — status Jarvis pelo MC-ADMIN em produção
+
+A fatia de observação está comprovada; não amplia autorização de execução.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-GATEWAY-INTEGRAL-STATUS-JARVIS-20261227"
+FINDING_ID: "CD-GATEWAY-JARVIS-STATUS-MC-ADMIN-PROD-20261227"
+DATA_ISO: "2026-12-27T21:02:49Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA + contraprova independente"
+OWNER: "CentralDark-Core/apps/modulos/mcp/README.md; adapter Hermes existente"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc"
+HEAD_SHA: "ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc"
+BLOB_SHA: "7e2a439fa956e5632e47b4637f49777b9f6b1675"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "config, exactJarvisStatus, canonicalJarvisBotChat, STATES e handler status_jarvis"
+DESCOBERTA: "Gateway já comprovava perfil Jarvis e Bot Chat por API nativa; MC-ADMIN não expunha esse acompanhamento sem clique e não reconhecia waiting_for_approval."
+HIPOTESE: "Reutilizar mesmo dispatcher, perfil fixo, segredo próprio, listagem única e detalhe do Bot Chat; distinguir metadados, aprovação pendente e execução."
+CAUSA: "Adapter anterior usava apenas destino default; não havia chave própria Jarvis montada nem ação limitada para observar seu Bot Chat."
+BASELINE_T0: "MAIN ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc, blob anterior do adapter 7e2a439fa956e5632e47b4637f49777b9f6b1675; descoberta/descrição e dois pilotos EasyPanel funcionais, 159 ferramentas e fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa. Credencial do perfil nativo e canário RUN já comprovados separadamente."
+MENOR_DELTA: "Adicionar somente status_jarvis ao adapter existente, lista única e detalhe com ID exato, projeção de metadados e waiting_for_approval no enum; key-file Jarvis fixo, sem aceitar parâmetros ou fallback de chave default. Dist, fixture, manifesto informativo e Compose existente atualizados. Guard, quarentena de delegar, fingerprint e dois pilotos preservados."
+TESTE: "Build e typecheck PASS; tests/hermes-native 14/14 src + 14/14 dist; OAuth real fixture 14/14 src + 14/14 dist; dispatcher 14 internos; guard 46/46; QA independente 26/26 + 28/28 regressão; teste de caminho inválido corrigido com 14+14 novamente. JARVIS_STATUS_INTERNAL_PASS, PID7412 exit0. Provas reais MC-ADMIN e 12323 HTTP200."
+RESULTADO_T1: "MC-ADMIN e 12323: HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED, profile jarvis, capabilitiesHTTP200, canonicalFound true, messageCount238, archived false, effectVerified false; 159 ferramentas preservadas, fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa. Promoção sem restart Hermes; ListProjects real 2/2 (centraldark e centraldarkbot), busca anterior 2/2 cinco resultados. Código e docs publicados em 828ca4878201f5f118615a1c0fc321594a5bdf06, 7/7 readback. Esta errata corrige apenas a cerca YAML da mensagem de commit."
+CONTRAPROVA: "Fixtures negam chave default, token incorreto, key-file ausente/inválido, campos adicionais, perfil/URL/token fornecidos pelo cliente, sessão ambígua/ausente/arquivada, ID divergente/inválido, conta não admin; nenhum ID bruto/preview/output/segredo retornado. Quarentena mutante preservada. ended_at não prova RUN; metadados não provam execução; aprovação humana de operação genérica não comprovada."
+EVIDENCIA_SHA256: "410f934e7ea3747eb6acbad3c726a88b62f68eabc28022db3b4e482be8c525d8"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/ea1ccfd19fdd772abcfe1d5eee8bf516ddae06dc/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; https://github.com/ServerVpss/CentralDark/pull/2332 ; evidência SHA256 do blob imutável anterior; correlações MC-ADMIN 80f7913a-442e-4cfa-b9e7-bad422f0edf7 e 12323 9b7480df-f167-4eef-b83c-126160a1c271; patch ccbed3f635562a4b4b7fee88d3642aac5b340ac4eeb55afda085dfefcf619feb, fonte aa14af40fd55253b3f33d1f4f04c5a8ef7d608d6b6511f10f733658faa9a18d0, dist b7c59cd1ddd5a68699798bf02f1ffdee5884354993b6fb3618f0eac5a63e0a2b; Compose live SHA 0def730e8a920126681b5e0d1f968c0044798b6ddb37466712c09ab74457b7ed; manifesto live SHA d257c97ea43f7120ae6ab5e0e6c86df31e42d8ec1a8f9e7f3193be2e58d315c7. Patch final 5c6f9229d69cace8d05f496155cc91fc403096cbc9ad244e8c63acbabbb5f2c9 (somente literal de fixture inválido ajustado antes da publicação; fonte/dist/manifesto intactos); rollback stage3 preservado; nenhum valor de segredo no recibo."
+STATUS: "APROVADO status Jarvis como leitura de metadados via ambos conectores em produção; MAIN publicada e relida; PENDENTE fiscal e execução delegada autorizada."
+DEPENDENCIAS: "OAuth admin e identidade auditável, key-file próprio e prefixo fixo Jarvis, transporte privado existente, sessão nativa canônica, guard/manifesto de destrutivas e rollback stage3."
+ULTIMO_PASS: "JARVIS_STATUS_INTERNAL_PASS exit0; ambas chamadas reais HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED HTTP200, 159 e fingerprint intactos; build/typecheck e suites aprovadas; sem restart Hermes."
+NEXT_CURSOR: "Fiscalizar 29 campos do recibo corrigido no PR vigente. Preservar status; delegação mutante deve passar contrato canônico e aprovação por operação com compensação comprovada, sem abrir quarentena nem prometer rollback externo por cancelamento."
+FIXED_POINT: "APROVADO subescopo acompanhamento de metadados Jarvis no MC-ADMIN; MAIN publicada e relida; PENDENTE fiscal e delegação integral autorizada. Não é status RUN nem FIXED_POINT geral."
+```

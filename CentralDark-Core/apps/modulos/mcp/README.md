@@ -138,3 +138,40 @@ O entrypoint foi exercitado com comandos simulados: falha na oitava cópia
 restaurou 24 alvos por hash, preservando 16 fontes, e binding incorreto foi
 recusado antes de copiar. Não é prova de Docker real nem de autorização no
 serviço. A ferramenta de microdeploy continua em quarentena no manifesto.
+
+
+## Gateway Integral — acompanhamento Jarvis pelo mesmo MC-ADMIN (2026-12-27)
+
+`@code_ref` `src/tools/core/hermes_delegar_tarefa.js`,
+`dist/tools/core/hermes_delegar_tarefa.js`, `manifesto-destrutivas.json`;
+`@last_updated` 2026-12-27T21:02:49Z.
+
+Pelo dispatcher existente `mcp_admin_call`, chamar `hermes_delegar_tarefa`
+com `input: {"acao":"status_jarvis"}`. A conexão administrativa já
+autenticada continua a mesma: nenhuma ferramenta, provedor ou pareamento
+adicional. O serviço usa exclusivamente a chave própria do perfil Jarvis
+pelo arquivo privado fixo indicado em
+`CENTRALDARK_HERMES_JARVIS_API_KEY_FILE`. Não aceita chave, URL ou perfil do
+cliente, nem usa a chave default como fallback.
+
+O retorno confirma a leitura de capacidades e de metadados do Bot Chat
+canônico (título exato, fonte local, único, não arquivado; confirmação no
+detalhe). Não entrega ID bruto, conteúdo da conversa ou credencial. Contagem
+de mensagens não é prova de RUN ativo. O estado nativo
+`waiting_for_approval` pode ser observado pelo recibo existente; ele não
+constitui aprovação ou execução efetuada.
+
+**Prova em produção:** MC-ADMIN e 12323 devolveram
+`HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED`, profile jarvis, HTTP 200,
+canonicalFound true, messageCount 238, archived false,
+effectVerified false. As 159 ferramentas existentes e o fingerprint
+`b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa`
+foram preservados. A promoção não reiniciou Hermes. O valor da credencial
+não é registrado.
+
+A descoberta, descrição e os dois pilotos EasyPanel de leitura continuam
+no escopo anterior. **Delegação mutante e execução direta genérica
+continuam em quarentena**; a leitura de metadados não libera essas
+operações, não oferece um endpoint de aprovação ao modelo e não confirma
+efeito externo. Ver o [checkpoint MCP](../checkpoint/mcp.md), no mesmo
+responsável, para recibos, testes e continuidade.
