@@ -557,3 +557,40 @@ ULTIMO_PASS: "AGENTS 9529 chars, 83/75/115 provas, loader native, CI dois steps 
 NEXT_CURSOR: "Preservar a aprovação; não repetir guard sem mudança. Export e shebang fora do delta AGENTS, lidar se autorizado; retorno tardio A2A em curso. Não mergear PR com falhas."
 FIXED_POINT: "APROVADO subescopo limite AGENTS/caminho temporário; PENDENTE CI global e retorno tardio A2A."
 ```
+
+
+### Gateway Integral — prova nativa Jarvis sem clique
+
+Credencial de serviço própria do perfil, gerada e guardada internamente conforme autorização CHEFE, sem valor em Git. Autenticação/perfil e canário de RUN comprovados; adapter para status e execução via MC-ADMIN continua candidato, não declarar toda execução disponível.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-GATEWAY-INTEGRAL-NATIVE-JARVIS-20261227"
+FINDING_ID: "CD-GATEWAY-JARVIS-PROFILE-CANARY-20261227"
+DATA_ISO: "2026-12-27T20:52:00Z"
+AGENTE: "DOT/JARVIS + CODEX TERRA"
+OWNER: "gateway/platforms/api_server.py; CentralDark-Core/infra/api/hermes/README.md"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "deeb04c894c35c8d1685639021a6c96e8a43681c"
+HEAD_SHA: "deeb04c894c35c8d1685639021a6c96e8a43681c"
+BLOB_SHA: "25cd72cbbcfa958c29b35999f16790faac15c1b1"
+ARQUIVO: "gateway/platforms/api_server.py"
+LINHA: "Profile prefix middleware; list/get session; _admit_to_live_bot_chat; RUN API"
+DESCOBERTA: "Gateway nativo alcança diretamente o Bot Chat canônico Jarvis pela API autenticada do perfil, sem clique e sem compartilhar a chave default."
+HIPOTESE: "Reutilizar prefixo nativo por perfil, segredo próprio e RUN/receipt existente para observar/delegar, sem outro Gateway."
+CAUSA: "Default key não autentica Jarvis e resolver nativo do perfil não tinha API_SERVER_KEY; adapter atual cria sessão própria default e delegação mutante está em quarentena."
+BASELINE_T0: "GET profile Jarvis com default key 401; API_SERVER_KEY ausente no resolver escopado; CLI nativa recuperava sessão, não endpoint MCP."
+MENOR_DELTA: "CHEFE autorizou gestão de credencial interna: provisionar exclusivamente chave própria do Jarvis pelo save_env_value nativo, no perfil privado, mode0600, sem restart/valor exibido; canário sem ferramentas via RUN para Bot Chat existente. Preparar key-file privado e Compose candidato, ainda não aplicar adapter."
+TESTE: "GET perfil/session200 exact Bot Chat; own capabilities200, default→Jarvis401, Jarvis→default401, Jarvis→SOL401. GET lista título exato + include_hidden true 200, 1 sessão, has_more false. POST canário 202 run_94dad659c57248ad9b3fdf7fdc2a4ca1; polling GET200 completed session_id exato, saída nonce confirmada."
+RESULTADO_T1: "Acesso e canário nativos do Jarvis APROVADOS, sem novo pareamento humano e sem restart. Não é ainda chamada pelo MC-ADMIN; adapter status em candidato."
+CONTRAPROVA: "Isolamento cross-profile 3 recusas, nenhuma ação externa solicitada, sem ferramenta/redelegação no canário. Recebimento202 não foi tratado como conclusão; retorno completed verificado. Runner estruturado/aprovação humana geral permanece não comprovado; readOnlyHint não autoriza."
+EVIDENCIA_SHA256: "5eb9aef74253e52a55668decb80309a7409135346429a179517d0567a79345c2"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/deeb04c894c35c8d1685639021a6c96e8a43681c/gateway/platforms/api_server.py ; Run run_94dad659c57248ad9b3fdf7fdc2a4ca1, idempotency CD-GATEWAY-JARVIS-API-CANARY-20261227; Compose candidato SHA 3e17a6a0b3ffbb832fe66e33e362e1fec517631ef88cc8b5bfa7a771ce176997 config PASS; segredo não registrado."
+STATUS: "APROVADO autenticação e canário de transporte nativo Jarvis; PENDENTE adapter MC-ADMIN e autorização de delegação genérica."
+DEPENDENCIAS: "Perfil Jarvis com chave própria, transporte privado já existente, API native, Bot Chat único; sem chave default como fallback. Native policy/approval e gate para delegação, sem nova política paralela."
+ULTIMO_PASS: "RUN native Jarvis 202→completed, sessão exata e nonce; GET capabilities200, 3 cross-profile 401, sem restart."
+NEXT_CURSOR: "Selar docs/checkpoint, implementar status Jarvis com key-file fixo no mesmo adapter e prova isolada; promover somente após teste. Delegação genérica e aprovação nativa real continuam em investigação; não classificar RUN mutante como leitura."
+FIXED_POINT: "APROVADO subescopo autenticação/retorno nativo Jarvis; PENDENTE MC-ADMIN target status/execução e fluxo de autorização."
+```
