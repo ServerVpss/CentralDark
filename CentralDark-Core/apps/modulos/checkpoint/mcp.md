@@ -292,3 +292,46 @@ Aprovações acima se referem à leitura de fonte/contrato e recuperação de re
 
 Concluir 100% dos critérios obrigatórios do escopo; preservar suite, cenários positivos, negativos e adversariais, regressão, mutação controlada, contraprova independente e rastreabilidade; mínimo de 30 cenários integrados quando a missão material exigir essa régua do CHEFE. Registrar prova de runtime real quando aplicável, publicação e readback no mesmo HEAD, e rollback comprovado quando houver mudança operacional. Sem falso verde, sem afrouxar gates. Ao concluir, ROADMAP e CHECKLIST ficam CONCLUIDOS e o snapshot final é preservado na MAIN antes de substituir somente o bloco da missão no mesmo arquivo.
 
+
+
+### Continuidade incremental — Gateway Integral (27/12/2026)
+
+Aproveitar o Gateway nativo Hermes pelo MC-ADMIN existente, sem cadastro duplicado. Mesmo ambiente: @menções / `message_agent` já demonstram o retorno; A2A permanece para interoperabilidade e não é requisito do circuito local. MCP é entrada principal do Dot; painel é contraprova de delegação, estado e retorno. Não ampliar para outras situações. Decisão CHEFE: promoção incremental, uma caneta por escopo, testes e contraprova, 29 campos no checkpoint e no RASTRO #2332.
+
+**Checklist do delta (não substitui o checklist geral):**
+- [x] Descoberta/descrição nativa, autenticação e preservação do catálogo legados em produção.
+- [x] Piloto de leitura em bancada e contraprova nativa (64/64 MC-ADMIN); candidato de promoção com SHA256 `db8d5ba944bf06b0770d22a72216b1b9a2a02d55c4eb62bcfc48d05f6a900059` relido na VPS.
+- [ ] Promover o piloto na janela segura, executar pelos dois conectores e preservar negativas/contagem/fingerprint. Hermes ainda claimed no recibo `42e975e1d3ae03ce55c0ff914d6792b0f1401c3dfb13d5d7dd8c7e32365eca2b` às 19:03 UTC; não interromper o retorno em andamento.
+- [ ] Publicar código validado pelo fluxo vigente e reler; fechar ficha técnica e FIXED_POINT apenas no escopo solicitado.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-DISCOVERY-PROD-20261227"
+DATA_ISO: "2026-12-27T19:03:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo, gateway/platforms/api_server.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "d163b24f8d72b9eb2e3b983218724e9f99d019d9"
+HEAD_SHA: "d163b24f8d72b9eb2e3b983218724e9f99d019d9"
+BLOB_SHA: "20b48037320f175095fc582f09e75b1744be331c"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "84-106, 114-172 na base Git relida; candidato amplia o mesmo owner"
+DESCOBERTA: "O Gateway nativo pode descobrir e descrever MCPs autorizados dinamicamente; o MCP administrativo existente reutiliza a mesma ferramenta."
+HIPOTESE: "Reusar catálogo/runtime e autenticação do Hermes, sem cadastrar uma segunda vez; execução direta somente após validação do contrato nativo."
+CAUSA: "A delegação anterior expunha somente status/delegar/consultar; não entregava descoberta/descrição direta. O catálogo nativo está em outro registro, não na lista estática do MCP."
+BASELINE_T0: "MC-ADMIN/12323 com runtimeTools=159, fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa; EasyPanel conectado ao Hermes, 4 ferramentas."
+MENOR_DELTA: "GET autenticado no Gateway + duas ações descobrir/descrever no owner hermes_delegar_tarefa, mesma conexão existente; segredo privado montado somente leitura. POST ainda bloqueado em produção."
+TESTE: "Gateway 12/12 e MC-ADMIN 62/62 em bancada; em produção ambos conectores descobriram 4 EasyPanel, descrição da busca; GitHub 33 e Composio 14 pelo mesmo catálogo; 200 resultados gerais truncados."
+RESULTADO_T1: "APROVADO descoberta/descrição em produção nas duas conexões, sem pareamento adicional. Candidato de execução direta de leitura passou 64/64 e contraprova nativa, ainda NÃO implantado."
+CONTRAPROVA: "Gateway anônimo 401, POST piloto ainda 405; mesmos 159 runtimeTools e fingerprint nos dois conectores; base de autorização anterior preservada. Busca real nativa list projects devolveu 5 procedures, não os dados dos projetos."
+EVIDENCIA_SHA256: "e610c35c9cb0d5cf53336d0e318787f839ac7c274adb30366fa2d2b988c8e8c1"
+RECIBO: "Base Git: https://github.com/ServerVpss/CentralDark/blob/d163b24f8d72b9eb2e3b983218724e9f99d019d9/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; SHA256 base no campo evidencia. Runtime Gateway 05639ea58cf7730614668bb8616acb850855332800a66521a91bcbf6b1f42a62; MCP src 55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b; correlações 704cba42-209b-4e1b-b78f-15f9fb7d8bd5 e 7ed48a69-8a37-4048-87a7-cb4c5b576277. Este recibo não é publicação do código candidato."
+STATUS: "APROVADO descoberta e descrição; PENDENTE chamada direta em produção e publicação código"
+DEPENDENCIAS: "Gateway Hermes, MC-ADMIN existente, sessão admin e credencial privada autorizada; mesma rota nativa; janela segura do esquadrão."
+ULTIMO_PASS: "Descoberta e descrição reais nos dois conectores, sem regressão do catálogo legado; piloto 64/64 isolado."
+NEXT_CURSOR: "Promover somente piloto de leitura validado após término seguro da missão Hermes ainda claimed; verificar ambos dispatchers reais e 159 fingerprint; não reiniciar missão ativa. Usar @/message_agent local, A2A interoperável separado, MCP como entrada e painel como contraprova."
+FIXED_POINT: "PENDENTE: execução real do piloto pela conexão existente, MAIN código e checkpoint/RASTRO readback; não ampliar escopo."
+```
