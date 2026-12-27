@@ -522,3 +522,38 @@ ULTIMO_PASS: "Candidato 9529/30350, loader native 128k sem truncar, 83/75/115 pr
 NEXT_CURSOR: "Publicar lote de 16 owners + recibo na MAIN, reler, fiscalizar 29/29 e atualizar PR sem merge. Conferir CI cap no HEAD exato; falhas independentes não são parte desta correção."
 FIXED_POINT: "PENDENTE readback/CI do HEAD novo e contratos globais preexistentes; aprovado tamanho e leitura nativa no candidato."
 ```
+
+
+**Confirmação CI — AGENTS e caminho temporário:** ambos os steps passaram no HEAD do PR atualizado. Export/shebang permanecem falhas independentes; o CI geral não está aprovado.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-AGENTS-CAP-20261227"
+FINDING_ID: "CD-AGENTS-CI-CAP-PASS-20261227"
+DATA_ISO: "2026-12-27T20:32:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/AGENTS.md; Skill Mãe e owners atuais"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "e198d8951bf025b6ff07012d8c05704c2fd13145"
+HEAD_SHA: "e198d8951bf025b6ff07012d8c05704c2fd13145"
+BLOB_SHA: "015381bdd15e131a0d51244a756f3ee8a2d43bf2"
+ARQUIVO: "CentralDark-Core/AGENTS.md"
+LINHA: "Índice conciso e vínculos normativos integralmente relidos"
+DESCOBERTA: "CI do PR #2332 confirmou o guard de cap dos AGENTS e o guard de caminhos temporários no código atualizado."
+HIPOTESE: "Redução por owners e correção descritiva do recibo eliminam somente os dois impedimentos respectivos."
+CAUSA: "Core e cadeia excediam cap; texto do próprio recibo continha referência literal a caminho temporário, sem depender dele."
+BASELINE_T0: "CI 52164659938: cap, caminho temporário, export e shebang falhavam."
+MENOR_DELTA: "Sem alteração de guard: AGENTS 9529 chars e migração por owners, errata da frase. PR atualizou para MAIN sem merge."
+TESTE: "CI run 52167377629 Repository guards job161314516539, steps Keep every AGENTS.md under its truncation cap e Forbid literal paths outside the baseline completed success."
+RESULTADO_T1: "2 steps anteriormente vermelhos agora success; MAIN e198d895, PR HEAD 33d3490b21b4efa0c664fce02125fec2738a9052, mergeable true, 17/17 paths readback, fiscal anterior 29/29 PASS."
+CONTRAPROVA: "Export profile e portable Bash shebang steps continuam failure preexistente; CI geral não verde. Native loader e links já provados. Não alterar cap, não confundir guard com consumo universal."
+EVIDENCIA_SHA256: "550aff5233c6f9d147dd0dfaa596ebb2c975efa2d332c3755232794685c9bd04"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/e198d8951bf025b6ff07012d8c05704c2fd13145/CentralDark-Core/AGENTS.md ; https://github.com/ServerVpss/CentralDark/actions/runs/52167377629/job/161314516539 ; https://github.com/ServerVpss/CentralDark/pull/2332#issuecomment-8129795902"
+STATUS: "APROVADO correção AGENTS cap e caminhos temporários no CI real. Não é CI global aprovado."
+DEPENDENCIAS: "Owners vigentes, guard nativo, PR atualizado, outros guards separados."
+ULTIMO_PASS: "AGENTS 9529 chars, 83/75/115 provas, loader native, CI dois steps success; fiscal e MAIN readback completos da etapa anterior."
+NEXT_CURSOR: "Preservar a aprovação; não repetir guard sem mudança. Export e shebang fora do delta AGENTS, lidar se autorizado; retorno tardio A2A em curso. Não mergear PR com falhas."
+FIXED_POINT: "APROVADO subescopo limite AGENTS/caminho temporário; PENDENTE CI global e retorno tardio A2A."
+```
