@@ -370,3 +370,38 @@ ULTIMO_PASS: "Stage 1 produção + 8/8 arquivos MAIN relidos; fiscal do recibo a
 NEXT_CURSOR: "Confirmar retorno/checkout seguro Hermes e promover o piloto restrito validado em bancada. Externo em ambos os conectores; preservar catálogo legado e negativos."
 FIXED_POINT: "PENDENTE piloto direto, ficha técnica final e readback de promoção; estágio 1 APROVADO."
 ```
+
+
+**Primeiro piloto / recuperação (27/12):** a descoberta do Gateway não passou na janela de prontidão original. Reversão automática efetiva, ambas as conexões retornaram as quatro ferramentas, sem alteração do catálogo legado. A correção do script altera só espera/telemetria, não a política de autorização. Segunda tentativa em curso.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-PILOT-READINESS-20261227"
+DATA_ISO: "2026-12-27T19:40:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "fc38ff8650a94f4b239281a82ea8d3ec95be891a"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "Ações descobrir/descrever, referência da etapa 1 recuperada"
+DESCOBERTA: "Primeira promoção piloto abortou na descoberta após restart; rollback restaurou estágio 1 e ambas as conexões."
+HIPOTESE: "Janela de prontidão 60s pode ser insuficiente para inicialização do Gateway/MCP; confirmação depende da nova telemetria HTTP."
+CAUSA: "FAIL discovery após 30 polls, exit 1; início serviço 19:33:25, rollback 19:34:26 UTC. Causa interna ainda não conclusiva porque script ocultava status e contagem por tentativa."
+BASELINE_T0: "Stage 1 live 4 EasyPanel em ambos os conectores, código MAIN 01fd196; Hermes settled e sem entregas claimed/queued antes de reiniciar."
+MENOR_DELTA: "Restaurar automaticamente etapa 1; no script existente aumentar readiness de 30 para 90 polls e registrar somente HTTP/contagem por transição. Nenhuma permissão ou condição de sucesso afrouxada."
+TESTE: "Primeira promoção script db8d5ba944bf06b0770d22a72216b1b9a2a02d55c4eb62bcfc48d05f6a900059 exit 1; bash -n nova revisão PASS; retry único em curso."
+RESULTADO_T1: "Rollback confirmado SHA Gateway 05639ea58cf7730614668bb8616acb850855332800a66521a91bcbf6b1f42a62, MCP 55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b, ambas discovery HTTP200 e quatro ferramentas."
+CONTRAPROVA: "Hashes ativos voltaram ao stage1; localhost health 200, chamados externos retornaram as quatro ferramentas. A segunda tentativa não relaxa 401, parâmetros ou nome permitido."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; rollback TkcHxD; script revisado SHA256 b257e36e93255c3ab430f04571b597552d0a7b4d34df55c808fbfcc9e8cb8139, PID Casa 30304, rollback Axa3LA; não afirmar sucesso do retry."
+STATUS: "FALHOU primeiro piloto; APROVADO recuperação estágio 1; PENDENTE segunda prova"
+DEPENDENCIAS: "Gateway readiness após restart, sessão admin, chave privada existente, catálogo e contrato nativo; uma caneta por escopo."
+ULTIMO_PASS: "Descoberta real stage1 recuperada nas duas conexões; piloto isolado 64/64."
+NEXT_CURSOR: "Aguardar PID 30304, verificar status e contagem observados, teste direto e negativos no ambiente final; sem novo retry automático."
+FIXED_POINT: "PENDENTE chamada direta em produção; preservar etapa 1 e A2A separado."
+```
