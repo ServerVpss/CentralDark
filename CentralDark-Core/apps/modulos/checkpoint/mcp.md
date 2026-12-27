@@ -433,7 +433,7 @@ DESCOBERTA: "Piloto focal pela conexão MC-ADMIN existente executa a busca de pr
 HIPOTESE: "A primeira falha era de prontidão; a segunda tentativa observou HTTP0 no início e HTTP200 com 4 ferramentas na tentativa 12. Não afirmar exclusivamente timeout como causa interna."
 CAUSA: "Gateway sem resposta durante inicialização; janela maior e telemetria permitiram confirmar readiness e execução, sem alterar autenticação."
 BASELINE_T0: "Stage 1 em produção e MAIN; primeira promoção piloto FAIL discovery, rollback 200 nos dois conectores."
-MENOR_DELTA: "Promover somente POST read piloto com nome/args exatos list projects risk=query, guard final nativo, adapter e manifesto focal; teste permanente sem caminho /tmp e sem dependência pytest. Sem chamada genérica ou escrita/destrutiva."
+MENOR_DELTA: "Promover somente POST read piloto com nome/args exatos list projects risk=query, guard final nativo, adapter e manifesto focal; teste permanente sem caminho temporário fixo e sem dependência pytest. Sem chamada genérica ou escrita/destrutiva."
 TESTE: "64/64 MC-ADMIN src/dist/OAuth/dispatcher; contraprova native fixture; nova suite permanente 7/7 usando runtime real isolado. Segunda promoção exit0; HTTP200 5 procedure matches e listProjects; 401 anônimo e 403 argumento adulterado."
 RESULTADO_T1: "MC-ADMIN e 12323 reais 2/2 HTTP200 HERMES_NATIVE_READ_PILOT_SEARCHED, 5 procedures cada; status 159 runtime,23 destructive,16 rotas, fingerprint idêntico b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa."
 CONTRAPROVA: "Anon401, showSecrets403, nome indevido/guard/policy/middleware negados na suite; 159/fingerprint preservados, sem efeito mutante. Busca não é listagem dos projetos; não prova capacidade universal."
