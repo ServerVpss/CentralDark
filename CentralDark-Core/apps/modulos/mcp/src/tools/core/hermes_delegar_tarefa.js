@@ -12,6 +12,9 @@ const TOOL_NAME = /^[A-Za-z0-9_.:-]{1,160}$/;
 const FIXED_KEY_FILE = "/run/secrets/centraldark_hermes_api_key";
 const JARVIS_KEY_FILE = "/run/secrets/centraldark_hermes_jarvis_api_key";
 const exactJarvisStatus = input => input?.acao === "status_jarvis" && Object.keys(input).length === 1;
+const exactJarvisRun = input => input?.acao === "consultar_jarvis" &&
+  Object.keys(input).length === 2 && typeof input.run_id === "string" &&
+  input.run_id.length === 36 && RUN_ID.test(input.run_id);
 const canonicalJarvisBotChat = session => !!session && typeof session === "object" &&
   !Array.isArray(session) && typeof session.id === "string" && session.id.length === 70 && /^local-[0-9a-f]{64}$/.test(session.id) &&
   session.title === "Bot Chat" && session.source === "local" &&
@@ -136,7 +139,7 @@ function receiptRun(cfg, ctx, receipt) {
   return timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex")) ? runId : null;
 }
 const inputSchema = z.object({
-  acao: z.enum(["status", "status_jarvis", "delegar", "consultar", "descobrir", "descrever", "executar_leitura"]).default("delegar"),
+  acao: z.enum(["status", "status_jarvis", "consultar_jarvis", "delegar", "consultar", "descobrir", "descrever", "executar_leitura"]).default("delegar"),
   query: z.string().max(128).optional(),
   name: z.string().regex(TOOL_NAME).optional(),
   arguments: z.record(z.string(), z.unknown()).optional(),
@@ -148,7 +151,10 @@ const inputSchema = z.object({
   entregarEm: z.string().url().max(500).optional(),
   autorizacoes: z.array(z.string().max(200)).max(30).optional(),
   recibo: z.string().max(120).optional(),
+  run_id: z.string().length(36).regex(RUN_ID).optional(),
 }).passthrough().superRefine((v, ctx) => {
+  if (v.acao === "consultar_jarvis" && !exactJarvisRun(v))
+    ctx.addIssue({ code: "custom", message: "Consultar Jarvis exige somente ação e run_id nativo exato." });
   if (v.acao === "status_jarvis" && !exactJarvisStatus(v))
     ctx.addIssue({ code: "custom", message: "Status Jarvis usa somente a ação e o perfil fixo do servidor." });
   if (v.acao === "executar_leitura" && !exactGatewayRead(v))
@@ -164,10 +170,10 @@ const inputSchema = z.object({
 });
 const DELEGATION_A2A_TOOL = {
   name: NAME,
-  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=consultar_jarvis com run_id para ler estado de RUN existente no Bot Chat Jarvis (não comprova efeito), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
   inputSchema,
-  classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
+  classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || exactJarvisRun(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
   handler: async (raw, ctx) => {
     if (!adminContext(ctx)) return result(false, "ESCOPO_ADMIN_NECESSARIO");
     const parsed = inputSchema.safeParse(raw);
@@ -176,12 +182,15 @@ const DELEGATION_A2A_TOOL = {
     // Only the independently proven native read pilot is admitted; no other call is routed.
     if (input.acao === "executar_leitura" && !exactGatewayRead(input))
       return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
-    const cfg = config(exactJarvisStatus(input));
+    const cfg = config(exactJarvisStatus(input) || exactJarvisRun(input));
     if (cfg.error) return result(false, cfg.error);
-    if (exactJarvisStatus(input)) {
+    if (exactJarvisStatus(input) || exactJarvisRun(input)) {
       if (!cfg.key) return result(false, "HERMES_NATIVE_JARVIS_KEY_REQUIRED");
-      const cap = await request(cfg, "/v1/capabilities");
-      if (!cap.ok) return result(false, cap.state, { http: cap.http });
+      let cap;
+      if (exactJarvisStatus(input)) {
+        cap = await request(cfg, "/v1/capabilities");
+        if (!cap.ok) return result(false, cap.state, { http: cap.http });
+      }
       const sessions = await request(cfg, "/api/sessions?title=Bot%20Chat&include_hidden=true&limit=20");
       if (!sessions.ok) return result(false, sessions.state, { http: sessions.http });
       const listing = sessions.data;
@@ -195,6 +204,19 @@ const DELEGATION_A2A_TOOL = {
       if (!canonicalJarvisBotChat(session) || session.id !== id ||
           !Number.isSafeInteger(session.message_count) || session.message_count < 0)
         return result(false, "HERMES_NATIVE_JARVIS_BOT_CHAT_UNVERIFIED");
+      if (exactJarvisRun(input)) {
+        const run = await request(cfg, "/v1/runs/" + input.run_id);
+        if (!run.ok) return result(false, run.state, { http: run.http });
+        const d = run.data;
+        if (d.run_id !== input.run_id || d.session_id !== id ||
+            ("profile" in d && d.profile !== "jarvis") || !STATES.has(d.status))
+          return result(false, "HERMES_NATIVE_JARVIS_RUN_UNVERIFIED");
+        return result(true, "HERMES_NATIVE_JARVIS_RUN_STATUS", {
+          profile: "jarvis", runId: input.run_id, runState: d.status,
+          http: run.http, readbackRequired: true,
+          proof: "AUTHENTICATED_PROFILE_CANONICAL_BOT_CHAT_RUN_STATUS_ONLY_NOT_EFFECT",
+        });
+      }
       return result(true, "HERMES_NATIVE_JARVIS_AUTH_READ_VERIFIED", {
         profile: "jarvis", capabilitiesHttp: cap.http, canonicalFound: true,
         messageCount: session.message_count, archived: false,

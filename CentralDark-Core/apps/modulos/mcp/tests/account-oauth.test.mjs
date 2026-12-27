@@ -334,6 +334,10 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal(jarvisNotConfigured.body.result.isError,true);
             assert.equal(decode(jarvisNotConfigured).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
             assert.equal(decode(await call(admin,"mcp_admin_call",{...jarvis,input:{acao:"status_jarvis",profile:"sol"}})).ok,false);
+            const jarvisRun={tool:"hermes_delegar_tarefa",input:{acao:"consultar_jarvis",run_id:"run_"+"a".repeat(32)}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",jarvisRun)).body.result.isError,true);
+            assert.equal(decode(await call(admin,"mcp_admin_call",jarvisRun)).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
+            assert.equal(decode(await call(admin,"mcp_admin_call",{...jarvisRun,input:{acao:"consultar_jarvis",run_id:"bad"}})).ok,false);
             const discovery={tool:"hermes_delegar_tarefa",input:{acao:"descobrir",query:"easypanel"}};
             assert.equal((await call(adminPersonal,"mcp_admin_call",discovery)).body.result.isError,true);
             const discovered=await call(admin,"mcp_admin_call",discovery);

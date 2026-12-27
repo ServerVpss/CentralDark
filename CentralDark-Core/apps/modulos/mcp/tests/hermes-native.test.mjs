@@ -27,6 +27,16 @@ globalThis.fetch=async (target,options)=>{
       return Response.json({object:"list",data:mode==="jarvis-duplicate"?[item,item]:mode==="jarvis-none"?[]:mode==="jarvis-bad-id"?[{...item,id:id+"\n"}]:[item],has_more:mode==="jarvis-more"});
     if(target.endsWith("/api/sessions/"+id))
       return Response.json({object:"session",session:{...item,id:mode==="jarvis-other-session"?"local-"+"b".repeat(64):id,archived:mode==="jarvis-archived"}});
+    if(target.endsWith("/v1/runs/"+runId)) {
+      assert.equal(options.method,"GET");
+      if(mode==="jarvis-run-404") return Response.json({}, {status:404});
+      return Response.json({
+        run_id:mode==="jarvis-run-other"?"run_"+"b".repeat(32):runId,
+        session_id:mode==="jarvis-run-other-session"?"local-"+"b".repeat(64):mode==="jarvis-run-missing-session"?undefined:id,
+        profile:mode==="jarvis-run-other-profile"?"sol":undefined,
+        status:mode==="jarvis-run-waiting"?"waiting_for_approval":mode==="jarvis-run-failed"?"failed":mode==="jarvis-run-unknown"?"unrecognized":"completed",
+        output:"fixture-private",request_id:"fixture-private-approval"});
+    }
     throw Error("Unexpected Jarvis path");
   }
   if(target.endsWith("/health")) return new Response(JSON.stringify({status:"ok"}),{status:200});
@@ -82,6 +92,7 @@ test("fixed Jarvis profile credentials never use default key or caller input",as
   const status={acao:"status_jarvis"};
   assert.equal(tool.classifyInvocation(status).readOnly,true);
   assert.equal((await invoke(status)).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
+  assert.equal((await invoke({acao:"consultar_jarvis",run_id:runId})).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
   for (const invalid of [{...status,profile:"sol"},{...status,url:"http://localhost:8642"},{...status,token:"fixture-token"}]) {
     assert.equal(tool.classifyInvocation(invalid).readOnly,false);
     assert.equal((await invoke(invalid)).status,"INPUT_INVALIDO");
@@ -118,6 +129,41 @@ test("fixed Jarvis profile credentials never use default key or caller input",as
     assert.ok(!JSON.stringify(r).includes("fixture-private"));
     assert.equal(calls[n].target,url+"/p/jarvis/v1/capabilities");
     assert.equal(calls[n].options.headers.Authorization,"Bearer fixture-jarvis-only");
+    const readRun={acao:"consultar_jarvis",run_id:runId};
+    assert.equal(tool.classifyInvocation(readRun).readOnly,true);
+    const beforeRun=calls.length;
+    for (const invalid of [{...readRun,run_id:runId+"\n"},{...readRun,run_id:"../runs"},{...readRun,run_id:undefined},{...readRun,profile:"sol"},{...readRun,recibo:"fixture"},{...readRun,arguments:{}}]) {
+      assert.equal(tool.classifyInvocation(invalid).readOnly,false);
+      assert.equal((await invoke(invalid)).status,"INPUT_INVALIDO");
+    }
+    assert.equal((await invoke(readRun,{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+    assert.equal(calls.length,beforeRun);
+    for (const [m,state] of [["ok","completed"],["jarvis-run-waiting","waiting_for_approval"],["jarvis-run-failed","failed"]]) {
+      mode=m;
+      const before=calls.length;
+      const observed=await invoke(readRun);
+      assert.equal(observed.status,"HERMES_NATIVE_JARVIS_RUN_STATUS");
+      assert.equal(observed.runState,state);
+      assert.equal(observed.effectVerified,false);
+      assert.equal(observed.readbackRequired,true);
+      assert.equal(observed.runId,runId);
+      assert.equal(observed.proof,"AUTHENTICATED_PROFILE_CANONICAL_BOT_CHAT_RUN_STATUS_ONLY_NOT_EFFECT");
+      assert.ok(!JSON.stringify(observed).includes("local-"+"a".repeat(64)));
+      assert.ok(!JSON.stringify(observed).includes("fixture-private"));
+      assert.equal(calls.length,before+3);
+      assert.ok(calls.slice(before).every(c=>c.options.method==="GET" && c.options.headers.Authorization==="Bearer fixture-jarvis-only"));
+      assert.equal(calls.at(-1).target,url+"/p/jarvis/v1/runs/"+runId);
+    }
+    for (const m of ["jarvis-run-other","jarvis-run-other-session","jarvis-run-missing-session","jarvis-run-other-profile","jarvis-run-unknown"]) {
+      mode=m;assert.equal((await invoke(readRun)).status,"HERMES_NATIVE_JARVIS_RUN_UNVERIFIED");
+    }
+    for (const m of ["jarvis-duplicate","jarvis-none","jarvis-more","jarvis-bad-id","jarvis-other-session","jarvis-archived"]) {
+      mode=m;const before=calls.length;
+      assert.equal((await invoke(readRun)).status,"HERMES_NATIVE_JARVIS_BOT_CHAT_UNVERIFIED");
+      assert.ok(!calls.slice(before).some(c=>c.target.includes("/v1/runs/")));
+    }
+    mode="jarvis-run-404";assert.equal((await invoke(readRun)).status,"HERMES_NATIVE_HTTP_REJECTED");
+    mode="ok";
     fixture=key; // default key on Jarvis prefix rejected by fixture
     assert.equal((await invoke(status)).status,"HERMES_NATIVE_AUTH_REQUIRED");
     fixture="fixture-jarvis-only";
