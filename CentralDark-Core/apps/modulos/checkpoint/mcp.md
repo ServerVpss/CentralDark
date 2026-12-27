@@ -162,9 +162,11 @@ RECIBO: "OAuth T1 src SHA256 e0842acb06ec9c3661fa85ffb95ee842b0fb76ae3f985b136a6
 STATUS: "APROVADO no subescopo identidade administrativa; missão geral PENDENTE"
 DEPENDENCIAS: "Supabase próprio, grant individual nativo, bind source DEV, validador e tokens existentes"
 ULTIMO_PASS: "3/3 identidade/admin/status, catálogo e conector ChatGPT anterior; source efetivo validado"
-NEXT_CURSOR: "Recuperar parecer independente SOL ao Jarvis; cristalizar fixture anti-falso-verde após teste exato MAIN; preservar demais conexões"
+NEXT_CURSOR: "Recuperar parecer independente SOL ao Jarvis; preservar demais conexões"
 FIXED_POINT: "APROVADO identidade do CENTRALDARK-ADMIN nos três perfis; PENDENTE missão de catálogo/paridade global"
 ```
+
+  Contraprova anti-falso-verde cristalizada: [commit 7a38e49](https://github.com/ServerVpss/CentralDark/commit/7a38e49a4545dc38e1fae1e3b01c33d4677e07f2), fixture `CentralDark-Core/apps/modulos/mcp/tests/account-oauth.test.mjs`, blob `0c40dbd68d8d9e8738e51f2783a6e87e75609e17`, SHA256 `90e7425af7d18996b52a1510b09bb5b0446fd05472628dfe3dab98c55226c5ca`, base integral `d233e9453500a9fab08940080c6ed3cd5592e6d2`. `CD_ACCOUNT_TEST_TARGET=src/dist CD_TEST_DURABLE=1`: 30/30 + 30/30, containers independentes sem rede e sem dados de produção; readback MAIN byte a byte igual ao candidato. Teste de identidade, role, scope e step-up permanece no owner, sem alterar código/runtime. CI do novo commit é etapa separada.
 
 - **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
   para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
