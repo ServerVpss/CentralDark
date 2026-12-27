@@ -335,3 +335,38 @@ ULTIMO_PASS: "Descoberta e descrição reais nos dois conectores, sem regressão
 NEXT_CURSOR: "Promover somente piloto de leitura validado após término seguro da missão Hermes ainda claimed; verificar ambos dispatchers reais e 159 fingerprint; não reiniciar missão ativa. Usar @/message_agent local, A2A interoperável separado, MCP como entrada e painel como contraprova."
 FIXED_POINT: "PENDENTE: execução real do piloto pela conexão existente, MAIN código e checkpoint/RASTRO readback; não ampliar escopo."
 ```
+
+
+**Incremento publicado (27/12/2026, 19:10 UTC):** estágio 1 já funcional foi preservado na [MAIN 01fd196](https://github.com/ServerVpss/CentralDark/commit/01fd196cc215fc7c2126d22fa61db883b2270721), oito arquivos e readback 8/8; nenhum restart. O checklist anterior permanece histórico; a condição "publicar código validado" está APROVADA para descoberta/descrição e PENDENTE para piloto. Não declarar todos os critérios concluídos.
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-GATEWAY-INTEGRAL-20261227"
+FINDING_ID: "CD-GATEWAY-DISCOVERY-MAIN-20261227"
+DATA_ISO: "2026-12-27T19:10:00Z"
+AGENTE: "DOT/JARVIS"
+OWNER: "CentralDark-Core/apps/modulos/mcp; Gateway Hermes nativo"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+HEAD_SHA: "01fd196cc215fc7c2126d22fa61db883b2270721"
+BLOB_SHA: "882190421e1fdfdc7e0833a6142ce057b34a654e"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "owner hermes_delegar_tarefa, ações descobrir/descrever"
+DESCOBERTA: "Estágio 1 já provado em produção preservado na MAIN, sem esperar o piloto."
+HIPOTESE: "Publicar só os oito arquivos já validados evita interromper Hermes e não habilita chamada direta."
+CAUSA: "A etapa de descoberta/descrição tinha runtime comprovado, mas código ainda não publicado."
+BASELINE_T0: "MAIN cb1c131f5e051520ec4ce856a2be6c86ac9da05e apenas checkpoint; fonte ainda com status/delegar/consultar."
+MENOR_DELTA: "Commit atômico dos oito caminhos verificados: src/dist, manifesto, dois testes MCP, API Gateway, teste de catálogo e README existente; sem force, sem reinício."
+TESTE: "Candidatos stage 1 12/12 Gateway e 62/62 MCP; hash dos oito candidatos, diff restrito e zero hits na busca dirigida de padrões de segredo; readback 8/8 no SHA publicado."
+RESULTADO_T1: "Commit 01fd196cc215fc7c2126d22fa61db883b2270721, referência MAIN atualizada fast-forward e 8/8 blobs relidos. Fonte idêntica à em produção. Nenhum POST piloto liberado."
+CONTRAPROVA: "Comparação somente oito caminhos, teste do catálogo 159/fingerprint nas duas conexões já comprovado no estágio 1; nenhuma alteração nova em runtime nesta publicação."
+EVIDENCIA_SHA256: "55bea97815523c3ae98575bdc8913b3b9e981e6b52e7c9abac45ce89c72c687b"
+RECIBO: "https://github.com/ServerVpss/CentralDark/commit/01fd196cc215fc7c2126d22fa61db883b2270721 ; https://github.com/ServerVpss/CentralDark/blob/01fd196cc215fc7c2126d22fa61db883b2270721/CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js ; fiscal anterior 29/29 PASS, PR #2332 https://github.com/ServerVpss/CentralDark/pull/2332#issuecomment-8128164583"
+STATUS: "APROVADO estágio 1 publicado, CI é verificação separada; PENDENTE piloto de execução direta"
+DEPENDENCIAS: "Autorização CHEFE promoção incremental; MAIN/PR e escopo reconciliados; preservação de autorização e runtime previamente validado."
+ULTIMO_PASS: "Stage 1 produção + 8/8 arquivos MAIN relidos; fiscal do recibo anterior PASS."
+NEXT_CURSOR: "Confirmar retorno/checkout seguro Hermes e promover o piloto restrito validado em bancada. Externo em ambos os conectores; preservar catálogo legado e negativos."
+FIXED_POINT: "PENDENTE piloto direto, ficha técnica final e readback de promoção; estágio 1 APROVADO."
+```
