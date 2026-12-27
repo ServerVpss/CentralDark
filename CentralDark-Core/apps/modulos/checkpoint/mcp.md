@@ -132,6 +132,40 @@ NEXT_CURSOR: "Identificar o seletor legacy; contraprovar mcp_account_info com pa
 FIXED_POINT: PENDENTE
 ```
 
+- **Correção comprovada da identidade administrativa (27/12/2026, mesma frente):** PID 1 do MCP DEV executava `node src/index.js` e importava `./oauth.js` da pasta do host montada em `/srv/centraldark/source/CentralDark-Core/apps/modulos/mcp/src`. A imagem tinha o `dist` corrigido, mas o `src` carregado ainda emitia grants legados. Reaplicado somente o delta canônico [5c378456](https://github.com/ServerVpss/CentralDark/commit/5c3784562e8c148851cc457744972b9e7743c559) no arquivo efetivo: T0 falhou e T1 passou 30/30 em bancada isolada; reinício apenas MCP DEV. O primeiro OAuth real recusou `access_denied`: helper do bind ainda apontava ao Supabase cloud antigo e recusava a chave anon self-host. Reconciliados [a0d8147](https://github.com/ServerVpss/CentralDark/commit/a0d8147b2ac3c093156602b04dd7322d2101a0c1) (origem canônica fixa e chave anon/publishable) e [9a938979](https://github.com/ServerVpss/CentralDark/commit/9a9389799bc6e8b9f9b37503f88b7a819ab8ebbe) (emissor self-host autorizado após validação do Auth). Testes T1 posteriores: 30/30 HTTP + 5/5 configuração + 4/4 issuer, sem rede/dados de produção, e sintaxe PASS. Aplicados apenas dois arquivos no bind exclusivo do DEV; reinício isolado, catálogo preservado 164, anônimo 401, configuração válida, grants anteriores de Hermes/SOL/Jarvis preservados. OAuth individual dos três perfis renovado pela UI: eventos `account_session` às 06:14:10, 06:15:17 e 06:16:22 UTC e escopo `mcp admin`. **3/3** `mcp_account_info` e `mcp_admin_status` sem erro; role=admin, admin_authorized=true, 146 nomes exatamente iguais a 145 não destrutivas + dispatcher, 118 leitura/27 escrita/1 dispatcher destrutivo. 7/1/1 servidores por perfil, nenhum dispatcher/destrutiva invocado. ChatGPT conector preexistente respondeu status OK sem reautenticação. Não alegar que todas as 146 operações foram executadas nem que todo o roadmap foi concluído. O aceite do alvo de identidade é comprovado; o parecer independente de catálogo CD-MCP-CATALOGO-ADMIN-20261227 está pendente na cadeia Jarvis→SOL→Hermes (recibos de enfileiramento `9d73f160dc232992edbd004f007fa358c82bb39adece3f77606817091feda92a` e `77f25fdb57de85b52c50937f67e1042a50644501557f577e8f08bbc9d3d7179f`, processo `proc_af21dde7c5e1`; não reexecutar). Reutilizar a validação do arquivo realmente carregado, não apenas artefato compilado. Prova de não regressão limitada aos canários e controles citados.
+
+```yaml
+MISSION_ID: CD-MCP-PARIDADE-3PERFIS
+CHECKPOINT_ID: MCP-REMOTE-PARITY-20261218
+DELTA_ID: CD-MCP-ACCOUNT-SELFHOST-20261227
+FINDING_ID: CD-MCP-SRC-BIND-SELFHOST-20261227
+DATA_ISO: "2026-12-27T06:16:22Z"
+AGENTE: DOT/JARVIS
+OWNER: CentralDark-Core/apps/modulos/mcp
+REPO: ServerVpss/CentralDark
+BRANCH: main
+MAIN_SHA: d233e9453500a9fab08940080c6ed3cd5592e6d2
+HEAD_SHA: 2c53bc246a6f1d931e0eed3e4b27267fe02d3b75
+BLOB_SHA: "oauth.js 80b639934f5f65da3d10e02c29437858bc5c1d5c; desktop-pairing-config.js baefb8c55f3880be9ef95a437e399bccfacb5200"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/oauth.js; CentralDark-Core/apps/modulos/mcp/src/desktop-pairing-config.js"
+LINHA: "OAuth 85-92,509-510,635-642; helper 3,10-22 na MAIN"
+DESCOBERTA: "O runtime usa o src do bind, não o dist da imagem; origem/issuer do Supabase próprio estavam obsoletos"
+HIPOTESE: "Fluxo legado emitia grants sem principal; alteração do src carregado e helper corrige"
+CAUSA: "Confirmada divergência dos dois componentes carregados em DEV, com código canônico já na MAIN"
+BASELINE_T0: "146 ferramentas e 0/3 mcp_account_info; grant cockpit_session; primeiro OAuth conta negado antes do fetch por configuração antiga"
+MENOR_DELTA: "Reaplicar 5c378456, a0d8147 e 9a938979 somente nos dois arquivos src do bind DEV; reautorizar individualmente"
+TESTE: "T0 28/30; T1 30/30; self-host T1 39/39; três canários reais positivos de identidade/status e lista exata"
+RESULTADO_T1: "3/3 role admin, scope mcp admin, admin_authorized true; 146 tools cada; chat GPT status OK"
+CONTRAPROVA: "HTTP anônimo401, helper config válido, negativos URL/chave/issuer, grants antigos preservados; 164 catálogo e 146 nomes coincidentes"
+EVIDENCIA_SHA256: 90b30a7abd4f2f615c2d4b7761c8b16abe8bea89eee331be5c9e0bde93cf8b6e
+RECIBO: "OAuth T1 src SHA256 e0842acb06ec9c3661fa85ffb95ee842b0fb76ae3f985b136a6aeb32cc6fbede; helper SHA256 755b39411e56e1ce841a506ddc021dbc08a5413e17c3ee12807c40ed4ac70c2b; PID DEV final 4101573"
+STATUS: "APROVADO no subescopo identidade administrativa; missão geral PENDENTE"
+DEPENDENCIAS: "Supabase próprio, grant individual nativo, bind source DEV, validador e tokens existentes"
+ULTIMO_PASS: "3/3 identidade/admin/status, catálogo e conector ChatGPT anterior; source efetivo validado"
+NEXT_CURSOR: "Recuperar parecer independente SOL ao Jarvis; cristalizar fixture anti-falso-verde após teste exato MAIN; preservar demais conexões"
+FIXED_POINT: "APROVADO identidade do CENTRALDARK-ADMIN nos três perfis; PENDENTE missão de catálogo/paridade global"
+```
+
 - **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
   para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
   `list_processes` retornou `completed`, `call_id`
