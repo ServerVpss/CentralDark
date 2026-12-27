@@ -205,7 +205,22 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal((await consent(client,accounts[0],"mcp admin",{},headers)).response.status,403);
             assert.equal((await consent(client,accounts[1],"mcp",{},headers)).response.status,403);
             const grant=await authorize(client,accounts[2],"mcp admin",headers);
-            assert.ok((await names(grant)).length>2);
+            const catalog=await names(grant);
+            assert.ok(catalog.includes("mcp_admin_call"));
+            assert.ok(catalog.length>2);
+            assert.equal((await call(grant,"mcp_admin_status")).body.result.isError,false);
+            const infoResult=await call(grant,"mcp_account_info");
+            assert.equal(infoResult.body.result.isError,false);
+            const info=decode(infoResult);
+            assert.equal(info.user_id,ids[2]);
+            assert.equal(info.role,"admin");
+            assert.equal(info.admin_authorized,true);
+            assert.deepEqual(new Set(info.oauth_scope.split(/\s+/)),new Set(["mcp","admin"]));
+            const personal=await authorize(client,accounts[2],"mcp",headers);
+            assert.deepEqual(await names(personal),["mcp_account_info","mcp_admin_status","mcp_my_devices"]);
+            const stepUp=(await call(personal,"mcp_admin_status")).body.result;
+            assert.equal(stepUp.isError,true);
+            assert.match(stepUp._meta["mcp/www_authenticate"][0],/scope="mcp admin"/);
         });
         await t.test("failed PKCE exchange cannot authenticate a completion receipt",async()=>{
             const {response,data}=await consent(client,accounts[0]);
