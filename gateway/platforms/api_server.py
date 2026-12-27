@@ -2603,6 +2603,185 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             final_registry_guard.reset(token)
             reset_current_session_key(approval)
 
+    def _gateway_dynamic_read_plan(self, name, args, *, require_catalog=True):
+        """Explicit owner policy and live native read metadata must both authorize."""
+        from hashlib import sha256
+        from approval.tool_policy import evaluate_tool_policy
+        from jsonschema import validators
+        from tools.mcp.models import _resolve_server_key, _store
+        from tools.mcp.policy import _tool_is_read_only
+        from tools.mcp.schema import extract_tool_annotations, mcp_prefixed_tool_name
+        from tools.registry import registry
+
+        if (not isinstance(name, str) or not re.fullmatch(r"mcp__[A-Za-z0-9_-]{1,59}", name)
+                or name in {self._GATEWAY_READ_NAME, self._GATEWAY_PROJECT_NAME}
+                or args != {}):
+            raise PermissionError("dynamic read denied")
+        try:
+            verb, deciding, _ = evaluate_tool_policy(name, args)
+            if verb != "allow" or not any(rule.tool == name.lower()
+                    and rule.arg is None and rule.value is None for rule in deciding):
+                raise PermissionError("explicit native tool allow required")
+        except Exception as exc:
+            raise PermissionError("explicit native tool allow required") from exc
+        entry = registry.get_entry(name)
+        owner = registry.get_toolset_for_tool(name)
+        if require_catalog:
+            item = self._gateway_catalog_snapshot().get(name)
+            if item is None or item.get("provider") != owner:
+                raise PermissionError("dynamic read not in active profile catalog")
+        if entry is None or not isinstance(owner, str) or not owner.startswith("mcp-"):
+            raise PermissionError("dynamic read denied")
+        provider = owner.removeprefix("mcp-")
+        with _store.lock:
+            connection_key = _resolve_server_key(provider)
+            connection = _store.servers.get(connection_key)
+            if (_store.tool_server_names.get(name) != provider or connection is None
+                    or getattr(connection, "session", None) is None):
+                raise PermissionError("live MCP ownership required")
+            candidates = [tool for tool in getattr(connection, "_tools", ())
+                          if mcp_prefixed_tool_name(provider, tool.name) == name]
+            if len(candidates) != 1:
+                raise PermissionError("ambiguous MCP tool")
+            tool = candidates[0]
+            annotations = extract_tool_annotations(tool) or {}
+            if (annotations.get("readOnlyHint") is not True
+                    or annotations.get("destructiveHint") is True
+                    or not _tool_is_read_only(provider, tool.name)):
+                raise PermissionError("native read-only not proven")
+            schema = getattr(tool, "input_schema", None)
+            if schema is None:
+                schema = getattr(tool, "inputSchema", None)
+            if (not isinstance(schema, dict) or schema.get("type") != "object"
+                    or schema.get("properties", {}) != {}):
+                raise PermissionError("only an approved zero-argument read is supported")
+            try:
+                packed = json.dumps(schema, allow_nan=False)
+                if (len(packed.encode()) > 65536 or '"$ref"' in packed
+                        or '"$dynamicRef"' in packed
+                        or set(args) - set(schema.get("properties", {}))):
+                    raise ValueError("unsupported schema or arguments")
+                validator = validators.validator_for(schema)
+                validator.check_schema(schema)
+                validator(schema).validate(args)
+                binding = sha256(json.dumps(
+                    [provider, tool.name, schema, annotations],
+                    sort_keys=True, allow_nan=False, separators=(",", ":")).encode()).hexdigest()
+            except Exception as exc:
+                raise PermissionError("read arguments denied") from exc
+        return entry, connection, tool, connection_key, provider, tool.name, binding
+
+    @staticmethod
+    def _gateway_dynamic_projection(result):
+        """Only the independently verified health snapshot projection is admitted.
+
+        Other data shapes need an approved owner output contract rather than an
+        arbitrary raw response. Never relay tenant/provider identifiers or errors.
+        """
+        import math
+        if not isinstance(result, str) or len(result.encode()) > 65536:
+            raise ValueError("unusable native read result")
+        envelope = json.loads(result)
+        if not isinstance(envelope, dict) or envelope.get("error") or envelope.get("isError"):
+            raise ValueError("native read failed")
+        payload = envelope.get("structuredContent", envelope.get("result"))
+        if payload is None:
+            blocks = envelope.get("content")
+            if (not isinstance(blocks, list) or len(blocks) != 1 or not isinstance(blocks[0], dict)
+                    or blocks[0].get("type") != "text"):
+                raise ValueError("structured JSON required")
+            payload = blocks[0].get("text")
+        if isinstance(payload, str):
+            payload = json.loads(payload)
+        if not isinstance(payload, dict):
+            raise ValueError("approved health object required")
+
+        def number(value):
+            if (type(value) not in (int, float) or not math.isfinite(value)
+                    or not 0 <= value <= 10**15):
+                raise ValueError("invalid health numeric field")
+            return value
+
+        version = payload.get("version")
+        uptime = payload.get("uptime")
+        memory = payload.get("memoryUsage")
+        if not isinstance(version, str) or not re.fullmatch(r"(?:unknown|v?\d{1,4}\.\d{1,4}\.\d{1,4})", version):
+            raise ValueError("invalid health version")
+        # Pinned producer toUptimeString returns numeric seconds as a string,
+        # or the literal "unknown". Never echo arbitrary uptime text.
+        if uptime == "unknown":
+            uptime = None
+        elif isinstance(uptime, str):
+            if not re.fullmatch(r"\d{1,12}(?:\.\d{1,15})?", uptime):
+                raise ValueError("invalid health uptime")
+            uptime = number(float(uptime))
+        else:
+            uptime = number(uptime)
+        if not isinstance(memory, dict):
+            raise ValueError("invalid health memory")
+
+        def count(key):
+            items = payload.get(key, [])
+            if not isinstance(items, list) or len(items) > 10000:
+                raise ValueError("invalid health list")
+            return len(items)
+
+        result = {"version": version, "uptime": uptime,
+                  "memoryUsage": {"heapUsed": number(memory.get("heapUsed")),
+                                  "heapTotal": number(memory.get("heapTotal"))},
+                  "circuitBreakerCount": count("circuitBreakers"),
+                  "rateLimitCount": count("rateLimits"),
+                  "degradedSourceCount": count("degraded")}
+        stats = payload.get("cacheStats")
+        if stats is not None:
+            if not isinstance(stats, dict):
+                raise ValueError("invalid health cache stats")
+            result["cacheStats"] = {key: number(stats.get(key)) for key in ("hits", "misses", "hitRate")}
+        return result
+
+    def _gateway_execute_dynamic_read(self, name, args):
+        from copy import deepcopy
+        from uuid import uuid4
+        from approval.context import set_current_session_key, reset_current_session_key
+        from tools.calls import final_registry_guard, handle_function_call
+        from tools.mcp.handlers import native_exact_wire_guard
+
+        frozen = deepcopy(args)
+        plan = self._gateway_dynamic_read_plan(name, frozen)
+        admitted = False
+        wired = False
+        def same_plan(fresh):
+            return (all(a is b for a, b in zip(plan[:3], fresh[:3]))
+                    and plan[3:] == fresh[3:])
+        def guard(final_name, final_args, actual_entry):
+            nonlocal admitted
+            if admitted or final_name != name or final_args != frozen or actual_entry is not plan[0]:
+                raise PermissionError("dynamic read changed")
+            if not same_plan(self._gateway_dynamic_read_plan(name, final_args)):
+                raise PermissionError("dynamic read owner changed")
+            admitted = True
+        def wire_guard(provider, raw_name, wire_args):
+            nonlocal wired
+            if (wired or not admitted or provider != plan[4] or raw_name != plan[5]
+                    or wire_args != frozen or not same_plan(
+                        self._gateway_dynamic_read_plan(name, wire_args, require_catalog=False))):
+                raise PermissionError("dynamic read wire changed")
+            wired = True
+        session = "gateway-read-" + uuid4().hex
+        approval = set_current_session_key(session)
+        token = final_registry_guard.set(guard)
+        wire_token = native_exact_wire_guard.set(wire_guard)
+        try:
+            result = handle_function_call(name, deepcopy(frozen), task_id=session,
+                                          session_id=session, tool_call_id=uuid4().hex)
+            if not admitted or not wired:
+                raise PermissionError("native read wire not reached")
+            return self._gateway_dynamic_projection(result)
+        finally:
+            native_exact_wire_guard.reset(wire_token)
+            final_registry_guard.reset(token)
+            reset_current_session_key(approval)
+
     @_require_auth
     async def _handle_gateway_read(self, request: web.Request) -> web.Response:
         if not self._expected_api_key():
@@ -2617,8 +2796,22 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                 name = self._GATEWAY_READ_NAME
             elif body == {"name": self._GATEWAY_PROJECT_NAME, "arguments": self._GATEWAY_PROJECT_ARGS}:
                 name = self._GATEWAY_PROJECT_NAME
+            elif (isinstance(body, dict) and set(body) == {"name", "arguments"}
+                  and isinstance(body["name"], str)
+                  and body["name"] not in {self._GATEWAY_READ_NAME, self._GATEWAY_PROJECT_NAME}
+                  and isinstance(body["arguments"], dict)):
+                try:
+                    data = await asyncio.to_thread(
+                        self._gateway_execute_dynamic_read, body["name"], body["arguments"])
+                except PermissionError:
+                    return _error_response("Native read denied", 403)
+                except Exception as exc:
+                    logger.warning("Gateway dynamic read unavailable: %s", type(exc).__name__)
+                    return _error_response("Gateway read unavailable", 503, err_type="server_error")
+                return web.json_response({"object": "hermes.tool.read", "profile": "default",
+                                          "name": body["name"], "data": data})
             else:
-                return _error_response("Read pilot denied", 403)
+                return _error_response("Read denied", 403)
         except Exception:
             return _error_response("Invalid read request", 400)
         try:

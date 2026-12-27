@@ -23,7 +23,8 @@ services:
     networks:
       backend: null
   omniroute:
-    image: cheaperinference/omniroute@sha256:cf580ab2d06161e1b5ab56fc16474344a6fb6c3dac336c7483052ca95fcaded6
+    image: centraldark/omniroute:3.8.55-health-read-cd-20261227-01
+    pull_policy: never
     restart: unless-stopped
     stop_grace_period: 40s
     mem_limit: 3g
