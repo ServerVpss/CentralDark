@@ -98,6 +98,40 @@ Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/mod
   falha de exibição no ChatGPT não foi reproduzida no servidor e fica do lado
   do cliente/plataforma. Os dois App IDs não podem ser associados pelo servidor
   porque ele não recebe o App ID. Sem delta de servidor: NOOP_JUSTIFIED.
+- **Paridade administrativa Hermes (2026-12-27; delta parcial, não FIXED_POINT):** o MCP `CENTRALDARK-ADMIN` foi cadastrado no mecanismo nativo de cada perfil (`default` Hermes, `hermes-casa` SOL e `jarvis` Jarvis); a conta autorizou separadamente o OAuth `mcp admin`. A configuração preservou os demais campos: duas linhas adicionadas por perfil. Três retornos de autorização e três chamadas nativas de leitura `mcp_admin_status` concluídas, com `ok=true` e `is_error=false`. Descoberta: 145 → 146; 118 leitura, 28 não leitura; `mcp_admin_call` presente sem execução. O catálogo `/tools.json` do mesmo serviço contém 164 descritores, 145 não destrutivos e 19 destrutivos incluindo o dispatcher; 18 não são anunciados diretamente. `runtimeTools=159` é a métrica distinta do registro administrativo. 168/169 são números históricos anteriores; não restaurar pela contagem. Os três `mcp_account_info` retornaram erro de sessão de conta. O registro de OAuth confirmou `mcp admin` e `mode=cockpit_session` nos três grants, não `account_session`; a identidade da conta ainda precisa ser reconciliada. Não copiar tokens ou inventar principal. O aviso de recarga do default referia-se a Buildkite e Cloudflare, não ao MCP CentralDark Admin. O Jarvis nativo recebeu a frente de investigação independente do catálogo para coordenar SOL/Hermes; aguarda retorno fiscalizado, não presumir entrega em cascata. Preservar todos os verdes, sem alterar a conexão ChatGPT nem chamar/destruir recursos. [Correção anterior da MAIN](https://github.com/ServerVpss/CentralDark/commit/5c3784562e8c148851cc457744972b9e7743c559) · [Mecanismo oficial de OAuth por perfil](https://github.com/NousResearch/hermes-agent/blob/03425d7634dfdbb7975386bcf4d44bbd205a4d08/apps/docs/content/en/reference/mcp-config-reference.md#L350-L353).
+
+```yaml
+MISSION_ID: CD-MCP-PARIDADE-3PERFIS
+CHECKPOINT_ID: MCP-REMOTE-PARITY-20261218
+DELTA_ID: CD-MCP-ADMIN-3PERFIS-20261227
+FINDING_ID: CD-MCP-ACCOUNT-LEGACY-20261227
+DATA_ISO: "2026-12-27T05:53:46Z"
+AGENTE: DOT/JARVIS
+OWNER: CentralDark-Core/apps/modulos/mcp
+REPO: ServerVpss/CentralDark
+BRANCH: main
+MAIN_SHA: 5c3784562e8c148851cc457744972b9e7743c559
+HEAD_SHA: 2c53bc246a6f1d931e0eed3e4b27267fe02d3b75
+BLOB_SHA: 80b639934f5f65da3d10e02c29437858bc5c1d5c
+ARQUIVO: CentralDark-Core/apps/modulos/mcp/src/oauth.js
+LINHA: "509-510,635-642,689-715"
+DESCOBERTA: "Catálogo administrativo 146 nos três perfis; identidade da conta ausente"
+HIPOTESE: "Origem/formato da requisição ou divergência do runtime impede ramo de conta"
+CAUSA: "OAuth registrou cockpit_session legado em vez de account_session; causa do seletor ainda em investigação"
+BASELINE_T0: "Hermes 145; Jarvis e SOL inicialmente sem cadastro; depois 145 por perfil, scope mcp"
+MENOR_DELTA: "Cadastrar os dois perfis faltantes; oauth.scope mcp admin nos três; consentimento OAuth individual"
+TESTE: "Descoberta + mcp_admin_status + mcp_account_info somente leitura por perfil"
+RESULTADO_T1: "3/3 status PASS e 146 descobertas; 0/3 identidade de conta PASS"
+CONTRAPROVA: "GET /tools.json 164; 145 não destrutivos + dispatcher; logs scope mcp admin e cockpit_session"
+EVIDENCIA_SHA256: aaa8f147ef50e7e5a60faf16aa4587ae90a70925b5bdb71bd359f6c99820a793
+RECIBO: "Resumo sanitizado dos três canários; autorização 05:51:20, 05:52:35, 05:53:45 UTC; nenhum segredo"
+STATUS: PENDENTE
+DEPENDENCIAS: "Consentimento Cockpit, ramo account grant, catálogo nativo existente"
+ULTIMO_PASS: "3/3 OAuth admin, descoberta 146 e status do MCP; 7/1/1 servidores preservados"
+NEXT_CURSOR: "Identificar o seletor legacy; contraprovar mcp_account_info com papel admin e scope mcp admin nos três; recuperar parecer Jarvis/SOL"
+FIXED_POINT: PENDENTE
+```
+
 - **Chamada ao dispositivo provada ponta a ponta:** `centraldark_device_call`
   para o dispositivo SEGREDO `6260b886-7226-4770-aa78-1707f864af38` com
   `list_processes` retornou `completed`, `call_id`
