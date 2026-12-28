@@ -488,7 +488,20 @@ export const mcpAdminTools = [
         description: "Mostra status do dispatcher fixo. Serve para saber se a porta admin está carregada no runtime atual.",
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false, title: "Status admin MCP" },
         inputSchema: z.object({}),
-        handler: async () => ok({
+        handler: async (_input, ctx) => {
+            const scopes = new Set(String(ctx?.oauthScope || "").split(/\s+/).filter(Boolean));
+            const accountLinked = Boolean(ctx?.account?.user_id && ctx?.account?.role);
+            const accountRoleCoherent = !ctx?.account || (accountLinked && ctx.account.role === "admin");
+            const adminContext = ctx?.admin === true && scopes.has("admin") && accountRoleCoherent;
+            const auditedCaller = Boolean(ctx?.callerUser && ctx?.correlationId);
+            const verifiedProvenance = adminContext && auditedCaller
+                && (ctx?.authProvenance === "verified_oauth_admin" || ctx?.authProvenance === "verified_hub_admin")
+                ? ctx.authProvenance : null;
+            const adminAccessMode = ctx?.runtimeTransport === "stdio" && !ctx?.account && adminContext && auditedCaller
+                ? "trusted_stdio_launch" : (verifiedProvenance ?? "unverified");
+            // Diagnostic only: this does not authorize an operation or prove tunnel identity.
+            const adminAccessReady = adminAccessMode !== "unverified";
+            return ok({
             ok: true, dispatcher: "mcp_admin_call",
             runtimeTools: runtimeTools.length,
             destructiveTools: runtimeTools.filter((tool) => tool.annotations?.destructiveHint === true).length,
@@ -498,7 +511,16 @@ export const mcpAdminTools = [
             auditStartupReady: startupAuditState?.ready === true,
             catalogScope: "centraldark_unified_capability_catalog",
             time: new Date().toISOString(),
-        }),
+            accountSession: accountLinked ? "centraldark_account_linked" : "no_centraldark_account",
+            adminContext,
+            adminProvenance: verifiedProvenance,
+            // OAuth/HUB provenance only; native STDIO does not require per-user OAuth.
+            adminSessionAuthenticated: verifiedProvenance !== null,
+            adminAccessMode,
+            adminAccessReady,
+            statusAuthorizesOperation: false,
+            });
+        },
     },
     {
         name: "mcp_admin_call",
