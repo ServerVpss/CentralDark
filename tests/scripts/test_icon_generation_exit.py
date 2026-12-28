@@ -275,3 +275,40 @@ def test_centraldark_original_repairs_corrupt_output_and_check_rejects_drift(mon
     assert module.cmd_write(source, tmp_path) == 0
     assert path.read_bytes() == original
     assert module.cmd_check(source, tmp_path) == 0
+
+
+@pytest.mark.parametrize(("broken", "expected"), [
+    (None, None),
+    ("fileset", "Nix icon fileset"),
+    ("launcher", "Nix launcher"),
+])
+def test_nix_icon_guard_detects_stable_packaging_regression(tmp_path, broken, expected):
+    """Existing icon guard rejects the two packaging regressions before rendering."""
+    import shutil
+    import subprocess
+
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("the existing icon guard requires Bash")
+    source = Path(__file__).resolve().parents[2]
+    guard = tmp_path / "scripts/ci/check_icons.sh"
+    guard.parent.mkdir(parents=True)
+    guard.write_bytes((source / "scripts/ci/check_icons.sh").read_bytes())
+    (tmp_path / "nix").mkdir()
+    for name in ("icons.nix", "desktop.nix"):
+        data = (source / "nix" / name).read_text(encoding="utf-8")
+        if broken == "fileset" and name == "icons.nix":
+            data = data.replace("      ../assets/centraldark-windows\n",
+                                "      # ../assets/centraldark-windows\n")
+        if broken == "launcher" and name == "desktop.nix":
+            data = data.replace("install -m 0644 ${generatedIcons}/apps/desktop/public/apple-touch-icon.png",
+                                "install -m 0644 ${generatedIcons}/apps/desktop/assets/icon.png")
+        (tmp_path / "nix" / name).write_text(data, encoding="utf-8")
+    result = subprocess.run([bash, str(guard), "--nix-contract-only"],
+                            capture_output=True, text=True, timeout=10)
+    if expected is None:
+        assert result.returncode == 0, result.stderr
+        assert "Nix icon packaging contract: PASS" in result.stdout
+    else:
+        assert result.returncode != 0
+        assert expected in result.stderr
