@@ -1140,3 +1140,37 @@ ULTIMO_PASS: "50/50 SDK e ícones, 68/68 navegação e perfis, 2/2 fronteira, Ru
 NEXT_CURSOR: "Conferir a matriz remota do novo SHA e registrar o resultado nesta PR em rascunho."
 FIXED_POINT: "PENDENTE: CI completo no novo SHA."
 ```
+
+### RASTRO — Coleta da prova de fronteira no Vitest
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-VITEST-BOUNDARY-COLLECTION-20261228"
+FINDING_ID: "CD-ROOT-SUITE-TEST-RUNNER"
+DATA_ISO: "2026-12-28T06:24:27+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Suíte raiz de JavaScript e guarda do SDK Desktop"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "ec36c5a6f21ea44077c92f7870420999ebbd080f"
+BLOB_SHA: "PENDENTE: ajuste e seu registro"
+ARQUIVO: "tests-js/desktop-plugin-boundary.test.mjs"
+LINHA: "Importação e registro dos casos da fronteira de plugins"
+DESCOBERTA: "A segunda divisão JS/TS falhou em tests-js apesar dos testes do Desktop passarem."
+HIPOTESE: "Executar o arquivo com o mesmo Vitest da CI para verificar a descoberta dos casos."
+CAUSA: "O teste usava node:test dentro de um pacote executado com Vitest. O Vitest via o arquivo e registrava zero casos."
+BASELINE_T0: "Reprodução local com o runner do pacote: zero casos registrados e saída 1."
+MENOR_DELTA: "Registrar os mesmos dois casos com test do Vitest."
+TESTE: "Vitest coletou e aprovou 2/2. Lint do arquivo sem avisos e typecheck do pacote raiz aprovados."
+RESULTADO_T1: "O runner nativo do pacote executa as duas verificações. Nova execução GitHub pendente."
+CONTRAPROVA: "Testes seguem cobrindo imports internos em Linux e Windows e bloqueando imports, reexports e imports dinâmicos que cruzam a fronteira."
+EVIDENCIA_SHA256: "80af10fe3bc90c882fe4ac710e0aa6a6939dd21eee5c9d7754d7d56d4883abb2"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52237146644/job/161538481794"
+STATUS: "APROVADO no Vitest local e verificações focadas. CI pendente."
+DEPENDENCIAS: "Vitest da suíte raiz e plugin de lint Desktop."
+ULTIMO_PASS: "2/2 no runner Vitest e lint focado, typecheck do pacote, 19/19 do catálogo com runner nativo."
+NEXT_CURSOR: "Acompanhar CI, Docker e Nix no novo SHA e reconciliar o resultado final na PR."
+FIXED_POINT: "PENDENTE: nova matriz remota no SHA que contém o ajuste."
+```
