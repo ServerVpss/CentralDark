@@ -143,7 +143,13 @@ function renderPane() {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <I18nProvider>
+        <I18nProvider
+          configClient={{
+            getConfig: async () => ({ display: { language: 'en' } }),
+            saveConfig: async () => ({ ok: true })
+          }}
+          initialLocale="en"
+        >
           <LocalModelsSettings />
         </I18nProvider>
       </MemoryRouter>
@@ -632,7 +638,13 @@ describe('BrowseSection', () => {
       render(
         <QueryClientProvider client={queryClient}>
           <MemoryRouter>
-            <I18nProvider>
+            <I18nProvider
+              configClient={{
+                getConfig: async () => ({ display: { language: 'en' } }),
+                saveConfig: async () => ({ ok: true })
+              }}
+              initialLocale="en"
+            >
               <LocalModelsSettings />
             </I18nProvider>
           </MemoryRouter>
@@ -743,7 +755,13 @@ describe('quickstart completion navigation', () => {
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/settings']}>
-          <I18nProvider>
+          <I18nProvider
+            configClient={{
+              getConfig: async () => ({ display: { language: 'en' } }),
+              saveConfig: async () => ({ ok: true })
+            }}
+            initialLocale="en"
+          >
             <LocalModelsSettings />
           </I18nProvider>
           <Probe />

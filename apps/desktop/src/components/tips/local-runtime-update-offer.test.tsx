@@ -81,7 +81,13 @@ beforeEach(async () => {
   await act(async () => {
     render(
       <MemoryRouter>
-        <I18nProvider>
+        <I18nProvider
+          configClient={{
+            getConfig: async () => ({ display: { language: 'en' } }),
+            saveConfig: async () => ({ ok: true })
+          }}
+          initialLocale="en"
+        >
           <Harness />
         </I18nProvider>
       </MemoryRouter>

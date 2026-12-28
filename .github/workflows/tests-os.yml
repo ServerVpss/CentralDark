@@ -98,7 +98,7 @@ jobs:
           - name: macOS-only tests
             runner: macos-latest
             marker: macos
-            workers: '16'
+            workers: '4'
           # Standard public GitHub-hosted windows-2025 has 4 vCPU. Match workers
           # to cores: these tests spawn nested PowerShell trees and oversubscription
           # can starve child startup/drain before the fixture's existing deadlines.

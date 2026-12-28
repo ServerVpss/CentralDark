@@ -15,7 +15,13 @@ async function renderImage() {
   let result!: ReturnType<typeof render>
   await act(async () => {
     result = render(
-      <I18nProvider configClient={{ getConfig: async () => ({}), saveConfig: async () => ({ ok: true }) }}>
+      <I18nProvider
+        configClient={{
+          getConfig: async () => ({ display: { language: 'en' } }),
+          saveConfig: async () => ({ ok: true })
+        }}
+        initialLocale="en"
+      >
         <ZoomableImage alt={ALT} src={SRC} />
       </I18nProvider>
     )
@@ -412,9 +418,9 @@ describe('ZoomableImage gallery', () => {
 
     const swipeBack = async () => {
       await act(async () => {
-        within(screen.getByRole('dialog')).getByRole('img').dispatchEvent(
-          new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaX: -120, deltaY: 4 })
-        )
+        within(screen.getByRole('dialog'))
+          .getByRole('img')
+          .dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaX: -120, deltaY: 4 }))
       })
     }
 
@@ -445,7 +451,13 @@ async function renderWithI18n(ui: ReactNode) {
   let result: ReturnType<typeof render>
   await act(async () => {
     result = render(
-      <I18nProvider configClient={{ getConfig: async () => ({}), saveConfig: async () => ({ ok: true }) }}>
+      <I18nProvider
+        configClient={{
+          getConfig: async () => ({ display: { language: 'en' } }),
+          saveConfig: async () => ({ ok: true })
+        }}
+        initialLocale="en"
+      >
         {ui}
       </I18nProvider>
     )

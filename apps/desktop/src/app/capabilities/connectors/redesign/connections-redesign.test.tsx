@@ -230,7 +230,7 @@ function DirectoryHarness({
 
 function renderDirectory(props: Parameters<typeof DirectoryHarness>[0] = {}) {
   return render(
-    <I18nProvider>
+    <I18nProvider configClient={null} initialLocale="en">
       <DirectoryHarness {...props} />
     </I18nProvider>
   )
@@ -466,7 +466,7 @@ function baseSheetProps(overrides: Partial<ConnectionSheetProps> = {}): Connecti
 
 function renderSheet(overrides: Partial<ConnectionSheetProps> = {}) {
   return render(
-    <I18nProvider>
+    <I18nProvider configClient={null} initialLocale="en">
       <ConnectionSheet {...baseSheetProps(overrides)} />
     </I18nProvider>
   )
@@ -530,7 +530,7 @@ describe('ConnectionSheet', () => {
 
   it('portals out of the covered layout, holding only its own header actions', () => {
     const { container, unmount } = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <div data-slot="layout-cover">
           <ConnectionSheet {...baseSheetProps()} />
         </div>
@@ -768,7 +768,7 @@ describe('ConnectionSheet', () => {
         onDisconnectApp
       })
     const view = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([WORK, personal])} />
       </I18nProvider>
     )
@@ -776,7 +776,7 @@ describe('ConnectionSheet', () => {
     // Work is replaced by a new account under the same name while the button is held down.
     const button = within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Disconnect' })
     view.rerender(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([late, personal])} />
       </I18nProvider>
     )
@@ -810,7 +810,7 @@ describe('ConnectionSheet', () => {
         onDisconnectApp
       })
     const view = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([], false)} />
       </I18nProvider>
     )
@@ -822,7 +822,7 @@ describe('ConnectionSheet', () => {
 
     // Loaded, but the connected app lists no account: say so and offer a fresh read, never a success.
     view.rerender(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([], true)} />
       </I18nProvider>
     )
@@ -832,7 +832,7 @@ describe('ConnectionSheet', () => {
     expect(refetch).toHaveBeenCalledTimes(1)
 
     view.rerender(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([WORK], true)} />
       </I18nProvider>
     )
@@ -854,7 +854,7 @@ describe('ConnectionSheet', () => {
         onRemoveAccount: vi.fn(fail)
       })
     const view = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([work, dup])} />
       </I18nProvider>
     )
@@ -867,7 +867,7 @@ describe('ConnectionSheet', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     // A vendor account literally called "Work (1)" arrives: ca_work's number has to move.
     view.rerender(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([literal, work, dup])} />
       </I18nProvider>
     )
@@ -919,7 +919,7 @@ describe('ConnectionSheet', () => {
         onRemoveAccount
       })
     const view = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([WORK])} />
       </I18nProvider>
     )
@@ -928,7 +928,7 @@ describe('ConnectionSheet', () => {
     const late: AccountRow = { ...WORK, connection_id: 'ca_late' }
     // The fresh read after the failure no longer lists Work.
     view.rerender(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <ConnectionSheet {...props([late])} />
       </I18nProvider>
     )
@@ -1215,7 +1215,7 @@ describe('ConnectionSheet sign-in that could not start', () => {
 
     $accountOperations.set({ op_shop: shopifyOperation('failed', { detail: 'Shop domain is required' }) })
     render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <RetryHarness />
       </I18nProvider>
     )
@@ -1262,7 +1262,7 @@ function baseToolsProps(overrides: Partial<ConnectionToolsPageProps> = {}): Conn
 
 function renderTools(overrides: Partial<ConnectionToolsPageProps> = {}) {
   return render(
-    <I18nProvider>
+    <I18nProvider configClient={null} initialLocale="en">
       <ConnectionToolsPage {...baseToolsProps(overrides)} />
     </I18nProvider>
   )
@@ -1389,7 +1389,7 @@ describe('ConnectorAppRow MCP connection state', () => {
 
   function renderRows(cards: readonly ConnectorCardModel[]) {
     return render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         {cards.map(card => (
           <ConnectorAppRow busy={false} card={card} key={card.slug} onCta={vi.fn()} onOpen={vi.fn()} />
         ))}
@@ -1445,7 +1445,7 @@ describe('ConnectorAppRow MCP connection state', () => {
 
   it('carries a local server state onto the redesigned directory row', () => {
     const { container } = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <DirectoryHarness cards={[localCard('filesystem', 'ok')]} />
       </I18nProvider>
     )

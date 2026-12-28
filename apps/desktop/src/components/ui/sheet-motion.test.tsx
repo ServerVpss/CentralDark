@@ -319,7 +319,13 @@ describe('SheetContent right-side motion', () => {
 
     function Harness({ initialOpen = true }: { initialOpen?: boolean }) {
       return (
-        <I18nProvider>
+        <I18nProvider
+          configClient={{
+            getConfig: async () => ({ display: { language: 'en' } }),
+            saveConfig: async () => ({ ok: true })
+          }}
+          initialLocale="en"
+        >
           <Sheet defaultOpen={initialOpen}>
             <SheetContent onExitComplete={onExitComplete} side="right">
               <SheetHeader>

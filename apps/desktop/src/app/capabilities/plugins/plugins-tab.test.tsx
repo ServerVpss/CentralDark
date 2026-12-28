@@ -1587,7 +1587,7 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
     $agentPluginsOwnerKey.set(undefined)
 
     return render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <QueryClientProvider client={queryClient}>
           <MemoryRouter>
             <PluginsHarness {...props} />
@@ -1663,7 +1663,7 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
       $agentPluginsProfile.set('default')
       $agentPlugins.set([{ ...pluginRow, status: 'enabled' }])
       rendered.rerender(
-        <I18nProvider>
+        <I18nProvider configClient={null} initialLocale="en">
           <QueryClientProvider client={queryClient}>
             <MemoryRouter>
               <PluginsHarness
@@ -1683,7 +1683,7 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
       $agentPluginsProfile.set('workbot')
       $agentPlugins.set([{ ...pluginRow, status: 'enabled' }])
       rendered.rerender(
-        <I18nProvider>
+        <I18nProvider configClient={null} initialLocale="en">
           <QueryClientProvider client={queryClient}>
             <MemoryRouter>
               <PluginsHarness
@@ -1933,7 +1933,7 @@ describe('PluginsTab restart-required state (HADESK-215)', () => {
     $agentPluginsOwnerKey.set(ownerKey)
 
     const rendered = render(
-      <I18nProvider>
+      <I18nProvider configClient={null} initialLocale="en">
         <QueryClientProvider client={queryClient}>
           <MemoryRouter>
             <SettingsOwnerContext.Provider value={owner}>

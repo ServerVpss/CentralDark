@@ -48,7 +48,7 @@ function job(overrides: Partial<LocalRuntimeJob>): LocalRuntimeJob {
 function renderActions(current: LocalRuntimeJob) {
   act(() => {
     render(
-      <I18nProvider configClient={null}>
+      <I18nProvider configClient={null} initialLocale="en">
         <LocalModelDownloadActions job={current} />
       </I18nProvider>
     )
