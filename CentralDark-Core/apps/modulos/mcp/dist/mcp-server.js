@@ -1,5 +1,6 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { createTrustedServiceIngress, trustedServiceIngressIdentity } from "./lib/admin-guard.js";
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 // Servidor MCP (Streamable HTTP, stateless) via SDK oficial.
@@ -430,6 +431,8 @@ export function buildServer(options) {
                 oauthScope: String(options.oauthScope || ""),
                 correlationId: options.cid ?? null,
                 runtimeTransport: options.runtimeTransport === "stdio" ? "stdio" : "unknown",
+                trustedServiceIngress: adminAllowed && !options.account && options.runtimeTransport === "stdio" &&
+                    trustedServiceIngressIdentity(options.trustedServiceIngress) ? options.trustedServiceIngress : undefined,
                 // Only the authenticated HTTP admin endpoint can provide this provenance.
                 authProvenance: adminAllowed && options.authProvenance === "verified_oauth_admin"
                     ? "verified_oauth_admin" : null,
@@ -523,6 +526,10 @@ export async function serveStdio(options = {}) {
         if (token)
             serverOptions.token = token;
     }
+    // Only this native process launch can mint the machine ingress brand.
+    // Explicit caller-provided options cannot inject a brand.
+    serverOptions.trustedServiceIngress = admin && serverOptions.admin === true && !serverOptions.account
+        ? createTrustedServiceIngress() : null;
     const server = buildServer(serverOptions);
     await server.connect(new StdioServerTransport());
     return server;

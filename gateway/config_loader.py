@@ -700,7 +700,7 @@ def _yaml_platform_blocks(home: Path, also: frozenset, gw_data: dict, *, local_f
     return _merge_yaml_platform_blocks(read_yaml_layers(home, local_file=local_file), also, gw_data)
 
 
-def _merge_yaml_platform_blocks(yaml_cfg: Any, also: frozenset, gw_data: dict) -> dict:
+def _merge_yaml_platform_blocks(yaml_cfg: Any, also: frozenset, gw_data: dict, *, strict_managed: bool = False) -> dict:
     """:func:`_yaml_platform_blocks` over an already parsed config.yaml document *yaml_cfg*."""
     from gateway.config import platform_value
     from hermes_cli import managed_scope
@@ -711,7 +711,7 @@ def _merge_yaml_platform_blocks(yaml_cfg: Any, also: frozenset, gw_data: dict) -
                           if platform_value(k) in also)
     platforms = merge_platform_sections(yaml_cfg, gateway_section, gw_data, also=shorthand)
     authored = snapshot_authored_extra(merge_platform_sections(yaml_cfg, gateway_section, {}, also=shorthand))
-    managed = managed_scope.apply_managed_overlay({})
+    managed = managed_scope.apply_managed_overlay({}, strict=strict_managed)
     # Reconcile cross-shape pins before the root bridge, even before this platform is registered.
     managed["platforms"] = merge_platform_sections(managed, managed.get("gateway"), {}, also=shorthand)
     _apply_managed_extra(authored, managed, platforms)

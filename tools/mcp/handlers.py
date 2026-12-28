@@ -744,6 +744,7 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float, *,
 
     def _handler(args: dict, **kwargs) -> Any:
         wire_guard = native_exact_wire_guard.get()
+        wire_guard_context = contextvars.copy_context() if wire_guard is not None else None
         booked: list = []
         error = _trust_gate_check(server_name, tool_name, booked, args)
         if error is not None:
@@ -781,7 +782,7 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float, *,
                     server, server_name, op, retry_safe=read_only):
                 _check_call_admission(server)
                 if wire_guard is not None:
-                    wire_guard(server_name, tool_name, args)
+                    wire_guard_context.run(wire_guard, server_name, tool_name, args, server)
                 prev_reached = reached_server
                 reached_server = True
                 try:

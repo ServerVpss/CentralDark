@@ -6,7 +6,9 @@ waiter in memory; this ledger is the durable copy. It keeps one ``state_meta`` v
 ``prompt_id``, ``execution_generation``, the asking owner's epoch, ``choices``, ``created_at`` and
 ``deadline_at``. No answer value is stored: an answered record keeps only how the answer was
 delivered (``live`` to the waiter, or ``restored`` as queued input) and, when restored, who gave it
-and whether they skipped it.
+and whether they skipped it. An exact tool_admission approval is the sole exception:
+its live, owner-fenced once/deny decision and principal are retained with the immutable
+plan/scope binding, so provider execution can fail closed on missing durable authority.
 
 - An answer is accepted once. An answer naming another execution generation is ``stale_generation``.
   An answer after ``deadline_at`` is refused (``stale_generation``, ``field='deadline_at'``), and no
@@ -25,7 +27,9 @@ profile's store at a time.
 from __future__ import annotations
 
 import json
+import re
 import threading
+import math
 
 from persistence.core.errors import AuthorityRefusal, FenceStale, StaleFenceKind
 
@@ -36,6 +40,40 @@ LIVE, RESTORED = 'live', 'restored'
 RETAINED_SETTLED = 16
 _CAS_ATTEMPTS = 8
 _lock = threading.Lock()
+_TOOL_ADMISSION_KEYS = frozenset({'run_id','scope_sha256','plan_sha256','principal_id','owner_scope',
+                          'profile_id','session_id','admission_id'})
+_RUN_ID = re.compile(r'run_[a-f0-9]{32}')
+_DIGEST = re.compile(r'[a-f0-9]{64}')
+
+
+def validate_tool_admission_binding(binding, *, session_id=None):
+    """Only the server-owned exact tool_admission marker may create this binding."""
+    if (not isinstance(binding, dict) or (set(binding) != _TOOL_ADMISSION_KEYS and (set(binding)!=_TOOL_ADMISSION_KEYS|{"mode"} or binding.get("mode")!="pending_native_execution"))
+            or any(not isinstance(v, str) or not v or len(v) > 256 or v.strip() != v for v in binding.values())
+            or not _RUN_ID.fullmatch(binding['run_id'])
+            or not all(_DIGEST.fullmatch(binding[k]) for k in ('scope_sha256','plan_sha256','owner_scope'))
+            or (session_id is not None and binding['session_id'] != session_id)):
+        raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
+    return dict(binding)
+
+
+def _finite(value):
+    return type(value) in (int, float) and math.isfinite(value)
+
+
+def _strict_decode(raw):
+    """Tool admission authority must not overwrite or trust an unreadable ledger."""
+    if raw is None:
+        return []
+    try:
+        records = json.loads(raw)
+    except (TypeError, ValueError):
+        raise AuthorityRefusal('storage_unavailable', field='prompt_ledger') from None
+    if (not isinstance(records, list) or
+            any(not isinstance(r, dict) or not isinstance(r.get('prompt_id'), str) for r in records)
+            or len({r['prompt_id'] for r in records}) != len(records)):
+        raise AuthorityRefusal('storage_unavailable', field='prompt_ledger')
+    return records
 
 
 def _key(session_id: str) -> str:
@@ -53,8 +91,15 @@ def _decode(raw):
         if isinstance(records, list) else []
 
 
+def _retired_canary_record(record):
+    # Historical receipts are not executable authority and must not be evicted
+    # or rewritten by the new prompt ledger's ordinary bounded retention.
+    return isinstance(record, dict) and any(k in record for k in (
+        'canary_binding', 'canary_claim', 'canary_decision', 'canary_execution_claimed_at'))
+
+
 def _bounded(records):
-    settled = [r for r in records if r.get('state') != OPEN]
+    settled = [r for r in records if r.get('state') != OPEN and not _retired_canary_record(r)]
     drop = {id(r) for r in settled[:max(0, len(settled) - RETAINED_SETTLED)]}
     return [r for r in records if id(r) not in drop]
 
@@ -63,13 +108,13 @@ def _find(records, prompt_id):
     return next((r for r in records if r['prompt_id'] == prompt_id), None)
 
 
-def _update(state_meta, session_id, change):
+def _update(state_meta, session_id, change, *, strict=False):
     """Apply ``change(records) -> (records | None, result)`` as one compare-and-set; None writes nothing."""
     key = _key(session_id)
     with _lock:
         for _ in range(_CAS_ATTEMPTS):
             raw = state_meta.get(key)
-            records, result = change(_decode(raw))
+            records, result = change(_strict_decode(raw) if strict else _decode(raw))
             if records is None:
                 return result
             value = json.dumps(_bounded(records), separators=(',', ':'), sort_keys=True)
@@ -82,7 +127,7 @@ def _update(state_meta, session_id, change):
 
 
 def record_open(state_meta, *, session_id, kind, prompt_id, generation, epoch, choices, created_at,
-                deadline_at=None, question=None, multi_select=None) -> bool:
+                deadline_at=None, question=None, multi_select=None, tool_admission_binding=None) -> bool:
     """Record a prompt the owner just opened. A prompt id already recorded (answered first, or a repeat)
     keeps its record: False, nothing written."""
     record = {'kind': kind, 'prompt_id': prompt_id, 'session_id': session_id,
@@ -90,12 +135,17 @@ def record_open(state_meta, *, session_id, kind, prompt_id, generation, epoch, c
               'created_at': created_at, 'deadline_at': deadline_at, 'state': OPEN}
     extra = {'question': question, 'multi_select': multi_select}
     record.update({k: v for k, v in extra.items() if v is not None})
+    if tool_admission_binding is not None:
+        if (kind != 'approval' or list(choices or ()) != ['once', 'deny'] or
+                not _finite(created_at) or not _finite(deadline_at) or deadline_at <= created_at):
+            raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
+        record['tool_admission_binding'] = validate_tool_admission_binding(tool_admission_binding, session_id=session_id)
 
     def change(records):
         if _find(records, prompt_id) is not None:
             return None, False
         return [*records, record], True
-    return _update(state_meta, session_id, change)
+    return _update(state_meta, session_id, change, strict=tool_admission_binding is not None)
 
 
 def _tombstone(session_id, prompt_id, state):
@@ -110,7 +160,7 @@ def settle(state_meta, session_id, prompt_id, *, state=SETTLED) -> bool:
         found = _find(records, prompt_id)
         if found is None:
             return [*records, _tombstone(session_id, prompt_id, state)], False
-        if found['state'] != OPEN:
+        if _retired_canary_record(found) or found['state'] != OPEN:
             return None, False
         found['state'] = state
         return records, True
@@ -123,6 +173,8 @@ def _late(found, now):
 
 def _check_answer(found, *, kind, generation, epoch, now):
     """The refusal an answer to *found* gets, or the state it moves the record to (None: no write)."""
+    if _retired_canary_record(found):
+        raise AuthorityRefusal('permission_denied', field='prompt_id', detail='retired canary receipt')
     if found.get('kind') not in (None, kind):
         raise AuthorityRefusal('invalid_params', field='kind')
     if found.get('execution_generation') not in (None, generation):
@@ -163,11 +215,140 @@ def record_live_answer(state_meta, session_id, prompt_id, *, now) -> None:
         found = _find(records, prompt_id)
         if found is None:
             return [*records, _tombstone(session_id, prompt_id, SETTLED)], None
-        if found['state'] != OPEN:
+        if _retired_canary_record(found) or found['state'] != OPEN:
             return None, None
         found.update(state=ANSWERED, settled_at=now, delivery=LIVE)
         return records, None
     _update(state_meta, session_id, change)
+
+
+def _tool_admission_record(records, session_id, prompt_id, *, generation, epoch, binding=None):
+    found = _find(records, prompt_id)
+    if found is None or 'tool_admission_binding' not in found:
+        raise AuthorityRefusal('permission_denied', field='tool_admission_receipt', detail='missing tool_admission prompt record')
+    stored = validate_tool_admission_binding(found['tool_admission_binding'], session_id=session_id)
+    if binding is not None and stored != validate_tool_admission_binding(binding, session_id=session_id):
+        raise AuthorityRefusal('permission_denied', field='tool_admission_receipt', detail='tool_admission binding mismatch')
+    if found.get('session_id') != session_id or found.get('kind') != 'approval' or found.get('choices') != ['once','deny']:
+        raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
+    if found.get('execution_generation') != generation:
+        raise AuthorityRefusal('stale_generation', field='execution_generation')
+    if found.get('owner_epoch') != epoch:
+        raise FenceStale(StaleFenceKind.STALE_EPOCH, 'prompt', prompt_id)
+    if not _finite(found.get('deadline_at')):
+        raise AuthorityRefusal('invalid_params', field='deadline_at')
+    return found, stored
+
+
+def claim_tool_admission_live_answer(state_meta, session_id, prompt_id, *, generation, epoch, now, principal, choice, run_id):
+    """CAS reserve one live subscribed response before the waiter is released.
+
+    A reservation is NOT an approval. Only an accepted live waiter response can
+    complete it. A native tap, cancellation, or failed response leaves no usable
+    receipt. The ordinary prompt ledger is unchanged.
+    """
+    from gateway.owner_identity import same_owner
+    if choice not in ('once','deny') or not _finite(now) or not isinstance(principal,str) or not principal:
+        raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
+    def change(records):
+        found, binding = _tool_admission_record(records, session_id, prompt_id, generation=generation, epoch=epoch)
+        if binding['run_id'] != run_id or not same_owner(binding['principal_id'], principal):
+            raise AuthorityRefusal('permission_denied', field='tool_admission_receipt')
+        if found['state'] != OPEN or 'tool_admission_claim' in found or 'tool_admission_decision' in found:
+            raise AuthorityRefusal('permission_denied', field='prompt_id', detail='tool_admission prompt already decided')
+        if _late(found, now):
+            raise AuthorityRefusal('stale_generation', field='deadline_at')
+        found['tool_admission_claim']={'principal_id':principal,'choice':choice,'claimed_at':now}
+        return records, dict(binding)
+    return _update(state_meta, session_id, change, strict=True)
+
+
+def record_tool_admission_live_resolution(state_meta, session_id, prompt_id, *, generation, epoch, now, principal, choice, binding):
+    """Record the exact response AFTER PendingControls accepted it.
+
+    The native settle observer may already have set SETTLED. Accept only our
+    matching unresolved claim and exact current epoch/generation; no native tap,
+    restored answer, or unmatched/expired reservation can mint this receipt.
+    """
+    if choice not in ('once','deny') or not _finite(now):
+        raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
+    def change(records):
+        found, _ = _tool_admission_record(records, session_id, prompt_id, generation=generation, epoch=epoch, binding=binding)
+        claim = found.get('tool_admission_claim')
+        if (found['state'] not in (OPEN,SETTLED) or 'tool_admission_decision' in found or not isinstance(claim,dict)
+                or claim.get('principal_id') != principal or claim.get('choice') != choice
+                or not _finite(claim.get('claimed_at')) or claim['claimed_at'] > now):
+            raise AuthorityRefusal('permission_denied', field='tool_admission_receipt', detail='unmatched tool_admission response')
+        if _late(found, now):
+            raise AuthorityRefusal('stale_generation', field='deadline_at')
+        found.update(state=ANSWERED, settled_at=now, delivery=LIVE,
+                     tool_admission_decision={'principal_id':principal,'choice':choice,'resolved_at':now})
+        found.pop('tool_admission_claim',None)
+        return records, True
+    return _update(state_meta, session_id, change, strict=True)
+
+
+def tool_admission_live_receipt(state_meta, session_id, prompt_id, *, generation, epoch, now, binding):
+    """Read only the exact accepted live once decision, never an execution grant."""
+    from gateway.owner_identity import same_owner
+    found, stored = _tool_admission_record(_strict_decode(state_meta.get(_key(session_id))), session_id, prompt_id,
+                                   generation=generation, epoch=epoch, binding=binding)
+    if not _finite(now) or _late(found,now):
+        raise AuthorityRefusal('stale_generation',field='deadline_at')
+    decision=found.get('tool_admission_decision')
+    if decision is None and found['state'] in (OPEN,SETTLED) and isinstance(found.get('tool_admission_claim'),dict):
+        return None
+    if (found['state']!=ANSWERED or found.get('delivery')!=LIVE or not isinstance(decision,dict)
+            or decision.get('choice')!='once' or not _finite(decision.get('resolved_at'))
+            or decision['resolved_at']>now or decision['resolved_at']>=found['deadline_at']
+            or not isinstance(decision.get('principal_id'),str) or not decision['principal_id']
+            or not same_owner(stored['principal_id'],decision['principal_id'])):
+        raise AuthorityRefusal('permission_denied',field='tool_admission_receipt')
+    return {'binding':dict(stored),'prompt_id':prompt_id,'execution_generation':generation,
+            'owner_epoch':epoch,'choice':'once','principal_id':decision['principal_id'],
+            'resolved_at':decision['resolved_at'],'deadline_at':found['deadline_at'],
+            'approval_only':True,'provider_effect_allowed':False}
+
+
+def claim_tool_execution_receipt(state_meta,session_id,prompt_id,*,generation,epoch,now,binding):
+    """CAS consume a native live exact execution decision once; no review-only grant."""
+    if binding.get("mode")!="pending_native_execution":
+        raise AuthorityRefusal("permission_denied")
+    def change(records):
+        found,stored=_tool_admission_record(records,session_id,prompt_id,generation=generation,epoch=epoch,binding=binding)
+        decision=found.get("tool_admission_decision")
+        from gateway.owner_identity import same_owner
+        if (_late(found,now) or not _finite(now) or found.get("state")!=ANSWERED
+                or found.get("delivery")!=LIVE or not isinstance(decision,dict)
+                or decision.get("choice")!="once" or not _finite(decision.get("resolved_at"))
+                or decision["resolved_at"]>now or decision["resolved_at"]>=found["deadline_at"]
+                or not isinstance(decision.get("principal_id"),str)
+                or not same_owner(stored["principal_id"],decision.get("principal_id"))
+                or "tool_execution_claimed_at" in found):
+            raise AuthorityRefusal("permission_denied")
+        found["tool_execution_claimed_at"]=now
+        return records,now
+    return _update(state_meta,session_id,change,strict=True)
+
+
+def require_claimed_tool_execution(state_meta,session_id,prompt_id,*,generation,epoch,now,binding,claimed_at):
+    """Exact consumed receipt readback while the live generation owns its single dispatch."""
+    if binding.get("mode")!="pending_native_execution":
+        raise AuthorityRefusal("permission_denied")
+    found,stored=_tool_admission_record(_strict_decode(state_meta.get(_key(session_id))),session_id,prompt_id,
+        generation=generation,epoch=epoch,binding=binding)
+    decision=found.get("tool_admission_decision")
+    from gateway.owner_identity import same_owner
+    if (_late(found,now) or not _finite(now) or not _finite(claimed_at)
+            or found.get("tool_execution_claimed_at")!=claimed_at
+            or found.get("state")!=ANSWERED or found.get("delivery")!=LIVE
+            or not isinstance(decision,dict) or decision.get("choice")!="once"
+            or not _finite(decision.get("resolved_at")) or decision["resolved_at"]>claimed_at
+            or claimed_at>now or claimed_at>=found["deadline_at"]
+            or not isinstance(decision.get("principal_id"),str)
+                or not same_owner(stored["principal_id"],decision.get("principal_id"))):
+        raise AuthorityRefusal("permission_denied")
+    return True
 
 
 def answer(state_meta, session_id, prompt_id, *, kind, generation, epoch, now, principal, lost_generations,
@@ -213,7 +394,7 @@ def release(state_meta, session_id, prompt_id, *, principal) -> None:
     """*principal*'s restored answer to *prompt_id* was never admitted: the question is open again."""
     def change(records):
         found = _find(records, prompt_id)
-        if (found is None or found['state'] != ANSWERED or found.get('delivery') != RESTORED
+        if (found is None or _retired_canary_record(found) or found['state'] != ANSWERED or found.get('delivery') != RESTORED
                 or found.get('principal_id') != principal):
             return None, None
         for field in ('settled_at', 'delivery', 'principal_id', 'skipped'):
@@ -226,7 +407,7 @@ def release(state_meta, session_id, prompt_id, *, principal) -> None:
 def _reconcile_records(records, *, epoch, now):
     changed = False
     for found in records:
-        if found['state'] != OPEN:
+        if _retired_canary_record(found) or found['state'] != OPEN:
             continue
         if found.get('kind') == 'approval' and found.get('owner_epoch') != epoch:
             found.update(state=INVALIDATED, settled_at=now)
@@ -259,7 +440,7 @@ def restorable(state_meta, session_id, *, epoch, now, lost_generations) -> tuple
     restorable."""
     views = []
     for found in _decode(state_meta.get(_key(session_id))):
-        if (found['state'] != OPEN or found.get('kind') != 'clarify' or found.get('owner_epoch') == epoch
+        if (_retired_canary_record(found) or found['state'] != OPEN or found.get('kind') != 'clarify' or found.get('owner_epoch') == epoch
                 or found.get('execution_generation') not in lost_generations or _late(found, now)):
             continue
         deadline = found.get('deadline_at')

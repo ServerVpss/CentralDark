@@ -212,3 +212,36 @@ preservado; os dois pilotos EasyPanel passaram em ambas conexões: listProjects 
 continuam em quarentena.
 
 Recibos, SHA e contraprovas no [checkpoint MCP](../checkpoint/mcp.md).
+
+
+## Gateway Integral - entrada de servico stdio (2026-12-28)
+
+@code_ref `src/mcp-server.js`, `src/tools/core/mcp-admin.js`,
+`src/lib/admin-guard.js`, `src/tools/core/hermes_delegar_tarefa.js` e
+`manifesto-destrutivas.json`.
+
+A porta publica do Gateway permanece `buscar` e `executar` no
+`mcp_admin_call`. A operacao estruturada usa nome, argumentos e identificador
+estavel; a guarda autoriza somente a solicitacao nativa exata, nao o efeito
+do provider. A aprovacao humana individual pertence ao Bot Chat canonico do
+Gateway; nao se transfere por token, parametro do cliente ou recibo.
+
+Na implantacao, reutilizar o launcher restrito do tunel existente: o owner
+do servico inicia o processo MC-ADMIN com `--stdio --admin` e a marca de
+transporte `CENTRALDARK_SERVICE_INGRESS=centraldark-mcp-admin-main-v1`.
+O launcher e privado, sob controle do owner; nao integra o repositorio.
+A marca nao e credencial nem permissao humana. O processo emite a identidade
+de servico internamente, sem aceitar objeto de autoridade do cliente. Stdio
+comum, conta restrita e autoridade forjada continuam negados.
+
+A identidade de servico e usada somente na solicitacao estruturada do Gateway
+e na consulta dos recibos `.e.`/`.g.`. O ator permanece estavel entre
+sessoes do mesmo servico; outro ator nao consulta o recibo. A repeticao do
+identificador preserva a mesma admissao. O retorno nativo mantem
+`effectVerified:false` ate contraprova externa; resultado incerto nao autoriza
+nova tentativa de efeito.
+
+Validacao: SDK stdio isolado, guarda real e HTTP/WS nativos; entrada comum
+e forjada negadas, principal cruzado negado e recibo/idempotencia preservados.
+A prova de efeito real, quando autorizada, fica separada no
+[RASTRO da missao](https://github.com/ServerVpss/CentralDark/pull/2332).

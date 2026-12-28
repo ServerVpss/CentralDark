@@ -74,6 +74,358 @@ function lerManifesto() {
     return { revisadoEm: String(cru?.revisadoEm ?? "sem-data"), nomes, entradas, emRevisao };
 }
 const MANIFESTO = lerManifesto();
+// Subações não alteram a baseline nominal. Todas permanecem bloqueadas salvo
+// revisão explícita, nove gates verdadeiros e consumo de aprovação humana para
+// a invocação exata por um verificador server-side. O dispatcher não possui hoje
+// tal verificador; nenhum token, frase, OAuth ou campo do cliente o substitui.
+const SCOPED_GATE_KEYS = Object.freeze([
+    "AUTHORIZATION_PROVED", "STATE_BEFORE_CAPTURED", "ACTION_PROVED",
+    "RECEIPT_PERSISTED", "COMPENSATION_EXECUTED", "ORIGINAL_STATE_RESTORED",
+    "DOUBLE_COMPENSATION_SAFE", "NEGATIVE_TESTS_PASS", "NO_SECRET_LEAK",
+]);
+const validOperationKey = (v) => typeof v === "string" && /^[a-z][a-z0-9_]{0,63}$/.test(v);
+const scopeText = (v) => typeof v === "string" && v.length > 0 && v.length <= 256 && v.trim() === v;
+const SHA256_RE = /^[a-f0-9]{64}$/;
+const NATIVE_TOOL_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const issuedScopedOperations = new WeakMap();
+const PREPARE_OPERATION = "prepare_gateway_canary";
+function validAdmissionScope(op, siblings) {
+    const pending = siblings.find((v) => v.operationKey === "executar_gateway")?.pendingCanary;
+    const scope = op.admissionScope;
+    return op.effect === "admission_only" && scope && pending &&
+        Object.keys(scope).sort().join(",") === "callerActor,identificador,missionId,nativeHumanApprovalRequired,project,providerEffectAllowed,service,source_sha256" &&
+        scopeText(scope.missionId) && scope.callerActor === "local-owner" && scope.project === pending.projectName && scope.service === pending.serviceName &&
+        scope.source_sha256 === pending.composeDigest && SHA256_RE.test(scope.source_sha256) &&
+        scope.identificador === scope.project + ":prepare" &&
+        scope.nativeHumanApprovalRequired === true && scope.providerEffectAllowed === false &&
+        Array.isArray(op.allowedInvocations) && op.allowedInvocations.length === 0;
+}
+// A canary grant describes one concrete invocation, not a provider or generic
+// role. The production manifest intentionally has no authorized invocations.
+function validCanaryInvocation(inv) {
+    if (!inv || typeof inv !== "object" || !scopeText(inv.missionId) ||
+        !NATIVE_TOOL_RE.test(inv.providerTool || "") || !scopeText(inv.identifier) ||
+        !scopeText(inv.procedure) || !scopeText(inv.projectName) || !scopeText(inv.serviceName) ||
+        !SHA256_RE.test(inv.argumentDigest || "") || !SHA256_RE.test(inv.schemaDigest || "") ||
+        !["create", "cleanup"].includes(inv.phase) || !["project", "service"].includes(inv.resourceKind) ||
+        !/^[a-z0-9-]{8,64}$/.test(inv.namespaceNonce || "") ||
+        !/^cd-mcp-canary-[a-z0-9-]+$/.test(inv.projectName) || !inv.projectName.includes(inv.namespaceNonce) ||
+        !/^proof-[a-z0-9-]+$/.test(inv.serviceName) || !inv.serviceName.includes(inv.namespaceNonce) ||
+        !SHA256_RE.test(inv.composeDigest || "") || !scopeText(inv.writerLockId))
+        return false;
+    const requiredProcedure = inv.resourceKind === "project"
+        ? (inv.phase === "create" ? "createProject" : "destroyProject")
+        : (inv.phase === "create" ? "createComposeService" : "destroyComposeService");
+    if (inv.procedure !== requiredProcedure)
+        return false;
+    // Only a dedicated canary namespace may use a provider's name-based API.
+    // The verifier must attest exclusivity, the creation receipt and fresh exact
+    // readback immediately before cleanup; this is not an atomic provider CAS.
+    if (inv.phase === "cleanup") {
+        if (!scopeText(inv.createReceiptId))
+            return false;
+        if (inv.cleanupMode === "immutable_id")
+            return scopeText(inv.immutableIdField) && scopeText(inv.immutableId);
+        return inv.cleanupMode === "exclusive_namespace" &&
+            /^[a-z0-9-]{8,64}$/.test(inv.namespaceNonce || "") &&
+            inv.projectName.startsWith("cd-mcp-canary-") && inv.projectName.includes(inv.namespaceNonce) &&
+            SHA256_RE.test(inv.composeDigest || "") && SHA256_RE.test(inv.dockerIdsDigest || "") &&
+            scopeText(inv.writerLockId);
+    }
+    return true;
+}
+function validateScopedPolicy(entries) {
+    const found = new Set();
+    for (const tool of entries) {
+        if (tool.subacoes === undefined)
+            continue;
+        if (!Array.isArray(tool.subacoes) || !scopeText(tool.nome))
+            throw new Error("manifesto: subacoes invalidas");
+        for (const op of tool.subacoes) {
+            if (!op || !validOperationKey(op.operationKey) || op.targetProfile !== "default"
+                || !["EM_ENGENHARIA_DE_COMPENSACAO", "APROVADA"].includes(op.estado)
+                || !op.gateFinal || Object.keys(op.gateFinal).length !== SCOPED_GATE_KEYS.length
+                || !SCOPED_GATE_KEYS.every((k) => typeof op.gateFinal[k] === "boolean"))
+                throw new Error("manifesto: politica de subacao invalida");
+            const key = JSON.stringify([tool.nome, op.operationKey]);
+            if (found.has(key))
+                throw new Error("manifesto: subacao duplicada");
+            found.add(key);
+            if (op.operationKey === PREPARE_OPERATION) {
+                if (!validAdmissionScope(op, tool.subacoes))
+                    throw new Error("manifesto: escopo de admissao invalido");
+                if (op.estado === "APROVADA" && !SCOPED_GATE_KEYS.every((k) => op.gateFinal[k] === true))
+                    throw new Error("manifesto: admissao aprovada sem nove gates");
+                continue;
+            }
+            const invocations = op.allowedInvocations ?? [];
+            if (!Array.isArray(invocations) || !invocations.every((inv) => validCanaryInvocation(inv) &&
+                op.pendingCanary?.projectName === inv.projectName && op.pendingCanary?.serviceName === inv.serviceName &&
+                op.pendingCanary?.namespaceNonce === inv.namespaceNonce && op.pendingCanary?.composeDigest === inv.composeDigest &&
+                op.pendingCanary?.toolNames?.[inv.phase] === inv.providerTool &&
+                op.pendingCanary?.schemas?.[inv.procedure]?.schemaSha256 === inv.schemaDigest) ||
+                new Set(invocations.map((inv) => inv.identifier)).size !== invocations.length)
+                throw new Error("manifesto: escopo de canario invalido/duplicado");
+            if (op.estado === "APROVADA" && !SCOPED_GATE_KEYS.every((k) => op.gateFinal[k] === true))
+                throw new Error("manifesto: subacao aprovada sem nove gates");
+            if (op.estado === "APROVADA" && invocations.length === 0)
+                throw new Error("manifesto: subacao aprovada sem invocacao exata");
+        }
+    }
+}
+validateScopedPolicy(MANIFESTO.emRevisao);
+// Explicit admission-only policy is independent of effect gates. It allows
+// pending native approval records, never the provider invocation itself.
+const NATIVE_ADMISSION_TOOL = "hermes_delegar_tarefa";
+const NATIVE_ADMISSION_OPERATION = "executar_gateway";
+const NATIVE_ADMISSION_CONTRACT = "exact_tool_admission";
+const NATIVE_EXECUTION_REQUEST_CONTRACT = "exact_tool_execution";
+// This is an operator-provisioned machine ingress, not a human account.
+// The launcher marker is root-controlled process environment, never MCP input.
+const SERVICE_INGRESS_MARKER = "centraldark-mcp-admin-main-v1";
+const SERVICE_INGRESS_ACTOR = "service:centraldark-mcp-admin:main";
+const SERVICE_INGRESS_BRANDS = new WeakMap();
+export function createTrustedServiceIngress() {
+    if (process.platform !== "linux" || process.getuid?.() !== 0 ||
+        process.env.CENTRALDARK_SERVICE_INGRESS !== SERVICE_INGRESS_MARKER ||
+        !process.argv.includes("--stdio") || !process.argv.includes("--admin"))
+        return null;
+    const brand = Object.freeze({});
+    SERVICE_INGRESS_BRANDS.set(brand, Object.freeze({ actor: SERVICE_INGRESS_ACTOR,
+        correlationId: randomUUID(), channel: "main" }));
+    return brand;
+}
+export function trustedServiceIngressIdentity(brand) {
+    return SERVICE_INGRESS_BRANDS.get(brand) ?? null;
+}
+function validateNativeAdmissionPolicy(entries, field, contract) {
+    const admissions = entries.filter(t => Object.hasOwn(t, field));
+    if (admissions.length > 1)
+        throw Error("manifesto: duplicate native admission");
+    if (!admissions.length)
+        return false;
+    const target = admissions[0], policy = target[field];
+    if (target.nome !== NATIVE_ADMISSION_TOOL || !policy ||
+        Object.keys(policy).sort().join(",") !==
+            ("contract,operationKey,providerEffectAllowed,nativeHumanApprovalRequired,targetProfile" +
+                (field === "executionRequestPolicy" && Object.hasOwn(policy, "serviceIngress") ? ",serviceIngress" : "")).split(",").sort().join(",") ||
+        (Object.hasOwn(policy, "serviceIngress") && policy.serviceIngress !== SERVICE_INGRESS_MARKER) ||
+        policy.contract !== contract || policy.operationKey !== NATIVE_ADMISSION_OPERATION ||
+        policy.providerEffectAllowed !== false || policy.nativeHumanApprovalRequired !== true ||
+        policy.targetProfile !== "default")
+        throw Error("manifesto: invalid native admission policy");
+    return true;
+}
+const NATIVE_ADMISSION_ENABLED = validateNativeAdmissionPolicy(MANIFESTO.emRevisao, "admissionPolicy", NATIVE_ADMISSION_CONTRACT);
+const NATIVE_EXECUTION_REQUEST_ENABLED = validateNativeAdmissionPolicy(MANIFESTO.emRevisao, "executionRequestPolicy", NATIVE_EXECUTION_REQUEST_CONTRACT);
+const SERVICE_EXECUTION_REQUEST_ENABLED = NATIVE_EXECUTION_REQUEST_ENABLED &&
+    MANIFESTO.emRevisao.find(t => t.nome === NATIVE_ADMISSION_TOOL)?.executionRequestPolicy?.serviceIngress === SERVICE_INGRESS_MARKER;
+function canonicalOperationValue(v) {
+    if (v === null || typeof v === "string" || typeof v === "boolean")
+        return v;
+    if (typeof v === "number" && Number.isFinite(v))
+        return v;
+    if (Array.isArray(v))
+        return v.map(canonicalOperationValue);
+    if (v && typeof v === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(v))) {
+        return Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonicalOperationValue(v[k])]));
+    }
+    throw new Error("invalid operation payload");
+}
+function operationDigest(input) {
+    return createHash("sha256").update(JSON.stringify(canonicalOperationValue(input))).digest("hex");
+}
+// This contract is intentionally not called from the client. The verifier must
+// atomically consume a native human approval; an arbitrary bearer is not proof.
+// A missing verifier or malformed evidence never escapes the quarantine.
+async function evaluateNativeAdmission({ toolName, operationKey, inputPayload, actor, correlationId, authenticatedSession, verifyNativeAdmission, technicalConfirmation, executionRequest = false }) {
+    const denied = status => ({ allow: false, status });
+    if (!authenticatedSession || technicalConfirmation?.decision !== "released" ||
+        !scopeText(actor) || !scopeText(correlationId))
+        return denied("CONTEXTO_ADMIN_INCOMPLETO");
+    if (typeof verifyNativeAdmission !== "function")
+        return denied("NATIVE_ADMISSION_CONTRACT_REQUIRED");
+    let payloadDigest, argumentDigest, requestSha256;
+    try {
+        if (!inputPayload || Object.keys(inputPayload).sort().join(",") !== "acao,arguments,identificador,name" ||
+            typeof inputPayload.name !== "string" || inputPayload.name.length > 160 ||
+            !/^mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+$(?![\s\S])/.test(inputPayload.name) ||
+            !scopeText(inputPayload.identificador) || inputPayload.identificador.length > 160 ||
+            !inputPayload.arguments || typeof inputPayload.arguments !== "object" || Array.isArray(inputPayload.arguments))
+            return denied("SUBACAO_INCOMPATIVEL");
+        const args = canonicalOperationValue(inputPayload.arguments);
+        const body = JSON.stringify({ tool_call: { name: inputPayload.name, arguments: args },
+            admission: executionRequest ? "pending_native_execution" : "pending_native_approval" });
+        if (Buffer.byteLength(body, "utf8") > 24000)
+            return denied("SUBACAO_INCOMPATIVEL");
+        payloadDigest = operationDigest(inputPayload);
+        argumentDigest = operationDigest(args);
+        requestSha256 = createHash("sha256").update(body).digest("hex");
+    }
+    catch {
+        return denied("SUBACAO_INCOMPATIVEL");
+    }
+    const contract = executionRequest ? NATIVE_EXECUTION_REQUEST_CONTRACT : NATIVE_ADMISSION_CONTRACT;
+    const expected = Object.freeze({ toolName, operationKey, actor, correlationId, targetProfile: "default",
+        payloadDigest, providerTool: inputPayload.name, identifier: inputPayload.identificador, argumentDigest,
+        ...(executionRequest ? { contract } : {}) });
+    try {
+        const proof = await verifyNativeAdmission(expected);
+        const now = Date.now();
+        if (!proof || proof.source !== "verified_native_admission_contract" ||
+            proof.contract !== contract || proof.requestSha256 !== requestSha256 ||
+            proof.providerEffectAllowed !== false || proof.nativeHumanApprovalRequired !== true ||
+            !SHA256_RE.test(proof.schemaDigest || "") || !Number.isSafeInteger(proof.expiresAt) ||
+            proof.expiresAt <= now || proof.expiresAt > now + 5000 ||
+            !Object.entries(expected).every(([k, v]) => proof[k] === v))
+            return denied("NATIVE_ADMISSION_CONTRACT_REQUIRED");
+        return { allow: true, status: "OK", admissionConfirmationMode: technicalConfirmation.confirmationMode,
+            authorizedOperation: Object.freeze({ ...expected, requestSha256, schemaDigest: proof.schemaDigest,
+                authority: executionRequest ? "execution_request_only" : "admission_only",
+                providerEffectAllowed: false, nativeHumanApprovalRequired: true, expiresAt: proof.expiresAt }) };
+    }
+    catch {
+        return denied("NATIVE_ADMISSION_CONTRACT_REQUIRED");
+    }
+}
+async function evaluateScopedOperation({ toolName, operationKey, inputPayload, actor, correlationId, adminAuthorized, runtimeTools, verifyScopedApproval, verifyNativeAdmission, authenticatedSession, technicalConfirmation }) {
+    const blocked = (status, extra = {}) => ({ allow: false, status, ...extra });
+    if (!adminAuthorized)
+        return blocked("ESCOPO_ADMIN_NECESSARIO");
+    if (!validOperationKey(operationKey) || inputPayload?.acao !== operationKey)
+        return blocked("SUBACAO_INCOMPATIVEL");
+    const matches = Array.isArray(runtimeTools) ? runtimeTools.filter((t) => t?.name === toolName) : [];
+    if (matches.length !== 1 || matches[0]?.annotations?.destructiveHint !== true)
+        return blocked("TOOL_DESCONHECIDA");
+    if ((NATIVE_EXECUTION_REQUEST_ENABLED || NATIVE_ADMISSION_ENABLED) &&
+        toolName === NATIVE_ADMISSION_TOOL && operationKey === NATIVE_ADMISSION_OPERATION)
+        // Explicit execution-request policy selects one native mode. Failure must
+        // never silently downgrade to approval-only or bypass native consent.
+        return evaluateNativeAdmission({ toolName, operationKey, inputPayload, actor, correlationId,
+            authenticatedSession, verifyNativeAdmission, technicalConfirmation,
+            executionRequest: NATIVE_EXECUTION_REQUEST_ENABLED });
+    const op = MANIFESTO.emRevisao.find((t) => t.nome === toolName)?.subacoes?.find((v) => v.operationKey === operationKey);
+    if (!op)
+        return blocked("SUBACAO_DESCONHECIDA");
+    if (op.estado !== "APROVADA" || !SCOPED_GATE_KEYS.every((k) => op.gateFinal[k] === true))
+        return blocked("DESTRUTIVA_EM_QUARENTENA");
+    if (!scopeText(actor) || !scopeText(correlationId))
+        return blocked("CONTEXTO_ADMIN_INCOMPLETO");
+    if (operationKey === PREPARE_OPERATION) {
+        // This is only authorization to create a pending RUN record. Reuse the
+        // existing technical admin confirmation, never count it as human approval
+        // for provider effects. Native approval is required independently.
+        const scope = op.admissionScope;
+        if (!inputPayload || Object.keys(inputPayload).sort().join(",") !==
+            "acao,identificador,project,service,source_sha256" ||
+            actor !== scope.callerActor || inputPayload.project !== scope.project || inputPayload.service !== scope.service ||
+            inputPayload.source_sha256 !== scope.source_sha256 || inputPayload.identificador !== scope.identificador)
+            return blocked("SUBACAO_FORA_DO_ESCOPO");
+        if (technicalConfirmation?.decision !== "released")
+            return blocked("CONFIRMACAO_ADMIN_NECESSARIA");
+        let payloadDigest;
+        try {
+            payloadDigest = operationDigest(inputPayload);
+        }
+        catch {
+            return blocked("SUBACAO_INCOMPATIVEL");
+        }
+        return { allow: true, status: "OK", admissionConfirmationMode: technicalConfirmation.confirmationMode,
+            authorizedOperation: Object.freeze({ toolName, operationKey, actor, correlationId,
+                targetProfile: op.targetProfile, payloadDigest, missionId: scope.missionId,
+                project: scope.project, service: scope.service, source_sha256: scope.source_sha256,
+                identifier: scope.identificador, authority: "admission_only", providerEffectAllowed: false,
+                nativeHumanApprovalRequired: true, expiresAt: Date.now() + 5000 }) };
+    }
+    let payloadDigest, argumentDigest;
+    try {
+        if (!inputPayload || Object.keys(inputPayload).sort().join(",") !== "acao,arguments,identificador,name" ||
+            typeof inputPayload.name !== "string" || !inputPayload.arguments ||
+            typeof inputPayload.arguments !== "object" || Array.isArray(inputPayload.arguments))
+            return blocked("SUBACAO_INCOMPATIVEL");
+        payloadDigest = operationDigest(inputPayload);
+        argumentDigest = operationDigest(inputPayload.arguments);
+    }
+    catch {
+        return blocked("SUBACAO_INCOMPATIVEL");
+    }
+    const args = inputPayload.arguments;
+    const sourceMatches = (inv) => {
+        if (inv.resourceKind !== "service")
+            return true;
+        const input = args.input;
+        if (!input || typeof input !== "object" || Array.isArray(input))
+            return false;
+        if (inv.phase === "cleanup")
+            return inv.cleanupMode !== "exclusive_namespace" ||
+                Object.keys(input).sort().join(",") === "projectName,serviceName";
+        return Object.keys(input).sort().join(",") === "createDotEnv,domains,env,projectName,serviceName,source" &&
+            input.source && Object.keys(input.source).sort().join(",") === "content,type" &&
+            input.source.type === "inline" && typeof input.source.content === "string" &&
+            createHash("sha256").update(input.source.content).digest("hex") === inv.composeDigest &&
+            Array.isArray(input.domains) && input.domains.length === 0 && input.env === "" && input.createDotEnv === false;
+    };
+    const scope = (op.allowedInvocations ?? []).find((inv) => inv.providerTool === inputPayload.name && inv.identifier === inputPayload.identificador &&
+        inv.argumentDigest === argumentDigest && inv.procedure === args.procedure &&
+        (inv.resourceKind === "project"
+            ? Object.keys(args.input ?? {}).join(",") === "name" && inv.projectName === args.input?.name
+            : inv.projectName === args.input?.projectName && inv.serviceName === args.input?.serviceName) &&
+        sourceMatches(inv) && (inv.phase !== "cleanup" || inv.cleanupMode === "exclusive_namespace" ||
+        args.input?.[inv.immutableIdField] === inv.immutableId));
+    if (!scope)
+        return blocked("SUBACAO_FORA_DO_ESCOPO");
+    const expected = Object.freeze({ toolName, operationKey, actor, correlationId, targetProfile: op.targetProfile,
+        payloadDigest, providerTool: scope.providerTool, identifier: scope.identifier,
+        missionId: scope.missionId, phase: scope.phase, resourceKind: scope.resourceKind, schemaDigest: scope.schemaDigest,
+        namespaceNonce: scope.namespaceNonce, composeDigest: scope.composeDigest, writerLockId: scope.writerLockId,
+        ...(scope.phase === "cleanup" ? {
+            createReceiptId: scope.createReceiptId, cleanupMode: scope.cleanupMode,
+            ...(scope.cleanupMode === "immutable_id" ? { immutableId: scope.immutableId } : {
+                namespaceNonce: scope.namespaceNonce, composeDigest: scope.composeDigest,
+                dockerIdsDigest: scope.dockerIdsDigest, writerLockId: scope.writerLockId
+            })
+        } : {}) });
+    if (typeof verifyScopedApproval !== "function")
+        return blocked("INDEPENDENT_APPROVAL_REQUIRED");
+    try {
+        const proof = await verifyScopedApproval(expected);
+        if (!proof || proof.source !== "verified_native_human_approval" || proof.choice !== "once" || proof.consumed !== true
+            || !scopeText(proof.approvalRequestId) || !Number.isFinite(proof.expiresAt) || proof.expiresAt <= Date.now()
+            || !Object.entries(expected).every(([k, v]) => proof[k] === v))
+            return blocked("INDEPENDENT_APPROVAL_REQUIRED");
+        if (proof.writerLockHeld !== true || !Number.isFinite(proof.readbackAt) ||
+            proof.readbackAt > Date.now() || Date.now() - proof.readbackAt > 5000 ||
+            (scope.phase === "create" && proof.stateBeforeAbsent !== true) ||
+            (scope.phase === "cleanup" && proof.exactReadbackMatches !== true) ||
+            (scope.phase === "cleanup" && scope.resourceKind === "project" &&
+                (proof.serviceAbsent !== true || proof.projectHasNoOtherResources !== true)))
+            return blocked("INDEPENDENT_APPROVAL_REQUIRED");
+        return { allow: true, status: "OK", authorizedOperation: Object.freeze({ ...expected, authority: "execution", approvalRequestId: proof.approvalRequestId,
+                choice: "once", expiresAt: Math.min(proof.expiresAt, proof.readbackAt + 5000) }) };
+    }
+    catch {
+        return blocked("INDEPENDENT_APPROVAL_REQUIRED");
+    }
+}
+// Consume after the audited guard, immediately before native admission. Object
+// identity is issued only inside guardDestructive; a serialized/caller-supplied
+// lookalike cannot satisfy this capability. No external approval is fabricated.
+export function consumeAuthorizedOperation(operation, { toolName, operationKey, inputPayload, actor, correlationId }) {
+    if (!operation || typeof operation !== "object")
+        return false;
+    const issued = issuedScopedOperations.get(operation);
+    if (!issued)
+        return false;
+    issuedScopedOperations.delete(operation);
+    try {
+        return issued.toolName === toolName && issued.operationKey === operationKey && issued.actor === actor
+            && issued.correlationId === correlationId && issued.payloadDigest === operationDigest(inputPayload)
+            && issued.expiresAt > Date.now();
+    }
+    catch {
+        return false;
+    }
+}
 /** Hash do conteudo aprovado. Muda sozinho quando a lista muda. */
 // MOTIVO  > a primeira versao deste hash incluia revisadoEm. Com isso, o
 //           MESMO conjunto de destrutivas aprovadas produzia identificadores
@@ -377,6 +729,8 @@ export function writeAuditEvent(evento, options = {}) {
                 destructiveTools: Array.isArray(evento.destructiveTools) ? evento.destructiveTools : null,
                 divergences: evento.divergences ?? null,
                 inputKeys: safeKeys(evento.inputPayload),
+                ...(evento.operationKey !== undefined ? { operationKey: validOperationKey(evento.operationKey) ? evento.operationKey : null,
+                    operationDigest: /^[a-f0-9]{64}$/.test(evento.operationDigest || "") ? evento.operationDigest : null } : {}),
             };
             const hash = createHash("sha256")
                 .update(prev.hash + JSON.stringify(registro))
@@ -515,7 +869,7 @@ export async function auditStartupSnapshot(runtimeTools, options = {}) {
 /**
  * Guarda destrutiva: reconciliação + confirmação + auditoria → decisão.
  */
-export async function guardDestructive({ toolName, confirmAdmin, runtimeTools, expectation, inputPayload, actor, correlationId, adminAuthorized, persistentAdminAuthorization = false }) {
+export async function guardDestructive({ toolName, confirmAdmin, runtimeTools, expectation, inputPayload, actor, correlationId, adminAuthorized, persistentAdminAuthorization = false, operationKey, verifyScopedApproval, verifyNativeAdmission, trustedServiceIngress }) {
     const effectiveExpectation = expectation ?? getCanonicalExpectation();
     const recon = reconcileCatalog(runtimeTools, effectiveExpectation);
     const hasAdminScope = adminAuthorized === true;
@@ -526,9 +880,38 @@ export async function guardDestructive({ toolName, confirmAdmin, runtimeTools, e
         && typeof actor === "string" && actor.trim().length > 0
         && typeof correlationId === "string" && correlationId.trim().length > 0
         && (confirmAdmin === undefined || confirmAdmin === null || confirmAdmin === "");
+    const serviceIdentity = trustedServiceIngressIdentity(trustedServiceIngress);
+    const serviceAdmissionSession = SERVICE_EXECUTION_REQUEST_ENABLED && hasAdminScope &&
+        toolName === NATIVE_ADMISSION_TOOL && operationKey === NATIVE_ADMISSION_OPERATION &&
+        serviceIdentity?.actor === actor && typeof actor === "string" &&
+        serviceIdentity?.correlationId === correlationId && typeof correlationId === "string" &&
+        (confirmAdmin === undefined || confirmAdmin === null || confirmAdmin === "");
     const evalRes = authenticatedSession
         ? { decision: "released", confirmationMode: "authenticated_admin_session", reason: "verified_admin_session" }
-        : evaluateAdminConfirmation(confirmAdmin);
+        : serviceAdmissionSession
+            ? { decision: "released", confirmationMode: "trusted_service_ingress_pending_only", reason: "operator_provisioned_machine_ingress" }
+            : evaluateAdminConfirmation(confirmAdmin);
+    if (operationKey !== undefined) {
+        const scoped = await evaluateScopedOperation({ toolName, operationKey, inputPayload, actor, correlationId,
+            adminAuthorized: hasAdminScope, runtimeTools, verifyScopedApproval, verifyNativeAdmission, authenticatedSession: authenticatedSession || serviceAdmissionSession, technicalConfirmation: evalRes });
+        // Scope decisions use the same canonical append-only audit gate. A failed
+        // write never admits the call, even if a one-time proof was already consumed.
+        const admissionOnly = ["admission_only", "execution_request_only"].includes(scoped.authorizedOperation?.authority);
+        const executionStatus = scoped.allow ? (admissionOnly ? "admission_authorized" : "authorized") : "blocked";
+        const audit = await writeAuditEvent({
+            tool: toolName, operationKey, operationDigest: scoped.authorizedOperation?.payloadDigest,
+            decision: scoped.allow ? "released" : "blocked", executionStatus,
+            confirmationMode: scoped.allow ? (admissionOnly ? scoped.admissionConfirmationMode : "verified_native_human_approval") : null, reason: scoped.status,
+            catalogHash: recon.catalogHash, catalogVersion: recon.catalogVersion, totalRuntimeTools: recon.totalRuntimeTools,
+            destructiveCount: recon.destructiveCount, destructiveTools: recon.destructiveTools, divergences: recon.divergences,
+            inputPayload, actor, correlationId,
+        });
+        if (!audit.ok)
+            return { allow: false, status: "AUDITORIA_INDISPONIVEL", executionStatus: "audit_failed", recon, auditError: audit.error };
+        if (scoped.allow && scoped.authorizedOperation)
+            issuedScopedOperations.set(scoped.authorizedOperation, scoped.authorizedOperation);
+        return { ...scoped, executionStatus, recon, audit };
+    }
     // Fail-closed PONTUAL: so bloqueia por catalogo se a tool PEDIDA for a
     // divergente. Divergencia em outra tool nao derruba esta. Ver MOTIVO em
     // reconcileCatalog.

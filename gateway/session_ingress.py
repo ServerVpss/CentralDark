@@ -349,6 +349,12 @@ async def execute_admission(authority, ref, row):
 
 async def _execute_claimed(authority, ref, row):
     raw = authority.take_admission_raw(row['admission_id'])  # every path below ends the row
+    if 'canary_operation_v1' in row['payload']:
+        # Defence in depth for a claim committed before the old contract retired.
+        raise AuthorityRefusal('permission_denied')
+    if 'tool_admission_operation_v1' in row['payload']:
+        from gateway.session_tool_admission_operation import prepare_claimed
+        return await prepare_claimed(authority, ref, row)
     from gateway.session_completion_notes import note_if_unviewed
     noted = await note_if_unviewed(authority, ref, row)  # #134889 LC-7: no viewer, no turn
     if noted is not None:

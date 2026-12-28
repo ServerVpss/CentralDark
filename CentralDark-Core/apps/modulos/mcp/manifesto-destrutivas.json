@@ -495,12 +495,27 @@
     },
     {
       "nome": "hermes_delegar_tarefa",
+      "executionRequestPolicy": {
+        "contract": "exact_tool_execution",
+        "serviceIngress": "centraldark-mcp-admin-main-v1",
+        "operationKey": "executar_gateway",
+        "targetProfile": "default",
+        "providerEffectAllowed": false,
+        "nativeHumanApprovalRequired": true
+      },
+      "admissionPolicy": {
+        "contract": "exact_tool_admission",
+        "operationKey": "executar_gateway",
+        "targetProfile": "default",
+        "providerEffectAllowed": false,
+        "nativeHumanApprovalRequired": true
+      },
       "grupo": "core",
       "arquivo": "src/tools/core/hermes_delegar_tarefa.js",
       "anunciadaEmToolsJson": false,
       "provider": "Hermes API nativa / rede interna EasyPanel",
       "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
-      "efeitoAtual": "QUARENTENA de delegar e demais chamadas mutantes/indeterminadas. Status, status_jarvis (capacidades e metadados do Bot Chat do perfil fixo, sem execução), consultar_jarvis (estado de RUN existente no Bot Chat canônico Jarvis, sem prova de efeito), consultar e buscar (listagem ou descrição) são leituras. O dispatcher classifica executar como leitura somente para os dois pilotos EasyPanel exatos e a consulta MCP sem argumentos. O Gateway exige autorização nativa exata, schema e registro ativo verificados também no wire. A consulta dinâmica retorna apenas a projeção validada de saúde. Outras chamadas diretas ou mutações permanecem bloqueadas.",
+      "efeitoAtual": "QUARENTENA de delegar e demais chamadas mutantes/indeterminadas. Status, status_jarvis (capacidades e metadados do Bot Chat do perfil fixo, sem execução), consultar_jarvis (estado de RUN existente no Bot Chat canônico Jarvis, sem prova de efeito), consultar e buscar (listagem ou descrição) são leituras. O dispatcher classifica executar como leitura somente para os dois pilotos EasyPanel exatos e a consulta MCP sem argumentos. O Gateway exige autorização nativa exata, schema e registro ativo verificados também no wire. A consulta dinâmica retorna apenas a projeção validada de saúde. Outras chamadas diretas ou mutações permanecem bloqueadas. As subações locais estruturadas continuam condicionadas às autorizações nativas existentes; esta atualização não concede autorização ao canário.",
       "porQueNaoPassa": "A admissão de uma tarefa autônoma pode produzir mutações; HTTP 202 e testes simulados não provam efeito, persistência e compensação real.",
       "compensacaoAConstruir": "Reutilizar os controles nativos do run, verificar estado anterior, stop e efeitos reais; não prometer rollback de efeitos externos pelo simples cancelamento do run.",
       "comoDescobrir": "Provar admissão autorizada e leitura do mesmo run_id, efeitos limitados, cancelamento e contraprova pelo dispatcher canônico.",
@@ -519,7 +534,270 @@
       "avaliadaEm": "2026-11-29",
       "responsavel": "CentralDark MCP / Hermes; autoridade final CHEFE",
       "ultimoTeste": "2026-11-29: 8/8 src, 8/8 dist com fixtures; rede privada e GET autenticados /v1/models e /v1/capabilities HTTP 200 no runtime Contabo. Não houve POST real pelo adaptador.",
-      "proximoExperimento": "Promover somente MCP com vínculo de serviço privado, validar catálogo e status via OAuth admin; provar uma tarefa delimitada pela rota canônica antes de retirar a quarentena."
+      "proximoExperimento": "Promover somente MCP com vínculo de serviço privado, validar catálogo e status via OAuth admin; provar uma tarefa delimitada pela rota canônica antes de retirar a quarentena.",
+      "subacoes": [
+        {
+          "operationKey": "executar_gateway",
+          "allowedInvocations": [],
+          "pendingCanary": {
+            "projectName": "cd-mcp-canary-l5-20261227-01",
+            "serviceName": "proof-l5-20261227-01",
+            "namespaceNonce": "20261227-01",
+            "state": "NATIVO_PROVA_PARCIAL_COMPENSACAO_OBSERVADA_MC_ADMIN_PENDENTE",
+            "quotaCanCreateProject": true,
+            "toolNames": {
+              "create": "mcp__EASYPANEL_MCP__execute_mutation",
+              "cleanup": "mcp__EASYPANEL_MCP__execute_destructive",
+              "query": "mcp__EASYPANEL_MCP__execute_query"
+            },
+            "composeDigest": "f08c62af2374ac19b4355514242163352eda5d28c2b3eb2cbc7a17a239ff0f09",
+            "localImageId": "sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb",
+            "canaryLabel": "com.centraldark.canary=cd-mcp-canary-l5-20261227-01",
+            "composeConstraints": "Node marker 120s, no network/ports/volume/env, nonroot, read-only, cap-drop; Compose config validado. Deploy fora do escopo sem prova/decisão específica.",
+            "schemas": {
+              "createProject": {
+                "risk": "mutation",
+                "destructive": false,
+                "inputKeys": [
+                  "name"
+                ],
+                "schemaSha256": "5274728a8683cf36122b1f4af308871dd562e5ed84c486b3476c9723ddfab829"
+              },
+              "createComposeService": {
+                "risk": "mutation",
+                "destructive": false,
+                "inputKeys": [
+                  "projectName",
+                  "serviceName",
+                  "source",
+                  "domains",
+                  "env",
+                  "createDotEnv"
+                ],
+                "sourceType": "inline",
+                "domains": [],
+                "env": "",
+                "createDotEnv": false,
+                "schemaSha256": "c2521e3292f8723143f0eaed697e0d9e2836e58bdf969bbe580addaa12eae754"
+              },
+              "inspectComposeService": {
+                "risk": "query",
+                "inputKeys": [
+                  "projectName",
+                  "serviceName"
+                ],
+                "schemaSha256": "f8b4fcd09d42002946feba2f5739471765155c07c1567578706927d055e098ff"
+              },
+              "destroyComposeService": {
+                "risk": "mutation",
+                "destructive": true,
+                "inputKeys": [
+                  "projectName",
+                  "serviceName"
+                ],
+                "schemaSha256": "f8b4fcd09d42002946feba2f5739471765155c07c1567578706927d055e098ff"
+              },
+              "destroyProject": {
+                "risk": "mutation",
+                "destructive": true,
+                "inputKeys": [
+                  "name"
+                ],
+                "schemaSha256": "5274728a8683cf36122b1f4af308871dd562e5ed84c486b3476c9723ddfab829"
+              },
+              "canCreateProject": {
+                "risk": "query",
+                "inputKeys": [],
+                "schemaSha256": "99334726611ccf58a148b0814696bfa6fe08c1b2d027e946beccf5a74331c9aa"
+              },
+              "getComposeIssues": {
+                "risk": "query",
+                "inputKeys": [
+                  "projectName",
+                  "serviceName"
+                ],
+                "schemaSha256": "f8b4fcd09d42002946feba2f5739471765155c07c1567578706927d055e098ff"
+              },
+              "updateComposeSourceInline": {
+                "risk": "mutation",
+                "destructive": true,
+                "inputKeys": [
+                  "projectName",
+                  "serviceName",
+                  "content"
+                ],
+                "schemaSha256": "1fb9ae32e112791f855b19ae22fd5fd15d84a0ee62fb685c0245712ec4b2b408"
+              },
+              "deployComposeService": {
+                "risk": "mutation",
+                "destructive": true,
+                "inputKeys": [
+                  "projectName",
+                  "serviceName"
+                ],
+                "forceRebuild": "omitido",
+                "schemaSha256": "b49425d7c1d49c6fa9bb5666918f48c4f3e3c1792c73050efaf03b305a2e85a3"
+              },
+              "getComposeDockerServices": {
+                "risk": "query",
+                "inputKeys": [
+                  "projectName",
+                  "serviceName"
+                ],
+                "scopeRequiresPair": true,
+                "schemaSha256": "b04090a5ec67d7caac117921aebc5c64a9289a39bb1895b6db2e31e874c57991"
+              }
+            },
+            "schemaDigestContract": "SHA256 do inputSchema real do procedimento; JSON sort_keys, separadores compactos, ensure_ascii false. Nome do procedimento vinculado separadamente; schemas iguais não autorizam outro procedimento.",
+            "nativeProof": "CHEFE autorizou canário único nativo. Terceira prova SDK: createProject, createComposeService vazio, updateComposeSourceInline com bytes f08c62af..., getComposeIssues 0, deploy status done; Docker QA RUNNING e limpeza real por serviço/projeto. c.safe/marker condição adicional não demonstrada. Não ocorreu pelo MC-ADMIN; nenhuma subação liberada.",
+            "nativeGateEvidence": {
+              "AUTHORIZATION_PROVED": {
+                "status": "PARTIAL",
+                "evidence": "CHEFE autorizou missão focal nativa; transporte humano verificável do dispatcher stdio/runtime ainda ausente. OAuth/bearer não substitui."
+              },
+              "STATE_BEFORE_CAPTURED": {
+                "status": "PASS",
+                "scope": "SDK nativo",
+                "evidence": "listProjects de ambos MC-ADMIN/12323 centraldark/centraldarkbot, namespace alvo ausente; Docker preflight e branch alvo ausente."
+              },
+              "ACTION_PROVED": {
+                "status": "PARTIAL",
+                "evidence": "SDK atualizou source f08c62af... e deploy gerou override 5f923788...20ccf; status done; QA RUNNING container e928f0a76c32f127c909650e08beb9baabca4e188ee16bc6d5f0451e1ee6dc43, imagem esperada, sem mounts/ports. Condição c.safe/marker falhou antes de impressão; getComposeDockerServices resultado ainda não provado. Sem prova MC-ADMIN."
+              },
+              "RECEIPT_PERSISTED": {
+                "status": "PARTIAL",
+                "evidence": "Recibos native/Docker/QA reportados; commit branch de evidência e vínculo durable ao guard ainda pendentes."
+              },
+              "COMPENSATION_EXECUTED": {
+                "status": "PASS",
+                "scope": "SDK nativo",
+                "evidence": "destroy service/project exatos, um cada após conferência; baseline/QA IDs preservados. Provider remove por nome em namespace exclusivo, sem CAS atômico."
+              },
+              "ORIGINAL_STATE_RESTORED": {
+                "status": "PASS",
+                "scope": "infra temporária SDK",
+                "evidence": "Limpeza serviço/projeto e Docker restaurou baseline de infraestrutura; branch de evidência deve permanecer, não alegar estado global idêntico."
+              },
+              "DOUBLE_COMPENSATION_SAFE": {
+                "status": "UNKNOWN",
+                "evidence": "Ausência final verificada; replay idempotente de cleanup com no-op por ausência ainda não demonstrado."
+              },
+              "NEGATIVE_TESTS_PASS": {
+                "status": "PARTIAL",
+                "evidence": "50/50 src + 50/50 dist em fixtures, guard fechado; contraprova de admission/mutação no runtime MCP ainda não existe."
+              },
+              "NO_SECRET_LEAK": {
+                "status": "PARTIAL",
+                "evidence": "Nenhum segredo exposto nos recibos observados; falta scan e prova do transporte final pelo MC-ADMIN."
+              }
+            },
+            "remainingAuthority": "Preparar operação exata sem handler, pending approval nativa associada ao owner/profile/run/request_id. Canal humano verificável precisa transportar decisão individual; não usar confirmAdmin, bearer ou objeto JS serializado como prova. Guard/WeakMap e runtime revalidam independentemente. Não aprovado até provas canônicas.",
+            "splitLifecycle": "O SDK real criou compose vazio e só depois updateInline + getComposeIssues + deploy; o envelope anterior create inline não cobre o split. Configure/deploy são destrutivos e exigem escopo/auth próprios; dados aqui não ampliam validCanaryInvocation.",
+            "githubEvidence": "Preservar branch de teste; sem MAIN.",
+            "authorization": "Dado de missão, não grant; allowedInvocations vazio."
+          },
+          "scopeNote": "Nenhum canário autorizado no guard até schema/procedure exatos e compensação condicionada por ID imutável ou namespace exclusivo com nonce/readback, digest Compose e one-writer serem provados. Nome de projeto/serviço sozinho não autoriza remoção; risco residual de corrida no provider por nome deve ficar explícito.",
+          "estado": "EM_ENGENHARIA_DE_COMPENSACAO",
+          "targetProfile": "default",
+          "gateFinal": {
+            "AUTHORIZATION_PROVED": false,
+            "STATE_BEFORE_CAPTURED": false,
+            "ACTION_PROVED": false,
+            "RECEIPT_PERSISTED": false,
+            "COMPENSATION_EXECUTED": false,
+            "ORIGINAL_STATE_RESTORED": false,
+            "DOUBLE_COMPENSATION_SAFE": false,
+            "NEGATIVE_TESTS_PASS": false,
+            "NO_SECRET_LEAK": false
+          },
+          "efeitoAtual": "Bloqueada. Contrato candidato de subação exata; identidade OAuth não comprova decisão humana. Nenhum verificador humano conectado.",
+          "responsavel": "CentralDark MCP / Hermes; autoridade final CHEFE"
+        }
+      ],
+      "historicoSubacoesEncerradas": [
+        {
+          "estadoAtual": "ENCERRADA_SEM_AUTORIZACAO_EXECUTAVEL",
+          "motivo": "Pedido canário anterior encerrou/cancelado. Histórico descritivo exclusivamente, não política de execução nem autorização. Nenhuma nova admissão do pedido expirado. Gates e recibos abaixo são provas históricas da admissão sem efeito.",
+          "reciboHistorico": {
+            "operationKey": "prepare_gateway_canary",
+            "effect": "admission_only",
+            "estado": "APROVADA",
+            "targetProfile": "default",
+            "allowedInvocations": [],
+            "admissionScope": {
+              "missionId": "CD-MCP-CANARY-L5-20261227-01",
+              "project": "cd-mcp-canary-l5-20261227-01",
+              "service": "proof-l5-20261227-01",
+              "source_sha256": "f08c62af2374ac19b4355514242163352eda5d28c2b3eb2cbc7a17a239ff0f09",
+              "identificador": "cd-mcp-canary-l5-20261227-01:prepare",
+              "callerActor": "local-owner",
+              "nativeHumanApprovalRequired": true,
+              "providerEffectAllowed": false
+            },
+            "gateFinal": {
+              "AUTHORIZATION_PROVED": true,
+              "STATE_BEFORE_CAPTURED": true,
+              "ACTION_PROVED": true,
+              "RECEIPT_PERSISTED": true,
+              "COMPENSATION_EXECUTED": true,
+              "ORIGINAL_STATE_RESTORED": true,
+              "DOUBLE_COMPENSATION_SAFE": true,
+              "NEGATIVE_TESTS_PASS": true,
+              "NO_SECRET_LEAK": true
+            },
+            "scopeNote": "Admissão mutante de um registro RUN pendente, não leitura e não autorização do provider. Nove gates aprovados exclusivamente para admissão com prova native real + fixtures guard/runtime, autorização explícita CHEFE e confirmação administrativa técnica legada deste teste (não prova humana do provider). Pending/cancel/replay/negativas reais PASS; expiração e zero chamadas ao registry comprovados em fixture nativa e provider inalterado na execução real. Actor local-owner do túnel, scope exato e idempotência; outras identidades recusadas. Aprovação humana individual no Hermes continua obrigatória antes de efeito; integração MC-ADMIN final ainda a provar.",
+            "nativeAdmissionEvidence": {
+              "AUTHORIZATION_PROVED": {
+                "status": "PASS",
+                "scope": "admission-only",
+                "evidence": "CHEFE autorizou explicitamente o canário sem efeito na fase pending; admin técnico canônico e actor local-owner vinculados ao escopo, fixture do guard. Native bearer autorizado para admissão; bearer Approve 403. Não é aprovação humana do provider."
+              },
+              "STATE_BEFORE_CAPTURED": {
+                "status": "PASS",
+                "scope": "native admission",
+                "evidence": "Sem recibo ativo antes da ativação candidato d10/978; baseline listProjects e ausência do canário."
+              },
+              "ACTION_PROVED": {
+                "status": "PASS",
+                "scope": "native admission",
+                "evidence": "PID26432 exit0, run_d173546eff4a4c18a84a25df8ad77bf5 202→waiting_for_approval scope c7b1, once/deny. Provider listProjects inalterado; fixture nativa registry counter zero."
+              },
+              "RECEIPT_PERSISTED": {
+                "status": "PASS",
+                "scope": "native admission",
+                "evidence": "PID30104 durable GET200 terminal cancelled; PID31728 exit0 replay terminal 202 mesmo run, GET200 cancelled. Não é prova de restart além desse readback."
+              },
+              "COMPENSATION_EXECUTED": {
+                "status": "PASS",
+                "scope": "pending RUN",
+                "evidence": "Stop200→cancelled antes de aprovação; fixture nativa expiry/deny/stop zero provider."
+              },
+              "ORIGINAL_STATE_RESTORED": {
+                "status": "PASS",
+                "scope": "estado executável pending",
+                "evidence": "GET cancelled terminal; provider temp ausente200 e listProjects preservado; recibo/auditoria retidos intencionalmente."
+              },
+              "DOUBLE_COMPENSATION_SAFE": {
+                "status": "PASS",
+                "scope": "pending RUN",
+                "evidence": "PID30104 repeat stop200→GET cancelled200, PID31728 REPLAY_TERMINAL_SAME_RUN 202, mesmo run sem nova execução; fixture cancel/expiry/replay."
+              },
+              "NEGATIVE_TESTS_PASS": {
+                "status": "PASS",
+                "scope": "admission-only",
+                "evidence": "PID30104 wrong project/digest403 e anon401; PID31728 wrong service/extra403 e wrong profile401; shared bearer approval403. Guard/adapter/runtime fixtures de escopo e replay, execução genérica bloqueada."
+              },
+              "NO_SECRET_LEAK": {
+                "status": "PASS",
+                "scope": "native admission output",
+                "evidence": "PID31728 GET projected keys completed/created_at/error/interrupted/kind/last_event/model/object/operation/partial/profile/run_id/scope_sha256/session_id/status/updated_at, no raw secret True; bearer/credencial não exibidos."
+              }
+            },
+            "efeitoAtual": "Candidato aprovado exclusivamente para preparar RUN pendente do canário exato no ator local-owner. Não aprova executar_gateway, delegar, qualquer recurso ou resposta ao approval. Sem efeito de provider; aprovação humana nativa real e prova MC-ADMIN final continuam pendentes.",
+            "responsavel": "CentralDark MCP / Hermes; autoridade final CHEFE"
+          }
+        }
+      ]
     }
   ],
   "politicaCatalogo": {

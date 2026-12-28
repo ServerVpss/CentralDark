@@ -584,13 +584,23 @@ async def _resolve_chained_history(self, body: dict, raw_input: Any, *, _openai_
         chain_root if stored_session_id and stored_session_id != chain_root else None)
 
 
-def _accepted_response(run_id: str, status: str, gateway_session_key, *, replayed: bool) -> web.Response:
+# Historical native RUN kinds remain readable through the existing durable store.
+# Their old request/approval paths are retired, not replaced with another grant.
+_RETIRED_CANARY_KINDS = frozenset({"canary_approval","canary_delegated"})
+
+
+def _accepted_response(run_id: str, status: str, gateway_session_key, *, replayed: bool, exact_binding=None) -> web.Response:
     """202 admission response; replays are flagged via ``Idempotency-Replayed``."""
     headers = {"Idempotency-Replayed": "true"} if replayed else {}
     if gateway_session_key:
         headers["X-Hermes-Session-Key"] = gateway_session_key
+    binding = {}
+    if exact_binding is not None and exact_binding.get("kind") in ("exact_tool","exact_tool_admission","exact_tool_execution"):
+        binding = {key: exact_binding[key] for key in ("kind","profile","tool_name","arguments_sha256",
+                   "request_sha256","session_id","admission_id","approval_only",
+                   "provider_effect_allowed","effectVerified") if key in exact_binding}
     return web.json_response(
-        {"run_id": run_id, "status": status, "replayed": replayed}, status=202, headers=headers)
+        {"run_id": run_id, "status": status, "replayed": replayed, **binding}, status=202, headers=headers)
 
 
 def _replay_or_conflict(self, request, outcome, record, gateway_session_key, _openai_error) -> web.Response:
@@ -601,7 +611,9 @@ def _replay_or_conflict(self, request, outcome, record, gateway_session_key, _op
             code="idempotency_key_conflict", status=409)
     original_id = str(record["run_id"])
     status = self._durable_run_status(request, original_id) or record["status"]
-    return _accepted_response(original_id, status.get("status", "queued"), gateway_session_key, replayed=True)
+    if status.get("kind") in ("exact_tool_admission","exact_tool_execution") and not status.get("admission_id"):
+        return _json_error(_openai_error,"Native owner admission not yet bound",code="admission_not_bound",status=409)
+    return _accepted_response(original_id, status.get("status", "queued"), gateway_session_key, replayed=True, exact_binding=status)
 
 
 @dataclass(slots=True)
@@ -627,6 +639,8 @@ class _RunLaunch:
     turn_author: Optional[dict[str, Any]] = None  # memory-attribution label only; grants nothing
     admission: Any = None
     walked_from: Optional[str] = None  # the swept stored session the chain moved past (``bind_api_steps``)
+    exact_tool: Any = None
+    tool_admission_plan: Any = None
 
     @property
     def approval_session_key(self) -> str:
@@ -647,6 +661,7 @@ def _forget_run(self, run_id: str, *tables) -> None:
 
 
 def _retire_live_run(self, run_id: str) -> None:
+    getattr(self,"_tool_admission_owner_bindings",{}).pop(run_id,None)
     """Retire agent/task/approval control state once the executor-backed task is done."""
     _forget_run(self, run_id, self._active_run_agents, self._active_run_tasks, self._run_approval_sessions,
                 self._stopping_run_ids, self._shutdown_interrupted_run_ids)
@@ -802,6 +817,356 @@ async def _admit_run_to_authority(
     return None
 
 
+def _exact_tool_snapshot(self, invocation):
+    # Strictly validate the live definition; no provider annotation can confer authority.
+    from jsonschema import Draft202012Validator
+    from tools.registry import registry
+    import re
+    if not isinstance(invocation, dict) or set(invocation) != {"name", "arguments"}:
+        raise ValueError("invalid invocation")
+    name, args = invocation["name"], invocation["arguments"]
+    if not isinstance(name, str) or not re.fullmatch(r"mcp__[A-Za-z0-9_-]{1,59}", name) or not isinstance(args, dict):
+        raise ValueError("invalid invocation")
+    item = self._gateway_catalog_snapshot().get(name)
+    entry = registry.get_entry(name)
+    if not item or entry is None or item.get("provider") != entry.toolset:
+        raise ValueError("unavailable")
+    schema = item["_fn"]["parameters"]
+    if not isinstance(schema, dict) or schema.get("type") != "object":
+        raise ValueError("invalid schema")
+    if not isinstance(schema.get("properties"), dict):
+        raise ValueError("invalid schema")
+    def walk(value, depth=0):
+        if depth > 16:
+            raise ValueError("schema depth")
+        if isinstance(value, dict):
+            if any(key in value for key in ("$ref", "$dynamicRef", "$recursiveRef")):
+                raise ValueError("unsupported schema reference")
+            for child in value.values():
+                walk(child, depth+1)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child, depth+1)
+    wire = json.dumps(schema, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    if len(wire.encode()) > 32768:
+        raise ValueError("schema size")
+    walk(schema)
+    Draft202012Validator.check_schema(schema)
+    if set(args) - set(schema["properties"]):
+        raise ValueError("unknown arguments")
+    Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER).validate(args)
+    fingerprint = hashlib.sha256(wire.encode()).hexdigest()
+    return entry, fingerprint
+
+
+def _exact_provider_binding(name, args):
+    """Resolve the real connected provider; use the actual raw MCP schema, not metadata."""
+    from jsonschema import validators
+    from tools.mcp.models import _resolve_server_key, _store
+    from tools.mcp.schema import extract_tool_annotations, mcp_prefixed_tool_name
+    from tools.registry import registry
+    owner = registry.get_toolset_for_tool(name)
+    if not isinstance(owner, str) or not owner.startswith("mcp-"):
+        raise PermissionError("not a live MCP provider")
+    provider = owner.removeprefix("mcp-")
+    with _store.lock:
+        key = _resolve_server_key(provider)
+        conn = _store.servers.get(key)
+        if (_store.tool_server_names.get(name) != provider or conn is None
+                or getattr(conn, "session", None) is None):
+            raise PermissionError("MCP provider unavailable")
+        matches = [t for t in getattr(conn, "_tools", ())
+                   if mcp_prefixed_tool_name(provider, t.name) == name]
+        if len(matches) != 1:
+            raise PermissionError("ambiguous MCP provider")
+        t = matches[0]
+        schema = getattr(t, "input_schema", None)
+        if schema is None:
+            schema = getattr(t, "inputSchema", None)
+        if not isinstance(schema, dict) or schema.get("type") != "object":
+            raise ValueError("invalid provider schema")
+        packed = json.dumps(schema, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        if (len(packed.encode()) > 32768 or any(x in packed for x in ('"$ref"', '"$dynamicRef"', '"$recursiveRef"'))
+                or set(args) - set(schema.get("properties", {}))):
+            raise ValueError("unsupported provider schema or arguments")
+        cls = validators.validator_for(schema)
+        cls.check_schema(schema)
+        cls(schema, format_checker=cls.FORMAT_CHECKER).validate(args)
+        binding = hashlib.sha256(json.dumps([provider,t.name,schema,extract_tool_annotations(t) or {}],
+            sort_keys=True,separators=(",",":"),allow_nan=False).encode()).hexdigest()
+    return (conn, t, conn.session, key, provider, t.name, binding)
+
+
+def _exact_arguments_digest(args):
+    """Typed JSON equality for approved arguments; Python bool/number equality is too loose."""
+    return hashlib.sha256(json.dumps(args,sort_keys=True,separators=(",",":"),
+        ensure_ascii=False,allow_nan=False).encode()).hexdigest()
+
+
+def _exact_owner_policy(name,args,*,allow_ask=False):
+    """Exact owner policy for effect RUN only; bind all matched rules to the plan."""
+    from approval.tool_policy import evaluate_tool_policy
+    verb, deciding, matched = evaluate_tool_policy(name,args)
+    if verb not in ({"allow","ask"} if allow_ask else {"allow"}):
+        raise PermissionError("explicit native owner authorization required")
+    exact=[rule for rule in deciding if rule.tool==name.lower()]
+    if not exact:
+        raise PermissionError("explicit native owner authorization required")
+    if verb=="ask" and not any(
+            rule.arg is not None and isinstance(rule.value,str)
+            and not any(ch in rule.value for ch in "*?[")
+            and isinstance(args.get(rule.arg),str)
+            and args[rule.arg].strip().lower()==rule.value for rule in exact):
+        raise PermissionError("targeted native ask rule required")
+    return (verb,tuple((rule.key,rule.tool,rule.verb,rule.arg,rule.value) for rule in deciding),
+            tuple((rule.key,rule.tool,rule.verb,rule.arg,rule.value) for rule in matched))
+
+
+def _validate_exact_tool(self, invocation, *, pending_native=False):
+    from approval.tool_policy import evaluate_tool_policy
+    from copy import deepcopy
+    entry, digest = _exact_tool_snapshot(self, invocation)
+    name, args = invocation["name"], deepcopy(invocation["arguments"])
+    verb, deciding, _ = evaluate_tool_policy(name, args)
+    # Preserve existing projected reads. Every additional tool must carry an
+    # independent exact native owner allow rule; absence or ask is not consent.
+    pilots = ((self._GATEWAY_READ_NAME, self._GATEWAY_READ_ARGS),
+              (self._GATEWAY_PROJECT_NAME, self._GATEWAY_PROJECT_ARGS))
+    pilot = any(name == n and args == a for n, a in pilots)
+    if verb=="deny" or (verb=="ask" and not pending_native):
+        raise PermissionError("native policy denied or requires approval")
+    if pilot:
+        return (name, args, entry, digest, None)
+    _exact_owner_policy(name,args,allow_ask=pending_native)
+    return (name, args, entry, digest, _exact_provider_binding(name,args))
+
+
+def _execute_exact_tool(self, call, run_id=None, *, permit=None, expected_policy=None):
+    from copy import deepcopy
+    from tools.registry import registry
+    name, args, entry, digest, binding = call
+    args_digest=_exact_arguments_digest(args)
+    if expected_policy is not None and permit is None:
+        raise PermissionError("native exact receipt required")
+    def require_policy(final_args):
+        fresh=_exact_owner_policy(name,final_args,allow_ask=expected_policy is not None)
+        if expected_policy is not None and fresh!=expected_policy:
+            raise PermissionError("native exact owner policy changed")
+        return fresh
+    def expected_guard(final_name, final_args, actual_entry):
+        if final_name != name or _exact_arguments_digest(final_args) != args_digest or actual_entry is not entry:
+            raise PermissionError("exact invocation changed")
+        try:
+            _, _, current, current_digest, current_binding = _validate_exact_tool(
+                self, {"name":name, "arguments":args},pending_native=expected_policy is not None)
+        except Exception:
+            raise PermissionError("exact native authorization changed") from None
+        if (current is not entry or current_digest != digest or registry.get_entry(name) is not entry
+                or ((binding is None) != (current_binding is None))):
+            raise PermissionError("registry changed")
+        if binding is not None:
+            require_policy(final_args)
+        if binding is not None and (any(a is not b for a,b in zip(binding[:3],current_binding[:3]))
+                or binding[3:] != current_binding[3:]):
+            raise PermissionError("provider binding changed")
+    if permit is not None:
+        permit()
+    expected_guard(name,args,entry)
+    if binding is None:
+        return "completed", self._gateway_execute_read(name, expected_guard=expected_guard)
+    from approval.context import set_current_session_key, reset_current_session_key
+    from agent.redact import redact_for_egress, REDACTION_UNAVAILABLE
+    from tools.calls import final_registry_guard, handle_function_call
+    from tools.mcp.handlers import native_exact_wire_guard
+    admitted = wired = False
+    def guard(final_name, final_args, actual_entry):
+        nonlocal admitted
+        if admitted:
+            raise PermissionError("duplicate native dispatch")
+        if permit is not None:
+            permit()
+        expected_guard(final_name,final_args,actual_entry)
+        admitted = True
+    def wire_guard(provider, raw_name, wire_args, server):
+        nonlocal wired
+        if (wired or not admitted or provider != binding[4] or raw_name != binding[5]
+                or _exact_arguments_digest(wire_args) != args_digest or server is not binding[0]
+                or getattr(server,"session",None) is not binding[2]
+                or registry.get_entry(name) is not entry):
+            raise PermissionError("native wire changed")
+        if permit is not None:
+            permit()
+        # No profile catalog refresh on the MCP event-loop thread. The worker's
+        # final registry guard already verified the selected catalog and schema.
+        try:
+            require_policy(wire_args)
+            fresh = _exact_provider_binding(name,wire_args)
+        except Exception:
+            raise PermissionError("native wire authority or schema changed") from None
+        if (any(a is not b for a,b in zip(binding[:3],fresh[:3])) or binding[3:] != fresh[3:]):
+            raise PermissionError("native wire provider changed")
+        wired = True
+    approval = set_current_session_key(run_id)
+    token = final_registry_guard.set(guard)
+    wire_token = native_exact_wire_guard.set(wire_guard)
+    from approval.tool_policy import native_exact_ask_receipt, _rule_names, evaluate_tool_policy
+    def ask_receipt(final_name,final_args,rules):
+        if (expected_policy is None or expected_policy[0]!="ask" or final_name!=name
+                or _exact_arguments_digest(final_args)!=args_digest or require_policy(final_args)!=expected_policy):
+            return False
+        _,deciding,_=evaluate_tool_policy(final_name,final_args)
+        if rules!=_rule_names(deciding):
+            return False
+        permit()
+        return True
+    receipt_token=native_exact_ask_receipt.set(ask_receipt if expected_policy is not None and expected_policy[0]=="ask" else None)
+    try:
+        raw = handle_function_call(name,deepcopy(args),task_id=run_id,
+                                   session_id=run_id,tool_call_id=uuid.uuid4().hex)
+        if not admitted or not wired:
+            raise PermissionError("native dispatch not established")
+        if not isinstance(raw,str) or len(raw.encode()) > 65536:
+            return "unknown", {"reason":"native_result_unavailable","effectVerified":False}
+        result = json.loads(raw)
+        if not isinstance(result,dict) or result.get("error") or result.get("isError"):
+            return "unknown", {"reason":"native_result_unavailable","effectVerified":False}
+        # Never forward the private Gateway service bearer even if a tool echoed it.
+        key = self._expected_api_key()
+        if key and key in raw:
+            return "unknown", {"reason":"native_result_redaction_unavailable","effectVerified":False}
+        redacted = redact_for_egress(raw,urls=True)
+        if redacted == REDACTION_UNAVAILABLE or len(redacted.encode()) > 65536:
+            return "unknown", {"reason":"native_result_redaction_unavailable","effectVerified":False}
+        # Existing Hermes egress scrub; a result is not an external effect receipt.
+        return "completed", {"result":redacted,"effectVerified":False}
+    except Exception:
+        if wired:
+            return "unknown", {"reason":"native_effect_unknown","effectVerified":False}
+        raise PermissionError("exact native dispatch refused") from None
+    finally:
+        native_exact_ask_receipt.reset(receipt_token)
+        native_exact_wire_guard.reset(wire_token)
+        final_registry_guard.reset(token)
+        reset_current_session_key(approval)
+
+
+def _validate_tool_admission_plan(self, invocation, request_sha256, mode="pending_native_approval"):
+    """Bind the live exact operation for review; this never grants execution."""
+    from approval.tool_policy import evaluate_tool_policy
+    from copy import deepcopy
+    entry, schema_digest = _exact_tool_snapshot(self,invocation)
+    name,args=invocation["name"],deepcopy(invocation["arguments"])
+    verb,_,_=evaluate_tool_policy(name,args)
+    if verb=="deny":
+        raise PermissionError("native policy denied")
+    native_policy=None
+    if mode=="pending_native_execution":
+        from gateway.session_tool_admission_operation import native_execution_ready
+        if not native_execution_ready(self):
+            raise PermissionError("native execution not enabled")
+        # Explicit owner allow or literal targeted ask; the latter must use
+        # the native ask gate and the same one-shot receipt before any provider call.
+        native_policy=_exact_owner_policy(name,args,allow_ask=True)
+        approved=_validate_exact_tool(self,invocation,pending_native=True)
+        if approved[4] is None:
+            raise PermissionError("read pilot already has its existing path")
+    elif mode!="pending_native_approval":
+        raise PermissionError("invalid admission mode")
+    binding=_exact_provider_binding(name,args)
+    args_digest=_exact_arguments_digest(args)
+    plan_digest=hashlib.sha256(json.dumps([name,args_digest,request_sha256,schema_digest,binding[3:],native_policy],
+        sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()).hexdigest()
+    marker={"mode":mode,"tool_name":name,"arguments_sha256":args_digest,"request_sha256":request_sha256,
+            "schema_sha256":schema_digest,"plan_sha256":plan_digest}
+    if mode=="pending_native_execution":
+        from gateway.session_tool_admission_operation import render_effect_description
+        render_effect_description(marker,args)
+    return {"invocation":{"name":name,"arguments":args},"entry":entry,"binding":binding,"marker":marker,"native_policy":native_policy}
+
+
+async def _admit_tool_admission_owner(self, run):
+    """Use the existing LOCAL authority FIFO, not a second API execution owner."""
+    from gateway.session_authorities import active_authority
+    from gateway.session_persistence import authority_persistence
+    from gateway.session_authority import admission_row
+    from gateway.session_contract import SessionActor,SessionRef,Submission
+    from gateway.session_tool_admission_operation import display_for
+    authority=active_authority(self.gateway_runner)
+    if authority is None:
+        raise AuthorityRefusal('runtime_draining')
+    store=authority_persistence(authority)
+    title=await asyncio.to_thread(store.sessions.get_by_title,'Bot Chat')
+    if title is None:
+        raise AuthorityRefusal('not_found')
+    target=authority.logical_owner(title.session_id)
+    live=authority.sessions.get(target)
+    if live is None:
+        raise AuthorityRefusal('not_found')
+    owner=self._run_owners.get(run.run_id)
+    if not owner or run.request_profile not in ('',None,'default'):
+        raise AuthorityRefusal('permission_denied')
+    actor=SessionActor(live.source.user_id,authority.profile_id,frozenset({'session:submit'}),'api-tool_admission-admission:'+run.run_id)
+    ref=SessionRef(authority.profile_id,target)
+    marker={**run.tool_admission_plan['marker'],'run_id':run.run_id,'owner_scope':owner,'target_session_id':target}
+    # Existing RUN lifetime carries the exact live registry identity. This is not a queue,
+    # a credential or authority. It is intentionally non-restorable across a process restart.
+    plans=getattr(self,'_tool_admission_owner_bindings',None)
+    if plans is None:
+        plans=self._tool_admission_owner_bindings={}
+    plans[run.run_id]=(authority,ref.session_id,owner,run.tool_admission_plan,marker)
+    try:
+        receipt=await authority.submit(actor,Submission(run.run_id,ref,{'text':display_for(marker['mode'])},'queue'),_tool_admission_operation=marker)
+    except BaseException:
+        plans.pop(run.run_id,None)
+        raise
+    row=admission_row(await store.aio.admissions.get(admission_id=receipt.admission_id))
+    if row is None or row['payload'].get('tool_admission_operation_v1')!=marker:
+        plans.pop(run.run_id,None)
+        raise AuthorityRefusal('admission_conflict')
+    run.admission=(authority,ref,row)
+    run.session_id=target
+    self._set_run_status(run.run_id,'queued',session_id=target,admission_id=receipt.admission_id)
+    return run.admission
+
+async def _stop_tool_admission_owner(self, run_id, status):
+    """Cancel only the matching queued/claimed authority admission; never interrupt another agent."""
+    from gateway.session_authorities import active_authority
+    from gateway.session_persistence import authority_persistence
+    from gateway.session_authority import admission_row
+    from gateway.session_contract import SessionActor,SessionRef
+    from gateway.session_tool_admission_operation import MARKER
+    from approval.gate import resolve_gateway_approval
+    authority=active_authority(self.gateway_runner)
+    if authority is None or not status.get('admission_id'):
+        raise AuthorityRefusal('not_found')
+    store=authority_persistence(authority)
+    row=admission_row(await store.aio.admissions.get(admission_id=status['admission_id']))
+    marker=(row or {}).get('payload',{}).get(MARKER,{})
+    if (not row or marker.get('run_id')!=run_id or marker.get('owner_scope')!=self._run_owners.get(run_id)
+            or marker.get('target_session_id')!=status.get('session_id') or marker.get('request_sha256')!=status.get('request_sha256')
+            or row['target_session_id']!=status.get('session_id')):
+        raise AuthorityRefusal('permission_denied')
+    ref=SessionRef(authority.profile_id,row['target_session_id'])
+    actor=SessionActor(row['principal_id'],authority.profile_id,frozenset({'session:submit'}),'api-tool_admission-stop:'+run_id)
+    if row['status']=='queued':
+        row=await authority.cancel_or_claimed(actor,ref,row['admission_id'])
+        if row is None:return
+    if row['status']!='started':return
+    live=authority.sessions.get(ref.session_id)
+    if live is None:raise AuthorityRefusal('not_found')
+    with live.event_stream.lock:
+        if (authority.executing.get(ref.session_id)!=row['generation'] or
+                live.event_stream.execution.get('admission_id')!=row['admission_id']):
+            return
+        # The structured operation is not an LLM agent. Latch only its own generation,
+        # so a stop before its prompt opens is observed by prepare_claimed.
+        authority.pending_stops[ref.session_id]=row['generation']
+        route='tool_admission-owner-'+run_id
+        for prompt in live.controls.snapshot(ref.session_id,row['generation']):
+            entry=live.controls.pending.get(prompt['prompt_id'])
+            if entry and entry[0]==route:
+                resolve_gateway_approval(route,'deny',request_id=prompt['prompt_id'])
+
 async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Response:
     """POST /v1/runs — start an agent run, return run_id immediately."""
     _openai_error = _api_server._openai_error
@@ -813,6 +1178,47 @@ async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Respon
         body = await request.json()
     except Exception:
         return _json_error(_openai_error, "Invalid JSON", status=400)
+    if (isinstance(body,dict) and ({"canary","delegation"} & set(body))
+            or any(key in request.headers for key in ("X-CentralDark-Canary-Proof","X-CentralDark-Canary-Actor"))):
+        return _json_error(_openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=403)
+    exact_tool = None
+    tool_admission_plan = None
+    request_sha256 = None
+    if isinstance(body, dict) and "tool_call" in body:
+        if not self._gateway_catalog_authorized() or self._room_grant_token(request):
+            return _json_error(_openai_error, "Exact operation not available", status=403)
+        pending = set(body)=={"tool_call","admission"} and body.get("admission") in {"pending_native_approval","pending_native_execution"}
+        if ((set(body) != {"tool_call"} and not pending) or gateway_session_key
+                or not request.headers.get("Idempotency-Key", "").strip()
+                or request.content_length is None or request.content_length > 16384):
+            return _json_error(_openai_error, "Invalid exact invocation", status=400)
+        def reject_duplicate(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate")
+                result[key] = value
+            return result
+        try:
+            # The authenticated request has already passed the existing API-key middleware.
+            # Bind the exact UTF-8 bytes, never a caller-declared digest or cross-language JSON guess.
+            wire = await request.read()
+            if len(wire) > 16384:
+                raise ValueError("request size")
+            body = json.loads(wire.decode("utf-8"), object_pairs_hook=reject_duplicate,
+                              parse_constant=lambda _: (_ for _ in ()).throw(ValueError("non-finite")))
+            request_sha256 = hashlib.sha256(wire).hexdigest()
+            if pending:
+                tool_admission_plan=await asyncio.to_thread(_validate_tool_admission_plan,self,body["tool_call"],request_sha256,body["admission"])
+            else:
+                exact_tool = await asyncio.to_thread(_validate_exact_tool, self, body["tool_call"])
+                if exact_tool[4] is not None:
+                    raise PermissionError("native effect requires exact owner approval mode")
+        except PermissionError:
+            return _json_error(_openai_error, "Exact authorization unavailable",
+                               code="exact_tool_approval_unavailable", status=403)
+        except Exception:
+            return _json_error(_openai_error, "Invalid exact invocation", status=400)
     body, room_error = await self._normalize_room_dispatch(request, body)
     if room_error is not None:
         return room_error
@@ -827,7 +1233,10 @@ async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Respon
             code="invalid_idempotency_key", status=400)
     idempotency_scope, idempotency_fingerprint = _run_idempotency_identity(
         self, request, body, gateway_session_key, idempotency_key)
-    raw_input = body.get("input")
+    if request_sha256 is not None:
+        idempotency_fingerprint = hashlib.sha256(
+            (idempotency_fingerprint + ":" + request_sha256).encode("ascii")).hexdigest()
+    raw_input = "Native exact review admission" if tool_admission_plan else ("Exact structured operation" if exact_tool else body.get("input"))
     user_message, input_err = _run_user_message(raw_input, _openai_error)
     if input_err is not None:
         return input_err
@@ -891,7 +1300,16 @@ async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Respon
     created_at = self._run_streams_created[run_id] = time.time()
     self._run_approval_sessions[run_id] = run_id  # approval session key (see _RunLaunch)
     initial_status = self._set_run_status(
-        run_id, "queued", created_at=created_at, session_id=session_id, model=body.get("model", self._model_name))
+        run_id, "queued", created_at=created_at, session_id=session_id, model=body.get("model", self._model_name),
+        **({"kind":"exact_tool", "tool_name":exact_tool[0], "profile":"default",
+            "arguments_sha256":hashlib.sha256(json.dumps(exact_tool[1], sort_keys=True,
+                                                        separators=(",", ":"), ensure_ascii=False).encode()).hexdigest(),
+            "request_sha256":request_sha256}
+           if exact_tool else ({"kind":"exact_tool_execution" if tool_admission_plan["marker"]["mode"]=="pending_native_execution" else "exact_tool_admission","profile":"default",
+               "tool_name":tool_admission_plan["marker"]["tool_name"],
+               "arguments_sha256":tool_admission_plan["marker"]["arguments_sha256"],
+               "request_sha256":request_sha256,"approval_only":tool_admission_plan["marker"]["mode"]=="pending_native_approval",
+               "provider_effect_allowed":False,"effectVerified":False} if tool_admission_plan else {})))
     if idempotency_key:
         outcome, record = self._run_idempotency_store.reserve(
             idempotency_scope, idempotency_key, idempotency_fingerprint, run_id, initial_status,
@@ -911,15 +1329,22 @@ async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Respon
             route=route, room_dispatch=room_dispatch, room_execution_policy=room_execution_policy,
             **{k: agent_overrides.get(k) for k in ("requested_model", "requested_provider", "model_options")}),
         request_profile=_api_server._api_request_profile.get(),
-        turn_author=turn_author, walked_from=walked_from if session_id == stored_session_id else None)
+        turn_author=turn_author, walked_from=walked_from if session_id == stored_session_id else None, exact_tool=exact_tool,tool_admission_plan=tool_admission_plan)
     # A canonical Bot Chat that a Desktop holds live is that Desktop's to run: executing here would
     # be a second writer beside its lease (#114959). The owner's mailbox takes the turn and its
     # receipt drives this run's status, so `peer run` keeps its run_id and `peer status` still works.
     # Under session authority the same call admits the turn to the Bot Chat's own FIFO, which is
     # why it is decided BEFORE ``admit_api_turn`` would bind the chat as an API conversation.
-    admitted = await self._admit_to_live_bot_chat(session_id, user_message, turn_author) if selected_session_id else None
+    if tool_admission_plan:
+        try:
+            await _admit_tool_admission_owner(self,launch)
+        except Exception:
+            self._set_run_status(run_id,"failed",completed=False,error="Native owner admission refused",last_event="run.failed")
+            return _json_error(_openai_error,"Native owner admission refused",code="admission_not_bound",status=409)
+        initial_status=self._run_statuses[run_id]
+    admitted = await self._admit_to_live_bot_chat(session_id, user_message, turn_author) if selected_session_id and not tool_admission_plan else None
     _retarget_to_delivered_chat(self, launch, admitted)
-    if admitted is None and getattr(self.gateway_runner, 'session_authority', None) is not None:
+    if admitted is None and not exact_tool and not tool_admission_plan and getattr(self.gateway_runner, 'session_authority', None) is not None:
         refused = await _admit_run_to_authority(
             self, launch, run_id, session_history_delivery, _declared_selected,
             idempotency_scope, idempotency_key, _openai_error)
@@ -935,7 +1360,7 @@ async def _handle_runs(self, request: web.Request, *, _api_server) -> web.Respon
         self._background_tasks.add(task)  # tracked for shutdown drain
     if hasattr(task, "add_done_callback"):
         task.add_done_callback(self._background_tasks.discard)
-    return _accepted_response(run_id, "started", gateway_session_key, replayed=False)
+    return _accepted_response(run_id, "started", gateway_session_key, replayed=False, exact_binding=initial_status)
 
 
 def _retarget_to_delivered_chat(self, launch: _RunLaunch, admitted) -> None:
@@ -1142,9 +1567,57 @@ async def _execute_run(self, run: _RunLaunch, *, _api_server) -> None:
         if run_id in self._shutdown_interrupted_run_ids:
             _finish("interrupted")
             return
-        self._set_run_status(run_id, "running")
-        if run_id in self._stopping_run_ids:
+        if run.tool_admission_plan is None:
+            self._set_run_status(run_id, "running")
+        if run_id in self._stopping_run_ids and run.tool_admission_plan is None:
             _finish("cancelled")
+            return
+        if run.tool_admission_plan is not None:
+            from gateway.session_api_turn import observe_api_controls,observe_api_turn
+            if run.admission is None:
+                raise ValueError("Native exact admission absent")
+            def tool_admission_control(event_type,prompt):
+                if event_type=="approval.settled":
+                    current=self._run_statuses.get(run_id,{})
+                    active=current.get("approval") or {}
+                    if (current.get("status")=="waiting_for_approval" and active.get("request_id")==prompt.get("prompt_id")
+                            and active.get("execution_generation")==prompt.get("execution_generation")):
+                        self._set_run_status(run_id,"running",last_event="approval.settled")
+                    return
+                if event_type!="approval.request" or prompt.get("choices")!=["once","deny"]:
+                    return
+                event=_run_event(run_id,"approval.request",request_id=prompt["prompt_id"],
+                                 execution_generation=prompt["execution_generation"],allow_permanent=False,
+                                 allow_session=False,choices=["once","deny"])
+                self._set_run_status(run_id,"waiting_for_approval",last_event="approval.request",
+                                     execution_generation=prompt["execution_generation"],approval=event)
+                loop.call_soon_threadsafe(run.put_event,event)
+            with observe_api_controls(run.admission,tool_admission_control):
+                result,_=await observe_api_turn(run.admission)
+            if result.get("tool_execution_state") in ("completed","unknown"):
+                state=result["tool_execution_state"]
+                _finish(state,completed=state=="completed",partial=False,interrupted=False,
+                        output=result["tool_execution_output"],usage={},provider_effect_allowed=True)
+            elif result.get("completed") is True and result.get("tool_admission_receipt") is True:
+                _finish("completed",completed=True,partial=False,interrupted=False,
+                        output={"approval_only":True,"provider_effect_allowed":False,"effectVerified":False},usage={})
+            elif result.get("error")=="tool_admission_not_granted" or result.get("interrupted"):
+                _finish("cancelled",completed=False,partial=False,interrupted=True,error="Native exact admission not approved")
+            else:
+                _finish("failed",completed=False,partial=False,interrupted=False,error="Native exact admission failed")
+            return
+        if run.exact_tool is not None:
+            def exact_worker():
+                with self._profile_scope(run.request_profile):
+                    if not self._gateway_catalog_authorized():
+                        raise ValueError("exact profile unavailable")
+                    try:
+                        return _execute_exact_tool(self, run.exact_tool, run.run_id)
+                    except Exception:
+                        raise PermissionError("exact native invocation refused") from None
+            state, result = await _submit_api_worker(loop, exact_worker,
+                                              drain_gate=api_server_drain.drain_gate(self))
+            _finish(state, completed=state == "completed", partial=False, interrupted=False, output=result, usage={})
             return
         if run.admission is not None:
             from gateway.session_api_turn import observe_api_controls, observe_api_turn
@@ -1396,10 +1869,14 @@ def _mark_run_event(self, run_id: str, name: str, **fields: Any) -> None:
 async def _handle_run_approval(self, request: web.Request, *, _api_server) -> web.Response:
     """POST /v1/runs/{run_id}/approval — resolve a pending run approval."""
     _openai_error = _api_server._openai_error
-    run_id, _, _, _, err = _load_owned_run(
+    run_id, status, _, _, err = _load_owned_run(
         self, request, _api_server=_api_server, permission="approve", active_fallback=False)
     if err is not None:
         return err
+    if status.get("kind") in _RETIRED_CANARY_KINDS:
+        return _json_error(_api_server._openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=403)
+    if status.get("kind") in ("exact_tool_admission","exact_tool_execution"):
+        return _json_error(_openai_error,"Native owner subscription required",code="native_owner_approval_required",status=403)
     try:
         body = await request.json()
     except Exception:
@@ -1460,10 +1937,14 @@ async def _respond_authority_run(self, run_id, body, *, kind, _api_server):
 
 
 async def _handle_run_clarify(self, request, *, _api_server):
-    run_id, _, _, _, err = _load_owned_run(
+    run_id, status, _, _, err = _load_owned_run(
         self, request, _api_server=_api_server, permission="approve", active_fallback=False)
     if err is not None:
         return err
+    if status.get("kind") in _RETIRED_CANARY_KINDS:
+        return _json_error(_api_server._openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=403)
+    if status.get("kind") in ("exact_tool_admission","exact_tool_execution"):
+        return _json_error(_api_server._openai_error,"Native owner subscription required",code="native_owner_approval_required",status=403)
     body, err = await self._read_json_body(request)
     if err is not None:
         return err
@@ -1482,6 +1963,10 @@ async def _handle_steer_run(self, request: web.Request, *, _api_server) -> web.R
         self, request, _api_server=_api_server, permission=None, active_fallback=False)
     if err is not None:
         return err
+    if status.get("kind") in _RETIRED_CANARY_KINDS:
+        return _json_error(_api_server._openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=403)
+    if status.get("kind") in ("exact_tool_admission","exact_tool_execution"):
+        return _steer_refused(_openai_error,run_id)
     owned = None
     if getattr(self.gateway_runner, 'session_authority', None) is not None:
         from gateway.platforms.api_server_authority_runs import run_admission
@@ -1550,10 +2035,15 @@ async def _handle_stop_run(self, request: web.Request, *, _api_server) -> web.Re
         self, request, _api_server=_api_server, permission="stop", active_fallback=True)
     if err is not None:
         return err
+    if status.get("kind") in _RETIRED_CANARY_KINDS:
+        if status.get("status") in TERMINAL_STATUSES:
+            return web.json_response(status)
+        return _json_error(_openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=409)
     # A run whose turn a live Bot Chat owns (``_execute_run_via_live_owner``) is not an API
     # admission: its stop is the legacy in-process task cancel below, never ``stop_run``.
     if (getattr(self.gateway_runner, 'session_authority', None) is not None
-            and not (task is not None and status.get("delivery_id"))):
+            and not (task is not None and status.get("delivery_id"))
+            and status.get("kind") not in {"exact_tool","exact_tool_admission","exact_tool_execution"}):
         from gateway.platforms.api_server_authority_runs import stop_run, store_error_response
         try:
             return web.json_response(await stop_run(self, run_id))
@@ -1567,6 +2057,11 @@ async def _handle_stop_run(self, request: web.Request, *, _api_server) -> web.Re
             code="run_not_active", status=409)
     self._set_run_status(run_id, "stopping", last_event="run.stopping")
     self._stopping_run_ids.add(run_id)
+    if status.get("kind") in ("exact_tool_admission","exact_tool_execution"):
+        try:
+            await _stop_tool_admission_owner(self,run_id,status)
+        except AuthorityRefusal:
+            return _json_error(_openai_error,"Native owner stop refused",code="admission_stop_refused",status=409)
     if agent is not None:
         with suppress(Exception):
             _api_server.request_hard_interrupt(agent, "Stop requested via API")
@@ -1580,10 +2075,12 @@ async def _handle_resolve_unknown_run(
     self, request: web.Request, *, _api_server
 ) -> web.Response:
     """POST /v1/runs/{run_id}/resolve-unknown — acknowledge one lost owner epoch."""
-    run_id, _, _, _, err = _load_owned_run(
+    run_id, status, _, _, err = _load_owned_run(
         self, request, _api_server=_api_server, permission="stop", active_fallback=False)
     if err is not None:
         return err
+    if status.get("kind") in _RETIRED_CANARY_KINDS:
+        return _json_error(_api_server._openai_error,"Legacy scoped admission retired",code="legacy_admission_retired",status=403)
     try:
         body = await request.json()
     except (ValueError, LookupError):  # bad JSON/UTF-8 (ValueError) or unknown charset: no body

@@ -1041,7 +1041,7 @@ class SessionAuthority:
 
     async def submit(self, actor: SessionActor, request: Submission, *, queue_while_restarting=False,
                      _kanban_card=None, replaces=None, supersedes=None, api_target=None, hosted=None,
-                     resumes_hold=False):
+                     resumes_hold=False, _tool_admission_operation=None):
         """``queue_while_restarting``: the caller is an interactive client attached to a restart's
         after-turn wait, which commits the input queued for the next owner. Machine callers (a2a,
         kanban, hosted rooms) keep the plain ``runtime_draining`` refusal and retry against the next
@@ -1066,10 +1066,11 @@ class SessionAuthority:
             with capture_lease():  # captured bytes are held from capture until commit or refusal
                 return session_input_cancel.cancelled_input_receipt(self, actor, request) or await self._submit(
                     actor, request, queue_only=queue_while_restarting is True, _kanban_card=_kanban_card, replaces=replaces,
-                    supersedes=supersedes, api_target=api_target, hosted=hosted, resumes_hold=resumes_hold, _trace=received)
+                    supersedes=supersedes, api_target=api_target, hosted=hosted, resumes_hold=resumes_hold, _trace=received,
+                    _tool_admission_operation=_tool_admission_operation)
 
     async def _submit(self, actor, request, *, queue_only=False, _kanban_card=None, replaces=None, supersedes=None,
-                      api_target=None, hosted=None, resumes_hold=False, _trace=None):
+                      api_target=None, hosted=None, resumes_hold=False, _trace=None, _tool_admission_operation=None):
         self._require_admission_open(queue_only=queue_only)
         if (request.intent != 'queue' or not {'text'} <= set(request.payload) <= {
                 'text', 'attachments', 'finite', 'unattended', 'hermes_launched', 'surface', 'voice_context', 'interrupted',
@@ -1094,6 +1095,13 @@ class SessionAuthority:
                    **admit_attachments(request.payload.get('attachments'), admitted=admitted)}
         if _kanban_card is not None:
             payload['kanban_card_v1'] = _kanban_card
+        if _tool_admission_operation is not None:
+            from gateway.session_tool_admission_operation import validate, MARKER, display_for
+            if (set(request.payload) != {'text'} or request.payload['text'] != display_for(_tool_admission_operation.get('mode'))
+                    or request.interrupt_admission_id or queue_only or _kanban_card is not None or hosted is not None
+                    or api_target is not None or replaces is not None or supersedes is not None or resumes_hold):
+                raise AuthorityRefusal('invalid_params')
+            payload[MARKER] = validate(self, request.ref, actor.subject, request.request_id, _tool_admission_operation)
         source = self.sessions[request.ref.session_id].source
         from gateway.owner_identity import same_owner
         if source is not None and not same_owner(source.user_id, actor.subject):
@@ -1554,6 +1562,10 @@ class SessionAuthority:
             if any(row['status'] == 'unknown' for row in pending):
                 raise AuthorityRefusal('unknown_execution')
             first = session_queue_hold.next_queued(pending)
+            # Preserve historical rows but never dispatch retired canary work.
+            if first is not None and 'canary_operation_v1' in first['payload']:
+                raise AuthorityRefusal('retired_canary_admission')
+
             if await session_queue_hold.drain_holds_head(self, ref, live, first):
                 return 'held', first
             from gateway.config import Platform
@@ -1585,7 +1597,10 @@ class SessionAuthority:
                     current = await store.aio.admissions.get(admission_id=first['admission_id'])
                     if current is None or current.status != 'queued':
                         return False, first
-                if 'local_automation_v1' in first['payload']:
+                if 'tool_admission_operation_v1' in first['payload']:
+                    from gateway.session_tool_admission_operation import check_row
+                    check_row(self, ref, first)
+                elif 'local_automation_v1' in first['payload']:
                     from gateway.session_automation import check_local_automation
                     check_local_automation(self, ref, first)
                 else:
@@ -1731,11 +1746,15 @@ class SessionAuthority:
                         cleared, rechecked = await unknown_refusal_cleared(self, ref, rechecked)
                         if cleared:
                             continue
-                    if exc.reason in ('admission_conflict', 'stale_hosted_task'):
+                    if exc.reason in ('admission_conflict', 'stale_hosted_task', 'retired_canary_admission'):
                         # Refuse only after the same head conflicts twice: never a successor a
                         # cancellation advanced to, or an older row behind a redirect. A stale hosted
                         # head names an attempt nothing can run (#150885): pausing behind it strands it.
                         first = session_queue_hold.next_queued(self._pending_rows(ref))
+                        if exc.reason == 'retired_canary_admission' and (
+                                first is None or 'canary_operation_v1' not in first['payload']):
+                            # Cancellation advanced the queue: never refuse its live successor.
+                            continue
                         head = first['admission_id'] if first else None
                         if head is not None and head != conflicted:
                             conflicted = head

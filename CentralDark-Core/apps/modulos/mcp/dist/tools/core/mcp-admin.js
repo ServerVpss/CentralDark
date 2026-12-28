@@ -36,7 +36,7 @@ import { mcpDiagnosticsTools } from "./mcp-diagnostics.js";
 import { DELEGATION_A2A_TOOL } from "./hermes_delegar_tarefa.js";
 import { mcpPolicyTools } from "./mcp-policy.js";
 import { canonicalRecipeFirstPreflight, GLOBAL_RECIPE_FIRST_CONTRACT } from "../deploy/centraldark-capabilities.js";
-import { ADMIN_CONFIRMATIONS, CATALOG_VERSION, guardDestructive, auditStartupSnapshot, getCanonicalExpectation, } from "../../lib/admin-guard.js";
+import { ADMIN_CONFIRMATIONS, CATALOG_VERSION, guardDestructive, trustedServiceIngressIdentity, auditStartupSnapshot, getCanonicalExpectation, } from "../../lib/admin-guard.js";
 const ADMIN_CONFIRM = "CONFIRMO ADMIN"; // apenas compatibilidade com chamadas legadas sem sessão admin autenticada
 function ok(data) {
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
@@ -502,23 +502,23 @@ export const mcpAdminTools = [
             // Diagnostic only: this does not authorize an operation or prove tunnel identity.
             const adminAccessReady = adminAccessMode !== "unverified";
             return ok({
-            ok: true, dispatcher: "mcp_admin_call",
-            runtimeTools: runtimeTools.length,
-            destructiveTools: runtimeTools.filter((tool) => tool.annotations?.destructiveHint === true).length,
-            catalogVersion: CATALOG_VERSION,
-            catalogFingerprint: "b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa",
-            routeCount: AUTHORIZED_ROUTE_CATALOG.length,
-            auditStartupReady: startupAuditState?.ready === true,
-            catalogScope: "centraldark_unified_capability_catalog",
-            time: new Date().toISOString(),
-            accountSession: accountLinked ? "centraldark_account_linked" : "no_centraldark_account",
-            adminContext,
-            adminProvenance: verifiedProvenance,
-            // OAuth/HUB provenance only; native STDIO does not require per-user OAuth.
-            adminSessionAuthenticated: verifiedProvenance !== null,
-            adminAccessMode,
-            adminAccessReady,
-            statusAuthorizesOperation: false,
+                ok: true, dispatcher: "mcp_admin_call",
+                runtimeTools: runtimeTools.length,
+                destructiveTools: runtimeTools.filter((tool) => tool.annotations?.destructiveHint === true).length,
+                catalogVersion: CATALOG_VERSION,
+                catalogFingerprint: "b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa",
+                routeCount: AUTHORIZED_ROUTE_CATALOG.length,
+                auditStartupReady: startupAuditState?.ready === true,
+                catalogScope: "centraldark_unified_capability_catalog",
+                time: new Date().toISOString(),
+                accountSession: accountLinked ? "centraldark_account_linked" : "no_centraldark_account",
+                adminContext,
+                adminProvenance: verifiedProvenance,
+                // OAuth/HUB provenance only; native STDIO does not require per-user OAuth.
+                adminSessionAuthenticated: verifiedProvenance !== null,
+                adminAccessMode,
+                adminAccessReady,
+                statusAuthorizesOperation: false,
             });
         },
     },
@@ -569,21 +569,55 @@ export const mcpAdminTools = [
             const parsed = parseToolInput(tool, input.input);
             if (!parsed.success)
                 return invalidInputResponse(input, parsed, declaredDestructive);
+            // Only the registered Hermes descriptor can derive the private invocation.
+            // Never accept a normalization function or an operation receipt from the caller.
+            let guardInput = parsed.data;
+            if (tool === DELEGATION_A2A_TOOL && Object.hasOwn(tool, "normalizeInvocation")) {
+                try {
+                    if (typeof tool.normalizeInvocation !== "function")
+                        throw Error("invalid normalizer");
+                    guardInput = tool.normalizeInvocation(parsed.data);
+                    if (!guardInput || typeof guardInput !== "object" || Array.isArray(guardInput))
+                        throw Error("invalid normalization");
+                }
+                catch {
+                    return ok({ ok: false, status: "INPUT_INVALIDO", tool: input.tool, executionStatus: "blocked" });
+                }
+            }
             // Tool destrutiva pode declarar classifyInvocation(input): somente uma invocacao
             // PROVADA somente-leitura deixa de ser tratada como destrutiva. Erro => destrutiva.
             let readOnlyInvocation = false;
+            let operationKey;
             if (declaredDestructive && typeof tool.classifyInvocation === "function") {
                 try {
-                    readOnlyInvocation = tool.classifyInvocation(parsed.data)?.readOnly === true;
+                    const classified = tool.classifyInvocation(parsed.data);
+                    // An internal operation selector can only narrow a mutating
+                    // invocation; it can never turn it into a read.
+                    if (classified && Object.hasOwn(classified, "operationKey")) {
+                        operationKey = classified.operationKey ?? null;
+                    }
+                    else {
+                        readOnlyInvocation = classified?.readOnly === true;
+                    }
                 }
                 catch {
                     readOnlyInvocation = false;
                 }
             }
+            // Scoped operation must bind the exact private action in the guard payload.
+            if (operationKey !== undefined && (!operationKey || guardInput?.acao !== operationKey))
+                return ok({ ok: false, status: "INPUT_INVALIDO", tool: input.tool, executionStatus: "blocked" });
             const destructive = declaredDestructive && !readOnlyInvocation;
+            const serviceIdentity = ctx?.runtimeTransport === "stdio" && !ctx?.account && ctx?.autoMission !== true &&
+                tool === DELEGATION_A2A_TOOL ? trustedServiceIngressIdentity(ctx.trustedServiceIngress) : null;
+            // Scope the machine identity to native pending execution and receipt readback only.
+            const serviceScoped = serviceIdentity && (operationKey === "executar_gateway" ||
+                (guardInput?.acao === "consultar" && ["e", "g"].includes(String(guardInput.recibo || "").split(".")[1])));
+            const operationContext = serviceScoped
+                ? { ...ctx, callerUser: serviceIdentity.actor, correlationId: serviceIdentity.correlationId } : ctx;
             // Mesmo dispatcher atende ChatGPT, Hermes, Hub e bridge OAuth:
             // consulta a receita no owner ANTES de qualquer handler.
-            const recipeFirst = await canonicalRecipeFirstPreflight(input.tool, parsed.data, tool.annotations?.readOnlyHint === true);
+            const recipeFirst = await canonicalRecipeFirstPreflight(input.tool, guardInput, tool.annotations?.readOnlyHint === true);
             if (!recipeFirst.ok)
                 return ok({
                     ok: false, status: recipeFirst.status,
@@ -604,7 +638,7 @@ export const mcpAdminTools = [
                 });
             }
             if (!destructive) {
-                return withDelegatedCapability(await tool.handler(parsed.data, ctx), tool, recipeFirst);
+                return withDelegatedCapability(await tool.handler(parsed.data, operationContext), tool, recipeFirst);
             }
             // Destrutiva: startup auditável + guarda canônica versionada.
             const startup = await ensureStartupAuditReady();
@@ -625,11 +659,22 @@ export const mcpAdminTools = [
                 toolName: input.tool,
                 confirmAdmin: input.confirmAdmin,
                 persistentAdminAuthorization,
+                operationKey,
+                // The native contract verifier is bound only to the registered
+                // descriptor, never passed as a client field or effect approval.
+                ...(tool === DELEGATION_A2A_TOOL && operationKey === "executar_gateway" &&
+                    Object.hasOwn(tool, "verifyAdmissionContract") &&
+                    typeof tool.verifyAdmissionContract === "function" ? {
+                    verifyNativeAdmission: expected => tool.verifyAdmissionContract(parsed.data, operationContext, expected),
+                } : {}),
+                // No verified native human approval verifier is connected here.
+                // The scoped execution guard remains closed; admission is separate.
                 runtimeTools,
                 expectation: getCanonicalExpectation(),
-                inputPayload: parsed.data,
-                actor: ctx?.callerUser ?? undefined,
-                correlationId: ctx?.correlationId ?? undefined,
+                inputPayload: guardInput,
+                actor: operationContext?.callerUser ?? undefined,
+                correlationId: operationContext?.correlationId ?? undefined,
+                ...(serviceScoped ? { trustedServiceIngress: ctx.trustedServiceIngress } : {}),
                 adminAuthorized: true,
             });
             if (!decision.allow) {
@@ -664,8 +709,10 @@ export const mcpAdminTools = [
             // #OBSERVACOES# @owner: dispatcher | @doc_ref: apps/modulos/mcp/README.md
             // @last_updated: 2026-12-18T21:16:02Z | @implementado: prova de guarda ao candidato Notepad.
             // @pendente: gates de quarentena | @next_cursor: comprovar compensação.
-            const handlerContext = input.tool === "centraldark_device_start_notepad"
-                ? { ...ctx, authorizedDestructiveTool: input.tool } : ctx;
+            const handlerContext = operationKey !== undefined
+                ? { ...operationContext, authorizedOperation: decision.authorizedOperation }
+                : input.tool === "centraldark_device_start_notepad"
+                    ? { ...ctx, authorizedDestructiveTool: input.tool } : ctx;
             return withDelegatedCapability(await tool.handler(parsed.data, handlerContext), tool, recipeFirst);
         },
     },

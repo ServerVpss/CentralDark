@@ -2306,6 +2306,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
     async def _handle_capabilities(self, request: web.Request) -> web.Response:
         """GET /v1/capabilities — the stable, machine-readable API surface for external UIs."""
         runner = getattr(self, "gateway_runner", None)
+        from gateway.session_tool_admission_operation import native_execution_ready
         features = {
             "chat_completions": True, "chat_completions_streaming": True,
             "responses_api": True, "responses_streaming": True, "run_submission": True,
@@ -2324,6 +2325,17 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                     "tools execute on the API-server host unless a future "
                     "explicit split-runtime mode is enabled.")},
             "features": features,
+            **({"exact_tool_admission":{
+                "version":"pending_native_approval_v1","approval_only":True,
+                "provider_effect_allowed":False,"native_human_approval_required":True}}
+               if self._expected_api_key() and self._gateway_catalog_authorized()
+               and getattr(runner,"session_authority",None) is not None else {}),
+            **({"exact_tool_execution":{
+                "version":"pending_native_execution_v1","approval_only":False,
+                "provider_effect_allowed":True,"native_human_approval_required":True}}
+               if self._expected_api_key() and self._gateway_catalog_authorized()
+               and getattr(runner,"session_authority",None) is not None
+               and native_execution_ready(self) else {}),
             "endpoints": {
                 name: {"method": entry[0], "path": entry[1]}
                 for name, entry in _CAPABILITY_ENDPOINTS
@@ -2556,7 +2568,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             names.append({"name": name})
         return names
 
-    def _gateway_execute_read(self, name=None):
+    def _gateway_execute_read(self, name=None, *, expected_guard=None):
         from copy import deepcopy
         from uuid import uuid4
         from approval.context import set_current_session_key, reset_current_session_key
@@ -2587,6 +2599,8 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                     or registry.get_entry(name) is not entry
                     or not _tool_is_read_only("EASYPANEL-MCP", native_name)):
                 raise ValueError("read pilot denied")
+            if expected_guard is not None:
+                expected_guard(final_name, final_args, actual_entry)
             admitted = True
         guard(name, args, entry)
         admitted = False
@@ -2760,9 +2774,10 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             if not same_plan(self._gateway_dynamic_read_plan(name, final_args)):
                 raise PermissionError("dynamic read owner changed")
             admitted = True
-        def wire_guard(provider, raw_name, wire_args):
+        def wire_guard(provider, raw_name, wire_args, server=None):
             nonlocal wired
-            if (wired or not admitted or provider != plan[4] or raw_name != plan[5]
+            if (wired or not admitted or (server is not None and server is not plan[1])
+                    or provider != plan[4] or raw_name != plan[5]
                     or wire_args != frozen or not same_plan(
                         self._gateway_dynamic_read_plan(name, wire_args, require_catalog=False))):
                 raise PermissionError("dynamic read wire changed")
