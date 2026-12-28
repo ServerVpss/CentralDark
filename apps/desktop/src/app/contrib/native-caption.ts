@@ -34,7 +34,7 @@ export function watchNativeCaption(host: HTMLElement, onChange: (active: boolean
       observer.observe(node, node === host ? { childList: true, attributes: true, attributeFilter: ['data-plugin-page'] } : { childList: true })
     }
     for (const inner of direct.slice(1) as Element[]) {
-      for (const page of Array.from(inner.children)) observer.observe(page, { attributes: true, attributeFilter: ['class'] })
+      for (const page of Array.from(inner.children)) {observer.observe(page, { attributes: true, attributeFilter: ['class'] })}
     }
     for (let parent = host.parentElement; parent; parent = parent.parentElement) {
       ancestry.push(parent)
@@ -55,7 +55,7 @@ export function useNativeCaptionHost(enabled: boolean) {
   const ref = useRef<HTMLDivElement>(null)
   const [atEdge, setAtEdge] = useState(false)
   useLayoutEffect(() => {
-    if (enabled && ref.current) return watchNativeCaption(ref.current, setAtEdge)
+    if (enabled && ref.current) {return watchNativeCaption(ref.current, setAtEdge)}
     setAtEdge(false)
   }, [enabled])
   useRootAttribute('data-cd-native-caption', enabled && atEdge)

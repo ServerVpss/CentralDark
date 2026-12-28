@@ -1,14 +1,15 @@
-import { describe, expect, it } from 'vitest'
 import { flattenMessageKeys, isRecord } from '@hermes/shared/i18n'
+import { describe, expect, it } from 'vitest'
 
 import { connectionsCopyResolver } from '@/app/capabilities/connectors/redesign/connections-copy'
 import { portalOverviewPtBr } from '@/app/redesign/overview-copy'
 import { portalPanelPtBr } from '@/app/redesign/portal-panel-copy'
+
 import { TRANSLATIONS } from './catalog'
 import { en } from './en'
 import { normalizeLocale } from './languages'
-import messages from './pt-br.messages.json'
 import { ptBrProductOverrides } from './pt-br'
+import messages from './pt-br.messages.json'
 import { ptBrTypedOverrides } from './pt-br.overrides'
 import { ptBrRedesignTyped } from './pt-br.redesign'
 import { redesignCopyEnglish } from './redesign-copy-keys'

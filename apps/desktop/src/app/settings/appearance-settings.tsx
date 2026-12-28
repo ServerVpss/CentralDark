@@ -106,7 +106,7 @@ import {
   type SettingsPageSearchState,
   useSettingsPageSearch
 } from './settings-page-search'
-import { forHost, useSettingsPagesCopy, settingsPagesCopy } from './settings-pages-copy'
+import { forHost, settingsPagesCopy, useSettingsPagesCopy } from './settings-pages-copy'
 import { SimplifiedAgentFeedback } from './simplified-agent-feedback'
 import { TerminalFontSetting } from './terminal-font-setting'
 import { useSettingDeepLink } from './use-setting-deep-link'

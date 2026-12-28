@@ -1106,3 +1106,37 @@ ULTIMO_PASS: "99/99 saídas do gerador, confirmação de bytes dos dois arquivos
 NEXT_CURSOR: "Conferir etapa de build e integração real no próximo SHA e manter publicação desabilitada na PR."
 FIXED_POINT: "PENDENTE matriz Docker e CI geral."
 ```
+
+### RASTRO — Fronteira do SDK Desktop e fixture do catálogo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-DESKTOP-SDK-PARITY-20261228"
+FINDING_ID: "CD-DESKTOP-FENCE-CATALOG-FIXTURE"
+DATA_ISO: "2026-12-28T06:08:55+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "SDK Desktop, navegação CentralDark e catálogo nativo Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "65a62a3b5e1498d8b554f0ad5221ba79dd24c9d2"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "apps/desktop/src/sdk, apps/desktop/oxlint-plugins, tests/hermes_cli"
+LINHA: "Operações da Sala de Controle e do Organograma, imports de plugin e fixture do catálogo"
+DESCOBERTA: "O CI registrou imports fora da fronteira do plugin, testes de navegação com contratos antigos e uma redefinição da fixture do catálogo."
+HIPOTESE: "Levar as operações ao SDK nativo, manter a fronteira e alinhar as provas à navegação atual."
+CAUSA: "A casca acessava átomos internos do host. Parte da suíte ainda assumia geometria e idioma anteriores. A segunda suíte do catálogo importava e sombreava a fixture."
+BASELINE_T0: "Run 52234797579: duas verificações JS/TS e a verificação Python falharam. Guardas e catálogo passaram."
+MENOR_DELTA: "Expor operações verificadas pelo SDK, limitar imports relativos ao próprio plugin, corrigir acessibilidade do botão em modo compacto e compartilhar a fixture pelo conftest."
+TESTE: "Lint e typecheck do Desktop, 50/50 testes de SDK e ícones, 68/68 de navegação e perfis, 2/2 de fronteira. Ruff e verificador de saúde passaram. Catálogo preserva 19 casos coletados."
+RESULTADO_T1: "Validação local aprovada. CI do novo SHA ainda pendente."
+CONTRAPROVA: "O teste de fronteira rejeita acesso ao host e a outro plugin. A abertura de rascunho rejeita sobrescrita e geração antiga e exige confirmação do texto."
+EVIDENCIA_SHA256: "bcc1f6a8cdff6f8ad91e1de4771968edb3294552d558f6d3f7826569afc3dfac"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52234797579"
+STATUS: "APROVADO nas verificações locais. CI pendente."
+DEPENDENCIAS: "SDK nativo Hermes, tabela de rotas e stores nativos, OXLint e suíte nativa de catálogo."
+ULTIMO_PASS: "50/50 SDK e ícones, 68/68 navegação e perfis, 2/2 fronteira, Ruff, typecheck e saúde."
+NEXT_CURSOR: "Conferir a matriz remota do novo SHA e registrar o resultado nesta PR em rascunho."
+FIXED_POINT: "PENDENTE: CI completo no novo SHA."
+```

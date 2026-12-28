@@ -1,9 +1,11 @@
 import './jarvis-page.css'
+
+import { host } from '@hermes/plugin-sdk'
+import { Tip } from '@hermes/plugin-sdk'
 import { AlertTriangle, ArrowUp, AudioLines, Check, CheckCircle2, ChevronDown, ExternalLink, Mic, MicOff, Settings2, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Tip } from '@/components/ui/tooltip'
-import { host } from '@hermes/plugin-sdk'
+
 import { ReferenceTopTools } from './followup-reference'
 import { type JarvisMicControl, JarvisParticleOrb } from './JarvisParticleOrb'
 
@@ -207,7 +209,7 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
 
 export function JarvisPage() {
   const [accent, setAccent] = useState("default");
-  return <section className="cdos-followup-preview cdos-jarvis-preview" data-page-surface="" aria-label="SEGREDO AGENTE/JARVIS">
+  return <section aria-label="SEGREDO AGENTE/JARVIS" className="cdos-followup-preview cdos-jarvis-preview" data-page-surface="">
     <main className="cdos-page" data-pele-cockpit={accent}>
       <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>NOVO CHAT</strong><ReferenceTopTools accent={accent} onAccent={setAccent}/></header>
       <div className="cdos-page-body"><Chat openDesktop={() => {host.navigate("/"); return { ready: true };}} /></div>

@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render as renderWithoutI18n, screen, type RenderOptions } from '@testing-library/react'
-import { StrictMode, type ReactNode } from 'react'
+import { act, cleanup, fireEvent, type RenderOptions, render as renderWithoutI18n, screen } from '@testing-library/react'
+import { type ReactNode, StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n'

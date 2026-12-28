@@ -1,5 +1,6 @@
 import "./constructor-page.css";
 
+import { Tip } from "@hermes/plugin-sdk";
 import {
   ArrowDownToLine, ArrowRight, Boxes, Check, CheckCircle2, ChevronRight, Code2,
   Copy, ExternalLink, FileCode2, Folder, GitBranch, Grid2X2, LayoutDashboard,
@@ -8,8 +9,6 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
-
-import { Tip } from "@/components/ui/tooltip";
 
 type Tab = "Construção de sites" | "Editor" | "Preview" | "Projetos existentes" |
   "Modelos e componentes" | "Git e versões";
@@ -257,7 +256,7 @@ export function ConstructorPage({ onNavigate }: { onNavigate: (id: string) => vo
               {reviewed[item.title] ? <CheckCircle2 size={15} /> : <X size={14} />}
               {reviewed[item.title] ? "Revisado" : "A revisar"}</button></td>
             <td><div className="cdos-builder-inline">
-              <a aria-disabled="true" rel="noreferrer" target="_blank">Fonte <ExternalLink size={13}/></a>
+              <a aria-disabled="true">Fonte <ExternalLink size={13}/></a>
               <button aria-label={"Detalhes de " + item.title} onClick={() => setSelectedSource(item)} type="button"><ChevronRight size={16}/></button>
             </div></td>
           </tr>)}</tbody>
@@ -267,7 +266,7 @@ export function ConstructorPage({ onNavigate }: { onNavigate: (id: string) => vo
       {selectedSource && <Section subtitle="Referência do repositório canônico. Nenhuma consulta Git foi executada."
         title={"Detalhes · " + selectedSource.title}>
         <div className="cdos-builder-detail"><GitBranch size={19}/><span>{selectedSource.desc}</span>
-          <a aria-disabled="true" rel="noreferrer" target="_blank">Abrir fonte <ExternalLink size={14}/></a>
+          <a aria-disabled="true">Abrir fonte <ExternalLink size={14}/></a>
           <button aria-label="Fechar detalhes" onClick={() => setSelectedSource(null)} type="button"><X size={16}/></button></div>
       </Section>}
     </>}

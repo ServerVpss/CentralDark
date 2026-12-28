@@ -1,16 +1,15 @@
 import './control-room-support.css'
 
 import { host } from '@hermes/plugin-sdk'
+import { cn } from '@hermes/plugin-sdk'
+import { NotificationBell } from '@hermes/plugin-sdk'
+import { openCommandPalette } from '@hermes/plugin-sdk'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { LucideIcon } from 'lucide-react'
-import { Activity, ArrowRight, Palette, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Copy, CreditCard, FileText, Headphones, Info, Monitor, Pencil, Play, Plus, Search, Settings2, ShieldCheck, Star, Ticket, UserPlus, Users, X, Zap } from 'lucide-react'
+import { Activity, ArrowRight, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Copy, CreditCard, FileText, Headphones, Info, Monitor, Palette, Pencil, Play, Plus, Search, Settings2, ShieldCheck, Star, Ticket, UserPlus, Users, X, Zap } from 'lucide-react'
 import { Slot } from 'radix-ui'
 import * as React from 'react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-
-import { NotificationBell } from '@/app/discovery/notification-tray'
-import { cn } from '@/lib/utils'
-import { openCommandPalette } from '@/store/command-palette'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 
 type NativeStyle = CSSProperties & Record<`--${string}`, string | number>;
 type Navigate = (target: string) => void

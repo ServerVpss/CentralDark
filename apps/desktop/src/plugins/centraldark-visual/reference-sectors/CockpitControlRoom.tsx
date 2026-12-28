@@ -1,21 +1,15 @@
 // @ts-nocheck
 import "./cockpit-control-room.css";
 
+import { openOrganogramDraft, useHermesOrganogram, useNativeVisualRest } from "@hermes/plugin-sdk";
 import {Activity,ArrowRight,ArrowUpRight,Bell,Bot,Check,ChevronRight,Clock,Cloud,Code,Cpu,Database,FileText,GitBranch,Hammer,KeyRound,Layers,LayoutDashboard,Link2,Lock,MemoryStick,Monitor,Network,Pause,Play,Plus,Search,Server,ShieldCheck,Sparkles,Target,Terminal,Users,Wallet,X} from "lucide-react";
 import React,{useEffect,useState} from "react";
-import { useNativeVisualRest } from "../native-visual-rest";
-import { NativeOrganogramFlow } from "./flow/NativeOrganogramFlow";
-import { HarnessFlowEditor } from "./flow/CanvasDoHarness";
-import { freshDraftScope } from "@/store/composer";
-import { getVisibleComposerSurfaceId, requestComposerGetDraft, requestComposerSetDraft } from "@/app/chat/composer/focus";
-import { $activeSessionId, $selectedStoredSessionId } from "@/store/session";
-import { notify } from "@/store/notifications";
-import { $freshSessionRequest, freshSessionServed } from "@/store/profile";
-import { startSimplifiedAgentSession } from "@/app/chat/sidebar/simplified-new-session-model";
-import { useHermesOrganogram } from "./organogram-live";
-import { readWorkspaceFlowDraft, writeWorkspaceFlowDraft } from "./flow/workspace-flow-draft";
+
 import {Button} from "./button";
 import {Card,CardContent,CardDescription,CardHeader,CardTitle} from "./card";
+import { HarnessFlowEditor } from "./flow/CanvasDoHarness";
+import { NativeOrganogramFlow } from "./flow/NativeOrganogramFlow";
+import { readWorkspaceFlowDraft, writeWorkspaceFlowDraft } from "./flow/workspace-flow-draft";
 
 // Isolated visual scenario; never written to the operational ledger or sent to a service.
 const AGENTS=[
@@ -77,7 +71,7 @@ function Chart({series,labels=[],format=n=>number(Math.round(n)),height=230}){co
  {Array.from({length:len},(_,i)=><rect fill="transparent" height={height-top-bottom} key={i} onMouseEnter={()=>setHover(i)} width={(width-left-right)/Math.max(1,len-1)} x={x(i)-(width-left-right)/Math.max(1,len-1)/2} y={top}/>)}
  </svg><div className="cr-chart-legend">{series.map((s,i)=><span key={s.name}><i style={{background:palette[i%palette.length]}}/>{s.name}{hover!==null&&<b>{format(s.values[hover]||0)}</b>}</span>)}</div></div>}
 function Donut({segments,total,label}){const sum=segments.reduce((n,s)=>n+s.value,0)||1;let offset=0;const colors=["var(--gold)","var(--neon-green, var(--primary))","var(--neon-blue, var(--primary))","var(--muted-foreground)"];return <div className="cr-donut-wrap"><div className="cr-donut"><svg aria-hidden="true" viewBox="0 0 120 120"><circle cx="60" cy="60" fill="none" r="47" stroke="var(--surface-2)" strokeWidth="12"/>{segments.map((s,i)=>{const length=s.value/sum*295.31,off=offset;offset+=length;return <circle cx="60" cy="60" fill="none" key={s.name} r="47" stroke={colors[i%colors.length]} strokeDasharray={Math.max(0,length-3)+" "+(295.31-Math.max(0,length-3))} strokeDashoffset={-off} strokeWidth="12" transform="rotate(-90 60 60)"/>})}</svg><div><strong>{total??number(sum)}</strong><small>{label}</small></div></div><div className="cr-donut-legend">{segments.map((s,i)=><div key={s.name}><span><i style={{background:colors[i%colors.length]}}/>{s.name}</span><b>{number(s.value)}</b></div>)}</div></div>}
-function useScenario(){const resting=useNativeVisualRest();const [run,setRun]=useState(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches),[tick,setTick]=useState(0);useEffect(()=>{if(!run||resting)return;const id=setInterval(()=>setTick(x=>x+1),2600);return()=>clearInterval(id)},[run,resting]);return {run,setRun,tick}}
+function useScenario(){const resting=useNativeVisualRest();const [run,setRun]=useState(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches),[tick,setTick]=useState(0);useEffect(()=>{if(!run||resting){return;}const id=setInterval(()=>setTick(x=>x+1),2600);return()=>clearInterval(id)},[run,resting]);return {run,setRun,tick}}
 function VisualBar({run,setRun}){return <div className="cr-visualbar"><span className="cr-visual-label"><i/> Prévia visual</span><span>Dados ilustrativos da referência</span>{setRun&&<Button aria-label={run?"Pausar animação da prévia":"Retomar animação da prévia"} onClick={()=>setRun(!run)} size="sm" variant="ghost">{run?<Pause size={14}/>:<Play size={14}/>} {run?"Pausar":"Retomar"}</Button>}</div>}
 function AgentRow({a,onClick}){return <button className="cr-agent-row" onClick={onClick}><Ico C={a.icon}/><div><strong>{a.name}</strong><small>{a.role} · {a.task}</small></div><State label={a.status}/><ChevronRight size={15}/></button>}
 function EventTable({tick=0,limit=10,query="",only="",onInspect,liveRows}){let list=Array.from({length:Math.min(limit,EVENTS.length)},(_,i)=>({row:EVENTS[(i+EVENTS.length-tick%EVENTS.length)%EVENTS.length],time:stamp(Date.UTC(2026,10,8,12,0,0)-(i+1)*7300)})).filter(x=>(!only||x.row[3]===only)&&x.row.join(" ").toLowerCase().includes(query.toLowerCase()));if(liveRows!==undefined){return <div className="cr-table-scroll"><table className="cr-table"><thead><tr><th>Hora</th><th>Origem / evento</th><th>Opera??o</th><th>Estado</th><th>Dura??o</th></tr></thead><tbody>{liveRows.map(r=><tr key={r.id}><td className="cr-mono">{r.time?stamp(r.time):"?"}</td><td><strong>{r.origin}</strong><small>{r.event}</small></td><td>{r.operation}</td><td><State kind={r.state==="Conclu?do"?"good":r.state==="Executando"?"run":"warn"} label={r.state}/></td><td>{r.duration===undefined?"?":r.duration+" s"}</td></tr>)}</tbody></table>{!liveRows.length&&<div className="cr-empty">Nenhum estado de delega??o comprovado.</div>}</div>}return <div className="cr-table-scroll"><table className="cr-table"><thead><tr><th>Hora</th><th>Origem / evento</th><th>Operação</th><th>Estado</th><th>Duração</th></tr></thead><tbody>{list.map(({row:r,time},i)=><tr key={i} onClick={()=>onInspect?.({title:r[1],desc:r[2],rows:[["Origem",r[0]],["Estado",r[3]],["Duração",r[4]+" ms"],["Horário",time]]})} onKeyDown={e=>{if(e.key==="Enter"){onInspect?.({title:r[1],desc:r[2],rows:[["Origem",r[0]],["Estado",r[3]],["Duração",r[4]+" ms"]]})}}} tabIndex={onInspect?0:undefined}><td className="cr-mono">{time}</td><td><strong>{r[0]}</strong><small className="cr-mono">{r[1]}</small></td><td>{r[2]}</td><td><State label={r[3]}/></td><td className="cr-mono">{r[4]} ms</td></tr>)}</tbody></table>{!list.length&&<div className="cr-empty">Nenhum evento corresponde ao filtro.</div>}</div>}
@@ -93,39 +87,12 @@ function Overview({inventory,stars,logs,goTarget,setPalette,ROV,route}){const {r
  <Box desc={inventory.items.length+" setores · "+inventory.groups.length+" grupos"} title="Destinos do Cockpit"><div className="cr-nav-catalog">{inventory.groups.map(g=><div key={g.name}><h4>{g.name}</h4>{g.ids.map(id=>{let x=inventory.items.find(x=>x.id===id);return x&&<button key={id} onClick={()=>goTarget(id)}>{x.name}<ChevronRight size={13}/></button>})}</div>)}</div></Box>
  <Inspect data={detail} onClose={()=>setDetail(null)}/>
  </>}
-// Visual-only reference; no native composer mutation.
-// Bind the handoff to the new-chat identity, not the active/legacy draft mirror.
-export async function prepareOrganogramDraft(request,text){
-  await freshSessionServed(request);
-  const scope=freshDraftScope();
-  const current=()=>($freshSessionRequest.get()===request&&freshDraftScope()===scope&&!$activeSessionId.get()&&!$selectedStoredSessionId.get());
-  // The reset acknowledgment precedes React's composer mount. Wait only for
-  // this visible, empty fresh draft; never send, overwrite or retry a write.
-  for(let attempt=0;attempt<30&&current();attempt++){
-    const surface=getVisibleComposerSurfaceId("main");
-    if(surface){
-      const live=await requestComposerGetDraft([scope]);
-      if(!current()||getVisibleComposerSurfaceId("main")!==surface)return false;
-      if(live){
-        if(live.text===text)return true;
-        if(live.text?.trim())return false;
-        const written=await requestComposerSetDraft([scope],text);
-        if(!written||!current())return false;
-        const confirmed=await requestComposerGetDraft([scope]);
-        return current()&&confirmed?.text===text;
-      }
-    }
-    await new Promise(resolve=>setTimeout(resolve,50));
-  }
-  return false;
-}
-
 function AgentTeam({goTarget,fallback,active}) {
   const [flowDraft,setFlowDraft]=useState(()=>readWorkspaceFlowDraft(window.localStorage));
   const [selected,setSelected]=useState("Hermes"),[tab,setTab]=useState("Organograma"),[title,setTitle]=useState(""),[agent,setAgent]=useState("Hermes"),[detail,setDetail]=useState(null);
   const work=useHermesOrganogram();
   const unknown="Desconhecido";
-  const updateFlowDraft=(draft)=>{setFlowDraft(draft);try{writeWorkspaceFlowDraft(window.localStorage,draft);}catch{}};
+  const updateFlowDraft=(draft)=>{setFlowDraft(draft);try{writeWorkspaceFlowDraft(window.localStorage,draft);}catch{ /* A sessão continua com o rascunho em memória. */ }};
   const agents=AGENTS.map(({name,role,team,icon,abbr})=>({
     name,role,team,icon,abbr,
     model:name==="Hermes"?(work.model||unknown):unknown,
@@ -145,27 +112,19 @@ function AgentTeam({goTarget,fallback,active}) {
   }));
   const flowRoles=AGENTS.map(item=>({name:item.name,role:item.role,team:item.team,model:item.name==="Hermes"?(work.model||unknown):unknown,status:item.name==="Hermes"?work.activity:"Papel organizacional",task:item.name==="Hermes"?(work.goal?.title||unknown):""}));
   async function prepareFlow(text){
-    if(!work.owner)return false;
-    startSimplifiedAgentSession(work.owner);
-    const request=$freshSessionRequest.get();
-    goTarget("os");
-    return prepareOrganogramDraft(request,text);
+    if(!work.owner){return false;}
+    return openOrganogramDraft(work.owner, text, () => goTarget("os"));
   }
   function nodeState(item){return <State kind={item.name==="Hermes"&&work.active?"run":item.status==="Aguardando resposta"?"warn":"unknown"} label={item.status}/>}
-  if(active==="Fluxos")return <div className="cr-agent-live" data-testid="cockpit-flow-workspace"><HarnessFlowEditor draft={flowDraft} onChange={updateFlowDraft} onPrepare={prepareFlow} canPrepare={Boolean(work.owner)} roles={AGENTS.map(item=>item.name)}/></div>;
+  if(active==="Fluxos"){return <div className="cr-agent-live" data-testid="cockpit-flow-workspace"><HarnessFlowEditor canPrepare={Boolean(work.owner)} draft={flowDraft} onChange={updateFlowDraft} onPrepare={prepareFlow} roles={AGENTS.map(item=>item.name)}/></div>;}
   function startDraft(e){
     e.preventDefault();
     const intent=title.trim();
-    if(!intent||!work.owner)return;
+    if(!intent||!work.owner){return;}
     // User gesture only; the native composer still owns review and submission.
     // The selected name is a requested role, not a claimed runtime identity.
-    startSimplifiedAgentSession(work.owner);
-    const request=$freshSessionRequest.get();
-    goTarget("os");
     const text="Intenção: "+intent+"\nFunção solicitada: "+agent+"\nDelegue pelo Hermes somente se houver capacidade e autorização comprovadas.";
-    void prepareOrganogramDraft(request,text).then(ok=>{
-      if(!ok&&$freshSessionRequest.get()===request)notify({kind:"error",message:"Não foi possível confirmar o rascunho da delegação no Hermes. Nenhuma mensagem foi enviada."});
-    });
+    void openOrganogramDraft(work.owner, text, () => goTarget("os"), { notifyOnFailure: true });
   }
   const openDelegation=()=>{setTab("Delegações");setTimeout(()=>document.getElementById("cr-delegate-title")?.focus(),60)};
   return <div className="cr-agent-live">
@@ -185,9 +144,9 @@ function AgentTeam({goTarget,fallback,active}) {
         <Box desc="Intenção, coordenação, execução e revisão" title="Organização dos agentes">
           <div className="cr-org" data-source={work.source||"unknown"}>
             <div className="cr-org-owner"><Ico C={Target}/><strong>Intenção do CHEFE</strong><small>{work.goal?.title||"Objetivo e critérios"}</small></div>
-            <div className="cr-org-stem" aria-hidden="true"/>
+            <div aria-hidden="true" className="cr-org-stem"/>
             <button aria-pressed={selected==="SOL"} className={"cr-org-node coordinator "+(selected==="SOL"?"selected":"")} onClick={()=>setSelected("SOL")} type="button"><Ico C={Sparkles} large/><strong>SOL</strong><small>Coordenação central</small>{nodeState(agents[0])}</button>
-            <div className="cr-org-stem" aria-hidden="true"/>
+            <div aria-hidden="true" className="cr-org-stem"/>
             <div className="cr-org-branches">{agents.filter(x=>x.name!=="SOL").map(item=><button aria-pressed={selected===item.name} className={"cr-org-node "+(item.name===selected?"selected":"")} data-active={item.name==="Hermes"&&work.active} key={item.name} onClick={()=>setSelected(item.name)} type="button"><Ico C={item.icon}/><strong>{item.name}</strong><small>{item.role}</small>{nodeState(item)}</button>)}</div>
             <div className="cr-org-live-children">
               <small>{work.source==="roster"?"Subagentes do Gateway atual · conexões observadas":"Subagentes da sessão Hermes · conexões observadas"}</small>

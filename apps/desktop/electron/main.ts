@@ -57,7 +57,6 @@ import {
 } from './api-transport'
 import { installAppEntryNavigationGuard } from './app-entry-navigation'
 import { appIconCandidates, resolveAppIcon, shouldOverrideDockIcon } from './app-icon'
-import { keepWindowsAppTitle, WINDOWS_APP_TITLE } from './app-window-title'
 import { createAppRelauncher, relaunchApp } from './app-relaunch'
 import {
   appVersionInfo,
@@ -67,6 +66,7 @@ import {
   nativeAboutVersion,
   packagedReleaseChannel
 } from './app-version'
+import { keepWindowsAppTitle, WINDOWS_APP_TITLE } from './app-window-title'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import { registerArchiveUndoShortcut } from './archive-undo-shortcut'
 import { joinBackendApiUrl } from './backend-api-url'

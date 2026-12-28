@@ -1,5 +1,5 @@
+import { useNativeVisualRest } from '@hermes/plugin-sdk'
 import { useEffect, useState } from 'react'
-import { useNativeVisualRest } from './native-visual-rest'
 
 export function CentralDarkEye({ size = 25, className, animated = false, centerDot = false }: {
   size?: number | string
@@ -13,7 +13,7 @@ export function CentralDarkEye({ size = 25, className, animated = false, centerD
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!animated || resting) return
+    if (!animated || resting) {return}
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let blinkTimer: number | undefined, openTimer: number | undefined, gazeTimer: number | undefined, focusTimer: number | undefined, returnTimer: number | undefined;
     const scheduleBlink = () => {
@@ -67,15 +67,15 @@ export function CentralDarkEye({ size = 25, className, animated = false, centerD
         {/* Decorative center dot; reuse the existing breathing animation. */}
         {animated && centerDot && (
           <g style={{ transform: "translateX(" + gaze + "px)", transition: "transform 700ms ease-in-out" }}>
-            <circle className="rov-pupil-dot" cx="16" cy="16" r="1.2" fill="currentColor" stroke="none" style={{ transformBox: "fill-box", transformOrigin: "center", animation: "cd-port-breathe 2.6s ease-in-out infinite" }} />
+            <circle className="rov-pupil-dot" cx="16" cy="16" fill="currentColor" r="1.2" stroke="none" style={{ transformBox: "fill-box", transformOrigin: "center", animation: "cd-port-breathe 2.6s ease-in-out infinite" }} />
           </g>
         )}
     </>
   );
 
   return (
-    <svg className={className} data-centraldark-eye="official" width={size} height={size} viewBox="0 0 32 32" fill="none"
-      stroke="currentColor" strokeWidth="1.2" focusable="false" aria-hidden="true">
+    <svg aria-hidden="true" className={className} data-centraldark-eye="official" fill="none" focusable="false" height={size}
+      stroke="currentColor" strokeWidth="1.2" viewBox="0 0 32 32" width={size}>
       <circle cx="16" cy="16" r="12" />
       {animated ? (
         <g style={{ transformOrigin: "16px 16px", transform: blink ? "scaleY(0.08)" : "scaleY(1)", transition: "transform 90ms ease-in-out" }}>

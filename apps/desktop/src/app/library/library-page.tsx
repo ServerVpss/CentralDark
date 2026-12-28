@@ -2,7 +2,6 @@ import './library.css'
 
 import { type ComponentProps, type ReactNode, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { RovLibraryPage } from './rov-library-page'
 
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -26,6 +25,7 @@ import { ImageGrid, ItemTable, Pager } from './library-collections'
 import { useLibraryCopy } from './library-copy'
 import { ImageLightbox, ImagePreview } from './library-image-view'
 import { MarkdownPreviewView } from './library-markdown-view'
+import { RovLibraryPage } from './rov-library-page'
 import { useItemIndex } from './use-item-index'
 
 const IMAGE_PAGE = 24

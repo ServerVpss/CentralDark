@@ -1,19 +1,20 @@
 // Portuguese (Brazil): compiled dynamic copy for the existing redesign resolver.
 // Resolver imports below are type-only; they cannot create a runtime import cycle.
 import type { TranslationOverride } from '@hermes/shared/i18n'
-import type { agentCapabilityCopy } from '@/app/capabilities/ui/agent-capability-copy'
+
 import type { agentOverviewCopy } from '@/app/agent-settings/overview-copy'
 import type { agentSettingsEditorCopy } from '@/app/agent-settings/settings-copy'
-import type { chatItemsCopy } from '@/app/chat/items/chat-items-copy'
-import type { cloudMachinesCopy } from '@/app/settings/cloud-machines-copy'
 import type { connectionsCopyResolver } from '@/app/capabilities/connectors/redesign/connections-copy'
-import type { designSystemCopy } from '@/app/redesign/design-system/design-system-copy'
-import type { discoveryCopy } from '@/app/discovery/discovery-copy'
-import type { libraryCopy } from '@/app/library/library-copy'
-import type { machineVersionCopy } from '@/app/settings/machine-version-copy'
+import type { agentCapabilityCopy } from '@/app/capabilities/ui/agent-capability-copy'
+import type { chatItemsCopy } from '@/app/chat/items/chat-items-copy'
 import type { portalBranchCopyFor } from '@/app/chat/sidebar/portal/portal-branch-copy'
 import type { portalProjectsCopy } from '@/app/chat/sidebar/portal/portal-projects-copy'
+import type { discoveryCopy } from '@/app/discovery/discovery-copy'
+import type { libraryCopy } from '@/app/library/library-copy'
+import type { designSystemCopy } from '@/app/redesign/design-system/design-system-copy'
 import type { routinesCopy } from '@/app/routines/routines-copy'
+import type { cloudMachinesCopy } from '@/app/settings/cloud-machines-copy'
+import type { machineVersionCopy } from '@/app/settings/machine-version-copy'
 import type { settingsPagesCopy } from '@/app/settings/settings-pages-copy'
 import type { voiceKindsCopy } from '@/app/settings/voice-kinds-copy'
 

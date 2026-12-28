@@ -1,10 +1,9 @@
 import "./RagnarokCursor.css";
 
-import { useEffect, useRef, useState } from "react";
-
 import { useViewedInterval } from "@hermes/plugin-sdk";
+import { useNativeVisualRest } from "@hermes/plugin-sdk";
+import { useEffect, useState } from "react";
 
-import { useNativeVisualRest } from "../../native-visual-rest";
 import arrow0 from "../assets/ragnarok-cursor/frame-0.png";
 import arrow1 from "../assets/ragnarok-cursor/frame-1.png";
 import arrow2 from "../assets/ragnarok-cursor/frame-2.png";
@@ -48,14 +47,13 @@ async function cursorBitmap(url: string): Promise<string> {
 
 export function RagnarokCursor({ scope = ".agent-native-shell" }: { scope?: string } = {}) {
   const resting = useNativeVisualRest();
-  const tickRef = useRef<(() => void) | null>(null);
-  const [ready, setReady] = useState(false);
-  useViewedInterval(() => tickRef.current?.(), 50, ready && !resting);
+  const [frameTick, setFrameTick] = useState<(() => void) | null>(null);
+  useViewedInterval(() => frameTick?.(), 50, frameTick !== null && !resting);
   useEffect(() => {
     const shell = document.querySelector<HTMLElement>(scope);
     if (!shell) {return;}
     let disposed = false;
-    setReady(false);
+    setFrameTick(null);
     let lastArrow = "";
     let lastHand = "";
     const unique = [...new Set([...arrowFrames, ...handFrames])];
@@ -64,6 +62,7 @@ export function RagnarokCursor({ scope = ".agent-native-shell" }: { scope?: stri
       const cursors = new Map(entries);
       const started = performance.now();
       function tick() {
+        if (disposed) { return; }
         const elapsed = Math.max(0, performance.now() - started);
         const arrow = cursors.get(arrowFrames[Math.floor(elapsed / 100) % arrowFrames.length])!;
         const hand = cursors.get(handFrames[Math.floor(elapsed / 200) % handFrames.length])!;
@@ -78,12 +77,10 @@ export function RagnarokCursor({ scope = ".agent-native-shell" }: { scope?: stri
       }
       tick();
       shell.classList.add("cd-ragnarok-ready");
-      tickRef.current = tick;
-      setReady(true);
+      setFrameTick(() => tick);
     }).catch(() => { /* Keep the browser's cursor if any original frame fails. */ });
     return () => {
       disposed = true;
-      tickRef.current = null;
       shell.classList.remove("cd-ragnarok-ready");
       shell.style.removeProperty("--cd-ragnarok-arrow");
       shell.style.removeProperty("--cd-ragnarok-hand");

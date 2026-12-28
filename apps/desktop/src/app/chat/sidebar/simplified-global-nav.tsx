@@ -13,12 +13,11 @@ import {
   useState
 } from 'react'
 import { createPortal } from 'react-dom'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation } from 'react-router'
 
 import figmaRobot from '@/assets/figma-rail-robot.svg'
 import { BrandMark as CentralDarkTopBrand } from '@/components/centraldark-brand-mark'
 import { CentralDarkEye } from '@/components/centraldark-eye'
-import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib/react/use-contributions'
@@ -308,6 +307,45 @@ function useRoutinesAlert(): string | undefined {
 const COLLAPSING_LABEL_START = 0.45
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
+
+function RailCollapseToggle({
+  collapsed,
+  compact,
+  navId,
+  onToggle
+}: {
+  collapsed: boolean
+  compact: boolean
+  navId: string
+  onToggle: () => void
+}) {
+  const { t } = useI18n()
+  const label = collapsed ? t.titlebar.showSidebar : t.titlebar.hideSidebar
+
+  if (compact) {
+    return (
+      <span aria-hidden className="cdos-toggle" data-slot="global-nav-badge">
+        <PanelLeftOpen size={19} />
+      </span>
+    )
+  }
+
+  return (
+    <Tip label={label} placement="left-rail">
+      <button
+        aria-controls={navId}
+        aria-expanded={!collapsed}
+        aria-label={label}
+        className="cdos-toggle"
+        data-slot="global-nav-badge"
+        onClick={onToggle}
+        type="button"
+      >
+        {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+      </button>
+    </Tip>
+  )
+}
 
 function describeNavWidth(collapsed: boolean, width: number, ptBr: boolean): string {
   return ptBr ? (collapsed ? 'Recolhido' : `Expandido, ${Math.round(width)} pixels de largura`) : (collapsed ? 'Collapsed' : `Expanded, ${Math.round(width)} pixels wide`)
@@ -1096,7 +1134,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
     >
       <div className="cdos-sidebar-header" data-slot="global-nav-header" data-window-drag="">
         <div className="cdos-brand"><CentralDarkTopBrand className="cdos-brand-box" /><span className="cdos-brand-text"><strong>CentralDark</strong><small>HARNES · OS</small></span></div>
-        <Tip label={collapsed ? t.titlebar.showSidebar : t.titlebar.hideSidebar} placement="left-rail"><button aria-controls={navId} aria-expanded={!collapsed} aria-label={collapsed ? t.titlebar.showSidebar : t.titlebar.hideSidebar} className="cdos-toggle" onClick={toggleNav} type="button">{collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}</button></Tip>
+        <RailCollapseToggle collapsed={collapsed} compact={compact} navId={navId} onToggle={toggleNav} />
       </div>
       <div
         className={cn(
@@ -1134,7 +1172,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
             return <div className="cdos-section cdos-flyout-anchor" key={section.label} onPointerEnter={event => hoverGroup(section.label, event)} onPointerLeave={leaveGroup}><button aria-controls="cdos-flyout-menu" aria-expanded={flyout?.key === section.label} aria-haspopup="menu" aria-label={displayLabel} className="cdos-section-trigger" data-cdos-flyout-trigger={section.label} onClick={() => clickGroup(section.label)} ref={node => { if (node) {triggerRefs.current.set(section.label, node);} else {triggerRefs.current.delete(section.label)} }} type="button"><Icon aria-hidden="true" size={19} /><span className="cdos-nav-label">{displayLabel}</span><ChevronRight aria-hidden="true" className="cdos-chevron" size={17} /></button></div>
         })}
         <div className="cdos-hermes-tools">
-          <button className="cdos-nav-entry" onClick={() => openCommandPalette()} type="button"><Search aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">Buscar</span></button>
+          <button aria-label={t.titlebar.search} className="cdos-nav-entry" onClick={() => openCommandPalette()} type="button"><Search aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">{t.titlebar.search}</span></button>
         </div>
       </div>
       {remainingPluginItems.length > 0 && (

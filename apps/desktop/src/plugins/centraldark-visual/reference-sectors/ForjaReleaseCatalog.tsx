@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { HackeryButton } from './reference-forja-button'
-import { comparePublishedVersion, RELEASE_SOURCES, type InstalledComponent, type ReleaseResult, upstreamReviewLinks } from './shared-release-catalog'
+import { comparePublishedVersion, type InstalledComponent, RELEASE_SOURCES, type ReleaseResult, upstreamReviewLinks } from './shared-release-catalog'
 
 export default function ReleaseCatalog({ onBack, loadInventory, openExternal }: { onBack: () => void; loadInventory: (() => Promise<InstalledComponent[]>) | undefined; openExternal?: (url: string) => Promise<void> }) {
   const [rows, setRows] = useState<ReleaseResult[]>(()=>RELEASE_SOURCES.map(source=>({source,status:"unavailable",releases:[]})))

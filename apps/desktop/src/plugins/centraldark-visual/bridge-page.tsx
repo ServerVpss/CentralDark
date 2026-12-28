@@ -1,9 +1,8 @@
 import { Button } from '@hermes/plugin-sdk'
+import { BrandMark } from '@hermes/plugin-sdk'
 import type { LucideIcon } from 'lucide-react'
 import { Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, LogOut, Monitor, Play, RefreshCw, Router, Users } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-
-import { BrandMark } from '@/components/centraldark-brand-mark'
 
 import { CentralDarkEye } from './eye'
 import { parseSystemStats, type SystemStats, systemStatsRows } from './system-stats'
@@ -78,18 +77,20 @@ export function BridgePage({ readStats, onOpenOs, onOpenLibrary, onOpenRecords, 
   const [reading, setReading] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [stats, setStats] = useState<SystemStats | null>(null)
   const [checkedAt, setCheckedAt] = useState<number | null>(null)
-  const generation = useRef(0)
+  const pendingRead = useRef<AbortController | null>(null)
   const refresh = useCallback(() => {
-    const current = ++generation.current
+    pendingRead.current?.abort()
+    const current = new AbortController()
+    pendingRead.current = current
     setStats(null)
     if (!readStats) { setReading('error'); return }
     setReading('loading')
     void Promise.resolve().then(readStats).then(value => {
       const parsed = parseSystemStats(value)
-      if (generation.current === current) { setStats(parsed); setReading('ready'); setCheckedAt(Date.now()) }
-    }).catch(() => { if (generation.current === current) { setStats(null); setReading('error') } })
+      if (!current.signal.aborted) { setStats(parsed); setReading('ready'); setCheckedAt(Date.now()) }
+    }).catch(() => { if (!current.signal.aborted) { setStats(null); setReading('error') } })
   }, [readStats])
-  useEffect(() => { refresh(); return () => { generation.current += 1 } }, [refresh])
+  useEffect(() => { refresh(); return () => { pendingRead.current?.abort() } }, [refresh])
   const casa = stats ? systemStatsRows(stats) : []
   const detail = reading === 'loading' ? 'Aguardando leitura' : reading === 'error' ? 'Leitura local indisponível' : reading === 'ready' ? casa.length ? 'Resposta recebida do destino local' : 'Resposta sem métricas disponíveis' : 'Destino local não medido'
   const verificationLevel: Level = reading === 'error' ? 'fail' : reading === 'ready' && casa.length ? 'pass' : 'pending'

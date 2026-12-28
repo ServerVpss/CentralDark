@@ -1,8 +1,7 @@
 import { useStore } from '@nanostores/react'
-import { useLocation, useNavigate } from 'react-router'
 import { Settings } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 
-import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { $globalNavEffectiveWidth, globalNavProgress } from '@/store/global-nav'

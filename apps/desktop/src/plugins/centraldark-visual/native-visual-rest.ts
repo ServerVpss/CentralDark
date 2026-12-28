@@ -1,22 +1,5 @@
-import { RENDERER_ANIMATIONS_PAUSED_ATTRIBUTE as ATTR, usePaneVisible } from '@hermes/plugin-sdk'
-import { type RefObject, useCallback, useEffect, useSyncExternalStore } from 'react'
-
-// Consume the native renderer's existing pause state, plus its pane visibility.
-// This adapter does not own power policy or change the agent's execution state.
-function windowResting() {
-  return document.hidden || document.documentElement.hasAttribute(ATTR)
-}
-function subscribeWindowRest(notify: () => void) {
-  const observer = new MutationObserver(notify)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: [ATTR] })
-  document.addEventListener('visibilitychange', notify)
-  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', notify) }
-}
-export function useNativeVisualRest() {
-  const visible = usePaneVisible()
-  const resting = useSyncExternalStore(subscribeWindowRest, windowResting, () => false)
-  return !visible || resting
-}
+import { useNativeVisualRest } from '@hermes/plugin-sdk'
+import { type RefObject, useCallback, useEffect } from 'react'
 
 // The existing opaque frames cannot read the parent's DOM. Relay only a boolean;
 // no new file access, network, Electron bridge, or permissions.

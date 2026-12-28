@@ -3,10 +3,11 @@ import { useEffect } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { hermesApi } from '@/api/client'
+import type * as ApiClient from '@/api/client'
 
 import { LocalStatsRoute } from './local-stats-route'
 
-vi.mock('@/api/client', async importOriginal => ({ ...await importOriginal<typeof import('@/api/client')>(), hermesApi: vi.fn().mockResolvedValue({ cpu_percent: 0 }) }))
+vi.mock('@/api/client', async importOriginal => ({ ...await importOriginal<typeof ApiClient>(), hermesApi: vi.fn().mockResolvedValue({ cpu_percent: 0 }) }))
 
 describe('local stats route ownership', () => {
   beforeEach(() => vi.clearAllMocks())
@@ -30,7 +31,7 @@ describe('local stats route ownership', () => {
   it('does not inject into another owner at the same path', () => {
     const contribution = () => <ProbeOwner />
     function ProbeOwner({ readStats }: { readStats?: () => Promise<unknown> }) { return <button type="button">{readStats ? 'bound' : 'plain'}</button> }
-    render(<LocalStatsRoute routeKey="plugin:other:page" path="/sala-de-controle" render={contribution} />)
+    render(<LocalStatsRoute path="/sala-de-controle" render={contribution} routeKey="plugin:other:page" />)
     expect(screen.getByText('plain')).toBeTruthy()
     expect(hermesApi).not.toHaveBeenCalled()
   })

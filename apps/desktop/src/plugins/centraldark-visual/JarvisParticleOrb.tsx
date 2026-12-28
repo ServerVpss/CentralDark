@@ -1,10 +1,10 @@
+import { openExternalLink } from '@hermes/plugin-sdk'
+import { useNativeVisualRest } from "@hermes/plugin-sdk";
 import { Mic, MicOff, RefreshCw } from "lucide-react";
 // CentralDark Desktop consumer of Halo JarvisParticleOrb.tsx.
 // Source blob: 80ad32f7ade491421bd75cb3018663216197c862 (Casa, 29/11/2026).
 // Cross-package shared source consolidation remains a separate scope.
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-
-import { useNativeVisualRest } from "./native-visual-rest";
 const Button = ({ children, size, variant, ...props }: any) => <button {...props}>{children}</button>;
 
 /**
@@ -515,7 +515,7 @@ export function JarvisParticleOrb({
             <a
               className="mt-2 inline-block text-sky-300 underline underline-offset-2"
               href="https://wolicheng.com/womic/tutorial.html"
-              rel="noopener noreferrer"
+              onClick={event => { event.preventDefault(); openExternalLink(event.currentTarget.href) }} rel="noopener noreferrer"
               target="_blank"
             >
               Instruções do fabricante

@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { I18nProvider } from '@/i18n'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { I18nProvider } from '@/i18n'
 import { _resetItemIndexForTests } from '@/store/item-index'
 import { $removedSessionIds } from '@/store/session-removal'
 import { $shellChoice } from '@/store/shell-variant'
@@ -313,9 +313,9 @@ it('restores the original ROV gallery inside native Library, with local-only fil
     fireEvent.click(screen.getByRole('tab', { name: 'ROV Livraria' }))
     expect(cards()).toHaveLength(20)
   } finally {
-    if (previous) Object.defineProperty(navigator, 'clipboard', previous)
-    else Reflect.deleteProperty(navigator, 'clipboard')
-    if (scrollIntoView) Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)
-    else Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    if (previous) {Object.defineProperty(navigator, 'clipboard', previous)}
+    else {Reflect.deleteProperty(navigator, 'clipboard')}
+    if (scrollIntoView) {Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)}
+    else {Reflect.deleteProperty(Element.prototype, 'scrollIntoView')}
   }
 })

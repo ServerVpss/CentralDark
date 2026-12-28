@@ -12,12 +12,13 @@ export default defineConfig(
         // internals — enforced on bundled plugins so the SDK surface stays sufficient.
         files: ['src/plugins/**/*.{ts,tsx}'],
         rules: {
+          'hermes-desktop/no-plugin-relative-escape': 'error',
           'no-restricted-imports': [
             'error',
             {
               patterns: [
                 {
-                  group: ['@/**', '../**', '@hermes/shared', '@hermes/shared/**'],
+                  group: ['@/**', '@hermes/shared', '@hermes/shared/**'],
                   message: 'Plugins import only @hermes/plugin-sdk (and react). Missing something? Add it to the SDK.'
                 }
               ]
@@ -29,6 +30,7 @@ export default defineConfig(
         // Plugin tests wire real host stores into their @hermes/plugin-sdk mocks.
         files: ['src/plugins/**/*.test.{ts,tsx}', 'src/plugins/**/*test-utils*.{ts,tsx}'],
         rules: {
+          'hermes-desktop/no-plugin-relative-escape': 'off',
           'no-restricted-imports': 'off'
         }
       },

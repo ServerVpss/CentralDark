@@ -1,10 +1,11 @@
 import { registryBackendScopeKey } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
-import { useNativeVisualRest } from '../native-visual-rest'
 
-import { useStoreSelector } from '@/lib/use-session-slice'
 import type { TodoItem } from '@/lib/todos'
+import { useStoreSelector } from '@/lib/use-session-slice'
+import type { AcceptedExecutionObservation } from '@/store/accepted-execution-observer'
+import { subscribeAcceptedExecutionObservation } from '@/store/accepted-execution-observer'
 import {
   $activeGatewayRoute,
   $gateway,
@@ -12,32 +13,31 @@ import {
   gatewayRouteState,
   isActivePrimary
 } from '@/store/gateway'
-import { $goalsBySession, type SessionGoal } from '@/store/goals'
 import { $primaryGatewayRoute } from '@/store/gateway-primary-route'
+import { $goalsBySession, type SessionGoal } from '@/store/goals'
 import {
   $liveWorkRoster,
   $liveWorkRosterRoutes,
   hasAmbiguousRosterRoute,
-  rosterLiveEntries,
-  sessionsWithHydratedProjects,
   type LiveWorkRoster,
-  type LiveWorkRosterRoutes
+  type LiveWorkRosterRoutes,
+  rosterLiveEntries,
+  sessionsWithHydratedProjects
 } from '@/store/live-work-roster'
 import { $portalProjectSessions } from '@/store/portal-projects'
 import { $gatewayState, $sessions, lineageAliases } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
+import { isSessionOwnerRoute } from '@/store/session-request-router'
 import { $focusedRuntimeId, $focusedSessionState, knownOwnerForSession } from '@/store/session-states'
 import { $sessionSubagentSummaryById, type SessionSubagentSummary } from '@/store/session-subagent-summary'
-import { isSessionOwnerRoute } from '@/store/session-request-router'
 import {
   $subagentsBySession,
-  isTerminalSubagentCompletion,
   type SubagentProgress,
   type SubagentStatus
 } from '@/store/subagents'
 import { $todosBySession } from '@/store/todos'
-import type { AcceptedExecutionObservation } from '@/store/accepted-execution-observer'
-import { subscribeAcceptedExecutionObservation } from '@/store/accepted-execution-observer'
+
+import { useNativeVisualRest } from './native-view-rest'
 
 // Presentation-only projection: reuse Hermes' reconciled roster and native
 // event store. Organizational roles are not authenticated runtime identities.
@@ -128,7 +128,7 @@ export function expireOrganogramPulse(
   previous: Readonly<Record<string, OrganogramPulse>>,
   pulse: OrganogramPulse
 ): Readonly<Record<string, OrganogramPulse>> {
-  if (previous[pulse.id]?.key !== pulse.key) return previous
+  if (previous[pulse.id]?.key !== pulse.key) {return previous}
   const { [pulse.id]: _finished, ...rest } = previous
   return rest
 }
@@ -165,10 +165,10 @@ export function organogramPulseForObservation(
     !event.payload ||
     typeof event.payload !== 'object'
   )
-    return null
+    {return null}
   const payload = event.payload as Record<string, unknown>
   const id = typeof payload.subagent_id === 'string' ? payload.subagent_id : ''
-  if (!id) return null
+  if (!id) {return null}
   const direction: OrganogramPulse['direction'] | null =
     event.type === 'subagent.start'
       ? 'out'
@@ -177,15 +177,15 @@ export function organogramPulseForObservation(
         : event.type === 'subagent.complete' && ['failed', 'error', 'timeout'].includes(String(payload.status))
           ? 'error'
           : null
-  if (!direction) return null
+  if (!direction) {return null}
   const cycle = JSON.stringify([scopeKey, runtimeId, epoch, generation, admissionId, id])
   const previous = seen.get(cycle)
   if (
     (previous && (seq <= previous.seq || previous.direction !== 'out' || direction === 'out')) ||
     (direction !== 'out' && previous?.direction !== 'out')
-  ) return null
+  ) {return null}
   seen.set(cycle, { seq, direction })
-  if (seen.size > 256) seen.delete(seen.keys().next().value!)
+  if (seen.size > 256) {seen.delete(seen.keys().next().value!)}
   return { id: rowId || id, direction, key: JSON.stringify([cycle, direction, seq]), cycleKey: cycle }
 }
 
@@ -198,11 +198,11 @@ export function projectOrganogramRoster(
   sessions: Parameters<typeof lineageAliases>[1],
   sourceKey: string | null
 ): SessionSubagentSummary | undefined {
-  if (!sourceKey || !Object.hasOwn(roster, sourceKey)) return undefined
+  if (!sourceKey || !Object.hasOwn(roster, sourceKey)) {return undefined}
   const bucket = roster[sourceKey]!
   const sourceCount = new Set([...Object.keys(roster), ...Object.keys(routes)]).size
   for (const [id, count] of Object.entries(bucket.sessions)) {
-    if (count.subagents <= 0) continue
+    if (count.subagents <= 0) {continue}
     const aliases = lineageAliases(id, sessions)
     const owners = Object.entries(routes).filter(([, covers]) => aliases.some(alias => covers.has(alias)))
     if (
@@ -210,7 +210,7 @@ export function projectOrganogramRoster(
       (owners.length === 1 && owners[0]![0] !== sourceKey) ||
       (owners.length === 0 && sourceCount > 1)
     )
-      return undefined
+      {return undefined}
   }
   const entries = rosterLiveEntries({ [sourceKey]: bucket }, 'subagents', new Map(), sessions, routes)
   const tasks = entries.flatMap(entry =>
@@ -236,15 +236,15 @@ export function projectOrganogramRosterTaskId(
 ): string | null {
   const summary = projectOrganogramRoster(roster, routes, sessions, sourceKey)
   const bucket = sourceKey ? roster[sourceKey] : undefined
-  if (!summary || !bucket) return null
+  if (!summary || !bucket) {return null}
   const matches: string[] = []
   for (const sessionId of Object.keys(bucket.sessions)) {
     const aliases = lineageAliases(sessionId, sessions)
-    if (!aliases.includes(runtimeId)) continue
+    if (!aliases.includes(runtimeId)) {continue}
     const alias = aliases.slice().sort()[0]
-    if (!alias) continue
+    if (!alias) {continue}
     const rowId = JSON.stringify([alias, taskId])
-    if (summary.tasks.some(task => task.id === rowId)) matches.push(rowId)
+    if (summary.tasks.some(task => task.id === rowId)) {matches.push(rowId)}
   }
   return matches.length === 1 ? matches[0]! : null
 }
@@ -313,18 +313,18 @@ export function useHermesOrganogram() {
   useEffect(() => {
     setPulses({})
     setPulseScope(scopeKey)
-    if (resting || !gateway || transport !== 'open' || !scopeKey || !backendScope) return
+    if (resting || !gateway || transport !== 'open' || !scopeKey || !backendScope) {return}
     const seen = new Map<string, { seq: number; direction: OrganogramPulse['direction'] }>()
     const expirations = new Map<string, ReturnType<typeof setTimeout>>()
     const pulseCycles = new Map<string, string>()
     const latestCycleByRuntime = new Map<string, string>()
     // Same socket already consumed by the native session controller.
     const unsubscribe = subscribeAcceptedExecutionObservation(observation => {
-      if (observation.scopeKey !== backendScope) return
+      if (observation.scopeKey !== backendScope) {return}
       let rowId = ''
       let expectedScope = ''
       if (sessionAvailable) {
-        if (!runtimeId || observation.runtimeId !== runtimeId) return
+        if (!runtimeId || observation.runtimeId !== runtimeId) {return}
         expectedScope = JSON.stringify([backendScope, runtimeId])
       } else {
         const projection = rosterProjectionRef.current
@@ -341,7 +341,7 @@ export function useHermesOrganogram() {
           projection.sessions,
           projection.sourceKey
         ) ?? ''
-        if (!rowId) return
+        if (!rowId) {return}
         expectedScope = JSON.stringify([observation.scopeKey, observation.runtimeId])
       }
       const cycleKey = JSON.stringify([
@@ -357,7 +357,7 @@ export function useHermesOrganogram() {
         for (const [id, cycle] of pulseCycles) {
           if (cycle === previousCycle) {
             const timer = expirations.get(id)
-            if (timer !== undefined) clearTimeout(timer)
+            if (timer !== undefined) {clearTimeout(timer)}
             expirations.delete(id)
             pulseCycles.delete(id)
           }
@@ -367,10 +367,10 @@ export function useHermesOrganogram() {
       latestCycleByRuntime.set(ownerKey, cycleKey)
       if (latestCycleByRuntime.size > 256) {
         const oldest = latestCycleByRuntime.keys().next().value
-        if (oldest !== undefined) latestCycleByRuntime.delete(oldest)
+        if (oldest !== undefined) {latestCycleByRuntime.delete(oldest)}
       }
       const pulse = organogramPulseForObservation(observation, expectedScope, seen, rowId)
-      if (!pulse) return
+      if (!pulse) {return}
       setPulses(previous => {
         const entries = Object.entries(previous)
           .filter(([id]) => id !== pulse.id)
@@ -379,7 +379,7 @@ export function useHermesOrganogram() {
       })
       pulseCycles.set(pulse.id, pulse.cycleKey)
       const oldTimer = expirations.get(pulse.id)
-      if (oldTimer !== undefined) clearTimeout(oldTimer)
+      if (oldTimer !== undefined) {clearTimeout(oldTimer)}
       expirations.delete(pulse.id)
       expirations.set(
         pulse.id,
@@ -399,7 +399,7 @@ export function useHermesOrganogram() {
     })
     return () => {
       unsubscribe()
-      for (const timer of expirations.values()) clearTimeout(timer)
+      for (const timer of expirations.values()) {clearTimeout(timer)}
     }
   }, [backendScope, gateway, resting, runtimeId, scopeKey, sessionAvailable, transport])
   const work = projectHermesOrganogram(

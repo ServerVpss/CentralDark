@@ -1,6 +1,5 @@
+import { cn } from '@hermes/plugin-sdk'
 import { Loader2 } from 'lucide-react'
-
-import { cn } from '@/lib/utils'
 
 /*
  * HackeryButton — the onboarding "Begin" CTA, ported standalone.

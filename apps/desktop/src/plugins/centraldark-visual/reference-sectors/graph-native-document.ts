@@ -43,7 +43,7 @@ export async function readGraphMode(read: GraphRead, root: string, mode: GraphMo
       // Prefer the generator output for an unavailable live feed; otherwise read the original dated sample.
       let data;
       try {
-        if (mode === "ui") throw new Error("Current graph unavailable");
+        if (mode === "ui") {throw new Error("Current graph unavailable");}
         data = graphParse(await graphReadComplete(read, graphPath(root, "ui")));
       } catch {
         const historical = root.replace(/[\\/]+$/, "") + "/data/graph-historical.json";
@@ -113,6 +113,6 @@ export function buildGraphDocument(html: string, libraries: readonly string[]) {
   const originalTimers = "setInterval(function(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')},1000);\ntry{initGraph();applyView(currentView);pollTimer=setInterval(poll,3000);setInterval(pulse,60);setInterval(updateSectorLabels,600)}catch(e){setError(e.message||e)}";
   const restTimers = "var restTimers=[];\nfunction updateGraphClock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('pt-BR')}\nfunction syncGraphRest(){\n  var paused=document.documentElement.hasAttribute('data-renderer-animations-paused')||document.hidden;\n  if(paused===graphResting)return;\n  var prior=graphResting;graphResting=paused;graphRestEpoch++;\n  restTimers.forEach(clearInterval);restTimers=[];pollTimer=null;\n  if(paused){graph.pauseAnimation()}\n  else{\n    if(prior!==null)graph.resumeAnimation();\n    updateGraphClock();pulse();updateSectorLabels();void poll();\n    pollTimer=setInterval(poll,3000);restTimers=[pollTimer,setInterval(pulse,60),setInterval(updateSectorLabels,600),setInterval(updateGraphClock,1000)];\n  }\n  document.documentElement.dataset.cdGraphRest=paused?'paused':'running';\n}\ntry{initGraph();applyView(currentView);window.addEventListener('centraldark:visual-rest',syncGraphRest);document.addEventListener('visibilitychange',syncGraphRest);window.addEventListener('pagehide',function(){restTimers.forEach(clearInterval);restTimers=[];graphResting=true;graphRestEpoch++;graph.pauseAnimation()});syncGraphRest()}catch(e){setError(e.message||e)}";
   const normalizedHtml = html.replace(/\r\n/g, "\n");
-  if (normalizedHtml.split(originalTimers).length !== 2) throw new Error("Contrato de descanso do Grafo mudou");
+  if (normalizedHtml.split(originalTimers).length !== 2) {throw new Error("Contrato de descanso do Grafo mudou");}
   return normalizedHtml.replace(originalTimers, () => restTimers);
 }

@@ -162,11 +162,6 @@ def _check(home: Path, row, entry, plugin: str, enabled: list, disabled: list, t
     return failures
 
 
-@pytest.fixture(scope="module")
-def _bundled_manifest_cache():
-    return {}
-
-
 def check_plugin_list_readers(tmp_path, monkeypatch, plugin, bundled_manifest_cache):
     import hermes_constants
     import hermes_yaml as yaml
