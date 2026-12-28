@@ -1,14 +1,16 @@
+import './control-room-support.css'
+
+import { host } from '@hermes/plugin-sdk'
+import { cva, type VariantProps } from 'class-variance-authority'
 import type { LucideIcon } from 'lucide-react'
 import { Activity, ArrowRight, Palette, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock3, Copy, CreditCard, FileText, Headphones, Info, Monitor, Pencil, Play, Plus, Search, Settings2, ShieldCheck, Star, Ticket, UserPlus, Users, X, Zap } from 'lucide-react'
+import { Slot } from 'radix-ui'
 import * as React from 'react'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
-import { cn } from '@/lib/utils'
-import { host } from '@hermes/plugin-sdk'
-import { openCommandPalette } from '@/store/command-palette'
+
 import { NotificationBell } from '@/app/discovery/notification-tray'
-import './control-room-support.css'
+import { cn } from '@/lib/utils'
+import { openCommandPalette } from '@/store/command-palette'
 
 type NativeStyle = CSSProperties & Record<`--${string}`, string | number>;
 type Navigate = (target: string) => void
@@ -203,7 +205,7 @@ function SupportTopTools({ onNavigate, accent, onAccent }: { onNavigate: Navigat
     const outside = (event: PointerEvent) => {
       if (!(event.target instanceof Node && rootRef.current?.contains(event.target))) {setOpen(null);}
     };
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(null); };
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") {setOpen(null);} };
     document.addEventListener("pointerdown", outside);
     window.addEventListener("keydown", escape);
     return () => { document.removeEventListener("pointerdown", outside); window.removeEventListener("keydown", escape); };
@@ -250,9 +252,9 @@ export function SupportPage() {
   });
   useEffect(() => { try { localStorage.setItem("centraldark.cockpit.pele", accent); } catch { /* retain in-memory state */ } }, [accent]);
   const returnToControl = () => host.navigate('/sala-de-controle')
-  return <section className="cdos-support-host cdos-support-page cdos-page" data-pele-cockpit={accent} aria-label="Atendimento">
+  return <section aria-label="Atendimento" className="cdos-support-host cdos-support-page cdos-page" data-pele-cockpit={accent}>
     <header className="cdos-breadcrumb">
-      <button className="cdos-support-return" aria-label="Voltar à Sala de Controle" title="Voltar à Sala de Controle" onClick={returnToControl} type="button">CENTRALDARK</button><b>/</b><strong>DISPOSITIVOS E ATENDIMENTO</strong>
+      <button aria-label="Voltar à Sala de Controle" className="cdos-support-return" onClick={returnToControl} type="button">CENTRALDARK</button><b>/</b><strong>DISPOSITIVOS E ATENDIMENTO</strong>
       <SupportTopTools accent={accent} onAccent={setAccent} onNavigate={returnToControl}/>
     </header>
     <div className="cdos-page-body" data-scrolls="">

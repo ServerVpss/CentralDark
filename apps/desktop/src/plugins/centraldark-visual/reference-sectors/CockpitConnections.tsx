@@ -1,7 +1,6 @@
 // @ts-nocheck
 import "./cockpit-connections.css";
 
-
 import {ExternalLink,KeyRound,Link2,ShieldCheck} from "lucide-react";
 import React from "react";
 
@@ -154,7 +153,7 @@ export default function Connections({onTab}: {onTab: (tab: string) => void}) {
         </div>
         <div className="connection-actions">
           <Button onClick={()=>onTab("Cofre / Credenciais")} variant="outline"><KeyRound size={16}/> Cofre</Button>
-          <Button disabled size="sm" variant="outline" title="Integração pendente">Abrir HUB <ExternalLink size={14}/></Button>
+          <Button aria-label="Abrir HUB · integração pendente" disabled size="sm" variant="outline">Abrir HUB <ExternalLink size={14}/></Button>
         </div>
       </CardContent>
     </Card>
@@ -163,12 +162,12 @@ export default function Connections({onTab}: {onTab: (tab: string) => void}) {
         <div><h3>Conexões do runtime</h3><p>O mesmo catálogo, contas e estado da área de conectores nativa. Selecione o mesmo perfil para consultar as mesmas conexões.</p></div>
         <label>Perfil<select disabled><option>Não conectado</option></select></label>
       </div>
-      <div className="connection-grid">{PROVIDERS.map(provider=><Card key={provider.key}><CardContent><div className="connection-hero-main"><span className="connection-emblem"><img alt="" width={24} height={24} src={provider.logo}/></span><div><strong>{provider.name}</strong><p>{provider.desc}</p><small>Integração pendente</small></div></div></CardContent></Card>)}</div>
+      <div className="connection-grid">{PROVIDERS.map(provider=><Card key={provider.key}><CardContent><div className="connection-hero-main"><span className="connection-emblem"><img alt="" height={24} src={provider.logo} width={24}/></span><div><strong>{provider.name}</strong><p>{provider.desc}</p><small>Integração pendente</small></div></div></CardContent></Card>)}</div>
     </div>
     <Card className="connection-foot"><CardContent className="connection-foot-inner"><ShieldCheck size={22}/><div><strong>Um runtime. Um estado de conexão por perfil.</strong><p>A autorização e os dados das contas permanecem no fluxo nativo; links externos não comprovam uma conexão.</p></div></CardContent></Card>
     <details className="cdos-runtime-provider-links">
       <summary>Painéis externos dos provedores (referências administrativas)</summary>
-      <div className="connection-grid">{PROVIDERS.map(provider=><Button disabled key={provider.key} variant="outline" title="Integração pendente"><span>{provider.name}</span><ExternalLink size={14}/></Button>)}</div>
+      <div className="connection-grid">{PROVIDERS.map(provider=><Button aria-label={provider.name + " · integração pendente"} disabled key={provider.key} variant="outline"><span>{provider.name}</span><ExternalLink size={14}/></Button>)}</div>
     </details>
   </section>;
 }

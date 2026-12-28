@@ -60,14 +60,14 @@ export function observeReleaseNews(rows: readonly ReleaseResult[], previous: Rel
   const baseline = new Map(previous)
   const news: ReturnType<typeof selectLauncherNews> = []
   for (const entry of selectLauncherNews(rows)) {
-    if (entry.item.prerelease) continue
+    if (entry.item.prerelease) {continue}
     const publishedAt = Date.parse(entry.item.publishedAt ?? '')
-    if (!Number.isFinite(publishedAt)) continue
+    if (!Number.isFinite(publishedAt)) {continue}
     const key = entry.source.repo
     const old = baseline.get(key)
     if (!old || publishedAt > old.publishedAt) {
       baseline.set(key, { tag: entry.item.tag, publishedAt })
-      if (old && old.tag !== entry.item.tag) news.push(entry)
+      if (old && old.tag !== entry.item.tag) {news.push(entry)}
     }
   }
   return { baseline, news }
@@ -87,15 +87,15 @@ export interface InstalledComponent {
 /** Numeric stable version relation only. Never equates version strings with commits or approval. */
 export function comparePublishedVersion(installed: string | null, published: string): 'newer' | 'same' | 'older' | 'unknown' {
   const parse = (value: string | null) => {
-    if (!value || value.length > 128 || !/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) return null
+    if (!value || value.length > 128 || !/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {return null}
     return value.replace(/^v/, '').split('.').map(part => BigInt(part))
   }
   const local = parse(installed), remote = parse(published)
-  if (!local || !remote) return 'unknown'
+  if (!local || !remote) {return 'unknown'}
   for (let i = 0; i < 3; i++) {
     const a = local[i], b = remote[i]
-    if (a === undefined || b === undefined) return 'unknown'
-    if (a !== b) return b > a ? 'newer' : 'older'
+    if (a === undefined || b === undefined) {return 'unknown'}
+    if (a !== b) {return b > a ? 'newer' : 'older'}
   }
   return 'same'
 }
@@ -104,11 +104,11 @@ export function comparePublishedVersion(installed: string | null, published: str
  * The Bot fork has issues disabled, so all review drafts use the OS issue ledger.
  * A subsequent PR belongs in the target fork, not in the upstream repository. */
 export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
-  if (source.kind !== 'upstream') return null
+  if (source.kind !== 'upstream') {return null}
   const destination = source.repo === 'NousResearch/hermes-agent' ? 'ServerVpss/CentralDark'
     : source.repo === 'nightly-labs/openbot' ? 'ServerVpss/Centraldark-OS-Bot' : null
   if (!destination || item.tag.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._+/-]*$/.test(item.tag)
-    || item.tag.includes('..') || item.tag.endsWith('/')) return null
+    || item.tag.includes('..') || item.tag.endsWith('/')) {return null}
   const ledger = 'https://github.com/ServerVpss/CentralDark/issues'
   const sourceRelease = 'https://github.com/' + source.repo + '/releases/tag/' + encodeURIComponent(item.tag)
   const title = '[Upstream] ' + source.repo + ' @ ' + item.tag
@@ -134,8 +134,8 @@ export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
   return {
     destination,
     releaseUrl: sourceRelease,
-    existingIssuesUrl: ledger + '?' + issueQuery,
-    existingPrsUrl: 'https://github.com/' + destination + '/pulls?' + prQuery,
-    draftIssueUrl: ledger + '/new?' + new URLSearchParams({ title, body }),
+    existingIssuesUrl: ledger + '?' + issueQuery.toString(),
+    existingPrsUrl: 'https://github.com/' + destination + '/pulls?' + prQuery.toString(),
+    draftIssueUrl: ledger + '/new?' + new URLSearchParams({ title, body }).toString(),
   }
 }

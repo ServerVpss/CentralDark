@@ -16,22 +16,23 @@ set -uo pipefail
 CLONE_DECK="/root/Multizap/apps/clone-deck"
 WABOT_ENV="/root/Multizap/secrets/wabot.env"
 LOG="/var/log/clone-deck-post-deploy.log"
-LOCKFILE="/tmp/clone-deck-post-deploy.lock"
 REV="/root/Multizap/revisoes/$(date +%Y%m%d-%H%M%S)/post-deploy-v4"
 RUN_ONCE_STATE="/root/Multizap/revisoes/run-once-state"
+LOCKFILE="$RUN_ONCE_STATE/clone-deck-post-deploy.lock"
 RUN065_STATUS="pulou"
 
 ts()  { date '+%Y-%m-%d %H:%M:%S'; }
 log() { echo "[$(ts)] $*" >> "$LOG" 2>/dev/null; echo "[$(ts)] $*"; }
 
 # Lock
+mkdir -p "$RUN_ONCE_STATE" || exit 1
 if ! mkdir "$LOCKFILE" 2>/dev/null; then
   log "❌ LOCK: post-deploy já em execução. Abortando."
   exit 1
 fi
-trap 'rm -rf "$LOCKFILE"' EXIT
+trap 'rmdir "$LOCKFILE"' EXIT
 
-mkdir -p "$REV"/{logs,diagnostico} "$RUN_ONCE_STATE"
+mkdir -p "$REV"/{logs,diagnostico}
 exec > >(tee -a "$REV/logs/execucao.log") 2>&1
 
 log "=== POST-DEPLOY v4 START ==="

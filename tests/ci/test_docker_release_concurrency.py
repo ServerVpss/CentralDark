@@ -31,3 +31,30 @@ def test_standalone_calls_keep_ref_or_pr_scoped_concurrency(event, pr, cancel):
     second = concurrency(run=102, event=event, pr=pr)
     assert first == second
     assert first == (f"docker-{pr or 'refs/heads/main'}-standalone", cancel)
+
+
+@pytest.mark.parametrize(
+    "head_repo,event,docker_changed,builds",
+    [
+        ("ServerVpss/CentralDark", "pull_request", True, True),
+        ("ServerVpss/CentralDark", "pull_request", False, False),
+        ("someone/fork", "pull_request", True, False),
+        ("ServerVpss/CentralDark", "push", True, False),
+    ],
+)
+def test_centraldark_docker_builds_only_for_affected_same_repository_prs(
+    head_repo, event, docker_changed, builds,
+):
+    jobs = workflow("docker.yml")["jobs"]
+    github = {
+        "repository": "ServerVpss/CentralDark",
+        "event_name": event,
+        "ref": "refs/heads/main",
+        "event": {"pull_request": {"head": {"repo": {"full_name": head_repo}}}},
+    }
+    needs = {"mode": {"result": "success", "outputs": {
+        "release": "false", "phase": "standalone", "build": str(docker_changed).lower(),
+    }}}
+    assert evaluate(jobs["build"]["if"], {}, needs, github=github) is builds
+    assert not evaluate(jobs["publish"]["if"], {}, needs, github=github)
+    assert not evaluate(jobs["release-publish-manifest"]["if"], {}, needs, github=github)

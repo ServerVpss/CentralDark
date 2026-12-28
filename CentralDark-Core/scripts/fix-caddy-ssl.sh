@@ -14,6 +14,7 @@ CADDYFILE="${CADDYFILE:-/etc/caddy/Caddyfile}"
 CRM_PORT="${CLONE_DECK_CRM_PORT:-3010}"
 PUBLIC_ROOT="${CLONE_DECK_PUBLIC_ROOT:-/var/www/multizap}"
 LOG_PREFIX="[fix-caddy]"
+SWAP_FILE=""
 
 say() { echo "${LOG_PREFIX} $*"; }
 
@@ -138,13 +139,13 @@ run_build "web" "$CLONE_DECK/apps/web"
 run_build "bot" "$CLONE_DECK/apps/bot"
 # CRM: build SSR pesado — ativar swap temporário se necessário
 ensure_swap_for_build() {
-  SWAP_FILE="/tmp/clone-deck-build-swap"
   SWAP_SIZE_MB=2048
   MEM_FREE=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
   SWAP_ACTIVE=$(swapon --show --noheadings 2>/dev/null | wc -l || echo 0)
 
   if [ "$MEM_FREE" -lt 3000 ] && [ "$SWAP_ACTIVE" -eq 0 ]; then
     say "RAM livre: ${MEM_FREE}MB — criando swap temporario de ${SWAP_SIZE_MB}MB para build CRM"
+    SWAP_FILE=$(mktemp "${TMPDIR:-/var/tmp}/clone-deck-build-swap.XXXXXX") || return 1
     dd if=/dev/zero of="$SWAP_FILE" bs=1M count=$SWAP_SIZE_MB status=none 2>/dev/null || return 1
     chmod 600 "$SWAP_FILE"
     mkswap "$SWAP_FILE" >/dev/null 2>&1 || return 1
@@ -154,8 +155,7 @@ ensure_swap_for_build() {
 }
 
 remove_temp_swap() {
-  SWAP_FILE="/tmp/clone-deck-build-swap"
-  if [ -f "$SWAP_FILE" ]; then
+  if [ -n "$SWAP_FILE" ] && [ -f "$SWAP_FILE" ]; then
     swapoff "$SWAP_FILE" 2>/dev/null || true
     rm -f "$SWAP_FILE" 2>/dev/null || true
     say "OK swap temporario removido"

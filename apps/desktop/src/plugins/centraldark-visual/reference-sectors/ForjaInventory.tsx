@@ -172,7 +172,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <div aria-busy={busy} aria-live="polite" className="mt-4">
         {selectedGroup && active === group && <p className="mb-2 text-xs text-primary">{selectedGroup.title} / {selectedView?.title ?? 'Visão completa'}</p>}
         {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
-        {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        {error && <p className="text-sm text-ds-danger" role="alert">{error}</p>}
         {discoveryOnly && activeObservation && (
           <div className="rounded-lg border border-border p-3">
             <p className="text-sm font-medium">{sections.find(row => row.id === activeObservation.id)?.title} · {activeObservation.status}</p>

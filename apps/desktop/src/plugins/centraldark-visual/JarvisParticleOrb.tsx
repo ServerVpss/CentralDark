@@ -3,6 +3,7 @@ import { Mic, MicOff, RefreshCw } from "lucide-react";
 // Source blob: 80ad32f7ade491421bd75cb3018663216197c862 (Casa, 29/11/2026).
 // Cross-package shared source consolidation remains a separate scope.
 import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+
 import { useNativeVisualRest } from "./native-visual-rest";
 const Button = ({ children, size, variant, ...props }: any) => <button {...props}>{children}</button>;
 
@@ -452,7 +453,7 @@ export function JarvisParticleOrb({
               </Button>
             </div>
             {micOn ? (
-              <p className="mt-1 text-amber-300">Desligue o microfone antes de trocar a entrada.</p>
+              <p className="mt-1 text-ds-warning">Desligue o microfone antes de trocar a entrada.</p>
             ) : null}
           </div>
           <Button
@@ -525,7 +526,7 @@ export function JarvisParticleOrb({
             </p>
           </details>
           {error ? (
-            <p className="text-xs text-amber-400" role="status">
+            <p className="text-xs text-ds-warning" role="status">
               {error}
             </p>
           ) : null}

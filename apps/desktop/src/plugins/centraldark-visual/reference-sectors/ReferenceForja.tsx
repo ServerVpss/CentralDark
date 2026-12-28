@@ -1,11 +1,13 @@
+ import "./reference-forja.css"
+
  // @ts-nocheck
  import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from "lucide-react"
- import { BrandMark } from "./reference-forja-brand"
- import { HackeryButton } from "./reference-forja-button"
- import "./reference-forja.css"
  import { useState } from "react"
+
  import ForjaInventory from "./ForjaInventory"
  import ForjaReleaseCatalog from "./ForjaReleaseCatalog"
+ import { BrandMark } from "./reference-forja-brand"
+ import { HackeryButton } from "./reference-forja-button"
 function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded }: {
   onForja: () => void
   onInstall: () => void
@@ -21,7 +23,7 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded
         <aside aria-label="Notícias / Releases" className="centraldark-launcher-news">
           <header className="centraldark-launcher-news-head">
             <span><Newspaper aria-hidden="true" size={15} /> Notícias / Releases</span>
-            <button aria-label="Consultar notícias" disabled title="Consultar notícias"
+            <button aria-label="Consultar notícias" disabled
               type="button"><RefreshCw size={15} /></button>
           </header>
           <div aria-busy={loading} aria-live="polite" className="centraldark-launcher-news-content">

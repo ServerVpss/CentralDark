@@ -966,3 +966,38 @@ ULTIMO_PASS: "19/19 testes focais e 14/14 testes OAuth/HTTP em cada alvo src e d
 NEXT_CURSOR: "Reconciliar o HEAD antes de publicação autorizada. Conferir os dois conectores e o retorno de uma chamada permitida e uma negada."
 FIXED_POINT: "PENDENTE publicação e prova no runtime real."
 ```
+
+
+### RASTRO — Correções de CI e build Docker da PR #2332
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-CI-CORRECOES-20261228"
+FINDING_ID: "CD-PR2332-DOCKER-GUARDS-DESKTOP"
+DATA_ISO: "2026-12-28T05:36:20+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "GitHub Actions, guardas do repositório e Desktop Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "14b4b3fbfff759e5c693849fef5da1eb6c1a7c39"
+BLOB_SHA: "PENDENTE: este recibo inclui vários arquivos com prova Git no commit da PR"
+ARQUIVO: ".github/workflows/docker.yml; contributors/emails; CentralDark-Core/scripts; apps/desktop/src"
+LINHA: "Condição de build Docker, caminhos temporários e contratos de acessibilidade/i18n Desktop"
+DESCOBERTA: "O CI anterior falhou em guardas, catálogo e duas frações de JS/TS. Os jobs Docker ficaram pulados."
+HIPOTESE: "Reconciliar os consumidores e fixtures com o runner e os contratos nativos do Hermes."
+CAUSA: "O build Docker filtrava o repo oficial; caminhos temporários fixos e autoria da automação bloqueavam guardas; fixtures ignoravam PT-BR e UI local violava regras de status e acessibilidade."
+BASELINE_T0: "CI do HEAD 14b4b3f: quatro jobs com falhas observadas e veredito agregado pendente."
+MENOR_DELTA: "Permitir build de PR interna com mudança Docker, conservar guards de publicação, resolver scratch e autoria, corrigir fixtures e consumidores Desktop. Retirar da revisão a edição alheia ao escopo em referência de segurança, igualando esse arquivo à MAIN."
+TESTE: "28 testes Docker e runner; 137 testes Desktop focais; 43 testes de navegação e guardas UI. Shell parse e resolvedor de autoria aprovados."
+RESULTADO_T1: "Primeiro lote validado localmente. Novo CI decide os jobs de integração e build ARM64."
+CONTRAPROVA: "PR externa, alteração sem impacto Docker e push do fork permanecem fora da build local desta regra; publicação permanece bloqueada."
+EVIDENCIA_SHA256: "e9ae4416461acb72948926f8a2cfaa367a97f7a8a73c4aaea2a004c08c129075"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52229356701 ; atividade de push autenticada no GH CLI da Casa comprova a conta responsável pela automação."
+STATUS: "APROVADO no escopo focal de bancada. CI geral pendente."
+DEPENDENCIAS: "GitHub Actions, runner nativo ARM64, contratos de sandbox, catálogo e Desktop."
+ULTIMO_PASS: "28 testes Docker/runner, 137 Desktop focais e 43 de navegação/guardas de interface."
+NEXT_CURSOR: "Conferir build ARM64 e CI no novo SHA. Medir o corpus de identidade de plugins dividido e migrar imports internos restantes da casca."
+FIXED_POINT: "PENDENTE CI geral."
+```
