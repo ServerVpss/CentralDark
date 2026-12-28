@@ -211,7 +211,7 @@ stdenv.mkDerivation {
 
     # XDG launcher entry
     mkdir -p $out/share/applications $out/share/icons/hicolor/1024x1024/apps
-    install -m 0644 ${generatedIcons}/apps/desktop/assets/icon.png \
+    install -m 0644 ${generatedIcons}/apps/desktop/public/apple-touch-icon.png \
       $out/share/icons/hicolor/1024x1024/apps/hermes.png
     export PYTHONPATH=$(mktemp -d)
     cp ${../hermes_cli/linux_desktop_entry.py} "$PYTHONPATH/linux_desktop_entry.py"
