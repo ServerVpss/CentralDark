@@ -9,6 +9,36 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+
+# The stable Windows originals are an input of the existing Nix icon
+# derivation, and the Linux launcher must use the same generated window PNG.
+# Check this before expensive rendering or a Nix build; the native Nix
+# frontend-icons gate still checks decoded pixels in the built packages.
+check_nix_icon_contract() {
+    if ! awk '
+        /^[[:space:]]*fileset[[:space:]]*=[[:space:]]*lib\.fileset\.unions[[:space:]]*\[/ { in_fileset=1; next }
+        in_fileset && /^[[:space:]]*\];/ { in_fileset=0 }
+        in_fileset && /^[[:space:]]*\.\.\/assets\/centraldark-windows[[:space:]]*$/ { found=1 }
+        END { exit !found }
+    ' nix/icons.nix; then
+        echo "::error file=nix/icons.nix::Nix icon fileset must include assets/centraldark-windows (64 approved originals)." >&2
+        return 1
+    fi
+    if ! awk '
+        /^[[:space:]]*install -m 0644 \$\{generatedIcons\}\/apps\/desktop\/public\/apple-touch-icon\.png[[:space:]]*\\[[:space:]]*$/ { source=1; next }
+        source { if ($0 ~ /^[[:space:]]*\$out\/share\/icons\/hicolor\/1024x1024\/apps\/hermes\.png[[:space:]]*$/) found=1; source=0 }
+        END { exit !found }
+    ' nix/desktop.nix; then
+        echo "::error file=nix/desktop.nix::Nix launcher must use the same generated apple-touch-icon.png as the desktop window." >&2
+        return 1
+    fi
+    echo "Nix icon packaging contract: PASS"
+}
+check_nix_icon_contract
+if [ "${1:-}" = --nix-contract-only ]; then
+    exit 0
+fi
+
 # Build identity recolours the desktop icons; the committed ones carry none.
 export HERMES_PAYLOAD_TAG='' HERMES_BUILD_COMMIT=''
 if [ "${GITHUB_ACTIONS:-}" = true ]; then
