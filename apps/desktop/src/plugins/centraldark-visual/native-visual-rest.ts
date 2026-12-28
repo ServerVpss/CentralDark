@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useSyncExternalStore, type RefObject } from 'react'
-import { usePaneVisible } from '@/components/pane-shell/pane-visibility'
-import { RENDERER_ANIMATIONS_PAUSED_ATTRIBUTE as ATTR } from '@/lib/renderer-loop-pause'
+import { RENDERER_ANIMATIONS_PAUSED_ATTRIBUTE as ATTR, usePaneVisible } from '@hermes/plugin-sdk'
+import { type RefObject, useCallback, useEffect, useSyncExternalStore } from 'react'
 
 // Consume the native renderer's existing pause state, plus its pane visibility.
 // This adapter does not own power policy or change the agent's execution state.
@@ -36,12 +35,12 @@ export const FRAME_REST_HEAD = '<style>:root[data-renderer-animations-paused] *,
   const sync = () => {
     const paused = parentPaused || document.hidden
     const root = document.documentElement
-    if (root.hasAttribute(attr) === paused) return
+    if (root.hasAttribute(attr) === paused) {return}
     root.toggleAttribute(attr, paused)
     window.dispatchEvent(new Event('centraldark:visual-rest'))
   }
   window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.data?.type !== 'centraldark:visual-rest' || typeof event.data.paused !== 'boolean') return
+    if (event.source !== window.parent || event.data?.type !== 'centraldark:visual-rest' || typeof event.data.paused !== 'boolean') {return}
     parentPaused = event.data.paused
     sync()
   })

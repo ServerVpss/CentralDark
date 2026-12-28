@@ -124,6 +124,9 @@ assets/*
 !assets/dmg-volume.png
 !assets/backgrounds/
 !assets/backgrounds/**
+# The native icon generator also verifies our original stable Windows icons.
+!assets/centraldark-windows/
+!assets/centraldark-windows/**
 infographic/
 
 # Plugin-level docs (hermes-achievements ships docs/ but the runtime doesn't read them)

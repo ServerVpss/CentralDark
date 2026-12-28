@@ -1769,6 +1769,11 @@ export { writeClipboardText } from '@/lib/clipboard'
  *  it instead of the page's markup wherever an error's text is shown inline. */
 export { errorPageText } from '@/lib/error-page-text'
 export { openExternalLink } from '@/lib/external-link'
+
+/** Native UI scheduling and visibility for bundled and loaded plugin views. */
+export { usePaneVisible } from '@/components/pane-shell/pane-visibility'
+export { useViewedInterval } from '@/hooks/use-viewed-interval'
+export { RENDERER_ANIMATIONS_PAUSED_ATTRIBUTE } from '@/lib/renderer-loop-pause'
 /** THE confirm flow for guarded model switches — when a gateway model-switch
  *  RPC answers `confirm_required` (data-policy / expensive-model guard),
  *  route it through this shared applier instead of forking a per-surface
