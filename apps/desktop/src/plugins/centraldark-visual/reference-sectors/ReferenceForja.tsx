@@ -1,22 +1,19 @@
- import "./reference-forja.css"
+import "./reference-forja.css"
 
- // @ts-nocheck
- import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from "lucide-react"
- import { useState } from "react"
+import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from "lucide-react"
+import { useState } from "react"
 
- import ForjaInventory from "./ForjaInventory"
- import ForjaReleaseCatalog from "./ForjaReleaseCatalog"
- import { BrandMark } from "./reference-forja-brand"
- import { HackeryButton } from "./reference-forja-button"
+import ForjaInventory from "./ForjaInventory"
+import ForjaReleaseCatalog from "./ForjaReleaseCatalog"
+import { BrandMark } from "./reference-forja-brand"
+import { HackeryButton } from "./reference-forja-button"
 function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded }: {
-  onForja: () => void
+ onForja: () => void
   onInstall: () => void
   onCatalog: () => void
   installLabel: string
   embedded: boolean
 }) {
-  const loading=false,news=[],featured=null,answered=0,native=false,simulated=false;
-  const setLoading=()=>{},setRefresh=()=>{},dateLabel=()=> "Sem consulta";
   return (
     <section aria-label="Central de instalações" className="centraldark-launcher">
       <div className="centraldark-launcher-grid">
@@ -26,25 +23,8 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded
             <button aria-label="Consultar notícias" disabled
               type="button"><RefreshCw size={15} /></button>
           </header>
-          <div aria-busy={loading} aria-live="polite" className="centraldark-launcher-news-content">
-            {loading ? <p className="centraldark-launcher-muted">Consultando publicações...</p> : featured ? (
-              <>
-                <p className="centraldark-launcher-kicker">{featured.source.kind === 'fork' ? 'RELEASE PRÓPRIO' : 'UPSTREAM · REFERÊNCIA'} · {dateLabel(featured.item.publishedAt)}</p>
-                <h2>{featured.source.name}</h2>
-                <p className="centraldark-launcher-feature-tag">{featured.item.tag}</p>
-                <p className="centraldark-launcher-muted">{featured.item.prerelease ? 'Pré-release' : 'Release estável'} publicado. {featured.source.kind === 'upstream' ? 'Referência para avaliação do fork.' : 'Consulte os detalhes e a origem na central.'}</p>
-                <button className="centraldark-launcher-link" onClick={onCatalog} type="button">Ver release <ArrowRight aria-hidden="true" size={15} /></button>
-                {news.length > 1 && <div className="centraldark-launcher-recent">
-                  <p className="centraldark-launcher-kicker">MAIS NOVIDADES</p>
-                  {news.slice(1, 4).map(({ source, item }) => (
-                    <button className="centraldark-launcher-news-item" key={source.repo} onClick={onCatalog} type="button">
-                      <span><strong>{source.name}</strong><small>{item.tag} · {source.kind === 'fork' ? 'Próprio' : 'Upstream'}</small></span>
-                      <ArrowRight aria-hidden="true" size={15} />
-                    </button>
-                  ))}
-                </div>}
-              </>
-            ) : <p className="centraldark-launcher-muted">{answered ? 'Nenhuma publicação disponível nas fontes respondidas.' : 'Consulta de publicações não realizada nesta prévia.'}</p>}
+          <div aria-live="polite" className="centraldark-launcher-news-content">
+            <p className="centraldark-launcher-muted">Consulta de publicações não realizada nesta prévia.</p>
           </div>
           <button className="centraldark-launcher-link centraldark-launcher-news-all" onClick={onCatalog} type="button">Todas as publicações <ArrowRight aria-hidden="true" size={15} /></button>
         </aside>
@@ -57,18 +37,17 @@ function LauncherWelcome({ onForja, onInstall, onCatalog, installLabel, embedded
             <h1>CENTRALDARK-OS</h1>
             <p className="centraldark-launcher-subtitle">Um único ponto de entrada para instalar, inventariar e gerenciar seu ambiente.</p>
             <div className="centraldark-launcher-actions">
-              <HackeryButton className="centraldark-launcher-primary" disabled={!embedded && !native && !simulated}
+              <HackeryButton className="centraldark-launcher-primary" disabled={!embedded}
                 label={<><Download aria-hidden="true" size={16} /> {installLabel}</>} onClick={onInstall} />
               <HackeryButton label={<><Boxes aria-hidden="true" size={16} /> Inventário / DEV CASA</>} onClick={onForja} />
               <HackeryButton label={<><Layers aria-hidden="true" size={16} /> Central de releases</>} onClick={onCatalog} />
             </div>
-            {!embedded && (native || simulated) && null}
           </div>
         </div>
       </div>
       <footer className="centraldark-launcher-dock">
-        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / DEV CASA' : native ? 'Instalador nativo' : simulated ? 'Simulação DEV' : 'Prévia web'}</strong></div>
-        <div aria-live="polite"><span>PUBLICAÇÕES</span><strong>{loading ? 'Consultando...' : 'Não consultadas'}</strong></div>
+        <div><span>AMBIENTE</span><strong>{embedded ? 'Harness / DEV CASA' : 'Prévia web'}</strong></div>
+        <div aria-live="polite"><span>PUBLICAÇÕES</span><strong>Não consultadas</strong></div>
         <div><span>VERSÕES INSTALADAS</span><strong>Inventário a validar</strong></div>
       </footer>
     </section>

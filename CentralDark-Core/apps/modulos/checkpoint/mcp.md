@@ -1001,3 +1001,38 @@ ULTIMO_PASS: "28 testes Docker/runner, 137 Desktop focais e 43 de navegação/gu
 NEXT_CURSOR: "Conferir build ARM64 e CI no novo SHA. Medir o corpus de identidade de plugins dividido e migrar imports internos restantes da casca."
 FIXED_POINT: "PENDENTE CI geral."
 ```
+
+
+### RASTRO — Tempo limite do teste de identidade no catálogo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-CATALOG-FILE-TIMEOUT-20261228"
+FINDING_ID: "CD-PLUGIN-IDENTITY-CATALOG-SPLIT"
+DATA_ISO: "2026-12-28T05:39:47+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Suíte de catálogo e identidade de plugins Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "e27e98b3ff19d156ad3cb1d297c70ad97e7d3fb8"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "tests/hermes_cli/test_plugin_identity_property.py"
+LINHA: "Parametrização por plugin e distribuição entre dois arquivos"
+DESCOBERTA: "O job chegou a 1772 testes aprovados. O arquivo da propriedade foi encerrado aos 300 segundos depois de 18 dos 19 parâmetros."
+HIPOTESE: "Separar parâmetros independentes em dois arquivos preserva o corpus e permite ao executor nativo usar seu limite por arquivo."
+CAUSA: "Uma única unidade de trabalho superou o limite de 300 segundos com a suíte rodando em paralelo."
+BASELINE_T0: "Execução 52229356701, job 161513761451. A reprodução local do arquivo único levou 269,8 segundos."
+MENOR_DELTA: "Dividir os 19 parâmetros em conjuntos disjuntos de 10 e 9 com a mesma função de teste e 120 cenários por plugin. Corrigir a referência histórica a caminho temporário e a superfície Forja, que perdeu a diretiva anterior ao ordenar imports. A prévia agora declara diretamente o estado inativo já exibido."
+TESTE: "Runner nativo: 19/19, 10 em 131,1 segundos e 9 em 119,3 segundos. Ruff aprovado. O detector nativo do catálogo incluiu ambos os arquivos. Typecheck Desktop e 17/17 testes de acessibilidade e cores passaram."
+RESULTADO_T1: "Mesmo corpus executado com ambos os arquivos abaixo de 300 segundos em bancada."
+CONTRAPROVA: "Preservados critérios de identidade, ordem de precedência, casos de referência, contagem e limite do runner. Nenhuma atualização de engine, fixture de identidade ou relaxamento de gate."
+EVIDENCIA_SHA256: "20d918ae0568f14437ac93408a4756e11b186870e6c2e5e815eabc9533a1704a"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52229356701/job/161513761451"
+STATUS: "APROVADO localmente. Validação do catálogo no novo SHA pendente."
+DEPENDENCIAS: "Runner Hermes com timeout por arquivo e descoberta automática pelo catálogo."
+ULTIMO_PASS: "19/19 sob o runner nativo, 131,1 segundos de tempo total."
+NEXT_CURSOR: "Conferir o job de catálogo do novo HEAD e concluir a migração de imports da casca Desktop."
+FIXED_POINT: "PENDENTE CI agregado."
+```
