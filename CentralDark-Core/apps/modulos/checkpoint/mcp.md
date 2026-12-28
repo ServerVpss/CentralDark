@@ -1208,3 +1208,37 @@ ULTIMO_PASS: "Docker 4/4, Nix e as duas divisões JS/TS no SHA anterior. Valida�
 NEXT_CURSOR: "Conferir CI geral e Docker no novo SHA e fechar o resultado no mesmo rastro."
 FIXED_POINT: "PENDENTE: execução completa no novo SHA."
 ```
+
+### RASTRO — Limite do preparo SQLite no macOS
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-BROWSE-DURABILITY-DEADLINE-20261228"
+FINDING_ID: "CD-MAC-BROWSE-DURABILITY-SETUP-DEADLINE"
+DATA_ISO: "2026-12-28T07:27:16+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Reconciliador SQLite nativo do Hermes e teste de concorrência do gateway"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "66ba8396050e1129f1b37334f67f5cbe7056a2f0"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "persistence/sqlite/admin/_reconcile.py e tests/hermes_cli/test_browse_schema_drift.py"
+LINHA: "Limite de evolução durante configuração de durabilidade e início da transação"
+DESCOBERTA: "No macOS o gateway identificou a manutenção de leitura, aguardou cinco segundos e ainda encontrou o perfil bloqueado."
+HIPOTESE: "Retardar a máquina virtual do SQLite na fase de preparação para exercitar a lacuna no limite de tempo."
+CAUSA: "O SQLite executava as instruções de durabilidade antes de instalar o verificador do prazo. A espera do gateway podia vencer durante essa fase."
+BASELINE_T0: "macOS no run 52242983617. Reprodução com configuração de durabilidade lenta falhou localmente com o mesmo OwnershipConflict."
+MENOR_DELTA: "Instalar o verificador antes de qualquer SQL de durabilidade, conferir o prazo antes de abrir a transação e preservar as barreiras, o limite e o bloqueio exclusivo."
+TESTE: "Suíte de drift de schema, concorrência de montagem com preparo lento e DDL lento, contraprova de rollback e Ruff."
+RESULTADO_T1: "Validação local aprovada para preparo e DDL. Fila macOS do novo SHA pendente."
+CONTRAPROVA: "O teste verifica 503 recuperável, banco intacto, coluna ausente e reserva posterior pelo gateway dentro do contrato de espera."
+EVIDENCIA_SHA256: "5abb436b03b36685861234fe8da66968b74fc1f78b5c32487d4ac37ae64601f0"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52242983617/job/161557003375"
+STATUS: "APROVADO na verificação local. CI pendente."
+DEPENDENCIAS: "Limite nativo de browse do Hermes, barreiras de durabilidade SQLite e flock existente."
+ULTIMO_PASS: "Docker, JS/TS, catálogo, guardas e os seis lotes Python passaram no SHA anterior. Suíte de drift local passou."
+NEXT_CURSOR: "Acompanhar CI, com atenção ao macOS, e registrar o resultado final nesta mesma PR."
+FIXED_POINT: "PENDENTE: execução completa no novo SHA."
+```
