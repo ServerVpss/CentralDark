@@ -101,6 +101,17 @@ Docker isolado, sem rede: bytes do adaptador compilado e manifesto conferidos; d
 
 Releitura real dos dois domínios oficiais: discovery OAuth authorization-server anuncia mcp/admin, protected-resource anuncia apenas mcp. A sessão ChatGPT ainda tem role admin, scope mcp, admin_authorized=false. A divergência de metadados está provada; a causa da seleção do escopo pelo cliente não foi demonstrada. Não alterar consentimento nem escopos por inferência. O vínculo de serviço real permanece pendente após recusa explícita anterior do controle da ferramenta; não se repetiu aquela operação. Nenhum serviço reiniciado, nenhum segredo real transferido e nenhuma promoção da imagem nesta rodada. O candidato anterior e os contextos isolados estão preservados para rollback/continuidade. Próximo passo: autorização administrativa real e vínculo de serviço pelo mecanismo legítimo, depois promover somente MCP e repetir o teste autenticado no destino; inferência autônoma continua uma frente distinta.
 
+## Busca e execução MCP
+
+No dispatcher `mcp_admin_call`, a ferramenta `hermes_delegar_tarefa` expõe duas ações de integração com o Gateway.
+
+| Ação | Entrada | Rota nativa |
+| --- | --- | --- |
+| `buscar` | `query` opcional para listar, ou `name` exato para obter descrição e schema sanitizado | `GET /v1/mcp/tools` ou `GET /v1/mcp/tools/{tool_name}` |
+| `executar` | `name` exato e `arguments` autorizados para a operação | `POST /v1/mcp/tools/read` |
+
+A busca retorna metadados do perfil default. A execução conserva as restrições dos pilotos EasyPanel e da leitura MCP sem argumentos, verificadas pelo Gateway antes da chamada. Use `buscar` em chamadas antes feitas com `descobrir` ou `descrever`. Use `executar` em chamadas antes feitas com `executar_leitura`, com o mesmo nome e os mesmos argumentos.
+
 ## CONTINUIDADE — Gateway Integral — 27/12/2026
 
 Estado de bancada, não publicação nem deploy. CHEFE definiu a porta única MC-ADMIN → Gateway Hermes nativo: descoberta dinâmica das conexões autorizadas por perfil, sem criar provider EasyPanel paralelo, duplicar MCPs ou reautorizar o cliente. A integração existente `hermes_delegar_tarefa` continua como owner do adapter, delegação e consulta de recibo continuam distintas de chamadas diretas.

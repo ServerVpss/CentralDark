@@ -931,3 +931,38 @@ ULTIMO_PASS: "MCP STDIO DEV real e commit ab6670bbadd139624f9c66d94a6a7fb9aee26c
 NEXT_CURSOR: "Conferir execu??o CI no SHA publicado, corrigir somente nova falha real, promover pelo fluxo vigente quando todos checks requeridos passarem."
 FIXED_POINT: "PENDENTE CI e promo??o MAIN; diagn?stico MCP STDIO comprovado em DEV."
 ```
+
+
+### RASTRO — Busca e execução MCP no Gateway nativo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-BUSCAR-EXECUTAR-20261228"
+FINDING_ID: "CD-GATEWAY-DUAS-ACOES"
+DATA_ISO: "2026-12-28T05:02:13+00:00"
+AGENTE: "Codex"
+OWNER: "CentralDark MCP e Gateway nativo Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226 (base do candidato local)"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "acf7f06c06eb3a451e3dfd9d84b7a9056dc933df"
+BLOB_SHA: "b1967b6c52a34087491b57c349e700f357d180e6"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "inputSchema, classifyInvocation e handler no adaptador existente."
+DESCOBERTA: "MAIN e PR expõem descobrir, descrever e executar_leitura no mesmo blob do adaptador."
+HIPOTESE: "Acoplar descrição à busca por nome e conservar o caminho nativo de execução com as autorizações existentes."
+CAUSA: "A listagem e o detalhe do catálogo nativo estavam mapeados para ações separadas do dispatcher."
+BASELINE_T0: "OAuth HTTP isolado no HEAD da PR passou 14/14 antes do delta."
+MENOR_DELTA: "Buscar sem filtro ou com query lista, buscar com name retorna detalhe sanitizado, executar usa o mesmo endpoint e as mesmas regras por operação. Atualização de src, dist, manifesto, testes e documentação do owner."
+TESTE: "Build do adaptador PASS, testes focais 19/19 em src e 19/19 em dist, suíte OAuth/HTTP 14/14 em src e 14/14 em dist com Gateway simulado e servidor MCP real local."
+RESULTADO_T1: "Candidato local com duas ações de integração e mesmas operações autorizadas."
+CONTRAPROVA: "As três ações antigas, busca ambígua, argumentos indevidos, perfil forjado, ausência de escopo admin e negativa nativa foram rejeitados. Delegação, recibos e consentimento exercitados pelas regressões."
+EVIDENCIA_SHA256: "a07cbfeeb004ec4bbc60ce6794eb7b4254d381e03d81891f067b81693682faba"
+RECIBO: "PENDENTE: candidato local, sem commit remoto ou comentário nesta rodada."
+STATUS: "APROVADO em bancada. Publicação e runtime produtivo pendentes."
+DEPENDENCIAS: "Dispatcher administrativo, consentimento OAuth e rotas existentes do Gateway nativo no perfil default."
+ULTIMO_PASS: "19/19 testes focais e 14/14 testes OAuth/HTTP em cada alvo src e dist."
+NEXT_CURSOR: "Reconciliar o HEAD antes de publicação autorizada. Conferir os dois conectores e o retorno de uma chamada permitida e uma negada."
+FIXED_POINT: "PENDENTE publicação e prova no runtime real."
+```

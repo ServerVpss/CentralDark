@@ -43,6 +43,8 @@ if (process.env.CD_ACCOUNT_TEST_CHILD === "1") {
             const fixture = JSON.parse(readFileSync(process.env.CD_ACCOUNT_FIXTURE, "utf8"));
             if (fixture.hermesAuthRejected) return Response.json({}, {status:401});
             if (url.pathname === "/v1/mcp/tools") return Response.json({object:"hermes.tools",profile:"default",tools:[{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown"}],truncated:false});
+            if (url.pathname === "/v1/mcp/tools/easypanel_search_procedures")
+                return Response.json({object:"hermes.tool",profile:"default",tool:{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown",description:"Consulta procedimentos",parameters:{type:"object",properties:{query:{type:"string",default:"fixture-private"}}}}});
             if (url.pathname === "/v1/capabilities")
                 return Response.json({endpoints:{runs:"/v1/runs"},fixture:true});
             return Response.json({}, {status:404});
@@ -338,14 +340,20 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.equal((await call(adminPersonal,"mcp_admin_call",jarvisRun)).body.result.isError,true);
             assert.equal(decode(await call(admin,"mcp_admin_call",jarvisRun)).status,"HERMES_NATIVE_JARVIS_KEY_REQUIRED");
             assert.equal(decode(await call(admin,"mcp_admin_call",{...jarvisRun,input:{acao:"consultar_jarvis",run_id:"bad"}})).ok,false);
-            const discovery={tool:"hermes_delegar_tarefa",input:{acao:"descobrir",query:"easypanel"}};
+            const discovery={tool:"hermes_delegar_tarefa",input:{acao:"buscar",query:"easypanel"}};
             assert.equal((await call(adminPersonal,"mcp_admin_call",discovery)).body.result.isError,true);
             const discovered=await call(admin,"mcp_admin_call",discovery);
             assert.equal(discovered.body.result.isError,false);
             assert.equal(decode(discovered).status,"HERMES_NATIVE_TOOLS_DISCOVERED");
             assert.equal(decode(discovered).effectVerified,false);
             assert.equal(decode(discovered).tools[0].classification,"unknown");
-            const pilot={tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}}};
+            const detail={...discovery,input:{acao:"buscar",name:"easypanel_search_procedures"}};
+            assert.equal((await call(adminPersonal,"mcp_admin_call",detail)).body.result.isError,true);
+            const described=decode(await call(admin,"mcp_admin_call",detail));
+            assert.equal(described.status,"HERMES_NATIVE_TOOL_DESCRIBED");
+            assert.equal(described.effectVerified,false);
+            assert.deepEqual(described.tool.parameters,{type:"object",properties:{query:{type:"string"}}});
+            const pilot={tool:"hermes_delegar_tarefa",input:{acao:"executar",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}}};
             assert.equal((await call(adminPersonal,"mcp_admin_call",pilot)).body.result.isError,true);
             const execution=await call(admin,"mcp_admin_call",pilot);
             assert.equal(execution.body.result.isError,false);
@@ -353,7 +361,7 @@ test("OAuth accounts on the actual HTTP entrypoint: role, scope, token exchange,
             assert.deepEqual(decode(execution).matches,[{name:"listProjects",risk:"query",destructive:false}]);
             const wrong=await call(admin,"mcp_admin_call",{...pilot,input:{...pilot.input,profile:"sol"}});
             assert.equal(decode(wrong).ok,false);
-            const listProjects={tool:"hermes_delegar_tarefa",input:{acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}}};
+            const listProjects={tool:"hermes_delegar_tarefa",input:{acao:"executar",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}}};
             assert.equal((await call(adminPersonal,"mcp_admin_call",listProjects)).body.result.isError,true);
             const projects=await call(admin,"mcp_admin_call",listProjects);
             assert.equal(projects.body.result.isError,false);

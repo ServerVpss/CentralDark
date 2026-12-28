@@ -19,11 +19,10 @@ const canonicalJarvisBotChat = session => !!session && typeof session === "objec
   !Array.isArray(session) && typeof session.id === "string" && session.id.length === 70 && /^local-[0-9a-f]{64}$/.test(session.id) &&
   session.title === "Bot Chat" && session.source === "local" &&
   session.archived === false && session.hidden === true;
-const DISCOVERY_ACTIONS = new Set(["descobrir", "descrever"]);
 const PILOT_NAME = "mcp__EASYPANEL_MCP__search_procedures";
 const PILOT_MATCHES = new Set(["listProjects", "listProjectsAndServices", "listPorts", "listMounts", "listVolumeMounts"]);
 function exactReadPilot(input) {
-  if (!input || typeof input !== "object" || input.acao !== "executar_leitura" ||
+  if (!input || typeof input !== "object" || input.acao !== "executar" ||
       input.name !== PILOT_NAME || Object.keys(input).length !== 3) return false;
   const args = input.arguments;
   return !!args && typeof args === "object" && !Array.isArray(args) &&
@@ -32,7 +31,7 @@ function exactReadPilot(input) {
 const PROJECTS_NAME = "mcp__EASYPANEL_MCP__execute_query";
 const PROJECT_NAME = /^[A-Za-z0-9_-]{1,64}$(?![\s\S])/;
 function exactProjectsRead(input) {
-  if (!input || typeof input !== "object" || input.acao !== "executar_leitura" ||
+  if (!input || typeof input !== "object" || input.acao !== "executar" ||
       input.name !== PROJECTS_NAME || Object.keys(input).length !== 3) return false;
   const args = input.arguments;
   return !!args && typeof args === "object" && !Array.isArray(args) &&
@@ -57,7 +56,7 @@ function exactDynamicGatewayRead(input) {
     if (Object.keys(fields).length !== 3 ||
         !["acao", "name", "arguments"].every(key => Object.hasOwn(fields, key) &&
           fields[key].enumerable && Object.hasOwn(fields[key], "value"))) return false;
-    return input.acao === "executar_leitura" && typeof input.name === "string" &&
+    return input.acao === "executar" && typeof input.name === "string" &&
       input.name.length <= 64 && /^mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+$(?![\s\S])/.test(input.name) &&
       // Preserve the independently approved EasyPanel pilot boundary.
       !input.name.startsWith("mcp__EASYPANEL_MCP__") &&
@@ -180,7 +179,7 @@ function receiptRun(cfg, ctx, receipt) {
   return timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(expected, "hex")) ? runId : null;
 }
 const inputSchema = z.object({
-  acao: z.enum(["status", "status_jarvis", "consultar_jarvis", "delegar", "consultar", "descobrir", "descrever", "executar_leitura"]).default("delegar"),
+  acao: z.enum(["status", "status_jarvis", "consultar_jarvis", "delegar", "consultar", "buscar", "executar"]).default("delegar"),
   query: z.string().max(128).optional(),
   name: z.string().regex(TOOL_NAME).optional(),
   arguments: z.record(z.string(), z.unknown()).optional(),
@@ -198,30 +197,33 @@ const inputSchema = z.object({
     ctx.addIssue({ code: "custom", message: "Consultar Jarvis exige somente ação e run_id nativo exato." });
   if (v.acao === "status_jarvis" && !exactJarvisStatus(v))
     ctx.addIssue({ code: "custom", message: "Status Jarvis usa somente a ação e o perfil fixo do servidor." });
-  if (v.acao === "executar_leitura" && !authorizedGatewayRead(v))
+  if (v.acao === "executar" && !authorizedGatewayRead(v))
     ctx.addIssue({ code: "custom", message: "Leitura exige os pilotos exatos ou uma consulta MCP sem argumentos; o Gateway decide a autorização nativa exata." });
   if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
     ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estável." });
   if (v.acao === "delegar" && (v.entregarEm || v.autorizacoes?.length))
     ctx.addIssue({ code: "custom", message: "Callbacks externos e autorizações declaradas pelo cliente não são aceitos." });
-  if ((v.acao === "descrever" || v.acao === "executar_leitura") && !v.name)
-    ctx.addIssue({ code: "custom", message: "A ação exige o nome exato da ferramenta." });
+  if (v.acao === "buscar") {
+    const keys = v.name !== undefined ? ["acao", "name"] : v.query !== undefined ? ["acao", "query"] : ["acao"];
+    if (!exactKeys(v, keys))
+      ctx.addIssue({ code: "custom", message: "Buscar aceita somente query ou name, ou nenhum filtro." });
+  }
   if (v.acao === "consultar" && !v.recibo)
     ctx.addIssue({ code: "custom", message: "Consultar exige o recibo retornado na admissão." });
 });
 const DELEGATION_A2A_TOOL = {
   name: NAME,
-  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=consultar_jarvis com run_id para ler estado de RUN existente no Bot Chat Jarvis (não comprova efeito), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite as duas consultas EasyPanel exatas e consulta MCP sem argumentos somente quando o Gateway nativo comprova a autorização exata, o schema e a projeção de saúde. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+  description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=consultar_jarvis com run_id para ler estado de RUN existente no Bot Chat Jarvis (não comprova efeito), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use acao=buscar com query para listar metadados do Gateway do perfil default ou com name para retornar a descrição e o schema sanitizado. acao=executar admite as duas consultas EasyPanel exatas e consulta MCP sem argumentos somente quando o Gateway nativo comprova a autorização exata, o schema e a projeção de saúde. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
   inputSchema,
-  classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || exactJarvisRun(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || authorizedGatewayRead(input) }),
+  classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || exactJarvisRun(input) || input?.acao === "status" || input?.acao === "consultar" || input?.acao === "buscar" || authorizedGatewayRead(input) }),
   handler: async (raw, ctx) => {
     if (!adminContext(ctx)) return result(false, "ESCOPO_ADMIN_NECESSARIO");
     const parsed = inputSchema.safeParse(raw);
     if (!parsed.success) return result(false, "INPUT_INVALIDO");
     const input = parsed.data;
     // The fixed read endpoint independently enforces native owner policy; no generic mutation route.
-    if (input.acao === "executar_leitura" && !authorizedGatewayRead(input))
+    if (input.acao === "executar" && !authorizedGatewayRead(input))
       return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
     const cfg = config(exactJarvisStatus(input) || exactJarvisRun(input));
     if (cfg.error) return result(false, cfg.error);
@@ -334,8 +336,8 @@ const DELEGATION_A2A_TOOL = {
         proof: "GATEWAY_READ_EASYPANEL_LISTPROJECTS_NAMES_ONLY",
       });
     }
-    if (DISCOVERY_ACTIONS.has(input.acao)) {
-      const describe = input.acao === "descrever";
+    if (input.acao === "buscar") {
+      const describe = input.name !== undefined;
       const path = describe ? "/v1/mcp/tools/" + encodeURIComponent(input.name) :
         "/v1/mcp/tools?query=" + encodeURIComponent(input.query ?? "");
       const r = await request(cfg, path);
