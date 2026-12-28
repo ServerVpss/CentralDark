@@ -609,7 +609,7 @@ export async function handleAuthorize(req, res) {
             || /\/admin\/mcp(?:$|[?#])/.test(resource);
         const scope = isAdminResource
             ? (requestedScope && /\badmin\b/.test(requestedScope) ? requestedScope : "mcp admin")
-            : (requestedScope || "mcp");
+            : (requestedScope || (config.publicUrl === "https://admin.centralldark.com" ? "mcp admin" : "mcp"));
         const client = await resolveClientRegistration(client_id, redirect_uri);
         if (!client) {
             oauthError(res, 400, "invalid_client", "client_id desconhecido. Faça /register antes ou use Client ID Metadata Document compatível.");

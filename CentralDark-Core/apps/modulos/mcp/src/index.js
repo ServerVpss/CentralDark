@@ -654,7 +654,7 @@ function unauthorized(req, res, msg) {
     const rpcId = req.body && Object.prototype.hasOwnProperty.call(req.body, "id")
         ? req.body.id
         : null;
-    res.setHeader("WWW-Authenticate", `Bearer realm="mcp", resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource", scope="mcp"`);
+    res.setHeader("WWW-Authenticate", `Bearer realm="mcp", resource_metadata="${config.publicUrl}/.well-known/oauth-protected-resource", scope="${config.publicUrl === 'https://admin.centralldark.com' ? 'mcp admin' : 'mcp'}"`);
     res.status(401).json({
         jsonrpc: "2.0",
         error: { code: -32000, message: msg, data: { cid: req.cid } },
