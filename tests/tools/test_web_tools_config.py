@@ -432,10 +432,10 @@ class TestParallelClientConfig:
         fake_parallel.AsyncParallel = AsyncParallel
         sys.modules["parallel"] = fake_parallel
         # The fake parallel module above answers every SDK touch; the real
-        # lazy-dep gate (a version-pinned metadata check) must not refuse first
-        # on an install without the parallel extra.
+        # provisioning gate must not refuse first on an install without
+        # the parallel extra.
         self._lazy_gate_patch = patch(
-            "tools.lazy_deps.ensure", lambda *args, **kwargs: None
+            "plugins.web._common.lazy_ensure", lambda *args, **kwargs: None
         )
         self._lazy_gate_patch.start()
 
@@ -507,7 +507,7 @@ class TestExaClientConfig:
 
         fake_exa.Exa = Exa
         sys.modules["exa_py"] = fake_exa
-        self._lazy_gate_patch = patch("tools.lazy_deps.ensure", lambda *args, **kwargs: None)
+        self._lazy_gate_patch = patch("plugins.web._common.lazy_ensure", lambda *args, **kwargs: None)
         self._lazy_gate_patch.start()
 
     def teardown_method(self):

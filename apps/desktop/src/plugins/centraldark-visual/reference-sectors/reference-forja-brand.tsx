@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils'
+import { cn } from '@hermes/plugin-sdk'
 
 // CentralDark ROV brand vector. Geometry is intentionally symmetric around
 // (16,16); motion is applied only by the standalone installer hero styles.

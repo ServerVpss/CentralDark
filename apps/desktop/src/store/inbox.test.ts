@@ -1,5 +1,5 @@
 import { atom, type WritableAtom } from 'nanostores'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { dispatchNativeNotification, notify, requestGatewayForAgent } = vi.hoisted(() => ({
   dispatchNativeNotification: vi.fn(),
@@ -15,6 +15,7 @@ vi.mock('@/store/session', () => ({ $gatewayState: atom('open') }))
 vi.mock('@/store/native-notifications', () => ({ dispatchNativeNotification }))
 vi.mock('@/store/notifications', () => ({ notify }))
 
+import { getRuntimeI18nLocale, setRuntimeI18nLocale } from '@/i18n/runtime'
 import { $activeConnectionId as activeConnectionId } from '@/store/connections'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState } from '@/store/session'
@@ -63,6 +64,16 @@ beforeEach(() => {
   requestGatewayForAgent.mockReset()
 })
 
+// These assertions specify English wording; the application default remains PT-BR.
+let previousLocale: ReturnType<typeof getRuntimeI18nLocale>
+beforeEach(() => {
+  previousLocale = getRuntimeI18nLocale()
+  setRuntimeI18nLocale('en')
+})
+afterEach(() => {
+  setRuntimeI18nLocale(previousLocale)
+})
+
 describe('inbox store', () => {
   it('notifies only for unread runs that finish after the first list (the baseline)', async () => {
     // Launch: two unread results already waiting, one run still going.
@@ -81,7 +92,11 @@ describe('inbox store', () => {
     expect(notify).toHaveBeenCalledTimes(1)
     expect(notify.mock.calls[0][0].message).toContain('Open the Inbox')
     expect(dispatchNativeNotification).toHaveBeenCalledTimes(1)
-    expect(dispatchNativeNotification.mock.calls[0][0]).toMatchObject({ activate: '/inbox', global: true, kind: 'inbox' })
+    expect(dispatchNativeNotification.mock.calls[0][0]).toMatchObject({
+      activate: '/inbox',
+      global: true,
+      kind: 'inbox'
+    })
 
     // The same list again is not news.
     serveList([item('d'), item('c'), item('a'), item('b')])

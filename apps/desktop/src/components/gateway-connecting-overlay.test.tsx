@@ -32,7 +32,7 @@ import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
 function render(ui: React.ReactNode) {
   return renderUi(ui, {
     wrapper: ({ children }) => (
-      <I18nProvider initialLocale="en" configClient={null}>
+      <I18nProvider configClient={null} initialLocale="en">
         {children}
       </I18nProvider>
     )
@@ -383,7 +383,7 @@ it('renders the native opening copy in Portuguese without loading a gateway lang
 
   await act(async () => {
     renderUi(
-      <I18nProvider initialLocale="pt-br" configClient={null}>
+      <I18nProvider configClient={null} initialLocale="pt-br">
         <GatewayConnectingOverlay />
       </I18nProvider>
     )

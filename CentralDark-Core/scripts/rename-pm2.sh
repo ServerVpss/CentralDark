@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RENAME PM2: Nomes claros e profissionais
 # NÃO mexe em: recargas-server, webhook-recargas (protegidos)

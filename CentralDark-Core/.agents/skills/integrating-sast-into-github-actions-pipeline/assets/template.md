@@ -191,7 +191,7 @@ resource "github_branch_protection" "main" {
 ## SARIF Report Aggregation Script
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # aggregate-sarif.sh - Merge multiple SARIF files for unified upload
 set -euo pipefail
 

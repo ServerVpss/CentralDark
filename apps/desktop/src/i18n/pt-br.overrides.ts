@@ -1,6 +1,7 @@
 // Portuguese (Brazil): compiled non-string entries for the existing catalog.
 // Keep approved product-specific overrides in pt-br.ts, applied after these entries.
 import type { TranslationOverride } from '@hermes/shared/i18n'
+
 import type { Translations } from './types'
 
 export const ptBrTypedOverrides = {

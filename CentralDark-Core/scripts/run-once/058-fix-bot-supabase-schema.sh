@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 058: Correção Arquitetural do Cliente Supabase
 # Objetivo: Extirpar RLS Errors e tabelas 404, aplicando

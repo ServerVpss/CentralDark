@@ -126,7 +126,7 @@ const ERRO_DELETE = {
 test('rm -rf sem recibo é reincidência', () => {
   const raiz = repoFalso([ERRO_DELETE]);
   try {
-    writeFileSync(join(raiz, 'limpa.sh'), '#!/bin/bash\nrm -rf /alvo/qualquer\n');
+    writeFileSync(join(raiz, 'limpa.sh'), '#!/usr/bin/env bash\nrm -rf /alvo/qualquer\n');
     const achados = detectarDeleteSemRecibo(ERRO_DELETE, raiz);
     assert.equal(achados.length, 1);
     assert.equal(achados[0].path, 'limpa.sh');
@@ -140,7 +140,7 @@ test('rm -rf com recibo citado passa', () => {
   try {
     writeFileSync(
       join(raiz, 'limpa.sh'),
-      '#!/bin/bash\n# RECIBO: commit abc1234 provou duplicata por hash\nrm -rf /alvo\n',
+      '#!/usr/bin/env bash\n# RECIBO: commit abc1234 provou duplicata por hash\nrm -rf /alvo\n',
     );
     assert.deepEqual(detectarDeleteSemRecibo(ERRO_DELETE, raiz), []);
   } finally {
@@ -151,7 +151,7 @@ test('rm -rf com recibo citado passa', () => {
 test('script sem rm destrutivo não é acusado', () => {
   const raiz = repoFalso([ERRO_DELETE]);
   try {
-    writeFileSync(join(raiz, 'ok.sh'), '#!/bin/bash\nls -la\n');
+    writeFileSync(join(raiz, 'ok.sh'), '#!/usr/bin/env bash\nls -la\n');
     assert.deepEqual(detectarDeleteSemRecibo(ERRO_DELETE, raiz), []);
   } finally {
     rmSync(raiz, { recursive: true, force: true });

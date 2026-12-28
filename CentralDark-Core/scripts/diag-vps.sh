@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -uo pipefail
 [ -f "/root/Multizap/secrets/wabot.env" ] && set -a && source "/root/Multizap/secrets/wabot.env" 2>/dev/null && set +a
 GW_DIR="${GATEWAY_DIR:-/root/Multizap/gateway}"

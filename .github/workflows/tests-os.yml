@@ -12,7 +12,7 @@ name: OS-specific tests
 # is where those markers actually execute:
 #
 #   macos    → ``-m platforms``    on macos-latest
-#   windows  → ``-m platforms``    on windows-2025 and windows-latest-16-core-arm
+#   windows  → ``-m platforms``    on windows-2025 and windows-11-arm
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
 # foreign-OS ``platforms(...)`` markers on each host, so one shared ``-m
@@ -98,16 +98,14 @@ jobs:
           - name: macOS-only tests
             runner: macos-latest
             marker: macos
-            workers: '16'
-          # 16 vCPU (16 workers, as on 32): the job takes ~4 min instead of ~3.2, still
-          # ~2 min ahead of the slowest required jobs, for half the price per minute.
-          # Not more workers than cores: these files spawn nested PowerShell trees, and
-          # CPU-count parallelism already starves cold child startup before the
-          # fixture's idle deadline.
+            workers: '4'
+          # Standard public GitHub-hosted windows-2025 has 4 vCPU. Match workers
+          # to cores: these tests spawn nested PowerShell trees and oversubscription
+          # can starve child startup/drain before the fixture's existing deadlines.
           - name: Windows-only tests
             runner: windows-2025
             marker: windows
-            workers: '16'
+            workers: '4'
     steps:
       # macOS has no Blacksmith git mirror (Linux and Windows do), so a plain checkout
       # downloads the whole depth-1 tree from GitHub: 12-80 s, ~20 s typical. Seeding
@@ -351,20 +349,13 @@ jobs:
         uses: ./.github/actions/check-clean-worktree
 
   os-tests-win-arm64:
-    # One 16-core job (16 workers). Each of the two slices it replaced spent ~170 s
-    # of its ~330 s on checkout, native build deps and setup-pm, and GitHub bills
-    # every job's minutes rounded up: one job pays that setup, one runner queue and
-    # one rounding instead of two. Not 32 cores: the step is CPU-bound (32 workers on
-    # 16 cores doubled the summed file time), but at 32 cores
-    # test_install_ps1_pinned_git_extract.py alone (~115-130 s, one test) sets the
-    # step's length, so the job got ~90 s shorter for ~1.6x the price per run. Not 8
-    # cores: there test_failed_setup_never_runs_child_and_releases_handles
-    # (tests/hermes_cli/test_local_runtime_processes.py) failed in 2 of 7 runs.
+    # Standard public GitHub-hosted Windows ARM64 runner has four vCPUs;
+    # match the pool to its cores rather than a custom larger runner unavailable here.
     # Separated from os-tests so pull requests outside ARM64 paths skip it while
     # push, dispatch, and release runs still execute it.
     name: Windows-only tests (arm64)
     if: inputs.windows_arm64
-    runs-on: windows-latest-16-core-arm
+    runs-on: windows-11-arm
     timeout-minutes: 60
     steps:
       - name: Checkout code
@@ -429,7 +420,7 @@ jobs:
             -m "platforms and not integration" \
             -v --tb=short
         env:
-          HERMES_TEST_WORKERS: '16'
+          HERMES_TEST_WORKERS: '4'
           OPENROUTER_API_KEY: ''
           OPENAI_API_KEY: ''
           NOUS_API_KEY: ''

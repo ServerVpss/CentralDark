@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ═════════════════════════════════════════════════════════════
 # get-infra-map.sh — Gera mapa vivo dos 22+ serviços da VPS
 # Fonte única de verdade: PM2 + Docker + systemd + portas

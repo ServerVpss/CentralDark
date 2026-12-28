@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
-import { useI18n } from '@/i18n'
-import { Background, Controls, MarkerType, ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import './flow.css'
-import { edgeTypes, nodeTypes, type FlowPulseDirection, type LigacaoDoHarness, type NoDoHarness, type RoutedPulse } from './CaixaDoHarness'
 
-import type { useHermesOrganogram } from '../organogram-live'
+import { useI18n } from '@hermes/plugin-sdk'
+import type { useHermesOrganogram } from '@hermes/plugin-sdk'
+import { Background, Controls, MarkerType, ReactFlow, ReactFlowProvider } from '@xyflow/react'
+import { useMemo } from 'react'
+
+import { edgeTypes, type LigacaoDoHarness, nodeTypes, type NoDoHarness, type RoutedPulse } from './CaixaDoHarness'
 export type HermesWork = ReturnType<typeof useHermesOrganogram>
 export interface OrganogramRole { name: string; role: string; team: string; model: string; status: string; task: string }
 const MAX_VISIBLE_PULSES = 32
@@ -18,13 +19,13 @@ export function pulseTiming(segmentCount: number, index: number) {
 }
 
 export function pulseOutcome(direction: string, status?: string): RoutedPulse['outcome'] {
-  if (direction === 'error' || (direction === 'back' && (status === 'failed' || status === 'interrupted'))) return 'failure'
-  if (direction === 'back' && status === 'completed') return 'success'
+  if (direction === 'error' || (direction === 'back' && (status === 'failed' || status === 'interrupted'))) {return 'failure'}
+  if (direction === 'back' && status === 'completed') {return 'success'}
   return 'neutral'
 }
 
 function routedPulse(pulse: { id: string; key: string; direction: string } | undefined, status?: string): RoutedPulse | undefined {
-  if (!pulse || (pulse.direction !== 'out' && pulse.direction !== 'back' && pulse.direction !== 'error')) return undefined
+  if (!pulse || (pulse.direction !== 'out' && pulse.direction !== 'back' && pulse.direction !== 'error')) {return undefined}
   return { ...pulse, direction: pulse.direction, outcome: pulseOutcome(pulse.direction, status), ...pulseTiming(1, 0) }
 }
 
@@ -58,7 +59,7 @@ export function projectNativeFlow(work: HermesWork, roles: readonly OrganogramRo
   const pulseRoutes = new Map<string, RoutedPulse[]>()
   const roleRouteAvailable = roles.some(role => role.name === 'SOL') && roles.some(role => role.name === 'Hermes')
   for (const pulse of visiblePulses) {
-    if (!roleRouteAvailable) continue
+    if (!roleRouteAvailable) {continue}
     const ancestry: string[] = []
     const seen = new Set<string>()
     let current = taskById.get(pulse.id)
@@ -67,7 +68,7 @@ export function projectNativeFlow(work: HermesWork, roles: readonly OrganogramRo
       seen.add(current.id)
       current = current.parentId ? taskById.get(current.parentId) : undefined
     }
-    if (current && (seen.has(current.id) || ancestry.length === MAX_PULSE_ROUTE_EDGES - 2)) continue
+    if (current && (seen.has(current.id) || ancestry.length === MAX_PULSE_ROUTE_EDGES - 2)) {continue}
     const segments = [
       JSON.stringify(['role-link', 'CHEFE', 'SOL']),
       JSON.stringify(['role-link', 'SOL', 'Hermes']),
@@ -103,7 +104,7 @@ export function projectNativeFlow(work: HermesWork, roles: readonly OrganogramRo
     markerEnd: { type: MarkerType.ArrowClosed }, selectable: false
   })
   structural('CHEFE', 'SOL')
-  for (const role of roles) if (role.name !== 'SOL') structural('SOL', role.name)
+  for (const role of roles) {if (role.name !== 'SOL') {structural('SOL', role.name)}}
   tasks.forEach((task, index) => {
     const id = taskId(task.id)
     nodes.push({ id, type: 'harness', position: { x: (index % 3) * 280, y: 810 + Math.floor(index / 3) * 180 },
@@ -132,13 +133,13 @@ export function NativeOrganogramFlow({ work, roles, selected, scopeKey, onSelect
   }), [t?.desktop?.zoomIn, t?.desktop?.zoomOut, t?.desktop?.resetZoom])
   const visibleTasks = work.available ? work.tasks : []
   return <div className="cr-flow-native" data-source={work.source}>
-    <div className="cr-flow-canvas" role="region" aria-label="Organograma dos agentes">
+    <div aria-label="Organograma dos agentes" className="cr-flow-canvas" role="region">
       <ReactFlowProvider>
-        <ReactFlow<NoDoHarness, LigacaoDoHarness> nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-          nodesDraggable={false} nodesConnectable={false} edgesReconnectable={false} deleteKeyCode={null}
-          onNodeClick={(_, node) => { if (node.data.roleName && node.data.roleName !== 'CHEFE') onSelect(node.data.roleName) }}
-          fitView fitViewOptions={{ padding: 0.12, maxZoom: 1 }} minZoom={0.2} maxZoom={1.7}
-          ariaLabelConfig={ariaLabels}>
+        <ReactFlow<NoDoHarness, LigacaoDoHarness> ariaLabelConfig={ariaLabels} deleteKeyCode={null} edges={graph.edges} edgesReconnectable={false}
+          edgeTypes={edgeTypes} fitView fitViewOptions={{ padding: 0.12, maxZoom: 1 }} maxZoom={1.7}
+          minZoom={0.2}
+          nodes={graph.nodes} nodesConnectable={false} nodesDraggable={false} nodeTypes={nodeTypes}
+          onNodeClick={(_, node) => { if (node.data.roleName && node.data.roleName !== 'CHEFE') {onSelect(node.data.roleName)} }}>
           <Background /><Controls showInteractive={false} />
         </ReactFlow>
       </ReactFlowProvider>

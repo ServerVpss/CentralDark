@@ -112,7 +112,7 @@ tc -s class show dev eth0
 ### Step 3: Simulate Progressive Degradation
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # Simulate progressive bandwidth degradation over time
 # This mimics an attacker slowly throttling to avoid detection
 

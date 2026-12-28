@@ -1,5 +1,6 @@
 // Click/drag/capability guards adapted from PaletaDaAutomacao.tsx. See ./NOTICE.md.
 import { Button } from '../button'
+
 import type { DraftKind } from './draft-model'
 import { visualDoBloco } from './visual'
 
@@ -12,21 +13,21 @@ interface Props {
 }
 
 export function PaletaDoFluxo({ onAdd, atLimit }: Props) {
-  return <aside className="cr-flow-palette" aria-label="Paleta do fluxo">
+  return <aside aria-label="Paleta do fluxo" className="cr-flow-palette">
     <h3>Adicionar bloco</h3>
     {(['task', 'criterion'] as const).map(kind => {
       const visual = visualDoBloco(kind)
       const Icone = visual.icon
       const limitMessage = 'Limite de 64 blocos neste rascunho.'
-      return <Button key={kind} type="button" variant="secondary" size="sm"
-        draggable={!atLimit} disabled={atLimit}
-        aria-label={visual.paleta}
-        aria-describedby={atLimit ? 'cr-flow-palette-limit' : undefined}
+      return <Button aria-describedby={atLimit ? 'cr-flow-palette-limit' : undefined} aria-label={visual.paleta} data-testid={`paleta-${kind}`} disabled={atLimit}
+        draggable={!atLimit} key={kind}
+        onClick={() => onAdd(kind)}
         onDragStart={event => {
           event.dataTransfer.setData(DND_DO_FLUXO, kind)
           event.dataTransfer.effectAllowed = 'move'
-        }} onClick={() => onAdd(kind)} data-testid={`paleta-${kind}`}>
-        <span className={visual.chipClassName}><Icone size={14} aria-hidden /></span>
+        }}
+        size="sm" type="button" variant="secondary">
+        <span className={visual.chipClassName}><Icone aria-hidden size={14} /></span>
         <span>{visual.paleta}</span>
       </Button>
     })}

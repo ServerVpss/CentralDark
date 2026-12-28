@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Install system dependencies for CentralDark services (ScreenPipe, node modules, etc)
 set -e
 

@@ -25,12 +25,12 @@ import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { focusedReviewOrigin, openReview } from '@/store/review'
 
 import { $widthClass } from './breakpoints'
-import { portalPanelCopy } from './portal-panel-copy'
 import {
   $developerToolShown,
   prepareDeveloperToolPanel,
   toggleDeveloperToolPanel
 } from './developer-tool-panel'
+import { portalPanelCopy } from './portal-panel-copy'
 export interface OverflowTabEntry {
   active: boolean
   closeable: boolean

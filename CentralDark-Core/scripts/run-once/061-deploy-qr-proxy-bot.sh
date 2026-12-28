@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 061: Deploy Fix de Geração de QR e Status
 # Objetivo: Rodar a compilação do React para atrelar a tela de 

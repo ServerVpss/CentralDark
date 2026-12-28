@@ -268,46 +268,56 @@ test("admission rejection, conflict and ambiguous timeout never become green",as
   mode="ok";
 });
 test("Gateway metadata-only discovery/description, bounded query and fail-closed execution", async()=>{
-  const discovery=await invoke({acao:"descobrir",query:"easy panel & /"});
+  const discovery=await invoke({acao:"buscar",query:"easy panel & /"});
   assert.equal(discovery.status,"HERMES_NATIVE_TOOLS_DISCOVERED");
   assert.equal(discovery.effectVerified,false);
   assert.deepEqual(discovery.tools,[{name:"easypanel_search_procedures",provider:"easypanel",classification:"unknown"}]);
   assert.equal(calls.at(-1).target,url+"/v1/mcp/tools?query=easy%20panel%20%26%20%2F");
   assert.equal(calls.at(-1).options.method,"GET");
-  const description=await invoke({acao:"descrever",name:"easypanel_search_procedures"});
+  const description=await invoke({acao:"buscar",name:"easypanel_search_procedures"});
   assert.equal(description.status,"HERMES_NATIVE_TOOL_DESCRIBED");
   assert.deepEqual(description.tool.parameters,{type:"object",properties:{query:{type:"string"},default:{type:"string"},example:{type:"integer"},properties:{type:"string"}}});
-  assert.equal(tool.classifyInvocation({acao:"descobrir"}).readOnly,true);
-  assert.equal(tool.classifyInvocation({acao:"descrever"}).readOnly,true);
-  assert.equal(tool.classifyInvocation({acao:"executar_leitura"}).readOnly,false);
+  assert.equal(calls.at(-1).target,url+"/v1/mcp/tools/easypanel_search_procedures");
+  assert.equal(calls.at(-1).options.method,"GET");
+  assert.equal(description.effectVerified,false);
+  assert.equal(tool.classifyInvocation({acao:"buscar",query:"easy panel"}).readOnly,true);
+  assert.equal(tool.classifyInvocation({acao:"buscar",name:"easypanel_search_procedures"}).readOnly,true);
+  assert.equal(tool.classifyInvocation({acao:"executar"}).readOnly,false);
   const n=calls.length;
-  for(const action of [{acao:"descrever",name:"../private"},{acao:"descobrir",query:"x".repeat(129)}])
-    assert.equal((await invoke(action)).status,"INPUT_INVALIDO");
-  assert.equal((await invoke({acao:"descobrir"},{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
-  assert.equal((await invoke({acao:"executar_leitura",name:"easypanel_search_procedures",arguments:{showSecrets:true}})).status,"INPUT_INVALIDO");
+  for (const action of [
+    {acao:"buscar",name:"../private"},
+    {acao:"buscar",query:"x".repeat(129)},
+    {acao:"buscar",name:"easypanel_search_procedures",query:"easy panel"},
+    {acao:"buscar",name:"easypanel_search_procedures",arguments:{}},
+    {acao:"descobrir"},
+    {acao:"descrever",name:"easypanel_search_procedures"},
+    {acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}},
+  ]) assert.equal((await invoke(action)).status,"INPUT_INVALIDO");
+  assert.equal((await invoke({acao:"buscar"},{...ctx,oauthScope:"mcp"})).status,"ESCOPO_ADMIN_NECESSARIO");
+  assert.equal((await invoke({acao:"executar",name:"easypanel_search_procedures",arguments:{showSecrets:true}})).status,"INPUT_INVALIDO");
   assert.equal(calls.length,n);
   for (const m of ["wrong-profile","wrong-classification","401","timeout","json-error"]) {
-    mode=m; const r=await invoke({acao:"descobrir"});
+    mode=m; const r=await invoke({acao:"buscar"});
     assert.equal(r.ok,false); assert.equal(r.effectVerified,false);
   }
   mode="ok";
 });
 test("only exact private bridge and fixed secret reference admitted", async()=>{
   process.env.CENTRALDARK_HERMES_API_URL="http://172.18.0.1:8643";
-  assert.equal((await invoke({acao:"descobrir"})).ok,true);
+  assert.equal((await invoke({acao:"buscar"})).ok,true);
   for(const bad of ["http://172.18.0.2:8643","http://172.18.0.1:8642","https://172.18.0.1:8643","http://172.18.0.1:8643/private","http://user:secret@172.18.0.1:8643","http://172.18.0.1:8643/?a=b"]) {
     process.env.CENTRALDARK_HERMES_API_URL=bad;
-    const n=calls.length; assert.equal((await invoke({acao:"descobrir"})).status,"HERMES_NATIVE_TARGET_NOT_ALLOWED"); assert.equal(calls.length,n);
+    const n=calls.length; assert.equal((await invoke({acao:"buscar"})).status,"HERMES_NATIVE_TARGET_NOT_ALLOWED"); assert.equal(calls.length,n);
   }
   process.env.CENTRALDARK_HERMES_API_URL=url;
   process.env.CENTRALDARK_HERMES_API_KEY_FILE="/tmp/not-an-authorized-secret";
   const n=calls.length;
-  assert.equal((await invoke({acao:"descobrir"})).status,"HERMES_NATIVE_KEY_FILE_INVALID");
+  assert.equal((await invoke({acao:"buscar"})).status,"HERMES_NATIVE_KEY_FILE_INVALID");
   assert.equal(calls.length,n);
   delete process.env.CENTRALDARK_HERMES_API_KEY_FILE;
 });
 test("exact read pilot only: fixed query, output whitelist, and no arbitrary action",async()=>{
-  const pilot={acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}};
+  const pilot={acao:"executar",name:"mcp__EASYPANEL_MCP__search_procedures",arguments:{query:"list projects",risk:"query"}};
   assert.equal(tool.classifyInvocation(pilot).readOnly,true);
   const good=await invoke(pilot);
   assert.equal(good.status,"HERMES_NATIVE_READ_PILOT_SEARCHED");
@@ -344,7 +354,7 @@ test("exact read pilot only: fixed query, output whitelist, and no arbitrary act
   mode="ok";
 });
 test("exact listProjects read: names only; no arbitrary procedure, mutation, profile or args",async()=>{
-  const list={acao:"executar_leitura",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}};
+  const list={acao:"executar",name:"mcp__EASYPANEL_MCP__execute_query",arguments:{procedure:"listProjects",input:{}}};
   assert.equal(tool.classifyInvocation(list).readOnly,true);
   const good=await invoke(list);
   assert.equal(good.status,"HERMES_NATIVE_PROJECTS_LISTED");

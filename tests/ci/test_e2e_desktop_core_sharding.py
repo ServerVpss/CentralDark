@@ -182,7 +182,9 @@ def test_a_dispatch_with_specs_runs_only_those_in_one_shard(tmp_path):
     ctx["inputs"].update(app_run_id="123", commit="older-build")
     assert gha.condition(job.get("if"), ctx)
     assert not gha.condition(_load_deflake_job().get("if"), ctx)
-    assert gha.render(job["steps"][0]["with"]["ref"], ctx) == ""
+    checkout = [s for s in job["steps"] if str(s.get("uses", "")).startswith("actions/checkout@")]
+    assert len(checkout) == 1, checkout
+    assert gha.render(checkout[0]["with"]["ref"], ctx) == ""
     ran = _playwright_specs(job, ctx, tmp_path)
 
     assert ran == wanted.split()

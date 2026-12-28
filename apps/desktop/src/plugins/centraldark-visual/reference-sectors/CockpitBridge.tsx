@@ -1,11 +1,13 @@
 import "./cockpit-bridge.css";
 
+import { openExternalLink } from '@hermes/plugin-sdk'
 import { ArrowRight, ExternalLink, Grid2X2, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
-import ControlRoom, { usesControlRoom } from "./CockpitControlRoom";
-import Connections from "./CockpitConnections";
 import { CentralDarkEye } from "../eye";
+
+import Connections from "./CockpitConnections";
+import ControlRoom, { usesControlRoom } from "./CockpitControlRoom";
 import inventory from "./preview-inventory.json";
 const cockpitIds = new Set(inventory.items.map(item => item.id));
 import { Button } from "./button";
@@ -154,7 +156,7 @@ const firstTab = (route: string) => knownTabs(route)[0] || "";
 const visualSessionState=new Map<string,string>(); function readStored(key:string):string{return visualSessionState.get(key)??""}
 function setStored(key:string,value:string){visualSessionState.set(key,value)}
 // Route identities are owned by sector-ids.ts.
-function PreviewROV({large}:{large?:boolean}){return <CentralDarkEye className={large?"rov big":"rov"} size={large?78:26} animated/>}
+function PreviewROV({large}:{large?:boolean}){return <CentralDarkEye animated className={large?"rov big":"rov"} size={large?78:26}/>}
 export function CockpitBridge({ route, onNavigate, skin, onSkin, onLocate, initialTab }: {
   route: string; onNavigate: (target: string) => void; skin: string; onSkin: (skin: string) => void; onLocate?:()=>void; initialTab?:string;
 }) {
@@ -221,12 +223,12 @@ export function CockpitBridge({ route, onNavigate, skin, onSkin, onLocate, initi
     </nav>}
     <div className="cdos-cockpit-bridge-content">
       <div className="cdos-preview-label">Prévia visual · dados ilustrativos da referência, sem medições atuais</div>
-      <div className="cdos-preview-interactive">{route==="admin" && active==="Contas / Conexões" ? <Connections onTab={selectTab}/> : usesControlRoom(route,active) ? <ControlRoom route={route} active={active} key={route+"|"+active} inventory={inventory} stars={[]} logs={[]} goTarget={onTarget} setPalette={onLocate} ROV={PreviewROV} fallback={<CockpitWorkspaceArea active={active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>}/> : <CockpitWorkspaceArea active={active} key={route+"|"+active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>}</div>    </div>
+      <div className="cdos-preview-interactive">{route==="admin" && active==="Contas / Conexões" ? <Connections onTab={selectTab}/> : usesControlRoom(route,active) ? <ControlRoom active={active} fallback={<CockpitWorkspaceArea active={active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>} goTarget={onTarget} inventory={inventory} key={route+"|"+active} logs={[]} route={route} ROV={PreviewROV} setPalette={onLocate} stars={[]}/> : <CockpitWorkspaceArea active={active} key={route+"|"+active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>}</div>    </div>
     <div className="cdos-cockpit-bridge-foot">
       {/* Integration metadata: imported fixture data is demonstrative, not production telemetry. */}
       <span>CentralDark OS · Instinto Superior</span>
       <span>Organização local · {inventory.items.length} destinos</span>
-      <a href="https://github.com/ServerVpss/CentralDark" rel="noreferrer" target="_blank">
+      <a href="https://github.com/ServerVpss/CentralDark" onClick={event => { event.preventDefault(); openExternalLink(event.currentTarget.href) }} rel="noreferrer" target="_blank">
         Fonte canônica <ExternalLink size={13}/>
       </a>
       <button onClick={() => onNavigate("cd:forja")} type="button">Abrir Forja <ArrowRight size={13}/></button>

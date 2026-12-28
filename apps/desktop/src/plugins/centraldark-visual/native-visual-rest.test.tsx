@@ -2,8 +2,11 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
 import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
-import { useNativeVisualRest, useRestingFrame } from './native-visual-rest'
+import { useNativeVisualRest } from '@/sdk/native-view-rest'
+
+import { useRestingFrame } from './native-visual-rest'
 
 const attr='data-renderer-animations-paused'
 afterEach(()=>{cleanup();document.documentElement.removeAttribute(attr);vi.restoreAllMocks()})

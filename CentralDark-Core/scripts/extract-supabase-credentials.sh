@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # extract-supabase-credentials.sh — Extrair credenciais via Supabase CLI
 # Uso: SUPABASE_ACCESS_TOKEN=xxx ./extract-supabase-credentials.sh
 # Output: Credentials para /root/.env

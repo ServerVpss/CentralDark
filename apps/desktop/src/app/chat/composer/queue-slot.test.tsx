@@ -39,7 +39,10 @@ function renderSlot(
 ) {
   const inputs = makeInputs(request, overrides)
   const wrap = (next: Parameters<typeof renderComposerQueueSlot>[0]) => (
-    <I18nProvider configClient={{ getConfig: async () => ({}), saveConfig: async () => ({ ok: true }) }}>
+    <I18nProvider
+      configClient={{ getConfig: async () => ({ display: { language: 'en' } }), saveConfig: async () => ({ ok: true }) }}
+      initialLocale="en"
+    >
       {renderComposerQueueSlot(next)}
     </I18nProvider>
   )

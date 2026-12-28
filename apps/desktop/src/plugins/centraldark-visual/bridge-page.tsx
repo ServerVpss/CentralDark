@@ -1,13 +1,11 @@
+import { Button } from '@hermes/plugin-sdk'
+import { BrandMark } from '@hermes/plugin-sdk'
 import type { LucideIcon } from 'lucide-react'
 import { Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, LogOut, Monitor, Play, RefreshCw, Router, Users } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
-import { Button } from '@hermes/plugin-sdk'
-
-import { BrandMark } from '@/components/centraldark-brand-mark'
-
 import { CentralDarkEye } from './eye'
-import { parseSystemStats, systemStatsRows, type SystemStats } from './system-stats'
+import { parseSystemStats, type SystemStats, systemStatsRows } from './system-stats'
 
 type Level = 'pass' | 'pending' | 'fail'
 type MetricRow = readonly [string, string, number?]
@@ -24,11 +22,11 @@ function StatusPill({ level, children }: { level: Level; children: React.ReactNo
   return <span className={'bridge-pill ' + level}>{level === 'pass' && <StateDot level={level} />} {children}</span>
 }
 function metricGroup(label: string): MetricGroup {
-  if (/^(Interfaces|TCP |UDP )/.test(label)) return 'Rede'
-  if (/^Contêiner|^Hermes · contêiner/.test(label)) return 'Contêineres'
-  if (/^Serviço/.test(label)) return 'Serviços'
-  if (/GPU|VRAM|ASIC|Ventoinha|Clock|Adaptador/.test(label)) return 'GPU'
-  if (/^(Sistema|Kernel|Git |Tempo ligado)/.test(label)) return 'Sistema'
+  if (/^(Interfaces|TCP |UDP )/.test(label)) {return 'Rede'}
+  if (/^Contêiner|^Hermes · contêiner/.test(label)) {return 'Contêineres'}
+  if (/^Serviço/.test(label)) {return 'Serviços'}
+  if (/GPU|VRAM|ASIC|Ventoinha|Clock|Adaptador/.test(label)) {return 'GPU'}
+  if (/^(Sistema|Kernel|Git |Tempo ligado)/.test(label)) {return 'Sistema'}
   return 'Hardware'
 }
 function isPrimaryMetric([label, , pct]: MetricRow) {
@@ -46,8 +44,8 @@ function MetricCard({ icon: Icon, title, subtitle, rows, detail, menus, level = 
   const primary: MetricRow[] = []
   const groups = Object.fromEntries<MetricRow[]>(metricGroups.map(group => [group, []])) as Record<MetricGroup, MetricRow[]>
   for (const row of rows) {
-    if (isPrimaryMetric(row)) primary.push(row)
-    else groups[metricGroup(row[0])].push(row)
+    if (isPrimaryMetric(row)) {primary.push(row)}
+    else {groups[metricGroup(row[0])].push(row)}
   }
   const active = expanded && menus.includes(expanded) ? expanded : null
   return <article className="bridge-metric-card"><div className="bridge-metric-summary" data-expanded={!!active}>
@@ -63,7 +61,7 @@ function ServiceRow({ icon: Icon, title, detail }: { icon: LucideIcon; title: st
   return <div className="bridge-service-row pending"><span className="bridge-card-icon"><Icon aria-hidden="true" size={20} strokeWidth={1.8} /></span><div><strong>{title}</strong><small>{detail}</small></div><StateDot level="pending" /></div>
 }
 function AdminShortcut({ icon: Icon, title, detail, onClick }: { icon: LucideIcon; title: string; detail: string; onClick?: () => void }) {
-  return <button className="bridge-admin-shortcut" disabled={!onClick} onClick={onClick} title={onClick ? undefined : "Integração pendente"} type="button"><span className="bridge-card-icon"><Icon aria-hidden="true" size={20} strokeWidth={1.8} /></span><span><strong>{title}</strong><small>{detail}</small></span><ChevronRight aria-hidden="true" size={16} /></button>
+  return <button aria-label={onClick ? undefined : title + " · integração pendente"} className="bridge-admin-shortcut" disabled={!onClick} onClick={onClick} type="button"><span className="bridge-card-icon"><Icon aria-hidden="true" size={20} strokeWidth={1.8} /></span><span><strong>{title}</strong><small>{detail}</small></span><ChevronRight aria-hidden="true" size={16} /></button>
 }
 
 const server: MetricRow[] = ['CPU', 'Memória RAM', 'Disco', 'Réplicas Swarm', 'Hermes · Swarm'].map((label): MetricRow => [label, absent])
@@ -79,18 +77,20 @@ export function BridgePage({ readStats, onOpenOs, onOpenLibrary, onOpenRecords, 
   const [reading, setReading] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [stats, setStats] = useState<SystemStats | null>(null)
   const [checkedAt, setCheckedAt] = useState<number | null>(null)
-  const generation = useRef(0)
+  const pendingRead = useRef<AbortController | null>(null)
   const refresh = useCallback(() => {
-    const current = ++generation.current
+    pendingRead.current?.abort()
+    const current = new AbortController()
+    pendingRead.current = current
     setStats(null)
     if (!readStats) { setReading('error'); return }
     setReading('loading')
     void Promise.resolve().then(readStats).then(value => {
       const parsed = parseSystemStats(value)
-      if (generation.current === current) { setStats(parsed); setReading('ready'); setCheckedAt(Date.now()) }
-    }).catch(() => { if (generation.current === current) { setStats(null); setReading('error') } })
+      if (!current.signal.aborted) { setStats(parsed); setReading('ready'); setCheckedAt(Date.now()) }
+    }).catch(() => { if (!current.signal.aborted) { setStats(null); setReading('error') } })
   }, [readStats])
-  useEffect(() => { refresh(); return () => { generation.current += 1 } }, [refresh])
+  useEffect(() => { refresh(); return () => { pendingRead.current?.abort() } }, [refresh])
   const casa = stats ? systemStatsRows(stats) : []
   const detail = reading === 'loading' ? 'Aguardando leitura' : reading === 'error' ? 'Leitura local indisponível' : reading === 'ready' ? casa.length ? 'Resposta recebida do destino local' : 'Resposta sem métricas disponíveis' : 'Destino local não medido'
   const verificationLevel: Level = reading === 'error' ? 'fail' : reading === 'ready' && casa.length ? 'pass' : 'pending'

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # install-supabase-cli.sh — Instalar e configurar Supabase CLI na VPS
 # Uso: sudo ./install-supabase-cli.sh [SUPABASE_ACCESS_TOKEN]
 # Requer: Node.js/npm já instalados na VPS
@@ -82,7 +82,7 @@ log "📁 Diretório /root/.supabase criado (chmod 700)"
 # ============ CRIAR ARQUIVO DE SETUP ============
 
 cat > /root/.supabase/cli-config.sh << 'EOF'
-#!/bin/bash
+#!/usr/bin/env bash
 # Configuração do Supabase CLI para CentralDark
 # Fonte: scripts/install-supabase-cli.sh
 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # DIAGNÓSTICO COMPLETO DA VPS — Multizap
 # Este script roda na VPS via post-deploy e publica resultado
@@ -8,7 +8,7 @@
 set -uo pipefail
 
 CLONE_DECK="${CLONE_DECK:-/root/Multizap/apps/clone-deck}"
-REPORT="/tmp/vps-full-diagnostic-$(date +%Y%m%d%H%M%S).md"
+REPORT="${TMPDIR:-/tmp}/vps-full-diagnostic-$(date +%Y%m%d%H%M%S).md"
 BRANCH="diagnostics/full-vps-$(date +%Y%m%d%H%M%S)"
 
 ts() { date '+%Y-%m-%d %H:%M:%S'; }

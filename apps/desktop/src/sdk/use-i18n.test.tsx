@@ -24,7 +24,7 @@ describe('SDK useI18n', () => {
     }
 
     render(
-      <I18nProvider configClient={configClient}>
+      <I18nProvider configClient={configClient} initialLocale="en">
         <StatusProbe />
       </I18nProvider>
     )

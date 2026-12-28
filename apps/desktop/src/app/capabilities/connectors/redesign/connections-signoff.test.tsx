@@ -75,7 +75,7 @@ const makeController = (overrides: Partial<McpServersController> = {}) =>
 
 const sheetElement = (props: Partial<ConnectionSheetProps>) => (
   <MemoryRouter>
-    <I18nProvider>
+    <I18nProvider configClient={null} initialLocale="en">
       <ConnectionSheet
         agentControls
         card={pluginCard()}
@@ -136,7 +136,7 @@ describe('Desktop Connections sign-off contracts', () => {
 
     render(
       <MemoryRouter>
-        <I18nProvider>
+        <I18nProvider configClient={null} initialLocale="en">
           <ConnectionToolsPage
             agentControls
             card={pluginCard()}

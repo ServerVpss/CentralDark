@@ -33,7 +33,7 @@ jobs:
 ## Verification Script
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 # verify-release.sh <artifact> <signature> <certificate>
 ARTIFACT="$1"

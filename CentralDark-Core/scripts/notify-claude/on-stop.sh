@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # on-stop.sh — Hook Stop do Claude Code
 # Dispara quando Claude Code termina de trabalhar numa sessão.
 # Lê stdin (JSON do hook) para extrair o motivo/contexto.

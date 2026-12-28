@@ -4,7 +4,7 @@ const target=process.env.MCP_TEST_TARGET==="dist"?"dist":"src";
 const {DELEGATION_A2A_TOOL: tool}=await import("../"+target+"/tools/core/hermes_delegar_tarefa.js");
 const ctx={admin:true,oauthScope:"mcp admin",callerUser:"fixture-owner",correlationId:"probe-test"};
 const key="fixture-read-auth-not-production", url="http://centraldark_centraldark-agent:8642";
-const name="mcp__OMNIROUTE-MCP__health", request={acao:"executar_leitura",name,arguments:{}};
+const name="mcp__OMNIROUTE-MCP__health", request={acao:"executar",name,arguments:{}};
 const data={version:"3.8.55",uptime:152.5,memoryUsage:{heapUsed:12,heapTotal:20},circuitBreakerCount:0,rateLimitCount:1,degradedSourceCount:2,cacheStats:{hits:1,misses:2,hitRate:0.33}};
 process.env.CENTRALDARK_HERMES_API_URL=url;
 process.env.CENTRALDARK_HERMES_API_KEY=key;

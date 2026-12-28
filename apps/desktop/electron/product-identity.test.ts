@@ -365,7 +365,7 @@ test('Windows display branding preserves bootstrap metadata and installed identi
       assert.equal(JSON.stringify(config.extraMetadata), beforeExtraMetadata)
     }
   } finally {
-    if (previousTarget === undefined) delete process.env.HERMES_PREPARED_TARGET
-    else process.env.HERMES_PREPARED_TARGET = previousTarget
+    if (previousTarget === undefined) {delete process.env.HERMES_PREPARED_TARGET}
+    else {process.env.HERMES_PREPARED_TARGET = previousTarget}
   }
 })

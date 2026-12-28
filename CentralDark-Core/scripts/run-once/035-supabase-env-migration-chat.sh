@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 035: Supabase Env + Migration + Validação do Chat
 # Regras: Debug Sistemático, Operação Segura, Prova Técnica

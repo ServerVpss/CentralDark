@@ -1,11 +1,12 @@
 import { atom } from 'nanostores'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { jobTitle } from '@/app/cron/job-state'
 import { remoteBrowserManageRefusal } from '@/app/session/hooks/use-prompt-actions/browser-manage-refusal'
 import { friendlyRemoteAttachError } from '@/app/session/hooks/use-prompt-actions/utils'
 import { buildToolView, type ToolPart } from '@/components/assistant-ui/tool/fallback-model'
 import { signInLabel } from '@/components/boot-failure-reauth'
+import { getRuntimeI18nLocale, setRuntimeI18nLocale } from '@/i18n/runtime'
 import { providePortalPresentation } from '@/store/shell-presentation'
 import type { CronJob } from '@/types/cron'
 
@@ -64,6 +65,16 @@ async function messages() {
 afterEach(() => {
   portal.set(false)
   providePortalPresentation(atom(false))
+})
+
+// These assertions specify English wording; the application default remains PT-BR.
+let previousLocale: ReturnType<typeof getRuntimeI18nLocale>
+beforeEach(() => {
+  previousLocale = getRuntimeI18nLocale()
+  setRuntimeI18nLocale('en')
+})
+afterEach(() => {
+  setRuntimeI18nLocale(previousLocale)
 })
 
 describe('hardcoded copy per shell', () => {

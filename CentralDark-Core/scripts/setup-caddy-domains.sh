@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # FIX CADDY ROTAS: multizap.dev, bot, crm e proxy
 # - Reescreve apenas os blocos MultiZap no Caddyfile.
@@ -213,11 +213,11 @@ NEWBLOCKS
 
 say "Caddyfile atualizado"
 
-if caddy validate --config "$CADDYFILE" --adapter caddyfile >/tmp/clone-deck-caddy-validate.log 2>&1; then
+if caddy validate --config "$CADDYFILE" --adapter caddyfile >"${TMPDIR:-/tmp}/clone-deck-caddy-validate.log" 2>&1; then
   say "OK Caddyfile válido"
 else
   say "ERRO Caddyfile inválido; restaurando backup"
-  cat /tmp/clone-deck-caddy-validate.log || true
+  cat "${TMPDIR:-/tmp}/clone-deck-caddy-validate.log" || true
   cp "$backup_file" "$CADDYFILE"
   exit 1
 fi

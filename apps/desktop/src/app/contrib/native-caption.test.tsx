@@ -12,7 +12,7 @@ function Frame({ show = true, enabled = true }: { show?: boolean; enabled?: bool
   return <div data-plugin-page="" ref={ref}><div>{show && <section className="cdos-followup-preview" />}</div></div>
 }
 function Host({ show = true, enabled = true }: { show?: boolean; enabled?: boolean }) {
-  return <div data-tree-group="workspace" data-zone-page="" data-window-top="" data-window-end=""><Frame show={show} enabled={enabled} /></div>
+  return <div data-tree-group="workspace" data-window-end="" data-window-top="" data-zone-page=""><Frame enabled={enabled} show={show} /></div>
 }
 
 describe('CentralDark native caption placement', () => {

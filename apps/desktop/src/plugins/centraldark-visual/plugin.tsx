@@ -1,23 +1,24 @@
 import './visual.css'
 import './AgentBridgeView.css'
 import './native-sidebar.css'
-import { BridgePage } from './bridge-page'
-import { JarvisPage } from './jarvis-page'
-import { HistoricalRecordsPage } from './control-room-records'
-import { FollowupReferencePage } from './followup-reference'
-import { ReferenceSectorPage, sectorDestinations } from './reference-sectors/ReferenceSectorPage'
-import { SupportPage } from './control-room-support'
-import ptBrMessages from '../../i18n/pt-br.messages.json'
 
 import {
-  host,
+  bundledPtBrMessages,
   type HermesPlugin,
+  host,
 
   type RouteContribution,
   ROUTES_AREA,
   SIDEBAR_NAV_AREA,
   type SidebarNavContribution
 } from '@hermes/plugin-sdk'
+
+import { BridgePage } from './bridge-page'
+import { HistoricalRecordsPage } from './control-room-records'
+import { SupportPage } from './control-room-support'
+import { FollowupReferencePage } from './followup-reference'
+import { JarvisPage } from './jarvis-page'
+import { ReferenceSectorPage, sectorDestinations } from './reference-sectors/ReferenceSectorPage'
 
 const plugin: HermesPlugin = {
   id: 'centraldark-visual',
@@ -29,7 +30,7 @@ const plugin: HermesPlugin = {
       endonym: 'Português (Brasil)',
       englishName: 'Brazilian Portuguese',
       translations: {
-        ...ptBrMessages,
+        ...bundledPtBrMessages,
         'simplifiedAgents.chats': 'Conversas',
         'simplifiedAgents.library': 'Biblioteca',
         'profiles.title': 'Agentes',
@@ -67,7 +68,7 @@ const plugin: HermesPlugin = {
         { id: 'followup-' + page, area: ROUTES_AREA, title, data: { path } satisfies RouteContribution, render: () => <FollowupReferencePage page={page} /> },
         { id: 'followup-nav-' + page, area: SIDEBAR_NAV_AREA, order: 22 + index, data: { codicon: "history", label: title, path } satisfies SidebarNavContribution }
       ]),
-      { id: 'page', area: ROUTES_AREA, title: 'Sala de Controle', data: { path: '/sala-de-controle' } satisfies RouteContribution, render: () => <BridgePage onOpenOs={() => host.navigate('/')} onOpenLibrary={() => host.navigate('/artifacts?tab=rov')} onOpenRecords={() => host.navigate('/centraldark-registros')} onOpenSupport={() => host.navigate('/centraldark-atendimento')} /> },
+      { id: 'page', area: ROUTES_AREA, title: 'Sala de Controle', data: { path: '/sala-de-controle' } satisfies RouteContribution, render: () => <BridgePage onOpenLibrary={() => host.navigate('/artifacts?tab=rov')} onOpenOs={() => host.navigate('/')} onOpenRecords={() => host.navigate('/centraldark-registros')} onOpenSupport={() => host.navigate('/centraldark-atendimento')} /> },
       { id: 'support', area: ROUTES_AREA, title: 'Dispositivos e atendimento', data: { path: '/centraldark-atendimento' } satisfies RouteContribution, render: () => <SupportPage /> },
       { id: 'records', area: ROUTES_AREA, title: 'Missões e registros', data: { path: '/centraldark-registros' } satisfies RouteContribution, render: () => <HistoricalRecordsPage /> },
       { id: 'nav', area: SIDEBAR_NAV_AREA, order: 20, data: { codicon: 'eye', label: 'CENTRALDARK AGENTE', path: '/sala-de-controle' } satisfies SidebarNavContribution },

@@ -1,12 +1,11 @@
 import './discovery.css'
 
 import { useStore } from '@nanostores/react'
+import { Bell } from 'lucide-react'
 import { type UIEvent, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { Bell } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { HOVERABLE_TIP_DELAY_MS, Tip } from '@/components/ui/tooltip'
 import { X } from '@/lib/icons'

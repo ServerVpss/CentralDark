@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { getRuntimeI18nLocale, setRuntimeI18nLocale } from '@/i18n/runtime'
+
 import SLASH_EXEC from '../../../shared/src/slash-exec-verdicts.json'
 
 import {
@@ -73,6 +75,16 @@ const REGISTRY_CATALOG = registryCatalog(
   },
   { '/tasks': '/agents', '/background': '/bg', '/q': '/queue' }
 )
+
+// These assertions specify English wording; the application default remains PT-BR.
+let previousLocale: ReturnType<typeof getRuntimeI18nLocale>
+beforeEach(() => {
+  previousLocale = getRuntimeI18nLocale()
+  setRuntimeI18nLocale('en')
+})
+afterEach(() => {
+  setRuntimeI18nLocale(previousLocale)
+})
 
 describe('desktop slash command curation', () => {
   beforeEach(() => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { coreDirectory } from "./core-directory";
 describe("CentralDark repository directories", () => {
   it("uses the current Windows install, including spaces", () => {

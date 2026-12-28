@@ -1,4 +1,4 @@
-
+import { openExternalLink } from '@hermes/plugin-sdk'
 import {
   Activity, ArrowLeft, Bot, Brain, ClipboardList, Cpu, Database, GitBranch,
   HardDrive, MessageSquare, Monitor, Network, RefreshCw, ShieldCheck, Terminal
@@ -172,7 +172,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
       <div aria-busy={busy} aria-live="polite" className="mt-4">
         {selectedGroup && active === group && <p className="mb-2 text-xs text-primary">{selectedGroup.title} / {selectedView?.title ?? 'Visão completa'}</p>}
         {busy && <p className="animate-pulse text-sm text-primary">{discoveryOnly ? 'Consultando servidor MCP...' : 'Executando o Core · progresso indeterminado'}</p>}
-        {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
+        {error && <p className="text-sm text-ds-danger" role="alert">{error}</p>}
         {discoveryOnly && activeObservation && (
           <div className="rounded-lg border border-border p-3">
             <p className="text-sm font-medium">{sections.find(row => row.id === activeObservation.id)?.title} · {activeObservation.status}</p>
@@ -188,7 +188,7 @@ export default function Forja({ onBack, api, readOnly = false, unavailableReason
             <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs">{outputForView(discovery)}</pre>
             <div className="mt-3 border-t border-border pt-3">
               <p className="text-xs text-muted-foreground">A descoberta pública não valida a sessão deste navegador. Use a conta CentralDark existente e vincule o dispositivo pelo Agente Remoto; pareamento não concede execução ao vivo.</p>
-              <a className="mt-2 inline-flex rounded-md border border-border px-3 py-2 text-sm hover:border-primary" href="https://mcp.centralldark.com/conta#dispositivos" rel="noopener noreferrer" target="_blank">Abrir conta / dispositivos</a>
+              <a className="mt-2 inline-flex rounded-md border border-border px-3 py-2 text-sm hover:border-primary" href="https://mcp.centralldark.com/conta#dispositivos" onClick={event => { event.preventDefault(); openExternalLink(event.currentTarget.href) }} rel="noopener noreferrer" target="_blank">Abrir conta / dispositivos</a>
             </div>
           </div>
         )}

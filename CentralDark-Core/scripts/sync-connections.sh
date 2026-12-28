@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -uo pipefail
 WABOT_ENV="/root/Multizap/secrets/wabot.env"
 LOG="/var/log/clone-deck-sync-connections.log"

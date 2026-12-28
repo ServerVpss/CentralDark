@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 050: FORÇAR DEPLOY FÍSICO COM NOVO BOT
 # Objetivo: Extirpar qualquer cache do git local da VPS e buildar

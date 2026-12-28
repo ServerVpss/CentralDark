@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import {
   clearOrganogramCyclePulses,
   expireOrganogramPulse,
@@ -6,7 +7,7 @@ import {
   projectHermesOrganogram,
   projectOrganogramRoster,
   projectOrganogramRosterTaskId
-} from './organogram-live'
+} from '@/sdk/live-work-organogram'
 import type { AcceptedExecutionObservation } from '@/store/accepted-execution-observer'
 import type { SubagentProgress } from '@/store/subagents'
 

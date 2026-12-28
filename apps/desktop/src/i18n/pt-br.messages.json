@@ -4276,7 +4276,7 @@
   "settings.sections.safety": "Segurança",
   "settings.sections.voice": "Voz",
   "settings.sections.workspace": "Espaço de trabalho",
-  "settings.sessions.archivedIntro": "Chats arquivados ficam ocultos na barra lateral, mas guardam todas as mensagens. Segure Ctrl/⌘ e clique num chat na barra para arquivá-lo.",
+  "settings.sessions.archivedIntro": "Chats arquivados ficam ocultos na barra lateral, mas guardam todas as mensagens. Segure Alt + Shift e clique num chat na barra para arquivá-lo.",
   "settings.sessions.archivedTitle": "Sessões arquivadas",
   "settings.sessions.autoArchiveDaysLabel": "Arquivar após",
   "settings.sessions.autoArchiveDaysUnit": "dias de inatividade",

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Wrapper que GARANTE execução dos run-once scripts
 # Chamado pelo post-deploy como primeira ação
 CLONE_DECK="${1:-/root/Multizap/apps/clone-deck}"

@@ -1,13 +1,16 @@
+import type { GatewayEvent } from '@hermes/shared'
+import { QueryClient } from '@tanstack/react-query'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { QueryClient } from '@tanstack/react-query'
-import type { GatewayEvent } from '@hermes/shared'
-import type { GatewayEventDeps } from './types'
-import { admitExecutionEvent } from './index'
+
 import {
   publishAcceptedExecutionObservation,
   subscribeAcceptedExecutionObservation
 } from '@/store/accepted-execution-observer'
+
+import type { GatewayEventDeps } from './types'
+
+import { admitExecutionEvent } from './index'
 
 const event = (patch: Partial<GatewayEvent> = {}): GatewayEvent => ({
   type: 'message.start',

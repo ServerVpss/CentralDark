@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 TIMESTAMP=$(date +%Y%m%d-%H%M%S)

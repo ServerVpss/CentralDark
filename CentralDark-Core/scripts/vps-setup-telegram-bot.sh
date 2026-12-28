@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # SETUP: MultiZap Telegram Bot
 # Usa tokens do /root/Multizap/secrets/wabot.env

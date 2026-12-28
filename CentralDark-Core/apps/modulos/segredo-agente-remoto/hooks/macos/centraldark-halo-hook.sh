@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # CentralDark Halo lifecycle adapter for macOS.
 # Reads only the documented hook_event_name field and writes no prompt/tool data.
 

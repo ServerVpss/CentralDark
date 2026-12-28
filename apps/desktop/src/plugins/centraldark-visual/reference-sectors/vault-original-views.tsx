@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { CompactMarkdown } from "@hermes/plugin-sdk";
 import { RefreshCw } from "lucide-react";
-import { CompactMarkdown } from "@/components/chat/compact-markdown";
-import { Button } from "./button";
+import { useEffect, useRef, useState } from "react";
+
 import { FRAME_REST_HEAD, useRestingFrame } from "../native-visual-rest";
+
+import { Button } from "./button";
+import { useCoreBinding } from "./core-location";
 import { buildGraphDocument, GRAPH_BINDING, GRAPH_LIBRARIES, graphPath, graphReadComplete, isGraphMode, readGraphMode } from "./graph-native-document";
 import { type LensView, recoverLensDocument } from "./graph-recovered-lens";
-import { useCoreBinding } from "./core-location";
 // Read the two existing vault artifacts through Hermes Desktop's native file preview.
 // The device-specific binding is a UI preference, never a second copy of the memory.
 const VAULT_BINDING = "centraldark-harness-obsidian-vault";
@@ -86,7 +88,7 @@ function VaultArtifactView({ view }: { view: VaultView }) {
     {error && <p className="ws-muted" role="alert">{error}</p>}
     {record && <>
       {station
-        ? <iframe ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={offlineDocument(record.text)} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Estação Dot — Guardião da Memória"/>
+        ? <iframe onLoad={syncFrameRest} ref={frame} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={offlineDocument(record.text)} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Estação Dot — Guardião da Memória"/>
         : <article className="ws-panel" style={{padding:20,minWidth:0}}><CompactMarkdown text={record.text} /></article>}
       <p className="ws-muted" data-vault-sha={record.sha}>Origem: arquivo original do cofre (leitura local) · {record.bytes.toLocaleString("pt-BR")} bytes · Leitura: {record.readAt} · SHA-256 {record.sha.slice(0,12)} · Sincronização com a MAIN não verificada nesta leitura.</p>
     </>}
@@ -178,7 +180,7 @@ function GrafoVivoView() {
     {source && <p className="ws-muted" data-graph-edges={source.edges} data-graph-mode={source.mode} data-graph-nodes={source.nodes} data-graph-partial={String(source.partial)} role="status">
       {source.partial ? "Mapa estrutural parcial (BRAIN, arquitetura, HUD e módulos; Graphify completo indisponível)" : source.historical ? "Última fonte local datada (feed Vivo indisponível)" : "Fonte local original"} · {source.nodes} nós · {source.edges} conexões · Dados de {source.at ? new Date(source.at).toLocaleString("pt-BR") : "data não informada"}.
     </p>}
-    {html && <iframe key={revision} ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html}
+    {html && <iframe key={revision} onLoad={syncFrameRest} ref={frame} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html}
       style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}} title="Grafo Vivo — Celestial 3D e 2D" />}
   </section>;
 }
@@ -201,7 +203,7 @@ function RecoveredGraphLens({ view, onView }: { view: LensView; onView: (view: L
     window.addEventListener("message", listener);
     void (async () => {
       try {
-        if (view === "celestial" && !root) return;
+        if (view === "celestial" && !root) {return;}
         const base = root.replace(/[\\/]+$/, "");
         const read = (path: string) => window.hermesDesktop.readPluginSource?.(path) ?? window.hermesDesktop.readFileText(path);
         const libs = view === "celestial" ? await Promise.all(GRAPH_LIBRARIES.map(([, f]) => graphReadComplete(read, base + "/" + f))) : [];
@@ -213,7 +215,7 @@ function RecoveredGraphLens({ view, onView }: { view: LensView; onView: (view: L
   return <section data-recovered-lens={view}>
     <p className="ws-muted" role="status">Visualização original recuperada — amostra de demonstração de 260 nós; sem telemetria ao vivo.</p>
     {error ? <p className="ws-muted" role="alert">{error}</p> : !html ? <p className="ws-muted" role="status">Carregando a lente original...</p> :
-      <iframe ref={frame} onLoad={syncFrameRest} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}}
+      <iframe onLoad={syncFrameRest} ref={frame} referrerPolicy="no-referrer" sandbox="allow-scripts" srcDoc={html} style={{width:"100%",height:"clamp(560px, 78vh, 1100px)",border:0,borderRadius:"var(--radius-xl)",background:"var(--background)"}}
         title={view === "celestial" ? "Celestial 3D original" : "Investigação 2D original"}/>}
   </section>;
 }
@@ -230,4 +232,4 @@ function GrafoWorkspace() {
 }
 
 
-export { VaultArtifactView, GrafoWorkspace };
+export { GrafoWorkspace, VaultArtifactView };

@@ -130,11 +130,8 @@ Container drift occurs when running containers deviate from their original image
 ```yaml
 - rule: Container File System Write
   desc: Detect writes to container upper layer filesystem
-  condition: >
-    open_write and
-    container and
-    fd.typechar = 'f' and
-    not fd.name startswith /tmp and
+  condition: > # no-tmp: ok — Falco detects a literal path inside the Linux container
+    open_write and container and fd.typechar = 'f' and not fd.name startswith /tmp and
     not fd.name startswith /var/log and
     not fd.name startswith /proc
   output: >
@@ -167,7 +164,7 @@ spec:
             runAsNonRoot: true
           volumeMounts:
             - name: tmp
-              mountPath: /tmp
+              mountPath: /tmp # no-tmp: ok — Kubernetes Linux container mount destination
             - name: cache
               mountPath: /var/cache
       volumes:
@@ -197,7 +194,7 @@ metadata:
 ### Continuous Digest Monitoring
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # Compare running container digests against approved manifest
 
 NAMESPACE="production"

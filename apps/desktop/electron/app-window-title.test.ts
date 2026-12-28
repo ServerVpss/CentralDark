@@ -35,7 +35,7 @@ function windowFixture() {
 
       webContents.emit('page-title-updated', event, value)
       events.emit('page-title-updated', event, value, true)
-      if (!event.defaultPrevented) title = value
+      if (!event.defaultPrevented) {title = value}
       return event
     }
   }

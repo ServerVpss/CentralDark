@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # INSTALAR: auto-deploy com post-deploy
 # Substitui /usr/local/bin/clone-deck-gh-pull pelo script com post-deploy

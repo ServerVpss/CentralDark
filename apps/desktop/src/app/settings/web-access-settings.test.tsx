@@ -63,7 +63,13 @@ function renderPane(status: WebAccessStatus) {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
+      <I18nProvider
+        configClient={{
+          getConfig: async () => ({ display: { language: 'en' } }),
+          saveConfig: async () => ({ ok: true })
+        }}
+        initialLocale="en"
+      >
         <WebAccessSettings />
       </I18nProvider>
     </QueryClientProvider>

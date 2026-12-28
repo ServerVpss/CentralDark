@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # REFERÊNCIA: 017 corrigido — Sync VPS seguro
 #

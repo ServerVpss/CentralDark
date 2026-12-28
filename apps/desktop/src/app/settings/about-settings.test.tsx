@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render as renderReact, type RenderOptions, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, type RenderOptions, render as renderReact, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

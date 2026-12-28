@@ -294,6 +294,102 @@ Concluir 100% dos critérios obrigatórios do escopo; preservar suite, cenários
 
 
 
+
+
+### Registro histórico preservado do PR #2332 — rodada 25/26 de dezembro
+
+O bloco original abaixo é histórico do mesmo checkpoint. Pendências e métricas antigas não reabrem os PASS posteriores da MAIN. O cursor vigente permanece nos incrementos seguintes.
+
+## Continuidade do MCP administrativo - OAuth e tunel (25/12/2026 BRT; 26/12 UTC)
+
+**Missao:** CD-MCP-ADMIN-OAUTH-TUNNEL-20261226. Escopo: MCP geral interno / DEV Contabo, nao DesktopCommanderMCP comercial. Este delta preserva integralmente o checkpoint anterior e os recibos historicos. PR #2236 fechado; este e o novo fio documental, sem merge nesta etapa. Owner operacional: MCP existente; escritor desta entrega: ChatGPT via GH CLI da Casa, sem alterar checkout ativo.
+
+**Aceite CHEFE:** manter a tela de login e o 401 no dominio externo para clientes futuros; conectar o MCP administrativo do workspace por tunel autorizado sem login manual redundante, apenas apos comprovar mecanismo nativo e identidade/permissoes. Meta informada: 168 ferramentas; contagem ainda nao medida. Nao tratar credencial do tunel como identidade de usuario nem remover verificacao de acesso.
+
+### Roadmap cumulativo e HUD da missao
+
+- C01 PASS - cliente runtime v0.0.23 instalado (readback binario 4076364); chave carregada de forma mascarada na sessao SSH (32680).
+- C02 PASS - MCP DEV 127.0.0.1:9102/mcp identificado, exige Bearer; dominio antigo mcp-dev sem resposta nos testes efetuados.
+- C03 PASS focal - mudar origem OAuth e regra do Traefik existentes; metadata 200, issuer correto, autorizacao redireciona, tela 200, 401 preservado, Cockpit 200.
+- C04 PENDENTE - login/consentimento do cliente real, escopo administrativo e tools/list; verificar recurso canonico /api/mcp e alias /mcp.
+- C05 PENDENTE - conexao do tunel e identidade/autorizacao suportada, sem segundo login manual; nao houve implementacao de mTLS ou outro mecanismo neste delta.
+- C06 PENDENTE - contagem real de ferramentas (meta 168), contraprova de acesso negado e registro de persistencia do runtime no owner; CI/MAIN e FIXED_POINT.
+
+**Enderecos:** [MCP admin](https://admin.centralldark.com/mcp), [consentimento](https://admin.centralldark.com/mcp-autorizar), [metadata](https://admin.centralldark.com/.well-known/oauth-protected-resource). O 401 anuncia o metadata novo; o resource declarado e /api/mcp. O cliente de teste foi registrado e /authorize retornou 302; tela de consentimento respondeu HTTP 200. Nao confundir com login final. Um teste via urllib retornou 403; a repeticao via curl confirmou as respostas acima. A causa da divergencia de cliente nao foi medida.
+
+**Delta operacional realizado na VPS:** `/srv/centraldark/mcp-dev.override.yml` (MCP_PUBLIC_URL); `/etc/easypanel/traefik/config/centraldark-admin-mcp.yaml` (encaminhamento exato de /mcp, /api/mcp, /authorize, /token, /register e endpoints de descoberta OAuth). Compose validado, apenas servico DEV recriado. Cockpit preservado. Nao foi removido DNS antigo; URL anterior apenas substituida na configuracao DEV. Rollback operacional previsto no executor; nao acionado. Nao publicar segredo, chave OpenAI, Bearer, cookies, OAuth state ou registros de sessao.
+
+**NEXT_CURSOR:** concluir C04/C05 pelo cliente real, preservar 401 externo e registrar resultado positivo/negativo; somente entao validar C06. Nao reinstalar cliente, nao refazer C01-C03 sem mudanca material. Credencial carregada em sessao interativa nao prova persistencia. Status de tunel ativo nao confirmado.
+
+**Proveniencia:** BOOT blob 240374de45674bece4b1381aa6ddad9384de6fae; LEIA blob 63aa1df0330fd86c2a03febbd6879e63aa55f76c; Skill Mae blob e47551cdb230dd8abb9052e2719c56fa64224337. MAIN medida no GH da Casa: c6ff45f39fc0f87e463c6664ded2d0054f7e1b89. Os HEAD_SHA abaixo sao a revisao fonte observada antes do commit documental, nao SHA de deploy. Hashes de fonte Git nao sao hashes de configuracoes operacionais externas. A publicacao do PR nao comprova CI, merge ou deploy.
+
+### !MCCC - recibos de 29 campos
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "CD-MCP-CHECKPOINT"
+DELTA_ID: "D01-DOMINIO-ADMIN-E-TUNEL"
+FINDING_ID: "F01-OAUTH-DOMINIO"
+DATA_ISO: "2026-12-26T02:33:26.537315+00:00"
+AGENTE: "ChatGPT / GH CLI Casa SEGREDO"
+OWNER: "CentralDark-Core/apps/modulos/mcp (MCP geral interno, nao fork comercial)"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+HEAD_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+BLOB_SHA: "24525b6831300f9835949f59bfa72d01b9d9b915"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/oauth.js"
+LINHA: "322-340 (MAIN; runtime DEV distinto); config.js:79; index.js:617-657"
+DESCOBERTA: "O 401 de /mcp anunciava metadata do antigo mcp-dev; o host novo encaminhava apenas /mcp, demais rotas davam 404."
+HIPOTESE: "Alinhar MCP_PUBLIC_URL e rotas OAuth no mesmo DEV preserva o Bearer e o Cockpit."
+CAUSA: "MCP_PUBLIC_URL antigo no override Compose DEV e regra Traefik restrita a /mcp."
+BASELINE_T0: "Contabo: /mcp 401 com resource_metadata antigo; metadata e /authorize no host novo 404; porta 9102 loopback com 401; origem antiga sem resposta."
+MENOR_DELTA: "Na VPS, substituir MCP_PUBLIC_URL no override DEV, validar Compose e recriar somente o servico mcp; ampliar a regra existente para endpoints OAuth e alias /api/mcp. Nao alterar o Cockpit nem a autorizacao."
+TESTE: "RDC Casa SSH PID 30988 exit 0: issuer novo no DEV e regra aplicada. VPS PIDs 4148439, 4150782, 4152888: metadata e issuer corretos, /mcp e /api/mcp 401, /mcp-autorizar e /sala-controle 200. Registro OAuth de cliente de teste PID 4151981: sucesso; authorize 302."
+RESULTADO_T1: "Dominio https://admin.centralldark.com funcional para descoberta OAuth; login/consentimento final e tools/list autenticado ainda nao comprovados. SHA-256 refere-se a fonte Git relida, nao ao runtime."
+CONTRAPROVA: "Sem Bearer, ambos aliases mantiveram 401; Cockpit continuou 200. /authorize sem client_id devolve 400 invalid_client, comportamento esperado. Nao houve retirada de autenticao."
+EVIDENCIA_SHA256: "138f5b51bafb2a09bca32ac07f9bd4c9b390f6145e986d389a4766eb2d0af3e9"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/c6ff45f39fc0f87e463c6664ded2d0054f7e1b89/CentralDark-Core/apps/modulos/mcp/src/oauth.js"
+STATUS: "PASS_FOCAL_OAUTH_ROTAS; PENDENTE_LOGIN_E_CATALOGO"
+DEPENDENCIAS: "Mesmo container centraldark_mcp_dev-mcp-1, Compose e Traefik existentes; OAuth/PKCE; validar fluxo cliente real e escopo admin."
+ULTIMO_PASS: "Metadata publica 200, issuer novo, 401 preservado; tela de consentimento HTTP 200; Cockpit 200."
+NEXT_CURSOR: "Abrir conector no ChatGPT com https://admin.centralldark.com/mcp, autenticar via fluxo oficial, conferir consentimento e tools/list com contagem real."
+FIXED_POINT: "PENDENTE: login OAuth completo, catalogo administrativo, persistencia do delta operacional e CI/MAIN nao comprovados."
+```
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "CD-MCP-CHECKPOINT"
+DELTA_ID: "D01-DOMINIO-ADMIN-E-TUNEL"
+FINDING_ID: "F02-TUNEL-ESTADO"
+DATA_ISO: "2026-12-26T02:33:26.537315+00:00"
+AGENTE: "ChatGPT / GH CLI Casa SEGREDO"
+OWNER: "CentralDark-Core/apps/modulos/mcp (MCP geral interno, nao fork comercial)"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+HEAD_SHA: "c6ff45f39fc0f87e463c6664ded2d0054f7e1b89"
+BLOB_SHA: "22e3ff0af2fadcb92f6f5bacb612f697131fd135"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/index.js"
+LINHA: "646-657 e 815 em diante (challenge OAuth de /mcp na MAIN; runtime precisa ser comparado)"
+DESCOBERTA: "Cliente OpenAI tunnel runtime instalado na Contabo, chave carregada em sessao SSH interativa; MCP DEV exige Bearer. A sessao ainda nao teve conexao e catalogo autenticado comprovados."
+HIPOTESE: "O cliente de tunel pode fornecer acesso com autorizacao suportada sem segundo login manual, mantendo o dominio externo protegido; validar contrato oficial antes de qualquer alteracao."
+CAUSA: "Destino administrativo retornava 401 sem Bearer; identidade e autorizacao por workspace/tunel ainda nao validadas de ponta a ponta."
+BASELINE_T0: "VPS 4097241: 127.0.0.1:9102/mcp 401 e 0 processos tunnel-client antes da tentativa."
+MENOR_DELTA: "Instalado tunnel-client-runtime 0.0.23; chave inserida de forma mascarada e apenas em sessao SSH; enviado comando de inicio ao MCP DEV ja existente. Nenhuma credencial persistida nesta documentacao."
+TESTE: "VPS 4076364 confirmou 0.0.23, git SHA 72a71696e39463b60e1b9a9eb87fe98d75c3aec1. Casa 32680: CHAVE_CARREGADA, sem revelar valor. Casa 9904: comando enviado uma vez; conexao nao comprovada."
+RESULTADO_T1: "Instalacao e presenca da variavel na sessao: PASS; processo ativo, autenticacao do tunel e tools/list: UNKNOWN. Hash deste recibo identifica fonte Git, nao binario nem chave."
+CONTRAPROVA: "MCP publico e alias continuaram 401 sem credencial apos alteracao de dominio; nao houve bypass do Bearer, nem teste destrutivo."
+EVIDENCIA_SHA256: "7877605c485b250be9aede079baff48d825437da1329faf5530b5251a2aa0273"
+RECIBO: "https://github.com/ServerVpss/CentralDark/blob/c6ff45f39fc0f87e463c6664ded2d0054f7e1b89/CentralDark-Core/apps/modulos/mcp/src/index.js"
+STATUS: "PASS_INSTALACAO_E_ENTRADA_MASCARADA; PENDENTE_CONEXAO"
+DEPENDENCIAS: "Tunel tunnel_...6744 (ID completo no workspace OpenAI autorizado); cliente OpenAI, credencial autorizada em sessao existente, MCP DEV local 9102 e politica de acesso do workspace."
+ULTIMO_PASS: "Versao instalada 0.0.23; CHAVE_CARREGADA; desafio 401 ativo no MCP."
+NEXT_CURSOR: "Revalidar processo/tunel e status oficial; confirmar identidade e permissoes do workspace, depois autenticar sem expor credenciais; validar catalogo read-only. Nao desligar autenticacao nem presumir conexao."
+FIXED_POINT: "PENDENTE: conexao ativa, autenticacao real e contagem de 168 ferramentas nao medidas."
+```
+
+
 ### Continuidade incremental — Gateway Integral (27/12/2026)
 
 Aproveitar o Gateway nativo Hermes pelo MC-ADMIN existente, sem cadastro duplicado. Mesmo ambiente: @menções / `message_agent` já demonstram o retorno; A2A permanece para interoperabilidade e não é requisito do circuito local. MCP é entrada principal do Dot; painel é contraprova de delegação, estado e retorno. Não ampliar para outras situações. Decisão CHEFE: promoção incremental, uma caneta por escopo, testes e contraprova, 29 campos no checkpoint e no RASTRO #2332.
@@ -767,4 +863,382 @@ DEPENDENCIAS: "GITHUB_TOKEN configurada com segurança no mcp.env existente, OAu
 ULTIMO_PASS: "PID24456 exit0 STDIO_ALIGNMENT_PASS, viewer + get_repo reais MC-ADMIN e 12323 4/4; PID28132 exit0 runtime, PID26084 owner e PID30484 TOKEN_RELOAD_PASS, sem restart Hermes. Build/typecheck e testes específicos src/dist aprovados; suite ampla 34/38 iguais à BASE."
 NEXT_CURSOR: "Salvar/aprovar este mesmo append canônico local e RASTRO no PR vigente sem publicar MAIN antes da autorização de lote; reler 29 campos e hashes. Preservar código stdio/HTTP e contexto admin; nenhuma nova credencial ou GH_TOKEN; separar repo timeout anterior e restante Gateway."
 FIXED_POINT: "APROVADO subescopo eliminação GH_TOKEN, identidade GitHub e leitura de repo reais em ambos MCPs 4/4, preservação Hermes. PENDENTE selo local/PR e publicação MAIN em lote autorizada; não implica execução geral Gateway ou todas operações GitHub."
+```
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-STDIO-DIAGNOSTIC-20261228"
+FINDING_ID: "CD-MCP-STDIO-ADMIN-ACCESS-DIAGNOSTIC-20261228"
+DATA_ISO: "2026-12-28T02:12:54.504Z"
+AGENTE: "Duas sessões Codex na VPS: implementação e QA"
+OWNER: "CentralDark-Core/apps/modulos/mcp"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "PR #2332 rascunho"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "c51451f7ddcf536bd367901e746db87b204dece9"
+BLOB_SHA: "Live mcp-server.js 7ee23c961431c6967e8b753226d8afe6a36643b4; mcp-admin.js 087690a0fed3b5293273ef80bd991ffc8784fe29; Hermes 507929bf95aaa8517752f31e8cec34b8f0368296 inalterado."
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/mcp-server.js; CentralDark-Core/apps/modulos/mcp/src/tools/core/mcp-admin.js"
+LINHA: "serveStdio, contexto do servidor e mcp_admin_status"
+DESCOBERTA: "Histórico de 26 de dezembro: MC-ADMIN usa túnel OpenAI STDIO sem OAuth adicional. Serviço systemd ativo com filho docker exec -i centraldark_mcp_dev-mcp-1 node src/mcp-server.js --stdio --admin."
+HIPOTESE: "Distinguir lançamento administrativo local confiável de autenticação HTTP de conta por marcador de transporte interno e diagnóstico, sem atribuir identidade verificada ao usuário OpenAI."
+CAUSA: "Contexto admin do lançamento STDIO e autenticação comprovada de sessão OAuth ou HUB representam fatos diferentes; proveniência OAuth nula não invalida por si só o lançamento nativo."
+BASELINE_T0: "MAIN e PR HEAD conforme hashes acima; status live com adminContext true, sem conta CentralDark e proveniência OAuth null. Especificação oficial MCP de autorização 2026-07-28 distingue credenciais STDIO no ambiente de OAuth HTTP."
+MENOR_DELTA: "Marcador STDIO definido no servidor; adminAccessMode trusted_stdio_launch e adminAccessReady somente diagnósticos. Preservar autenticação HTTP, guard destrutivo e autorização específica por operação."
+TESTE: "Prova focal final informada 4/4, PID33504 exit0; duas sessões Codex na VPS para implementação e QA. Boot HTTP isolado não ficou pronto."
+RESULTADO_T1: "Readback live adminAccessMode trusted_stdio_launch, adminAccessReady true, adminSessionAuthenticated false, statusAuthorizesOperation false; auditoria pronta; catálogo 159/23/16 e fingerprint b526d18f8701a14ec3a2628ae71ee3af04b67e75d538e9c3ae0ca0ca2b7835aa."
+CONTRAPROVA: "Lançamento local não comprova identidade de usuário OpenAI nem sessão OAuth/HUB; status não autoriza operações. STDIO comum, HTTP admin, marcador externo e identidade de auditoria ausente não devem produzir falso positivo. Boot HTTP isolado não comprovado; sem prova de delegação geral."
+EVIDENCIA_SHA256: "src/mcp-server.js ebf72b96b115ae9f2b3561eaaf53614165392da6e63a6db33fba7ec1550ddfec; src/tools/core/mcp-admin.js 0121c08b4946bf69d386c504090c4cd523d62dd1b5c03126f5ba117269906f90; teste 8a9051ffdfdc54dfc6080f0888dd41114fb6fe4de824d5083761a8b890706d83."
+RECIBO: "https://github.com/ServerVpss/CentralDark/pull/2332#issuecomment-8136434409 ; PID33504 exit0."
+STATUS: "Diagnóstico STDIO local comprovado no readback informado; PR rascunho, sem alegação de publicação em MAIN."
+DEPENDENCIAS: "Lançamento local confiável, contexto e identidade de auditoria; autenticação HTTP, guard destrutivo e autorização por operação preservados. PR existente com testes Python instáveis 1/6, lints Python e checks obrigatórios pendentes."
+ULTIMO_PASS: "Focal 4/4 PID33504 exit0 e readback live do modo STDIO, auditoria pronta e fingerprint preservado."
+NEXT_CURSOR: "Reconciliar boot HTTP isolado e checks existentes do PR; manter limites de autorização e avaliar delegação ampla sem presumir sua comprovação."
+FIXED_POINT: "Subescopo diagnóstico STDIO local comprovado; publicação MAIN e missão ampla de delegação não concluídas."
+```
+
+
+### RASTRO ? corre??o das causas reais de CI do PR #2332
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-PR2332-CI-CAUSES-20261228"
+FINDING_ID: "CD-PR2332-PYTHON-CI-CAUSES"
+DATA_ISO: "2026-12-28T02:26:26.510296+00:00"
+AGENTE: "SOL coordena??o; tr?s Codex na VPS, escopos independentes"
+OWNER: "CI e owners existentes; depend?ncia de publica??o do MCP"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "ab6670bbadd139624f9c66d94a6a7fb9aee26ca6"
+BLOB_SHA: "Base checkpoint a4fde9bbfe6392291f55d221500e4b7b6720fc16; seis candidatos conferidos por SHA256 e blobs base."
+ARQUIVO: "tests/ci/docker_preview/test_preview_workflow.py; .github/CODEOWNERS; tests/hermes_cli/test_workspace_git_version_cache.py; tests/tools/test_web_tools_config.py; CentralDark-Core/.agents/skills/implementing-file-integrity-monitoring-with-aide/scripts/agent.py; CentralDark-Core/scripts/hermes/test_reconciliacao_diaria_centraldark.py"
+LINHA: "Falhas indicadas nos jobs Python tests 1/6 e Python lints do run 52203106984."
+DESCOBERTA: "Logs reais: expectativa Blacksmith obsoleta, aus?ncia de owner do manifesto assinado, cinco falhas de SDK com mock antigo, dois testes macOS sem marcador e 12 diagn?sticos Ruff em dois arquivos."
+HIPOTESE: "Alinhar os testes ao runner autorizado e ? fronteira atual de provisioning, preservar revis?o de artefatos assinados, marcar os dois casos macOS e corrigir lint na origem."
+CAUSA: "Teste do runner antigo ap?s migra??o de 26/12; regra CODEOWNERS ausente; mock tools.lazy_deps.ensure aposentado; marcadores ausentes e c?digo fora das regras Ruff."
+BASELINE_T0: "Run 52203106984, jobs 161429734613 e 161429734293 falharam; agregado 161441861286 falhou. MCP STDIO j? publicado no PR ab6670bbadd139624f9c66d94a6a7fb9aee26ca6, readback 6/6."
+MENOR_DELTA: "Seis arquivos CI, sem alterar workflows, config lint, runtime MCP, credenciais ou regras de branch. Manter SHA1 apenas em fixtures de IDs Git, usedforsecurity=False; cp falha explicitamente se c?pia AIDE falhar."
+TESTE: "Tr?s programadores retornaram candidatos; parse AST dos cinco Python e verifica??es estruturais passaram. Ruff e pytest completos n?o executados nesta pasta; CI ? prova restante."
+RESULTADO_T1: "Corre??es candidatas das causas reais preparadas para mesmo PR, sem declarar aprova??o de CI ou produ??o."
+CONTRAPROVA: "Asser??es de isolamento de preview preservadas, owner existente mantido e caminho assinado inclu?do; mock s? nos dois fixtures SDK; sem desativar gates, sem rodar AIDE, sem alterar Hermes/MCP."
+EVIDENCIA_SHA256: "ci-preview.candidate.py 8198aa5fbfdcf5a6cbdf585b050cbd3e61b81308c18a3c13be085764db6367e9; ci-codeowners.candidate 3b9a3d222ea3e8205b2395d83582b965e9a92c7c85e2121b1edc8bf466d9f647; ci-workspace-git-version.candidate.py da92a6816aee6f6df77915bc4511371b4eb566f92846191926a9032c9fab1c8a; ci-web-tools-config.candidate.py ed2c260b6771166a8428da29f13212260196ea0b2d14ad78290abba8776167e5; ci-aide-agent.candidate.py d2b0b98f93158e63318f25a09f7d3ba1ca8a103c4132826ff586d59e350a15de; ci-hermes-reconcile.candidate.py 2ba3e4da1c32548e4bb7b268c3541b644b2cdb38b5cd88a1028e92687c602916"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52203106984 ; https://github.com/ServerVpss/CentralDark/commit/ab6670bbadd139624f9c66d94a6a7fb9aee26ca6 ; Codex VPS PIDs 32224,12572,15536."
+STATUS: "Candidatos CI com AST PASS; aguarda CI no novo SHA. Publica??o MAIN e delega??o geral n?o conclu?das."
+DEPENDENCIAS: "Ruff/pytest no CI existente, revis?o e checks obrigat?rios. Sem alterar configura??o de aprova??o ou prote??o."
+ULTIMO_PASS: "MCP STDIO DEV real e commit ab6670bbadd139624f9c66d94a6a7fb9aee26ca6 readback 6/6; corre??es CI sintaxe/estrutura."
+NEXT_CURSOR: "Conferir execu??o CI no SHA publicado, corrigir somente nova falha real, promover pelo fluxo vigente quando todos checks requeridos passarem."
+FIXED_POINT: "PENDENTE CI e promo??o MAIN; diagn?stico MCP STDIO comprovado em DEV."
+```
+
+
+### RASTRO — Busca e execução MCP no Gateway nativo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-BUSCAR-EXECUTAR-20261228"
+FINDING_ID: "CD-GATEWAY-DUAS-ACOES"
+DATA_ISO: "2026-12-28T05:02:13+00:00"
+AGENTE: "Codex"
+OWNER: "CentralDark MCP e Gateway nativo Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226 (base do candidato local)"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "acf7f06c06eb3a451e3dfd9d84b7a9056dc933df"
+BLOB_SHA: "b1967b6c52a34087491b57c349e700f357d180e6"
+ARQUIVO: "CentralDark-Core/apps/modulos/mcp/src/tools/core/hermes_delegar_tarefa.js"
+LINHA: "inputSchema, classifyInvocation e handler no adaptador existente."
+DESCOBERTA: "MAIN e PR expõem descobrir, descrever e executar_leitura no mesmo blob do adaptador."
+HIPOTESE: "Acoplar descrição à busca por nome e conservar o caminho nativo de execução com as autorizações existentes."
+CAUSA: "A listagem e o detalhe do catálogo nativo estavam mapeados para ações separadas do dispatcher."
+BASELINE_T0: "OAuth HTTP isolado no HEAD da PR passou 14/14 antes do delta."
+MENOR_DELTA: "Buscar sem filtro ou com query lista, buscar com name retorna detalhe sanitizado, executar usa o mesmo endpoint e as mesmas regras por operação. Atualização de src, dist, manifesto, testes e documentação do owner."
+TESTE: "Build do adaptador PASS, testes focais 19/19 em src e 19/19 em dist, suíte OAuth/HTTP 14/14 em src e 14/14 em dist com Gateway simulado e servidor MCP real local."
+RESULTADO_T1: "Candidato local com duas ações de integração e mesmas operações autorizadas."
+CONTRAPROVA: "As três ações antigas, busca ambígua, argumentos indevidos, perfil forjado, ausência de escopo admin e negativa nativa foram rejeitados. Delegação, recibos e consentimento exercitados pelas regressões."
+EVIDENCIA_SHA256: "a07cbfeeb004ec4bbc60ce6794eb7b4254d381e03d81891f067b81693682faba"
+RECIBO: "PENDENTE: candidato local, sem commit remoto ou comentário nesta rodada."
+STATUS: "APROVADO em bancada. Publicação e runtime produtivo pendentes."
+DEPENDENCIAS: "Dispatcher administrativo, consentimento OAuth e rotas existentes do Gateway nativo no perfil default."
+ULTIMO_PASS: "19/19 testes focais e 14/14 testes OAuth/HTTP em cada alvo src e dist."
+NEXT_CURSOR: "Reconciliar o HEAD antes de publicação autorizada. Conferir os dois conectores e o retorno de uma chamada permitida e uma negada."
+FIXED_POINT: "PENDENTE publicação e prova no runtime real."
+```
+
+
+### RASTRO — Correções de CI e build Docker da PR #2332
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-CI-CORRECOES-20261228"
+FINDING_ID: "CD-PR2332-DOCKER-GUARDS-DESKTOP"
+DATA_ISO: "2026-12-28T05:36:20+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "GitHub Actions, guardas do repositório e Desktop Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "14b4b3fbfff759e5c693849fef5da1eb6c1a7c39"
+BLOB_SHA: "PENDENTE: este recibo inclui vários arquivos com prova Git no commit da PR"
+ARQUIVO: ".github/workflows/docker.yml; contributors/emails; CentralDark-Core/scripts; apps/desktop/src"
+LINHA: "Condição de build Docker, caminhos temporários e contratos de acessibilidade/i18n Desktop"
+DESCOBERTA: "O CI anterior falhou em guardas, catálogo e duas frações de JS/TS. Os jobs Docker ficaram pulados."
+HIPOTESE: "Reconciliar os consumidores e fixtures com o runner e os contratos nativos do Hermes."
+CAUSA: "O build Docker filtrava o repo oficial; caminhos temporários fixos e autoria da automação bloqueavam guardas; fixtures ignoravam PT-BR e UI local violava regras de status e acessibilidade."
+BASELINE_T0: "CI do HEAD 14b4b3f: quatro jobs com falhas observadas e veredito agregado pendente."
+MENOR_DELTA: "Permitir build de PR interna com mudança Docker, conservar guards de publicação, resolver scratch e autoria, corrigir fixtures e consumidores Desktop. Retirar da revisão a edição alheia ao escopo em referência de segurança, igualando esse arquivo à MAIN."
+TESTE: "28 testes Docker e runner; 137 testes Desktop focais; 43 testes de navegação e guardas UI. Shell parse e resolvedor de autoria aprovados."
+RESULTADO_T1: "Primeiro lote validado localmente. Novo CI decide os jobs de integração e build ARM64."
+CONTRAPROVA: "PR externa, alteração sem impacto Docker e push do fork permanecem fora da build local desta regra; publicação permanece bloqueada."
+EVIDENCIA_SHA256: "e9ae4416461acb72948926f8a2cfaa367a97f7a8a73c4aaea2a004c08c129075"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52229356701 ; atividade de push autenticada no GH CLI da Casa comprova a conta responsável pela automação."
+STATUS: "APROVADO no escopo focal de bancada. CI geral pendente."
+DEPENDENCIAS: "GitHub Actions, runner nativo ARM64, contratos de sandbox, catálogo e Desktop."
+ULTIMO_PASS: "28 testes Docker/runner, 137 Desktop focais e 43 de navegação/guardas de interface."
+NEXT_CURSOR: "Conferir build ARM64 e CI no novo SHA. Medir o corpus de identidade de plugins dividido e migrar imports internos restantes da casca."
+FIXED_POINT: "PENDENTE CI geral."
+```
+
+
+### RASTRO — Tempo limite do teste de identidade no catálogo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-CATALOG-FILE-TIMEOUT-20261228"
+FINDING_ID: "CD-PLUGIN-IDENTITY-CATALOG-SPLIT"
+DATA_ISO: "2026-12-28T05:39:47+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Suíte de catálogo e identidade de plugins Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "e27e98b3ff19d156ad3cb1d297c70ad97e7d3fb8"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "tests/hermes_cli/test_plugin_identity_property.py"
+LINHA: "Parametrização por plugin e distribuição entre dois arquivos"
+DESCOBERTA: "O job chegou a 1772 testes aprovados. O arquivo da propriedade foi encerrado aos 300 segundos depois de 18 dos 19 parâmetros."
+HIPOTESE: "Separar parâmetros independentes em dois arquivos preserva o corpus e permite ao executor nativo usar seu limite por arquivo."
+CAUSA: "Uma única unidade de trabalho superou o limite de 300 segundos com a suíte rodando em paralelo."
+BASELINE_T0: "Execução 52229356701, job 161513761451. A reprodução local do arquivo único levou 269,8 segundos."
+MENOR_DELTA: "Dividir os 19 parâmetros em conjuntos disjuntos de 10 e 9 com a mesma função de teste e 120 cenários por plugin. Corrigir a referência histórica a caminho temporário e a superfície Forja, que perdeu a diretiva anterior ao ordenar imports. A prévia agora declara diretamente o estado inativo já exibido."
+TESTE: "Runner nativo: 19/19, 10 em 131,1 segundos e 9 em 119,3 segundos. Ruff aprovado. O detector nativo do catálogo incluiu ambos os arquivos. Typecheck Desktop e 17/17 testes de acessibilidade e cores passaram."
+RESULTADO_T1: "Mesmo corpus executado com ambos os arquivos abaixo de 300 segundos em bancada."
+CONTRAPROVA: "Preservados critérios de identidade, ordem de precedência, casos de referência, contagem e limite do runner. Nenhuma atualização de engine, fixture de identidade ou relaxamento de gate."
+EVIDENCIA_SHA256: "20d918ae0568f14437ac93408a4756e11b186870e6c2e5e815eabc9533a1704a"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52229356701/job/161513761451"
+STATUS: "APROVADO localmente. Validação do catálogo no novo SHA pendente."
+DEPENDENCIAS: "Runner Hermes com timeout por arquivo e descoberta automática pelo catálogo."
+ULTIMO_PASS: "19/19 sob o runner nativo, 131,1 segundos de tempo total."
+NEXT_CURSOR: "Conferir o job de catálogo do novo HEAD e concluir a migração de imports da casca Desktop."
+FIXED_POINT: "PENDENTE CI agregado."
+```
+
+
+### RASTRO — Shebang documental e isolamento da bancada Desktop
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-DOC-SHEBANG-E-ISOLAMENTO-20261228"
+FINDING_ID: "CD-CI-SHEBANG-E-REDE-FIXTURE"
+DATA_ISO: "2026-12-28T05:47:30+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Guarda de documentação e bancada Desktop Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "5041617457a130440949e794c29bda05a98ebe47"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "Referência CentralDark de auditoria Linux e fixture Desktop use-gateway-boot-reroute.test.tsx"
+LINHA: "Seções de revisão de sudo e cron; isolamento da fixture e SDK de visibilidade."
+DESCOBERTA: "As guardas de caminho temporário e autoria passaram. A restauração da referência à MAIN revelou a guarda global de shebang. A revisão automática bloqueou uma saída HTTPS da fixture de interface."
+HIPOTESE: "Substituir exemplos problemáticos por revisão defensiva e manter o transporte HTTP da fixture em memória."
+CAUSA: "Um exemplo histórico continha cabeçalho de shell não portátil. O teste tinha WebSocket falso, mas deixava HTTP escapar para fora da fixture."
+BASELINE_T0: "CI 52233523239, job 161526930531. Build Docker ativou ARM64 sem publicação na PR."
+MENOR_DELTA: "Reescrever apenas as duas seções em auditoria defensiva. Mock de HTTP no teste e uso do SDK nativo para visibilidade e repouso do renderer."
+TESTE: "Guardas locais de caminho e shebang aprovadas. 67/67 testes da fixture e 5/5 de pausa, visibilidade e intervalo. Typecheck aprovado."
+RESULTADO_T1: "O escopo focal passou em bancada. Novo CI necessário para validar o HEAD inteiro."
+CONTRAPROVA: "A fixture mantém WebSocket falso e recusa tráfego externo. O SDK reutiliza visibilidade e pausa do Hermes sem política de energia paralela."
+EVIDENCIA_SHA256: "2e672c8894e900ab458b0abe65ed8d4dbdfa76853f96ca9b29c3438247f66ceb"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52233523239/job/161526930531"
+STATUS: "APROVADO no escopo focal. CI geral pendente."
+DEPENDENCIAS: "Guardas nativas, plugin SDK e matriz de CI da PR."
+ULTIMO_PASS: "67/67 testes de reroute, 5/5 de renderer e typecheck Desktop."
+NEXT_CURSOR: "Conferir guardas, catálogo e ARM64 do próximo HEAD. Migrar os imports de host restantes sem suprimir a barreira do SDK."
+FIXED_POINT: "PENDENTE CI geral."
+```
+
+
+### RASTRO — Originais Windows no contexto Docker
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-DOCKER-ASSET-CONTEXT-20261228"
+FINDING_ID: "CD-DOCKER-ORIGINAL-WINDOWS-ART"
+DATA_ISO: "2026-12-28T05:50:43+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Contexto Docker e gerador nativo de ícones Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "5041617457a130440949e794c29bda05a98ebe47"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: ".dockerignore"
+LINHA: "Inclusões de assets para generate_icons.py"
+DESCOBERTA: "As builds ARM64 e AMD64 executaram e falharam ao gerar os ícones."
+HIPOTESE: "Incluir exclusivamente os insumos originais já versionados exigidos pelo gerador."
+CAUSA: "O contexto Docker excluía assets/centraldark-windows, mas o gerador nativo exige esses originais para os ícones estáveis."
+BASELINE_T0: "Run 52233523025, etapa de geração falhou para slim ARM64 e AMD64 e desktop ARM64."
+MENOR_DELTA: "Reincluir assets/centraldark-windows no contexto. Preservar gerador nativo e proteções de publicação."
+TESTE: "Prova isolada antes e depois: o gerador falhou sem os originais, passou 99/99 após incluí-los. Ícone ICO e apple-touch-icon conferidos byte a byte."
+RESULTADO_T1: "Causa reproduzida e corrigida no contexto local. Nova matriz Docker pendente."
+CONTRAPROVA: "A ausência dos originais continua gerando falha explícita. Os dois arquivos verificados mantiveram os mesmos bytes."
+EVIDENCIA_SHA256: "0d1cf54bd2532a0feea260758411691ce326076ded5f77a2b2fa612f4704f7cf"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52233523025/job/161526842719"
+STATUS: "APROVADO na reprodução local. Build completa em CI pendente."
+DEPENDENCIAS: "Originais versionados, Docker Buildx e gerador nativo."
+ULTIMO_PASS: "99/99 saídas do gerador, confirmação de bytes dos dois arquivos de identidade."
+NEXT_CURSOR: "Conferir etapa de build e integração real no próximo SHA e manter publicação desabilitada na PR."
+FIXED_POINT: "PENDENTE matriz Docker e CI geral."
+```
+
+### RASTRO — Fronteira do SDK Desktop e fixture do catálogo
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-DESKTOP-SDK-PARITY-20261228"
+FINDING_ID: "CD-DESKTOP-FENCE-CATALOG-FIXTURE"
+DATA_ISO: "2026-12-28T06:08:55+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "SDK Desktop, navegação CentralDark e catálogo nativo Hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "65a62a3b5e1498d8b554f0ad5221ba79dd24c9d2"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "apps/desktop/src/sdk, apps/desktop/oxlint-plugins, tests/hermes_cli"
+LINHA: "Operações da Sala de Controle e do Organograma, imports de plugin e fixture do catálogo"
+DESCOBERTA: "O CI registrou imports fora da fronteira do plugin, testes de navegação com contratos antigos e uma redefinição da fixture do catálogo."
+HIPOTESE: "Levar as operações ao SDK nativo, manter a fronteira e alinhar as provas à navegação atual."
+CAUSA: "A casca acessava átomos internos do host. Parte da suíte ainda assumia geometria e idioma anteriores. A segunda suíte do catálogo importava e sombreava a fixture."
+BASELINE_T0: "Run 52234797579: duas verificações JS/TS e a verificação Python falharam. Guardas e catálogo passaram."
+MENOR_DELTA: "Expor operações verificadas pelo SDK, limitar imports relativos ao próprio plugin, corrigir acessibilidade do botão em modo compacto e compartilhar a fixture pelo conftest."
+TESTE: "Lint e typecheck do Desktop, 50/50 testes de SDK e ícones, 68/68 de navegação e perfis, 2/2 de fronteira. Ruff e verificador de saúde passaram. Catálogo preserva 19 casos coletados."
+RESULTADO_T1: "Validação local aprovada. CI do novo SHA ainda pendente."
+CONTRAPROVA: "O teste de fronteira rejeita acesso ao host e a outro plugin. A abertura de rascunho rejeita sobrescrita e geração antiga e exige confirmação do texto."
+EVIDENCIA_SHA256: "bcc1f6a8cdff6f8ad91e1de4771968edb3294552d558f6d3f7826569afc3dfac"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52234797579"
+STATUS: "APROVADO nas verificações locais. CI pendente."
+DEPENDENCIAS: "SDK nativo Hermes, tabela de rotas e stores nativos, OXLint e suíte nativa de catálogo."
+ULTIMO_PASS: "50/50 SDK e ícones, 68/68 navegação e perfis, 2/2 fronteira, Ruff, typecheck e saúde."
+NEXT_CURSOR: "Conferir a matriz remota do novo SHA e registrar o resultado nesta PR em rascunho."
+FIXED_POINT: "PENDENTE: CI completo no novo SHA."
+```
+
+### RASTRO — Coleta da prova de fronteira no Vitest
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-VITEST-BOUNDARY-COLLECTION-20261228"
+FINDING_ID: "CD-ROOT-SUITE-TEST-RUNNER"
+DATA_ISO: "2026-12-28T06:24:27+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Suíte raiz de JavaScript e guarda do SDK Desktop"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "ec36c5a6f21ea44077c92f7870420999ebbd080f"
+BLOB_SHA: "PENDENTE: ajuste e seu registro"
+ARQUIVO: "tests-js/desktop-plugin-boundary.test.mjs"
+LINHA: "Importação e registro dos casos da fronteira de plugins"
+DESCOBERTA: "A segunda divisão JS/TS falhou em tests-js apesar dos testes do Desktop passarem."
+HIPOTESE: "Executar o arquivo com o mesmo Vitest da CI para verificar a descoberta dos casos."
+CAUSA: "O teste usava node:test dentro de um pacote executado com Vitest. O Vitest via o arquivo e registrava zero casos."
+BASELINE_T0: "Reprodução local com o runner do pacote: zero casos registrados e saída 1."
+MENOR_DELTA: "Registrar os mesmos dois casos com test do Vitest."
+TESTE: "Vitest coletou e aprovou 2/2. Lint do arquivo sem avisos e typecheck do pacote raiz aprovados."
+RESULTADO_T1: "O runner nativo do pacote executa as duas verificações. Nova execução GitHub pendente."
+CONTRAPROVA: "Testes seguem cobrindo imports internos em Linux e Windows e bloqueando imports, reexports e imports dinâmicos que cruzam a fronteira."
+EVIDENCIA_SHA256: "80af10fe3bc90c882fe4ac710e0aa6a6939dd21eee5c9d7754d7d56d4883abb2"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52237146644/job/161538481794"
+STATUS: "APROVADO no Vitest local e verificações focadas. CI pendente."
+DEPENDENCIAS: "Vitest da suíte raiz e plugin de lint Desktop."
+ULTIMO_PASS: "2/2 no runner Vitest e lint focado, typecheck do pacote, 19/19 do catálogo com runner nativo."
+NEXT_CURSOR: "Acompanhar CI, Docker e Nix no novo SHA e reconciliar o resultado final na PR."
+FIXED_POINT: "PENDENTE: nova matriz remota no SHA que contém o ajuste."
+```
+
+### RASTRO — Resolução nativa de executáveis na casca
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-NATIVE-RUNTIME-LOOKUPS-20261228"
+FINDING_ID: "CD-MANAGED-RUNTIME-SHELL-SCOPE"
+DATA_ISO: "2026-12-28T06:51:31+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Resolvedor nativo do Hermes e ferramentas independentes da casca CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "24d4c7dced195677ccecbf1b5e260a0d755e025d"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "tests/test_managed_runtime_resolution.py e três consumidores de Node da CentralDark"
+LINHA: "Classificação de scripts, allowlist de processos independentes e resolução de Node"
+DESCOBERTA: "O lote Python 4/6 registrou duas falhas na guarda de resolução."
+HIPOTESE: "Aplicar aos diretórios equivalentes a mesma separação de responsabilidades do Hermes e usar o resolvedor nativo onde o runtime é gerenciado."
+CAUSA: "A guarda tratava skills independentes como código proprietário do runtime e três consumidores de Node consultavam diretamente o PATH."
+BASELINE_T0: "Run 52239176735, lote 4/6. Duas falhas persistentes na guarda. Um teste nativo de delegação passou na repetição isolada."
+MENOR_DELTA: "Classificar skills, scripts e testes conforme o contrato nativo, manter o verificador de Node nos scripts CentralDark, migrar três consumidores e documentar três buscas de ferramentas do serviço ou processo."
+TESTE: "Guarda nativa de resolução, fixture de relógio, contraprova de sintaxe da template, escolha do Node pelo helper nativo, Ruff e code health."
+RESULTADO_T1: "As verificações focadas passaram no checkout de trabalho. Matriz do novo SHA pendente."
+CONTRAPROVA: "O teste de escopo comprova que o produto continua na guarda e que uma busca direta de Node em script CentralDark continua aparecendo."
+EVIDENCIA_SHA256: "ece4e075a3650517a0c1e1fc7f6f003717d224588ffb42921ee341d3e22de103"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52239176735/job/161544922959"
+STATUS: "APROVADO na validação focada. Matriz do GitHub pendente."
+DEPENDENCIAS: "find_node_executable do Hermes, shell do serviço para Docker e PM2, Git do processo doctor."
+ULTIMO_PASS: "Docker 4/4, Nix e as duas divisões JS/TS no SHA anterior. Validação focada de runtime local."
+NEXT_CURSOR: "Conferir CI geral e Docker no novo SHA e fechar o resultado no mesmo rastro."
+FIXED_POINT: "PENDENTE: execução completa no novo SHA."
+```
+
+### RASTRO — Limite do preparo SQLite no macOS
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-BROWSE-DURABILITY-DEADLINE-20261228"
+FINDING_ID: "CD-MAC-BROWSE-DURABILITY-SETUP-DEADLINE"
+DATA_ISO: "2026-12-28T07:27:16+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Reconciliador SQLite nativo do Hermes e teste de concorrência do gateway"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "66ba8396050e1129f1b37334f67f5cbe7056a2f0"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "persistence/sqlite/admin/_reconcile.py e tests/hermes_cli/test_browse_schema_drift.py"
+LINHA: "Limite de evolução durante configuração de durabilidade e início da transação"
+DESCOBERTA: "No macOS o gateway identificou a manutenção de leitura, aguardou cinco segundos e ainda encontrou o perfil bloqueado."
+HIPOTESE: "Retardar a máquina virtual do SQLite na fase de preparação para exercitar a lacuna no limite de tempo."
+CAUSA: "O SQLite executava as instruções de durabilidade antes de instalar o verificador do prazo. A espera do gateway podia vencer durante essa fase."
+BASELINE_T0: "macOS no run 52242983617. Reprodução com configuração de durabilidade lenta falhou localmente com o mesmo OwnershipConflict."
+MENOR_DELTA: "Instalar o verificador antes de qualquer SQL de durabilidade, conferir o prazo antes de abrir a transação e preservar as barreiras, o limite e o bloqueio exclusivo."
+TESTE: "Suíte de drift de schema, concorrência de montagem com preparo lento e DDL lento, contraprova de rollback e Ruff."
+RESULTADO_T1: "Validação local aprovada para preparo e DDL. Fila macOS do novo SHA pendente."
+CONTRAPROVA: "O teste verifica 503 recuperável, banco intacto, coluna ausente e reserva posterior pelo gateway dentro do contrato de espera."
+EVIDENCIA_SHA256: "5abb436b03b36685861234fe8da66968b74fc1f78b5c32487d4ac37ae64601f0"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52242983617/job/161557003375"
+STATUS: "APROVADO na verificação local. CI pendente."
+DEPENDENCIAS: "Limite nativo de browse do Hermes, barreiras de durabilidade SQLite e flock existente."
+ULTIMO_PASS: "Docker, JS/TS, catálogo, guardas e os seis lotes Python passaram no SHA anterior. Suíte de drift local passou."
+NEXT_CURSOR: "Acompanhar CI, com atenção ao macOS, e registrar o resultado final nesta mesma PR."
+FIXED_POINT: "PENDENTE: execução completa no novo SHA."
 ```

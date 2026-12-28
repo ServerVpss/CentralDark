@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { OrganogramRole, HermesWork } from './NativeOrganogramFlow'
-import { projectNativeFlow, pulseOutcome, PULSE_VISUAL_BUDGET_MS } from './NativeOrganogramFlow'
+
 import { pulseKeyPoints } from './CaixaDoHarness'
+import type { HermesWork, OrganogramRole } from './NativeOrganogramFlow'
+import { projectNativeFlow, PULSE_VISUAL_BUDGET_MS, pulseOutcome } from './NativeOrganogramFlow'
 import { PainelDaCaixa } from './PainelDaCaixa'
 import { PaletaDoFluxo } from './PaletaDoFluxo'
 
@@ -132,7 +133,7 @@ describe('editor local do fluxo', () => {
   it('mantém Remover bloco como botão nativo alcançável pelo teclado', () => {
     const onRemove = vi.fn()
     render(<PainelDaCaixa node={{ id: 'draft-1', kind: 'task', position: { x: 0, y: 0 }, text: 'TEST/STORY' }}
-      roles={[]} problems={[]} onChange={vi.fn()} onRemove={onRemove} />)
+      onChange={vi.fn()} onRemove={onRemove} problems={[]} roles={[]} />)
     const remove = screen.getByRole('button', { name: 'Remover bloco' })
     remove.focus()
     expect(remove.tagName).toBe('BUTTON')
@@ -143,7 +144,7 @@ describe('editor local do fluxo', () => {
 
   it('retira do foco e desabilita a paleta no limite pelo teclado', () => {
     const onAdd = vi.fn()
-    render(<PaletaDoFluxo onAdd={onAdd} atLimit />)
+    render(<PaletaDoFluxo atLimit onAdd={onAdd} />)
     const task = screen.getByRole('button', { name: 'Tarefa solicitada' })
     expect(task.tagName).toBe('BUTTON')
     expect(task.matches(':disabled')).toBe(true)

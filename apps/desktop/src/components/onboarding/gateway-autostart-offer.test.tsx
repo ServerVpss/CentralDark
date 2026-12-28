@@ -312,7 +312,7 @@ test.each([
   try {
     bridge(status())
     render(
-      <I18nProvider configClient={null}>
+      <I18nProvider configClient={null} initialLocale="en">
         <Harness />
       </I18nProvider>
     )

@@ -21,9 +21,8 @@ import { GatewayConnectingOverlay } from '@/components/gateway-connecting-overla
 import { NotificationStack } from '@/components/notifications'
 import { $newSessionTabAction, registerPaneCloser } from '@/components/pane-shell/tree/store'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
-import { FloatingPet } from '@/components/pet/floating-pet'
 import { CentralDarkVisualPreview } from '@/components/pet/centraldark-visual-preview'
-import { RagnarokCursor } from '@/plugins/centraldark-visual/cursor/components/RagnarokCursor'
+import { FloatingPet } from '@/components/pet/floating-pet'
 import { RemoteDisplayBanner } from '@/components/remote-display-banner'
 import { SendDiagnosticsHost } from '@/components/send-diagnostics-dialog'
 import { ShellModalHosts } from '@/components/shell-modal-hosts'
@@ -34,6 +33,7 @@ import { getLatestSessionMessages } from '@/hermes'
 import { translateNow } from '@/i18n'
 import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
+import { RagnarokCursor } from '@/plugins/centraldark-visual/cursor/components/RagnarokCursor'
 import { clearAgentPluginRestartsForConnectionSwitch } from '@/store/agent-plugin-restart'
 import { $billingSettingsRequest } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
@@ -274,7 +274,6 @@ function useStatusbarSurfaces(
       ),
       globalNavNode: (
         <SimplifiedNavigationSurface
-          footerBell={<NotificationBell />}
           footer={
             <>
               <NewVersionNotice />
@@ -287,6 +286,7 @@ function useStatusbarSurfaces(
               />
             </>
           }
+          footerBell={<NotificationBell />}
           onNavigate={item => actions.onNavigate(item)}
         />
       )

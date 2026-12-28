@@ -70,7 +70,7 @@ class SyncTest(unittest.TestCase):
                    CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"))
         p = subprocess.run(["bash", str(SCRIPT), mode], env=env,
                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=20)
+                           timeout=20, check=False)
         self.assertEqual(p.returncode, expected, p.stdout)
         return p.stdout
 
@@ -130,6 +130,7 @@ class SyncTest(unittest.TestCase):
         proc = subprocess.run(
             ["bash", str(SCRIPT), mode, "--package", "segredo-agente-remoto"],
             env=env, capture_output=True, text=True, timeout=30,
+            check=False,
         )
         self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
         return proc.stdout
@@ -298,7 +299,7 @@ class SyncTest(unittest.TestCase):
                    CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
                    CENTRALDARK_MAIN_PULSE_RECONCILER=str(self.base / "nonexistent"))
         p = subprocess.run(["bash", str(vps_script), "--manual"], env=env,
-                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20, check=False)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn("SKILL_SYNC_PASS", p.stdout)
         self.assertEqual(self.git("rev-parse", "HEAD"), promoted)
@@ -311,7 +312,7 @@ class SyncTest(unittest.TestCase):
         write_git("commit", "-qm", "checker-only main change")
         write_git("push", "-q", "origin", "main")
         p = subprocess.run(["bash", str(vps_script), "--manual"], env=env,
-                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20, check=False)
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn("SKILL_SYNC_PASS", p.stdout)
         self.assertEqual(self.git("rev-parse", "HEAD"), write_git("rev-parse", "HEAD"))
@@ -374,7 +375,7 @@ class SyncTest(unittest.TestCase):
         self.git("remote", "add", "origin", canonical)
         self.git("push", "-q", "-u", "origin", "main")
         marker = Path(str(self.repo) + ".centraldark-source-owner")
-        marker.write_text("owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n")
+        marker.write_text("owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n", encoding="utf-8")
         env = os.environ.copy()
         env.update(CENTRALDARK_SOURCE_ROOT=str(self.repo),
                    HERMES_HOME=str(self.home),
@@ -384,7 +385,7 @@ class SyncTest(unittest.TestCase):
         owner = SCRIPT.parent / "hermes/centraldark-auto-sync.sh"
         def invoke():
             return subprocess.run(["bash", str(owner), "--skills-only"], env=env,
-                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30, check=False)
         p = invoke()
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertIn("CENTRALDARK_AUTO_SYNC=PASS", p.stdout)
@@ -398,9 +399,14 @@ class SyncTest(unittest.TestCase):
         self.assertNotIn("CENTRALDARK_AUTO_SYNC=PASS", p.stdout)
         self.assertEqual(self.mirror.read_text(), "independent local edit\n")
 
-    @unittest.skipUnless(importlib.util.find_spec("croniter") and shutil.which("node"),
-                         "Hermes clock fixture requires its native croniter and node")
+    @unittest.skipUnless(importlib.util.find_spec("croniter"),
+                         "Hermes clock fixture requires its native croniter")
     def test_same_clock_routes_due_groups_without_replay_or_guard_bypass(self):
+        from hermes_constants import find_node_executable
+
+        node = find_node_executable("node")
+        if not node:
+            self.skipTest("Hermes clock fixture requires Node.js")
         self.seed("CentralDark-Core/.agents/skills")
         self.put("CentralDark-Core/scripts/skill-sync-check.sh", SCRIPT.read_text())
         workflow = ".github/workflows/fixture.yml"
@@ -425,9 +431,10 @@ class SyncTest(unittest.TestCase):
         self.git("remote", "add", "origin", canonical)
         self.git("push", "-q", "-u", "origin", "main")
         Path(str(self.repo) + ".centraldark-source-owner").write_text(
-            "owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n")
+            "owner=centraldark-auto-sync\nrepo=ServerVpss/CentralDark\n", encoding="utf-8")
         env = os.environ.copy()
         env.pop("GITHUB_TOKEN", None)
+        env["PATH"] = str(Path(node).parent) + os.pathsep + env["PATH"]
         env.update(CENTRALDARK_SOURCE_ROOT=str(self.repo), HERMES_HOME=str(self.home),
                    CENTRALDARK_SKILL_RUNTIME_ROOT=str(self.runtime),
                    CENTRALDARK_SKILL_SYNC_STATE_DIR=str(self.home / "state"),
@@ -436,7 +443,7 @@ class SyncTest(unittest.TestCase):
         owner = SCRIPT.parent / "hermes/centraldark-auto-sync.sh"
         def invoke():
             return subprocess.run(["bash", str(owner), "--skills-only", "--clock"], env=env,
-                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45)
+                                  text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=45, check=False)
         p = invoke()
         self.assertEqual(p.returncode, 2, p.stdout)
         self.assertIn("GITHUB_CREDENTIAL_UNAVAILABLE", p.stdout)

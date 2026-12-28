@@ -67,10 +67,10 @@ import type { SidebarActions, WiringActions } from './types'
 function PluginPageFrame({ routeKey, path, render }: { routeKey: string; path: string; render: () => ReactNode }) {
   const captionRef = useNativeCaptionHost(routeKey.startsWith('plugin:centraldark-visual:'))
   return (
-    <div ref={captionRef} className="flex h-full min-h-0 w-full flex-col" data-plugin-page="">
+    <div className="flex h-full min-h-0 w-full flex-col" data-plugin-page="" ref={captionRef}>
       <div className="relative flex min-h-0 w-full flex-1 flex-col">
         <ContribBoundary id={routeKey}>
-          <LocalStatsRoute routeKey={routeKey} path={path} render={render} />
+          <LocalStatsRoute path={path} render={render} routeKey={routeKey} />
         </ContribBoundary>
       </div>
     </div>
@@ -353,7 +353,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
       {routeContributions.map(route => (
         <Route
           element={page(
-            <PluginPageFrame routeKey={route.key} path={route.path} render={route.render} />
+            <PluginPageFrame path={route.path} render={route.render} routeKey={route.key} />
           )}
           key={route.key}
           path={route.path.slice(1)}

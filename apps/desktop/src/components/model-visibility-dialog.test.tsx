@@ -33,7 +33,13 @@ function renderDialog() {
 
   return render(
     <QueryClientProvider client={client}>
-      <I18nProvider>
+      <I18nProvider
+        configClient={{
+          getConfig: async () => ({ display: { language: 'en' } }),
+          saveConfig: async () => ({ ok: true })
+        }}
+        initialLocale="en"
+      >
         <ModelVisibilityDialog onOpenChange={() => {}} onOpenProviders={() => {}} open />
         <ConfirmHost />
       </I18nProvider>

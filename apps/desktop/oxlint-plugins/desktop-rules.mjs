@@ -1,3 +1,5 @@
+import { posix } from 'node:path'
+
 // Custom Oxlint JS plugin for apps/desktop:
 // - no-portal-arbitrary: Drift guard G2 (DESIGN.md "Portal design language")
 // - no-atom-mirrored-ref: Ban mirroring reactive values into refs via useEffect
@@ -265,12 +267,58 @@ const noBareTargetBlank = {
   }
 }
 
+// Local assets and helpers may live in sibling subdirectories of one plugin.
+// A relative path must never cross into the host or another plugin.
+const noPluginRelativeEscape = {
+  meta: {
+    type: 'problem',
+    messages: { escape: 'Relative import leaves this plugin. Use @hermes/plugin-sdk for host capabilities.' },
+    schema: []
+  },
+  create(context) {
+    const filename = (context.filename ?? context.getFilename()).replaceAll('\\', '/')
+    const relative = filename.match(/(?:^|\/)src\/plugins\/([^/]+\/.+)$/)?.[1]
+
+    if (!relative) {
+      return {}
+    }
+
+    const plugin = relative.split('/')[0]
+
+    const check = ({ source }) => {
+      if (typeof source?.value !== 'string') {
+        return
+      }
+
+      const path = source.value.replaceAll('\\', '/')
+
+      if (!path.startsWith('./') && !path.startsWith('../')) {
+        return
+      }
+
+      const target = posix.normalize(posix.join(posix.dirname(relative), path))
+
+      if (target !== plugin && !target.startsWith(plugin + '/')) {
+        context.report({ node: source, messageId: 'escape' })
+      }
+    }
+
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check
+    }
+  }
+}
+
 export default {
   meta: { name: 'hermes-desktop' },
   rules: {
     'no-portal-arbitrary': noPortalArbitrary,
     'no-atom-mirrored-ref': noAtomMirroredRef,
     'no-inline-render': noInlineRender,
-    'no-bare-target-blank': noBareTargetBlank
+    'no-bare-target-blank': noBareTargetBlank,
+    'no-plugin-relative-escape': noPluginRelativeEscape
   }
 }

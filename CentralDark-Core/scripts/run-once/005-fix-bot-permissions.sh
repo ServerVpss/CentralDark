@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 BOT_DIST="/root/Multizap/apps/clone-deck/apps/bot/dist"
 if [ -d "$BOT_DIST" ]; then
   chmod -R 755 "$BOT_DIST"

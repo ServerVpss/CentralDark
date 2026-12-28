@@ -16,7 +16,7 @@
 
 ## Exemplo:
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 echo "Rodou na VPS em $(date)"
 pm2 status
 ```

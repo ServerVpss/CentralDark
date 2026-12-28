@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================================
 # STATUS AO VIVO — CentralDark
 # Painel de monitoramento em tempo real da VPS

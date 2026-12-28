@@ -146,7 +146,11 @@ jobs:
     needs: [mode]
     if: >-
       !cancelled() && needs.mode.result == 'success' &&
-      ((needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/hermes-agent' && needs.mode.outputs.build == 'true') || needs.mode.outputs.phase == 'test')
+      ((needs.mode.outputs.release != 'true' && needs.mode.outputs.build == 'true' &&
+        (github.repository == 'NousResearch/hermes-agent' ||
+         (github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository))) ||
+       needs.mode.outputs.phase == 'test')
     strategy:
       fail-fast: false
       matrix:

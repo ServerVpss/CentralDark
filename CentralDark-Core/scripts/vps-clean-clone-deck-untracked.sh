@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Limpeza segura de arquivos untracked do clone-deck na VPS.
 # - Nao apaga definitivamente: move para quarentena.
 # - Roda somente em /root/Multizap/apps/clone-deck.

@@ -73,7 +73,13 @@ it('reads the catalog from the backend profile but hands the Desktop alias to pr
 
   render(
     <QueryClientProvider client={client}>
-      <I18nProvider>
+      <I18nProvider
+        configClient={{
+          getConfig: async () => ({ display: { language: 'en' } }),
+          saveConfig: async () => ({ ok: true })
+        }}
+        initialLocale="en"
+      >
         <ModelPickerOverlay
           onSelect={() => undefined}
           ownerConnectionId="connection-a"

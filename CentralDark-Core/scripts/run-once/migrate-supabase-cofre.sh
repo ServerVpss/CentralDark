@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
 # === RUN-ONCE: Migração do cofre Supabase para /root/CentralDark/secrets/ ===

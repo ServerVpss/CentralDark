@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -uo pipefail
 GW_DIR="${GATEWAY_DIR:-/root/Multizap/gateway}"
 WH_FILE="${GW_DIR}/src/services/webhookService.js"

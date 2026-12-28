@@ -1,5 +1,5 @@
 // Adapted from DeskcommCRM visual.ts. MIT attribution: ./NOTICE.md.
-import { Bot, Check, Clock, Code, Hammer, ShieldCheck, Sparkles, Target, type LucideIcon } from 'lucide-react'
+import { Bot, Check, Clock, Code, Hammer, type LucideIcon, ShieldCheck, Sparkles, Target } from 'lucide-react'
 
 export interface VisualDaCaixa {
   icon: LucideIcon

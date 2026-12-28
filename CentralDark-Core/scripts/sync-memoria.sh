@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -euo pipefail
 # Backup de leitura da Consciência no Drive (Git→Drive, nunca o contrário).
 # copy (não sync): nunca apaga nada no Drive, só adiciona/atualiza.

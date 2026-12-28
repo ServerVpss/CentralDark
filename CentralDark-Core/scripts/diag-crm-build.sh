@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # DIAGNÓSTICO DO BUILD DO CRM
 # Roda na VPS via post-deploy. Captura TODOS os erros reais.
@@ -9,9 +9,10 @@ set -uo pipefail
 
 CLONE_DECK="${CLONE_DECK:-/root/Multizap/apps/clone-deck}"
 CRM_DIR="$CLONE_DECK/apps/crm"
-REPORT="/tmp/crm-build-diag-$(date +%Y%m%d%H%M%S).md"
+REPORT="${TMPDIR:-/tmp}/crm-build-diag-$(date +%Y%m%d%H%M%S).md"
 BRANCH="diagnostics/crm-build-$(date +%Y%m%d%H%M%S)"
 LOG="/var/log/clone-deck-crm-build-diag.log"
+SWAP_FILE=""
 
 ts() { date '+%Y-%m-%d %H:%M:%S'; }
 
@@ -41,7 +42,7 @@ echo "RAM livre: ${MEM_FREE}MB, Swap ativo: ${SWAP_ACTIVE}" >> "$REPORT"
 
 if [ "$MEM_FREE" -lt 3000 ] && [ "$SWAP_ACTIVE" -eq 0 ]; then
   echo "Criando swap de 4GB..." >> "$REPORT"
-  SWAP_FILE="/tmp/crm-build-swap"
+  SWAP_FILE=$(mktemp "${TMPDIR:-/var/tmp}/crm-build-swap.XXXXXX") || exit 1
   fallocate -l 4G "$SWAP_FILE" 2>/dev/null || dd if=/dev/zero of="$SWAP_FILE" bs=1M count=4096 status=none 2>/dev/null
   chmod 600 "$SWAP_FILE"
   mkswap "$SWAP_FILE" >> "$REPORT" 2>&1
@@ -146,8 +147,7 @@ echo '```' >> "$REPORT"
 echo "" >> "$REPORT"
 
 # 9. REMOVER SWAP TEMPORÁRIO
-SWAP_FILE="/tmp/crm-build-swap"
-if [ -f "$SWAP_FILE" ]; then
+if [ -n "$SWAP_FILE" ] && [ -f "$SWAP_FILE" ]; then
   swapoff "$SWAP_FILE" 2>/dev/null || true
   rm -f "$SWAP_FILE" 2>/dev/null || true
   echo "Swap temporário removido" >> "$REPORT"

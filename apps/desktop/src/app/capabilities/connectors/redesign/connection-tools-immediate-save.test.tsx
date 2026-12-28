@@ -167,7 +167,7 @@ function pageProps(overrides: Partial<ConnectionToolsPageProps> = {}): Connectio
 
 function elements(overrides: Partial<ConnectionToolsPageProps> = {}, toasts = false) {
   return (
-    <I18nProvider>
+    <I18nProvider configClient={null} initialLocale="en">
       <ConnectionToolsPage {...pageProps(overrides)} />
       {toasts ? <NotificationStack /> : null}
     </I18nProvider>

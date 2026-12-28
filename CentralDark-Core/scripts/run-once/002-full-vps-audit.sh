@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Auditoria completa da VPS — roda via run-once
 # Resultado vai para /var/log/clone-deck-run-once.log
 set -uo pipefail

@@ -11,7 +11,9 @@ const drafts = vi.hoisted(() => ({ value: {} as Record<string, string> }))
 
 vi.mock('@/store/shell-variant', () => ({ usePortalShell: () => shell.portal }))
 vi.mock('@/i18n', () => ({
-  useI18n: () => ({ t: { sidebar: { row: { untitledPlaceholder: 'Untitled chat' } } } })
+  useI18n: () => ({
+    t: { sidebar: { nav: { 'new-session': 'New session' }, row: { untitledPlaceholder: 'Untitled chat' } } }
+  })
 }))
 vi.mock('@/store/composer', () => {
   const $draftTitles = atom<Record<string, string>>({})

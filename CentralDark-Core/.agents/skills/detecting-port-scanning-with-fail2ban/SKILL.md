@@ -276,7 +276,7 @@ sudo tail -f /var/log/fail2ban.log | grep -E "Ban|Unban"
 
 # Generate daily summary report
 sudo tee /usr/local/bin/fail2ban-report.sh << 'SCRIPT'
-#!/bin/bash
+#!/usr/bin/env bash
 echo "=== Fail2ban Daily Report $(date) ==="
 echo ""
 echo "Active Jails:"

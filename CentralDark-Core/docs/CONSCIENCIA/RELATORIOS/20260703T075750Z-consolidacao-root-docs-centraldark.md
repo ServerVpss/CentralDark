@@ -13,7 +13,7 @@ Data UTC: 20260703T075750Z
 
 - Fonte oficial: `/root/CentralDark/docs`
 - Ponte/cadeado: `/root/docs` → `/root/CentralDark/docs`
-- Backup do legado: `/root/CentralDark/backups/docs-unificacao/root-docs-20260703T075750Z.tar.gz`
+- Backup do legado: `/root/CentralDark/backups/docs-unificacao/root-docs-20260703T075750Z.tar.gz` (caminho historico de 03/07/2026). O arquivo compactado deixou de integrar a arvore de trabalho por exigencia da barreira de arquivos de perfil; seus bytes permanecem no historico Git: [commit de referencia a2f79e04](https://github.com/ServerVpss/CentralDark/blob/a2f79e04fa018b51c32cc95ff91964b6349eafe9/CentralDark-Core/backups/docs-unificacao/root-docs-20260703T075750Z.tar.gz), blob `9b66510ce4e8d2442f13897ad9c8edbdcbc59740`, SHA-256 `5cbc8597e0ce2fde8fa46cd4b491ff35dbd33295087c07d0910e261deb34a7c0`. O recibo .sha256 original segue preservado.
 - Arquivo antigo: `/root/docs.ARQUIVADO-20260703T075750Z`
 - Relatório desta execução: `/root/CentralDark/docs/CONSCIENCIA/RELATORIOS/20260703T075750Z-consolidacao-root-docs-centraldark.md`
 

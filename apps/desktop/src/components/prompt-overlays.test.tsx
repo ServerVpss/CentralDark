@@ -31,7 +31,7 @@ vi.mock('@/store/notifications', () => ({ notifyError: vi.fn() }))
 
 function renderPrompts(sessionId: string | null = 's1') {
   render(
-    <I18nProvider configClient={null}>
+    <I18nProvider configClient={null} initialLocale="en">
       <PromptOverlays sessionId={sessionId} />
     </I18nProvider>
   )
@@ -81,7 +81,7 @@ describe('PromptOverlays', () => {
 
     // The window shell's sessionless overlay beside a live chat's own overlay.
     render(
-      <I18nProvider configClient={null}>
+      <I18nProvider configClient={null} initialLocale="en">
         <AppPromptOverlays />
         <PromptOverlays sessionId="s1" />
       </I18nProvider>

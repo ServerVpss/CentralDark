@@ -1,11 +1,15 @@
 import './rov-library.css'
+
+import { Activity, ArrowRight, BookOpen, Compass, Copy, GitCompareArrows, Grid2X2, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X } from 'lucide-react'
 import { type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Activity, ArrowRight, BookOpen, Compass, Copy, GitCompareArrows, Grid2X2, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X } from 'lucide-react'
+
 import { useI18n } from '@/i18n'
+
+import data from '../../plugins/centraldark-visual/control-room-content.json'
 import { ARTIFACT_FILTERS } from '../artifacts/artifact-utils'
 import { PageHeader, PageHeaderSentinel, PageStickyBar, PageTabs, usePageStickyTitle } from '../redesign/page-header'
-import data from '../../plugins/centraldark-visual/control-room-content.json'
+
 import { useLibraryCopy } from './library-copy'
 import { useItemIndex } from './use-item-index'
 
@@ -224,9 +228,9 @@ export function RovLibraryPage(props: ComponentProps<'section'>) {
     <div className="library-stage page-stage" data-scrolls="" ref={setScrollNode}>
       <PageHeader description={t.pageDescriptions.library} title={t.simplifiedAgents.library} />
       <PageHeaderSentinel ref={setSentinelNode} />
-      <PageStickyBar showTitle={stickyPinned} title={t.simplifiedAgents.library}
-        tabs={<PageTabs label={t.simplifiedAgents.library} value="rov" tabs={tabs}
-          onChange={id => { if (id !== 'rov') navigate('/artifacts?tab=' + id) }} />} />
+      <PageStickyBar showTitle={stickyPinned} tabs={<PageTabs label={t.simplifiedAgents.library} onChange={id => { if (id !== 'rov') { void navigate('/artifacts?tab=' + id) } }} tabs={tabs}
+          value="rov" />}
+        title={t.simplifiedAgents.library} />
       <RovGallery />
     </div>
   </section>

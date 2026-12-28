@@ -1,8 +1,10 @@
 import { BookOpen, Check, Plus, RefreshCw, Save } from "lucide-react"
 import { type FormEvent, useEffect, useEffectEvent, useState } from "react"
+
 import { CentralDarkEye } from "../eye"
-import inventory from "./preview-inventory.json"
+
 import Workspaces from "./CockpitWorkspaces"
+import inventory from "./preview-inventory.json"
 import { GrafoWorkspace, VaultArtifactView } from "./vault-original-views"
 type Activity = { action: string; time: string };
 type Task = { id: number; name: string; done: boolean };
@@ -20,7 +22,7 @@ const defaults: Local = {
   haloOn: false, haloMode: "Atenção", haloMotion: false
 };
 
-function Eye({large}:{large?:boolean}){return <CentralDarkEye className={large?"rov big":"rov"} size={large?105:26} animated={!!large}/>}
+function Eye({large}:{large?:boolean}){return <CentralDarkEye animated={!!large} className={large?"rov big":"rov"} size={large?105:26}/>}
 export function CockpitWorkspaceArea({ route, active, onTarget, skin, onSkin }: {
   route: string; active?: string; onTarget: (target: string) => void; skin: string; onSkin: (skin: string) => void;
 }) {
@@ -101,8 +103,8 @@ export function CockpitWorkspaceArea({ route, active, onTarget, skin, onSkin }: 
       placeholder="Escreva ideias ou instruções da área..." rows={5} value={noteText}/>
   </div>;
   const stars: string[] = [];
-  if(route==="obsidian"&&active==="Grafo Vivo")return <GrafoWorkspace/>;
-  if(route==="obsidian"&&(active==="Estação Dot"||active==="Checklist Diário"))return <VaultArtifactView view={active==="Estação Dot"?"station":"checklist"}/>;
+  if(route==="obsidian"&&active==="Grafo Vivo"){return <GrafoWorkspace/>;}
+  if(route==="obsidian"&&(active==="Estação Dot"||active==="Checklist Diário")){return <VaultArtifactView view={active==="Estação Dot"?"station":"checklist"}/>;}
   return <>
     <Workspaces
       active={active || ""}

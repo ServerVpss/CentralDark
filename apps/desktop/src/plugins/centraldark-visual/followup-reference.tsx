@@ -1,12 +1,14 @@
 import './followup-reference.css'
+
+import { host, openExternalLink } from '@hermes/plugin-sdk'
 import { ArrowRight, Bell, Clock3, Columns2, ExternalLink, FileText, Filter, Image, Info, ListChecks, Palette, Search } from 'lucide-react'
 import { Check } from "lucide-react"
-import { Button as CockpitButton } from "./reference-sectors/button"
 import type { LucideIcon } from 'lucide-react'
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { host } from '@hermes/plugin-sdk'
+
 import data from './followup-reference.json'
+import { Button as CockpitButton } from "./reference-sectors/button"
 
 // Visual pages recovered from the read-only Monitor 1 NativePages owner.
 // All records describe their historical source date, not current infrastructure.
@@ -40,7 +42,7 @@ function Evidence({ record }: { record: EvidenceRecord | undefined }) {
     <span className="cdos-eyebrow">{record.basis || record.type}</span>
     <h3>{record.title}</h3>
     <Status status={record.status} />
-    {image && <a href={image.url || picturePath(image.src)} rel="noreferrer" target="_blank">
+    {image && <a href={image.url || picturePath(image.src)} onClick={event => { event.preventDefault(); openExternalLink(event.currentTarget.href) }} rel="noreferrer" target="_blank">
       <img alt={image.alt} src={picturePath(image.src)} />
       <span className="cdos-image-caption"><Image size={14} /> {image.caption}</span>
     </a>}
@@ -48,7 +50,7 @@ function Evidence({ record }: { record: EvidenceRecord | undefined }) {
     {record.missing && <p className="cdos-muted">{record.missing}</p>}
     <small className="cdos-muted">{[record.env, record.monitor, record.file].filter(Boolean).join(" · ")}</small>
     {!!record.links?.length && <div className="cdos-source-links">
-      {record.links.map(([label, url], i) => <a href={url} key={i} rel="noreferrer" target="_blank">
+      {record.links.map(([label, url], i) => <a href={url} key={i} onClick={event => { event.preventDefault(); openExternalLink(event.currentTarget.href) }} rel="noreferrer" target="_blank">
         {label} <ExternalLink size={12} /></a>)}
     </div>}
   </article>;
@@ -200,7 +202,7 @@ const paths: Record<string, string> = {
  queue: '/centraldark-o-que-falta'
 }
 const labelsByPage: Record<string, string> = {overview:'VISÃO GERAL',compare:'COMPARAR',register:'REGISTROS',queue:'O QUE FALTA'}
-function referenceNavigate(target:string){const id=target.replace(/^cd:/,"");if(paths[id])host.navigate(paths[id]);else if(id==="hermes"||id==="os")host.navigate("/");else if(id==="agent")host.navigate("/sala-de-controle");else if(data.sections.some(g=>g.items.some(([key])=>key===id))||id==="evidencias")host.navigate("/centraldark-preview/"+id)}
+function referenceNavigate(target:string){const id=target.replace(/^cd:/,"");if(paths[id]){host.navigate(paths[id]);}else if(id==="hermes"||id==="os"){host.navigate("/");}else if(id==="agent"){host.navigate("/sala-de-controle");}else if(data.sections.some(g=>g.items.some(([key])=>key===id))||id==="evidencias"){host.navigate("/centraldark-preview/"+id)}}
 export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default",onAccent=()=>{},request=0}:{onNavigate?:Navigate;accent?:string;onAccent?:(skin:string)=>void;request?:number}={}) {
   const [open, setOpen] = useState<"search" | "notifications" | "palette" | "account" | null>(null);
   const [query, setQuery] = useState("");
@@ -285,9 +287,9 @@ export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default"
 
 export function FollowupReferencePage({page}:{page:'overview'|'compare'|'register'|'queue'}){
  const onNavigate:Navigate=referenceNavigate;const [accent,setAccent]=useState("default")
- return <section className="cdos-followup-preview" data-page-surface="" aria-label={labelsByPage[page]}>
+ return <section aria-label={labelsByPage[page]} className="cdos-followup-preview" data-page-surface="">
   <main className="cdos-page" data-pele-cockpit={accent}>
-   <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>{labelsByPage[page]}</strong><ReferenceTopTools onNavigate={onNavigate} accent={accent} onAccent={setAccent}/></header>
+   <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>{labelsByPage[page]}</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onNavigate={onNavigate}/></header>
    <div className="cdos-page-body">
     {page==="overview"?<Overview onNavigate={onNavigate}/>:page==="compare"?<Compare/>:page==="register"?<Registers/>:<div className="cdos-stack">
       <Panel icon={ListChecks} title="Próximos passos"><Steps full onNavigate={onNavigate}/></Panel>

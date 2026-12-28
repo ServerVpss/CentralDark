@@ -52,7 +52,7 @@ describe('local system stats presentation', () => {
 
   it('opens only explicitly bound native destinations and preserves authorization gates', () => {
     const onOpenOs = vi.fn(), onOpenLibrary = vi.fn(), onOpenRecords = vi.fn()
-    render(<BridgePage onOpenOs={onOpenOs} onOpenLibrary={onOpenLibrary} onOpenRecords={onOpenRecords} />)
+    render(<BridgePage onOpenLibrary={onOpenLibrary} onOpenOs={onOpenOs} onOpenRecords={onOpenRecords} />)
     fireEvent.click(screen.getByRole('button', { name: /Abrir CENTRALDARK/ }))
     fireEvent.click(screen.getByRole('button', { name: /Catálogo e receitas/ }))
     fireEvent.click(screen.getByRole('button', { name: /Missões e registros/ }))
