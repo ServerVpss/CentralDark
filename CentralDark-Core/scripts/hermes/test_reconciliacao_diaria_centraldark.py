@@ -305,8 +305,8 @@ class BoundaryTests(unittest.TestCase):
             err.write("🟡 PENDENTE\n")
             out.flush()
             err.flush()
-        self.assertEqual(stdout_bytes.getvalue().replace(b"\r\n", b"\n"), "🪬 Reconciliação\n".encode("utf-8"))
-        self.assertEqual(stderr_bytes.getvalue().replace(b"\r\n", b"\n"), "🟡 PENDENTE\n".encode("utf-8"))
+        self.assertEqual(stdout_bytes.getvalue().replace(b"\r\n", b"\n"), "🪬 Reconciliação\n".encode())
+        self.assertEqual(stderr_bytes.getvalue().replace(b"\r\n", b"\n"), "🟡 PENDENTE\n".encode())
         out.detach()
         err.detach()
 
@@ -424,7 +424,7 @@ class BoundaryTests(unittest.TestCase):
             owner = Path(tmp) / m.INVENTORY_OWNER
             owner.parent.mkdir(parents=True)
             owner.write_bytes(b"#!/usr/bin/env bash\n# canonical inventory\n")
-            blob = hashlib.sha1(b"blob " + str(owner.stat().st_size).encode() + b"\0" + owner.read_bytes()).hexdigest()
+            blob = hashlib.sha1(b"blob " + str(owner.stat().st_size).encode() + b"\0" + owner.read_bytes(), usedforsecurity=False).hexdigest()
             metadata = {"type": "file", "sha": blob}
             class API:
                 def api(self, path):
@@ -632,7 +632,7 @@ class BoundaryTests(unittest.TestCase):
 
     def test_source_blob_is_verified_before_model_context(self):
         raw = b"answer = 42\n"
-        sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        sha = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest()
         payload = {"type": "file", "encoding": "base64", "size": len(raw), "sha": sha, "content": base64.b64encode(raw).decode()}
         def runner(argv, **kwargs):
             return {"code": 0, "timeout": False, "out": json.dumps(payload), "err": ""}

@@ -44,6 +44,7 @@ uv.lock                         @segredounlock
 /pnpm-lock.yaml                 @segredounlock
 /flake.lock                     @segredounlock
 /pm/lock.json                   @segredounlock
+/pm/signed-artifacts.json       @segredounlock
 *Dockerfile                     @segredounlock
 
 # A root .npmrc (registry, auth) would apply to every pnpm install.

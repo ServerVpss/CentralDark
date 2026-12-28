@@ -896,3 +896,38 @@ ULTIMO_PASS: "Focal 4/4 PID33504 exit0 e readback live do modo STDIO, auditoria 
 NEXT_CURSOR: "Reconciliar boot HTTP isolado e checks existentes do PR; manter limites de autorização e avaliar delegação ampla sem presumir sua comprovação."
 FIXED_POINT: "Subescopo diagnóstico STDIO local comprovado; publicação MAIN e missão ampla de delegação não concluídas."
 ```
+
+
+### RASTRO ? corre??o das causas reais de CI do PR #2332
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-MCP-PR2332-CI-CAUSES-20261228"
+FINDING_ID: "CD-PR2332-PYTHON-CI-CAUSES"
+DATA_ISO: "2026-12-28T02:26:26.510296+00:00"
+AGENTE: "SOL coordena??o; tr?s Codex na VPS, escopos independentes"
+OWNER: "CI e owners existentes; depend?ncia de publica??o do MCP"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "ab6670bbadd139624f9c66d94a6a7fb9aee26ca6"
+BLOB_SHA: "Base checkpoint a4fde9bbfe6392291f55d221500e4b7b6720fc16; seis candidatos conferidos por SHA256 e blobs base."
+ARQUIVO: "tests/ci/docker_preview/test_preview_workflow.py; .github/CODEOWNERS; tests/hermes_cli/test_workspace_git_version_cache.py; tests/tools/test_web_tools_config.py; CentralDark-Core/.agents/skills/implementing-file-integrity-monitoring-with-aide/scripts/agent.py; CentralDark-Core/scripts/hermes/test_reconciliacao_diaria_centraldark.py"
+LINHA: "Falhas indicadas nos jobs Python tests 1/6 e Python lints do run 52203106984."
+DESCOBERTA: "Logs reais: expectativa Blacksmith obsoleta, aus?ncia de owner do manifesto assinado, cinco falhas de SDK com mock antigo, dois testes macOS sem marcador e 12 diagn?sticos Ruff em dois arquivos."
+HIPOTESE: "Alinhar os testes ao runner autorizado e ? fronteira atual de provisioning, preservar revis?o de artefatos assinados, marcar os dois casos macOS e corrigir lint na origem."
+CAUSA: "Teste do runner antigo ap?s migra??o de 26/12; regra CODEOWNERS ausente; mock tools.lazy_deps.ensure aposentado; marcadores ausentes e c?digo fora das regras Ruff."
+BASELINE_T0: "Run 52203106984, jobs 161429734613 e 161429734293 falharam; agregado 161441861286 falhou. MCP STDIO j? publicado no PR ab6670bbadd139624f9c66d94a6a7fb9aee26ca6, readback 6/6."
+MENOR_DELTA: "Seis arquivos CI, sem alterar workflows, config lint, runtime MCP, credenciais ou regras de branch. Manter SHA1 apenas em fixtures de IDs Git, usedforsecurity=False; cp falha explicitamente se c?pia AIDE falhar."
+TESTE: "Tr?s programadores retornaram candidatos; parse AST dos cinco Python e verifica??es estruturais passaram. Ruff e pytest completos n?o executados nesta pasta; CI ? prova restante."
+RESULTADO_T1: "Corre??es candidatas das causas reais preparadas para mesmo PR, sem declarar aprova??o de CI ou produ??o."
+CONTRAPROVA: "Asser??es de isolamento de preview preservadas, owner existente mantido e caminho assinado inclu?do; mock s? nos dois fixtures SDK; sem desativar gates, sem rodar AIDE, sem alterar Hermes/MCP."
+EVIDENCIA_SHA256: "ci-preview.candidate.py 8198aa5fbfdcf5a6cbdf585b050cbd3e61b81308c18a3c13be085764db6367e9; ci-codeowners.candidate 3b9a3d222ea3e8205b2395d83582b965e9a92c7c85e2121b1edc8bf466d9f647; ci-workspace-git-version.candidate.py da92a6816aee6f6df77915bc4511371b4eb566f92846191926a9032c9fab1c8a; ci-web-tools-config.candidate.py ed2c260b6771166a8428da29f13212260196ea0b2d14ad78290abba8776167e5; ci-aide-agent.candidate.py d2b0b98f93158e63318f25a09f7d3ba1ca8a103c4132826ff586d59e350a15de; ci-hermes-reconcile.candidate.py 2ba3e4da1c32548e4bb7b268c3541b644b2cdb38b5cd88a1028e92687c602916"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52203106984 ; https://github.com/ServerVpss/CentralDark/commit/ab6670bbadd139624f9c66d94a6a7fb9aee26ca6 ; Codex VPS PIDs 32224,12572,15536."
+STATUS: "Candidatos CI com AST PASS; aguarda CI no novo SHA. Publica??o MAIN e delega??o geral n?o conclu?das."
+DEPENDENCIAS: "Ruff/pytest no CI existente, revis?o e checks obrigat?rios. Sem alterar configura??o de aprova??o ou prote??o."
+ULTIMO_PASS: "MCP STDIO DEV real e commit ab6670bbadd139624f9c66d94a6a7fb9aee26ca6 readback 6/6; corre??es CI sintaxe/estrutura."
+NEXT_CURSOR: "Conferir execu??o CI no SHA publicado, corrigir somente nova falha real, promover pelo fluxo vigente quando todos checks requeridos passarem."
+FIXED_POINT: "PENDENTE CI e promo??o MAIN; diagn?stico MCP STDIO comprovado em DEV."
+```

@@ -45,6 +45,7 @@ def test_stub_path_off_macos_rereads_after_binary_replaced(stub_path_git, monkey
     assert reads == [git, git]
 
 
+@pytest.mark.platforms("macos")
 def test_macos_shim_is_reread_every_call(stub_path_git, monkeypatch):
     git, reads = stub_path_git
     monkeypatch.setattr(sc.sys, "platform", "darwin")
@@ -55,6 +56,7 @@ def test_macos_shim_is_reread_every_call(stub_path_git, monkeypatch):
     assert sc._GIT_VERSIONS == {}
 
 
+@pytest.mark.platforms("macos")
 def test_macos_developer_dir_shim_is_cached(stub_path_git, monkeypatch):
     git, reads = stub_path_git
     monkeypatch.setattr(sc.sys, "platform", "darwin")
