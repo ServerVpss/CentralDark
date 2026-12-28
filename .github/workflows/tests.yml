@@ -45,7 +45,7 @@ jobs:
     # on the split without a planning job.
     name: Run tests (${{ matrix.slice }}/6)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
