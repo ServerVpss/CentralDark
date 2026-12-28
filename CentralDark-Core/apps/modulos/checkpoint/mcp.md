@@ -1174,3 +1174,37 @@ ULTIMO_PASS: "2/2 no runner Vitest e lint focado, typecheck do pacote, 19/19 do 
 NEXT_CURSOR: "Acompanhar CI, Docker e Nix no novo SHA e reconciliar o resultado final na PR."
 FIXED_POINT: "PENDENTE: nova matriz remota no SHA que contém o ajuste."
 ```
+
+### RASTRO — Resolução nativa de executáveis na casca
+
+```yaml
+MISSION_ID: "CD-MCP-ADMIN-OAUTH-TUNNEL-20261226"
+CHECKPOINT_ID: "MCP-REMOTE-PARITY-20261218"
+DELTA_ID: "CD-PR2332-NATIVE-RUNTIME-LOOKUPS-20261228"
+FINDING_ID: "CD-MANAGED-RUNTIME-SHELL-SCOPE"
+DATA_ISO: "2026-12-28T06:51:31+00:00"
+AGENTE: "Codex e GH CLI autenticado na Casa"
+OWNER: "Resolvedor nativo do Hermes e ferramentas independentes da casca CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "docs/mcp-admin-oauth-tunnel-rastro-20261226"
+MAIN_SHA: "9a2f1d7f9bc3564fbc4c57c22a4e14ef296856a4"
+HEAD_SHA: "24d4c7dced195677ccecbf1b5e260a0d755e025d"
+BLOB_SHA: "PENDENTE: delta em múltiplos arquivos"
+ARQUIVO: "tests/test_managed_runtime_resolution.py e três consumidores de Node da CentralDark"
+LINHA: "Classificação de scripts, allowlist de processos independentes e resolução de Node"
+DESCOBERTA: "O lote Python 4/6 registrou duas falhas na guarda de resolução."
+HIPOTESE: "Aplicar aos diretórios equivalentes a mesma separação de responsabilidades do Hermes e usar o resolvedor nativo onde o runtime é gerenciado."
+CAUSA: "A guarda tratava skills independentes como código proprietário do runtime e três consumidores de Node consultavam diretamente o PATH."
+BASELINE_T0: "Run 52239176735, lote 4/6. Duas falhas persistentes na guarda. Um teste nativo de delegação passou na repetição isolada."
+MENOR_DELTA: "Classificar skills, scripts e testes conforme o contrato nativo, manter o verificador de Node nos scripts CentralDark, migrar três consumidores e documentar três buscas de ferramentas do serviço ou processo."
+TESTE: "Guarda nativa de resolução, fixture de relógio, contraprova de sintaxe da template, escolha do Node pelo helper nativo, Ruff e code health."
+RESULTADO_T1: "As verificações focadas passaram no checkout de trabalho. Matriz do novo SHA pendente."
+CONTRAPROVA: "O teste de escopo comprova que o produto continua na guarda e que uma busca direta de Node em script CentralDark continua aparecendo."
+EVIDENCIA_SHA256: "ece4e075a3650517a0c1e1fc7f6f003717d224588ffb42921ee341d3e22de103"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52239176735/job/161544922959"
+STATUS: "APROVADO na validação focada. Matriz do GitHub pendente."
+DEPENDENCIAS: "find_node_executable do Hermes, shell do serviço para Docker e PM2, Git do processo doctor."
+ULTIMO_PASS: "Docker 4/4, Nix e as duas divisões JS/TS no SHA anterior. Validação focada de runtime local."
+NEXT_CURSOR: "Conferir CI geral e Docker no novo SHA e fechar o resultado no mesmo rastro."
+FIXED_POINT: "PENDENTE: execução completa no novo SHA."
+```

@@ -1,6 +1,5 @@
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -88,7 +87,7 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
         script = self.repo / "scripts/trigger-fabric/centraldark_full_trigger_boot.py"
         run = subprocess.run([sys.executable, str(script), "github-entry",
                               "--repo", str(self.repo)],
-                             capture_output=True, text=True, timeout=40)
+                             capture_output=True, text=True, timeout=40, check=False)
         self.assertEqual(run.returncode, 0, run.stderr + run.stdout)
         self.assertIn("centraldark_github_entry:", run.stdout)
         self.assertIn("read_order: BOOT_THEN_LEIA", run.stdout)
@@ -212,7 +211,7 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
     def entry_section(self, text, name, indent):
         match = re.search(
             rf"(?m)^{' ' * indent}{name}:\s*\n(.*?)(?=^\S|^ {{1,{indent}}}\S|\Z)",
-            text, re.S,
+            text, re.DOTALL,
         )
         self.assertIsNotNone(match, f"missing entry contract section: {name}")
         return match.group(1)
@@ -560,7 +559,9 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
             self.assertIn(marker, mcp)
 
     def test_mcp_handshake_template_literal_compiles_and_rejects_unescaped_backtick(self):
-        node = shutil.which("node")
+        from hermes_constants import find_node_executable
+
+        node = find_node_executable("node")
         if node is None:
             self.skipTest("Node.js indisponível; validação de sintaxe depende do runtime Node.")
 
@@ -571,7 +572,7 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
 
         valid = subprocess.run(
             [node, "--check", str(mcp_path)],
-            capture_output=True, text=True, timeout=30,
+            capture_output=True, text=True, timeout=30, check=False,
         )
         self.assertEqual(valid.returncode, 0, valid.stderr or valid.stdout)
 
@@ -581,7 +582,7 @@ class SolTeachingGrammarContractTest(unittest.TestCase):
             fixture.write_text(malformed_source, encoding="utf-8")
             invalid = subprocess.run(
                 [node, "--check", str(fixture)],
-                capture_output=True, text=True, timeout=30,
+                capture_output=True, text=True, timeout=30, check=False,
             )
         self.assertNotEqual(
             invalid.returncode, 0,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CentralDark: patch reversivel no owner Hermes existente. Python 3.9+ e Node 18+.
+"""CentralDark: patch reversivel no owner Hermes existente. Python 3.11+ e Node 18+.
 
 Execute do checkout Git real (VS Code Terminal):
   python centraldark_fix_loop.py --root .
@@ -211,7 +211,20 @@ PATCHERS = (patch_helper, patch_orchestrator, patch_decisor)
 
 
 def run(cmd, cwd=None, timeout=30):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, check=False)
+
+
+def _validation_node() -> str | None:
+    # Direct invocation puts scripts/ on sys.path. Load the resolver from
+    # this script's Hermes checkout, independent of the patch target.
+    repo = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(repo))
+    try:
+        from hermes_constants import find_node_executable
+
+        return find_node_executable("node")
+    finally:
+        sys.path.pop(0)
 
 
 def main():
@@ -269,12 +282,11 @@ def main():
             raise SafePatchError(f"Nenhuma mudanca valida em {file}")
         patched.append(changed.replace("\n", eol).encode("utf-8"))
 
-    node = shutil.which("node")
+    node = _validation_node()
     if not node:
-        raise SafePatchError("Node.js nao encontrado no PATH; preciso validar sintaxe antes de escrever")
+        raise SafePatchError("Node.js indisponível no Hermes ou no PATH; preciso validar sintaxe antes de escrever")
     with tempfile.TemporaryDirectory(prefix="cd-hermes-validation-") as scratch:
         testdir = Path(scratch)
-        staged = []
         for path, data in zip(source, patched):
             stage = testdir / path.name
             stage.write_bytes(data)
@@ -282,9 +294,7 @@ def main():
             if check.returncode:
                 raise SafePatchError(f"SYNTAX_FAIL {path.name}: {check.stderr}")
             print("SYNTAX_PASS:", path.name)
-            staged.append(stage)
         # Actual node:test-like behavior for the pure file mover using temporary files only.
-        helper = staged[0]
         smoke = testdir / "test-rename.mjs"
         smoke.write_text(
             "import {renameComRetry} from './fs-safe.mjs';\n"
@@ -304,7 +314,7 @@ def main():
             print("DRY_RUN=PASS; ARQUIVOS_ALTERADOS=0")
             return 0
 
-        backup_root = root / ".artifacts" / "hermes-loop-patch-backups" / datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+        backup_root = root / ".artifacts" / "hermes-loop-patch-backups" / datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%S%fZ")
         backup_root.mkdir(parents=True, exist_ok=False)
         for path, data in zip(source, originals):
             dest = backup_root / path.relative_to(root)
@@ -322,7 +332,6 @@ def main():
                 check = run([node, "--check", str(path)], timeout=12)
                 if check.returncode:
                     raise SafePatchError(f"POST_WRITE_SYNTAX_FAIL {path}: {check.stderr}")
-            smoke_dir = root / "apps/modulos/HERMES-CORE/utils"
             # Run existing targeted read-only tests if present; no daemon boot.
             tests = [root / "apps/modulos/HERMES-CORE/core/continuity-guard.test.mjs"]
             tests = [x for x in tests if x.is_file()]
