@@ -18,7 +18,7 @@ ao EasyPanel 2.42.0 existente. O painel conserva a propriedade dos arquivos gera
 
 | Peça | Configuração aplicada | Função |
 | --- | --- | --- |
-| Aplicação | OmniRoute 3.8.55, digest fixo no Compose, usuário node | Painel e API na porta privada 20128 |
+| Aplicação | OmniRoute 3.8.55, derivação local verificada do digest fixo (ver leitura MCP), usuário node | Painel e API na porta privada 20128 |
 | Redis | Redis 8.6.5-alpine, digest fixo | Serviço auxiliar, apenas na rede backend interna |
 | Dados | `/etc/easypanel/projects/centraldark/omniroute/data:/app/data` | SQLite persistente; diretório 1000:1000, modo 0700 |
 | Ambiente privado | `/etc/easypanel/centraldark-private/omniroute/runtime.env`, modo 0600 | Segredos exclusivos deste serviço |
@@ -28,7 +28,7 @@ ao EasyPanel 2.42.0 existente. O painel conserva a propriedade dos arquivos gera
 | Logs | json-file, 10 MiB por arquivo, 3 arquivos | Limitar crescimento dos logs Docker |
 
 `compose.yaml` é a fonte específica deste ambiente, sem valores secretos.
-As imagens são fixadas por digest; nenhuma porta é publicada no host.
+Redis e a base OmniRoute são fixados por digest; a derivação OmniRoute local usa tag verificada e pull_policy: never. Nenhuma porta é publicada pelo Compose versionado.
 O EasyPanel também gerou uma rede default do próprio projeto para a aplicação;
 o Redis permanece somente na backend. O Redis possui volume próprio. O aplicativo usa `cap_drop: ALL` e
 `no-new-privileges`. O healthcheck oficial tem tolerância inicial de 180 segundos
@@ -80,7 +80,7 @@ Não editar `docker-compose.override.yml` ou `main.yaml` manualmente.
    O script resolve o próprio diretório, usa commit imutável, confere SHA-256,
    inclui a licença e preserva arquivos existentes que divergirem.
    `--check` apenas verifica o conjunto, sem downloads ou escrita.
-5. Atualizar a fonte inline pela CLI autenticada existente. O JSON deve conter
+5. Antes de atualizar a fonte inline, verificar/reconstruir a imagem local pela receita de leitura MCP abaixo. Só então atualizar pela CLI autenticada existente. O JSON deve conter
    `projectName`, `serviceName` e `content` com o texto de `compose.yaml`.
    Enviar JSON por stdin, mantendo os valores secretos no env_file:
 
@@ -178,3 +178,73 @@ para análise; não remover volumes, projetos ou serviços preexistentes.
 
 Atualizações futuras devem manter os digests, o conjunto oficial de manutenção,
 o teste de login/reset e a prova de persistência coerentes na mesma versão.
+
+## Leitura MCP health — annotation do produtor 3.8.55 (prova em produção, 27/28-12-2026)
+
+O owner do produtor continua sendo OmniRoute, commit/tag upstream
+07315b10ac3293c54187b125a8041b097937bd19. A implementação health efetua
+somente três GET internos (monitoring/health, resilience, rate-limits) e registra auditoria.
+Fontes imutáveis: [registro do tool](https://github.com/cheaper-inference/OmniRoute/blob/07315b10ac3293c54187b125a8041b097937bd19/open-sse/mcp-server/server.ts) e [handler](https://github.com/cheaper-inference/OmniRoute/blob/07315b10ac3293c54187b125a8041b097937bd19/open-sse/mcp-server/tools/opsTools.ts). A versão 3.8.55 não anunciava
+readOnlyHint; o delta comprovado adiciona exclusivamente readOnlyHint=true
+e destructiveHint=false ao registro health. Não alterar scopes, handlers,
+autenticação, outras 109 ferramentas ou dados.
+
+Imagem base: cf580ab2d06161e1b5ab56fc16474344a6fb6c3dac336c7483052ca95fcaded6.
+Chunk base: 5651be9788e44311ae1b35bca178a024b94383b8303ad7b41d73db367f697bbc.
+Chunk candidato: d6fa1ea91265d4aa1a5aae0bdaf2f858ff0704f485ad15152dbc75c852a95a27.
+Dentro desta pasta, executar `python3 prepare-mcp-health-read.py --build` após obter o digest base pelo fluxo autorizado. A receita cria exatamente a tag `centraldark/omniroute:3.8.55-health-read-cd-20261227-01` usada no Compose; sem a tag verificada, o deploy deve parar, nunca buscar essa tag em registro externo. Para verificação sem build, executar `python3 prepare-mcp-health-read.py`. A receita não puxa rede, não toca serviço, extrai de
+container parado e remove o próprio container; falha fechada no SHA.
+A imagem local verificada pode receber novo ID ao reconstruir (timestamp);
+valide base, camada única e configuração, não presuma que o ID se repete.
+A receita exige o prefixo completo de camadas da base, exatamente uma camada
+adicional, configuração de imagem idêntica e o chunk verificado. A camada
+comprovada original tem digest sha256:443f3e1a8db8c7835d4caed1033018935d58f125ffa7f4c2bc8543f41d49d969.
+Se o digest da camada mudar na reconstrução, a receita inspeciona o arquivo
+da camada por fluxo local, sem salvar o archive, recusando arquivos extras,
+metadados divergentes ou conteúdo incorreto; nenhuma configuração é impressa.
+Se o formato da exportação Docker não permitir essa prova, parar sem deploy.
+
+Promoção é operação separada: preserve o Compose vigente do EasyPanel
+centraldark/omniroute, altere apenas a referência de imagem aprovada,
+sem pull externo, recrie somente omniroute --no-deps, preserve Redis,
+volumes, segredos, portas e override. Rollback: a imagem base pinada
+cf580ab2... e os bytes de configuração anteriores, mesma recriação focal.
+Após promover, conferir /healthz e probe MCP autorizado com 110 ferramentas,
+annotation health e chamada de leitura real. A prova independente do produtor retornou 110 ferramentas, annotation health
+e chamada nativa autenticada real. A promoção focal ocorreu somente no
+OmniRoute; Redis não reiniciou. A contraprova do MC-ADMIN pertence ao owner da ponte, não a este recibo.
+
+O Compose versionado muda somente a imagem OmniRoute e pull_policy. O Compose
+gerado e vigente do EasyPanel pode ter diferenças locais (porta, override e
+ambiente); em serviço existente, reconciliar apenas essas duas chaves e preservar
+o restante. Em perda da VPS, restaurar antes os dados, configuração privada e
+credenciais pelo método autorizado; esta receita não inventa nem restaura segredos.
+Não substituir o arquivo vivo por defaults históricos.
+
+
+### Revalidar a ponte nativa após restaurar
+
+No Gateway Hermes, reutilizar o perfil **default** e a conexão autenticada
+**OMNIROUTE-MCP** existente (não copiar credenciais, não criar outro conector).
+Confirmar no catálogo proprietário e nome exato
+`mcp__OMNIROUTE_MCP__omniroute_get_health`, schema de objeto sem propriedades
+e annotations readOnlyHint=true/destructiveHint=false. A annotation sozinha não
+autoriza execução. Após revisão independente, manter somente esta entrada
+no mapa existente `approvals.tools` do config.yaml do perfil default:
+
+```yaml
+approvals:
+  tools:
+    mcp__OMNIROUTE_MCP__omniroute_get_health: allow
+```
+
+Conciliar a chave sem substituir regras existentes, sem wildcard e sem
+aumentar confiança; a regra nativa mais restritiva deny/ask prevalece. Revalidar
+a política ativa e chamar pelo endpoint existente `POST /v1/mcp/tools/read`
+com o nome exato e `arguments: {}`, usando a autenticação já configurada.
+A projeção retorna somente versão, uptime numérico/nulo, memória heap e
+contagens/estatísticas de cache opcionais; não retransmite identificadores,
+segredos ou campos arbitrários. Mudança de nome, argumentos, proprietário,
+schema, metadados, política ou transporte deve recusar antes do envio.
+Os pilotos de leitura EasyPanel permanecem; nenhuma mutação, operação
+destrutiva ou outra projeção fica autorizada por este incremento.

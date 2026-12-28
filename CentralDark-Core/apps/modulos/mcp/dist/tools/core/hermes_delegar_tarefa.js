@@ -43,6 +43,52 @@ function exactProjectsRead(input) {
         Object.keys(args.input).length === 0;
 }
 const exactGatewayRead = input => exactReadPilot(input) || exactProjectsRead(input);
+const plainObject = value => value !== null && typeof value === "object" &&
+    !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+const exactKeys = (value, keys) => plainObject(value) && Reflect.ownKeys(value).length === keys.length &&
+    keys.every(key => Object.hasOwn(value, key) && Object.getOwnPropertyDescriptor(value, key).enumerable &&
+        Object.hasOwn(Object.getOwnPropertyDescriptor(value, key), "value"));
+// This route admits only a bounded zero-argument read request to the fixed
+// Gateway. The native owner independently enforces exact allow, live schema,
+// registry and final wire binding; the caller cannot confer authority.
+function exactDynamicGatewayRead(input) {
+    try {
+        if (!plainObject(input) || Object.getOwnPropertySymbols(input).length)
+            return false;
+        const fields = Object.getOwnPropertyDescriptors(input);
+        if (Object.keys(fields).length !== 3 ||
+            !["acao", "name", "arguments"].every(key => Object.hasOwn(fields, key) &&
+                fields[key].enumerable && Object.hasOwn(fields[key], "value")))
+            return false;
+        return input.acao === "executar_leitura" && typeof input.name === "string" &&
+            input.name.length <= 64 && /^mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+$(?![\s\S])/.test(input.name) &&
+            // Preserve the independently approved EasyPanel pilot boundary.
+            !input.name.startsWith("mcp__EASYPANEL_MCP__") &&
+            plainObject(input.arguments) && Reflect.ownKeys(input.arguments).length === 0;
+    }
+    catch {
+        return false;
+    }
+}
+const authorizedGatewayRead = input => exactGatewayRead(input) || exactDynamicGatewayRead(input);
+const boundedHealthNumber = value => typeof value === "number" && Number.isFinite(value) &&
+    value >= 0 && value <= 1e15;
+const boundedHealthCount = value => Number.isSafeInteger(value) && value >= 0 && value <= 10000;
+function exactDynamicHealthProjection(data) {
+    if (!plainObject(data))
+        return false;
+    const keys = ["version", "uptime", "memoryUsage", "circuitBreakerCount", "rateLimitCount", "degradedSourceCount"];
+    if (Object.hasOwn(data, "cacheStats"))
+        keys.push("cacheStats");
+    return exactKeys(data, keys) &&
+        typeof data.version === "string" && /^(?:unknown|v?[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4})$(?![\s\S])/.test(data.version) &&
+        (data.uptime === null || boundedHealthNumber(data.uptime)) &&
+        exactKeys(data.memoryUsage, ["heapUsed", "heapTotal"]) &&
+        boundedHealthNumber(data.memoryUsage.heapUsed) && boundedHealthNumber(data.memoryUsage.heapTotal) &&
+        [data.circuitBreakerCount, data.rateLimitCount, data.degradedSourceCount].every(boundedHealthCount) &&
+        (!Object.hasOwn(data, "cacheStats") || exactKeys(data.cacheStats, ["hits", "misses", "hitRate"]) &&
+            Object.values(data.cacheStats).every(boundedHealthNumber));
+}
 // Native RUN approval wait is an observed nonterminal state, never execution proof.
 const STATES = new Set(["queued", "started", "running", "waiting_for_approval", "completed", "failed", "cancelled", "interrupted", "unknown"]);
 function result(ok, status, extra = {}) {
@@ -178,8 +224,8 @@ const inputSchema = z.object({
         ctx.addIssue({ code: "custom", message: "Consultar Jarvis exige somente ação e run_id nativo exato." });
     if (v.acao === "status_jarvis" && !exactJarvisStatus(v))
         ctx.addIssue({ code: "custom", message: "Status Jarvis usa somente a ação e o perfil fixo do servidor." });
-    if (v.acao === "executar_leitura" && !exactGatewayRead(v))
-        ctx.addIssue({ code: "custom", message: "Leitura admite exclusivamente a busca fixa de procedimentos e listProjects com input vazio pela ferramenta EasyPanel registrada." });
+    if (v.acao === "executar_leitura" && !authorizedGatewayRead(v))
+        ctx.addIssue({ code: "custom", message: "Leitura exige os pilotos exatos ou uma consulta MCP sem argumentos; o Gateway decide a autorização nativa exata." });
     if (v.acao === "delegar" && (!v.objetivo?.trim() || !v.identificador))
         ctx.addIssue({ code: "custom", message: "Delegar exige objetivo e identificador estável." });
     if (v.acao === "delegar" && (v.entregarEm || v.autorizacoes?.length))
@@ -191,10 +237,10 @@ const inputSchema = z.object({
 });
 const DELEGATION_A2A_TOOL = {
     name: NAME,
-    description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=consultar_jarvis com run_id para ler estado de RUN existente no Bot Chat Jarvis (não comprova efeito), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite somente EasyPanel search_procedures com query list projects e risk query, ou execute_query com procedure listProjects e input {} (nomes de projetos somente). Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
+    description: "Consulta a API privada Hermes ou prepara uma tarefa via Runs API. Use acao=status para saúde/capacidades do perfil default, acao=status_jarvis para capacidades e metadados do Bot Chat canônico do perfil Jarvis (não comprova execução de RUN), acao=consultar_jarvis com run_id para ler estado de RUN existente no Bot Chat Jarvis (não comprova efeito), acao=delegar com identificador estável para admissão e acao=consultar com recibo próprio. Use descobrir/descrever para metadados do Gateway do perfil default; executar_leitura admite as duas consultas EasyPanel exatas e consulta MCP sem argumentos somente quando o Gateway nativo comprova a autorização exata, o schema e a projeção de saúde. Delegação autônoma é mutante e segue o manifesto administrativo; não confirma efeito nem amplia permissões.",
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false, title: "Hermes nativo: status, delegação e recibo" },
     inputSchema,
-    classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || exactJarvisRun(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || exactGatewayRead(input) }),
+    classifyInvocation: input => ({ readOnly: exactJarvisStatus(input) || exactJarvisRun(input) || input?.acao === "status" || input?.acao === "consultar" || DISCOVERY_ACTIONS.has(input?.acao) || authorizedGatewayRead(input) }),
     handler: async (raw, ctx) => {
         if (!adminContext(ctx))
             return result(false, "ESCOPO_ADMIN_NECESSARIO");
@@ -202,8 +248,8 @@ const DELEGATION_A2A_TOOL = {
         if (!parsed.success)
             return result(false, "INPUT_INVALIDO");
         const input = parsed.data;
-        // Only the independently proven native read pilot is admitted; no other call is routed.
-        if (input.acao === "executar_leitura" && !exactGatewayRead(input))
+        // The fixed read endpoint independently enforces native owner policy; no generic mutation route.
+        if (input.acao === "executar_leitura" && !authorizedGatewayRead(input))
             return result(false, "HERMES_NATIVE_READ_EXECUTION_UNPROVEN");
         const cfg = config(exactJarvisStatus(input) || exactJarvisRun(input));
         if (cfg.error)
@@ -271,6 +317,22 @@ const DELEGATION_A2A_TOOL = {
         }
         if (!cfg.key)
             return result(false, "HERMES_NATIVE_AUTH_REQUIRED");
+        if (exactDynamicGatewayRead(input)) {
+            if (!cfg.key)
+                return result(false, "HERMES_NATIVE_AUTH_REQUIRED");
+            const r = await request(cfg, "/v1/mcp/tools/read", {
+                body: { name: input.name, arguments: {} },
+            });
+            if (!r.ok)
+                return result(false, r.state, { http: r.http });
+            const d = r.data;
+            if (r.http !== 200 || !exactKeys(d, ["object", "profile", "name", "data"]) ||
+                d.object !== "hermes.tool.read" || d.profile !== "default" || d.name !== input.name ||
+                !exactDynamicHealthProjection(d.data) || JSON.stringify(d.data).includes(cfg.key))
+                return result(false, "HERMES_NATIVE_INVALID_DYNAMIC_READ");
+            return result(true, "HERMES_NATIVE_DYNAMIC_READ_EXECUTED", { name: input.name,
+                profile: "default", data: d.data, http: r.http, proof: "NATIVE_READ_RESULT_NOT_MUTATION" });
+        }
         if (exactReadPilot(input)) {
             // Reconstruct rather than forward client data; no URLs, profiles, or secrets.
             const r = await request(cfg, "/v1/mcp/tools/read", {

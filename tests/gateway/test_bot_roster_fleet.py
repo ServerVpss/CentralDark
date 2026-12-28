@@ -7,6 +7,8 @@ on its first open (the reporter's fleet), a first ``bot_relay.deliver`` (``gatew
 asks ``profiles.list`` of its active bot over its one host-scoped socket, so the other bots' rows
 come from that same answer.
 """
+import asyncio
+import json
 from pathlib import Path
 
 import pytest
@@ -231,3 +233,306 @@ async def test_the_roster_and_group_seating_read_one_set_of_local_bots(fleet):
     assert set(refused) == {'delta'}
     rows = (await fleet.call(fleet.connect('default', scope='host'), 'profiles.list'))['profiles']
     assert {row['path'] for row in rows} >= {str(bot.home) for bot in bots.values()}
+
+
+@pytest.mark.asyncio
+async def test_late_local_bot_reply_wakes_the_pinned_sender_once_after_waiter_timeout(fleet, monkeypatch, capsys):
+    from bots import dm_delivery, live_delivery
+    from gateway.session_authorities import owner_scope
+    from gateway.session_bot import recover_bot_deliveries
+    from gateway.session_automation import route_wake_identity
+    from tests.waiting import async_wait_until
+
+    chats = await fleet.bot_chats()
+    sender_authority = fleet.runner.session_authorities.for_home(fleet.homes['beta'])
+    target_authority = fleet.runner.session_authorities.for_home(fleet.homes['alpha'])
+    target_entered, release_target = asyncio.Event(), asyncio.Event()
+    sender_turns = []
+
+    async def execute(authority, ref, row):
+        if authority is target_authority:
+            if row['payload']['text'] != 'fixture request':
+                return 'early fixture reply'
+            target_entered.set()
+            await release_target.wait()
+            return 'late fixture reply'
+        if authority is sender_authority:
+            sender_turns.append(row['payload']['text'])
+        return 'processed'
+
+    monkeypatch.setattr('gateway.session_finite.execute_finite_admission', execute)
+    early_id = '9' * 32
+    await fleet.call(
+        fleet.connect('alpha'), 'bot_relay.deliver', id=early_id, profile='alpha',
+        message='early fixture request',
+        author={'id': 'bot:beta', 'name': 'beta', 'is_bot': True,
+                'return_session_id': chats['beta']},
+    )
+    await async_wait_until(
+        lambda: (live_delivery.read_delivery_result(fleet.homes['alpha'], early_id) or {}).get('status') == 'settled',
+        timeout=5, interval=.01,
+    )
+    assert sender_turns == []  # the normal waiter owns an on-time reply; never inject a duplicate turn
+
+    # The waiter's last poll can see pending while the target settles before the
+    # timeout registration arrives. The same normal completion already owns the
+    # reply: marking it late here would add a second completion admission.
+    late_arm = await fleet.call(
+        fleet.connect('alpha'), 'bot_relay.deliver', id=early_id, profile='alpha',
+        message='early fixture request',
+        author={'id': 'bot:beta', 'name': 'beta', 'is_bot': True,
+                'return_session_id': chats['beta'], 'return_wait_expired': True},
+    )
+    assert late_arm['status'] == 'settled'
+    assert late_arm['reply'] == 'early fixture reply'
+    assert not live_delivery.read_delivery_result(fleet.homes['alpha'], early_id).get('return_wait_expired')
+    assert sender_turns == []
+    with owner_scope(sender_authority):
+        source = sender_authority.sessions[chats['beta']].source
+        early_identity = route_wake_identity(fleet.runner, source, 'completion', early_id)
+        assert not sender_authority.persistence.admissions.match(
+            session_id=chats['beta'], request_id=early_identity,
+        )
+
+    delivery_id = 'b' * 32
+    await fleet.call(
+        fleet.connect('alpha'), 'bot_relay.deliver', id=delivery_id, profile='alpha',
+        message='fixture request',
+        author={'id': 'bot:beta', 'name': 'beta', 'is_bot': True,
+                'return_session_id': chats['beta']},
+    )
+    await async_wait_until(target_entered.is_set, timeout=5, interval=.01)
+
+    monkeypatch.setattr(dm_delivery, '_LIVE_WAIT_SECONDS', .01)
+    monkeypatch.setattr(dm_delivery, '_LIVE_WAIT_MAX_SECONDS', .04)
+    monkeypatch.setattr(live_delivery, 'owner_holds_delivery', lambda *_: True)
+    assert await asyncio.to_thread(
+        dm_delivery._wait_live_dm, str(fleet.homes['alpha']), delivery_id,
+    ) == 0
+    timeout_receipt = json.loads(capsys.readouterr().out)
+    assert timeout_receipt['status'] in {'queued', 'claimed'}
+    assert sender_turns == []
+    marked = await fleet.call(
+        fleet.connect('alpha'), 'bot_relay.deliver', id=delivery_id, profile='alpha',
+        message='fixture request',
+        author={'id': 'bot:beta', 'name': 'beta', 'is_bot': True,
+                'return_session_id': chats['beta'], 'return_wait_expired': True},
+    )
+    assert marked['status'] in {'queued', 'claimed'}
+    assert live_delivery.read_delivery_result(fleet.homes['alpha'], delivery_id)['return_wait_expired'] is True
+
+    release_target.set()
+    await async_wait_until(
+        lambda: (live_delivery.read_delivery_result(fleet.homes['alpha'], delivery_id) or {}).get('status') == 'settled',
+        timeout=5, interval=.01,
+    )
+    await async_wait_until(lambda: len(sender_turns) == 1, timeout=5, interval=.01)
+
+    with owner_scope(sender_authority):
+        source = sender_authority.sessions[chats['beta']].source
+        identity = route_wake_identity(fleet.runner, source, 'completion', delivery_id)
+        rows = sender_authority.persistence.admissions.match(
+            session_id=chats['beta'], request_id=identity,
+        )
+    assert len(rows) == 1
+
+    record = live_delivery.read_delivery_result(fleet.homes['alpha'], delivery_id)
+    record.pop('reply_wake_status', None)  # crash window: admission committed, receipt marker not yet written
+    from gateway.session_bot_mailbox import write_receipt
+    await write_receipt(fleet.homes['alpha'], record)
+    await recover_bot_deliveries(target_authority)
+
+    with owner_scope(sender_authority):
+        replayed = sender_authority.persistence.admissions.match(
+            session_id=chats['beta'], request_id=identity,
+        )
+    assert len(replayed) == 1
+    assert len(sender_turns) == 1
+
+
+@pytest.mark.asyncio
+async def test_late_reply_does_not_retarget_a_replaced_sender_bot_chat(fleet):
+    from gateway.session_authorities import owner_scope
+    from tests.fixtures.storage_seed import seed_session
+
+    chats = await fleet.bot_chats()
+    sender_authority = fleet.runner.session_authorities.for_home(fleet.homes['beta'])
+    with owner_scope(sender_authority):
+        store = sender_authority.persistence
+        store.sessions.set_title(chats['beta'], 'Prior Bot Chat')
+        seed_session(store, 'replacement-bot-chat', 'gui', title='Bot Chat',
+                     user_id='uid:desk', chat_id='replacement-bot-chat')
+
+    admitted = await fleet.runner._enqueue_late_bot_delivery_reply(
+        'beta', chats['beta'], 'd' * 32, 'late reply must stay on the original chat',
+    )
+    assert admitted is None
+    with owner_scope(sender_authority):
+        assert sender_authority.persistence.admissions.list(
+            session_id='replacement-bot-chat', pending_only=False,
+        ) == []
+
+
+@pytest.mark.asyncio
+async def test_bot_delivery_refuses_a_return_session_not_owned_by_its_author(fleet):
+    from bots.live_delivery import read_delivery_result
+    from gateway.session_authorities import owner_scope
+
+    await fleet.bot_chats()
+    connection = fleet.connect('alpha')
+    with owner_scope(connection.authority):
+        reply = await connection.dispatch({
+            'id': 1,
+            'method': 'bot_relay.deliver',
+            'params': {
+                'id': 'e' * 32,
+                'profile': 'alpha',
+                'message': 'must not cross the pinned sender boundary',
+                'author': {'id': 'bot:beta', 'name': 'beta', 'is_bot': True,
+                           'return_session_id': 'not-beta-bot-chat'},
+            },
+        })
+    assert reply['error']['data']['reason'] == 'permission_denied'
+    assert read_delivery_result(fleet.homes['alpha'], 'e' * 32) is None
+
+
+@pytest.mark.asyncio
+async def test_nested_sol_parent_wait_expires_child_settles_after_arm_while_sol_active(
+        fleet, monkeypatch, capsys, tmp_path):
+    """Three native Bot Chats: Jarvis(beta) -> SOL(alpha) -> Hermes(gamma).
+
+    Exercise the actual waiter timeout/arm function, native receipt projection,
+    and FIFO while the coordinating turn still owns its session. The short
+    timeout belongs only to this fixture; the production 30 minute value and
+    scheduler remain untouched.
+    """
+    from bots import dm_delivery, live_delivery
+    from gateway.session_authorities import owner_scope
+    from gateway.session_bot import recover_bot_deliveries
+    from gateway.session_bot_mailbox import write_receipt
+    from gateway.session_automation import route_wake_identity
+    from tests.waiting import async_wait_until
+
+    chats = await fleet.bot_chats()
+    authorities = {n:fleet.runner.session_authorities.for_home(fleet.homes[n])
+                   for n in ('alpha','beta','gamma')}
+    connections = {n:fleet.connect(n) for n in authorities}
+    parent_id, child_id, final_id = '1'*32, '2'*32, '3'*32
+    parent_message, child_message = 'nested unique mission', 'nested unique child'
+    final_message = 'nested fiscalized result'
+    parent_author = {'id':'bot:beta','name':'beta','is_bot':True,
+                     'return_session_id':chats['beta']}
+    child_author = {'id':'bot:alpha','name':'alpha','is_bot':True,
+                    'return_session_id':chats['alpha']}
+    sol_running, hermes_running = asyncio.Event(), asyncio.Event()
+    release_sol, release_hermes = asyncio.Event(), asyncio.Event()
+    callbacks, jarvis_turns = [], []
+    child_armed_before_settle = asyncio.Event()
+
+    async def deliver(profile, key, message, author):
+        return await fleet.call(connections[profile], 'bot_relay.deliver',
+                                id=key, profile=profile, message=message, author=author)
+
+    async def execute(authority, ref, row):
+        text = row['payload']['text']
+        if authority is authorities['alpha']:
+            if text == parent_message or parent_message in text and not text.startswith('Late local Bot Chat'):
+                sol_running.set()
+                await deliver('gamma',child_id,child_message,child_author)
+                await release_sol.wait()
+                return ''  # coordinator has parked its work, no premature substantive result
+            assert text.startswith('Late local Bot Chat delivery result:'), text
+            payload, _ = json.JSONDecoder().raw_decode(text.split('\n',1)[1])
+            assert payload['delivery_id'] == child_id and payload['reply'] == 'nested Hermes result'
+            callbacks.append(payload)
+            await deliver('beta',final_id,final_message,
+                          {'id':'bot:alpha','name':'alpha','is_bot':True})
+            return 'fiscalized and forwarded'
+        if authority is authorities['gamma']:
+            hermes_running.set()
+            await release_hermes.wait()
+            assert child_armed_before_settle.is_set()
+            return 'nested Hermes result'
+        if authority is authorities['beta']:
+            jarvis_turns.append(text)
+            return 'final consumed'
+        raise AssertionError('unexpected authority')
+
+    monkeypatch.setattr('gateway.session_finite.execute_finite_admission', execute)
+    loop = asyncio.get_running_loop()
+
+    # Only the test transport boundary is bridged: real native authority receives
+    # the same timeout-arm RPC and writes the real mailbox receipt.
+    def authority_delivery(home, params):
+        profile = Path(home).name
+        return asyncio.run_coroutine_threadsafe(
+            fleet.call(connections[profile],'bot_relay.deliver',**params),loop
+        ).result(timeout=5)
+
+    monkeypatch.setattr(live_delivery,'authority_delivery',authority_delivery)
+    monkeypatch.setattr(live_delivery,'owner_holds_delivery',lambda *_:True)
+    monkeypatch.setattr(dm_delivery,'_LIVE_WAIT_SECONDS',.01)
+    monkeypatch.setattr(dm_delivery,'_LIVE_WAIT_MAX_SECONDS',.05)
+
+    def intent_file(profile, key, message, author):
+        path = tmp_path / (key+'.txt')
+        path.write_text(message)
+        Path(dm_delivery._live_intent_file(path)).write_text(json.dumps({
+            'owner':{'profile_home':str(fleet.homes[profile]),'canonical':True,
+                     'session_id':chats[profile]},
+            'message':message,'delivery_id':key,'author':author,
+        }))
+        return path
+
+    await deliver('alpha',parent_id,parent_message,parent_author)
+    await async_wait_until(sol_running.is_set,timeout=5,interval=.01)
+    await async_wait_until(hermes_running.is_set,timeout=5,interval=.01)
+    for profile,key,message,author in (
+        ('alpha',parent_id,parent_message,parent_author),
+        ('gamma',child_id,child_message,child_author),
+    ):
+        dm_file = intent_file(profile,key,message,author)
+        assert await asyncio.to_thread(dm_delivery._wait_live_dm,
+            str(fleet.homes[profile]),key,dm_file=dm_file) == 0
+        mark = json.loads(capsys.readouterr().out)
+        assert mark['status'] in {'queued','claimed'} and mark['return_wake_status']=='armed'
+        receipt = live_delivery.read_delivery_result(fleet.homes[profile],key)
+        assert receipt['return_wait_expired'] is True
+    child_armed_before_settle.set()
+    assert callbacks == [] and jarvis_turns == []
+
+    # Hermes settles after the timeout arm, while SOL's original generation is
+    # still running. The native scheduler may enqueue, but must not execute,
+    # the late completion in parallel with that session.
+    release_hermes.set()
+    await async_wait_until(lambda:(live_delivery.read_delivery_result(
+        fleet.homes['gamma'],child_id) or {}).get('reply_wake_status')=='queued',
+        timeout=5,interval=.01)
+    with owner_scope(authorities['alpha']):
+        source=authorities['alpha'].sessions[chats['alpha']].source
+        identity=route_wake_identity(fleet.runner,source,'completion',child_id)
+        rows=authorities['alpha'].persistence.admissions.match(
+            session_id=chats['alpha'],request_id=identity)
+    assert len(rows)==1
+    assert callbacks == [] and jarvis_turns == []
+    release_sol.set()
+    await async_wait_until(lambda:len(callbacks)==1 and len(jarvis_turns)==1,
+                           timeout=5,interval=.01)
+    await async_wait_until(lambda:(live_delivery.read_delivery_result(
+        fleet.homes['beta'],final_id) or {}).get('status')=='settled',timeout=5,interval=.01)
+    parent=live_delivery.read_delivery_result(fleet.homes['alpha'],parent_id)
+    assert parent['status']=='settled' and not parent.get('reply')
+    assert parent['return_wait_expired'] is True
+    assert parent.get('reply_wake_status')=='not_applicable'
+    assert final_message in jarvis_turns[0]
+
+    # Crash-window replay of a settled child receipt cannot re-run SOL or send
+    # a second result to Jarvis. Same durable identity, same pinned route.
+    child=live_delivery.read_delivery_result(fleet.homes['gamma'],child_id)
+    child.pop('reply_wake_status',None)
+    await write_receipt(fleet.homes['gamma'],child)
+    await recover_bot_deliveries(authorities['gamma'])
+    with owner_scope(authorities['alpha']):
+        replay=authorities['alpha'].persistence.admissions.match(
+            session_id=chats['alpha'],request_id=identity)
+    assert len(replay)==1 and len(callbacks)==1 and len(jarvis_turns)==1

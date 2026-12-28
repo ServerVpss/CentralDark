@@ -1471,6 +1471,50 @@ class GatewayNotificationsMixin(GatewayUpdateNotificationsMixin, GatewayNotifica
         getattr(self, "_completion_notification_batch_tasks", {}).clear()
         getattr(self, "_completion_notification_batch_flush_tasks", set()).clear()
 
+    async def _enqueue_late_bot_delivery_reply(
+        self, profile_name: str, session_id: str, delivery_id: str, text: str,
+    ) -> Optional[bool]:
+        """Persist a late local Bot Chat reply on its pinned sender route.
+
+        The delivery receipt is the source of truth. This reuses the automation FIFO and its
+        ``AdmissionReplay`` identity; the delivery id is the stable request id across recovery.
+        """
+        from gateway.run import _async_profile_runtime_scope
+        from gateway.session_authorities import active_authority, local_bots
+
+        bot = next((item for item in local_bots(self) if item.name == profile_name), None)
+        if bot is None or bot.problem:
+            return None
+        if bot.retiring:
+            return False
+        async with _async_profile_runtime_scope(bot.home):
+            authority = active_authority(self)
+            if authority is None or authority.retiring:
+                return False
+            from gateway.session_persistence import authority_persistence
+            store = authority_persistence(authority)
+            chat = store.sessions.get_by_title('Bot Chat')
+            from bots.live_delivery import bot_chat_target
+            if chat is None or bot_chat_target(store, chat.session_id, member=session_id) is None:
+                return None  # /new or a replacement Bot Chat must not retarget this reply
+            from gateway.session_local_recovery import restore_local_session
+            from persistence.core.errors import AuthorityRefusal
+            try:
+                ref = restore_local_session(authority, session_id)
+            except AuthorityRefusal as exc:
+                return False if exc.reason in {'runtime_draining', 'storage_unavailable'} else None
+            live = authority.sessions.get(ref.session_id)
+            if live is None or live.source.platform != Platform.LOCAL:
+                return None
+            adapter = self._adapter_for_source(live.source)
+            if adapter is None:
+                return False
+            from gateway.session_automation import AdmissionReplay, admit_route_wake
+            return await admit_route_wake(
+                self, adapter, live.source, _mark_internal_notification(text), 'completion',
+                {'completion_resumes_parent': True}, request_id=delivery_id, replay=AdmissionReplay(),
+            )
+
     async def _enqueue_process_completion_notification(self, synth_text: str, evt: dict) -> Optional[bool]:
         """Fan in policy-admitted process completions with compatible pinned owners."""
         # Filter each event before it can contaminate (or suppress) a foreground batch.

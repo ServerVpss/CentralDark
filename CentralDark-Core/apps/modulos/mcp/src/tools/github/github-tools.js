@@ -22,9 +22,9 @@ function ok(data) {
     return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }
 function effectiveToken(ctx) {
-    const token = ctx.token || process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
+    const token = ctx.token || process.env.GITHUB_TOKEN || "";
     if (!token)
-        throw new Error("Token GitHub ausente. Configure GH_TOKEN/GITHUB_TOKEN ou use OAuth.");
+        throw new Error("Token GitHub ausente. Configure GITHUB_TOKEN ou use OAuth.");
     return token;
 }
 function pick(owner, repo) {

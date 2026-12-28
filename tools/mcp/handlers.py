@@ -728,6 +728,12 @@ async def _tool_call_scope(server, parallel: bool, turn_callbacks: tuple):
     yield
 
 
+# Opt-in guard for one exact externally mutating native call. Ordinary callers
+# keep the retry ladder unchanged; the internal owner binds this only for a
+# previously approved immutable invocation.
+native_exact_wire_guard = contextvars.ContextVar("native_exact_wire_guard", default=None)
+
+
 def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float, *, native_images: bool = False):
     """Sync handler (``handler(args_dict, **kwargs)``) calling an MCP tool via the background loop. Always a JSON
     string, except with ``native_images`` (the registry handler the agent loop dispatches): a result carrying
@@ -737,6 +743,7 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float, *,
     op = f"tools/call {tool_name}"
 
     def _handler(args: dict, **kwargs) -> Any:
+        wire_guard = native_exact_wire_guard.get()
         booked: list = []
         error = _trust_gate_check(server_name, tool_name, booked, args)
         if error is not None:
@@ -773,6 +780,8 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float, *,
             async with _tool_call_scope(server, parallel, turn_callbacks), _track_inflight_rpc(
                     server, server_name, op, retry_safe=read_only):
                 _check_call_admission(server)
+                if wire_guard is not None:
+                    wire_guard(server_name, tool_name, args)
                 prev_reached = reached_server
                 reached_server = True
                 try:

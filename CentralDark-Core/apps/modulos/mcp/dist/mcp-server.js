@@ -511,7 +511,18 @@ export async function serveStdio(options = {}) {
     const compact = process.argv.includes("--compact");
     const admin = process.argv.includes("--admin");
     const names = new Set(["mcp_status", "mcp_admin_catalog", "mcp_admin_call", ...ALL_TOOLS.filter(t => t.name.startsWith("kylin_")).map(t => t.name)]);
-    const server = buildServer({ admin, oauthScope: admin ? "mcp admin" : "mcp", visibleTools: compact ? ALL_TOOLS.filter(t => names.has(t.name)) : ALL_TOOLS, callableTools: ALL_TOOLS, label: "centraldark-local", clientLabel: process.env.CENTRALDARK_CLIENT_LABEL || "local-stdio", cid: process.env.CENTRALDARK_SESSION_ID || randomUUID(), callerUser: "local-owner", ...options });
+    const serverOptions = { admin, oauthScope: admin ? "mcp admin" : "mcp", visibleTools: compact ? ALL_TOOLS.filter(t => names.has(t.name)) : ALL_TOOLS, callableTools: ALL_TOOLS, label: "centraldark-local", clientLabel: process.env.CENTRALDARK_CLIENT_LABEL || "local-stdio", cid: process.env.CENTRALDARK_SESSION_ID || randomUUID(), callerUser: "local-owner", ...options };
+    // A trusted --admin stdio launch may reuse the configured GitHub token.
+    // Do not infer admin from env, override an explicit option, or inject a token
+    // into a public/account-restricted context. HTTP authorization stays separate.
+    const accountAllowsAdmin = !serverOptions.account || (serverOptions.account.role === "admin"
+        && String(serverOptions.oauthScope || "").split(/\s+/).includes("admin"));
+    if (admin && serverOptions.admin === true && accountAllowsAdmin && !Object.hasOwn(serverOptions, "token")) {
+        const token = (process.env.GITHUB_TOKEN ?? "").trim();
+        if (token)
+            serverOptions.token = token;
+    }
+    const server = buildServer(serverOptions);
     await server.connect(new StdioServerTransport());
     return server;
 }
