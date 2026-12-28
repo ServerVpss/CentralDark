@@ -927,7 +927,7 @@ def _validate_exact_tool(self, invocation, *, pending_native=False):
     from copy import deepcopy
     entry, digest = _exact_tool_snapshot(self, invocation)
     name, args = invocation["name"], deepcopy(invocation["arguments"])
-    verb, deciding, _ = evaluate_tool_policy(name, args)
+    verb, _deciding, _ = evaluate_tool_policy(name, args)
     # Preserve existing projected reads. Every additional tool must carry an
     # independent exact native owner allow rule; absence or ask is not consent.
     pilots = ((self._GATEWAY_READ_NAME, self._GATEWAY_READ_ARGS),
