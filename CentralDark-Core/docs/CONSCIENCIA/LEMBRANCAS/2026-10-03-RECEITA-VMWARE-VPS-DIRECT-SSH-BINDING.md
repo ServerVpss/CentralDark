@@ -1,5 +1,7 @@
 # 2026-10-03 — Receita VMware → VPS direto: binding de ambiente, prova de máquina distinta e fronteira de host key
 
+> **Atualização operacional — 28/12/2026 (Bahia):** este documento preserva evidências históricas de outro ambiente. Para Contabo, ler primeiro o [mapa SSH vigente](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia). Na Casa SEGREDO, usar OpenSSH nativo Windows e o alias `contabo`. `Segredo-VPS` / `segredo-vpss` são bindings históricos da Hostinger, não alternativas da Contabo. Preservar os registros; não reexecutar comandos ou reutilizar caminhos, chaves e serviços antigos por semelhança de nome.
+
 Status: **SESSION_CRYSTAL / PROVEN_AUTH_PATH_WITH_HOSTKEY_TRUST_FRONTIER**  
 Authority: **SEGREDO/CHEFE**  
 Learning: **#154**  

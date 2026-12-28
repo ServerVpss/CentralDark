@@ -1,5 +1,7 @@
 # Aprendizado: Sync Autônomo Git na VPS — Método Completo Provado
 
+> **Atualização operacional — 28/12/2026 (Bahia):** este documento preserva evidências históricas de outro ambiente. Para Contabo, ler primeiro o [mapa SSH vigente](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia). Na Casa SEGREDO, usar OpenSSH nativo Windows e o alias `contabo`. `Segredo-VPS` / `segredo-vpss` são bindings históricos da Hostinger, não alternativas da Contabo. Preservar os registros; não reexecutar comandos ou reutilizar caminhos, chaves e serviços antigos por semelhança de nome.
+
 **Data:** 2026-10-06
 **Commit de prova:** 6ae79a9ec
 **Agente de origem:** Claude Opus 4.6 (Casa SEGREDO → SSH Segredo-VPS → CENTRALDARK-OS)

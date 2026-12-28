@@ -1,5 +1,7 @@
 # Aprendizado — circuito SSH reverso Casa ↔ VPS por identidade existente (25/10/2026)
 
+> **Atualização operacional — 28/12/2026 (Bahia):** este documento preserva evidências históricas de outro ambiente. Para Contabo, ler primeiro o [mapa SSH vigente](../05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia). Na Casa SEGREDO, usar OpenSSH nativo Windows e o alias `contabo`. `Segredo-VPS` / `segredo-vpss` são bindings históricos da Hostinger, não alternativas da Contabo. Preservar os registros; não reexecutar comandos ou reutilizar caminhos, chaves e serviços antigos por semelhança de nome.
+
 **CLASSIFICACAO:** BOUNDED (cristalização documental e gatilho aditivo, sem infraestrutura nova).
 **INTENT:** tornar recuperável e acionável a prova do acesso VPS → Casa → PIDs sem depender do Desktop Commander na rota SSH.
 **BREATH_ID/NAME:** 1 / Concentração Total (estado medido) → 10 / Inseto (menor correção: selecionar identidade) → 3 / Lua (contraprova) → 16 / Regeneração Monotônica (guardar sem regredir).

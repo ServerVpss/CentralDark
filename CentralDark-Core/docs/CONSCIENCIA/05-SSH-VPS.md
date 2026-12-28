@@ -11,6 +11,10 @@ updated: 2026-12-06
 
 **Reconciliação vigente — 16/12/2026:** o alias Windows `contabo` foi revalidado no host SEGREDO; o openKylin WSL2 local foi removido. Usar inventário WSL e instalador para resolver a distribuição própria, sem iniciar automaticamente. [Decisão e recibo](https://github.com/ServerVpss/CentralDark/pull/2199#issuecomment-7770590742). As provas datadas de 06/12 e anteriores permanecem históricas quando o alvo mudou.
 
+**Revalidação 28/12/2026 — binding SSH:** pela Casa SEGREDO, a tentativa com o alias histórico `Segredo-VPS` retornou `Could not resolve hostname segredo-vps`. O CHEFE indicou `contabo`. A resolução do alias e o login BatchMode confirmaram `vmi3790535`, usuário `root`, porta 22; consultas reais ao Docker e ao GitHub funcionaram. A falha era a seleção do binding, não indisponibilidade da VPS. Usar a receita CURRENT abaixo. Não reutilizar alias, cliente, IP ou caminho histórico como fallback de Contabo.
+
+<!-- #OBSERVACOES# @owner: docs/CONSCIENCIA/05-SSH-VPS.md | @doc_ref: docs/CONSCIENCIA/APRENDIZADOS/2026-10-06-VPS-AUTONOMOUS-GIT-SYNC-METHOD.md | @last_updated: 2026-12-28T19:44:59Z | @base_sha: 809be03f9c3b8a2a84e494d3ed7f83129ff9dd1f | @implementado: reconciliacao documental das receitas de outubro e do runbook; evidencia SSH Casa-Contabo reaproveitada | @teste: alias legado DNS_FAIL; contabo host vmi3790535 root PASS | @pendente: retomar implantacao MCP; nenhum runtime alterado -->
+
 Owner de seleção de rota SSH; o inventário Docker/rede/Compose vivo permanece em [EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026), o contrato da API privada em [Hermes](../../infra/api/hermes/README.md#current--06122026) e os domínios em [API-CENTRALDARK](../DOMINIOS/API-CENTRALDARK.md). Ler o mapa pertinente antes de executar, não reusar IP ou cliente por semelhança de nome.
 
 | Alvo | Origem/cliente preferencial | Binding | Estado e limite |

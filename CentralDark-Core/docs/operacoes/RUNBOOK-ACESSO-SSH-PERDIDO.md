@@ -7,6 +7,8 @@ from: "Sessão de diagnóstico 2026-07-27 — acesso perdido de casa, timeout na
 
 # 🔑 Perdi o acesso SSH — o que fazer
 
+> **Atualização operacional — 28/12/2026 (Bahia):** este documento preserva evidências históricas de outro ambiente. Para Contabo, ler primeiro o [mapa SSH vigente](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia). Na Casa SEGREDO, usar OpenSSH nativo Windows e o alias `contabo`. `Segredo-VPS` / `segredo-vpss` são bindings históricos da Hostinger, não alternativas da Contabo. Preservar os registros; não reexecutar comandos ou reutilizar caminhos, chaves e serviços antigos por semelhança de nome.
+
 Runbook de recuperação. Escrito depois de um bloqueio real em 27/07/2026.
 **Leia o diagnóstico antes de mexer em qualquer coisa** — na metade das vezes o
 problema não é o servidor, é o comando digitado errado.
@@ -57,13 +59,13 @@ Interprete assim:
 Se você digitar `ssh dandan@segredo`, o SSH tenta conectar **na própria máquina**
 (rede local), não na VPS. Dá timeout e parece bloqueio — mas não é.
 
-O alias correto está no `~/.ssh/config`:
+No incidente histórico da Hostinger, o alias estava no `~/.ssh/config`. O comando abaixo é registro de julho, não receita da Contabo:
 
 ```
 ssh Segredo-VPS
 ```
 
-Sem `usuario@`. O alias é `Segredo-VPS` (com `-VPS`) e o usuário já é `root`.
+Na Hostinger daquele incidente, `Segredo-VPS` incluía o usuário `root`. Para Contabo, use somente o diagnóstico CURRENT acima.
 
 ---
 
@@ -144,7 +146,7 @@ Quando recuperar o acesso, confira — nesta ordem:
 
 ---
 
-## ✅ Teste final
+## ✅ Teste final (histórico Hostinger)
 
 Depois de liberar, confirme que abriu **antes** de comemorar:
 
