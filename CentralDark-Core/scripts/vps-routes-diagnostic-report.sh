@@ -7,7 +7,6 @@ REPO="${CLONE_DECK:-/root/Multizap/apps/clone-deck}"
 STAMP="$(date +%Y%m%d%H%M%S)"
 SHA="$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 BRANCH="diagnostics/vps-routes-${STAMP}"
-WT="/tmp/clone-deck-diag-${STAMP}"
 REPORT_DIR="diagnostics/vps"
 REPORT_FILE="${REPORT_DIR}/routes-${STAMP}.md"
 LOG="/var/log/clone-deck-route-diagnostics.log"
@@ -58,25 +57,60 @@ code() { printf '```txt\n'; "$@" 2>&1 | redact || true; printf '\n```\n'; }
 
   section "Recent cleanup log"
   code bash -lc 'tail -n 80 /var/log/clone-deck-cleanup.log 2>/dev/null || echo sem log'
-} > "/tmp/routes-${STAMP}.md"
+} > "${TMPDIR:-/tmp}/routes-${STAMP}.md"
 
 if [ ! -d "$REPO/.git" ]; then
   echo "[diag] repo git nao encontrado" >> "$LOG"
   exit 0
 fi
 
-git -C "$REPO" fetch origin main >> "$LOG" 2>&1 || true
-git -C "$REPO" worktree remove --force "$WT" >> "$LOG" 2>&1 || true
-git -C "$REPO" worktree add -B "$BRANCH" "$WT" origin/main >> "$LOG" 2>&1 || exit 0
-mkdir -p "$WT/$REPORT_DIR"
-cp "/tmp/routes-${STAMP}.md" "$WT/$REPORT_FILE"
-(
-  cd "$WT" || exit 0
-  git config user.name "MultiZap VPS"
-  git config user.email "multizap-vps@users.noreply.github.com"
-  git add "$REPORT_FILE"
-  git commit -m "diag: add vps routes report ${STAMP}" >> "$LOG" 2>&1 || exit 0
-  git push git@github-clone-deck-write:segredounlock/clone-deck.git HEAD:"$BRANCH" >> "$LOG" 2>&1 || exit 0
+# Allocate an exclusive parent; never remove a preexisting worktree or reset its branch.
+with_diagnostic_worktree() (
+  local repo="$1" branch="$2" prefix="$3"
+  shift 3
+  local wt_root wt_root_id WT
+  wt_root="$(mktemp -d "${TMPDIR:-/tmp}/${prefix}.XXXXXX")" || exit 0
+  wt_root="$(cd "$wt_root" && pwd -P)" || exit 0
+  wt_root_id="$(stat -Lc '%d:%i' "$wt_root")" || exit 0
+  WT="$wt_root/worktree"
+  owned_registration() {
+    local -a status
+    git -C "$repo" worktree list --porcelain -z 2>> "$LOG" | grep -zFx -- "worktree $WT" > /dev/null
+    status=("${PIPESTATUS[@]}")
+    [[ "${status[0]}" == 0 ]] || return 2
+    return "${status[1]}"
+  }
+  cleanup_owned_worktree() {
+    [[ -d "$wt_root" && ! -L "$wt_root" && "$(stat -Lc '%d:%i' "$wt_root" 2>/dev/null)" == "$wt_root_id" ]] || return 0
+    if owned_registration; then
+      git -C "$repo" worktree remove --force "$WT" >> "$LOG" 2>&1 || return 0
+    else
+      # Listing failure is not proof of absence; leave the owned parent intact.
+      [[ "$?" == 1 ]] || return 0
+    fi
+    # An incomplete add can leave an empty unregistered directory. Never rm -rf
+    # an unknown residue; keep it for inspection if Git did not remove it.
+    rmdir -- "$WT" "$wt_root" 2>/dev/null || true
+  }
+  trap cleanup_owned_worktree EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  git -C "$repo" worktree add -b "$branch" "$WT" origin/main >> "$LOG" 2>&1 || exit 0
+  "$@"
 )
-git -C "$REPO" worktree remove --force "$WT" >> "$LOG" 2>&1 || true
-echo "[diag] pushed ${BRANCH}/${REPORT_FILE}" >> "$LOG"
+
+git -C "$REPO" fetch origin main >> "$LOG" 2>&1 || true
+publish_diag_report() {
+  mkdir -p "$WT/$REPORT_DIR"
+  cp "${TMPDIR:-/tmp}/routes-${STAMP}.md" "$WT/$REPORT_FILE"
+  (
+    cd "$WT" || exit 0
+    git config user.name "MultiZap VPS"
+    git config user.email "multizap-vps@users.noreply.github.com"
+    git add "$REPORT_FILE"
+    git commit -m "diag: add vps routes report ${STAMP}" >> "$LOG" 2>&1 || exit 0
+    git push git@github-clone-deck-write:segredounlock/clone-deck.git HEAD:"$BRANCH" >> "$LOG" 2>&1 || exit 0
+  )
+  echo "[diag] pushed ${BRANCH}/${REPORT_FILE}" >> "$LOG"
+}
+with_diagnostic_worktree "$REPO" "$BRANCH" clone-deck-diag publish_diag_report

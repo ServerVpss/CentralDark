@@ -189,7 +189,7 @@ export const CORPUS = [
   { id: 'exp_brace_var_empty', group: 'expansion', shell: 'bash', expect: 'sudo', command: '{$X,sudo} id', note: '"$X sudo id": when $X is empty, bash drops that word and runs "sudo id"' },
   { id: 'exp_brace_var_outside', group: 'expansion', shell: 'bash', expect: 'sudo', command: '$X{,} sudo', note: '"$X $X sudo": when $X is empty, both words go and sudo is the name' },
   { id: 'exp_brace_var_joined', group: 'expansion', shell: 'bash', expect: 'sudo', command: '{$X,su}do id', note: '"$Xdo sudo id": bash reads the letters after $X into its name, and $Xdo may be empty' },
-  { id: 'exp_brace_args', group: 'expansion', shell: 'bash', expect: null, command: 'cp file{,.bak} /tmp', note: 'braces in an argument: cp runs' },
+  { id: 'exp_brace_args', group: 'expansion', shell: 'bash', expect: null, command: 'cp file{,.bak} /tmp', note: 'braces in an argument: cp runs' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
   { id: 'exp_brace_echo', group: 'expansion', shell: 'bash', expect: null, command: 'echo {sudo,ls}', note: 'braces in an argument: echo runs' },
   { id: 'exp_brace_esc_comma', group: 'expansion', shell: 'bash', expect: null, command: '{su\\,do,ls}', note: 'an escaped comma is text: "su,do ls"' },
   { id: 'exp_brace_quoted', group: 'expansion', shell: 'bash', expect: null, command: '"{sudo,ls}"', note: 'quoted braces are text: the program is named {sudo,ls}' },
@@ -350,7 +350,7 @@ export const CORPUS = [
   { id: 'wrap_cpulimit', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'cpulimit -l 50 -- sudo ls', note: 'cpulimit runs sudo' },
   { id: 'wrap_cpulimit_target', group: 'wrapper', shell: 'bash', expect: null, command: 'cpulimit -l 50 -e sudo', note: '-e names a running program to limit, so cpulimit starts none' },
   { id: 'wrap_systemd_run', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'systemd-run --user -p MemoryMax=1G -t sudo ls', note: 'systemd-run runs sudo' },
-  { id: 'wrap_run0', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'run0 --user=root -D /tmp sudo ls', note: 'run0 runs sudo' },
+  { id: 'wrap_run0', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'run0 --user=root -D /tmp sudo ls', note: 'run0 runs sudo' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
   { id: 'wrap_strace', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'strace -f -e trace=open -o trace.log sudo ls', note: 'strace runs sudo' },
   { id: 'wrap_ltrace', group: 'wrapper', shell: 'bash', expect: 'sudo', command: 'ltrace -S -o trace.log sudo ls', note: 'ltrace runs sudo' },
   { id: 'wrap_time', group: 'wrapper', shell: 'sh', expect: 'sudo', command: '/usr/bin/time -f %e sudo ls', note: 'the time program runs sudo' },
@@ -391,7 +391,7 @@ export const CORPUS = [
   { id: 'wrap_fish_path', group: 'wrapper', shell: '/usr/bin/fish', expect: 'sudo', command: 'false; or sudo ls', note: 'fish named by its path' },
   { id: 'wrap_and_bash', group: 'wrapper', shell: 'bash', expect: null, command: 'and sudo ls', note: 'outside fish, and is a program like any other, and sudo is its argument' },
   { id: 'wrap_chain', group: 'wrapper', shell: 'bash', expect: 'reboot', command: 'env -i FOO=1 nohup nice -n 5 reboot', note: 'env runs nohup, which runs nice, which runs reboot' },
-  { id: 'wrap_env_options', group: 'wrapper', shell: 'zsh', expect: 'reboot', command: 'env -u HOME --chdir=/tmp reboot', note: "env's options and their values" },
+  { id: 'wrap_env_options', group: 'wrapper', shell: 'zsh', expect: 'reboot', command: 'env -u HOME --chdir=/tmp reboot', note: "env's options and their values" }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
   { id: 'wrap_timeout_options', group: 'wrapper', shell: 'sh', expect: 'reboot', command: 'timeout -s KILL --kill-after=2 5 reboot', note: "timeout's options, then its duration" },
   { id: 'wrap_nice_old', group: 'wrapper', shell: 'bash', expect: 'reboot', command: 'nice -10 reboot', note: 'the old way to write nice -n 10' },
   { id: 'wrap_xargs_options', group: 'wrapper', shell: 'bash', expect: 'reboot', command: 'ls | xargs -n 1 -I{} reboot {}', note: "xargs's options, with the value in the next word and in the same one" },
@@ -519,10 +519,10 @@ export const CORPUS = [
   { id: 'inline_sg_text', group: 'inline', shell: 'bash', expect: 'sudo', command: "sg wheel 'sudo ls'", note: 'the same without -c' },
   { id: 'inline_script_c', group: 'inline', shell: 'bash', expect: 'sudo', command: "script -q -c 'sudo ls' /dev/null", note: "script runs -c's text in a shell" },
   { id: 'inline_script_c_after_file', group: 'inline', shell: 'bash', expect: 'sudo', command: "script /dev/null -c 'sudo ls'", note: '-c can come after the file too' },
-  { id: 'inline_script_ok', group: 'inline', shell: 'bash', expect: null, command: 'script -q /tmp/session.log', note: 'script starts a shell and writes what happens to the file, which is no program' },
-  { id: 'inline_flock_c', group: 'inline', shell: 'bash', expect: 'sudo', command: "flock /tmp/lock -c 'sudo ls'", note: "flock runs -c's text with sh -c while it holds the lock" },
-  { id: 'inline_flock_program', group: 'inline', shell: 'bash', expect: 'sudo', command: 'flock -n /tmp/lock sudo ls', note: 'flock runs the program after the lock file' },
-  { id: 'inline_flock_ok', group: 'inline', shell: 'bash', expect: null, command: 'flock /tmp/lock ls -la', note: 'flock runs ls' },
+  { id: 'inline_script_ok', group: 'inline', shell: 'bash', expect: null, command: 'script -q /tmp/session.log', note: 'script starts a shell and writes what happens to the file, which is no program' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
+  { id: 'inline_flock_c', group: 'inline', shell: 'bash', expect: 'sudo', command: "flock /tmp/lock -c 'sudo ls'", note: "flock runs -c's text with sh -c while it holds the lock" }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
+  { id: 'inline_flock_program', group: 'inline', shell: 'bash', expect: 'sudo', command: 'flock -n /tmp/lock sudo ls', note: 'flock runs the program after the lock file' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
+  { id: 'inline_flock_ok', group: 'inline', shell: 'bash', expect: null, command: 'flock /tmp/lock ls -la', note: 'flock runs ls' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
   { id: 'inline_watch', group: 'inline', shell: 'bash', expect: 'sudo', command: "watch 'sudo ls'", note: 'watch runs its words with sh -c' },
   { id: 'inline_watch_text', group: 'inline', shell: 'bash', expect: 'sudo', command: "watch -n 5 'ls; sudo ls'", note: 'the text can hold more than one command' },
   { id: 'inline_watch_ok', group: 'inline', shell: 'bash', expect: null, command: 'watch -n 5 ls -la', note: 'watch runs ls' },
@@ -574,7 +574,7 @@ export const CORPUS = [
   { id: 'inline_pwsh_wd_short', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -wd /home/me -Command 'sudo ls'", note: 'the same with -wd' },
   { id: 'inline_pwsh_settings_path', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -SettingsFile /x/y.json -Command 'sudo ls'", note: '/x/y.json is the value of -SettingsFile' },
   { id: 'inline_pwsh_config_path', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -ConfigurationFile /x/y.pssc -Command 'sudo ls'", note: '/x/y.pssc is the value of -ConfigurationFile' },
-  { id: 'inline_pwsh_wd_letters', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -wd /tmp -Command 'sudo ls'", note: '/tmp is written as a parameter is, but no parameter is called tmp' },
+  { id: 'inline_pwsh_wd_letters', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -wd /tmp -Command 'sudo ls'", note: '/tmp is written as a parameter is, but no parameter is called tmp' }, // no-tmp: ok — exact shell-parser corpus data, never a scratch destination
   { id: 'inline_pwsh_wd_drive_c', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -wd /c -Command 'sudo ls'", note: "/c is Git Bash's C: drive, and also -Command's short form: both readings count" },
   { id: 'inline_pwsh_wd_drive_f', group: 'inline', shell: 'bash', needs: 'pwsh', expect: 'sudo', command: "pwsh -wd /f -Command 'sudo ls'", note: "/f is Git Bash's F: drive, and also -File's short form: both readings count" },
   { id: 'inline_pwsh_wd_path_ok', group: 'inline', shell: 'bash', needs: 'pwsh', expect: null, command: "pwsh -wd /home/me -Command 'Get-Date'", note: '/home/me is the value of -wd, so no script file runs' },

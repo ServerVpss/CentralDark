@@ -28,12 +28,13 @@ if command -v node &> /dev/null; then
 else
     echo "Node.js not found. Installing Node.js v22.14.0..."
 
-    mkdir -p /tmp/nodejs-install
-    curl -fsSL -o /tmp/nodejs-install/node-v22.14.0.pkg https://nodejs.org/dist/v22.14.0/node-v22.14.0.pkg
-    sudo installer -pkg /tmp/nodejs-install/node-v22.14.0.pkg -target /
+    NODE_INSTALL_DIR="${TMPDIR:-/tmp}/nodejs-install"
+    mkdir -p "$NODE_INSTALL_DIR"
+    curl -fsSL -o "$NODE_INSTALL_DIR/node-v22.14.0.pkg" https://nodejs.org/dist/v22.14.0/node-v22.14.0.pkg
+    sudo installer -pkg "$NODE_INSTALL_DIR/node-v22.14.0.pkg" -target /
 
     if command -v node &> /dev/null; then
-        rm -rf /tmp/nodejs-install
+        rm -rf "$NODE_INSTALL_DIR"
         print_success "Node.js v22.14.0 installed successfully."
     else
         print_error "Node.js installation failed. Visit https://nodejs.org to install manually."

@@ -9,7 +9,7 @@ set -uo pipefail
 
 CLONE_DECK="${CLONE_DECK:-/root/Multizap/apps/clone-deck}"
 CRM_DIR="$CLONE_DECK/apps/crm"
-REPORT="/tmp/crm-build-diag-$(date +%Y%m%d%H%M%S).md"
+REPORT="${TMPDIR:-/tmp}/crm-build-diag-$(date +%Y%m%d%H%M%S).md"
 BRANCH="diagnostics/crm-build-$(date +%Y%m%d%H%M%S)"
 LOG="/var/log/clone-deck-crm-build-diag.log"
 
