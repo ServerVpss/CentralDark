@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Pipeline completo do graphifyy: extract -> cluster -> label
 # Uso: bash scripts/graphify-tudo.sh
 set +e

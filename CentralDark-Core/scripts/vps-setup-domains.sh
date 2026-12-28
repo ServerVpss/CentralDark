@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # SETUP: Configurar domínios bot.multizap.dev e proxy.multizap.dev
 # Executar na VPS como root

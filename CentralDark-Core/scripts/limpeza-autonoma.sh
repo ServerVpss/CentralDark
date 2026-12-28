@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ============================================================
 # limpeza-autonoma.sh — Limpeza de logs + relatório Telegram
 # Cron real: */15 * * * *; caches limitados a um ciclo diário

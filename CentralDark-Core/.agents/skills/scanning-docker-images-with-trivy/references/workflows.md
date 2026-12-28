@@ -57,7 +57,7 @@ LOW: Informational only
 ## Workflow 4: Full SBOM + Vulnerability Pipeline
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 IMAGE="myapp:v1.0.0"
 
 # Step 1: Generate SBOM
@@ -90,7 +90,7 @@ curl -X POST "https://dtrack.example.com/api/v1/bom" \
 ## Workflow 5: Multi-Image Fleet Scanning
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # Scan all images in a Kubernetes cluster
 
 # Get unique images

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 012: Sincronizar contatos e mensagens do WhatsApp
 #

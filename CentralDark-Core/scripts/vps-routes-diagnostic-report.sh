@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Gera relatório sanitizado de rotas/Caddy/PM2 da VPS e envia para branch diagnostics/*.
 # Não imprime secrets. Não mexe em serviços. Não troca a branch do repo de produção.
 set -uo pipefail

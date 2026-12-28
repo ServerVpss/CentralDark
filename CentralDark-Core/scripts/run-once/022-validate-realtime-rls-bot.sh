@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 022: Validação de Deploy e Segurança RLS (Bot/Chat)
 # Objetivo: Validar se o hook useRealtimeMessages está rodando 

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Gera um token aleatório para uso na Contingência
 TOKEN=$(openssl rand -base64 32)
 echo "--------------------------------------------------"

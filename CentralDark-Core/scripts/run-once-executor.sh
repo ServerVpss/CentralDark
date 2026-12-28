@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Executa todos os scripts em scripts/run-once/*.sh (exceto README e done/)
 # Cada script roda 1x e é movido para done/
 set -uo pipefail

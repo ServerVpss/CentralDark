@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # sync-secrets-github.sh — Inventariar Repository Secrets → cofre canônico /root/CentralDark/secrets/github/
 # Uso: ./sync-secrets-github.sh [GITHUB_TOKEN]
 # SEGURANÇA: Lê apenas metadados + fingerprints, NUNCA expõe valores

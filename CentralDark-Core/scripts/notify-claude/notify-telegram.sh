@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # notify-telegram.sh — Disparado por hook do Claude Code para notificar Pivete no Telegram
 # Uso: notify-telegram.sh "emoji" "titulo" "mensagem"
 # Ex:  notify-telegram.sh "✅" "Claude concluiu" "Análise do issues-agent finalizada"

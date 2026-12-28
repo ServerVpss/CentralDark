@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # DIAGNÓSTICO COMPLETO DA VPS — Multizap
 # Este script roda na VPS via post-deploy e publica resultado

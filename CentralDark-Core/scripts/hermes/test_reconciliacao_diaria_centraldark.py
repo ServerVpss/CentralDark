@@ -410,7 +410,7 @@ class BoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             owner = Path(tmp) / m.INVENTORY_OWNER
             owner.parent.mkdir(parents=True)
-            owner.write_bytes(b"#!/bin/bash\n")
+            owner.write_bytes(b"#!/usr/bin/env bash\n")
             calls = []
             def runner(argv, **kwargs):
                 calls.append(argv)
@@ -423,7 +423,7 @@ class BoundaryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             owner = Path(tmp) / m.INVENTORY_OWNER
             owner.parent.mkdir(parents=True)
-            owner.write_bytes(b"#!/bin/bash\n# canonical inventory\n")
+            owner.write_bytes(b"#!/usr/bin/env bash\n# canonical inventory\n")
             blob = hashlib.sha1(b"blob " + str(owner.stat().st_size).encode() + b"\0" + owner.read_bytes()).hexdigest()
             metadata = {"type": "file", "sha": blob}
             class API:

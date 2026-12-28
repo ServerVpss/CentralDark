@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # FIX CADDY ROTAS: multizap.dev, bot, crm e proxy
 # - Reescreve apenas os blocos MultiZap no Caddyfile.

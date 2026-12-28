@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # PM2 Authorization Wrapper — Validates "PERMITO SEGREDO" before critical operations
 # 
 # Usage: pm2-auth restart <process-name> "PERMITO SEGREDO: [authorization evidence]"

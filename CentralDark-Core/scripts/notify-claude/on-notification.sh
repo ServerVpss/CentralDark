@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # on-notification.sh — Hook Notification do Claude Code
 # Dispara quando Claude precisa de atenção do usuário (esperando input, etc.)
 # Stdin: JSON com { "message": "..." }

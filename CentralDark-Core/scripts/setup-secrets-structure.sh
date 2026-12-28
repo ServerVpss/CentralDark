@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # setup-secrets-structure.sh — Preparar cofre canônico /root/CentralDark/secrets/ + export legado /root/.env
 # Uso: GITHUB_TOKEN=xxx ./setup-secrets-structure.sh
 # Requer: GITHUB_TOKEN com acesso a secrets de ServerVpss/CentralDark

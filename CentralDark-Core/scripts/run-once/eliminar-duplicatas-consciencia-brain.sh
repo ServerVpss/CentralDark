@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # scripts/run-once/eliminar-duplicatas-consciencia-brain.sh
 #
 # Remove as duas árvores duplicadas criadas por acidente no commit

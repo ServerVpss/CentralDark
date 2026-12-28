@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 source /root/Multizap/secrets/wabot.env 2>/dev/null
 SUPA_URL="${SUPABASE_URL:-}"; SUPA_KEY="${SUPABASE_SERVICE_ROLE_KEY:-}"
 CLONE_DECK="/root/Multizap/apps/clone-deck"

@@ -197,7 +197,7 @@ metadata:
 ### Continuous Digest Monitoring
 
 ```bash
-#!/bin/bash
+#!/usr/bin/env bash
 # Compare running container digests against approved manifest
 
 NAMESPACE="production"

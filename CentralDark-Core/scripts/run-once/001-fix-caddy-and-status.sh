@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -uo pipefail
 source /root/Multizap/secrets/wabot.env 2>/dev/null
 SUPA_URL="${SUPABASE_URL:-}"

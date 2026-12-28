@@ -251,7 +251,7 @@ export const CORPUS = [
   {
     id: 'fn_deploy_script', group: 'ownfunc', shell: 'bash', expect: null,
     command: [
-      '#!/bin/bash',
+      '#!/usr/bin/env bash',
       'set -euo pipefail',
       'ARCHIVE="/srv/release/app-image.tar"',
       'IMAGE="registry.example/app:1.2.3"',

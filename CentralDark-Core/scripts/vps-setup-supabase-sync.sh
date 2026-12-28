@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # SETUP: Supabase Sync Bridge — usa wabot.env existente na VPS
 # NÃO TOCAR em: 9001, 9002, whatsapp-server, Recargas

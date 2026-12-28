@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 056: Smart Deploy Inteligente (Monorepo)
 # Objetivo: Acionar build e restart SOMENTE nos módulos alterados,

@@ -168,7 +168,7 @@ def _classify_severity(filepath, change_type):
 
 def generate_cron_config(schedule="0 5 * * *", email=None):
     """Generate cron job for automated AIDE integrity checks."""
-    cron_script = "#!/bin/bash\n"
+    cron_script = "#!/usr/bin/env bash\n"
     cron_script += "# AIDE automated integrity check\n"
     cron_script += "LOGFILE=/var/log/aide/aide-check-$(date +%Y%m%d).log\n"
     cron_script += "aide --check --config=/etc/aide/aide.conf > $LOGFILE 2>&1\n"

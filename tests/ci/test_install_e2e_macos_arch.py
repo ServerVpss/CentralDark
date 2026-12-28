@@ -26,7 +26,8 @@ def _bundled_job() -> dict:
 @pytest.mark.parametrize("arch,refused", [("arm64", False), ("x64", True), ("", True)])
 def test_the_packaged_arm_refuses_a_non_arm64_bundle_before_setup(arch, refused):
     steps = _bundled_job()["steps"]
-    first = steps[0]
+    # Lockfile registration is explicitly disabled; only executable steps matter.
+    first = next(s for s in steps if s.get("if") != "${{ false }}")
     # The gate runs before checkout, toolchain setup and the installer.
     assert "uses" not in first
     assert first["env"]["BUNDLE_ARCH"] == "${{ inputs.bundle-arch }}"

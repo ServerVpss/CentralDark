@@ -520,7 +520,7 @@ vault lease revoke -prefix database/creds/app-readonly
 
 # Configure Vault audit log analysis
 cat > vault_audit_monitor.sh << 'SCRIPT'
-#!/bin/bash
+#!/usr/bin/env bash
 # Monitor Vault audit logs for suspicious activity
 
 AUDIT_LOG="/var/log/vault/audit.log"

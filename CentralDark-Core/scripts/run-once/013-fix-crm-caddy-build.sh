@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 013: Fix CRM Caddy + rebuild + WuzAPI webhook
 #

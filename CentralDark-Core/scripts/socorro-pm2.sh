@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # =====================================================
 # socorro-pm2.sh — Ressuscitação em massa CentralDark
 # Uso: ./scripts/socorro-pm2.sh [--dry-run]

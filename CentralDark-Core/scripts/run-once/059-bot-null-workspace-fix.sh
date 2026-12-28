@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # RUN-ONCE 059: Atualização de Dados Pendentes (Workspace NULL)
 # Objetivo: Rodar um cURL via RPC ou instrução clara para atachar

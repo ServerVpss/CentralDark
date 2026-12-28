@@ -220,7 +220,7 @@ Se uma ação bagunçou a estrutura, o agente deve organizar antes de encerrar.
 ### Exemplo:
 ```bash
 cat > scripts/run-once/002-check-docker.sh << 'EOF'
-#!/bin/bash
+#!/usr/bin/env bash
 echo "=== DOCKER STATUS ==="
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 echo "=== PM2 ==="

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Quarentena segura de clones duplicados do repo clone-deck na VPS.
 # - Nunca apaga definitivamente.
 # - Nunca move /root/Multizap/apps/clone-deck (ativo).

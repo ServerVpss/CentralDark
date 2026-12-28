@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Auto-Sync Incremental — Sincronização Contínua para Main
 # Executa em background; cada mudança = novo commit
 

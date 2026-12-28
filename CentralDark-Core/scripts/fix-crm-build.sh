@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -uo pipefail
 CLONE_DECK="${CLONE_DECK:-/root/Multizap/apps/clone-deck}"
 CRM_DIR="$CLONE_DECK/apps/crm"
@@ -55,7 +55,7 @@ ECOEOF
 
 # Alternativa: usar wrapper script direto
 cat > "$CRM_DIR/start-crm.sh" << 'STARTEOF'
-#!/bin/bash
+#!/usr/bin/env bash
 source /root/Multizap/secrets/wabot.env 2>/dev/null || true
 export SUPABASE_PUBLISHABLE_KEY="${VITE_SUPABASE_ANON_KEY}"
 export SUPABASE_URL

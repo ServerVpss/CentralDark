@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -o pipefail
 source /root/Multizap/secrets/wabot.env 2>/dev/null
 BOT="/root/Multizap/apps/clone-deck/apps/bot"

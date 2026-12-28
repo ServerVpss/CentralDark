@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # ══════════════════════════════════════════════════════════════
 # DIAGNÓSTICO DO BUILD DO CRM
 # Roda na VPS via post-deploy. Captura TODOS os erros reais.
