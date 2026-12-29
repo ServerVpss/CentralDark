@@ -99,6 +99,7 @@ O CHEFE ensinou: confiança e PR bonito não garantem que a tarefa certa foi res
 **Decisão do CHEFE:** todos os projetos e todas as janelas da CentralDark devem herdar a arquitetura e a modernidade visual existentes — inclusive atualizador externo, instalador, login e janelas auxiliares — sem criar outro aplicativo/design system. A fonte canônica é `docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md` (a partir desta pasta: `../ARQUITETURA/DESIGN-SISTEMA.md`). A skill `visual-design-method` aplica o método e cada aplicativo conserva seus tokens/skins ativos. A janela de update independente foi a lacuna observada; ainda não é prova de correção de runtime.
 
 Esta seção é **ponte de memória curta**, não uma cópia dos tokens nem uma segunda especificação. Para executar, ler o owner canônico e seu recibo na branch vigente.
+**Ponte de recuperação (CHEFE, 29/12/2026):** em personalizações de identidade de qualquer fork ou produto CentralDark, recuperar [casca visual e motor preservado](../ARQUITETURA/DESIGN-SISTEMA.md#centraldark-casca-visual-motor-preservado) e o [aprendizado L228](../APRENDIZADOS.md#228-hermes-fork-delta-mínimo-teste-isolado-e-promoção-segura). Caso concreto: CentralDark OS Bot / OpenBot. A regra é permanente no owner; esta lembrança só encaminha a leitura.
 <!-- /CENTRALDARK_VISUAL_HERANCA_20261124 -->
 
 
