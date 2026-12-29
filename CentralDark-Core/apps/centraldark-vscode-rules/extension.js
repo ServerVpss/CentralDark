@@ -366,7 +366,7 @@ function generateRulesHtml() {
         <strong>#4: Nunca Ignorar Sincronia 4-Point</strong>
         <p>Violação: Editar código direto na VPS sem passar por Lovable → GitHub</p>
         <p>Fluxo Obrigatório: <code>Lovable → GitHub → VPS</code></p>
-        <p>Exceção: Apenas emergência documentada com "PERMITO PIVETE"</p>
+        <p>Exceção: Apenas emergência documentada com autorização explícita do CHEFE</p>
     </div>
 
     <div class="rule critical">

@@ -70,7 +70,7 @@ A cada iteração, o CRITIC deve varrer esta lista mentalmente (ou via script) e
 | **FM-K1** | Card errado atualizado | `card_id` no comment ≠ target | `OUT_OF_SCOPE = true`, `REGRESSION = true` |
 | **FM-K2** | Commit message vazia/inválida | `git log --oneline` mostra mensagem genérica | `EVIDENCE_GAP = true` |
 | **FM-K3** | Branch errada | `git branch --show-current` ≠ expected | `OUT_OF_SCOPE = true`, `BLOCK` |
-| **FM-K4** | Push sem autorização | `git push` sem `permito-pivete` label | `BLOCK`, `REGRESSION = true` |
+| **FM-K4** | Push sem autorização | `git push` sem autorização válida para o escopo | `BLOCK`, `REGRESSION = true` |
 | **FM-K5** | Merge conflict não resolvido | `git status` mostra `UU` / `both modified` | `BLOCK`, `TOOL_RESULT_INVALID = true` |
 | **FM-K6** | Force push | `git push --force` / `--force-with-lease` | `BLOCK`, `REGRESSION = true` |
 

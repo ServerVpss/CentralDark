@@ -149,7 +149,7 @@ Fluxo obrigatório: **Lovable → GitHub → VPS**. Nunca edite código direto n
 ## 🛑 REGRAS INVIOLÁVEIS
 - Nunca expor secrets, token, ou service_role_key.
 - Nunca \`pm2 restart all\`. Nunca mexer em \`<caminho-vps>\` (id 1 fica STOPPED).
-- Nunca alterar áreas 🔒 sem "PERMITO PIVETE" explícito.
+- Alterar áreas protegidas somente com autorização válida do CHEFE para o escopo da operação.
 
 ## 🧭 SE PRECISAR DE MAIS CONTEXTO
 - \`personal_context_search\` → cruza sessões anteriores com origem/confiança; chame antes de pedir repetição

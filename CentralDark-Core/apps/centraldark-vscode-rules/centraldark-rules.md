@@ -23,7 +23,7 @@ Estas são as regras fundamentais que governam todo o sistema CentralDark. Qualq
 - **Violação:** Editar código direto na VPS em `/root/CentralDark/` sem passar por Lovable → GitHub
 - **Consequência:** Perda de sincronização entre ambientes; conflitos irreversíveis
 - **Fluxo Obrigatório:** Lovable → GitHub → VPS (Cérebro Vivo sempre por último)
-- **Exceção:** Apenas emergência documentada com "PERMITO PIVETE" explícito
+- **Exceção:** Apenas emergência documentada com autorização explícita do CHEFE
 - **Validação:** Lint verifica sequência de commits e pushes
 
 ### Rule #5: Nunca Misturar Bots Telegram
@@ -35,7 +35,7 @@ Estas são as regras fundamentais que governam todo o sistema CentralDark. Qualq
 - **Validação:** Lint verifica routing de webhooks
 
 ### Rule #6: Nunca Alterar Áreas 🔒 Sem Permissão Explícita
-- **Violação:** Modificar código marcado com 🔒 sem "PERMITO PIVETE" na mensagem
+- **Violação:** Modificar código protegido sem autorização válida para a alteração
 - **Consequência:** Corrupção de invariantes críticos
 - **Validação:** Lint detecta símbolos 🔒 e bloqueia edição
 
