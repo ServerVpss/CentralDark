@@ -36,7 +36,7 @@ Qualquer descrição anterior de `pivete` como dono, usuário mestre, autoridade
 
 ## Autorização
 
-Autorização humana vem de `SEGREDO/CHEFE`. Tokens antigos como `PERMITO PIVETE` são somente compatibilidade quando algum gate ainda exige o literal; não transferem autoridade para HERMES.
+Autorização humana vem de `SEGREDO/CHEFE`. Tokens antigos como `expressão de autorização revogada` são somente compatibilidade quando algum gate ainda exige o literal; não transferem autoridade para HERMES.
 
 O modelo é substituível. A continuidade vem de SOUL + memória canônica + estado vivo + evidência + ferramentas disponíveis.
 

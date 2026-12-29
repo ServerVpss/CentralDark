@@ -35,7 +35,7 @@ A Lupa encontrou e registrou:
 
 1. `LOCK.json` tinha um hash incorreto, portanto o primeiro **11/11 era falso verde**.
 2. O script de build tratava caminho absoluto como relativo.
-3. O `codex-validate` falhava porque faltava a label canônica `permito-pivete`.
+3. O `codex-validate` falhava porque faltava a label canônica `expressão de autorização revogada`.
 4. Houve arquivos temporários com placeholders durante a construção; foram corrigidos e o **TREE final foi auditado como limpo**.
 5. O histórico não foi reescrito: os erros continuam visíveis como prova da evolução.
 

@@ -37,7 +37,7 @@ provider/model chain
 admin/chat ids
 Telegram obrigatório
 cron/domingo 20h
-PERMITO PIVETE
+expressão de autorização revogada
 paths/VAULT antigos
 bots antigos
 ```

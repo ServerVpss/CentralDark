@@ -43,8 +43,8 @@ PR autorizado pelo Pivete
 
 A promoção aceita:
 
-- label `permito-pivete`; ou
-- marcador textual explícito `PERMITO PIVETE` no título/corpo de PR confiável.
+- label `expressão de autorização revogada`; ou
+- marcador textual explícito `expressão de autorização revogada` no título/corpo de PR confiável.
 
 Quando somente o marcador existe, o promotor aplica o label automaticamente. Drafts nunca são promovidos; isso preserva o PR-mãe #554 e inventários históricos como #499.
 

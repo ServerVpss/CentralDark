@@ -27,7 +27,7 @@ updated: 2026-08-14
 3. **Prior** com base declarada (histórico, base rate ou 0,5 neutro assumido).
 4. **Ledger de evidências** com proveniência, reprodutibilidade e cluster de dependência.
 5. **Custo do falso positivo e falso negativo** — se desconhecido, marcar `NÃO CALCULÁVEL`.
-6. **Autorização** aplicável: a autoridade humana vigente é `SEGREDO/CHEFE`; marcador histórico `PERMITO PIVETE` não concede nem revoga autorização atual.
+6. **Autorização** aplicável: a autoridade humana vigente é `SEGREDO/CHEFE`; marcador histórico `expressão de autorização revogada` não concede nem revoga autorização atual.
 
 ## O que SAI (formato obrigatório de saída)
 

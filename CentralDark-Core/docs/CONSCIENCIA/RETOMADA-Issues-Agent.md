@@ -33,7 +33,7 @@ Não reutilizar automaticamente:
 - lista de issues antigas;
 - estado PM2 antigo;
 - paths/IDs antigos;
-- `PERMITO PIVETE` como autoridade atual;
+- `expressão de autorização revogada` como autoridade atual;
 - status `PENDENTE/AGUARDA` de 29/06;
 - instruções antigas de bot, Telegram ou deploy.
 

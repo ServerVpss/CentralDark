@@ -30,7 +30,7 @@ Registro: `docs/CONSCIENCIA/08-HISTORICO-DECISOES.md` · `docs/RELATORIOS/2026-0
 ## O que **já** foi feito (não reabrir)
 
 - Fail2ban harden 2026-07-14 (bantime 24h + recidive + ignoreip Pivete) — ver `docs/RELATORIOS/2026-07-14-fail2ban-harden.md`
-- MCP TEMP público **fechado** (PERMITO Pivete)
+- MCP TEMP público **fechado** (expressão de autorização revogada)
 - Handoff OAuth MCP: issue #204
 
 ## O que o GPT **pode** fazer no GitHub (read/propose)

@@ -48,7 +48,7 @@ Tarefa simples usa ação mínima. Paralelismo só quando reduz tempo/risco de v
 
 Autorização humana pertence a `SEGREDO/CHEFE` e é vinculada à missão/escopo/ambiente/classe de ação.
 
-Identificadores antigos como `PERMITO PIVETE` ou `permito-pivete` podem existir em gates legados. Quando um gate vigente ainda exigir o literal, ele é apenas compatibilidade técnica para uma autorização real de SEGREDO/CHEFE; não significa que HERMES virou autoridade.
+Identificadores antigos como `expressão de autorização revogada` ou `expressão de autorização revogada` podem existir em gates legados. Quando um gate vigente ainda exigir o literal, ele é apenas compatibilidade técnica para uma autorização real de SEGREDO/CHEFE; não significa que HERMES virou autoridade.
 
 Não pedir novamente autorização ainda válida para o mesmo contrato. Mudança material de risco/escopo/ambiente pode exigir nova decisão humana.
 

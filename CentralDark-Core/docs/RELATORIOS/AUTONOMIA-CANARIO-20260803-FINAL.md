@@ -25,4 +25,4 @@ proof_after_execution:
   judge_receipt_sha256: PENDING
 ```
 
-**PERMITO PIVETE**
+**expressão de autorização revogada**

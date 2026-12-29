@@ -71,7 +71,7 @@ Nomes de arquivos, pastas, labels ou variáveis podem conter `pivete` por compat
 Exemplos:
 
 ```text
-permito-pivete
+expressão de autorização revogada
 pivete-invocacao.js
 PIVETE-03-REGRAS-VIVAS.md
 JEITO-CORRETO-DO-PIVETE.md

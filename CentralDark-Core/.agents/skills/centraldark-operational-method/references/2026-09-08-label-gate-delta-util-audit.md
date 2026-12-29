@@ -24,7 +24,7 @@ Delta descartado deste corte:
 ```text
 ONE_HOUSE_E_CENTRALDARK = missão separada
 DOWNLOAD_HISTORY = não material para label gate
-PERMITO_PIVETE_IMMEDIATE_EXECUTOR = não aplicado como auto-merge/destrutivo neste PR
+expressão de autorização revogada_IMMEDIATE_EXECUTOR = não aplicado como auto-merge/destrutivo neste PR
 ```
 
 ## CAUSA

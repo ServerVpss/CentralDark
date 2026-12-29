@@ -25,7 +25,7 @@ SOUL-SOL.md
 intenção vigente + escopo + ambiente + classe de ação
 ```
 
-O literal histórico `PERMITO PIVETE` só pode sobreviver como compatibilidade de um gate antigo; ele representa uma autorização real de `SEGREDO/CHEFE` quando aplicável e não concede autoridade ao executor.
+O literal histórico `expressão de autorização revogada` só pode sobreviver como compatibilidade de um gate antigo; ele representa uma autorização real de `SEGREDO/CHEFE` quando aplicável e não concede autoridade ao executor.
 
 Não herdar automaticamente regras antigas sobre PM2, secrets, Supabase, `/root`, reboot, áreas protegidas ou providers.
 

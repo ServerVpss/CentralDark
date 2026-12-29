@@ -1,7 +1,7 @@
 # Relatório — Auto-Registro Obrigatório da Lupa Bayesiana (Fonte da Verdade)
 
 **Data:** 2026-07-22
-**Autoridade:** Pivete (PERMITO PIVETE SEM AÇÃO DESTRUTIVA)
+**Autoridade:** Pivete (expressão de autorização revogada SEM AÇÃO DESTRUTIVA)
 **Executor:** Hermes (profile pivete)
 **Skill canônica:** `.agents/skills/lupa-bayesiana/SKILL.md`
 **Branch de missão:** `feat/lupa-auto-registro-fonte-verdade-2026-07-22-1600` (de `origin/main` `e205f9f0`)
@@ -80,6 +80,6 @@ Cobrem os 25 casos obrigatórios do contrato + 7 matemáticos preservados.
   humana/crítica — por design, evita XP inflado).
 
 ## Próxima ação mínima
-Pivete revisar PR draft (label `permito-pivete`). Sem merge até ok.
+Pivete revisar PR draft (label `expressão de autorização revogada`). Sem merge até ok.
 
 ## PONTO_FIXO_ATINGIDO: sim

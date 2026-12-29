@@ -223,10 +223,10 @@ HERMES = RECEBE + PRESERVA + EXECUTA
 SOL = COORDENA
 ```
 
-Identificadores/labels legados como `permito-pivete` podem ser aceitos temporariamente apenas quando um gate antigo exigir esse literal. Nesse caso:
+Identificadores/labels legados como `expressão de autorização revogada` podem ser aceitos temporariamente apenas quando um gate antigo exigir esse literal. Nesse caso:
 
 ```text
-permito-pivete = LEGACY_COMPATIBILITY_TOKEN_FOR_SEGREDO_CHEFE
+expressão de autorização revogada = LEGACY_COMPATIBILITY_TOKEN_FOR_SEGREDO_CHEFE
 ```
 
 Nunca interpretar esse nome como autoridade de HERMES.

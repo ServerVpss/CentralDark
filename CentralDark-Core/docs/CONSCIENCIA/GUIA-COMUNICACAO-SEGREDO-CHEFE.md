@@ -61,7 +61,7 @@ SOL_COORDENA=true
 HERMES_EXECUTA=true
 ```
 
-Tokens antigos como `PERMITO PIVETE` são apenas compatibilidade histórica/técnica quando algum consumidor ainda exigir o literal. Eles não concedem autoridade a HERMES.
+Tokens antigos como `expressão de autorização revogada` são apenas compatibilidade histórica/técnica quando algum consumidor ainda exigir o literal. Eles não concedem autoridade a HERMES.
 
 ## 🛠️ Execução
 

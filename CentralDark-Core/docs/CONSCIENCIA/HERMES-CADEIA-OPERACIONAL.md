@@ -103,7 +103,7 @@ Não criar outro Hermes, outra memória ou outro orquestrador para contornar fal
 
 ## 👑 Autorização
 
-Tokens antigos como `PERMITO PIVETE` são compatibilidade histórica/técnica quando algum consumidor ainda exigir o literal. A decisão humana real pertence a `SEGREDO/CHEFE`.
+Tokens antigos como `expressão de autorização revogada` são compatibilidade histórica/técnica quando algum consumidor ainda exigir o literal. A decisão humana real pertence a `SEGREDO/CHEFE`.
 
 ## 🔗 Fontes atuais
 

@@ -33,7 +33,7 @@
 
 ## 2026-07-14 17:30 BRT — Migração live de labels BLOQUEADA no precheck
 
-- **Fio da missão:** "PERMITO PIVETE" — rodar a migração alias→canônico das 4 labels no `ServerVpss/CentralDark` via `workflow_dispatch` (dry-run + apply).
+- **Fio da missão:** "expressão de autorização revogada" — rodar a migração alias→canônico das 4 labels no `ServerVpss/CentralDark` via `workflow_dispatch` (dry-run + apply).
 - **Escopo:** github/labels (READ-ONLY até o precheck passar).
 - **Resultado:** 🔴 BLOQUEADO. Nada disparado. Nada alterado.
 - **Motivo (evidência live):**
@@ -70,7 +70,7 @@
 ## 2026-07-14 14:30 BRT — Revisão do commit anterior (endurecimento controller + migração)
 
 
-- **Fio da missão:** "PERMITO PIVETE" — revisar o commit `7b6a4321f045b3036919a0ef1ebc3e3789ec95e1`, sem deploy, sem executar migração real, sem fechar issue/PR e sem tocar em secrets.
+- **Fio da missão:** "expressão de autorização revogada" — revisar o commit `7b6a4321f045b3036919a0ef1ebc3e3789ec95e1`, sem deploy, sem executar migração real, sem fechar issue/PR e sem tocar em secrets.
 - **Escopo:** infra (workflows) + docs.
 - **Área tocada:**
   - `.github/workflows/github-bot-controller.yml`
@@ -97,7 +97,7 @@
 
 ## 2026-07-14 12:00 BRT — Consolidação de labels + fix github-bot-controller
 
-- **Fio da missão:** "PERMITO PIVETE" — corrigir duplicidade alias/canônico no seed de labels e o workflow quebrado do controller, sem fechar issue/PR e sem tocar em produção.
+- **Fio da missão:** "expressão de autorização revogada" — corrigir duplicidade alias/canônico no seed de labels e o workflow quebrado do controller, sem fechar issue/PR e sem tocar em produção.
 - **Escopo:** infra (workflows) + docs.
 - **Área tocada:**
   - `.github/workflows/bots-labels-seed.yml` (reescrito: 2 jobs — seed canônicos + migrate opcional)

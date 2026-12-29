@@ -17,7 +17,7 @@ updated: 2026-06-29
 
 **O que mudou e por quê:**
 1. **Lei Zero:** ciclo `Ler → Agir → Registrar` virou o ciclo canônico de 5 passos `Ler → Perguntar → Agir → Provar → Registrar` (o mesmo do `PROTOCOLO-ORQUESTRACAO-PIVETE.md` — um ciclo só pro ecossistema). Pivete agora está explícito no topo da lei; definição objetiva de "tarefa relevante"; kill-switch (`TRAVA`/`PARA`/`!CALIBRA`); precedência entre documentos.
-2. **Guardrails:** protocolo de autorização alinhado à Doutrina (`PERMITO PIVETE` / escopo nomeado / silêncio = não agir); áreas protegidas por referência à tabela canônica do `CLAUDE.md` Seção 9 (fim da lista duplicada divergente); corrigidos dois erros factuais — `/mcp-public` (removido 30/06) ainda citado como ativo, e `notify-telegram` citado como exemplo válido quando é proibido pelo `PADRAO-CARD-HERMES.md`.
+2. **Guardrails:** protocolo de autorização alinhado à Doutrina (`expressão de autorização revogada` / escopo nomeado / silêncio = não agir); áreas protegidas por referência à tabela canônica do `CLAUDE.md` Seção 9 (fim da lista duplicada divergente); corrigidos dois erros factuais — `/mcp-public` (removido 30/06) ainda citado como ativo, e `notify-telegram` citado como exemplo válido quando é proibido pelo `PADRAO-CARD-HERMES.md`.
 3. **Fonte da Verdade:** doc passou a refletir o Fluxo de Ouro 5-Point (GitHub/VPS/Supabase/Gateway/Cérebro Vivo); Notion rebaixado ao papel real de espelho humano automático via `notion-sync` (registrar direto no Notion não vale como prova).
 4. **Papéis:** papéis fixos por marca ("Claude planeja, Lovable executa, Codex lê") substituídos por papéis funcionais ("IAs variam, o método permanece"), com roteamento via Arsenal/`darkai` e inclusão dos agentes autônomos internos no escopo da regra.
 5. **Proibições:** expandidas com as críticas do canon (secrets, `pm2 restart all`, `whatsapp-server`, force-push na main, endpoint oficial).
@@ -130,7 +130,7 @@ updated: 2026-06-29
 
 ### Backup de leitura docs/CONSCIENCIA/ → Google Drive agendado
 
-**Decisão:** `scripts/sync-memoria.sh` trocado de `rclone sync` para `rclone copy` (nunca apaga no Drive) e agendado no crontab a cada 6 horas. Autorizado explicitamente pelo Pivete ("PERMITO PIVETE") após bloqueio do classificador de segurança do Claude Code, que exigiu confirmação explícita por ser mudança persistente de infraestrutura.
+**Decisão:** `scripts/sync-memoria.sh` trocado de `rclone sync` para `rclone copy` (nunca apaga no Drive) e agendado no crontab a cada 6 horas. Autorizado explicitamente pelo Pivete ("expressão de autorização revogada") após bloqueio do classificador de segurança do Claude Code, que exigiu confirmação explícita por ser mudança persistente de infraestrutura.
 
 **Por quê:** infraestrutura já existia (remote `gdrive:` configurado, script pronto) mas nunca tinha sido agendada — vira só um backup de leitura, não canal de escrita Drive→Git.
 
@@ -430,7 +430,7 @@ itens) e pediu pra finalizar/organizar/trancar a pasta, mais 4 tools de governan
 - `ARSENAL/EVOLUCAO/2026-07-03/aulas-avancadas-gateway.md` — 4 aulas (criar conta, manter/re-login, corrigir multi-conta, zentinel).
 - `hermes/aprendizados.json` — categoria `elite-gateway` (12 lições) injetada no prompt do decisor por gatilho.
 
-**Bug confirmado pelo doctor (pendente do Pivete):** accounts.json tem 2 tokens com id=conta_padrao apontando pro MESMO perfil (zendriver_chatgpt_profile → symlink pra contas/profiles/chatgpt). Não é multi-conta real. Correção segura = criar conta_02 separada (add + login), sem tocar no token em uso. Renomear/remover token existente exige "PERMITO PIVETE".
+**Bug confirmado pelo doctor (pendente do Pivete):** accounts.json tem 2 tokens com id=conta_padrao apontando pro MESMO perfil (zendriver_chatgpt_profile → symlink pra contas/profiles/chatgpt). Não é multi-conta real. Correção segura = criar conta_02 separada (add + login), sem tocar no token em uso. Renomear/remover token existente exige "expressão de autorização revogada".
 
 **Divisão de trabalho ensinada:** Zentinel cuida de latência (auto-restart cooldown 5min); Hermes cuida de login expirado/Cloudflare/conta nova; login com senha/2FA é sempre passo humano do Pivete via noVNC.
 
@@ -454,11 +454,11 @@ itens) e pediu pra finalizar/organizar/trancar a pasta, mais 4 tools de governan
 
 **Tutor do Hermes:** categoria grafo-vivo (6 lições) no aprendizados.json; aula em ARSENAL/EVOLUCAO/2026-07-03/aula-grafo-vivo.md; missão manter-grafo-vivo (regenerar + validar periodicamente). Backup do feed antigo em backups/2026-07-03-graph-data-pre-vivo.json.
 
-**Pendente (PERMITO PIVETE):** melhorar o RENDER (protegido) pra colorir nó por SAÚDE (verde/vermelho) além de por type, e legenda — proposto, não executado. Agendar o gerador (cron/loop 5min) pra "tempo real" contínuo.
+**Pendente (expressão de autorização revogada):** melhorar o RENDER (protegido) pra colorir nó por SAÚDE (verde/vermelho) além de por type, e legenda — proposto, não executado. Agendar o gerador (cron/loop 5min) pra "tempo real" contínuo.
 
 ---
 
-## Grafo Vivo: render por saúde + loop 5min (2026-07-03) — AUTORIZADO "PERMITO PIVETE"
+## Grafo Vivo: render por saúde + loop 5min (2026-07-03) — AUTORIZADO "expressão de autorização revogada"
 
 **Autorização explícita do Pivete** para editar área protegida (apps/modulos/status/app.js):
 - `app.js`: `nodeColor` agora vence pelo status — processo `stopped`=vermelho, `errored/launching`=âmbar, resto mantém cor por tipo; nó caído ganha anel pulsante no canvas. Backup: backups/2026-07-03-app.js.pre-health.
@@ -481,7 +481,7 @@ Mudança mínima e reversível; render segue compatível com force-graph. graph-
 
 ## Sessão de consolidação Hermes + segurança Supabase + vigia 24h (2026-07-11)
 
-**Contexto:** sessão longa iniciada com pergunta sobre GraphRAG/mapa de conhecimento, evoluiu pra correções reais de infraestrutura sob ordem direta do Pivete ("PERMITO PIVETE").
+**Contexto:** sessão longa iniciada com pergunta sobre GraphRAG/mapa de conhecimento, evoluiu pra correções reais de infraestrutura sob ordem direta do Pivete ("expressão de autorização revogada").
 
 **1. Supabase HUB (`lyoigsqluyktoclwdaft`) — PiveteSync destravado:**
 Schema `hub` não estava exposto no PostgREST (só `api,public,graphql_public`), causando 404 constante no sync de `docs/CONSCIENCIA/PIVETE-IA/`. Liberado schema `hub`, aplicada migration `pivete_consciencia_migration.sql`, corrigidos GRANTs de schema/sequence. Sync voltou a rodar limpo a cada 5min.
@@ -555,7 +555,7 @@ Encontrados pelo menos 6 pontos ativos/relevantes de notificação Telegram no r
 
 **15. Fix HTML cru no card heartbeat do Hermes + dedupe de notificação triplicada:** `HERMES-CORE/utils/notify.mjs` envolvia toda a mensagem (título + corpo) num `<pre>` escapado, incluindo tags HTML que o `orchestrator.mjs` já mandava de propósito (`<b>Hermes Core</b>`) — apareciam cruas no Telegram. Corrigido separando cabeçalho (escapado, dentro de `<pre>`) da mensagem (HTML preservado, fora do `<pre>`). Confirmado pelo Pivete: card estava funcional, único defeito era esse — nada mais foi alterado no visual. Causa separada da duplicação 3x: 2 sessões Claude Code rodando em paralelo há 3-4 dias (pids confirmados via `ps`), cada uma disparando seu próprio hook `Stop`. Corrigido com dedupe por assinatura de conteúdo (janela 5min) em `notify-telegram-admin.sh` (commit `57d2bb8ae`, primeiro commit desse script — só existia no disco da VPS antes).
 
-**16. Condefonte Universal implementado:** ver detalhe completo na entrada #13 desta mesma sessão (achado do gargalo de credencial JWT do Lovable) — implementação final: 3ª fonte de memória local adicionada ao `GraphRAG-Master/agent.mjs` (Debates/Evolução do Arsenal + missões concluídas do Hermes + APRENDIZADOS.md curados), zero API externa, zero credencial. Pasta `condefonte/` antiga apagada por completo (decisão do Pivete). `agent.mjs` tinha `chattr +i` (immutable) — destravado com "PERMITO PIVETE", editado, reaplicado no final. Commit `fce18676b`.
+**16. Condefonte Universal implementado:** ver detalhe completo na entrada #13 desta mesma sessão (achado do gargalo de credencial JWT do Lovable) — implementação final: 3ª fonte de memória local adicionada ao `GraphRAG-Master/agent.mjs` (Debates/Evolução do Arsenal + missões concluídas do Hermes + APRENDIZADOS.md curados), zero API externa, zero credencial. Pasta `condefonte/` antiga apagada por completo (decisão do Pivete). `agent.mjs` tinha `chattr +i` (immutable) — destravado com "expressão de autorização revogada", editado, reaplicado no final. Commit `fce18676b`.
 
 **17. Grupo "Central Dark - Grupo Da Evolução" silenciado ~36h — causa raiz confirmada, SEM fix aplicado ainda:**
 Investigação com 2 agentes Explore + teste manual direto contra a API do Abacus confirmou: **a conta Abacus RouteLLM está sem crédito** (`HTTP 400: "You have no remaining credits to use the LLM apis"`, primeiro erro registrado em 11/07 03:33, contínuo desde então). Não é problema de token Telegram (testado `getMe`/`getChat`, ambos OK), nem do cartógrafo de drift (continua gerando `drift-*.json` normalmente a cada 30min). É especificamente a chamada de IA do `CentralDark-ArsenalAdapter` (PM2 id 25, 20 restarts acumulados) que trava antes de gerar texto pra postar.

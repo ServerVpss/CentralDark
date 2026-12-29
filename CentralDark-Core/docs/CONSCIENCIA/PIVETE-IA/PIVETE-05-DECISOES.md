@@ -38,7 +38,7 @@ ids PM2 antigos
 providers/modelos antigos
 permissões antigas
 "base aberta" antiga
-tokens PERMITO PIVETE
+tokens expressão de autorização revogada
 sincronia antiga
 persona WebUI antiga
 ```

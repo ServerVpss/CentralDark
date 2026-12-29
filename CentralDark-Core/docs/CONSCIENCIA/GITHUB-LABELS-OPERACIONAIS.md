@@ -25,7 +25,7 @@ A autorização humana canônica é:
 👑 PERMITO-SEGREDO
 ```
 
-`permito-pivete`, `PERMITO-PIVETE` e outros aliases históricos não pertencem à taxonomia operacional ativa. O histórico permanece nos registros antigos, sem promover HERMES/modelo/bot a autoridade.
+`expressão de autorização revogada`, `expressão de autorização revogada` e outros aliases históricos não pertencem à taxonomia operacional ativa. O histórico permanece nos registros antigos, sem promover HERMES/modelo/bot a autoridade.
 
 ## Regra model-neutral
 

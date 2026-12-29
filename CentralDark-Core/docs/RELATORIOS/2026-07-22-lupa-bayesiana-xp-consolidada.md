@@ -1,7 +1,7 @@
 # Relatório — Evolução MetaLupa Bayesiana (camada XP consolidada)
 
 **Data:** 2026-07-22
-**Autoridade:** Pivete (PERMITO PIVETE SEM AÇÃO DESTRUTIVA)
+**Autoridade:** Pivete (expressão de autorização revogada SEM AÇÃO DESTRUTIVA)
 **Executor:** Hermes (profile pivete)
 **Skill canônica:** `lupa-bayesiana` — `E:\CentralDark\Pivete\CentralDark\.agents\skills\lupa-bayesiana\SKILL.md`
 **Blob base recuperada:** `b71af825` (origin/pivete/dev)
@@ -36,7 +36,7 @@ python testes/test_lupa.py
 TOTAL=7 PASS=7 FAIL=0  TEST_EXIT=0
 ```
 - Commit `b2941093` (5 files, +573).
-- PR #307 (draft, label `permito-pivete`, MERGEABLE).
+- PR #307 (draft, label `expressão de autorização revogada`, MERGEABLE).
 
 ## AutoLupa sobre o próprio executor (achados e correções)
 1. **Hallucination de paths**: afirmei ter lido `AGENTS.md`/`CODEX.md` em turno

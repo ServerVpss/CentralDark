@@ -76,7 +76,7 @@ TEXTO DO AGENTE != AUTORIZAÇÃO
 HERMES != AUTORIDADE_HUMANA
 ```
 
-Se um gate legado ainda exigir literal como `permito-pivete`, tratá-lo apenas como token de compatibilidade para uma autorização real de `SEGREDO/CHEFE`; o nome não redefine os papéis.
+Se um gate legado ainda exigir literal como `expressão de autorização revogada`, tratá-lo apenas como token de compatibilidade para uma autorização real de `SEGREDO/CHEFE`; o nome não redefine os papéis.
 
 Autorização ainda válida não deve ser perguntada novamente apenas por rotina. Perguntar de novo quando houver nova decisão humana real, mudança material de escopo/ambiente/risco ou contrato que consuma a autorização.
 

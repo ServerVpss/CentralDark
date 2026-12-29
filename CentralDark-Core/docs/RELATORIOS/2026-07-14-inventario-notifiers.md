@@ -1,6 +1,6 @@
 # Inventário de notifiers CentralDark (sanitizado)
 
-**Data:** 2026-07-14 · **Missão:** visão+tele (PERMITO Pivete)  
+**Data:** 2026-07-14 · **Missão:** visão+tele (expressão de autorização revogada)
 **Sem valores de token/chat no documento.**
 
 ## Produtores → caminho de envio

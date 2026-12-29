@@ -6,7 +6,7 @@ Critério de sucesso:
 
 ```text
 PR aberto sem label manual
-→ autorização textual PERMITO PIVETE
+→ autorização textual expressão de autorização revogada
 → gates no HEAD exato
 → promotor autônomo
 → squash merge na main

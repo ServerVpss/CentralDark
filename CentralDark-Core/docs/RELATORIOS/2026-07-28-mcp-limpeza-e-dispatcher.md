@@ -7,7 +7,7 @@ updated: 2026-07-28
 
 # MCP — o que foi consertado em 28/07/2026
 
-> Autorizado por **PERMITO PIVETE**. Tudo foi provado antes de agir; nada foi
+> Autorizado por **expressão de autorização revogada**. Tudo foi provado antes de agir; nada foi
 > apagado sem antes confirmar que estava morto.
 
 ---

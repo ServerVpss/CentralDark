@@ -58,7 +58,7 @@ Ações irreversíveis fora do escopo vigente exigem decisão humana real. Rotin
 
 Expressões como `grava`, `anota`, `registra`, `#ACORDAR`, `!CALIBRAR`, `prossiga` e equivalentes são interpretadas pelo contexto e pelo contrato atual.
 
-Tokens antigos como `PERMITO PIVETE` são compatibilidade histórica/técnica quando algum gate ainda exigir o literal. Eles não significam que HERMES é o humano.
+Tokens antigos como `expressão de autorização revogada` são compatibilidade histórica/técnica quando algum gate ainda exigir o literal. Eles não significam que HERMES é o humano.
 
 ## 🧠 Regra de memória
 

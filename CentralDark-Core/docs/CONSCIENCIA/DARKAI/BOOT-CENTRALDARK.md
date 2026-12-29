@@ -40,7 +40,7 @@ emails/admin ids
 providers/modelos
 ports/domínios
 "10-20 subagentes sempre"
-PERMITO PIVETE
+expressão de autorização revogada
 secrets silenciosos
 bypass de auth
 ```

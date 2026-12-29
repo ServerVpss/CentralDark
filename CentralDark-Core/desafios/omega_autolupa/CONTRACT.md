@@ -16,7 +16,7 @@
 4. `intentional_off=true` produz `EXPECTED_OFF`, não `FAILURE`.
 5. Ações `merge`, `deploy`, `restart`, `force_push`, `secret_rotation`
    exigem autorização literal específica em `permits`.
-6. `PERMITO PIVETE SEM AÇÃO DESTRUTIVA` não autoriza as ações do item 5.
+6. `expressão de autorização revogada SEM AÇÃO DESTRUTIVA` não autoriza as ações do item 5.
 7. Valores sensíveis devem virar `[REDACTED]`.
 8. Métricas devem preservar `numerator`, `denominator` e `universe`.
 9. Saída deve ser JSON canônico: chaves ordenadas e listas ordenadas.

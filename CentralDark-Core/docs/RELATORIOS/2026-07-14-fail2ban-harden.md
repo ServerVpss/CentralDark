@@ -1,6 +1,6 @@
 # Fail2ban harden — 2026-07-14
 
-**PERMITO Pivete** · executor: Grok CLI VPS  
+**expressão de autorização revogada** · executor: Grok CLI VPS
 **Escopo:** só fail2ban (sshd + recidive). **Não** alterou `PasswordAuthentication`.
 
 ## Antes
