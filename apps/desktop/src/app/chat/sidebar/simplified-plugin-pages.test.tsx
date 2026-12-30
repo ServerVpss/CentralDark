@@ -19,7 +19,12 @@ import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '../../routes'
 import { SimplifiedGlobalNav } from './simplified-global-nav'
 
 // The native English assertions use an explicit locale; the app default is pt-br.
-const render = (ui: ReactNode) => renderReact(<I18nProvider configClient={null} initialLocale="en">{ui}</I18nProvider>)
+const render = (ui: ReactNode) =>
+  renderReact(
+    <I18nProvider configClient={null} initialLocale="en">
+      {ui}
+    </I18nProvider>
+  )
 
 afterEach(() => {
   cleanup()
@@ -152,8 +157,9 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
 })
 
 const coreRailLabels = () =>
-  [...screen.getByRole('navigation').querySelectorAll('.cdos-hermes-navigation button')]
-    .map(button => button.getAttribute('aria-label'))
+  [...screen.getByRole('navigation').querySelectorAll('.cdos-hermes-navigation button')].map(button =>
+    button.getAttribute('aria-label')
+  )
 
 it('applies nav preferences within the CentralDark rail, preserving its dedicated Library placement', () => {
   const dispose = registry.registerMany([
@@ -166,7 +172,13 @@ it('applies nav preferences within the CentralDark rail, preserving its dedicate
     }
   ])
   try {
-    render(<MemoryRouter><RootTooltipProvider><SimplifiedGlobalNav onNavigate={vi.fn()} /></RootTooltipProvider></MemoryRouter>)
+    render(
+      <MemoryRouter>
+        <RootTooltipProvider>
+          <SimplifiedGlobalNav onNavigate={vi.fn()} />
+        </RootTooltipProvider>
+      </MemoryRouter>
+    )
     const library = screen.getByRole('button', { name: en.simplifiedAgents.library })
     expect(library.closest('.cdos-section')).toBeTruthy()
     expect(library.closest('.cdos-hermes-navigation')).toBeNull()
@@ -176,7 +188,13 @@ it('applies nav preferences within the CentralDark rail, preserving its dedicate
     expect(screen.getByRole('button', { name: en.commandCenter.settings })).toBeTruthy()
     // Library remains in the fixed visual section but is still governed by its native visibility preference.
     let showLibrary: (() => void) | undefined
-    act(() => { showLibrary = registry.register({ area: SIDEBAR_NAV_PREFS_AREA, id: 'mgr:hide-library', data: { hide: ['artifacts'] } }) })
+    act(() => {
+      showLibrary = registry.register({
+        area: SIDEBAR_NAV_PREFS_AREA,
+        id: 'mgr:hide-library',
+        data: { hide: ['artifacts'] }
+      })
+    })
     expect(screen.queryByRole('button', { name: en.simplifiedAgents.library })).toBeNull()
     act(() => showLibrary?.())
     expect(screen.getByRole('button', { name: en.simplifiedAgents.library })).toBeTruthy()
@@ -234,8 +252,18 @@ it('separates plugin destinations behind a horizontal divider and scrollable plu
   cleanup()
 
   const dispose = registry.registerMany([
-    { area: SIDEBAR_NAV_AREA, id: 'p:board', source: 'plugin:p', data: { codicon: 'project', label: 'Board', path: '/board' } },
-    { area: SIDEBAR_NAV_AREA, id: 'p:notes', source: 'plugin:p', data: { codicon: 'note', label: 'Notes', path: '/notes' } }
+    {
+      area: SIDEBAR_NAV_AREA,
+      id: 'p:board',
+      source: 'plugin:p',
+      data: { codicon: 'project', label: 'Board', path: '/board' }
+    },
+    {
+      area: SIDEBAR_NAV_AREA,
+      id: 'p:notes',
+      source: 'plugin:p',
+      data: { codicon: 'note', label: 'Notes', path: '/notes' }
+    }
   ])
 
   try {
@@ -249,7 +277,11 @@ it('separates plugin destinations behind a horizontal divider and scrollable plu
     expect(plugins?.className).toContain('portal-rail-plugins')
     expect(plugins?.className).toContain('scroll-fade-y')
     expect(within(core!).queryByRole('button', { name: 'Board' })).toBeNull()
-    expect(within(plugins!).getAllByRole('button').map(b => b.getAttribute('aria-label'))).toEqual(['Board', 'Notes'])
+    expect(
+      within(plugins!)
+        .getAllByRole('button')
+        .map(b => b.getAttribute('aria-label'))
+    ).toEqual(['Board', 'Notes'])
     expect(core!.compareDocumentPosition(divider) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(divider.compareDocumentPosition(plugins!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   } finally {
@@ -258,17 +290,32 @@ it('separates plugin destinations behind a horizontal divider and scrollable plu
   }
 })
 
-
 it('places the registered records destination in the existing CentralDark quick navigation only once', () => {
   const previousMode = $interfaceMode.get()
   setInterfaceMode('simple')
   const dispose = registry.registerMany([
-    { area: ROUTES_AREA, id: 'test-centraldark-records-route', data: { path: '/centraldark-registros' }, render: () => null },
-    { area: SIDEBAR_NAV_AREA, id: 'test-centraldark-records-nav', source: 'plugin:centraldark-visual', data: { label: 'Registros', path: '/centraldark-registros' } }
+    {
+      area: ROUTES_AREA,
+      id: 'test-centraldark-records-route',
+      data: { path: '/centraldark-registros' },
+      render: () => null
+    },
+    {
+      area: SIDEBAR_NAV_AREA,
+      id: 'test-centraldark-records-nav',
+      source: 'plugin:centraldark-visual',
+      data: { label: 'Registros', path: '/centraldark-registros' }
+    }
   ])
   try {
     const onNavigate = vi.fn()
-    render(<MemoryRouter initialEntries={['/sala-de-controle']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter>)
+    render(
+      <MemoryRouter initialEntries={['/sala-de-controle']}>
+        <RootTooltipProvider>
+          <SimplifiedGlobalNav onNavigate={onNavigate} />
+        </RootTooltipProvider>
+      </MemoryRouter>
+    )
     const records = screen.getByRole('button', { name: /^Registros$/ })
     expect(records.closest('.cdos-navigation')).toBeTruthy()
     expect(records.hasAttribute('disabled')).toBe(false)
@@ -286,24 +333,50 @@ it('keeps the dedicated Jarvis button distinct from Hermes Chats', () => {
   const onNavigate = vi.fn()
   const dispose = registry.registerMany([
     { area: ROUTES_AREA, id: 'test-jarvis-route', data: { path: '/centraldark-jarvis' }, render: () => null },
-    { area: SIDEBAR_NAV_AREA, id: 'test-jarvis-nav', source: 'plugin:centraldark-visual', data: { label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' } }
+    {
+      area: SIDEBAR_NAV_AREA,
+      id: 'test-jarvis-nav',
+      source: 'plugin:centraldark-visual',
+      data: { label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' }
+    }
   ])
   try {
-    render(<MemoryRouter initialEntries={['/centraldark-jarvis']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter>)
+    render(
+      <MemoryRouter initialEntries={['/centraldark-jarvis']}>
+        <RootTooltipProvider>
+          <SimplifiedGlobalNav onNavigate={onNavigate} />
+        </RootTooltipProvider>
+      </MemoryRouter>
+    )
     const jarvis = screen.getByRole('button', { name: 'SEGREDO AGENTE/JARVIS' })
     expect(jarvis.getAttribute('aria-current')).toBe('page')
     fireEvent.click(jarvis)
-    expect(onNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ route: '/centraldark-jarvis', area: 'plugin' }))
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ route: '/centraldark-jarvis', area: 'plugin' })
+    )
     fireEvent.click(screen.getByRole('button', { name: en.simplifiedAgents.chats }))
     expect(onNavigate).toHaveBeenLastCalledWith(expect.objectContaining({ route: '/', area: 'chat' }))
-  } finally { cleanup(); dispose() }
+  } finally {
+    cleanup()
+    dispose()
+  }
 })
 
 it('keeps the localized Library button on the native artifacts route', () => {
   const onNavigate = vi.fn()
-  renderReact(<I18nProvider configClient={null} initialLocale="pt-br"><MemoryRouter initialEntries={['/']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter></I18nProvider>)
+  renderReact(
+    <I18nProvider configClient={null} initialLocale="pt-br">
+      <MemoryRouter initialEntries={['/']}>
+        <RootTooltipProvider>
+          <SimplifiedGlobalNav onNavigate={onNavigate} />
+        </RootTooltipProvider>
+      </MemoryRouter>
+    </I18nProvider>
+  )
   const library = screen.getByRole('button', { name: /^Biblioteca$/ })
   expect(library.closest('.cdos-section')).toBeTruthy()
   fireEvent.click(library)
-  expect(onNavigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ route: '/artifacts', area: 'artifacts' }))
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ route: '/artifacts', area: 'artifacts' })
+  )
 })

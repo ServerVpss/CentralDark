@@ -9,10 +9,18 @@ afterEach(cleanup)
 
 function Frame({ show = true, enabled = true }: { show?: boolean; enabled?: boolean }) {
   const ref = useNativeCaptionHost(enabled)
-  return <div data-plugin-page="" ref={ref}><div>{show && <section className="cdos-followup-preview" />}</div></div>
+  return (
+    <div data-plugin-page="" ref={ref}>
+      <div>{show && <section className="cdos-followup-preview" />}</div>
+    </div>
+  )
 }
 function Host({ show = true, enabled = true }: { show?: boolean; enabled?: boolean }) {
-  return <div data-tree-group="workspace" data-window-end="" data-window-top="" data-zone-page=""><Frame enabled={enabled} show={show} /></div>
+  return (
+    <div data-tree-group="workspace" data-window-end="" data-window-top="" data-zone-page="">
+      <Frame enabled={enabled} show={show} />
+    </div>
+  )
 }
 
 describe('CentralDark native caption placement', () => {
@@ -21,15 +29,25 @@ describe('CentralDark native caption placement', () => {
     const zone = view.container.querySelector<HTMLElement>('[data-tree-group]')!
     const root = document.documentElement
     expect(root.hasAttribute(marker)).toBe(false)
-    await act(async () => { view.rerender(<Host />) })
+    await act(async () => {
+      view.rerender(<Host />)
+    })
     expect(root.hasAttribute(marker)).toBe(true)
-    await act(async () => { zone.removeAttribute('data-window-end') })
+    await act(async () => {
+      zone.removeAttribute('data-window-end')
+    })
     expect(root.hasAttribute(marker)).toBe(false)
-    await act(async () => { zone.setAttribute('data-window-end', '') })
+    await act(async () => {
+      zone.setAttribute('data-window-end', '')
+    })
     expect(root.hasAttribute(marker)).toBe(true)
-    await act(async () => { zone.setAttribute('data-zone-header', '') })
+    await act(async () => {
+      zone.setAttribute('data-zone-header', '')
+    })
     expect(root.hasAttribute(marker)).toBe(false)
-    await act(async () => { zone.removeAttribute('data-zone-header') })
+    await act(async () => {
+      zone.removeAttribute('data-zone-header')
+    })
     expect(root.hasAttribute(marker)).toBe(true)
     view.unmount()
     expect(root.hasAttribute(marker)).toBe(false)
@@ -46,7 +64,20 @@ describe('CentralDark native caption placement', () => {
   })
 
   it('observes placement and direct page mounting, not chat mutations', async () => {
-    const view = render(<div><div data-pane-host="a" data-window-end=""><div data-plugin-page=""><div><main className="cdos-agent-bridge"><p /></main></div></div></div><div data-pane-host="b" /></div>)
+    const view = render(
+      <div>
+        <div data-pane-host="a" data-window-end="">
+          <div data-plugin-page="">
+            <div>
+              <main className="cdos-agent-bridge">
+                <p />
+              </main>
+            </div>
+          </div>
+        </div>
+        <div data-pane-host="b" />
+      </div>
+    )
     const host = view.container.querySelector<HTMLElement>('[data-plugin-page]')!
     const other = view.container.querySelector<HTMLElement>('[data-pane-host="b"]')!
     const page = host.querySelector<HTMLElement>('main')!
@@ -55,19 +86,31 @@ describe('CentralDark native caption placement', () => {
     try {
       expect(nativeCaptionAtEdge(host)).toBe(true)
       expect(changed).toHaveBeenLastCalledWith(true)
-      await act(async () => { page.querySelector('p')!.textContent = 'new chat content' })
+      await act(async () => {
+        page.querySelector('p')!.textContent = 'new chat content'
+      })
       expect(changed).toHaveBeenCalledTimes(1)
-      await act(async () => { other.append(host) })
+      await act(async () => {
+        other.append(host)
+      })
       expect(changed).toHaveBeenLastCalledWith(false)
-      await act(async () => { other.setAttribute('data-window-end', '') })
+      await act(async () => {
+        other.setAttribute('data-window-end', '')
+      })
       expect(changed).toHaveBeenLastCalledWith(true)
       const inner = page.parentElement!
-      await act(async () => { page.remove() })
+      await act(async () => {
+        page.remove()
+      })
       expect(changed).toHaveBeenLastCalledWith(false)
-      await act(async () => { inner.append(page) })
+      await act(async () => {
+        inner.append(page)
+      })
       expect(changed).toHaveBeenLastCalledWith(true)
       stop()
-      await act(async () => { other.removeAttribute('data-window-end') })
+      await act(async () => {
+        other.removeAttribute('data-window-end')
+      })
       expect(changed).toHaveBeenCalledTimes(5)
     } finally {
       stop()

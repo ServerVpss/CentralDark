@@ -11,7 +11,14 @@
  * `npm run i18n:keys` exports the keys for `hermes plugins validate` (`./redesign-copy-keys`).
  */
 
-import { type FlatMessages, formatPositional, isRecord, mergeTranslations, type TranslationOverride, unflattenMessages } from '@hermes/shared/i18n'
+import {
+  type FlatMessages,
+  formatPositional,
+  isRecord,
+  mergeTranslations,
+  type TranslationOverride,
+  unflattenMessages
+} from '@hermes/shared/i18n'
 
 import { isBundledLocale } from './catalog'
 import ptBrMessages from './pt-br.messages.json'
@@ -40,7 +47,9 @@ function mergeCopy<T>(base: T, layer: unknown): T {
   }
 
   if (Array.isArray(base) && isRecord(layer)) {
-    return base.map((value, index) => (Object.hasOwn(layer, String(index)) ? mergeCopy(value, layer[index]) : value)) as T
+    return base.map((value, index) =>
+      Object.hasOwn(layer, String(index)) ? mergeCopy(value, layer[index]) : value
+    ) as T
   }
 
   if (isRecord(base) && isRecord(layer)) {
@@ -118,9 +127,8 @@ export function redesignCopy<D extends { en: unknown } & Partial<Record<BundledL
     }
 
     const selected = dictionaries[isBundledLocale(locale) ? locale : 'en'] ?? dictionaries.en
-    const base = locale === 'pt-br'
-      ? bundledPortuguese(namespace, selected as D['en'], dictionaries.en)
-      : selected as D['en']
+    const base =
+      locale === 'pt-br' ? bundledPortuguese(namespace, selected as D['en'], dictionaries.en) : (selected as D['en'])
     // No pack for this language leaves the bundled dictionary itself, same object as before.
     const value = packLayers(locale, namespace, dictionaries.en).reduce<D['en']>(
       (merged, layer) => mergeCopy(merged, layer),

@@ -35,7 +35,16 @@ export const SquareAlertIcon = forwardRef<SVGSVGElement, SquareAlertIconProps>(f
         <path d="M32 3L34 12L30 12Z M33 61L30 51L34 51Z" fill="color-mix(in srgb, currentColor 65%, white)" />
       </g>
       <g data-cd-alert-core="">
-        <rect fill="var(--dt-card, #151820)" height="28" rx="6" stroke="currentColor" strokeWidth="2.8" width="28" x="18" y="18" />
+        <rect
+          fill="var(--dt-card, #151820)"
+          height="28"
+          rx="6"
+          stroke="currentColor"
+          strokeWidth="2.8"
+          width="28"
+          x="18"
+          y="18"
+        />
         <path d="M32 24L32 34" stroke="currentColor" strokeLinecap="round" strokeWidth="3.6" />
         <circle cx="32" cy="40" fill="currentColor" r="2" />
       </g>

@@ -160,7 +160,6 @@ describe('Make it yours artwork strip', () => {
   })
 })
 
-
 describe('Make it yours artwork navigation copy', () => {
   it.each<{ locale: 'en' | 'pt-br'; left: string; right: string }>([
     { locale: 'en', left: 'Scroll backgrounds left', right: 'Scroll backgrounds right' },
@@ -183,9 +182,6 @@ describe('Make it yours artwork navigation copy', () => {
     fireEvent.click(screen.getByRole('button', { name: right }))
     fireEvent.click(screen.getByRole('button', { name: left }))
 
-    expect(scrollBy.mock.calls).toEqual([
-      [{ behavior: 'smooth', left: 280 }],
-      [{ behavior: 'smooth', left: -280 }]
-    ])
+    expect(scrollBy.mock.calls).toEqual([[{ behavior: 'smooth', left: 280 }], [{ behavior: 'smooth', left: -280 }]])
   })
 })

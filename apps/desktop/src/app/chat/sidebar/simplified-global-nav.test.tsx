@@ -147,18 +147,15 @@ it('keeps the default destinations in order when Inbox is unavailable', () => {
   expect(screen.getByRole('button', { name: 'Hermes Market' }).querySelector('.cdos-native-nav-glyph svg')).toBeTruthy()
 })
 
-it.each(['skills', 'plugins'])(
-  'keeps Hermes Market active for its %s tab without a dropdown',
-  tab => {
-    const navigate = mount(`/capabilities?tab=${tab}`)
-    const button = screen.getByRole('button', { name: 'Hermes Market' })
-    expect(button.getAttribute('aria-current')).toBe('page')
-    expect(screen.queryByRole('button', { name: 'Skills' })).toBeNull()
-    fireEvent.click(button)
-    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/capabilities' }))
-    expect(screen.queryByRole('menu')).toBeNull()
-  }
-)
+it.each(['skills', 'plugins'])('keeps Hermes Market active for its %s tab without a dropdown', tab => {
+  const navigate = mount(`/capabilities?tab=${tab}`)
+  const button = screen.getByRole('button', { name: 'Hermes Market' })
+  expect(button.getAttribute('aria-current')).toBe('page')
+  expect(screen.queryByRole('button', { name: 'Skills' })).toBeNull()
+  fireEvent.click(button)
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/capabilities' }))
+  expect(screen.queryByRole('menu')).toBeNull()
+})
 
 it.each(['connectors', 'messaging'])('keeps Connections active for its %s tab', tab => {
   const navigate = mount(`/connections?tab=${tab}`)
@@ -368,28 +365,25 @@ describe('the open destination folds its own panel (Figma 1054:20985 / 1054:2166
     )
   }
 
-  it.each([
-    en.simplifiedAgents.library,
-    en.profiles.title,
-    CONNECTIONS,
-    'Hermes Market',
-    en.cron.title
-  ])('keeps a hidden chat list hidden after a trip to %s and back', label => {
-    $widthClass.set('wide')
-    mountRouted('/')
-    const chats = screen.getByRole('button', { name: 'Chats' })
+  it.each([en.simplifiedAgents.library, en.profiles.title, CONNECTIONS, 'Hermes Market', en.cron.title])(
+    'keeps a hidden chat list hidden after a trip to %s and back',
+    label => {
+      $widthClass.set('wide')
+      mountRouted('/')
+      const chats = screen.getByRole('button', { name: 'Chats' })
 
-    fireEvent.click(chats)
-    expect($sidebarOpen.get()).toBe(false)
+      fireEvent.click(chats)
+      expect($sidebarOpen.get()).toBe(false)
 
-    fireEvent.click(screen.getByRole('button', { name: label }))
-    expect(screen.getByRole('button', { name: label }).getAttribute('aria-current')).toBe('page')
-    fireEvent.click(chats)
+      fireEvent.click(screen.getByRole('button', { name: label }))
+      expect(screen.getByRole('button', { name: label }).getAttribute('aria-current')).toBe('page')
+      fireEvent.click(chats)
 
-    expect(chats.getAttribute('aria-current')).toBe('page')
-    expect($sidebarOpen.get()).toBe(false)
-    expect(chats.getAttribute('aria-expanded')).toBe('false')
-  })
+      expect(chats.getAttribute('aria-current')).toBe('page')
+      expect($sidebarOpen.get()).toBe(false)
+      expect(chats.getAttribute('aria-expanded')).toBe('false')
+    }
+  )
 
   it.each([
     ['hidden', false],
@@ -476,7 +470,13 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     const nav = screen.getByRole('navigation')
     const chats = screen.getByRole('button', { name: en.simplifiedAgents.chats })
 
-    for (const width of [GLOBAL_NAV_COLLAPSED_WIDTH, 120, GLOBAL_NAV_MIN_WIDTH, GLOBAL_NAV_DEFAULT_WIDTH, GLOBAL_NAV_MAX_WIDTH]) {
+    for (const width of [
+      GLOBAL_NAV_COLLAPSED_WIDTH,
+      120,
+      GLOBAL_NAV_MIN_WIDTH,
+      GLOBAL_NAV_DEFAULT_WIDTH,
+      GLOBAL_NAV_MAX_WIDTH
+    ]) {
       act(() => $globalNavDragWidth.set(width))
       expect(nav.style.width).toBe(`${width}px`)
       expect(nav.style.getPropertyValue('--nav-p')).not.toBe('')
@@ -519,7 +519,9 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   it('anchors the Routines alert dot to the icon box at every width', () => {
     $cronJobs.set([failingRoutine])
     mount('/')
-    const icon = screen.getByRole('button', { name: en.cron.title }).querySelector('.cdos-native-nav-glyph') as HTMLElement
+    const icon = screen
+      .getByRole('button', { name: en.cron.title })
+      .querySelector('.cdos-native-nav-glyph') as HTMLElement
     const dot = icon.querySelector('[data-slot="rail-alert"]') as HTMLElement
 
     expect(dot).toBeTruthy()
@@ -698,9 +700,9 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
 
     expect(screen.getAllByText('Release to collapse').length).toBeGreaterThan(0)
     expect(screen.queryByText('140px')).toBeNull()
-    expect(
-      screen.getByRole('navigation').querySelector('[data-slot="global-nav-drag-pill"]')?.textContent
-    ).toBe('Release to collapse')
+    expect(screen.getByRole('navigation').querySelector('[data-slot="global-nav-drag-pill"]')?.textContent).toBe(
+      'Release to collapse'
+    )
     expect(screen.getByRole('navigation').querySelector('[data-slot="global-nav-collapse-outline"]')).toBeTruthy()
   })
 

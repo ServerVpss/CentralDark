@@ -2,7 +2,10 @@
 // Source: StudioCodeAI/hermes-lang-pt-br (MIT © 2026 StudioCodeAI); see PT-BR-LICENSE.txt.
 // The Desktop no longer depends on a gateway/plugin RPC to render its saved locale.
 import {
-  adaptStringOverrides, mergeTranslations, type TranslationOverride, unflattenMessages
+  adaptStringOverrides,
+  mergeTranslations,
+  type TranslationOverride,
+  unflattenMessages
 } from '@hermes/shared/i18n'
 
 import { en } from './en'
@@ -10,9 +13,7 @@ import messages from './pt-br.messages.json'
 import { ptBrTypedOverrides } from './pt-br.overrides'
 import type { Translations } from './types'
 
-const overrides = adaptStringOverrides(
-  en, unflattenMessages(messages, en)
-) as TranslationOverride<Translations>
+const overrides = adaptStringOverrides(en, unflattenMessages(messages, en)) as TranslationOverride<Translations>
 
 export const ptBrProductOverrides = {
   intro: {

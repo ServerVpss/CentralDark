@@ -12,7 +12,10 @@ function subscribeWindowRest(notify: () => void) {
   const observer = new MutationObserver(notify)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: [ATTR] })
   document.addEventListener('visibilitychange', notify)
-  return () => { observer.disconnect(); document.removeEventListener('visibilitychange', notify) }
+  return () => {
+    observer.disconnect()
+    document.removeEventListener('visibilitychange', notify)
+  }
 }
 export function useNativeVisualRest() {
   const visible = usePaneVisible()

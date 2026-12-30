@@ -61,8 +61,6 @@ import { setStatusbarItemGroup, useStatusbarContributions } from './panes'
 import { useStatusRequester } from './status-requester'
 import type { SidebarActions, WiringActions } from './types'
 
-
-
 /** Keep the native plugin frame, its boundary and its renderer identity unchanged. */
 function PluginPageFrame({ routeKey, path, render }: { routeKey: string; path: string; render: () => ReactNode }) {
   const captionRef = useNativeCaptionHost(routeKey.startsWith('plugin:centraldark-visual:'))
@@ -352,9 +350,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
             as every other contribution mount. */}
       {routeContributions.map(route => (
         <Route
-          element={page(
-            <PluginPageFrame path={route.path} render={route.render} routeKey={route.key} />
-          )}
+          element={page(<PluginPageFrame path={route.path} render={route.render} routeKey={route.key} />)}
           key={route.key}
           path={route.path.slice(1)}
         />

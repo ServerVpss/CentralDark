@@ -14,7 +14,9 @@ vi.mock('@/app/chat/composer/focus', () => ({
   requestComposerSetDraft: state.writeDraft
 }))
 vi.mock('@/app/chat/sidebar/simplified-new-session-model', () => ({
-  startSimplifiedAgentSession: () => { state.request += 1 }
+  startSimplifiedAgentSession: () => {
+    state.request += 1
+  }
 }))
 vi.mock('@/store/composer', () => ({ freshDraftScope: () => 'fresh-draft' }))
 vi.mock('@/store/notifications', () => ({ notify: vi.fn() }))

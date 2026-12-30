@@ -11,22 +11,33 @@ export function useRestingFrame(frame: RefObject<HTMLIFrameElement | null>) {
   useEffect(sync, [sync])
   return sync
 }
-export const FRAME_REST_HEAD = '<style>:root[data-renderer-animations-paused] *, :root[data-renderer-animations-paused] *::before, :root[data-renderer-animations-paused] *::after{animation-play-state:paused!important}</style><script>(' + function () {
-  const attr = 'data-renderer-animations-paused'
-  // An embedded document begins at rest until its owning frame supplies its state.
-  let parentPaused = window.parent !== window
-  const sync = () => {
-    const paused = parentPaused || document.hidden
-    const root = document.documentElement
-    if (root.hasAttribute(attr) === paused) {return}
-    root.toggleAttribute(attr, paused)
-    window.dispatchEvent(new Event('centraldark:visual-rest'))
-  }
-  window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.data?.type !== 'centraldark:visual-rest' || typeof event.data.paused !== 'boolean') {return}
-    parentPaused = event.data.paused
+export const FRAME_REST_HEAD =
+  '<style>:root[data-renderer-animations-paused] *, :root[data-renderer-animations-paused] *::before, :root[data-renderer-animations-paused] *::after{animation-play-state:paused!important}</style><script>(' +
+  function () {
+    const attr = 'data-renderer-animations-paused'
+    // An embedded document begins at rest until its owning frame supplies its state.
+    let parentPaused = window.parent !== window
+    const sync = () => {
+      const paused = parentPaused || document.hidden
+      const root = document.documentElement
+      if (root.hasAttribute(attr) === paused) {
+        return
+      }
+      root.toggleAttribute(attr, paused)
+      window.dispatchEvent(new Event('centraldark:visual-rest'))
+    }
+    window.addEventListener('message', event => {
+      if (
+        event.source !== window.parent ||
+        event.data?.type !== 'centraldark:visual-rest' ||
+        typeof event.data.paused !== 'boolean'
+      ) {
+        return
+      }
+      parentPaused = event.data.paused
+      sync()
+    })
+    document.addEventListener('visibilitychange', sync)
     sync()
-  })
-  document.addEventListener('visibilitychange', sync)
-  sync()
-}.toString() + ')();</script>'
+  }.toString() +
+  ')();</script>'

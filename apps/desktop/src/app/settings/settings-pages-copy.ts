@@ -83,42 +83,42 @@ export function forHost(wording: HostWording): string {
  * resolve these fields through the same settingsPages resolver as the page headings.
  */
 const SHARED_ASSET_COPY = {
-  "appearanceAssets": {
-    "scrollBackgroundsLeft": "Scroll backgrounds left",
-    "scrollBackgroundsRight": "Scroll backgrounds right",
-    "themeDescriptions": {
-      "nous": "GitHub chrome, Nous blue accent",
-      "portal": "Portal typography and the new Hermes desktop surfaces",
-      "github": "GitHub Light Default and Dark Default",
-      "catppuccin": "Soothing pastels — Latte and Mocha",
-      "everforest": "Warm, low-contrast forest greens",
-      "solarized": "Fixed-contrast light and dark",
-      "nous-alt": "Glass neutrals, cream on mission-blue",
-      "classic": "Gold on navy, the CLI's original look",
-      "midnight": "Deep blue-violet with cool accents",
-      "ember": "Warm crimson and bronze — forge vibes",
-      "mono": "Clean grayscale — minimal and focused",
-      "noir": "Pure black and graphite — a true neutral, zero tint",
-      "slate": "Cool slate blue — focused developer theme",
-      "cyberpunk": "Neon green on black — matrix terminal"
+  appearanceAssets: {
+    scrollBackgroundsLeft: 'Scroll backgrounds left',
+    scrollBackgroundsRight: 'Scroll backgrounds right',
+    themeDescriptions: {
+      nous: 'GitHub chrome, Nous blue accent',
+      portal: 'Portal typography and the new Hermes desktop surfaces',
+      github: 'GitHub Light Default and Dark Default',
+      catppuccin: 'Soothing pastels — Latte and Mocha',
+      everforest: 'Warm, low-contrast forest greens',
+      solarized: 'Fixed-contrast light and dark',
+      'nous-alt': 'Glass neutrals, cream on mission-blue',
+      classic: "Gold on navy, the CLI's original look",
+      midnight: 'Deep blue-violet with cool accents',
+      ember: 'Warm crimson and bronze — forge vibes',
+      mono: 'Clean grayscale — minimal and focused',
+      noir: 'Pure black and graphite — a true neutral, zero tint',
+      slate: 'Cool slate blue — focused developer theme',
+      cyberpunk: 'Neon green on black — matrix terminal'
     }
   },
-  "completionSounds": {
-    "0": "None",
-    "1": "Two-note comfort",
-    "2": "Glass ping",
-    "3": "Soft marimba",
-    "4": "Tri-tone message",
-    "5": "Airy whoosh",
-    "6": "Discovery cluster",
-    "7": "Systems online",
-    "8": "IBM terminal",
-    "9": "Modem chirp",
-    "10": "Wind chimes",
-    "11": "Singing bowl",
-    "12": "Harp lift",
-    "13": "Sonar ping",
-    "14": "Music box"
+  completionSounds: {
+    '0': 'None',
+    '1': 'Two-note comfort',
+    '2': 'Glass ping',
+    '3': 'Soft marimba',
+    '4': 'Tri-tone message',
+    '5': 'Airy whoosh',
+    '6': 'Discovery cluster',
+    '7': 'Systems online',
+    '8': 'IBM terminal',
+    '9': 'Modem chirp',
+    '10': 'Wind chimes',
+    '11': 'Singing bowl',
+    '12': 'Harp lift',
+    '13': 'Sonar ping',
+    '14': 'Music box'
   }
 }
 
@@ -484,8 +484,7 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     },
     intro: {
       account: 'Nous アカウント：プラン、クレジット、支払い。サインインしたどのデバイスでも同じです。',
-      gateways:
-        'エージェントが動く場所と、Hermes が接続できるマシン。エージェントは接続したマシンから検出されます。',
+      gateways: 'エージェントが動く場所と、Hermes が接続できるマシン。エージェントは接続したマシンから検出されます。',
       sessions: 'すべてのエージェントのチャット履歴と、新しいチャットの開始場所。',
       about: 'このアプリとマシンのバージョン情報。'
     },
@@ -716,7 +715,8 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     },
     intro: {
       account: 'Ваш аккаунт Nous: тариф, кредиты и оплата. Одинаков на всех устройствах, где вы вошли.',
-      gateways: 'Где работают ваши агенты и какие компьютеры доступны Hermes. Агенты обнаруживаются на подключённых вами компьютерах.',
+      gateways:
+        'Где работают ваши агенты и какие компьютеры доступны Hermes. Агенты обнаруживаются на подключённых вами компьютерах.',
       sessions: 'История чатов и место, где начинаются новые чаты, для всех агентов.',
       about: 'Версии этого приложения и ваших компьютеров.'
     },

@@ -45,11 +45,13 @@ beforeEach(() => {
   vi.stubGlobal('hermesDesktop', {
     readFileText: vi.fn().mockResolvedValue({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' }),
     saveGatewayFile: vi.fn().mockResolvedValue({ saved: true }),
-    api: vi.fn().mockImplementation((req: { path?: string }) =>
-      req?.path?.includes('/api/fs/read-text')
-        ? Promise.resolve({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' })
-        : Promise.resolve('data:image/png;base64,AA==')
-    )
+    api: vi
+      .fn()
+      .mockImplementation((req: { path?: string }) =>
+        req?.path?.includes('/api/fs/read-text')
+          ? Promise.resolve({ path: '/out/brief.md', text: '# Brief\n\nLaunch checklist ready.' })
+          : Promise.resolve('data:image/png;base64,AA==')
+      )
   })
 })
 
@@ -265,7 +267,6 @@ it('keeps the item details copy path control on the path row, not in the left pa
   expect(copy.closest('.library-preview-meta')).toBe(meta)
 })
 
-
 it('restores the original ROV gallery inside native Library, with local-only filtering and copy', async () => {
   const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
   const writeText = vi.fn().mockResolvedValue(undefined)
@@ -275,7 +276,11 @@ it('restores the original ROV gallery inside native Library, with local-only fil
   try {
     const { container } = mount('/artifacts?tab=rov')
     const tabs = screen.getByRole('tablist')
-    expect(within(tabs).getAllByRole('tab').map(el => el.getAttribute('data-tab-id'))).toEqual(['all', 'image', 'file', 'link', 'rov'])
+    expect(
+      within(tabs)
+        .getAllByRole('tab')
+        .map(el => el.getAttribute('data-tab-id'))
+    ).toEqual(['all', 'image', 'file', 'link', 'rov'])
     expect(within(tabs).getByRole('tab', { name: 'ROV Livraria' }).getAttribute('aria-selected')).toBe('true')
     const cards = () => container.querySelectorAll('.cdos-rov-card')
     expect(cards()).toHaveLength(20)
@@ -313,9 +318,15 @@ it('restores the original ROV gallery inside native Library, with local-only fil
     fireEvent.click(screen.getByRole('tab', { name: 'ROV Livraria' }))
     expect(cards()).toHaveLength(20)
   } finally {
-    if (previous) {Object.defineProperty(navigator, 'clipboard', previous)}
-    else {Reflect.deleteProperty(navigator, 'clipboard')}
-    if (scrollIntoView) {Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)}
-    else {Reflect.deleteProperty(Element.prototype, 'scrollIntoView')}
+    if (previous) {
+      Object.defineProperty(navigator, 'clipboard', previous)
+    } else {
+      Reflect.deleteProperty(navigator, 'clipboard')
+    }
+    if (scrollIntoView) {
+      Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)
+    } else {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    }
   }
 })

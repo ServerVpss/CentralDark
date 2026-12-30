@@ -224,9 +224,11 @@ function LibraryState({ body, error, loading, noMatches, onRetry, shown }: Libra
  *  from the shared item index (store/item-index.ts), so a revisit shows the last list at once. */
 export function LibraryPage(props: ComponentProps<'section'>) {
   const { search } = useLocation()
-  return new URLSearchParams(search).get('tab') === 'rov'
-    ? <RovLibraryPage {...props} />
-    : <LibraryItemsPage {...props} />
+  return new URLSearchParams(search).get('tab') === 'rov' ? (
+    <RovLibraryPage {...props} />
+  ) : (
+    <LibraryItemsPage {...props} />
+  )
 }
 
 function LibraryItemsPage(props: ComponentProps<'section'>) {
@@ -432,7 +434,7 @@ function LibraryItemsPage(props: ComponentProps<'section'>) {
               tabs={
                 <PageTabs
                   label={t.simplifiedAgents.library}
-                  onChange={id => id === 'rov' ? navigate('/artifacts?tab=rov') : selectTab(id as ArtifactFilter)}
+                  onChange={id => (id === 'rov' ? navigate('/artifacts?tab=rov') : selectTab(id as ArtifactFilter))}
                   tabs={[...tabItems, { id: 'rov', label: 'ROV Livraria', meta: null }]}
                   value={tab}
                 />

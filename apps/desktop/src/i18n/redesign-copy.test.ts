@@ -128,12 +128,16 @@ describe('explicit Portuguese module dictionaries', () => {
     expect(portalOverviewCopy('pt-br').title).toBe('Visão geral')
     expect(portalPanelCopy('pt-br').closeTab('My tab')).toBe('Fechar My tab')
 
-    registerAppLocale('pt-br', {
-      translations: {
-        'redesign.portalOverview.title': 'Meu painel',
-        'redesign.portalPanel.closeTab': 'Encerrar {0}'
-      }
-    }, 'plugin:inline-copy-regression')
+    registerAppLocale(
+      'pt-br',
+      {
+        translations: {
+          'redesign.portalOverview.title': 'Meu painel',
+          'redesign.portalPanel.closeTab': 'Encerrar {0}'
+        }
+      },
+      'plugin:inline-copy-regression'
+    )
 
     expect(portalOverviewCopy('pt-br').title).toBe('Meu painel')
     expect(portalPanelCopy('pt-br').closeTab('My tab')).toBe('Encerrar My tab')

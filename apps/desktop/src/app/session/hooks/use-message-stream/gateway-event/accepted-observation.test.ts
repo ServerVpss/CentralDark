@@ -24,7 +24,9 @@ const event = (patch: Partial<GatewayEvent> = {}): GatewayEvent => ({
   payload: {},
   ...patch
 })
-const deps = (onAcceptedExecutionObservation: GatewayEventDeps['onAcceptedExecutionObservation']): GatewayEventDeps => ({
+const deps = (
+  onAcceptedExecutionObservation: GatewayEventDeps['onAcceptedExecutionObservation']
+): GatewayEventDeps => ({
   onAcceptedExecutionObservation,
   activeGatewayProfile: 'p',
   activeSessionIdRef: { current: 'r' },
@@ -72,7 +74,9 @@ describe('native accepted observation producer', () => {
   it('also emits the canonical live frame when transport explicitly tags replayed false', () => {
     const got = vi.fn(),
       off = subscribeAcceptedExecutionObservation(got)
-    expect(admitExecutionEvent(new Map(), event({ replayed: false }), 'r', deps(publishAcceptedExecutionObservation))).toBe(true)
+    expect(
+      admitExecutionEvent(new Map(), event({ replayed: false }), 'r', deps(publishAcceptedExecutionObservation))
+    ).toBe(true)
     expect(got).toHaveBeenCalledTimes(1)
     off()
   })

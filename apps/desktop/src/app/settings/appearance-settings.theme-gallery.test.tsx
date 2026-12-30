@@ -93,20 +93,24 @@ describe('compact Theme gallery wheel handoff', () => {
   })
 })
 
-
 describe('Theme gallery localized descriptions', () => {
   it.each<{ locale: 'en' | 'pt-br'; description: string }>([
     { locale: 'en', description: 'GitHub chrome, Nous blue accent' },
     { locale: 'pt-br', description: 'Interface do GitHub, com destaque em azul Nous' }
-  ])('localizes built-in descriptions in $locale without changing names or source metadata', ({ locale, description }) => {
-    const before = Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))
-    renderGallery(0, locale)
+  ])(
+    'localizes built-in descriptions in $locale without changing names or source metadata',
+    ({ locale, description }) => {
+      const before = Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))
+      renderGallery(0, locale)
 
-    const card = screen.getByRole('button', { name: new RegExp('Nous.*' + description) })
-    expect(within(card).getByText('Nous')).toBeTruthy()
-    expect(within(card).getByText(description)).toBeTruthy()
-    expect(Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))).toEqual(before)
-  })
+      const card = screen.getByRole('button', { name: new RegExp('Nous.*' + description) })
+      expect(within(card).getByText('Nous')).toBeTruthy()
+      expect(within(card).getByText(description)).toBeTruthy()
+      expect(
+        Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))
+      ).toEqual(before)
+    }
+  )
 
   it('preserves an installed theme name and its original description in Portuguese', () => {
     const custom = {

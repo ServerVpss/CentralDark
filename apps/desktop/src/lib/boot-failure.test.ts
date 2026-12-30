@@ -135,10 +135,12 @@ it('shows a decorative wing above the accessible heading without app CSS', () =>
   // The absolute decorative masks overlap the recovery controls at some viewport sizes.
   // Native hit-testing is verified in Electron; this guards the CSS contract jsdom can observe.
   expect(getComputedStyle(wing).pointerEvents).toBe('none')
-  expect([...wing.children].every(layer => {
-    const pointerEvents = (layer as HTMLElement).style.pointerEvents
-    return pointerEvents === '' || pointerEvents === 'none'
-  })).toBe(true)
+  expect(
+    [...wing.children].every(layer => {
+      const pointerEvents = (layer as HTMLElement).style.pointerEvents
+      return pointerEvents === '' || pointerEvents === 'none'
+    })
+  ).toBe(true)
   expect(wing.textContent).toBe('')
   expect(alert.contains(heading)).toBe(true)
   expect(within(root).getByRole('main').getAttribute('lang')).toBe('en')
