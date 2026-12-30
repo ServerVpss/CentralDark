@@ -124,7 +124,7 @@ jobs:
           HERMES_TEST_SLICE: ${{ matrix.slice }}/6
           HERMES_TEST_FORKSERVER: "1"
           HERMES_TEST_POOLED: "1"
-          HERMES_TEST_WORKERS: 24
+          HERMES_TEST_WORKERS: 4
           HERMES_TEST_FILE_TIMEOUT: 600
           HERMES_TEST_QUARANTINE_MODE: exclude
           HERMES_TEST_JUNIT_XML: ${{ runner.temp }}/pytest-junit-slice-${{ matrix.slice }}.xml
@@ -145,7 +145,7 @@ jobs:
           scripts/run_tests.sh --quarantine-mode only --file-retries 0 \
             --junit-xml "$RUNNER_TEMP/pytest-junit-quarantine.xml"
         env:
-          HERMES_TEST_WORKERS: 8
+          HERMES_TEST_WORKERS: 4
           HERMES_TEST_FILE_TIMEOUT: 600
           OPENROUTER_API_KEY: ""
           OPENAI_API_KEY: ""

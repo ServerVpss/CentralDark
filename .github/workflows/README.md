@@ -156,34 +156,22 @@ starts no `workflow_run` workflow when it completes. This is why:
 
 ### Runners
 
-`blacksmith-*` labels are Blacksmith runners (`2vcpu`/`4vcpu` for small jobs,
-`8vcpu`/`16vcpu`/`32vcpu` for test suites and builds, `-arm` for native arm64). For the
-CI jobs measured when right-sizing, a halving of the cores was kept only where the job got
-less than 15% slower (a second halving, 16 → 8, was tried only for jobs under 10% at the
-first); `catalog-tests` and `docs-site-checks` moved anyway (each added under a minute).
-GitHub-hosted labels
-are the org-created Windows arm64 larger runners (`windows-latest-8-core-arm`,
-`windows-latest-16-core-arm`, `windows-latest-32-arm-core`): Blacksmith has no Windows arm64
-runners. Jobs that launch the installed MSIX exe (the x64 MSIX smoke in
-`desktop-bundle-smoke.yml` and the x64 packaged-bundle leg in `install-e2e-windows-bundled.yml`,
-which runs the Windows signed-package acceptance) run on the standard `windows-2025`: a
-Blacksmith Windows runner can deny `CreateProcess` on `C:\Program Files\WindowsApps\...\*.exe`
-(`Access is denied.`). `tests/ci/test_msix_launch_runners.py` keeps them there. The arm64 OS tests run on 16 cores and the arm64 PM bundle on 8: most of their time
-is setup or a native build that does not scale with cores.
-No workflow runs on Intel macOS. Jobs that only run `docker buildx imagetools`
-(manifest lists, alias promotion) set up buildx with `docker/setup-buildx-action`
-and `driver: docker`, never `useblacksmith/setup-docker-builder`: its no-`cache-key`
-fallback builder marks docker.io plain-HTTP, so the manifest PUT is redirected into a
-GET and the commit 404s.
-Image builds (`docker.yml` build, `sandbox-image.yml` build) pass one `cache-key` per
-variant and architecture for every event. Blacksmith sticky disks are repo-wide per key,
-so this relies on the org's sticky-disk **Branch Protection** (dashboard → Caching):
-only default-branch push, schedule and `workflow_dispatch` jobs commit a disk, and a pull
-request builds on a private clone that Blacksmith discards when the job ends.
-PR checks can use a key before the workflow that names it merges, so a key first used
-while protection was off may hold a PR-written snapshot: give the disk a new key (bump
-the `image-vN` segment) rather than trusting it, unless protection was on from its
-first use.
+The CentralDark fork uses standard GitHub-hosted machines. Linux x64 and arm64 use
+`ubuntu-24.04` and `ubuntu-24.04-arm`; Windows x64 uses `windows-2025`, native
+Windows arm64 uses `windows-11-arm`, and macOS uses the native `macos-latest` or
+`macos-15` label. The organization has no Blacksmith or larger hosted runner
+provisioning. In the main Python shard and OS lanes, use four workers on the
+standard machines instead of the upstream large-runner settings. This preserves
+all test selections, time limits, permissions and required gates; it does not
+change any production runtime setting. The Windows arm64 job previously passed
+on the standard runner (job 163258358687).
+
+Jobs that launch the installed MSIX exe stay on native GitHub Windows hosts.
+`tests/ci/test_msix_launch_runners.py` checks that contract. Jobs that only run
+`docker buildx imagetools` use the native Docker Buildx action. Image builds
+restore the native per-architecture GitHub Actions cache; pull requests do not
+save the shared scope, and the slim Docker variant owns the per-architecture
+write scope. The native cache-scope tests enforce these conditions.
 
 A cached apt layer keeps the Debian packages of the day it was built. `docker.yml` passes
 the ISO week as the `APT_REFRESH` build argument, so the first build of a week installs

@@ -298,7 +298,7 @@ jobs:
           - arch: x64
             runner: windows-2025
           - arch: arm64
-            runner: windows-latest-32-arm-core
+            runner: windows-11-arm
     # Each leg sets only its own output, so neither overwrites the other's.
     outputs:
       staged-x64: ${{ steps.stage.outputs.staged-x64 }}
