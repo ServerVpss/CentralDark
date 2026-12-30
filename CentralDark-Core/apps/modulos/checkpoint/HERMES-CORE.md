@@ -869,3 +869,37 @@ ULTIMO_PASS: "Admin e Casca comprovados em ba5fb43a; comparacao estrutural + tes
 NEXT_CURSOR: "Publicar somente delta CI, verificar novo job com GitHub runner atribuido; nao repetir/cancelar runs sem avaliar escopo e nao reiniciar Hermes."
 FIXED_POINT: "PENDENTE CI remoto."
 ~~~
+
+## CD-CASCA-PLUGIN-20261230 - atalho órfão no pacote de Actions
+
+~~~yaml
+MISSION_ID: "CD-CASCA-PLUGIN-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CASCA-CI-ORPHAN-LINK"
+FINDING_ID: "ACTION-ARCHIVE-DANGLING-SYMLINK"
+DATA_ISO: "2026-12-30T14:50:58-03:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "GitHub Actions e documentação CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "MAIN direta autorizada"
+MAIN_SHA: "8ef9928299dc1c5440909c2ecc6226286d7729ca"
+HEAD_SHA: "8ef9928299dc1c5440909c2ecc6226286d7729ca"
+BLOB_SHA: "949a29f150579fed484035dc172f7cb692f655d6"
+ARQUIVO: "CentralDark-Core/docs/CLAUDE.md"
+LINHA: "mode 120000, alvo ../CLAUDE.md"
+DESCOBERTA: "Runners GitHub iniciaram; Termux, Docker e Nix falharam no setup antes dos testes. O tar da ação local fixada inclui toda a árvore e IOUtil.CopyDirectory falhou no symlink."
+HIPOTESE: "Remover somente o link sem alvo permite extrair a árvore sem restaurar legado."
+CAUSA: "CentralDark-Core/CLAUDE.md inexistente tanto na revisão anterior quanto na atual."
+BASELINE_T0: "MAIN 8ef99282, 10 symlinks: um órfão e nove destinos existentes."
+MENOR_DELTA: "Remover exclusivamente o atalho mode 120000 de docs/CLAUDE.md, preservar AGENTS.md, outros links, conteúdo do motor e Casca; registrar a causa."
+TESTE: "Árvore Git completa não truncada, dez alvos resolvidos; busca GitHub pelo caminho exato sem referências; antes/depois inventário com os nove restantes preservados."
+RESULTADO_T1: "Candidato sem o único link órfão; aguarda nova preparação do runner."
+CONTRAPROVA: "Sem alteração de lockfile, runner, gate, ação local, motor, docs AGENTS ou plugin."
+EVIDENCIA_SHA256: "Git blob do link 949a29f150579fed484035dc172f7cb692f655d6; erro literal no job 163454600077, repetido em 163454600633."
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52805802253/job/163454600077"
+STATUS: "APROVADO causa, autorização de remoção e verificação de árvore candidata; PENDENTE novo CI remoto."
+DEPENDENCIAS: "GitHub-hosted runners, local actions com $/ e lockfile; caminho docs/AGENTS.md existente."
+ULTIMO_PASS: "Runners GitHub atribuídos, Archive pinned PM inputs SUCCESS, Admin saudável."
+NEXT_CURSOR: "Publicar somente o atalho e documentação do delta; acompanhar nova preparação, não repetir alteração caso surja outra causa."
+FIXED_POINT: "PENDENTE CI remoto."
+~~~
