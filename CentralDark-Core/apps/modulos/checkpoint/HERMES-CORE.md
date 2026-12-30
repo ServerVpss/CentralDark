@@ -279,3 +279,37 @@ ULTIMO_PASS: "1812 recursos, render e dispositivo conectado; atualizacao ao vivo
 NEXT_CURSOR: "Editar Revisao Noturna diretamente VPS; conciliar grafo e demais setores antes de retirar dominios antigos."
 FIXED_POINT: "PASS HMR especifico; arquitetura Admin unica integral ainda pendente."
 ~~~
+
+## CD-ADMIN-HMR-BOOT100-20261230 - Webapp aberta, modal eliminado
+
+~~~yaml
+MISSION_ID: "CD-ADMIN-CADDY-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "ADMIN-HMR-BOOT100"
+FINDING_ID: "BROWSER-ONBOARDING-NULL"
+DATA_ISO: "2026-12-30T08:37:03-03:00"
+AGENTE: "Dot/Jarvis"
+OWNER: "DesktopOnboardingOverlay Webapp"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "a091df2627471024cfd8d4142fbe0194e1aaa09f"
+HEAD_SHA: "8d9c380631f040d56e35611923f278254b57de1f (runtime VPS)"
+BLOB_SHA: "45134f96a34d9eeb7dc718271a1834354cd709c9"
+ARQUIVO: "apps/desktop/src/components/onboarding/index.tsx"
+LINHA: "DesktopOnboardingOverlay, retorno antes de configured=true"
+DESCOBERTA: "Gateway pronto 100%, tela Preparing persistia no Webapp."
+HIPOTESE: "Browser pula check local; estado inicial configured=null nao recebe resultado."
+CAUSA: "Overlay nao respeitava skip do check no browser host."
+BASELINE_T0: "HMR conectado, dispositivo conectado, overlay impedia uso."
+MENOR_DELTA: "Retorno null apenas em browser enabled/idle/configured=null sem manual/requested/freeTierReady."
+TESTE: "HMR hot updated index.tsx; DOM sem progressbar; screenshot Conversas e dispositivo conectado."
+RESULTADO_T1: "CHEFE confirmou interface abriu imediatamente."
+CONTRAPROVA: "Sem reiniciar Gateway; alerta real Nous Portal expirado continua; fluxo Desktop e manual preservados pela condicao."
+EVIDENCIA_SHA256: "f1d263e935f60bf426c73c633f79b4fda9faa5ebd0c475ee22e46bcbd41c8504"
+RECIBO: "journal HMR 12:37:03 CET; Obsidian screenshot e console [vite] hot updated /src/components/onboarding/index.tsx"
+STATUS: "APROVADO correcao visual; suite CI pendente."
+DEPENDENCIAS: "Webapp autenticada, Vite 8.4.1, Node 26.15.1, Caddy, Gateway nativo."
+ULTIMO_PASS: "Obsidian Conversas visivel sem modal, JARVIS/SOL/HERMES e dispositivo conectado."
+NEXT_CURSOR: "Edicao Revisao Noturna na VPS; grafo e demais integracoes conforme ordem CHEFE."
+FIXED_POINT: "PASS overlay especifico e HMR; arquitetura-alvo ampla pendente."
+~~~

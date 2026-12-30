@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
+import { isBrowserHostedDesktop } from '@/lib/platform'
 import { Check, ChevronDown, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { connectsWithApiKey } from '@/lib/model-options'
@@ -381,6 +382,21 @@ export function DesktopOnboardingOverlay({
   // do we know whether to dismiss (true) or surface the picker (false).
   // EXCEPTION: manual mode (user opened the selector from a working app to
   // add/switch a provider) shows the overlay regardless of configured state.
+  // The browser host deliberately skips the local first-run due check. Its
+  // untouched configured=null state must not hold an already-open gateway at
+  // 100%. An explicit provider request/manual picker or free-tier flow stays intact.
+  if (
+    enabled &&
+    isBrowserHostedDesktop() &&
+    onboarding.configured === null &&
+    !onboarding.manual &&
+    !onboarding.requested &&
+    !onboarding.freeTierReady &&
+    onboarding.flow.status === 'idle'
+  ) {
+    return null
+  }
+
   if (onboarding.configured === true && !onboarding.manual && !onboarding.freeTierReady) {
     return null
   }

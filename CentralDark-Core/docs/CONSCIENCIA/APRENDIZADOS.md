@@ -4117,3 +4117,7 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
 ## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
 
 Tela vazia em Vite remoto nao significa falha de Gateway: testar MIME e origem do modulo; Electron compartilhado precisa da rota autenticada. Separar headers Upgrade da subconsulta de autenticacao, sem desabilitar login. Node gerenciado, nao Node 18 do sistema. Prova browser [vite] connected e hot updated /src/styles.css; arquivo igual e Gateway ativo. Reutilizar receita da infra/caddy/README.md.
+
+## CD-ADMIN-HMR-BOOT100-20261230 - Webapp aberta, modal eliminado
+
+Causa confirmada: useFirstRunOnboarding pula o check local de primeiro uso no browser e marca a decisao, mas DesktopOnboardingOverlay continuava montando Preparing com configured=null, mesmo com Gateway aberto e progresso 100%. Ajuste no mesmo componente: somente browser host, enabled, configured=null, fluxo idle e sem manual/requested/freeTierReady; retornar null. Preserva onboarding Desktop, seletor manual, solicitacao real de provedor, free-tier, login e API. Prova na sessao autenticada do Obsidian: [vite] hot updated /src/components/onboarding/index.tsx as 12:37:03 CET; a barra de progresso desapareceu e interface Conversas visivel com JARVIS/SOL/HERMES, dispositivo conectado. CHEFE confirmou em voz. Nenhum reinicio, compilacao ou alteracao de credencial. O alerta Nous Portal expirado permaneceu visivel; nao foi mascarado. Grafo separado 525 continua pendente.
