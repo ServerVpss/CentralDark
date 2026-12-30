@@ -227,6 +227,7 @@ spec:
             - operator: "In"
               values:
                 - "/usr/bin/xmrig"
+                # no-tmp: ok - exact executable indicator in policy
                 - "/tmp/xmrig"
                 - "/usr/bin/minerd"
           matchActions:

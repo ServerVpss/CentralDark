@@ -38,6 +38,7 @@ Regras:
 Arquivo: /root/CentralDark/scripts/vps/auto-sync-main.sh
 
 Características obrigatórias:
+<!-- no-tmp: ok - shared lock contract -->
 - flock no lockfile /tmp/centraldark-auto-sync.lock (impede corrida)
 - stash -u automático de mudanças locais antes do pull
 - pull --ff-only primeiro (seguro), rebase como fallback
@@ -167,6 +168,7 @@ inferida de GitHub Actions). Estado antes: `SYNC_RC=2`, VPS_HEAD
 ` M scripts/register-github-webhook.sh`; nao e lixo a apagar.
 
 Uma execucao unica do mesmo owner `/root/CentralDark` com lock compartilhado
+<!-- no-tmp: ok - shared lock contract -->
 `/tmp/centraldark-auto-sync.lock`, `fetch`, `ff-only`, protecao de dirty que
 nao sobrepoe arquivos alterados na main e comparacao de bytes do HUD resultou:
 

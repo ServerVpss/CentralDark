@@ -32,10 +32,13 @@ def check_filesystem_config():
     cramfs = run_cmd("modprobe -n -v cramfs 2>/dev/null")
     if "install /bin/true" not in cramfs and "install /bin/false" not in cramfs:
         findings.append({"check": "1.1.1.1", "issue": "cramfs module not disabled", "severity": "LOW"})
+    # no-tmp: ok - CIS check of the actual Linux mount
     tmp_mount = run_cmd("findmnt /tmp")
     if not tmp_mount:
+        # no-tmp: ok - CIS finding identifies actual Linux mount
         findings.append({"check": "1.1.2", "issue": "/tmp not a separate partition", "severity": "MEDIUM"})
     elif "nodev" not in tmp_mount or "nosuid" not in tmp_mount:
+        # no-tmp: ok - CIS finding identifies actual Linux mount
         findings.append({"check": "1.1.3", "issue": "/tmp missing nodev/nosuid options", "severity": "MEDIUM"})
     return findings
 

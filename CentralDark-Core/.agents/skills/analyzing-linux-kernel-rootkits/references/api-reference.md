@@ -1,5 +1,8 @@
 # API Reference: Analyzing Linux Kernel Rootkits
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Volatility3 Linux Plugins
 
 ```bash
@@ -33,8 +36,8 @@ vol -f memory.lime linux.check_syscall.Check_syscall -r json > syscalls.json
 
 | Tool | Command | Use Case |
 |------|---------|----------|
-| LiME | `insmod lime.ko "path=/tmp/mem.lime format=lime"` | Linux kernel module |
-| AVML | `avml /tmp/memory.raw` | Azure/cloud instances |
+| LiME | `insmod lime.ko "path=<scratch-dir>/mem.lime format=lime"` | Linux kernel module |
+| AVML | `avml <scratch-dir>/memory.raw` | Azure/cloud instances |
 | /proc/kcore | `dd if=/proc/kcore of=mem.raw` | Quick (partial) dump |
 
 ## Volatility3 Symbol Tables (ISF)

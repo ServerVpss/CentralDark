@@ -191,6 +191,7 @@ aws ecs list-task-definitions --sort DESC --max-items 50 | \
 # Known malicious mining images to watch for:
 # - Images with high pull counts from unknown registries
 # - Images containing xmrig, cpuminer, minergate, or ccminer binaries
+# no-tmp: ok - literal image-entrypoint indicator
 # - Images with entrypoint pointing to /tmp/.hidden or /dev/shm paths
 
 # Monitor CloudTrail for suspicious ECS/EKS activity

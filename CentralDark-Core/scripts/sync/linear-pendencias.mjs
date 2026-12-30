@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 /**
  * Sync bidirecional Linear ↔ docs/PENDENCIAS.md
  *
@@ -136,5 +138,5 @@ const report = [
   mutated ? "✏️ docs/PENDENCIAS.md atualizado." : "📖 docs/PENDENCIAS.md inalterado.",
 ].join("\n");
 console.log(report);
-await fs.mkdir("/tmp", { recursive: true });
-await fs.writeFile("/tmp/linear-sync-report.md", report);
+await fs.mkdir(tmpdir(), { recursive: true });
+await fs.writeFile(join(tmpdir(), "linear-sync-report.md"), report);

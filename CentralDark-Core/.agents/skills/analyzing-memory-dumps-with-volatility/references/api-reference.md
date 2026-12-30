@@ -1,5 +1,8 @@
 # API Reference: Volatility 3 Memory Forensics
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Core Syntax
 ```bash
 vol3 -f <memory_dump> <plugin> [options]
@@ -88,8 +91,8 @@ vol3 -f memory.dmp windows.malfind --dump --pid 2184
 |------|----------|---------|
 | WinPmem | Windows | `winpmem_mini_x64.exe memdump.raw` |
 | DumpIt | Windows | `DumpIt.exe` (interactive) |
-| LiME | Linux | `insmod lime.ko "path=/tmp/mem.lime format=lime"` |
-| AVML | Linux | `avml /tmp/memory.lime` |
+| LiME | Linux | `insmod lime.ko "path=<scratch-dir>/mem.lime format=lime"` |
+| AVML | Linux | `avml <scratch-dir>/memory.lime` |
 
 ## Symbols
 ```bash

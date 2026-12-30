@@ -89,7 +89,7 @@ O ecossistema CentralDark já possui cockpit operacional completo com **26 módu
 2. Deploy main → VPS (6 commits atrás)
 3. Criar admin.centralldark.com se necessário
 4. Monitorar ExtensionHost RSS
-5. Limpar worktrees /tmp antigos
+5. Limpar worktrees temporários antigos
 6. Verificar se hub-broker precisa mais configuração
 
 ---

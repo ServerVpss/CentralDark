@@ -5,6 +5,9 @@ tags: ["consciencia"]
 updated: 2026-06-29
 ---
 
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
+
 # 10 — Fallback Lovable ↔ GitHub (LER SEMPRE EM CONTA NOVA)
 
 > **Por que esse arquivo existe:** se o usuário plugar este projeto em uma **conta Lovable diferente** (clone, conta nova, fork, outro workspace), o sync nativo Lovable↔GitHub pode falhar, demorar, ou nem estar conectado ainda. Este fallback **funciona em qualquer conta** porque depende só do PAT do usuário no GitHub — não da integração da Lovable.
@@ -64,6 +67,7 @@ centraldark-lovable-report
 
 - **Allowlist negativa**: o fallback **recusa** mexer em `apps/crm/`, `infra/caddy/`, `infra/docker/`, `wuzapi/`, `whatsapp-server/`. Esses pedem PR humano de qualquer jeito.
 - **Sanitização**: toda saída passa por `sanitize` antes de gravar/imprimir. Filtra `token|password|authorization|apikey|secret|bearer` etc.
+<!-- no-tmp: ok - shared lock contract -->
 - **Lock** `flock` em `/tmp/lovable-sync-fallback.lock` — duas execuções simultâneas não acontecem.
 - **Sem** `rm`, **sem** `pm2 restart`, **sem** `docker`, **sem** `sudo`.
 
@@ -88,7 +92,7 @@ Relatório de cada execução:
 └── acoes-executadas.md    ← cada chamada + exit
 ```
 
-No sandbox da Lovable (sem `<caminho-vps>`) cai em `/tmp/centraldark-revisoes/`.
+No sandbox da Lovable (sem `<caminho-vps>`) cai em `<scratch-dir>/centraldark-revisoes/`.
 
 ## Checklist pra agente em conta Lovable nova
 

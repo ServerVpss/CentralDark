@@ -1,5 +1,8 @@
 # API Reference: Gitleaks Secret Scanning
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries Used
 
 | Library | Purpose |
@@ -103,7 +106,7 @@ def scan_repository(repo_path, config_path=None):
         "gitleaks", "git",
         "--source", str(repo_path),
         "--report-format", "json",
-        "--report-path", "/tmp/gitleaks-report.json",
+        "--report-path", "<scratch-dir>/gitleaks-report.json",
         "--exit-code", "0",
     ]
     if config_path:
@@ -111,7 +114,7 @@ def scan_repository(repo_path, config_path=None):
 
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
 
-    report_path = Path("/tmp/gitleaks-report.json")
+    report_path = Path("<scratch-dir>/gitleaks-report.json")
     if report_path.exists():
         with open(report_path) as f:
             findings = json.load(f)

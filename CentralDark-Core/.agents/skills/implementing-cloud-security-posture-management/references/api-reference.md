@@ -1,5 +1,8 @@
 # API Reference: Implementing Cloud Security Posture Management
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries
 
 ### Prowler (Multi-Cloud CSPM)
@@ -16,7 +19,7 @@
 ### ScoutSuite (Multi-Cloud Auditing)
 - **Install**: `pip install scoutsuite`
 - **Docs**: https://github.com/nccgroup/ScoutSuite
-- CLI: `scout aws --report-dir /tmp/scout-report`
+- CLI: `scout aws --report-dir <scratch-dir>/scout-report`
 
 ## AWS Posture Check APIs
 

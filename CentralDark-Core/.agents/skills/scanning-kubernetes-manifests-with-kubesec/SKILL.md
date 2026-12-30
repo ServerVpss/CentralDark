@@ -235,11 +235,11 @@ kubesec-scan:
   script:
     - |
       for file in k8s/*.yaml; do
-        kubesec scan "$file" > /tmp/result.json
-        SCORE=$(cat /tmp/result.json | jq '.[0].score')
+        kubesec scan "$file" > "${TMPDIR:-/tmp}/result.json"
+        SCORE=$(cat "${TMPDIR:-/tmp}/result.json" | jq '.[0].score')
         if [ "$SCORE" -lt 0 ]; then
           echo "CRITICAL: $file scored $SCORE"
-          cat /tmp/result.json | jq '.[0].scoring.critical'
+          cat "${TMPDIR:-/tmp}/result.json" | jq '.[0].scoring.critical'
           exit 1
         fi
       done

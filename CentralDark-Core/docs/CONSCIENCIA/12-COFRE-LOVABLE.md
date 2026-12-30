@@ -43,7 +43,7 @@ bash scripts/lovable-agent/pull-vault-from-vps.sh
 ```
 
 O script:
-- Baixa `/root/CentralDark/secrets/lovable.env` pra `/tmp/lovable-vault.env`
+- Baixa `/root/CentralDark/secrets/lovable.env` pra `${TMPDIR:-/tmp}/lovable-vault.env`
 - Imprime os 4 valores formatados (chave SSH em bloco)
 - Avisa se o `GITHUB_PAT_PERFIL` ainda estiver vazio
 

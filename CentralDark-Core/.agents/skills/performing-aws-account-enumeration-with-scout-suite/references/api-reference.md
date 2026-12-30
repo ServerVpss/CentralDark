@@ -1,5 +1,8 @@
 # API Reference: AWS Account Enumeration with Scout Suite
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries Used
 
 | Library | Purpose |
@@ -85,7 +88,7 @@ import subprocess
 import json
 from pathlib import Path
 
-def run_scout(services=None, regions=None, profile=None, report_dir="/tmp/scout"):
+def run_scout(services=None, regions=None, profile=None, report_dir="<scratch-dir>/scout"):
     cmd = ["scout", "aws", "--report-dir", report_dir, "--no-browser"]
     if services:
         cmd.extend(["--services"] + services)

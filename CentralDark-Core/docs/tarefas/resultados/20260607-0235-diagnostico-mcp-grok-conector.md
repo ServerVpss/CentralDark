@@ -5,6 +5,9 @@ status: grok_pendente
 finalizado_em: 2026-06-07 02:44:34
 ---
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 # Resultado
 
 Grok foi encontrado, mas não respondeu em modo não interativo. Ver diagnostico.
@@ -24,14 +27,14 @@ Grok foi encontrado, mas não respondeu em modo não interativo. Ver diagnostico
     },
     {
       "modo": "prompt-file",
-      "cmd": "timeout 180s grok -p \"$(cat /tmp/monitor_tarefas_prompt.md)\"",
+      "cmd": "timeout 180s grok -p \"$(cat <historical-scratch-dir>/monitor_tarefas_prompt.md)\"",
       "code": 1,
       "duracao_s": 3,
       "stderr": "\u001b[2m2026-06-07T05:44:31.453145Z\u001b[0m \u001b[31mERROR\u001b[0m failed to watch root recursively: Error { kind: MaxFilesWatch, paths: [\"/root/Multizap/revisoes/20260601-175035/post-deploy-v4/logs\"] }\n\u001b[2m2026-06-07T05:44:31.566482Z\u001b[0m \u001b[31mERROR\u001b[0m worker quit with fatal: Transport channel closed, when Client(reqwest::Error { kind: Request, url: \"https://mcp.centraldark.com/mcp\", source: hyper_util::client::legacy::Error(Connect, ConnectError(\"dns error\", Custom { kind: Uncategorized, error: \"failed to lookup address information: Name does not resolve\" })) })\n\u001b[2m2026-06-07T05:44:34.156685Z\u001b[0m \u001b[31mERROR\u001b[0m responses API error \u001b[3mstatus\u001b[0m\u001b[2m=\u001b[0m403 Forbidden \u001b[3merror_message\u001b[0m\u001b[2m=\u001b[0mThe caller does not have permission to execute the specified operation: You have run out of credits or need a Grok subscription. Add credits at https://grok.com/?_s=usage or upgrade at https://grok.com/supergrok. [WKE=personal-team-blocked:spending-limit]\nRequest URL: https://cli-chat-proxy.grok.com/v1/res"
     },
     {
       "modo": "chat-stdin",
-      "cmd": "timeout 180s grok chat < /tmp/monitor_tarefas_prompt.md",
+      "cmd": "timeout 180s grok chat < <historical-scratch-dir>/monitor_tarefas_prompt.md",
       "code": 2,
       "duracao_s": 0,
       "stderr": "error: unrecognized subcommand 'chat'\nUsage: grok [OPTIONS] [COMMAND]\nFor more information, try '--help'."

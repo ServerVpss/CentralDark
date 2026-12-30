@@ -1,5 +1,8 @@
 # 🧠 Aprendizados acumulados das IAs conectadas
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 Histórico vivo — cada item é uma lição aprendida por alguma IA conectada no MCP CentralDark.
 A IA seguinte herda automaticamente via `kit_boas_vindas` / `puxar_aprendizados`.
 
@@ -791,7 +794,7 @@ Isso evita que o card de Tools públicas fique zerado se o navegador bloquear ch
 - **Categoria:** atalho
 - **Data:** 2026-06-09
 - **Contexto:** Após o merge seguro da PR #20 e a cobrança do usuário sobre manter o Megapanel/status.centralldark.com como fonte oficial em tempo real, foi executado ZIP/script de checkpoint do Megapanel na VPS. O script atualizou o painel, README raiz, README do Megapanel e relatório versionado, com commit/push na main.
-- **Aprendizado:** Estado validado: checkpoint Megapanel pós PR #20 concluído. Último commit 9b8978a55 docs(painel): registrar checkpoint pos PR20. Relatório em /root/[oculto] Log em /root/[oculto] Pull local seguro foi pulado porque o checkout local estava em branch/worktree diferente ou não limpo. O usuário está no shell dentro de /tmp/centraldark-worktrees/checkpoint-megapanel-pos-pr20-20260609-122343; antes de novos scripts, orientar cd /root. Regra principal consolidada: Megapanel/status.centralldark.com é fonte oficial de verdade em tempo real e deve ser atualizado em toda tarefa relevante, junto com README raiz, docs/CONSCIENCIA quando aplicável e handoff para próxima IA.
+- **Aprendizado:** Estado validado: checkpoint Megapanel pós PR #20 concluído. Último commit 9b8978a55 docs(painel): registrar checkpoint pos PR20. Relatório em /root/[oculto] Log em /root/[oculto] Pull local seguro foi pulado porque o checkout local estava em branch/worktree diferente ou não limpo. O usuário está no shell dentro de <historical-scratch-dir>/centraldark-worktrees/checkpoint-megapanel-pos-pr20-20260609-122343; antes de novos scripts, orientar cd /root. Regra principal consolidada: Megapanel/status.centralldark.com é fonte oficial de verdade em tempo real e deve ser atualizado em toda tarefa relevante, junto com README raiz, docs/CONSCIENCIA quando aplicável e handoff para próxima IA.
 
 ### 90. Preferência por ZIP para pacotes grandes
 - **Categoria:** regra

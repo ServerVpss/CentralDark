@@ -1,5 +1,8 @@
 # MAPEAMENTO-ENV — CentralDark / MultiZap
 
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
+
 > Documento de controle para mapear arquivos de configuração privada encontrados na VPS.
 >
 > Este documento nunca deve conter valores, tokens, chaves, senhas, cookies, connection strings ou conteúdo de arquivos privados. Registrar somente caminhos relativos sanitizados, finalidade provável, risco e ação recomendada.
@@ -111,7 +114,7 @@ Classificar cada item como:
 Este comando lista somente caminhos e tamanhos. Não mostra conteúdo:
 
 ```bash
-bash -lc 'set -euo pipefail; OUT="/tmp/centraldark-env-map.txt"; find /root/CentralDark /root/Multizap/apps/clone-deck -xdev \( -path "*/node_modules/*" -o -path "*/.git/*" \) -prune -o -type f \( -name ".env" -o -name ".env.*" -o -name "*.env" -o -name "*.env.*" -o -name "*.bak" -o -name "*.bak.*" -o -name "*.pem" -o -name "*.key" \) -printf "%s %p\n" 2>/dev/null | sort -n > "$OUT"; echo "Mapa salvo em $OUT"; sed "s#/root/CentralDark/#/root/CentralDark/#; s#/root/Multizap/apps/clone-deck/#/root/Multizap/apps/clone-deck/#" "$OUT" | tail -200'
+bash -lc 'set -euo pipefail; OUT="<scratch-dir>/centraldark-env-map.txt"; find /root/CentralDark /root/Multizap/apps/clone-deck -xdev \( -path "*/node_modules/*" -o -path "*/.git/*" \) -prune -o -type f \( -name ".env" -o -name ".env.*" -o -name "*.env" -o -name "*.env.*" -o -name "*.bak" -o -name "*.bak.*" -o -name "*.pem" -o -name "*.key" \) -printf "%s %p\n" 2>/dev/null | sort -n > "$OUT"; echo "Mapa salvo em $OUT"; sed "s#/root/CentralDark/#/root/CentralDark/#; s#/root/Multizap/apps/clone-deck/#/root/Multizap/apps/clone-deck/#" "$OUT" | tail -200'
 ```
 
 Depois, atualizar este documento manualmente com caminhos sanitizados e classificação.

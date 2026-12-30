@@ -44,8 +44,8 @@ fi
 SENHA_DISK=$(grep -c "^MCP_ADMIN_PASSWORD=.." /root/CentralDark/apps/modulos/mcp/.env 2>/dev/null | head -1 | tr -d "\n" || echo 0)
 
 # 4) /authorize respondendo (400 invalid_client = SAUDÁVEL)
-HTTP=$(curl -s -o /tmp/mcp-auth.body -w "%{http_code}" "https://mcp.centralldark.com/authorize?client_id=probe&redirect_uri=https://x/y&response_type=code" || echo "000")
-AUSENTE=$(grep -c "MCP_ADMIN_PASSWORD ausente" /tmp/mcp-auth.body 2>/dev/null | head -1 | tr -d "\n" || echo 0)
+HTTP=$(curl -s -o "${TMPDIR:-/tmp}/mcp-auth.body" -w "%{http_code}" "https://mcp.centralldark.com/authorize?client_id=probe&redirect_uri=https://x/y&response_type=code" || echo "000")
+AUSENTE=$(grep -c "MCP_ADMIN_PASSWORD ausente" "${TMPDIR:-/tmp}/mcp-auth.body" 2>/dev/null | head -1 | tr -d "\n" || echo 0)
 
 # Veredito
 if [ "$PM2_STATUS" = "online" ] && [ "$SENHA_LOADED" -gt 0 ] && [ "$AUSENTE" -eq 0 ]; then

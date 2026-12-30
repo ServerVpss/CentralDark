@@ -111,6 +111,7 @@ Runtime Hostinger/VPS: UNKNOWN
 Casa: não acessada nesta auditoria
 Nenhum segredo lido
 Nenhuma mutação executada
+# no-tmp: ok - historic guard denial, not scratch instruction
 Um artefato temporário pedido por subagente em /tmp foi recusado pelo guard; nenhuma alteração ocorreu
 ```
 

@@ -12,6 +12,9 @@ metadata:
 
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # TouchDesigner Integration (twozero MCP)
 
 ## CRITICAL RULES
@@ -226,7 +229,7 @@ Fallback: Constant TOP in `rgba32float` format (8-bit clamps to 0-1, freezing th
 
 **Resolution:** Non-Commercial caps at 1280×1280. Use `outputresolution = 'custom'`.
 
-**Large shaders:** Write GLSL to `/tmp/file.glsl`, then use `td_write_dat` or `td_execute_python` to load.
+**Large shaders:** Write GLSL to `<scratch-dir>/file.glsl`, then use `td_write_dat` or `td_execute_python` to load.
 
 **Vertex/Point access (TD 2025.32):** `point.P[0]`, `point.P[1]`, `point.P[2]` — NOT `.x`, `.y`, `.z`.
 
@@ -244,14 +247,14 @@ root = op('/project1')
 rec = root.create(moviefileoutTOP, 'recorder')
 op('/project1/out').outputConnectors[0].connect(rec.inputConnectors[0])
 rec.par.type = 'movie'
-rec.par.file = '/tmp/output.mov'
+rec.par.file = '<scratch-dir>/output.mov'
 rec.par.videocodec = 'prores'  # Apple ProRes — NOT license-restricted on macOS
 rec.par.record = True   # start
 # rec.par.record = False  # stop (call separately later)
 ```
 
 H.264/H.265/AV1 need Commercial license. Use `prores` on macOS or `mjpa` as fallback.
-Extract frames: `ffmpeg -i /tmp/output.mov -vframes 120 /tmp/frames/frame_%06d.png`
+Extract frames: `ffmpeg -i <scratch-dir>/output.mov -vframes 120 <scratch-dir>/frames/frame_%06d.png`
 
 **TOP.save() is useless for animation** — captures same GPU texture every time. Always use MovieFileOut.
 

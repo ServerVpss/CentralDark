@@ -27,6 +27,9 @@ mitre_attack:
 - T1083
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Performing CSRF Attack Simulation
 
 ## When to Use
@@ -256,11 +259,11 @@ Host the PoC and confirm successful exploitation.
 
 ```bash
 # Start a local web server to host the CSRF PoC
-cd /tmp/csrf-poc
+cd "${TMPDIR:-/tmp}"/csrf-poc
 python3 -m http.server 8888
 
 # PoC file structure:
-# /tmp/csrf-poc/
+# <scratch-dir>/csrf-poc/
 #   index.html          <- CSRF PoC page
 #   change-email.html   <- Email change CSRF
 #   transfer.html       <- Fund transfer CSRF

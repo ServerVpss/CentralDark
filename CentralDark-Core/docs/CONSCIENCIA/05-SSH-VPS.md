@@ -101,7 +101,7 @@ ssh-vps "comando aqui"
 
 O script:
 - Lê `VPS_SSH_KEY_LOVABLE`, `VPS_HOST_LOVABLE`, `VPS_USER_LOVABLE`
-- Reconstrói a chave em `/tmp/vps_key` com quebras de linha certas
+- Reconstrói a chave em o arquivo privado criado por `mktemp` (`TMP_KEY`) com quebras de linha certas
 - Expõe duas funções: `ssh-vps` e `scp-vps`
 
 ## Se o caminho do openssh mudar

@@ -260,12 +260,12 @@ binwalk -E firmware.bin
 # High entropy sections may contain encrypted payloads or compressed data
 
 # Step 2c: Analyze with Ghidra (headless mode)
-analyzeHeadless /tmp/ghidra_project PLC_FW \
+analyzeHeadless "${TMPDIR:-/tmp}"/ghidra_project PLC_FW \
   -import firmware.bin \
   -processor ARM:LE:32:Cortex \
   -postScript FindCryptoConstants.java \
   -postScript FindHardcodedStrings.java \
-  -log /tmp/ghidra_analysis.log
+  -log "${TMPDIR:-/tmp}"/ghidra_analysis.log
 ```
 
 ### Step 3: Analyze PLC Communication Stack Security

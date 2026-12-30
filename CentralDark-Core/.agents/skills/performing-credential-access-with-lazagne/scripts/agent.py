@@ -55,6 +55,7 @@ def scan_filesystem_indicators(search_paths=None):
                 "C:\\Windows\\Temp",
             ]
         else:
+            # no-tmp: ok - fixed target-directory search contract, not scratch
             search_paths = ["/tmp", "/var/tmp", os.path.expanduser("~")]
 
     print("[*] Scanning filesystem for LaZagne indicators...")

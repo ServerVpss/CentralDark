@@ -1,5 +1,8 @@
 # Workflow Reference: Container Scanning with Trivy in CI/CD
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Container Security Scanning Pipeline
 
 ```
@@ -127,5 +130,5 @@ trivy image --download-java-db-only --cache-dir /shared/trivy-cache
 
 ### Cache Locations
 - Default: `~/.cache/trivy/`
-- CI override: `TRIVY_CACHE_DIR=/tmp/trivy-cache`
+- CI override: `TRIVY_CACHE_DIR=<scratch-dir>/trivy-cache`
 - GitHub Actions: Use `actions/cache` with key based on date

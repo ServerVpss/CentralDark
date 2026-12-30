@@ -1,5 +1,8 @@
 # API Reference: Collecting Volatile Evidence from Compromised Host
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## RFC 3227 Order of Volatility
 | Priority | Source | Persistence |
 |----------|--------|------------|
@@ -17,7 +20,7 @@
 |------|----------|---------|
 | AVML | Linux | `avml /path/to/output.lime` |
 | WinPmem | Windows | `winpmem_mini_x64.exe output.raw` |
-| LiME | Linux | `insmod lime.ko "path=/tmp/mem.lime format=lime"` |
+| LiME | Linux | `insmod lime.ko "path=<scratch-dir>/mem.lime format=lime"` |
 | Magnet RAM Capture | Windows | GUI-based acquisition |
 
 ## Linux Collection Commands

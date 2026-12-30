@@ -63,6 +63,7 @@ emit("neutro", "disk", { used_pct: usedPct });
 const junkRoots = [
   path.join(REPO_DIR, "logs"),
   path.join(REPO_DIR, "node_modules/.cache"),
+  // no-tmp: ok - inventory of the actual Linux filesystem root, not allocation
   "/tmp",
   "/root/CentralDark-Recovery",
 ];

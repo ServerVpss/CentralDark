@@ -690,7 +690,7 @@ Estabilidade: Plugin externo exige re-instalação manual pós-update. Ação: M
 ### 23. Painel Jarvis v2 — grafo 3D tempo real (ícones IA, setores, agentes se movendo) — 🔴 ABERTO (04/07/2026, 19:21 BRT)
 - **Atualização 15/12 — PARCIAL:** Celestial 3D, busca, inspeção e Lens 2D aprovados somente na bancada. Telemetria e movimento real pendentes; não simular atividade. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7729554967).
 - **Sintoma:** Auditoria enxame 04/07: faltam ícone IA nos nós, labels sempre visíveis, agrupamento por setor/módulo, partículas pulsando nas arestas, tempo real (polling/ws) e movimento visível dos agentes. Pivete vai coordenar o sistema por esse painel.
-- **Onde mexer:** apps/modulos — source não-minificado do grafo/painel; rascunho de patch em /tmp/enxame/painel-patch.md (Gemini Pro)
+- **Onde mexer:** apps/modulos — source não-minificado do grafo/painel; rascunho de patch em artefato temporário histórico `enxame/painel-patch.md` (Gemini Pro)
 - **Critério pra fechar:** Painel exibindo em tempo real: nós com label+ícone IA agrupados por setor, arestas pulsando com partículas, agentes se movendo entre nós — validado visualmente pelo Pivete
 ### 25. Hermes parou de notificar no Telegram (notify falhou no heartbeat) — 🔴 ABERTO (05/07/2026, 23:55 BRT)
 - **Sintoma:** Hermes 'notify falhou: Command failed' a cada 5min no heartbeat — script de notify Telegram quebrado (Command failed ao chamar node). Por isso parou de notificar.

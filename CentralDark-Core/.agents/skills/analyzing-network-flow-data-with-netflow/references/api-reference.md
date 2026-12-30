@@ -21,8 +21,8 @@ for flow in packet.flows:
 
 ## CLI Tools
 ```bash
-python -m netflow.collector -p 9995 -D /tmp/flows  # Collector
-python -m netflow.analyzer -f /tmp/flows/*.json     # Analyzer
+python -m netflow.collector -p 9995 -D "${TMPDIR:-/tmp}"/flows  # Collector
+python -m netflow.analyzer -f "${TMPDIR:-/tmp}"/flows/*.json     # Analyzer
 ```
 
 ## NetFlow v9 Field Types

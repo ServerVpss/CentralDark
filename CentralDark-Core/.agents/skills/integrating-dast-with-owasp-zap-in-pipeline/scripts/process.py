@@ -9,6 +9,8 @@ Usage:
     python process.py --target http://localhost:8080 --scan-type baseline
     python process.py --target http://staging.example.com --scan-type api --openapi-url /openapi.json
 """
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import argparse
 import json
@@ -42,7 +44,7 @@ class ZapAlert:
 def run_zap_scan(target: str, scan_type: str = "baseline",
                  rules_file: Optional[str] = None,
                  openapi_url: Optional[str] = None,
-                 report_dir: str = "/tmp/zap") -> dict:
+                 report_dir: str = _cd_tmp_join(_cd_tmpdir(), 'zap')) -> dict:
     """Run ZAP scan via Docker and return results."""
     os.makedirs(report_dir, exist_ok=True)
 
@@ -189,7 +191,7 @@ def main():
     parser.add_argument("--rules-file", default=None, help="Path to rules.tsv")
     parser.add_argument("--openapi-url", default=None, help="OpenAPI spec URL for API scan")
     parser.add_argument("--output", default="dast-report.json")
-    parser.add_argument("--report-dir", default="/tmp/zap")
+    parser.add_argument("--report-dir", default=_cd_tmp_join(_cd_tmpdir(), 'zap'))
     parser.add_argument("--risk-threshold", default="Medium", choices=["High", "Medium", "Low"])
     parser.add_argument("--fail-on-findings", action="store_true")
     args = parser.parse_args()

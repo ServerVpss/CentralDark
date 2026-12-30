@@ -1,5 +1,8 @@
 # 12 — Cofre de secrets do Lovable na VPS
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 > Espelho dos 4 secrets do Lovable guardado na VPS pra rehidratar conta nova
 > sem ter que ficar gerando token novo e copiando chave SSH toda vez.
 
@@ -36,7 +39,7 @@ bash scripts/lovable-agent/pull-vault-from-vps.sh
 ```
 
 O script:
-- Baixa `/root/CentralDark/secrets/lovable.env` pra `/tmp/lovable-vault.env`
+- Baixa `/root/CentralDark/secrets/lovable.env` pra `<historical-scratch-dir>/lovable-vault.env`
 - Imprime os 4 valores formatados (chave SSH em bloco)
 - Avisa se o `GITHUB_PAT_PERFIL` ainda estiver vazio
 

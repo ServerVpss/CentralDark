@@ -193,6 +193,7 @@ spec:
               cpu: "500m"
           volumeMounts:
             - name: tmp
+              # no-tmp: ok - container mount target path
               mountPath: /tmp
             - name: cache
               mountPath: /var/cache

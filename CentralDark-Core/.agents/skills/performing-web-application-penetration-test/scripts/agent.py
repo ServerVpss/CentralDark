@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Web application penetration test agent using requests and subprocess."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import subprocess
 import sys
@@ -122,12 +124,12 @@ def run_directory_bruteforce(target_url, wordlist=None):
     try:
         result = subprocess.run(
             ["ffuf", "-w", wordlist, "-u", f"{target_url}/FUZZ",
-             "-mc", "200,301,302,403", "-t", "20", "-o", "/tmp/ffuf_output.json",
+             "-mc", "200,301,302,403", "-t", "20", "-o", _cd_tmp_join(_cd_tmpdir(), 'ffuf_output.json'),
              "-of", "json", "-s"],
             capture_output=True, text=True, timeout=120
         )
-        if os.path.exists("/tmp/ffuf_output.json"):
-            with open("/tmp/ffuf_output.json") as f:
+        if os.path.exists(_cd_tmp_join(_cd_tmpdir(), 'ffuf_output.json')):
+            with open(_cd_tmp_join(_cd_tmpdir(), 'ffuf_output.json')) as f:
                 return json.load(f)
         return {"stdout": result.stdout[:1000]}
     except FileNotFoundError:

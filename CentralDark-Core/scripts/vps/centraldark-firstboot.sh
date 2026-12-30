@@ -13,7 +13,7 @@ REPO_URL="https://github.com/ServerVpss/CentralDark.git"
 REPO_ROOT="/root/CentralDark"
 SECRETS_DIR="/root/CentralDark/secrets"
 NODE_MIN_MAJOR=20
-RECEIPT_FILE="/tmp/centraldark-firstboot-receipt.txt"
+RECEIPT_FILE="${TMPDIR:-/tmp}/centraldark-firstboot-receipt.txt"
 
 err() { echo "🔴 ERROR: $*" >&2; }
 ok()  { echo "🟢 OK: $*"; }

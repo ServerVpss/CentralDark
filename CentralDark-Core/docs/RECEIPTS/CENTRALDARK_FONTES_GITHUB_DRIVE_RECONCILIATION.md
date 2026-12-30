@@ -88,6 +88,7 @@ Continuar limpeza somente quando o hash byte-a-byte provar duplicata e manter Gi
 
 Rota existente Casa `SEGREDO` → SSH `Segredo-VPS` → `/root/CentralDark`. Antes: `VPS_HEAD=e073059e0f76a53290886b56cbf668bf53d4b7f5`, `origin/main=5344bd87074c334ddf3ac322ae7d6aaacecdf665`, `branch=main`. Delta remoto: **2 arquivos, ambos docs**; dirty tracked: `.agents/skills/opus-magus/SKILL.md` e `scripts/register-github-webhook.sh`, **ambos sem sobreposição com os 2 docs**.
 
+<!-- no-tmp: ok - historic shared lock receipt -->
 A mesma trava `/tmp/centraldark-auto-sync.lock` foi adquirida. Após provar `merge-base ancestor`, diff não sobreposto, branch/head exatos e `origin/main` esperado, executado **`git merge --ff-only`** sem stash, reset, clean, force ou restart. Verificação após a operação e segunda consulta SSH independente:
 
 ```text

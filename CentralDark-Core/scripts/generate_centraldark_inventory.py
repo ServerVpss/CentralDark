@@ -41,6 +41,7 @@ def sha256_file(path: Path) -> str:
 def classify(rel: str) -> str:
     name = Path(rel).name
     low = rel.lower()
+    # no-tmp: ok - recognizes and excludes actual path components from inventory
     if name in TRASH_NAMES or any(part in low for part in ('/tmp/', '/cache/', '/logs/')):
         return 'lixo'
     if any(hint in low for hint in SUSPECT_HINTS):

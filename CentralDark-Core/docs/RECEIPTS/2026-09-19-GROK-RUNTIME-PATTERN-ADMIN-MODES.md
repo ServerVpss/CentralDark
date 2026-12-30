@@ -20,6 +20,7 @@ defaults Grok no mesmo painel Admin, sem criar segundo cérebro, segundo log ou 
 - `/root/.grok/logs/unified.jsonl`
 - `grok --help` e `grok agent --help`
 - agentes/personas/roles/workflows bundled em `/root/.grok/bundled`
+<!-- no-tmp: ok - historic watcher receipt -->
 - watcher vivo `/tmp/watch-deploy.sh`
 
 ## Estado vivo observado

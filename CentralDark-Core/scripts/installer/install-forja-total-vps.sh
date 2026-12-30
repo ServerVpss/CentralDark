@@ -102,8 +102,8 @@ deploy_drive_owner() {
   CENTRALDARK_REPO_ROOT="$RUNTIME_ROOT" \
   CENTRALDARK_DRIVE_INGEST_RUN_SENTINEL=0 \
   CENTRALDARK_DRIVE_INGEST_REQUIRE=1 \
-  "$target_ingest" | tee /tmp/centraldark-drive-ingest-preflight.txt
-  grep -Eq '^DRIVE_INGEST_STATUS=(INGESTED|NO_CHANGE)$' /tmp/centraldark-drive-ingest-preflight.txt || fail "Drive real não entregou delta elegível" 22
+  "$target_ingest" | tee "${TMPDIR:-/tmp}/centraldark-drive-ingest-preflight.txt"
+  grep -Eq '^DRIVE_INGEST_STATUS=(INGESTED|NO_CHANGE)$' "${TMPDIR:-/tmp}/centraldark-drive-ingest-preflight.txt" || fail "Drive real não entregou delta elegível" 22
 
   if pm2 jlist | jq -e --arg n "$PROCESS_NAME" 'any(.[]; .name == $n)' >/dev/null; then
     pm2 restart "$PROCESS_NAME" >/dev/null
@@ -117,9 +117,9 @@ deploy_drive_owner() {
   CENTRALDARK_REPO_ROOT="$RUNTIME_ROOT" \
   CENTRALDARK_DRIVE_INGEST_RUN_SENTINEL=1 \
   CENTRALDARK_DRIVE_INGEST_REQUIRE=1 \
-  "$target_ingest" | tee /tmp/centraldark-drive-ingest-routed.txt
-  grep -Eq '^DRIVE_INGEST_STATUS=(INGESTED|NO_CHANGE)$' /tmp/centraldark-drive-ingest-routed.txt || fail "segunda leitura do delta falhou" 24
-  grep -Eq '^DRIVE_INGEST_SENTINEL=(PASS|NO_CHANGE)$' /tmp/centraldark-drive-ingest-routed.txt || fail "Memory Linker sentinel não confirmou roteamento" 25
+  "$target_ingest" | tee "${TMPDIR:-/tmp}/centraldark-drive-ingest-routed.txt"
+  grep -Eq '^DRIVE_INGEST_STATUS=(INGESTED|NO_CHANGE)$' "${TMPDIR:-/tmp}/centraldark-drive-ingest-routed.txt" || fail "segunda leitura do delta falhou" 24
+  grep -Eq '^DRIVE_INGEST_SENTINEL=(PASS|NO_CHANGE)$' "${TMPDIR:-/tmp}/centraldark-drive-ingest-routed.txt" || fail "Memory Linker sentinel não confirmou roteamento" 25
 
   mutated=0
   trap - EXIT ERR

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """WiFi password cracking assessment agent using aircrack-ng subprocess wrappers."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import subprocess
 import sys
@@ -44,7 +46,7 @@ def enable_monitor_mode(iface="wlan0"):
     return {"monitor_interface": mon_iface, "output": result.stdout.strip()}
 
 
-def scan_networks(mon_iface="wlan0mon", duration=15, output_prefix="/tmp/scan"):
+def scan_networks(mon_iface="wlan0mon", duration=15, output_prefix=_cd_tmp_join(_cd_tmpdir(), 'scan')):
     """Scan for nearby wireless networks."""
     proc = subprocess.Popen(
         ["airodump-ng", mon_iface, "-w", output_prefix, "--output-format", "csv"],
@@ -81,7 +83,7 @@ def scan_networks(mon_iface="wlan0mon", duration=15, output_prefix="/tmp/scan"):
     return networks
 
 
-def capture_handshake(mon_iface, bssid, channel, output_prefix="/tmp/handshake",
+def capture_handshake(mon_iface, bssid, channel, output_prefix=_cd_tmp_join(_cd_tmpdir(), 'handshake'),
                       timeout=120):
     """Capture WPA handshake from target network."""
     proc = subprocess.Popen(
@@ -115,7 +117,7 @@ def capture_handshake(mon_iface, bssid, channel, output_prefix="/tmp/handshake",
 
 def try_pmkid_capture(mon_iface, bssid, channel, timeout=30):
     """Attempt PMKID capture using hcxdumptool."""
-    output_file = "/tmp/pmkid.pcapng"
+    output_file = _cd_tmp_join(_cd_tmpdir(), 'pmkid.pcapng')
     try:
         proc = subprocess.Popen(
             ["hcxdumptool", "-i", mon_iface, "-o", output_file,
@@ -126,7 +128,7 @@ def try_pmkid_capture(mon_iface, bssid, channel, timeout=30):
         time.sleep(timeout)
         proc.send_signal(signal.SIGINT)
         proc.wait()
-        hash_file = "/tmp/pmkid_hash.txt"
+        hash_file = _cd_tmp_join(_cd_tmpdir(), 'pmkid_hash.txt')
         subprocess.run(
             ["hcxpcapngtool", "-o", hash_file, output_file],
             capture_output=True,
@@ -161,10 +163,10 @@ def crack_with_hashcat(hash_file, wordlist="/usr/share/wordlists/rockyou.txt",
     try:
         result = subprocess.run(
             ["hashcat", "-m", str(hash_mode), hash_file, wordlist,
-             "--force", "-o", "/tmp/hashcat_cracked.txt"],
+             "--force", "-o", _cd_tmp_join(_cd_tmpdir(), 'hashcat_cracked.txt')],
             capture_output=True, text=True, timeout=7200
         )
-        cracked_file = "/tmp/hashcat_cracked.txt"
+        cracked_file = _cd_tmp_join(_cd_tmpdir(), 'hashcat_cracked.txt')
         if os.path.exists(cracked_file) and os.path.getsize(cracked_file) > 0:
             with open(cracked_file) as f:
                 return {"cracked": True, "result": f.read().strip(), "tool": "hashcat"}

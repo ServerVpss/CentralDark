@@ -369,6 +369,7 @@ source_only_fixed_point() {
 }
 
 # ─── Lock ─────────────────────────────────────────────────────────────
+# no-tmp: ok - existing shared VPS lock identity; not process scratch
 exec 9>/tmp/centraldark-repo-deploy.lock
 flock -w 90 9 || die "outro deploy segurando a trava" 63
 

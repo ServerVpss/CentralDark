@@ -37,6 +37,7 @@ SCHEDULE=10m
 MODE=--no-agent inicialmente, se o script produzir receipt suficiente
 SCRIPT=/root/.hermes/scripts/centraldark-main-pulse-reconcile.sh
 WORKDIR=/root/CentralDark
+# no-tmp: ok - historic shared lock receipt
 LOCK=/tmp/centraldark-main-pulse.lock
 OWNER=scripts/vps/main-pulse-reconciler.sh
 ```

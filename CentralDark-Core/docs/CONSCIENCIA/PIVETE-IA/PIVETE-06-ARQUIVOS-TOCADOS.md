@@ -48,6 +48,7 @@ updated: 2026-07-05
 - PM2 33 (MCP) — reiniciado
 - PM2 60 (Elite Gateway) — reiniciado
 - `pm2 save` executado
+<!-- no-tmp: ok - historic watcher path -->
 - Watcher `/tmp/auto-deploy-audit.sh` (temporário, remover após confirmação)
 
 ## Nada tocado (áreas 🔒 respeitadas)

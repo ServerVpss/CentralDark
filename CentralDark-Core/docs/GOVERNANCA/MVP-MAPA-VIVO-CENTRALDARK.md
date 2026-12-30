@@ -525,6 +525,7 @@ O documento pode citar o gateway público oficial, mas deve esconder qualquer ro
 Antes de commitar qualquer atualização nesta seção, verificar:
 
 ```txt
+# no-tmp: ok - historical missing-file sentinel, not a live dependency
 1. Não existe FILE:/tmp/mapa_full.md.
 2. Não existe token real.
 3. Não existe chave real.

@@ -105,16 +105,19 @@ const CONFIG = {
     gemini: {
       nome: '✨ Gemini Flash',
       descricao: 'IA rápida, prática e direta. Evolução é ação.',
+      // no-tmp: ok - external VPS photo input filename; not local scratch allocation
       fotoPath: '/tmp/gemini-bot.png',
     },
     groq: {
       nome: '⚡ Groq Llama',
       descricao: 'IA analítica e provocadora. Questiono tudo.',
+      // no-tmp: ok - external VPS photo input filename; not local scratch allocation
       fotoPath: '/tmp/groq-bot.png',
     },
     claude: {
       nome: '🧠 Claude Sonnet',
       descricao: 'IA estrategista. Conecto pontos que ninguém vê.',
+      // no-tmp: ok - external VPS photo input filename; not local scratch allocation
       fotoPath: '/tmp/claude-bot.png',
     },
   },

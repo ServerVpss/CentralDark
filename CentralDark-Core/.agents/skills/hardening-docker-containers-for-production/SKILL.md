@@ -144,6 +144,7 @@ ENTRYPOINT ["python", "app.py"]
 docker run -d \
   --name production-app \
   --read-only \
+  # no-tmp: ok - container tmpfs mount target
   --tmpfs /tmp:rw,noexec,nosuid,size=100m \
   --tmpfs /var/run:rw,noexec,nosuid,size=10m \
   --cap-drop ALL \

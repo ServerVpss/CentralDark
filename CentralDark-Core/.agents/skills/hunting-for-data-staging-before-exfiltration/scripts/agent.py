@@ -26,6 +26,7 @@ STAGING_PATHS_WINDOWS = [
 ]
 
 STAGING_PATHS_LINUX = [
+    # no-tmp: ok - Linux forensic target directory, not local scratch
     "/tmp", "/var/tmp", "/dev/shm", "/var/spool/cron",
     "/opt/.hidden", "/usr/local/tmp",
 ]

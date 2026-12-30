@@ -634,7 +634,7 @@ ephemeral_artifact_policy:
   temporary_version_suffixes_allowed: true
   temporary_suffixes_are_architecture: false
   temporary_artifact_is_owner: false
-  allowed_locations: [/tmp, ephemeral_worktree, process_private_temp, ci_temp_directory]
+  allowed_locations: [ephemeral_worktree, process_private_temp, ci_temp_directory]
   cleanup_required_after_use: true
   cleanup_on_success: true
   cleanup_on_failure_when_safe: true

@@ -18,6 +18,7 @@
 
 ### Copias em outras localizações (Mapeadas)
 1. **Sincronização Casa (2026-10-18):** `K:/centraldark-sync-casa-20261018/scripts/dependabot/`
+<!-- no-tmp: ok - historic Windows worktree path -->
 2. **PR #1837 Lineage:** `K:/tmp/lineage-pr1837/scripts/dependabot/`
 3. **Arquivo backup (2026-10-15):** `K:/_archive/html-backup-20261015/hud-missions-mvp-20261009/scripts/dependabot/`
 4. **Cache HUD:** `K:/_cache/hud-missions-mvp-20261009/scripts/dependabot/`
@@ -129,6 +130,7 @@ Subject: Merge PR #1824: centraldark high scope — rota única casa VS code her
 $ cd K:/ && git status --porcelain | head -50
  M  .agents/skills/centraldark-operational-method/SKILL.md
  M  docs/CONSCIENCIA/APRENDIZADOS.md
+# no-tmp: ok - historic Windows draft path
 ?? K:/tmp/working-draft-audit-20261025.txt
 ```
 

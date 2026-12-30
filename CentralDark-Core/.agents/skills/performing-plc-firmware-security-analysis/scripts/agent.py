@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Agent for performing PLC firmware security analysis."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import argparse
@@ -10,7 +12,7 @@ from pathlib import Path
 from datetime import datetime
 
 
-def extract_firmware(firmware_file, output_dir="/tmp/fw_extract"):
+def extract_firmware(firmware_file, output_dir=_cd_tmp_join(_cd_tmpdir(), 'fw_extract')):
     """Extract firmware image using binwalk."""
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     cmd = ["binwalk", "-e", "-C", output_dir, firmware_file]
@@ -130,7 +132,7 @@ def scan_for_vulnerabilities(extract_dir):
     }
 
 
-def full_analysis(firmware_file, output_dir="/tmp/fw_extract"):
+def full_analysis(firmware_file, output_dir=_cd_tmp_join(_cd_tmpdir(), 'fw_extract')):
     """Run full firmware security analysis pipeline."""
     metadata = analyze_firmware_metadata(firmware_file)
     extraction = extract_firmware(firmware_file, output_dir)
@@ -153,7 +155,7 @@ def main():
     sub = parser.add_subparsers(dest="command")
     e = sub.add_parser("extract", help="Extract firmware image")
     e.add_argument("--firmware", required=True)
-    e.add_argument("--output", default="/tmp/fw_extract")
+    e.add_argument("--output", default=_cd_tmp_join(_cd_tmpdir(), 'fw_extract'))
     m = sub.add_parser("metadata", help="Analyze firmware metadata")
     m.add_argument("--firmware", required=True)
     c = sub.add_parser("creds", help="Scan for hardcoded credentials")
@@ -162,7 +164,7 @@ def main():
     v.add_argument("--dir", required=True)
     f = sub.add_parser("full", help="Full firmware analysis")
     f.add_argument("--firmware", required=True)
-    f.add_argument("--output", default="/tmp/fw_extract")
+    f.add_argument("--output", default=_cd_tmp_join(_cd_tmpdir(), 'fw_extract'))
     args = parser.parse_args()
     if args.command == "extract":
         result = extract_firmware(args.firmware, args.output)

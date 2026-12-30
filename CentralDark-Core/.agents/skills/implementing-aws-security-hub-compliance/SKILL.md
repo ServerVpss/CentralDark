@@ -179,7 +179,7 @@ aws events put-rule \
   }'
 
 # Example Lambda auto-remediation for S3 public access (Python)
-cat > /tmp/remediate_s3.py << 'PYEOF'
+cat > "${TMPDIR:-/tmp}"/remediate_s3.py << 'PYEOF'
 import boto3
 import json
 

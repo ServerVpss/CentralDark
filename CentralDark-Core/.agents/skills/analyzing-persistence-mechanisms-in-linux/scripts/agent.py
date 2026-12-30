@@ -87,6 +87,7 @@ def _assess_cron_risk(command):
     for pattern in SUSPICIOUS_PATTERNS:
         if re.search(pattern, command, re.IGNORECASE):
             return "critical"
+    # no-tmp: ok - Linux persistence indicator
     if any(kw in command.lower() for kw in ["wget", "curl", "/tmp/", "base64", "chmod"]):
         return "high"
     return "low"
@@ -107,6 +108,7 @@ def scan_systemd_units():
                 risk = "low"
                 exec_lines = re.findall(r"ExecStart\s*=\s*(.+)", content)
                 for ex in exec_lines:
+                    # no-tmp: ok - Linux persistence indicator
                     if any(s in ex for s in ["/tmp/", "/dev/shm/", "curl", "wget", "bash -c"]):
                         risk = "high"
                     for pattern in SUSPICIOUS_PATTERNS:

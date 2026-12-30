@@ -101,21 +101,21 @@ if [[ -f scripts/deploy/ativar-builder-bolt-caddy.sh ]]; then
   no_text scripts/deploy/ativar-builder-bolt-caddy.sh "pm2 restart" "ativador Caddy sem pm2 restart"
 fi
 
-if grep -RInE '^(<<<<<<<|=======|>>>>>>>)' .gitignore apps/builder-bolt scripts/deploy/install-builder-bolt.sh scripts/deploy/ativar-builder-bolt-caddy.sh infra/caddy/builder.centralldark.com.Caddyfile docs/RELATORIOS/2026-06-15-builder-bolt.md docs/RELATORIOS/2026-06-16-builder-bolt-p2.md docs/RELATORIOS/2026-06-16-builder-bolt-pr61.md docs/RELATORIOS/2026-06-16-builder-bolt-caddy.md >/tmp/builder-bolt-conflicts.txt 2>/dev/null; then
+if grep -RInE '^(<<<<<<<|=======|>>>>>>>)' .gitignore apps/builder-bolt scripts/deploy/install-builder-bolt.sh scripts/deploy/ativar-builder-bolt-caddy.sh infra/caddy/builder.centralldark.com.Caddyfile docs/RELATORIOS/2026-06-15-builder-bolt.md docs/RELATORIOS/2026-06-16-builder-bolt-p2.md docs/RELATORIOS/2026-06-16-builder-bolt-pr61.md docs/RELATORIOS/2026-06-16-builder-bolt-caddy.md >"${TMPDIR:-/tmp}/builder-bolt-conflicts.txt" 2>/dev/null; then
   fail "marcadores de conflito encontrados"
 else
   ok "sem marcadores de conflito"
 fi
 
 if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
-  docker compose -f apps/builder-bolt/docker-compose.yml --env-file apps/builder-bolt/.env.example config >/tmp/builder-bolt-compose-config.txt \
+  docker compose -f apps/builder-bolt/docker-compose.yml --env-file apps/builder-bolt/.env.example config >"${TMPDIR:-/tmp}/builder-bolt-compose-config.txt" \
     && ok "docker compose config" || fail "docker compose config"
 else
   warn "docker/docker compose indisponível; docker compose config pulado"
 fi
 
 if command -v caddy >/dev/null 2>&1; then
-  caddy validate --config infra/caddy/builder.centralldark.com.Caddyfile >/tmp/builder-bolt-caddy-validate.txt 2>&1 \
+  caddy validate --config infra/caddy/builder.centralldark.com.Caddyfile >"${TMPDIR:-/tmp}/builder-bolt-caddy-validate.txt" 2>&1 \
     && ok "caddy validate do snippet" || fail "caddy validate do snippet"
 else
   warn "caddy indisponível; caddy validate pulado"

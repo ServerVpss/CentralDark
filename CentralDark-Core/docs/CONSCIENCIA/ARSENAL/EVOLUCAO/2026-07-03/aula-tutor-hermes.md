@@ -106,7 +106,7 @@ find src/ -name '*.bak' -delete                                # 4. SÓ depois d
 **Anti-padrão:** usar lock pra arquivo que só você toca (burocracia inútil); tocar em arquivo de automation sem necessidade.
 
 ```bash
-exec 9>/tmp/lock-meuarquivo
+exec 9>"${TMPDIR:-/tmp}"/lock-meuarquivo
 flock -n 9 || { echo "ocupado, desisto"; exit 1; }
 # ... escreve no arquivo com segurança ...
 flock -u 9

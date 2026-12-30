@@ -135,7 +135,7 @@ index=zeek sourcetype=zeek_conn
 ```bash
 # CSV format: first_seen,dst_ip,dst_port,c2_status,malware
 curl -s https://feodotracker.abuse.ch/downloads/ipblocklist.csv | \
-  grep -v "^#" | awk -F, '{print $2}' > /tmp/c2_ips.txt
+  grep -v "^#" | awk -F, '{print $2}' > "${TMPDIR:-/tmp}"/c2_ips.txt
 ```
 
 ### ThreatFox IOC API

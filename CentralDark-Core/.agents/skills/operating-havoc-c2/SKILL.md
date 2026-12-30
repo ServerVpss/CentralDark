@@ -20,6 +20,9 @@ nist_csf:
 mitre_attack:
 - T1071.001
 ---
+
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
 # Operating Havoc C2
 
 > **Legal Notice:** This skill is for authorized security testing, sanctioned red-team engagements, and education only. Deploying a C2 framework or its agents against systems you do not own or lack explicit written authorization to test is illegal. Operate strictly within a signed rules-of-engagement document.
@@ -217,7 +220,7 @@ inline-execute /opt/bofs/whoami.o
 
 ```
 # Inject shellcode into a spawned/target process
-shellcode inject x64 PID /tmp/payload.bin
+shellcode inject x64 PID <scratch-dir>/payload.bin
 
 # Run an assembly under a sacrificial process per profile Injection settings
 proc create C:\Windows\System32\notepad.exe

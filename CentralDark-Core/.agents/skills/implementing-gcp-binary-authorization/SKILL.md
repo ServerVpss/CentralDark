@@ -84,7 +84,7 @@ gcloud kms keys create attestor-key \
 ### Create Container Analysis note
 
 ```bash
-cat > /tmp/note.json << 'EOF'
+cat > "${TMPDIR:-/tmp}"/note.json << 'EOF'
 {
   "attestation": {
     "hint": {
@@ -98,7 +98,7 @@ curl -X POST \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
   "https://containeranalysis.googleapis.com/v1/projects/PROJECT_ID/notes/?noteId=prod-build-note" \
-  -d @/tmp/note.json
+  -d @"${TMPDIR:-/tmp}"/note.json
 ```
 
 ### Create the attestor

@@ -1,5 +1,8 @@
 # MCP capability — video_frames_extract_local
 
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
+
 ## Finalidade
 
 Adicionar ao MCP uma tool que extrai frames de arquivo de vídeo LOCAL e autorizado.
@@ -22,8 +25,8 @@ node --version
 
 ```json
 {
-  "input_path": "/tmp/meu-video.mp4",
-  "output_dir": "/tmp/centraldark-video/aula-01",
+  "input_path": "<scratch-dir>/meu-video.mp4",
+  "output_dir": "<scratch-dir>/centraldark-video/aula-01",
   "mode": "fps",
   "fps": 1,
   "image_format": "png"
@@ -34,7 +37,7 @@ node --version
 
 ```json
 {
-  "input_path": "/tmp/meu-video.mp4",
+  "input_path": "<scratch-dir>/meu-video.mp4",
   "mode": "all",
   "image_format": "png"
 }

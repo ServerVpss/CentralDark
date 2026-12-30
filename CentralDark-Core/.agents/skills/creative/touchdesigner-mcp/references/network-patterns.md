@@ -1,5 +1,8 @@
 # TouchDesigner Network Patterns
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 Complete network recipes for common creative coding tasks. Each pattern shows the operator chain, MCP tool calls to build it, and key parameter settings.
 
 ## Audio-Reactive Visuals
@@ -170,7 +173,7 @@ td.par.colorg.expr = "int(absTime.seconds / 1000.0)"
 result = 'time ok'
 """)
 
-# Step 3: GLSL shader (write to /tmp, load from file)
+# Step 3: GLSL shader (write to <scratch-dir>, load from file)
 # td_execute_python script:
 td_execute_python(code="""
 root = op('/project1')
@@ -180,7 +183,7 @@ glsl.par.resolutionw = 1280
 glsl.par.resolutionh = 720
 
 sd = root.create(textDAT, 'shader_code')
-sd.text = open('/tmp/my_shader.glsl').read()
+sd.text = open('<scratch-dir>/my_shader.glsl').read()
 glsl.par.pixeldat = sd
 
 # Wire: input 0 = time, input 1 = spectrum texture
@@ -199,7 +202,7 @@ op('/project1/audio_shader').outputConnectors[0].connect(out.inputConnectors[0])
 rec = root.create(moviefileoutTOP, 'recorder')
 out.outputConnectors[0].connect(rec.inputConnectors[0])
 rec.par.type = 'movie'
-rec.par.file = '/tmp/output.mov'
+rec.par.file = '<scratch-dir>/output.mov'
 rec.par.videocodec = 'mjpa'
 result = 'output ok'
 """)
@@ -472,7 +475,7 @@ rec = root.create(moviefileoutTOP, 'recorder')
 null_out.outputConnectors[0].connect(rec.inputConnectors[0])
 
 rec.par.type = 'movie'
-rec.par.file = '/tmp/output.mov'
+rec.par.file = '<scratch-dir>/output.mov'
 rec.par.videocodec = 'mjpa'  # Motion JPEG — works on Non-Commercial
 
 # Start recording (par.record is a toggle — .record() method may not exist)
@@ -483,7 +486,7 @@ rec.par.record = False
 # For image sequences:
 # rec.par.type = 'imagesequence'
 # rec.par.imagefiletype = 'png'
-# rec.par.file.expr = "'/tmp/frames/out' + me.fileSuffix"  # fileSuffix REQUIRED
+# rec.par.file.expr = "'<scratch-dir>/frames/out' + me.fileSuffix"  # fileSuffix REQUIRED
 ```
 
 **Pitfalls:**
@@ -511,13 +514,13 @@ rec.par.record = False
 
 ```bash
 # Extract all frames at 30fps
-ffmpeg -y -i /tmp/output.mov -vf 'fps=30' /tmp/frames/frame_%06d.png
+ffmpeg -y -i "${TMPDIR:-/tmp}"/output.mov -vf 'fps=30' "${TMPDIR:-/tmp}"/frames/frame_%06d.png
 
 # Or extract a specific duration
-ffmpeg -y -i /tmp/output.mov -t 25 -vf 'fps=30' /tmp/frames/frame_%06d.png
+ffmpeg -y -i "${TMPDIR:-/tmp}"/output.mov -t 25 -vf 'fps=30' "${TMPDIR:-/tmp}"/frames/frame_%06d.png
 
 # Or extract specific frame range
-ffmpeg -y -i /tmp/output.mov -vf 'select=between(n\,0\,749)' -vsync vfr /tmp/frames/frame_%06d.png
+ffmpeg -y -i "${TMPDIR:-/tmp}"/output.mov -vf 'select=between(n\,0\,749)' -vsync vfr "${TMPDIR:-/tmp}"/frames/frame_%06d.png
 ```
 
 **Step 3: Process frames in Python**
@@ -526,8 +529,8 @@ ffmpeg -y -i /tmp/output.mov -vf 'select=between(n\,0\,749)' -vsync vfr /tmp/fra
 from PIL import Image
 import os
 
-frames_dir = '/tmp/frames'
-output_dir = '/tmp/processed'
+frames_dir = '<scratch-dir>/frames'
+output_dir = '<scratch-dir>/processed'
 os.makedirs(output_dir, exist_ok=True)
 
 for fname in sorted(os.listdir(frames_dir)):
@@ -543,13 +546,13 @@ for fname in sorted(os.listdir(frames_dir)):
 ```bash
 # Create video from processed frames + audio with fade-out
 ffmpeg -y \
-  -framerate 30 -i /tmp/processed/frame_%06d.png \
-  -i /tmp/audio.mp3 \
+  -framerate 30 -i "${TMPDIR:-/tmp}"/processed/frame_%06d.png \
+  -i "${TMPDIR:-/tmp}"/audio.mp3 \
   -c:v libx264 -pix_fmt yuv420p -crf 18 \
   -c:a aac -b:a 192k \
   -shortest \
   -af 'afade=t=out:st=23:d=2' \
-  /tmp/final_output.mp4
+  "${TMPDIR:-/tmp}"/final_output.mp4
 ```
 
 **Key considerations:**
@@ -655,7 +658,7 @@ glsl.par.outputresolution = 'custom'
 glsl.par.resolutionw = 1280; glsl.par.resolutionh = 720
 
 shader_dat = root.create(textDAT, 'shader_code')
-shader_dat.text = open('/tmp/shader.glsl').read()
+shader_dat.text = open('<scratch-dir>/shader.glsl').read()
 glsl.par.pixeldat = shader_dat
 
 # Wire: input 0=time, input 1=spectrum

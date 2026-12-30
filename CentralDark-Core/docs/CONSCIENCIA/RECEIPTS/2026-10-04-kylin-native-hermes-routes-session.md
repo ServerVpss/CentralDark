@@ -14,6 +14,7 @@ Sessão de prova no runtime `CENTRALDARK-OS` da VPS. Somente fatos medidos nesta
 A SDK nativa existente foi chamada diretamente dentro da VPS, sem OpenAI, Claude, OpenRouter, Ollama, llama.cpp ou vLLM.
 
 - Biblioteca: `/usr/lib/x86_64-linux-gnu/libkysdk-genai-nlp.so.1`
+<!-- no-tmp: ok - observed socket endpoint -->
 - Runtime/socket observado: `/tmp/.kylin-ai-runtime-unix/0/genai-nlp.sock`
 - Processo: `kylin-ai-runtime`
 - Modelo nominal usado: `kylin-deepseek-r1`
@@ -189,6 +190,7 @@ Owner preservado: catálogo MCP existente + local-compute; mesmo bridge Kylin/He
 - Hermes CLI: conexão MCP real e 10 ferramentas descobertas. Sua configuração anterior de modelo/SOUL permanece.
 - Replay real: **10/10** com efeitos de embeddings 768/1024d, WAV, ASR, OCR, vídeo por frames+áudio, contraprovas e POST /api/stt do WebUI. Typecheck PASS.
 - Chat legado remedido: resposta exata **HERMES_KYLIN_BRIDGE_OK** após evolução. Health WebUI, bridge, HERMES-CORE e Triton: HTTP 200. Isto preserva o escopo do PASS funcional anterior, não prova toda regressão possível.
+<!-- no-tmp: ok - historic migration source -->
 - Persistência: mesma árvore AionUi movida de /tmp para /opt/centraldark/aionui, mantendo symlink compatível e mesmo perfil; mesmo serviço. Bridge antes transient agora unit permanente enabled.
 - Auditoria: corrigido erro de sintaxe preexistente no src e duplicação de registros no dist; mantidos subscribers e funil. Áudio bruto omitido dos logs.
 - Bridge evoluído: schemas de tools/model-generated JSON, serialização de resultados, SSE buffered compatível, embeddings e APIs de áudio; subprocesso limita timeout do SDK. Usage fictício zero removido: SDK sem medição retorna indisponibilidade explícita. SDK headers de distribuição conferidos para setters.

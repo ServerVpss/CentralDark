@@ -53,6 +53,7 @@ LOG = p+u+g+i
 !/var/log/.*
 !/proc
 !/sys
+# no-tmp: ok - explicit integrity-monitor exclusion for real directory
 !/tmp
 ```
 

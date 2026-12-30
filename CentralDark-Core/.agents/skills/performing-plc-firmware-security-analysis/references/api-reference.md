@@ -1,5 +1,8 @@
 # API Reference — Performing PLC Firmware Security Analysis
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries Used
 - **subprocess**: Execute binwalk for firmware extraction
 - **hashlib**: MD5/SHA256 firmware hashing
@@ -9,11 +12,11 @@
 
 ## CLI Interface
 ```
-python agent.py extract --firmware plc_fw.bin [--output /tmp/fw_extract]
+python agent.py extract --firmware plc_fw.bin [--output <scratch-dir>/fw_extract]
 python agent.py metadata --firmware plc_fw.bin
-python agent.py creds --dir /tmp/fw_extract
-python agent.py vulns --dir /tmp/fw_extract
-python agent.py full --firmware plc_fw.bin [--output /tmp/fw_extract]
+python agent.py creds --dir <scratch-dir>/fw_extract
+python agent.py vulns --dir <scratch-dir>/fw_extract
+python agent.py full --firmware plc_fw.bin [--output <scratch-dir>/fw_extract]
 ```
 
 ## Core Functions

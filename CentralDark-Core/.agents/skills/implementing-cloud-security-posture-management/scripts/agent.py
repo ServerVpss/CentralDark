@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Cloud Security Posture Management (CSPM) agent across AWS, Azure, and GCP."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import argparse
@@ -17,11 +19,11 @@ except ImportError:
 def run_prowler_scan(provider="aws", compliance="cis_level1", output_format="json"):
     """Run Prowler CSPM scan against a cloud provider."""
     cmd = ["prowler", provider, "--compliance", compliance,
-           "-M", output_format, "--output-directory", "/tmp/prowler-output"]
+           "-M", output_format, "--output-directory", _cd_tmp_join(_cd_tmpdir(), 'prowler-output')]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
         return {"status": "completed", "returncode": result.returncode,
-                "output_dir": "/tmp/prowler-output"}
+                "output_dir": _cd_tmp_join(_cd_tmpdir(), 'prowler-output')}
     except FileNotFoundError:
         return {"error": "Prowler not installed. Run: pip install prowler"}
     except subprocess.TimeoutExpired:

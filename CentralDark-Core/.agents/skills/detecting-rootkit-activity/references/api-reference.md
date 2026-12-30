@@ -80,7 +80,7 @@ Process disappears from pslist but remains in physical memory (psscan finds it)
 winpmem_mini_x64.exe memdump.raw
 
 # Linux - LiME
-insmod lime.ko "path=/tmp/memory.lime format=lime"
+insmod lime.ko "path=${TMPDIR:-/tmp}/memory.lime format=lime"
 
 # Linux - /proc/kcore
 dd if=/proc/kcore of=/evidence/memory.raw bs=1M

@@ -256,12 +256,13 @@ if [ -z "$gh_token" ] && [ -r /data/.env ]; then
 fi
 if [ -n "$gh_token" ] && command -v curl >/dev/null 2>&1; then
   api_url="https://api.github.com/repos/ServerVpss/CentralDark/branches/main"
-  http_code="$(curl -sS --max-time 10 -o /tmp/.cd-api-main.json -w '%{http_code}' \
+  api_receipt="$(mktemp "${TMPDIR:-/tmp}/.cd-api-main.XXXXXX.json")"
+  http_code="$(curl -sS --max-time 10 -o "$api_receipt" -w '%{http_code}' \
     -H "Authorization: token ${gh_token}" \
     -H "Accept: application/vnd.github+json" \
     "$api_url" 2>/dev/null || echo "000")"
   if [ "$http_code" = "200" ]; then
-    GITHUB_API_MAIN_SHA="$(python3 -c "import json,sys;print(json.load(open('/tmp/.cd-api-main.json')).get('commit',{}).get('sha',''))" 2>/dev/null || echo "")"
+    GITHUB_API_MAIN_SHA="$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('commit',{}).get('sha',''))" "$api_receipt" 2>/dev/null || echo "")"
     if [ -z "$GITHUB_API_MAIN_SHA" ]; then
       API_VERIFY="UNKNOWN_PARSE"
     elif [ "$GITHUB_API_MAIN_SHA" = "$main_sha" ]; then
@@ -273,7 +274,7 @@ if [ -n "$gh_token" ] && command -v curl >/dev/null 2>&1; then
   else
     API_VERIFY="UNKNOWN_API_HTTP_${http_code}"
   fi
-  rm -f /tmp/.cd-api-main.json
+  rm -f -- "$api_receipt"
 fi
 unset gh_token
 # -------------------------------------------------------

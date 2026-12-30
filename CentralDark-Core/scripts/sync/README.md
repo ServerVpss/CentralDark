@@ -4,7 +4,7 @@
 
 - **Linear → MD**: quando uma issue `SEG-*` é marcada como `Done`/`Canceled` no Linear, o item correspondente no `docs/PENDENCIAS.md` recebe `✅ SINCRONIZADO via Linear`.
 - **MD → Linear**: quando um item é marcado como `✅ ENTREGUE/FECHADO/CONCLUÍDO` no MD, a issue `SEG-*` correspondente é fechada no Linear (status `completed`).
-- **Relatório sanitizado** em `/tmp/linear-sync-report.md` (sem token).
+- **Relatório sanitizado** em `${TMPDIR}/linear-sync-report.md` (sem token).
 
 ## Como funciona
 

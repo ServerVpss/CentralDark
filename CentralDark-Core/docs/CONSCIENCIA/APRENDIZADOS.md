@@ -5,6 +5,7 @@ tags: ["consciencia"]
 updated: 2026-08-27
 ---
 
+<!-- no-tmp: ok - exact historical anchor consumed by rebuild_learning_lineage.py -->
 {{FILE:/tmp/pr316/aprendizados.md}}
 
 <!-- NEUROLINK_GLOBAL_BEGIN -->
@@ -688,6 +689,7 @@ A seção `L171C` conserva o conteúdo legado da lição de mesmo título adjace
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L045`; `PREV_GLOBAL_UID=L044`; `NEXT_GLOBAL_UID=L046`; `LEGACY_LEARNING_NUMBER=45`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
 - **Categoria:** regra
 - **Data:** 2026-09-11
+<!-- no-tmp: ok - historical runtime location -->
 - **Contexto:** WebUI em `/tmp/hermes-webui/` rodando em `127.0.0.1:8787` (PID 286195, launcher `ctl.sh` de nesquena/webui) converteu-se em painel administrativo central da CentralDark.
 - **Aprendizado:** O painel admin (`admin.centralldark.com` ou local `8787`) é a casca única administrativa. Toda capacidade aparece como nó na árvore do admin, não como painel separado. Botão não abre outro painel — abre a árvore daquela capacidade dentro do próprio Admin. Grafana, Cloudflare, Screenpipe etc. são apresentados dentro do admin, mesmo que por trás sejam serviços reais.
 
@@ -4139,7 +4141,7 @@ CHEFE aprovou o ajuste visual aplicado diretamente à VPS por HMR. Revisão Notu
 - Atualizacao: rotina existente `.github/workflows/centraldark-hermes-upstream.yml` foi mantida com script/testes proprios em `CentralDark-Core/scripts/auto-sync/` (limites originais; 6 testes deterministas verificados). A MAIN oficial e movel: o snapshot testado e publicado fica fixado; novos commits oficiais exigem nova validacao, nao alteracao do motor para acomodar a Casca. Nao prometer recarga automatica nem merge de toda atualizacao sem teste.
 - Escopo: credencial Nous Portal ja revogada antes da troca e aviso do Grafo Vivo 525 preexistente, nao alterados. Nenhuma inferencia real de modelo foi executada nesta missao. Grafo e MCP comercial nao foram migrados ou reiniciados.
 
-Recibos: `/tmp/cd-upstream-native-reload-proof.log` SHA256 6f83af05ccc6fe4af14474d2d8dc34f77c48d28af3c385d4c71c72cfc5a2c4b0; `/tmp/cd-official-cutover-final-proof.log` SHA256 cdab4fac9aef6e9a38186bcef7be35ef12facc125fa6099972eadc7018c296f7; Caddy SHA256 4a108a8fc66e36e589fe957cc98f06db17c52d8836cab319c16f858cb050d2d8; systemd drop-in SHA256 72294b7c0a91da43fb8acf7817ec6af2edca203ecbed2aa256bf93400a652eb1. Rastro: `CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md`.
+Recibos históricos (nomes dos arquivos temporários): `cd-upstream-native-reload-proof.log` SHA256 6f83af05ccc6fe4af14474d2d8dc34f77c48d28af3c385d4c71c72cfc5a2c4b0; `cd-official-cutover-final-proof.log` SHA256 cdab4fac9aef6e9a38186bcef7be35ef12facc125fa6099972eadc7018c296f7; Caddy SHA256 4a108a8fc66e36e589fe957cc98f06db17c52d8836cab319c16f858cb050d2d8; systemd drop-in SHA256 72294b7c0a91da43fb8acf7817ec6af2edca203ecbed2aa256bf93400a652eb1. Rastro: `CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md`.
 
 As secoes CD-ADMIN-HMR anteriores registram historico e nao sao a configuracao atual.
 
@@ -4154,3 +4156,5 @@ Se os primeiros jobs permanecerem queued, conferir labels e runner_id via Action
 **CI — contratos dos testes após atualização oficial:** ao fixar ações locais no lockfile, os testes que identificam o alvo pela referência antiga precisam reconhecer o mesmo alvo fixado. Mudar apenas 11 referências em 9 arquivos; além disso, reutilizar o teste nativo de escopos GHA do fork anterior, incluindo os negativos de escrita em pull requests, sem eliminar asserts. Contraprova 356 testes em Linux (293 + 13 + 13 + 37), patch SHA256 cfaa1dc1f58d5fe075e7d3895d26686e466ca0c7213901830b4a13b612fbe944. Não alterar motor, Casca, workflows, lockfile nem gates. Passivos do guard de caminhos temporários, Ruff e runtime devem ser investigados separadamente. Rastro CASCA-CI-TEST-CONTRACT-PARITY em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md.
 
 **CI — capacidade real dos runners e trabalhadores:** para forks sem runners maiores provisionados, usar o Windows ARM64 padrão `windows-11-arm`, já aprovado em execução anterior. Verificar o runner_id e a disponibilidade na organização antes de concluir que a fila está travada. Limitar a quatro os trabalhadores do CI para a capacidade disponível e conservar todas as matrizes e testes. Comparação estrutural de 66 workflows, 151 testes focais PASS e patch SHA256 8f0ce18dfee02820668697d5b4a8e8807fb736fb1d4063af57fa684d316ea9dc. Resultado remoto pendente; contenção é hipótese para falhas de tempo, não explicação de todos os erros. Nenhum ajuste no motor, plugin, gates ou lockfile. Rastro CASCA-CI-ARM64-NATIVE-WORKERS em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md.
+
+**CI — caminhos temporários portáveis do Core (30/12/2026):** comparar primeiro o blob do guard com o upstream; não remover proteção oficial quando a causa está no fork. GH CLI Casa identificou 504 ocorrências em 223 arquivos exclusivamente próprios. Reproduzir o inventário inteiro na bancada fixada; adaptar produtores e consumidores com o mesmo resolvedor de scratch (TMPDIR, tempfile, os.tmpdir), preservar travas, mounts, IPC, indicadores e recibos históricos com justificativa específica, nunca exceção em massa. Em documentação de exemplos não executáveis, explicitar a substituição pelo caminho autorizado antes de executar. Guard original b640ee1355e0b02673c1fbf045c0d23c73753907: zero ocorrências na bancada; 63 testes focais aprovados, dois POSIX não aplicáveis na Casa. Patch funcional e7b2944c2feb5f566616d09eb69fbce7ef285471ba5cd29b8fbe9cfe8dd3bb11; rastro CASCA-CI-PORTABLE-SCRATCH em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md. Não inferir resultado remoto antes de CI.

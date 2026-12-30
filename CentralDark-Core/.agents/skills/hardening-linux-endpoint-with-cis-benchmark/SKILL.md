@@ -66,8 +66,10 @@ install squashfs /bin/true
 install udf /bin/true
 EOF
 
+# no-tmp: ok - CIS rule about actual Linux mount
 # 1.1.2 Ensure /tmp is a separate partition with nodev,nosuid,noexec
 # /etc/fstab entry:
+# no-tmp: ok - CIS fstab example for actual Linux mount
 # tmpfs /tmp tmpfs defaults,rw,nosuid,nodev,noexec,relatime 0 0
 systemctl unmask tmp.mount
 systemctl enable tmp.mount
@@ -205,8 +207,8 @@ apt install openscap-scanner scap-security-guide -y
 # Run CIS benchmark assessment
 oscap xccdf eval \
   --profile xccdf_org.ssgproject.content_profile_cis_level1_server \
-  --results /tmp/cis_results.xml \
-  --report /tmp/cis_report.html \
+  --results "${TMPDIR:-/tmp}"/cis_results.xml \
+  --report "${TMPDIR:-/tmp}"/cis_report.html \
   /usr/share/xml/scap/ssg/content/ssg-ubuntu2204-ds.xml
 
 # View HTML report in browser for detailed results

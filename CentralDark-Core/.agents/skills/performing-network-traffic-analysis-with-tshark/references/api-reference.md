@@ -29,7 +29,7 @@ tshark -r capture.pcap -Y "tcp.flags.syn==1 && tcp.flags.ack==0" \
 tshark -r capture.pcap -z follow,tcp,ascii,0
 
 # Export objects (HTTP files)
-tshark -r capture.pcap --export-objects http,/tmp/exported/
+tshark -r capture.pcap --export-objects http,"${TMPDIR:-/tmp}"/exported/
 
 # Read live capture
 tshark -i eth0 -c 1000 -w output.pcap

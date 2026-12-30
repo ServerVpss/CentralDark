@@ -104,7 +104,7 @@ Compute SHA-256 of all boot binaries for baseline comparison and threat-intel lo
 ```bash
 # Recursively hash all EFI/PE binaries on the ESP
 find /mnt/esp -type f \( -iname '*.efi' -o -iname '*.sys' \) -print0 \
-  | xargs -0 sha256sum | tee /tmp/esp_hashes.txt
+  | xargs -0 sha256sum | tee "${TMPDIR:-/tmp}"/esp_hashes.txt
 
 # Quick triage on the primary loaders
 sha256sum /mnt/esp/EFI/Microsoft/Boot/bootmgfw.efi 2>/dev/null
@@ -120,7 +120,7 @@ A legitimate loader is signed by Microsoft UEFI CA (Windows/shim) or the distro 
 sbverify --list /mnt/esp/EFI/Microsoft/Boot/bootmgfw.efi
 
 # Verify against the platform's db certificate (export it first)
-sudo efi-readvar -v db -o /tmp/db.esl   # dump Secure Boot db
+sudo efi-readvar -v db -o "${TMPDIR:-/tmp}"/db.esl   # dump Secure Boot db
 sbverify --cert /path/to/MicrosoftUEFICA.pem /mnt/esp/EFI/Boot/bootx64.efi
 
 # Inspect the PE certificate chain
@@ -132,11 +132,11 @@ An **unsigned** loader, a loader signed by an unexpected/self-signed certificate
 Diff the live ESP hash inventory against a trusted baseline captured from a clean image of the same OS/vendor build.
 ```bash
 # Sort both inventories on the hash column and diff
-awk '{print $1}' /tmp/esp_hashes.txt | sort > /tmp/live.sha256
-sort baseline_esp_hashes.sha256 > /tmp/base.sha256
+awk '{print $1}' "${TMPDIR:-/tmp}"/esp_hashes.txt | sort > "${TMPDIR:-/tmp}"/live.sha256
+sort baseline_esp_hashes.sha256 > "${TMPDIR:-/tmp}"/base.sha256
 
 # Hashes present live but absent from the baseline = unexpected/new binaries
-comm -23 /tmp/live.sha256 /tmp/base.sha256
+comm -23 "${TMPDIR:-/tmp}"/live.sha256 "${TMPDIR:-/tmp}"/base.sha256
 ```
 Because the bootloader changes only during legitimate updates, any new hash that does not correspond to a known patch is an actionable lead.
 
@@ -159,7 +159,7 @@ sudo efibootmgr -v
 
 # Confirm Secure Boot is enabled and look for revoked hashes in dbx
 mokutil --sb-state
-sudo efi-readvar -v dbx -o /tmp/dbx.esl
+sudo efi-readvar -v dbx -o "${TMPDIR:-/tmp}"/dbx.esl
 ```
 A boot entry referencing a file outside `\EFI\` or a loader whose hash appears in `dbx` (revoked) but is still present indicates tampering.
 

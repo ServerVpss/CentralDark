@@ -286,6 +286,7 @@ HIGH FINDINGS:
 [HIGH-002] CryptoCurrency:Runtime/BitcoinTool.B
   - Resource: ECS Task arn:aws:ecs:us-east-1:123456789012:task/cluster/task-id
   - Image: 123456789012.dkr.ecr.us-east-1.amazonaws.com/app:v2.1
+  # no-tmp: ok - example observed malware execution
   - Process: /tmp/.hidden/xmrig --pool stratum+tcp://pool.example.com:3333
   - Status: Task stopped, image quarantined
 

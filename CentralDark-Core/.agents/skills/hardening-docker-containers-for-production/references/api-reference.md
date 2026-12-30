@@ -46,6 +46,7 @@ USER appuser
 
 ### Read-Only Filesystem
 ```bash
+# no-tmp: ok - container tmpfs mount target
 docker run --read-only --tmpfs /tmp:rw,noexec,nosuid myimage
 ```
 

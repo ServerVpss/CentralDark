@@ -114,6 +114,7 @@ def get_filesystem_changes(container_id):
 def detect_suspicious_files(changes):
     """Analyze filesystem changes for indicators of compromise."""
     suspicious_patterns = [
+        # no-tmp: ok - Linux filesystem indicator in forensic scan
         "/tmp/", "/dev/shm/", "/root/", ".sh", ".py", ".elf",
         "reverse", "shell", "backdoor", "miner", "xmr", "nc ",
         ".php", "webshell", "c2", "beacon",

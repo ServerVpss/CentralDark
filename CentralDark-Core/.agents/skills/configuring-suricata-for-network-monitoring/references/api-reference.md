@@ -13,7 +13,7 @@ suricata -c /etc/suricata/suricata.yaml --af-packet=eth1 -D
 suricata -c /etc/suricata/suricata.yaml -q 0 -D
 
 # Analyze PCAP file
-suricata -c /etc/suricata/suricata.yaml -r capture.pcap -l /tmp/output/
+suricata -c /etc/suricata/suricata.yaml -r capture.pcap -l "${TMPDIR:-/tmp}"/output/
 
 # Reload rules without restart (Unix socket)
 suricatasc -c reload-rules

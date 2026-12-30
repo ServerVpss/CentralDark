@@ -453,7 +453,7 @@ Sem criar segunda estrutura: mesmo componente do Hermes, mesmos textos nos três
 - `src/components/central/HermesPet.tsx` ganha `HermesFolha` reutilizando o `SpriteHermes` e a lista `POSES` existentes; nenhum componente paralelo.
 - As contagens de quadros vêm de um JSON gerado por medição real dos atlas (alpha por célula), publicado como asset, em vez de constante escrita à mão.
 - Novas chaves `pet.folha*` em pt/en/es em `src/lib/i18n.tsx`.
-- Pacote montado em `/tmp` e entregue em `/mnt/documents` como um ZIP único.
+- Pacote montado em um diretório temporário e entregue em `/mnt/documents` como um ZIP único.
 - Validação: typecheck, build e Playwright nos três idiomas com captura de quadros diferentes por pose.
 
 ---

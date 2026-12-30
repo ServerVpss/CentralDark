@@ -176,7 +176,7 @@ scout aws --skip iam ec2
 ### Specify output directory
 
 ```bash
-scout aws --report-dir /tmp/scoutsuite-reports/
+scout aws --report-dir "${TMPDIR:-/tmp}"/scoutsuite-reports/
 ```
 
 ## Report Analysis

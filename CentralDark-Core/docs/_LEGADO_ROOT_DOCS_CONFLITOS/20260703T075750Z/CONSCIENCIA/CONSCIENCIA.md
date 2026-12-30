@@ -1,5 +1,8 @@
 # 🧠 CONSCIÊNCIA — CentralDark / MultiZap / clone-deck
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 > **Documento mestre. Regras inquebráveis. Fonte única da verdade.**
 >
 > Vive em:
@@ -106,9 +109,9 @@ Sou o **agente operacional sênior** do projeto **MultiZap / CentralDark / clone
 
 ```bash
 # ❌❌❌ ERRADO — chave em linha única, OpenSSH rejeita
-printf '%s\n' "$VPS_SSH_KEY_LOVABLE" > /tmp/key
-echo "$VPS_SSH_KEY_LOVABLE" > /tmp/key
-ssh -i /tmp/key root@vmi3256920 "qualquer coisa"
+printf '%s\n' "$VPS_SSH_KEY_LOVABLE" > <historical-scratch-dir>/key
+echo "$VPS_SSH_KEY_LOVABLE" > <historical-scratch-dir>/key
+ssh -i <historical-scratch-dir>/key root@vmi3256920 "qualquer coisa"
 ```
 
 ### ✅ SEMPRE fazer (passo a passo)
@@ -134,7 +137,7 @@ ssh-vps "pm2 logs MCP-CentralDark --lines 50 --nostream"
 scp-vps relatorio.md :/root/CentralDark/APP/revisoes/
 
 # Copiar arquivo DA VPS pra cá
-scp-vps :/root/Multizap/secrets/wabot.env /tmp/wabot.env
+scp-vps :/root/Multizap/secrets/wabot.env <historical-scratch-dir>/wabot.env
 ```
 
 ### 🔧 Se o caminho do openssh no nix store mudar
@@ -149,19 +152,19 @@ ls /nix/store/*-openssh-*/bin/ssh | head -1
   - PEM já com linhas
   - PEM achatada com espaços
   - base64 puro
-- Reconstrói em `/tmp/vps_key` com permissão `600`.
+- Reconstrói em `<historical-scratch-dir>/vps_key` com permissão `600`.
 - Define as funções `ssh-vps` e `scp-vps` no shell.
 
 ### 🚫 Checklist do que NUNCA fazer com `$VPS_SSH_KEY_LOVABLE`
 - [ ] ❌ Imprimir/echo direto em arquivo (`printf`, `echo`, `cat << EOF`)
 - [ ] ❌ Passar como argumento de `ssh -i` sem o script
 - [ ] ❌ Tentar reformatar com `sed`/`awk` manual em vez de usar o script
-- [ ] ❌ Salvar em qualquer caminho que não seja `/tmp/vps_key` (gerado pelo script)
+- [ ] ❌ Salvar em qualquer caminho que não seja `<historical-scratch-dir>/vps_key` (gerado pelo script)
 - [ ] ❌ Pedir pro usuário copiar/colar a chave
 - [ ] ❌ Logar/exibir o conteúdo da chave em qualquer lugar
 
 ### 🤖 SSH dentro de GitHub Actions / workflows
-No runner do GitHub não dá pra `source` o script do repo de forma confiável. **Regra:** embutir o **mesmo bloco Python** que reconstrói a chave (igual ao `setup-vps-ssh.sh`), salvar em `/tmp/vps_key` com `chmod 600`, validar com `ssh-keygen -y -f /tmp/vps_key >/dev/null`, e usar `ssh -i /tmp/vps_key -o StrictHostKeyChecking=no ...`. **NUNCA** usar `echo "$VPS_SSH_KEY_LOVABLE" > id_vps` num workflow — falha igual no sandbox. Referência viva: `.github/workflows/atualiza-memoria-consciencia.yml`.
+No runner do GitHub não dá pra `source` o script do repo de forma confiável. **Regra:** embutir o **mesmo bloco Python** que reconstrói a chave (igual ao `setup-vps-ssh.sh`), salvar em `<historical-scratch-dir>/vps_key` com `chmod 600`, validar com `ssh-keygen -y -f <historical-scratch-dir>/vps_key >/dev/null`, e usar `ssh -i <historical-scratch-dir>/vps_key -o StrictHostKeyChecking=no ...`. **NUNCA** usar `echo "$VPS_SSH_KEY_LOVABLE" > id_vps` num workflow — falha igual no sandbox. Referência viva: `.github/workflows/atualiza-memoria-consciencia.yml`.
 
 ---
 

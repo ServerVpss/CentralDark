@@ -131,6 +131,7 @@ aws ec2 create-tags --resources i-xxxxx \
 # Capture memory (if SSM agent available)
 aws ssm send-command --instance-ids i-xxxxx \
   --document-name "AWS-RunShellScript" \
+  # no-tmp: ok - remote target command in SSM example; not local scratch
   --parameters 'commands=["dd if=/dev/mem of=/tmp/memory.dump bs=1M"]'
 ```
 

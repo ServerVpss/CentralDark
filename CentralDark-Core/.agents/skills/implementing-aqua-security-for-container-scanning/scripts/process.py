@@ -5,6 +5,8 @@ Trivy Container Scanning Report Aggregator
 Processes Trivy JSON scan results and generates consolidated
 vulnerability reports across multiple container images.
 """
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import os
@@ -76,7 +78,7 @@ def generate_fleet_report(images: list) -> dict:
 
     for i, image in enumerate(images):
         print(f"Scanning {i+1}/{len(images)}: {image}")
-        output_file = f"/tmp/trivy_scan_{i}.json"
+        output_file = _cd_tmp_join(_cd_tmpdir(), f"trivy_scan_{i}.json")
         scan_data = run_trivy_scan(image, output_file)
         if not scan_data:
             continue

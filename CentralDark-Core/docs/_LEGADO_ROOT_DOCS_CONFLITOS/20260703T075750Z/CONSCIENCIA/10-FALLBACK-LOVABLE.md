@@ -1,5 +1,8 @@
 # 10 — Fallback Lovable ↔ GitHub (LER SEMPRE EM CONTA NOVA)
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 > **Por que esse arquivo existe:** se o usuário plugar este projeto em uma **conta Lovable diferente** (clone, conta nova, fork, outro workspace), o sync nativo Lovable↔GitHub pode falhar, demorar, ou nem estar conectado ainda. Este fallback **funciona em qualquer conta** porque depende só do PAT do usuário no GitHub — não da integração da Lovable.
 >
 > **Foi testado e validado em 2026-06-04** com PR #144 (`segredounlock/clone-deck`) — abriu, conteúdo correto, log sem secrets.
@@ -57,6 +60,7 @@ centraldark-lovable-report
 
 - **Allowlist negativa**: o fallback **recusa** mexer em `apps/crm/`, `infra/caddy/`, `infra/docker/`, `wuzapi/`, `whatsapp-server/`. Esses pedem PR humano de qualquer jeito.
 - **Sanitização**: toda saída passa por `sanitize` antes de gravar/imprimir. Filtra `token|password|authorization|apikey|secret|bearer` etc.
+<!-- no-tmp: ok - archived security or lock contract, historical snapshot only -->
 - **Lock** `flock` em `/tmp/lovable-sync-fallback.lock` — duas execuções simultâneas não acontecem.
 - **Sem** `rm`, **sem** `pm2 restart`, **sem** `docker`, **sem** `sudo`.
 
@@ -81,7 +85,7 @@ Relatório de cada execução:
 └── acoes-executadas.md    ← cada chamada + exit
 ```
 
-No sandbox da Lovable (sem `/root/CentralDark/`) cai em `/tmp/centraldark-revisoes/`.
+No sandbox da Lovable (sem `/root/CentralDark/`) cai em `<historical-scratch-dir>/centraldark-revisoes/`.
 
 ## Checklist pra agente em conta Lovable nova
 

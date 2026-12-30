@@ -27,6 +27,7 @@ GENESIS_SOURCE = "docs/RELATORIOS/notion-sync/2026-07-03T17-29-45.md"
 GENESIS_TITLE = "Conhecimento só existe se está no repo ou no Mega Painel"
 MANIFEST_REPO_PATH = "docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json"
 SOURCE_REPO_PATH = "docs/CONSCIENCIA/APRENDIZADOS.md"
+# no-tmp: ok - historical document anchor, exact match with canonical learning ledger
 ANCHOR = "{{FILE:/tmp/pr316/aprendizados.md}}"
 BEGIN = "<!-- NEUROLINK_GLOBAL_BEGIN -->"
 END = "<!-- NEUROLINK_GLOBAL_END -->"
