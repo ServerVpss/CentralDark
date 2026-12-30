@@ -209,3 +209,39 @@ ULTIMO_PASS: "88/1 suite, independent focused1/1 e normal real."
 NEXT_CURSOR: "Persistir teste e acompanhar evento tardio natural sem alterar runtime."
 FIXED_POINT: "Fixture e normal aprovados; tarde real pendente."
 ```
+
+## CD-ADMIN-CADDY-20261230 — Admin único: estado atual e alvo
+
+**Alvo CHEFE:** Admin único → CentralDark Web App → Gateway Hermes → telemetria nativa, Grafo Vivo, Estação DOT, Gênesis, Revisão Noturna e Obsidian/BRAIN. Dez setores de infra/API são mapa de contrato, sem duplicar Gateway; ligar lacunas somente por prova. Gateway/Instinto Superior e API legada temporários até verificar consumidores; Commander comercial fora do escopo. [Infra CURRENT](../../../infra/README.md).
+
+```yaml
+MISSION_ID: "CD-ADMIN-CADDY-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "SWAP-DOMAINS-CADDY-ADMIN"
+FINDING_ID: "ADMIN-PROXY-NATIVO"
+DATA_ISO: "2026-12-30T08:04:00-03:00"
+AGENTE: "Dot/Jarvis"
+OWNER: "Hermes nativo + infraestrutura Caddy Admin"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "92e986b57ae488bf3c277adf510b9740ef136c19"
+HEAD_SHA: "8d9c380631f040d56e35611923f278254b57de1f (runtime Hermes VPS observado antes da troca)"
+BLOB_SHA: "c72a5f4dd0b2a57e08716639a795c87066092afd (base anterior admin.Caddyfile)"
+ARQUIVO: "CentralDark-Core/infra/caddy/admin.Caddyfile"
+LINHA: "roteamento integral do Admin, arquivo atual versionado"
+DESCOBERTA: "Traefik 2053 encaminhava Admin e Gateway; Caddy histórico não estava instalado; MCP administrativo já tem 9102 local."
+HIPOTESE: "Caddy Admin em porta HTTPS distinta pode preservar a mesma autenticação e destinos sem alterar motores."
+CAUSA: "CHEFE decidiu separar administração Hermes da gerência EasyPanel e migrar progressivamente o Instinto Superior."
+BASELINE_T0: "Admin=Instinto Superior; Gateway=Hermes; public_url gateway; Traefik compartilhado."
+MENOR_DELTA: "Troca de domínios aprovada; Caddy nativo 2087 restrito a Cloudflare; rotas 9119/8642/9102; retirada dos 5 routers Admin; demais hosts/serviços preservados."
+TESTE: "Caddy validate PASS; active/enabled; status 200 gateway_running true/overall ok; health 200; raiz 302; MCP/sessões/modelos 401 sem sessão; Gateway legado title 200."
+RESULTADO_T1: "Admin público servido por Caddy; Gateway legado no Traefik; nenhuma remoção DNS."
+CONTRAPROVA: "Contador nft CF-only 23→47 nos probes; zero routers Admin dedicados; health e 401 repetidos após retirar routers; demais regras Cloudflare iguais."
+EVIDENCIA_SHA256: "4a108a8fc66e36e589fe957cc98f06db17c52d8836cab319c16f858cb050d2d8"
+RECIBO: "Contabo 30/12, Cloudflare regra Admin f6cf7a8720674389907853e5737e89cb, Caddy systemd active/enabled; https://admin.centralldark.com/api/status ; https://gateway.centralldark.com/"
+STATUS: "APROVADO migração de proxy; login e MCP autenticados ainda PENDENTES"
+DEPENDENCIAS: "Reconciliar grafo-proxy, resolvedor VPS, demais consumidores dos hosts antigos antes de aposentar; Commander comercial fora do escopo."
+ULTIMO_PASS: "Admin status/health HTTP200 e 401 sem sessão após desligar routers Admin do Traefik."
+NEXT_CURSOR: "Aceite login Admin; integrar telemetria/distribuição no Hermes; mapear consumidores antes de remover domínios antigos."
+FIXED_POINT: "PENDENTE arquitetura-alvo completa; proxy Admin comprovado."
+```

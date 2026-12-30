@@ -1,5 +1,10 @@
 # API oficial — CentralDark / MultiZap
 
+## CURRENT — 30/12/2026: Admin é a superfície administrativa do Hermes
+
+Admin passa a exibir a Web App Hermes e suas APIs nativas; origem Cloudflare 2087 → Caddy nativo → 9119/8642; rotas MCP administrativas existentes → 9102. As APIs de autenticação preservam os controles existentes. O antigo Instinto Superior está temporariamente em gateway.centralldark.com no Traefik, permitindo migração orientada. `api.centralldark.com` permanece configurado nesta etapa; não concluir ausência de consumidores pelo 418 da raiz. A retirada de Gateway/API é arquitetura-alvo, ainda não executada. Commander comercial fora do escopo. [Mapa vigente infra](../../infra/README.md), [Caddy](../../infra/caddy/README.md), [checkpoint](../../apps/modulos/checkpoint/HERMES-CORE.md).
+
+
 ## Domínio oficial
 
 ```txt

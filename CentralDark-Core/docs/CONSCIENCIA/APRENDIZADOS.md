@@ -18,6 +18,14 @@ updated: 2026-08-27
 
 <!-- NEUROLINK_GLOBAL_END -->
 
+<!-- CD-ADMIN-CADDY-20261230 -->
+## Aprendizado — migrar proxy sem duplicar motor (30/12/2026)
+
+CHEFE decidiu: Admin único para Hermes, Caddy isolado no domínio Admin e Traefik preservado nos demais. Prova: trocar os dois domínios via proxy, mudar public_url do Hermes e reiniciar uma vez; depois Caddy com certificado existente e portas reais, reproduzir autenticação (401), validar local e público (status/health 200), mudar somente a regra Cloudflare Admin para 2087 restrita à Cloudflare e retirar os cinco routers antigos mantendo services compartilhados. 418 na raiz não prova ausência de consumidores. Sempre atualizar README/configuração/checkpoint/aprendizados/lembranças no mesmo commit e confirmar runtime; não extrapolar health para login ou efeito MCP. [Infra CURRENT](../../infra/README.md) · [Caddy](../../infra/caddy/README.md) · [checkpoint](../../apps/modulos/checkpoint/HERMES-CORE.md).
+<!-- /CD-ADMIN-CADDY-20261230 -->
+
+
+
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 ## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
 

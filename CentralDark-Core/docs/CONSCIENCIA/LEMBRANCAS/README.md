@@ -7,6 +7,11 @@ updated: 2026-08-21
 
 # 🧠 Lembranças — memória cruzada antes da próxima passagem
 
+<!-- CD-ADMIN-CADDY-20261230 -->
+**Lembrança prioritária CHEFE (30/12/2026):** Admin único, somente Caddy para Admin já comprovado, Hermes único; Gateway antigo preserva Instinto Superior para migração e API legada ainda não excluída. Recuperar [infra CURRENT](../../../infra/README.md), [aprendizado](../APRENDIZADOS.md#aprendizado--migrar-proxy-sem-duplicar-motor-30122026) e [checkpoint](../../../apps/modulos/checkpoint/HERMES-CORE.md). Atualizar configuração/README/dependências/checkpoint/aprendizado/lembranças no mesmo commit em cada alteração material; não confundir 200/401 com login ou operação autenticada.
+<!-- /CD-ADMIN-CADDY-20261230 -->
+
+
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 **Lembrança prioritária do CHEFE (14/12/2026) — distribuição e custo:** recuperar [RULES — escopo de distribuição e CI](../../../RULES.md#escopo-de-distribuição-e-ci-da-centraldark-14122026) e [aprendizado correspondente](../APRENDIZADOS.md#aprendizado--distinguir-runtime-linux-desktop-e-mobile-14122026). Windows: aplicativo completo e instalador unificado; Linux: Hermes, gateway, scripts e runtime, sem Desktop GUI; macOS Desktop: SKIP; iOS/iPhone, Android e clientes móveis pertinentes preservados, inclusive runner macOS indispensável ao iOS, sem Blacksmith. Runner próprio nas rotas confiáveis e GitHub-hosted elegível como fallback. Não inventar verde, artefato, feed ou teste. Ordem CHEFE: governança → Olympus #2275 → instalador (fio #2199/#2243/#2285/#2291/#2296) → contraprova Codex do candidato exato → MAIN e readback. [RASTRO](https://github.com/ServerVpss/CentralDark/pull/2275#issuecomment-7694453039) e [HUD #1977](https://github.com/ServerVpss/CentralDark/pull/1977#issuecomment-7694466814). Recuperar último PASS, roadmap, checkpoint e NEXT_CURSOR; não apagar pendências anteriores. Decisão registrada, implantação a comprovar.
 <!-- /CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->

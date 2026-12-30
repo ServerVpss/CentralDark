@@ -1,5 +1,10 @@
 # CentralDark Desktop Commander persistence
 
+## CURRENT — Caddy Admin (30/12/2026)
+
+[caddy.service](caddy.service) corresponde à unidade ativa/enabled Contabo, com DynamicUser, credenciais TLS carregadas do host, configuração [Caddy](../caddy/README.md). Não ocupa 80/443 do Traefik; porta 2087 restrita ao Cloudflare. `systemctl reload caddy` para alteração validada; não reiniciar Hermes por mudança de proxy.
+
+
 These units keep the VPS Remote Desktop Commander bridge online.
 
 The canonical account model is `MULTI_ACCOUNT_ISOLATED_HOME`: one Remote Desktop Commander process per account profile, each with an isolated `HOME`, device state, systemd unit and watchdog. The profiles share the same CentralDark owner/control plane but never share refresh-token state.
