@@ -79,16 +79,7 @@ vi.mock('@hermes/plugin-sdk', async importOriginal => {
 
   return {
     ...sdk,
-    host: {
-      ...sdk.host,
-      deleteProfile: vi.fn(),
-      ensureAgent,
-      notify,
-      notifyError,
-      requestProfile,
-      warmAgent,
-      warmProfile
-    },
+    host: { ...sdk.host, deleteProfile: vi.fn(), ensureAgent, notify, notifyError, requestProfile, warmAgent, warmProfile },
     // The plugin bundle normally lands via `ctx.i18n.register` at load, so
     // without this every localized label in the row renders empty.
     usePluginI18n: () => translateBotsIn('en')
@@ -146,8 +137,7 @@ describe('remote Bot Chat status', () => {
 
   async function liveStudio() {
     const actions = await vi.importActual<typeof RosterActions>('./roster-actions')
-    const { clearAllSessionStates, publishSessionState, recordSessionEventScope } =
-      await import('@/store/session-states')
+    const { clearAllSessionStates, publishSessionState, recordSessionEventScope } = await import('@/store/session-states')
     const { createClientSessionState } = await import('@/lib/chat-runtime')
     const latest = vi.spyOn(sessionsApi, 'getSessionMessages').mockRejectedValue(new Error('No transcript available'))
     const unbind = actions.bindRosterReads()
@@ -543,19 +533,7 @@ describe('remote Bot Chat status', () => {
     }
   })
 
-  const refreshCases = [
-    'paint',
-    'miss',
-    'working',
-    'late',
-    'partial',
-    'idle',
-    'seen',
-    'split',
-    'early',
-    'socket',
-    'retry'
-  ]
+  const refreshCases = ['paint', 'miss', 'working', 'late', 'partial', 'idle', 'seen', 'split', 'early', 'socket', 'retry']
   it.each(refreshCases)('refreshes focused chat only through the reply on screen (%s)', async status => {
     const { dispose, publish, trackInboundActivity } = await liveStudio()
     const { DEFAULT_SESSION_HYDRATION_TIMEOUT_MS, host } = await import('@hermes/plugin-sdk')
@@ -1214,28 +1192,25 @@ describe('remote Bot Chat status', () => {
     }
   })
 
-  it.each(['working', undefined] as const)(
-    'does not re-light a reply read between polls (last turn: %s)',
-    async turn => {
-      const actions = await vi.importActual<typeof RosterActions>('./roster-actions')
-      vi.mocked(openBotCanonicalChat).mockResolvedValue({ registryId: 'shared', openedId: 'shared' })
-      requestProfile.mockResolvedValue({ profiles: [peer(3)], sessions: [] })
-      const running = { ...peer(2), remoteTurn: turn }
-      try {
-        actions.trackInboundActivity([peer(1)])
-        actions.trackInboundActivity([running])
-        expect(await actions.openRosterBot(running)).toBe(true)
-        actions.trackInboundActivity([peer(3)])
-        expect($unreadFinishedMarkers.get().research).toBeUndefined()
-        actions.trackInboundActivity([peer(4)])
-        expect($unreadFinishedMarkers.get().research).toHaveLength(1)
-      } finally {
-        rosterWatermarks.clear()
-        $unreadFinishedSessionIds.set([])
-        $unreadFinishedMarkers.set({})
-      }
+  it.each(['working', undefined] as const)('does not re-light a reply read between polls (last turn: %s)', async turn => {
+    const actions = await vi.importActual<typeof RosterActions>('./roster-actions')
+    vi.mocked(openBotCanonicalChat).mockResolvedValue({ registryId: 'shared', openedId: 'shared' })
+    requestProfile.mockResolvedValue({ profiles: [peer(3)], sessions: [] })
+    const running = { ...peer(2), remoteTurn: turn }
+    try {
+      actions.trackInboundActivity([peer(1)])
+      actions.trackInboundActivity([running])
+      expect(await actions.openRosterBot(running)).toBe(true)
+      actions.trackInboundActivity([peer(3)])
+      expect($unreadFinishedMarkers.get().research).toBeUndefined()
+      actions.trackInboundActivity([peer(4)])
+      expect($unreadFinishedMarkers.get().research).toHaveLength(1)
+    } finally {
+      rosterWatermarks.clear()
+      $unreadFinishedSessionIds.set([])
+      $unreadFinishedMarkers.set({})
     }
-  )
+  })
 
   it('does not call an unknown chat a draft or preview the newest unrelated session', () => {
     const bot: RosterRow = {
@@ -1345,31 +1320,12 @@ describe('the row delegates the open and claims no activation authority', () => 
     expect(openRosterBot.mock.calls).toEqual([[bot, { intent: 'in-place' }]])
   })
 
-  it.each([{ metaKey: true }, { ctrlKey: true }])(
-    'modifier click %j opens the Bot Chat as a stacked tab',
-    modifiers => {
-      const bot = { connectionId: 'local', name: 'research' } as RosterRow
+  it.each([{ metaKey: true }, { ctrlKey: true }])('modifier click %j opens the Bot Chat as a stacked tab', modifiers => {
+    const bot = { connectionId: 'local', name: 'research' } as RosterRow
 
-      fireEvent.click(renderRow(bot), modifiers)
+    fireEvent.click(renderRow(bot), modifiers)
 
-      expect(openRosterBot.mock.calls).toEqual([[bot, { intent: 'tab' }]])
-    }
-  )
-
-  it('never resolves a remote default into the same-named local bot', async () => {
-    const bot = {
-      connectionId: 'mac-mini',
-      connectionLabel: 'Mac Mini',
-      name: 'default',
-      remoteSource: true,
-      sourceScoped: true
-    } as RosterRow
-
-    fireEvent.click(renderRow(bot))
-
-    expect(ensureAgent).not.toHaveBeenCalled()
-    expect(openRosterBot.mock.calls[0][0].connectionId).toBe('mac-mini')
-    expect(notifyError).not.toHaveBeenCalled()
+    expect(openRosterBot.mock.calls).toEqual([[bot, { intent: 'tab' }]])
   })
 })
 
@@ -1535,17 +1491,8 @@ describe('age label reflects the last worker run, not only the last conversation
 it('offers Disband for a Desktop-run group chat, matching its header action', async () => {
   const onDisband = vi.fn()
   const members = [{ name: 'builder' }]
-  render(
-    <GroupRow
-      active={false}
-      group="Local team"
-      members={members}
-      needsYou={false}
-      onDisband={onDisband}
-      onNewSection={noop}
-      onOpen={noop}
-    />
-  )
+  render(<GroupRow active={false} group="Local team" members={members} needsYou={false}
+    onDisband={onDisband} onNewSection={noop} onOpen={noop} />)
   fireEvent.contextMenu(screen.getByRole('button', { name: /Local team,/ }))
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Disband' }))
   expect(onDisband).toHaveBeenCalledExactlyOnceWith({ name: 'Local team', members })

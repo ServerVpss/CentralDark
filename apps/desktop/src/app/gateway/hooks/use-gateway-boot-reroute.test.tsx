@@ -169,9 +169,6 @@ beforeEach(() => {
   $profiles.set([])
   $sessionTiles.set([])
   vi.useFakeTimers()
-  // The fake WebSocket owns transport in these tests. Opportunistic HTTP reads
-  // must not send the synthetic route or its request data to an outside host.
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(null, { status: 404 }))
   FakeWebSocket.mode = 'open'
   FakeWebSocket.instances = []
   FakeWebSocket.pingMode = 'pong'

@@ -92,7 +92,10 @@ if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
 const feedChannel = channel === 'canary' || channel === 'light-canary' ? 'canary' : 'stable'
 const macFeed = channelRequest ? null : feedContract.darwinFeed(feedChannel, light)
 const publicUrl = feedContract.feedBaseUrl(process.env.CLOUDFLARE_R2_PUBLIC_URL)
-const linuxFeed = channelRequest || light ? null : feedContract.linuxFeed(feedChannel, 'x64')
+// Only Canaries publish a Light AppImage feed; a stable Light would poll one that doesn't exist.
+const linuxFeed = channelRequest || (light && feedChannel !== 'canary')
+  ? null
+  : feedContract.linuxFeed(feedChannel, 'x64', light)
 const autoUpdateFeed = sideloadAutoUpdateFeed({
   tag: process.env.HERMES_PAYLOAD_TAG,
   store,
@@ -106,10 +109,7 @@ const autoUpdateFeed = sideloadAutoUpdateFeed({
 module.exports = {
   electronVersion,
   appId,
-  // Visible Windows branding stays separate from bootstrap metadata and install identity.
-  productName: (process.env.HERMES_PREPARED_TARGET?.split('-')[0] || process.platform) === 'win32'
-    ? 'CENTRAL DARK'
-    : displayName,
+  productName: displayName,
   executableName: displayName,
   protocols: [
     {
@@ -138,10 +138,9 @@ module.exports = {
       ],
   extraMetadata: {
     name: appNamePascal,
-    // Electron bootstrap reads package.productName before main.ts. Keep the
-    // shipped stable default, but isolate nonstable userData from first access.
-    // A stable-branded channel has no token and keeps stable's userData.
-    ...((channelRequest && token) || appNamePascal !== artifactNamePascal ? { productName: displayName } : {}),
+    // Electron reads productName before main.ts pins userData. Only stable
+    // full Desktop (including Store and stable branding) should use Hermes.
+    ...(light || (channelRequest && token) || appNamePascal !== artifactNamePascal ? { productName: displayName } : {}),
     desktopName: appId
   },
   directories: {
@@ -288,7 +287,9 @@ module.exports = {
     extraResources: [
       { from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' },
       { from: 'scripts/stage-msix-update.ps1', to: 'stage-msix-update.ps1' },
-      ...(autoUpdateFeed ? [{ from: 'build/Update.appinstaller', to: 'Update.appinstaller' }] : [])
+      ...(autoUpdateFeed ? [{ from: 'build/Update.appinstaller', to: 'Update.appinstaller' }] : []),
+      // Still packed: Light unpacks it outside the app folder (electron/light-tools.ts).
+      ...(light ? [{ from: 'build/portable-git.sfx', to: 'portable-git.sfx' }] : [])
     ],
     ...windowsSigning()
   },
@@ -298,7 +299,7 @@ module.exports = {
     // the out-of-store ATS-cert identity.
     identityName: store ? mustStoreMsix(storeMsixWhenStore).identityName : msixAppIdWithOrg,
     applicationId: appNamePascal,
-    displayName: 'CENTRAL DARK',
+    displayName,
     publisher: store ? mustStoreMsix(storeMsixWhenStore).publisher : OUT_OF_STORE_PUBLISHER,
     publisherDisplayName: store ? mustStoreMsix(storeMsixWhenStore).publisherDisplayName : 'Nous Research',
     // The native quad is the build time (scripts/msix-shared.mjs::nativeQuad),

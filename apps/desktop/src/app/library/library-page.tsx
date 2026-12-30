@@ -1,7 +1,7 @@
 import './library.css'
 
 import { type ComponentProps, type ReactNode, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -25,7 +25,6 @@ import { ImageGrid, ItemTable, Pager } from './library-collections'
 import { useLibraryCopy } from './library-copy'
 import { ImageLightbox, ImagePreview } from './library-image-view'
 import { MarkdownPreviewView } from './library-markdown-view'
-import { RovLibraryPage } from './rov-library-page'
 import { useItemIndex } from './use-item-index'
 
 const IMAGE_PAGE = 24
@@ -223,13 +222,6 @@ function LibraryState({ body, error, loading, noMatches, onRetry, shown }: Libra
  *  stage with the current kind, an image's preview on the stage and its full-window view. It paints
  *  from the shared item index (store/item-index.ts), so a revisit shows the last list at once. */
 export function LibraryPage(props: ComponentProps<'section'>) {
-  const { search } = useLocation()
-  return new URLSearchParams(search).get('tab') === 'rov'
-    ? <RovLibraryPage {...props} />
-    : <LibraryItemsPage {...props} />
-}
-
-function LibraryItemsPage(props: ComponentProps<'section'>) {
   const { t } = useI18n()
   const copy = useLibraryCopy()
   const navigate = useNavigate()
@@ -432,8 +424,8 @@ function LibraryItemsPage(props: ComponentProps<'section'>) {
               tabs={
                 <PageTabs
                   label={t.simplifiedAgents.library}
-                  onChange={id => id === 'rov' ? navigate('/artifacts?tab=rov') : selectTab(id as ArtifactFilter)}
-                  tabs={[...tabItems, { id: 'rov', label: 'ROV Livraria', meta: null }]}
+                  onChange={id => selectTab(id as ArtifactFilter)}
+                  tabs={tabItems}
                   value={tab}
                 />
               }

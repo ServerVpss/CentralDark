@@ -13,7 +13,7 @@ import { ErrorState } from '@/components/ui/error-state'
 import { SearchField } from '@/components/ui/search-field'
 import { useI18n } from '@/i18n'
 import { ChevronDown } from '@/lib/icons'
-import { LOCAL_MACHINE_LABEL, qualifiedAgentLabel } from '@/lib/machine-label'
+import { qualifiedAgentLabel } from '@/lib/machine-label'
 import { $lastRoster } from '@/plugins/hermes-bots/data'
 import { useBots } from '@/plugins/hermes-bots/i18n'
 import type { RosterRow } from '@/plugins/hermes-bots/types'
@@ -107,20 +107,6 @@ function RosterFailure({ error, onRetry }: { error: unknown; onRetry: () => void
   )
 }
 
-/** Only the built-in local machine name is localized; stored names and routing stay untouched. */
-function useAgentGatewayLabel() {
-  const { t } = useI18n()
-  const registry = useStore($connectionsRegistry)
-
-  return (agent: SimplifiedAgent) => {
-    const registered = registry?.connections.find(connection => connection.id === agent.connectionId)
-    const localMachine =
-      agent.connectionId === 'local' || agent.connectionKind === 'local' || registered?.kind === 'local'
-
-    return localMachine && agent.gateway === LOCAL_MACHINE_LABEL ? t.commandCenter.thisDevice : agent.gateway
-  }
-}
-
 interface AgentRowsProps {
   agents: readonly SimplifiedAgent[]
   isDefault: (agent: SimplifiedAgent) => boolean
@@ -145,7 +131,6 @@ function agentTabHref(agent: SimplifiedAgent, search: string) {
 /** "N AGENTS" and one row per agent: tinted tile, name, DEFAULT chip (895:9473). */
 function AgentRows({ agents, isDefault, selected }: AgentRowsProps) {
   const { t } = useI18n()
-  const gatewayLabel = useAgentGatewayLabel()
   const navigate = useNavigate()
   const { search } = useLocation()
 
@@ -154,7 +139,7 @@ function AgentRows({ agents, isDefault, selected }: AgentRowsProps) {
       <PageSidebarCaption>{t.agents.agentsCount(agents.length)}</PageSidebarCaption>
       {agents.map(agent => (
         <PageSidebarRow
-          aria-label={qualifiedAgentLabel(agent.label, gatewayLabel(agent))}
+          aria-label={qualifiedAgentLabel(agent.label, agent.gateway)}
           current={selected?.(agent)}
           key={agent.id}
           onClick={() => navigate(agentTabHref(agent, search))}
@@ -206,7 +191,6 @@ interface AgentDirectoryGridProps extends Omit<AgentRowsProps, 'selected'> {
  *  plain "Default · " prefix, and trailing chevron. */
 function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryGridProps) {
   const { t } = useI18n()
-  const gatewayLabel = useAgentGatewayLabel()
   const navigate = useNavigate()
   const { search } = useLocation()
 
@@ -215,12 +199,11 @@ function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryG
       <div className="agent-directory-grid">
         {agents.map(agent => {
           const defaultAgent = isDefault(agent)
-          const gateway = gatewayLabel(agent)
-          const subtitle = defaultAgent ? `${t.profiles.defaultBadge} · ${gateway}` : gateway
+          const subtitle = defaultAgent ? `${t.profiles.defaultBadge} · ${agent.gateway}` : agent.gateway
 
           const card = (
             <button
-              aria-label={qualifiedAgentLabel(agent.label, gateway)}
+              aria-label={qualifiedAgentLabel(agent.label, agent.gateway)}
               className="agent-directory-card"
               draggable={onNewSection ? true : undefined}
               key={agent.id}
@@ -391,7 +374,6 @@ function NewSectionButton() {
 export function AgentDirectory({ onClose }: { onClose: () => void }) {
   const { t } = useI18n()
   const copy = useAgentDirectoryCopy()
-  const gatewayLabel = useAgentGatewayLabel()
   const frame = usePageFrameCopy()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -433,9 +415,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
   }
 
   const needle = query.trim().toLocaleLowerCase()
-  const visible = agents.filter(agent =>
-    `${agent.label} ${agent.gateway} ${gatewayLabel(agent)}`.toLocaleLowerCase().includes(needle)
-  )
+  const visible = agents.filter(agent => `${agent.label} ${agent.gateway}`.toLocaleLowerCase().includes(needle))
 
   return (
     <Panel contentClassName="agent-directory page-stage" hideClose onClose={onClose}>
@@ -459,7 +439,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
           />
         )}
         <div className="agent-directory-sections">
-          <PageSection meta={visible.length} title={copy.yourAgents}>
+          <PageSection meta={visible.length} title="Your agents">
             {visible.length === 0 ? (
               <PanelEmpty title={t.commandCenter.noResults} />
             ) : sectionsOf ? (
@@ -468,19 +448,19 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
               <AgentDirectoryGrid agents={visible} isDefault={isDefault} />
             )}
           </PageSection>
-          <PageSection title={copy.allAgents}>
+          <PageSection title="All agents">
             <PageCard>
               <div className="agent-directory-shared-row">
                 <div className="agent-directory-card-copy">
-                  <span className="agent-directory-card-name">{copy.sharedAccountsTitle}</span>
-                  <span className="agent-directory-card-meta">{copy.sharedAccountsDescription}</span>
+                  <span className="agent-directory-card-name">AI accounts &amp; keys</span>
+                  <span className="agent-directory-card-meta">Shared by all your agents. Managed in Settings.</span>
                 </div>
                 <button
                   className="agent-directory-settings-link"
                   onClick={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}
                   type="button"
                 >
-                  {copy.openInSettings}
+                  Open in Settings
                 </button>
               </div>
             </PageCard>

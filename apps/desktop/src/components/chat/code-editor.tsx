@@ -9,6 +9,7 @@ import { tryFormatJson } from '@/lib/json-format'
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/themes/context'
 
+import { keepLineEndings } from './code-editor-line-endings'
 import { githubEditorTheme } from './code-editor-theme'
 
 type FormatOutcome = { ok: true } | { ok: false; error: string }
@@ -63,6 +64,10 @@ interface CodeEditorProps {
   /** Fires with the primary cursor offset whenever the selection moves. */
   onCursorChange?: (pos: number) => void
   onSave?: () => void
+  /** Mod-Enter, in a host where that differs from Mod-S. Falls back to `onSave`. */
+  onSaveAndClose?: () => void
+  /** Soft-wrap long lines in a pane editor. `framed` editors always wrap. */
+  wrap?: boolean
 }
 
 // Focus treatment for the active range: a subtle wash on its lines, and
@@ -107,7 +112,7 @@ function baseName(filePath: string): string {
 const MONO_FONT = 'var(--font-mono)'
 const ROW_HEIGHT = '1.25rem'
 const CODE_SIZE = '0.7rem'
-const GUTTER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, transparent)'
+const GUTTER_COLOR = 'color-mix(in oklab, var(--dt-muted-foreground) 55%, transparent)'
 
 const LAYOUT_THEME = EditorView.theme({
   '&': {
@@ -126,8 +131,9 @@ const LAYOUT_THEME = EditorView.theme({
     paddingBottom: '0',
     paddingTop: '0'
   },
+  // Pinned while the code scrolls sideways beneath it, so it has to mask it.
   '.cm-gutters': {
-    backgroundColor: 'transparent',
+    backgroundColor: 'var(--ui-editor-surface-background)',
     border: 'none',
     color: GUTTER_COLOR,
     fontFamily: MONO_FONT,
@@ -173,8 +179,9 @@ const FRAMED_THEME = EditorView.theme({
 // numbers, history, selection, bracket matching, syntax highlighting. No fold
 // gutter, autocomplete, or active-line chrome, so it reads like the preview it
 // replaces. It owns its own buffer; the parent tracks dirty via `onChange` and
-// resets by remounting. ⌘/Ctrl+S and ⌘/Ctrl+Enter save; Esc cancels; the app's
-// light/dark mode is followed live without losing the cursor.
+// resets by remounting. ⌘/Ctrl+S and ⌘/Ctrl+Enter save (a host can tell them
+// apart with `onSaveAndClose`); Esc cancels; the app's light/dark mode is followed
+// live without losing the cursor.
 export function CodeEditor({
   apiRef,
   className,
@@ -188,13 +195,16 @@ export function CodeEditor({
   onChange,
   onCursorChange,
   onFormatJsonError,
-  onSave
+  onSave,
+  onSaveAndClose,
+  wrap = false
 }: CodeEditorProps) {
-  const { resolvedMode } = useTheme()
+  const { renderedMode } = useTheme()
   const hostRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const languageConf = useRef(new Compartment())
   const themeConf = useRef(new Compartment())
+  const wrapConf = useRef(new Compartment())
   const highlightConf = useRef(new Compartment())
   const editableConf = useRef(new Compartment())
   const onCancelRef = useRef(onCancel)
@@ -202,12 +212,14 @@ export function CodeEditor({
   const onCursorChangeRef = useRef(onCursorChange)
   const onFormatJsonErrorRef = useRef(onFormatJsonError)
   const onSaveRef = useRef(onSave)
+  const onSaveAndCloseRef = useRef(onSaveAndClose)
   const formatJsonRef = useRef(formatJson)
   onCancelRef.current = onCancel
   onChangeRef.current = onChange
   onCursorChangeRef.current = onCursorChange
   onFormatJsonErrorRef.current = onFormatJsonError
   onSaveRef.current = onSave
+  onSaveAndCloseRef.current = onSaveAndClose
   formatJsonRef.current = formatJson
 
   // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- legitimate non-atom ref write (see eslint rule comment)
@@ -218,12 +230,22 @@ export function CodeEditor({
       return
     }
 
-    const isDark = resolvedMode === 'dark'
+    // The surface the theme actually painted, not the stored light/dark pref: a
+    // palette can render dark while the mode says light (renderedModeFor in
+    // themes/context), and the editor's token colours must match the surface.
+    const isDark = renderedMode === 'dark'
 
     const save = () => {
       onSaveRef.current?.()
 
       return true
+    }
+
+    const saveAndClose = () => {
+      const run = onSaveAndCloseRef.current ?? onSaveRef.current
+      run?.()
+
+      return Boolean(run)
     }
 
     const runFormatJson = () => {
@@ -236,21 +258,25 @@ export function CodeEditor({
       return true
     }
 
+    const lineEndings = keepLineEndings(initialValue)
+
     const state = EditorState.create({
       doc: initialValue,
       extensions: [
         // Gutter only outside framed mode — framed prose reads better flush.
         ...(framed ? [] : [lineNumbers()]),
         history(),
+        lineEndings.extension,
         drawSelection(),
         indentOnInput(),
         bracketMatching(),
         keymap.of([
+          // Ahead of the default keymap, whose own Mod-Enter inserts a blank line and would win.
+          { key: 'Mod-Enter', run: saveAndClose },
           ...defaultKeymap,
           ...historyKeymap,
           indentWithTab,
           { key: 'Mod-s', preventDefault: true, run: save },
-          { key: 'Mod-Enter', preventDefault: true, run: save },
           ...(formatJson ? [{ key: 'Mod-Shift-f', preventDefault: true, run: runFormatJson }] : []),
           {
             key: 'Escape',
@@ -271,7 +297,7 @@ export function CodeEditor({
         editableConf.current.of(EditorState.readOnly.of(disabled)),
         EditorView.updateListener.of(update => {
           if (update.docChanged) {
-            onChangeRef.current(update.state.doc.toString())
+            onChangeRef.current(lineEndings.read(update.state))
           }
 
           if (update.selectionSet || update.docChanged) {
@@ -281,12 +307,15 @@ export function CodeEditor({
         LAYOUT_THEME,
         // Standalone edits (SOUL.md, skills, memories) are prose, not code —
         // wrap long lines instead of scrolling horizontally, and drop the gutter
-        // inset. Pane previews stay flush/scrolling to mirror their SourceView.
-        ...(framed ? [EditorView.lineWrapping, FRAMED_THEME] : [])
+        // inset. Pane editors wrap only when their SourceView does (`wrap`).
+        wrapConf.current.of(framed || wrap ? EditorView.lineWrapping : []),
+        ...(framed ? [FRAMED_THEME] : [])
       ]
     })
 
     const view = new EditorView({ parent: host, state })
+    // Keeps that mask filled under window glass (`[data-glass-opaque]` in styles.css).
+    view.dom.querySelector('.cm-gutters')?.setAttribute('data-glass-opaque', '')
     viewRef.current = view
 
     if (apiRef) {
@@ -350,9 +379,16 @@ export function CodeEditor({
 
   useEffect(() => {
     viewRef.current?.dispatch({
-      effects: themeConf.current.reconfigure(githubEditorTheme(resolvedMode === 'dark'))
+      effects: themeConf.current.reconfigure(githubEditorTheme(renderedMode === 'dark'))
     })
-  }, [resolvedMode])
+  }, [renderedMode])
+
+  // A rename in place (notes.txt → notes.ts) changes `wrap` under a mounted editor.
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: wrapConf.current.reconfigure(framed || wrap ? EditorView.lineWrapping : [])
+    })
+  }, [framed, wrap])
 
   const highlightFrom = highlight?.from
   const highlightTo = highlight?.to

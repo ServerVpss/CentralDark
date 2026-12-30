@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - name: Select up to ten exact compatible official changes
         id: plan
-        run: python3 scripts/ci/centraldark_upstream_sync.py plan --base "$GITHUB_SHA"
+        run: python3 CentralDark-Core/scripts/auto-sync/centraldark_upstream_sync.py plan --base "$GITHUB_SHA"
 
   test:
     needs: plan
@@ -65,7 +65,7 @@ jobs:
           SOURCE: ${{ needs.plan.outputs.source }}
           TREE: ${{ needs.plan.outputs.tree }}
           TEST_PYTHON: ${{ steps.pm.outputs.python-path }}
-        run: python3 scripts/ci/centraldark_upstream_sync.py test --base "$BASE" --source "$SOURCE" --tree "$TREE" --python "$TEST_PYTHON"
+        run: python3 CentralDark-Core/scripts/auto-sync/centraldark_upstream_sync.py test --base "$BASE" --source "$SOURCE" --tree "$TREE" --python "$TEST_PYTHON"
 
   publish:
     needs: [plan, test]
@@ -85,4 +85,4 @@ jobs:
           BASE: ${{ needs.plan.outputs.base }}
           SOURCE: ${{ needs.plan.outputs.source }}
           TREE: ${{ needs.plan.outputs.tree }}
-        run: python3 scripts/ci/centraldark_upstream_sync.py publish --base "$BASE" --source "$SOURCE" --tree "$TREE"
+        run: python3 CentralDark-Core/scripts/auto-sync/centraldark_upstream_sync.py publish --base "$BASE" --source "$SOURCE" --tree "$TREE"

@@ -42,18 +42,11 @@ concurrency:
 jobs:
   venv-holder-e2e:
     name: venv-holder live E2E (windows-latest)
-    runs-on: windows-2025
+    runs-on: blacksmith-32vcpu-windows-2025
     timeout-minutes: 25
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Checkout code
-        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           # The stable caller dispatches on the candidate tag; github.sha is
           # the exact candidate commit there and the head SHA everywhere else.
@@ -115,7 +108,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem').LongPathsEnabled
 
-      - name: Run PM long-path live E2E with long paths off (#130242)
+      - name: Run long-path live E2E with long paths off (#130242, #165574)
         # The test first asserts RtlAreLongPathsEnabled() is false in its own
         # process, so this step cannot pass if the step above did not take.
         # ``-m`` replaces pyproject's addopts, which deselect ``integration``.
@@ -123,4 +116,5 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          bash scripts/run_tests.sh tests/pm/test_long_paths_windows_live.py -- -m "platforms and integration" -v
+          bash scripts/run_tests.sh tests/pm/test_long_paths_windows_live.py \
+            tests/gateway/test_native_media_long_paths_windows_live.py -- -m "platforms and integration" -v

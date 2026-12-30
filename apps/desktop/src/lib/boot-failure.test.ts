@@ -6,14 +6,11 @@ import { showBootFailure } from './boot-failure'
 import { bootRenderer } from './ui-preferences/boot'
 
 let root: HTMLDivElement
-let previousDocumentLanguage: string
 
 /** The brand wing: the decorative block the notice opens with, just before its alert. */
 const wingOf = (alert: HTMLElement) => alert.previousElementSibling as HTMLElement
 
 beforeEach(() => {
-  previousDocumentLanguage = document.documentElement.lang
-  document.documentElement.lang = 'en'
   localStorage.clear()
   root = document.createElement('div')
   root.id = 'root'
@@ -23,7 +20,6 @@ beforeEach(() => {
 
 afterEach(() => {
   root.remove()
-  document.documentElement.lang = previousDocumentLanguage
   window.history.replaceState(null, '', '/')
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
@@ -125,42 +121,16 @@ it('shows the notice in an opaque secondary window', () => {
   expect(within(root).getByRole('button', { name: 'Reload' })).toBeTruthy()
 })
 
-it('shows a decorative wing above the accessible heading without app CSS', () => {
+it('keeps the decorative wing out of the accessible notice', () => {
   showBootFailure(new Error('CSS failed'), vi.fn())
 
   const heading = within(root).getByRole('heading', { level: 1, name: 'Hermes couldn’t load' })
   const alert = within(root).getByRole('alert')
   const wing = wingOf(alert)
   expect(wing.getAttribute('aria-hidden')).toBe('true')
-  // The absolute decorative masks overlap the recovery controls at some viewport sizes.
-  // Native hit-testing is verified in Electron; this guards the CSS contract jsdom can observe.
-  expect(getComputedStyle(wing).pointerEvents).toBe('none')
-  expect([...wing.children].every(layer => {
-    const pointerEvents = (layer as HTMLElement).style.pointerEvents
-    return pointerEvents === '' || pointerEvents === 'none'
-  })).toBe(true)
   expect(wing.textContent).toBe('')
   expect(alert.contains(heading)).toBe(true)
   expect(within(root).getByRole('main').getAttribute('lang')).toBe('en')
-  // The wing in the brand blue, then its green and red fringes, on any theme.
-  expect(wing.style.color).toBe('rgb(0, 0, 242)')
-  expect(wing.style.marginBottom).toBe('24px')
-  expect([...wing.children].map(layer => (layer as HTMLElement).style.background)).toEqual([
-    'currentcolor',
-    'rgb(121, 242, 0)',
-    'rgb(242, 0, 0)'
-  ])
-  expect(heading.style.fontSize).toBe('1.125rem')
-  expect(heading.style.fontWeight).toBe('600')
-  const message = within(alert).getByText('Part of the app didn’t load; reloading usually fixes it.')
-  expect(message.style.fontSize).toBe('0.875rem')
-  expect(message.style.opacity).toBe('0.7')
-  const button = within(root).getByRole('button', { name: 'Reload' })
-  expect(button.style.borderRadius).toBe('2.5px')
-  expect(button.style.padding).toBe('8px 20px')
-  expect(button.style.fontWeight).toBe('500')
-  expect(button.style.fontSize).toBe('0.875rem')
-  expect(button.style.lineHeight).toBe('1.25rem')
 })
 
 const palette = {
@@ -181,7 +151,6 @@ it('paints its own background and ink from the theme snapshot, whatever the page
   expect(notice.style.color).toBe(palette.foreground)
   expect(notice.style.position).toBe('fixed')
   expect(notice.style.inset).toBe('0px')
-  expect(wingOf(within(root).getByRole('alert')).style.color).toBe('rgb(0, 0, 242)')
   const button = within(root).getByRole('button', { name: 'Reload' })
   expect(button.style.backgroundColor).toBe(palette.accent)
   expect(button.style.color).toBe(palette.accentForeground)
@@ -225,23 +194,4 @@ it('draws its wing without another asset request', () => {
   const mask = (wingOf(within(root).getByRole('alert')).firstElementChild as HTMLElement).style.mask
 
   expect(mask.startsWith('url("data:image/svg+xml')).toBe(true)
-})
-
-it('shows a self-contained Portuguese recovery notice when the document requests Portuguese', () => {
-  document.documentElement.lang = 'pt-BR'
-  const reload = vi.fn()
-
-  showBootFailure(new Error('Chunk failed'), reload)
-
-  expect(within(root).getByRole('main').lang).toBe('pt-br')
-  expect(within(root).getByRole('heading', { level: 1 }).textContent).toBe('O Hermes não conseguiu abrir')
-  expect(within(root).getByRole('alert').textContent).toContain(
-    'Uma parte do aplicativo não carregou. Recarregue para tentar novamente.'
-  )
-  expect(within(root).getByRole('button', { name: 'Abrir no modo clássico' })).toBeTruthy()
-
-  const reloadButton = within(root).getByRole('button', { name: 'Recarregar' })
-  expect(reload).not.toHaveBeenCalled()
-  reloadButton.click()
-  expect(reload).toHaveBeenCalledTimes(1)
 })

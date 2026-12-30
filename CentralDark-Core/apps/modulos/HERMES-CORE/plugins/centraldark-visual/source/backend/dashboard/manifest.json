@@ -1,0 +1,6 @@
+{
+  "name": "centraldark-visual",
+  "label": "CentralDark · Sala de Controle",
+  "api": "plugin_api.py",
+  "version": "1.0.0"
+}

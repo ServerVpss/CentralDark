@@ -1,4 +1,4 @@
-import type { InlineCopyDictionary } from '@/i18n'
+import type { BundledLocale } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
 import type { PortalSidebarStyle } from '@/store/portal-sidebar-style'
 
@@ -13,7 +13,7 @@ export interface AppearanceThemeCopy {
   sidebarViews: Record<PortalSidebarStyle, Row>
 }
 
-const COPY: InlineCopyDictionary<AppearanceThemeCopy> = {
+const COPY: Record<BundledLocale, AppearanceThemeCopy> = {
   en: {
     colorMode: ['Color mode', 'Use light or dark colors, or follow your system setting.'],
     accent: ['Accent', 'Set the color for highlights and selected controls.'],

@@ -232,8 +232,7 @@ describe.each([
         )
 
         const core = screen.getByRole('navigation').querySelector('[data-slot="rail-core"]') as HTMLElement
-        const nativeRail = core.querySelector('.cdos-hermes-navigation') as HTMLElement
-        const labels = within(nativeRail)
+        const labels = within(core)
           .getAllByRole('button')
           .map(button => button.getAttribute('aria-label'))
 

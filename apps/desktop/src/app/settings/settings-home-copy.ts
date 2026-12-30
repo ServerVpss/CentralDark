@@ -1,4 +1,4 @@
-import { type InlineCopyDictionary, useI18n } from '@/i18n'
+import { type BundledLocale, useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
 
 /** Every destination row on the full-page Settings home (HADESK-440), keyed by destination. */
@@ -46,7 +46,7 @@ export interface SettingsHomeCopy {
   rows: Record<SettingsHomeRowId, string>
 }
 
-const COPY: InlineCopyDictionary<SettingsHomeCopy> = {
+const COPY: Record<BundledLocale, SettingsHomeCopy> = {
   en: {
     description: {
       firstVisit:

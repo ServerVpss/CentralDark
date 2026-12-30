@@ -1,6 +1,6 @@
 import { useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
-import type { InlineCopyDictionary } from '@/i18n/types'
+import type { BundledLocale } from '@/i18n/types'
 
 type Row = readonly [title: string, description: string]
 
@@ -15,7 +15,7 @@ export interface AgentSettingsLayoutCopy {
   rows: Record<string, Row>
 }
 
-const COPY: InlineCopyDictionary<AgentSettingsLayoutCopy> = {
+const COPY: Record<BundledLocale, AgentSettingsLayoutCopy> = {
   en: {
     groups: {
       responses: 'Responses',

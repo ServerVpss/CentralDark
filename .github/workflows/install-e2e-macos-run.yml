@@ -70,7 +70,7 @@ on:
         type: string
         default: ''
       bundle-arch:
-        description: 'Architecture of the bundled pair. Only arm64 (macos-15) runs: there is no Intel macOS leg.'
+        description: 'Architecture of the bundled pair. Only arm64 (blacksmith-12vcpu-macos-15) runs: there is no Intel macOS leg.'
         required: false
         type: string
         default: arm64
@@ -109,26 +109,19 @@ jobs:
     if: >-
       inputs.install-method == 'desktop-installer@latest' && inputs.tag-has-desktop
       && contains(fromJSON('["open-app-update", "hermes-desktop-app-update", "hermes-update", "installer-script", "installer-script+desktop"]'), inputs.update-method)
-    runs-on: macos-latest
+    runs-on: blacksmith-12vcpu-macos-latest
     timeout-minutes: ${{ inputs.timeout-minutes }}
 
     steps:
       # The leg's own timers (--budget) must fire before the job timeout, and setup runs on the
       # job's clock first: the leg gets what is left, less 3 min for the evidence upload.
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Start the leg's job clock
         shell: bash
         run: echo "LEG_JOB_DEADLINE=$(( $(date +%s) + ${{ inputs.timeout-minutes }} * 60 - 180 ))" >> "$GITHUB_ENV"
 
       # Full history: the driver bare-clones this checkout as the repo the
       # installer/updater talk to.
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ inputs.tested-commit || inputs.commit || github.sha }}
           fetch-depth: 0

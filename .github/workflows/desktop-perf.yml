@@ -18,7 +18,7 @@ name: Desktop perf
 # the previous release. Same-VM pairs cancel the cross-runner noise a stored
 # baseline would carry.
 #
-# Runner: ubuntu-24.04. The harness drives ONE Electron app
+# Runner: blacksmith-4vcpu-ubuntu-2404. The harness drives ONE Electron app
 # (browser, renderer and software-GL GPU processes) and one `hermes serve`
 # backend, scenarios one at a time; 4 vCPUs keep those from contending for a
 # core during a frame measurement, which 2 would not, while 8 (the 10-shard
@@ -66,7 +66,7 @@ concurrency:
 jobs:
   perf:
     name: Desktop perf (base vs head, same VM)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     # Advisory: a red job must not fail the calling ci.yaml run (and through it a release).
     continue-on-error: true
     # Off the release's critical path, and capped so it stays off it. stable-release.yml's
@@ -77,15 +77,8 @@ jobs:
     # 48962731827); 30 min leaves headroom and still ends before acceptance can start.
     timeout-minutes: 30
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Checkout repository
-        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           # Full history and tags: the baseline is the previous release tag.
           fetch-depth: 0

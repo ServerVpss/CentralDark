@@ -9,11 +9,15 @@ import { resetLastScreengrabs } from '@/app/chat/sidebar/portal/portal-agent-scr
 import { refreshCronJobs } from '@/app/cron/cron-actions'
 import { $routineSelection, $routineSheet, closeRoutineSheet } from '@/app/routines/routines-store'
 import { group, split } from '@/components/pane-shell/tree/model'
+import { TreeSplit } from '@/components/pane-shell/tree/renderer/tree-split'
 import { $layoutTree, noteActiveTreeGroup, setTreePaneHidden } from '@/components/pane-shell/tree/store'
+import { $routeCollapsedPanes } from '@/components/pane-shell/tree/store-route-collapse'
+import { GlyphSpinner } from '@/components/ui/glyph-spinner'
+import { PortalStatusGlyph } from '@/components/ui/portal-status-glyph'
+import { registry } from '@/contrib/registry'
 import type * as HermesApi from '@/hermes'
 import type { CronJob, ProfileInfo } from '@/hermes'
 import { I18nProvider } from '@/i18n'
-import * as CanonicalGroupDetailsModule from '@/plugins/hermes-bots/canonical-group-details'
 import {
   $groupOverviews,
   type ActiveGroupOverview,
@@ -53,7 +57,7 @@ import { registerToolPanelPane, unregisterToolPanelPane } from '@/store/tool-pan
 import type { SessionInfo } from '@/types/hermes'
 
 import { $activeOverviewKey, toggleOverviewPane } from './developer-tool-panel'
-import { OverviewPane, OverviewTabTitle } from './overview-pane'
+import { OverviewPane } from './overview-pane'
 
 const api = vi.hoisted(() => ({
   getCronJobs: vi.fn(),
@@ -105,9 +109,9 @@ const row = (id: string, title: string, profile = 'default') =>
 const routine = (id: string, name: string, profile: string) =>
   ({ enabled: true, id, name, profile, schedule: { kind: 'interval', minutes: 60 } }) as CronJob
 
-function paneTree(locale: 'en' | 'pt-br' = 'en') {
+function paneTree() {
   return (
-    <I18nProvider configClient={null} initialLocale={locale}>
+    <I18nProvider configClient={null}>
       <MemoryRouter>
         <OverviewPane />
       </MemoryRouter>
@@ -115,8 +119,8 @@ function paneTree(locale: 'en' | 'pt-br' = 'en') {
   )
 }
 
-function renderPane(locale: 'en' | 'pt-br' = 'en') {
-  return render(paneTree(locale))
+function renderPane() {
+  return render(paneTree())
 }
 
 beforeEach(() => {
@@ -716,9 +720,7 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
     ...overrides
   })
 
-  it('removes the bespoke CanonicalGroupDetails aside export and renders group details in shared Overview primitives', () => {
-    expect('CanonicalGroupDetails' in CanonicalGroupDetailsModule).toBe(false)
-
+  it('renders the group name, status, members and purpose, and opens their editors', () => {
     const group = makeGroup()
     publishGroupOverview(group)
 
@@ -726,7 +728,6 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
 
     const root = container.querySelector('.portal-overview[data-overview-kind="group"]')
     expect(root).not.toBeNull()
-    expect(container.querySelector('.portal-overview-inner')).not.toBeNull()
     expect(container.querySelector('.portal-overview-name')?.textContent).toBe('Launch crew')
     expect(container.querySelector('.portal-overview-status-dot')?.getAttribute('data-status')).toBe('ready')
     expect(container.querySelector('.portal-overview-status-word')?.textContent).toBe('Ready')
@@ -951,59 +952,108 @@ describe('OverviewPane in group chat mode (Figma 3175:11109)', () => {
     expect(within(purpose).queryByRole('button', { name: /Purpose/ })).toBeNull()
     expect(within(purpose).getByText('Purpose')).toBeTruthy()
   })
-})
 
-describe('OverviewPane in Brazilian Portuguese', () => {
+  it('keeps OverviewPane mounted and preserves its item filter when TreeSplit collapses, while pausing spinners', async () => {
+    setSessions([row('multi-split', 'Research notes')])
+    setSelectedStoredSessionId('multi-split')
+    api.getSessionMessages.mockResolvedValue({
+      messages: [{ content: 'Check https://nousresearch.com/docs for details.', role: 'assistant' }],
+      session_id: 'multi-split'
+    })
+    upsertArtifact('multi-split', { kind: 'code', language: 'ts', title: 'Helper.ts' }, 'export const x = 1')
 
-  it('translates the native Overview tab title in Portuguese', () => {
-    render(
-      <I18nProvider configClient={null} initialLocale="pt-br">
-        <OverviewTabTitle />
-      </I18nProvider>
-    )
+    const origAnimate = window.HTMLElement.prototype.animate
+    const cancelled: ReturnType<typeof vi.fn>[] = []
+    window.HTMLElement.prototype.animate = vi.fn(() => {
+      const cancel = vi.fn()
+      cancelled.push(cancel)
 
-    expect(screen.getByText('Visão geral')).toBeTruthy()
-  })
-
-  it('names the region, ready state, routines and empty chat items in Portuguese', async () => {
-    setSessions([row('pt-quiet', 'Conversa breve')])
-    setSelectedStoredSessionId('pt-quiet')
-
-    renderPane('pt-br')
-
-    await waitFor(() =>
-      expect(api.getSessionMessages).toHaveBeenCalledWith('pt-quiet', 'default', expect.anything())
-    )
-
-    const overview = screen.getByRole('region', { name: 'Visão geral' })
-    const status = overview.querySelector('.portal-overview-status-word')
-    expect(status?.getAttribute('data-status')).toBe('ready')
-    expect(status?.textContent).toBe('Pronto')
-    expect(within(overview).getByRole('button', { name: 'Tarefas agendadas' })).toBeTruthy()
-    expect(within(overview).getByText('Arquivos desta conversa aparecem aqui')).toBeTruthy()
-  })
-
-  it('translates the needs-input state while preserving its native approval item', async () => {
-    setSessions([row('pt-approval-chat', 'Conversa com aprovação')])
-    setSelectedStoredSessionId('pt-approval-chat')
-    setActiveSessionId('pt-runtime')
-    setApprovalRequest({
-      command: 'echo pending',
-      description: 'Confirmar ação local',
-      requestId: 'pt-approval',
-      sessionId: 'pt-runtime'
+      return { cancel, pause: vi.fn(), play: vi.fn(), startTime: null } as unknown as Animation
     })
 
-    renderPane('pt-br')
+    const unregs = [
+      registry.register({
+        area: 'panes',
+        data: { placement: 'main', uncloseable: true },
+        id: 'workspace',
+        render: () => <div data-testid="ws" />,
+        title: 'workspace'
+      }),
+      registry.register({
+        area: 'panes',
+        data: { placement: 'right', width: '320px' },
+        id: OVERVIEW_PANE_ID,
+        render: () => (
+          <>
+            <OverviewPane />
+            <PortalStatusGlyph state="working" />
+            <GlyphSpinner ariaLabel="Split spinner" spinner="braille" />
+          </>
+        ),
+        title: 'overview'
+      })
+    ]
+    const tree = split(
+      'row',
+      [group(['workspace'], { id: 'grp-ws' }), group([OVERVIEW_PANE_ID], { id: 'grp-ov' })],
+      [1, 1],
+      'spl-ov-collapse'
+    )
+    $layoutTree.set(tree)
+    openOverviewPane()
+    setTreePaneHidden(OVERVIEW_PANE_ID, false)
 
-    const overview = screen.getByRole('region', { name: 'Visão geral' })
-    await waitFor(() => {
-      const status = overview.querySelector('.portal-overview-status-word')
-      expect(status?.getAttribute('data-status')).toBe('needs-you')
-      expect(status?.textContent).toBe('Precisa de você')
-    })
-    const needs = overview.querySelector<HTMLElement>('[data-section="needs"]')
-    expect(needs).not.toBeNull()
-    expect(within(needs!).getByText('Confirmar ação local')).toBeTruthy()
+    try {
+      const { container, unmount } = render(
+        <I18nProvider configClient={null}>
+          <MemoryRouter>
+            <TreeSplit node={tree} root rootRow />
+          </MemoryRouter>
+        </I18nProvider>
+      )
+
+      const items = await waitFor(() => {
+        const section = container.querySelector<HTMLElement>('[data-section="items"]')
+        expect(section?.querySelector('.portal-overview-count')?.textContent).toBe('2')
+
+        return section!
+      })
+
+      fireEvent.click(within(items).getByRole('button', { name: /Library/i }))
+      expect(within(items).getByRole('button', { name: /Helper\.ts/ })).toBeTruthy()
+      expect(within(items).queryByRole('button', { name: /docs/ })).toBeNull()
+      expect(container.querySelector('.portal-indicator-layer')?.getAttribute('data-animating')).toBe('true')
+      expect(container.querySelector('.glyph-spinner__strip')?.getAttribute('data-animating')).toBe('true')
+
+      // Route-collapse the overview split track (like opening Capabilities).
+      act(() => {
+        $routeCollapsedPanes.set(new Set([OVERVIEW_PANE_ID]))
+      })
+      // Overview stays mounted; both spinners pause and drop data-animating.
+      expect(container.querySelector('[data-section="items"]')).not.toBeNull()
+      expect(container.querySelector('.portal-indicator-layer')?.getAttribute('data-animating')).toBeNull()
+      expect(container.querySelector('.glyph-spinner__strip')?.getAttribute('data-animating')).toBeNull()
+
+      // Return from the route: Library filter is preserved and spinners resume.
+      act(() => {
+        $routeCollapsedPanes.set(new Set())
+      })
+      const itemsAfter = container.querySelector<HTMLElement>('[data-section="items"]')!
+      expect(within(itemsAfter).getByRole('button', { name: /Library/i }).getAttribute('aria-pressed')).toBe('true')
+      expect(within(itemsAfter).getByRole('button', { name: /Helper\.ts/ })).toBeTruthy()
+      expect(within(itemsAfter).queryByRole('button', { name: /docs/ })).toBeNull()
+      expect(container.querySelector('.portal-indicator-layer')?.getAttribute('data-animating')).toBe('true')
+      expect(container.querySelector('.glyph-spinner__strip')?.getAttribute('data-animating')).toBe('true')
+      expect(cancelled.some(fn => fn.mock.calls.length > 0)).toBe(true)
+      unmount()
+    } finally {
+      $routeCollapsedPanes.set(new Set())
+      act(() => {
+        for (const unreg of unregs) {
+          unreg()
+        }
+      })
+      window.HTMLElement.prototype.animate = origAnimate
+    }
   })
 })

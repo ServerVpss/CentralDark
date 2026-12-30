@@ -1,5 +1,5 @@
 import { RU_NOUN } from './ru_plural'
-import type { InlineCopyDictionary } from './types'
+import type { BundledLocale } from './types'
 
 export interface SimplifiedAgentsCopy {
   title: string
@@ -39,7 +39,7 @@ export interface SimplifiedAgentsCopy {
   }
 }
 
-export const simplifiedAgentsCopy: InlineCopyDictionary<SimplifiedAgentsCopy> = {
+export const simplifiedAgentsCopy: Record<BundledLocale, SimplifiedAgentsCopy> = {
   en: {
     title: 'Redesigned interface',
     description: 'Use the new navigation, sidebar, and chat layout. Turn off to restore the classic interface.',

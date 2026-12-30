@@ -68,11 +68,8 @@ _CAPABILITY_ENDPOINTS = (
     ("run_approval", ("POST", "/v1/runs/{run_id}/approval")),
     ("run_steer", ("POST", "/v1/runs/{run_id}/steer")),
     ("run_unknown_resolution", ("POST", "/v1/runs/{run_id}/resolve-unknown", "run_unknown_resolution")),
-    ("run_stop", ("POST", "/v1/runs/{run_id}/stop")), ("skills", ("GET", "/v1/skills")),
-    ("toolsets", ("GET", "/v1/toolsets")),
-    ("gateway_tools", ("GET", "/v1/mcp/tools")),
-    ("gateway_tool", ("GET", "/v1/mcp/tools/{tool_name}")),
-    ("sessions", ("GET", "/api/sessions")),
+    ("run_stop", ("POST", "/v1/runs/{run_id}/stop")), ("run_cancel", ("POST", "/v1/runs/{run_id}/cancel", "run_cancel")),
+    ("skills", ("GET", "/v1/skills")), ("toolsets", ("GET", "/v1/toolsets")), ("sessions", ("GET", "/api/sessions")),
     ("session_create", ("POST", "/api/sessions")),
     ("session", ("GET", "/api/sessions/{session_id}")),
     ("session_update", ("PATCH", "/api/sessions/{session_id}")),
@@ -129,13 +126,12 @@ from agent.i18n import t
 from agent.redact import redact_sensitive_text
 from agent.interrupt_compat import request_hard_interrupt
 from gateway.readiness import collect_runtime_readiness
-
 from gateway.parked_route_refusal import ParkedRouteRefused
-from gateway.platforms._shared import coerce_port as _coerce_port, get_scoped_secret as _get_scoped_secret
-from gateway.platforms._shared import bearer_token, secrets_match
+from gateway.platforms._shared import bearer_token, coerce_port as _coerce_port, get_scoped_secret as _get_scoped_secret, secrets_match
+from gateway.platforms.plugin import install_plugin_route_dispatcher
 from gateway.platforms.tcp_site import start_tcp_site
 from persistence import RetiredSessionError, SessionWriteGuarded
-from persistence.conversation.messages import ConversationRequest, NewMessage, ReplaceMode, TranscriptRead, TranscriptView
+from persistence.conversation.messages import ConversationRequest, ReplaceMode, TranscriptRead, TranscriptView
 from persistence.conversation.sessions import CanonicalTitleLocked, NewSession, RuntimeLock, SessionExists, \
     SessionLineageKind, SessionOrder, SessionQuery, SessionWindow, TitleConflict
 
@@ -149,9 +145,9 @@ def _session_row(session, entry=None) -> dict[str, Any]:
         "source", "user_id", "model", "title", "started_at", "ended_at", "end_reason", "message_count",
         "tool_call_count", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens",
         "reasoning_tokens", "estimated_cost_usd", "actual_cost_usd", "api_call_count", "parent_session_id", "pinned",
-        "archived", "hidden", "system_prompt")} | {"id": session.session_id, "model_config": dict(session.model_config)}
+        "archived", "hidden", "last_read_at", "system_prompt")} | {"id": session.session_id, "model_config": dict(session.model_config)}
     if entry is not None:
-        row.update(last_active=entry.last_active, preview=entry.preview)
+        row.update(last_active=entry.last_active, preview=entry.preview, unread=entry.unread)  # unread: watermark vs activity
         row.update({"_lineage_root_id": entry.lineage_root_id} if entry.lineage_root_id is not None else {})
     return row
 
@@ -193,8 +189,6 @@ MAX_REQUEST_BYTES = 10_000_000  # 10 MB — accommodates long agent conversation
 CHAT_COMPLETIONS_SSE_KEEPALIVE_SECONDS = 10.0
 API_SERVER_HEARTBEAT_SECONDS = 30.0
 API_SERVER_LATENCY_SAMPLE_LIMIT = 512
-MAX_NORMALIZED_TEXT_LENGTH = 65_536  # 64 KB cap for normalized content parts
-MAX_CONTENT_LIST_SIZE = 1_000  # Max items when content is an array
 RESPONSES_AUTO_TRUNCATION_HISTORY_LIMIT = 100
 
 
@@ -311,10 +305,11 @@ def _is_compressed_summary_message(message: Any) -> bool:
 
 
 def _project_client_message(message: dict[str, Any]) -> dict[str, Any]:
-    """Strip compaction scaffolding: standalone handoffs become hidden empty rows (stable
-    ids), merged handoffs keep only the real prior-tail content; inherited tool calls dropped."""
-    from agent.compaction_display import (
-        _COMPACTION_INTERNAL_FIELDS, project_compaction_message_for_display)
+    """Hide standalone compaction handoffs (stable IDs), keep prior-tail content, and drop inherited tool calls."""
+    from agent.compaction.ui.display import project_compaction_message_for_display
+    from session_rules.bot_chat_cron import cron_reply_view
+    from session_rules.turns import _COMPACTION_INTERNAL_FIELDS
+    from session_rules.typed_ask import typed_ask_view
     if (message.get("display_kind") == "hidden"
             and (message.get("display_metadata") or {}).get("notification_category") == "diagnostic"):
         # Retain row identity and execution evidence in storage, not in the notification UI.
@@ -324,9 +319,8 @@ def _project_client_message(message: dict[str, Any]) -> dict[str, Any]:
     projected = project_compaction_message_for_display(message)
     if projected is None:
         projected = {k: v for k, v in message.items() if k not in _COMPACTION_INTERNAL_FIELDS}
-        projected["content"] = ""
-        projected["display_kind"] = "hidden"
-    return projected
+        projected |= {"content": "", "display_kind": "hidden"}
+    return typed_ask_view(projected) or cron_reply_view(projected)  # an image turn's injected context rides in its content
 
 
 def _auto_truncate_response_history(
@@ -354,25 +348,17 @@ def _auto_truncate_response_history(
     return [conversation_history[index] for index in sorted(kept_indices)]
 
 
-def _cap_text(text: str) -> str:
-    return text[:MAX_NORMALIZED_TEXT_LENGTH] if len(text) > MAX_NORMALIZED_TEXT_LENGTH else text
-
-
-def _cap_list(items: list) -> list:
-    return items[:MAX_CONTENT_LIST_SIZE] if len(items) > MAX_CONTENT_LIST_SIZE else items
-
-
 def _normalize_chat_content(content: Any, *, _max_depth: int = 10, _depth: int = 0) -> str:
     """Flatten OpenAI chat content (string or typed-part array) into one plain string; non-text
-    parts are skipped, recursion depth / list size / output length are bounded."""
+    parts are skipped and recursion depth is bounded. Text is never cut: ``MAX_REQUEST_BYTES`` already
+    bounded the request it came in."""
     if _depth > _max_depth or content is None:
         return ""
     if isinstance(content, str):
-        return _cap_text(content)
+        return content
     if isinstance(content, list):
         parts: list[str] = []
-        total_len = 0
-        for item in _cap_list(content):
+        for item in content:
             part = ""
             if isinstance(item, str):
                 part = item
@@ -385,14 +371,10 @@ def _normalize_chat_content(content: Any, *, _max_depth: int = 10, _depth: int =
             elif isinstance(item, list):
                 part = _normalize_chat_content(item, _max_depth=_max_depth, _depth=_depth + 1)
             if part:
-                part = _cap_text(part)
                 parts.append(part)
-                total_len += len(part)
-            if total_len >= MAX_NORMALIZED_TEXT_LENGTH:
-                break
-        return _cap_text("\n".join(parts))
+        return "\n".join(parts)
     try:
-        return _cap_text(str(content))
+        return str(content)
     except Exception:
         return ""
 
@@ -415,14 +397,14 @@ def _normalize_multimodal_content(content: Any, *, allow_audio: bool = False) ->
     if content is None:
         return ""
     if isinstance(content, str):
-        return _cap_text(content)
+        return content
     if not isinstance(content, list):
         return _normalize_chat_content(content)
     normalized_parts: list[dict[str, Any]] = []
-    for part in _cap_list(content):
+    for part in content:
         if isinstance(part, str):
             if part:
-                normalized_parts.append({"type": "text", "text": _cap_text(part)})
+                normalized_parts.append({"type": "text", "text": part})
             continue
         if not isinstance(part, dict):
             continue  # unknown scalars are ignored for forward compatibility (e.g. ``refusal``)
@@ -431,7 +413,7 @@ def _normalize_multimodal_content(content: Any, *, allow_audio: bool = False) ->
         if part_type in _TEXT_PART_TYPES:
             text = part.get("text")
             if text is not None and str(text):
-                normalized_parts.append({"type": "text", "text": _cap_text(str(text))})
+                normalized_parts.append({"type": "text", "text": str(text)})
         elif part_type in _IMAGE_PART_TYPES or (allow_audio and part_type == "input_audio"):
             from gateway.platforms.api_server_media_parts import normalize_audio_part, normalize_image_part
             normalized_parts.append((normalize_image_part if part_type in _IMAGE_PART_TYPES else normalize_audio_part)(part))
@@ -733,9 +715,7 @@ _api_agent_request_reservation: ContextVar[Optional[dict[str, bool]]] = ContextV
 
 
 def _admit_api_agent_request(handler):
-    """Reserve an authenticated API turn before its handler first awaits: drain check +
-    reservation in one non-awaiting block so a request admitted just before shutdown can't go
-    invisible while parsing its body. The mutable reservation releases the slot exactly once."""
+    """Reserve before the first await so shutdown sees requests still parsing their body."""
     @wraps(handler)
     async def _wrapped(self, request, *args, **kwargs):
         auth_err = (
@@ -747,6 +727,8 @@ def _admit_api_agent_request(handler):
         draining = self._draining_response()
         if draining is not None:
             return draining
+        from gateway.session_runtime_workers import cancel_turn_warmup
+        cancel_turn_warmup(getattr(self, "gateway_runner", None))
         reservation = {"active": True}
         token = _api_agent_request_reservation.set(reservation)
         self._pending_agent_requests += 1
@@ -849,18 +831,18 @@ def _names_launch_profile(profile: str) -> bool:
 
 
 def _derive_chat_session_id(system_prompt: Optional[str], first_user_message: str,
-                            profile: Optional[str] = None) -> str:
+                            profile: Optional[str] = None, session_key: Optional[str] = None) -> str:
     """Stable session id from the system prompt + first user message (constant across all
     turns of an Open WebUI-style conversation), so one Hermes session/sandbox is reused.
     A routed ``/p/<profile>/`` prefix namespaces the seed: the id keys process-wide state
     (session store, per-session sandbox), so two profiles opening with identical text must not
-    collide (#123989). Default/standalone ids are unchanged so live conversations survive, and
+    collide (#123989). Default/standalone ids without a key are unchanged so live chats survive, and
     the launch profile addressed through its own ``/p/<launch>/`` prefix keeps the un-prefixed id."""
     seed = f"{system_prompt or ''}\n{first_user_message}"
     if profile and profile != "default" and not _names_launch_profile(profile):
         seed = f"{profile}\0{seed}"
-    digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
-    return f"api-{digest}"
+    prefix = f"key\0{session_key}\0".encode("utf-8", "surrogateescape") if session_key else b""  # raw header bytes
+    return f"api-{hashlib.sha256(prefix + seed.encode('utf-8')).hexdigest()[:16]}"
 
 
 _CRON_AVAILABLE = False
@@ -1528,9 +1510,6 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             ("GET", "/v1/capabilities", self._handle_capabilities),
             ("GET", "/v1/skills", self._handle_skills),
             ("GET", "/v1/toolsets", self._handle_toolsets),
-            ("GET", "/v1/mcp/tools", self._handle_gateway_tools),
-            ("POST", "/v1/mcp/tools/read", self._handle_gateway_read),
-            ("GET", "/v1/mcp/tools/{tool_name}", self._handle_gateway_tool),
             ("GET", "/api/sessions", self._handle_list_sessions),
             ("POST", "/api/sessions", self._handle_create_session),
             ("GET", "/api/sessions/{session_id}", self._handle_get_session),
@@ -1595,11 +1574,10 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
 
     def _bind_declared_conversation(
         self, session_id: Optional[str], gateway_session_key: Optional[str]) -> None:
-        """Record the declared conversation key on the session row (AIAgent writes it unkeyed);
-        ``include_compression_ancestors`` covers a mid-turn rotation. UPDATE: no-op w/o a row.
+        """Record the declared conversation key on the session row (AIAgent writes it unkeyed).
 
-        ``include_compression_ancestors`` carries the key up a mid-turn compression rotation so the pre- and
-        post-rotation rows of one conversation share it, while that same walk deliberately stops at
+        ``include_compression_ancestors`` carries the key up a compression lineage (an adopted continuation an
+        older build published) so every row of one conversation shares it, while that walk deliberately stops at
         ``/branch``, delegate and tool children (#79161). The statement is an UPDATE, so it is a harmless
         no-op on a turn that failed before the row was created.
         """
@@ -2306,13 +2284,12 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
     async def _handle_capabilities(self, request: web.Request) -> web.Response:
         """GET /v1/capabilities — the stable, machine-readable API surface for external UIs."""
         runner = getattr(self, "gateway_runner", None)
-        from gateway.session_tool_admission_operation import native_execution_ready
         features = {
             "chat_completions": True, "chat_completions_streaming": True,
             "responses_api": True, "responses_streaming": True, "run_submission": True,
             "runs_idempotency": _api_runs._idempotency_capabilities(self, store_type=RunIdempotencyStore),
             **_STATIC_FEATURE_FLAGS,
-            "run_unknown_resolution": getattr(runner, "session_authority", None) is not None,
+            **dict.fromkeys(("run_unknown_resolution", "run_cancel", "run_if_busy"), getattr(runner, "session_authority", None) is not None),
             "cors": bool(self._cors_origins)}
         return web.json_response({
             "object": "hermes.api_server.capabilities", "platform": "hermes-agent",
@@ -2325,17 +2302,6 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                     "tools execute on the API-server host unless a future "
                     "explicit split-runtime mode is enabled.")},
             "features": features,
-            **({"exact_tool_admission":{
-                "version":"pending_native_approval_v1","approval_only":True,
-                "provider_effect_allowed":False,"native_human_approval_required":True}}
-               if self._expected_api_key() and self._gateway_catalog_authorized()
-               and getattr(runner,"session_authority",None) is not None else {}),
-            **({"exact_tool_execution":{
-                "version":"pending_native_execution_v1","approval_only":False,
-                "provider_effect_allowed":True,"native_human_approval_required":True}}
-               if self._expected_api_key() and self._gateway_catalog_authorized()
-               and getattr(runner,"session_authority",None) is not None
-               and native_execution_ready(self) else {}),
             "endpoints": {
                 name: {"method": entry[0], "path": entry[1]}
                 for name, entry in _CAPABILITY_ENDPOINTS
@@ -2383,461 +2349,6 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             return _error_response("Failed to enumerate toolsets", 500, err_type="server_error")
         return web.json_response({"object": "list", "platform": "api_server", "data": data})
 
-    @staticmethod
-    def _gateway_catalog_snapshot():
-        """Current default-profile api_server selection; use registry, never connection configuration."""
-        from agent.skill_utils import parse_config_string_list
-        from hermes_cli.config import load_config
-        from tools.registry import registry
-        from tools.schemas import get_tool_definitions
-        from tools.toolsets import _get_platform_tools, session_disabled_toolsets
-
-        config = load_config()
-        enabled = sorted(_get_platform_tools(config, "api_server", include_default_mcp_servers=True))
-        disabled = parse_config_string_list((config.get("agent") or {}).get("disabled_toolsets"))
-        disabled = session_disabled_toolsets(disabled, "api_server")
-        definitions = get_tool_definitions(
-            enabled_toolsets=enabled, disabled_toolsets=disabled,
-            quiet_mode=True, skip_tool_search_assembly=True) or []
-        found = {}
-        ambiguous = set()
-        for entry in definitions:
-            if not isinstance(entry, dict) or entry.get("type") != "function":
-                continue
-            fn = entry.get("function")
-            if not isinstance(fn, dict):
-                continue
-            name = fn.get("name")
-            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
-                continue
-            owner = registry.get_toolset_for_tool(name)
-            if not isinstance(owner, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", owner):
-                continue
-            # Duplicated names are ambiguous; they must not select a handler by accident.
-            if name in found or name in ambiguous:
-                found.pop(name, None)
-                ambiguous.add(name)
-            else:
-                found[name] = {"name": name, "provider": owner, "classification": "unknown", "_fn": fn}
-        return {name: item for name, item in found.items() if item is not None}
-
-    @staticmethod
-    def _gateway_safe_schema(value, *, depth=0, budget=None, map_keys=False):
-        """Bound and redact untrusted MCP metadata, never return defaults/examples."""
-        from agent.redact import redact_for_egress
-        if budget is None:
-            budget = [2048]
-        budget[0] -= 1
-        if budget[0] < 0 or depth > 16:
-            raise ValueError("schema exceeds safe limits")
-        if isinstance(value, str):
-            if len(value) > 8192:
-                raise ValueError("schema string exceeds safe limits")
-            return redact_for_egress(value, urls=True)
-        if value is None or isinstance(value, (bool, int, float)):
-            return value
-        if isinstance(value, list):
-            if len(value) > 256:
-                raise ValueError("schema array exceeds safe limits")
-            return [APIServerAdapter._gateway_safe_schema(v, depth=depth+1, budget=budget) for v in value]
-        if isinstance(value, dict):
-            if len(value) > 256:
-                raise ValueError("schema object exceeds safe limits")
-            result = {}
-            for key, item in value.items():
-                if not isinstance(key, str) or len(key) > 256:
-                    raise ValueError("invalid schema key")
-                if not map_keys and key.casefold() in {"default", "examples", "example"}:
-                    continue
-                # Refuse keys that need redaction rather than change the input contract.
-                if redact_for_egress(key, urls=True) != key:
-                    raise ValueError("unsafe schema key")
-                named_map = not map_keys and key in {
-                    "properties", "patternProperties", "$defs", "definitions",
-                    "dependentSchemas", "dependentRequired"}
-                result[key] = APIServerAdapter._gateway_safe_schema(
-                    item, depth=depth+1, budget=budget, map_keys=named_map)
-            return result
-        raise ValueError("invalid schema value")
-
-    def _gateway_catalog_authorized(self):
-        # _require_auth supports no-key local tests; this capability always requires a real configured key.
-        return bool(self._expected_api_key()) and _api_request_profile.get() in (None, "default")
-
-    @_require_auth
-    async def _handle_gateway_tools(self, request: web.Request) -> web.Response:
-        if not self._expected_api_key():
-            return self._auth_failed_response()
-        if not self._gateway_catalog_authorized():
-            return _error_response("Not found", 404)
-        query = request.query.get("query", "").strip()
-        if len(query) > 128 or len(request.query.getall("query", [])) > 1:
-            return _error_response("Invalid query", 400)
-        try:
-            catalog = await asyncio.to_thread(self._gateway_catalog_snapshot)
-            matching = [item for name, item in sorted(catalog.items())
-                        if query.casefold() in (name + " " + item["provider"]).casefold()]
-            tools = [{k: item[k] for k in ("name", "provider", "classification")} for item in matching[:200]]
-        except Exception as exc:
-            logger.warning("Gateway catalog unavailable: %s", type(exc).__name__)
-            return _error_response("Gateway catalog unavailable", 503, err_type="server_error")
-        return web.json_response({"object": "hermes.tools", "profile": "default", "tools": tools,
-                                  "truncated": len(matching) > len(tools)})
-
-    @_require_auth
-    async def _handle_gateway_tool(self, request: web.Request) -> web.Response:
-        if not self._expected_api_key():
-            return self._auth_failed_response()
-        if not self._gateway_catalog_authorized():
-            return _error_response("Not found", 404)
-        name = request.match_info.get("tool_name", "")
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
-            return _error_response("Not found", 404)
-        try:
-            item = (await asyncio.to_thread(self._gateway_catalog_snapshot)).get(name)
-            if item is None:
-                return _error_response("Not found", 404)
-            fn = item["_fn"]
-            tool = {k: item[k] for k in ("name", "provider", "classification")}
-            tool["description"] = self._gateway_safe_schema(fn.get("description", ""))
-            tool["parameters"] = self._gateway_safe_schema(fn.get("parameters", {}))
-            if len(json.dumps(tool, ensure_ascii=False).encode()) > 65536:
-                raise ValueError("schema exceeds byte limit")
-        except Exception as exc:
-            logger.warning("Gateway tool schema unavailable: %s", type(exc).__name__)
-            return _error_response("Gateway tool schema unavailable", 503, err_type="server_error")
-        return web.json_response({"object": "hermes.tool", "profile": "default", "tool": tool})
-
-    _GATEWAY_READ_NAME = "mcp__EASYPANEL_MCP__search_procedures"
-    _GATEWAY_READ_ARGS = {"query": "list projects", "risk": "query"}
-    _GATEWAY_PROJECT_NAME = "mcp__EASYPANEL_MCP__execute_query"
-    _GATEWAY_PROJECT_ARGS = {"procedure": "listProjects", "input": {}}
-    _GATEWAY_READ_MATCHES = frozenset({
-        "listProjects", "listProjectsAndServices", "listPorts", "listMounts", "listVolumeMounts",
-    })
-
-    @classmethod
-    def _gateway_read_projection(cls, result):
-        # Native MCP handler may collapse dual-emitted structuredContent into result JSON text.
-        if not isinstance(result, str) or len(result.encode()) > 65536:
-            raise ValueError("unusable result")
-        envelope = json.loads(result)
-        if not isinstance(envelope, dict) or envelope.get("error") or envelope.get("isError"):
-            raise ValueError("native failure")
-        payload = envelope.get("structuredContent", envelope.get("result"))
-        if isinstance(payload, str):
-            payload = json.loads(payload)
-        if not isinstance(payload, dict) or not isinstance(payload.get("matches"), list):
-            raise ValueError("no structured matches")
-        matches = []
-        for item in payload["matches"][:20]:
-            if not isinstance(item, dict):
-                continue
-            name = item.get("name")
-            if (not isinstance(name, str) or name not in cls._GATEWAY_READ_MATCHES
-                    or item.get("risk") != "query" or item.get("destructive") is not False):
-                continue
-            # Pilot returns names only. Do not relay arbitrary provider properties, descriptions,
-            # schema default values or arbitrary textual content in this first proven call.
-            matches.append({"name": name, "risk": "query", "destructive": False})
-        if not matches:
-            raise ValueError("no allowed matches")
-        return matches
-
-    @classmethod
-    def _gateway_project_projection(cls, result):
-        # Retain only the explicit, user-authorized project-name field.
-        if not isinstance(result, str) or len(result.encode()) > 65536:
-            raise ValueError("unusable result")
-        envelope = json.loads(result)
-        if not isinstance(envelope, dict) or envelope.get("error") or envelope.get("isError"):
-            raise ValueError("native failure")
-        payload = envelope.get("structuredContent", envelope.get("result"))
-        if isinstance(payload, str):
-            payload = json.loads(payload)
-        if not isinstance(payload, dict) or not isinstance(payload.get("result"), list):
-            raise ValueError("no structured projects")
-        projects = payload["result"]
-        if len(projects) > 200:
-            raise ValueError("project list too large")
-        names = []
-        for item in projects:
-            name = item.get("name") if isinstance(item, dict) else None
-            if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
-                raise ValueError("invalid project name")
-            names.append({"name": name})
-        return names
-
-    def _gateway_execute_read(self, name=None, *, expected_guard=None):
-        from copy import deepcopy
-        from uuid import uuid4
-        from approval.context import set_current_session_key, reset_current_session_key
-        from tools.calls import final_registry_guard, handle_function_call
-        from tools.mcp.policy import _tool_is_read_only
-        from tools.registry import registry
-        name = name or self._GATEWAY_READ_NAME
-        if name == self._GATEWAY_READ_NAME:
-            args = deepcopy(self._GATEWAY_READ_ARGS)
-            native_name = "search_procedures"
-            project_query = False
-        elif name == self._GATEWAY_PROJECT_NAME:
-            args = deepcopy(self._GATEWAY_PROJECT_ARGS)
-            native_name = "execute_query"
-            project_query = True
-        else:
-            raise ValueError("read pilot denied")
-        item = self._gateway_catalog_snapshot().get(name)
-        entry = registry.get_entry(name)
-        if item is None or item.get("provider") != "mcp-EASYPANEL-MCP" or entry is None:
-            raise ValueError("unavailable")
-        admitted = False
-        def guard(final_name, final_args, actual_entry):
-            nonlocal admitted
-            if admitted:
-                raise ValueError("read pilot already dispatched")
-            if (final_name != name or final_args != args or actual_entry is not entry
-                    or registry.get_entry(name) is not entry
-                    or not _tool_is_read_only("EASYPANEL-MCP", native_name)):
-                raise ValueError("read pilot denied")
-            if expected_guard is not None:
-                expected_guard(final_name, final_args, actual_entry)
-            admitted = True
-        guard(name, args, entry)
-        admitted = False
-        session = "gateway-read-" + uuid4().hex
-        approval = set_current_session_key(session)
-        token = final_registry_guard.set(guard)
-        try:
-            result = handle_function_call(name, deepcopy(args), task_id=session,
-                                          session_id=session, tool_call_id=uuid4().hex)
-            if not admitted:
-                raise ValueError("native dispatch not reached")
-            return self._gateway_project_projection(result) if project_query else self._gateway_read_projection(result)
-        finally:
-            final_registry_guard.reset(token)
-            reset_current_session_key(approval)
-
-    def _gateway_dynamic_read_plan(self, name, args, *, require_catalog=True):
-        """Explicit owner policy and live native read metadata must both authorize."""
-        from hashlib import sha256
-        from approval.tool_policy import evaluate_tool_policy
-        from jsonschema import validators
-        from tools.mcp.models import _resolve_server_key, _store
-        from tools.mcp.policy import _tool_is_read_only
-        from tools.mcp.schema import extract_tool_annotations, mcp_prefixed_tool_name
-        from tools.registry import registry
-
-        if (not isinstance(name, str) or not re.fullmatch(r"mcp__[A-Za-z0-9_-]{1,59}", name)
-                or name in {self._GATEWAY_READ_NAME, self._GATEWAY_PROJECT_NAME}
-                or args != {}):
-            raise PermissionError("dynamic read denied")
-        try:
-            verb, deciding, _ = evaluate_tool_policy(name, args)
-            if verb != "allow" or not any(rule.tool == name.lower()
-                    and rule.arg is None and rule.value is None for rule in deciding):
-                raise PermissionError("explicit native tool allow required")
-        except Exception as exc:
-            raise PermissionError("explicit native tool allow required") from exc
-        entry = registry.get_entry(name)
-        owner = registry.get_toolset_for_tool(name)
-        if require_catalog:
-            item = self._gateway_catalog_snapshot().get(name)
-            if item is None or item.get("provider") != owner:
-                raise PermissionError("dynamic read not in active profile catalog")
-        if entry is None or not isinstance(owner, str) or not owner.startswith("mcp-"):
-            raise PermissionError("dynamic read denied")
-        provider = owner.removeprefix("mcp-")
-        with _store.lock:
-            connection_key = _resolve_server_key(provider)
-            connection = _store.servers.get(connection_key)
-            if (_store.tool_server_names.get(name) != provider or connection is None
-                    or getattr(connection, "session", None) is None):
-                raise PermissionError("live MCP ownership required")
-            candidates = [tool for tool in getattr(connection, "_tools", ())
-                          if mcp_prefixed_tool_name(provider, tool.name) == name]
-            if len(candidates) != 1:
-                raise PermissionError("ambiguous MCP tool")
-            tool = candidates[0]
-            annotations = extract_tool_annotations(tool) or {}
-            if (annotations.get("readOnlyHint") is not True
-                    or annotations.get("destructiveHint") is True
-                    or not _tool_is_read_only(provider, tool.name)):
-                raise PermissionError("native read-only not proven")
-            schema = getattr(tool, "input_schema", None)
-            if schema is None:
-                schema = getattr(tool, "inputSchema", None)
-            if (not isinstance(schema, dict) or schema.get("type") != "object"
-                    or schema.get("properties", {}) != {}):
-                raise PermissionError("only an approved zero-argument read is supported")
-            try:
-                packed = json.dumps(schema, allow_nan=False)
-                if (len(packed.encode()) > 65536 or '"$ref"' in packed
-                        or '"$dynamicRef"' in packed
-                        or set(args) - set(schema.get("properties", {}))):
-                    raise ValueError("unsupported schema or arguments")
-                validator = validators.validator_for(schema)
-                validator.check_schema(schema)
-                validator(schema).validate(args)
-                binding = sha256(json.dumps(
-                    [provider, tool.name, schema, annotations],
-                    sort_keys=True, allow_nan=False, separators=(",", ":")).encode()).hexdigest()
-            except Exception as exc:
-                raise PermissionError("read arguments denied") from exc
-        return entry, connection, tool, connection_key, provider, tool.name, binding
-
-    @staticmethod
-    def _gateway_dynamic_projection(result):
-        """Only the independently verified health snapshot projection is admitted.
-
-        Other data shapes need an approved owner output contract rather than an
-        arbitrary raw response. Never relay tenant/provider identifiers or errors.
-        """
-        import math
-        if not isinstance(result, str) or len(result.encode()) > 65536:
-            raise ValueError("unusable native read result")
-        envelope = json.loads(result)
-        if not isinstance(envelope, dict) or envelope.get("error") or envelope.get("isError"):
-            raise ValueError("native read failed")
-        payload = envelope.get("structuredContent", envelope.get("result"))
-        if payload is None:
-            blocks = envelope.get("content")
-            if (not isinstance(blocks, list) or len(blocks) != 1 or not isinstance(blocks[0], dict)
-                    or blocks[0].get("type") != "text"):
-                raise ValueError("structured JSON required")
-            payload = blocks[0].get("text")
-        if isinstance(payload, str):
-            payload = json.loads(payload)
-        if not isinstance(payload, dict):
-            raise ValueError("approved health object required")
-
-        def number(value):
-            if (type(value) not in (int, float) or not math.isfinite(value)
-                    or not 0 <= value <= 10**15):
-                raise ValueError("invalid health numeric field")
-            return value
-
-        version = payload.get("version")
-        uptime = payload.get("uptime")
-        memory = payload.get("memoryUsage")
-        if not isinstance(version, str) or not re.fullmatch(r"(?:unknown|v?\d{1,4}\.\d{1,4}\.\d{1,4})", version):
-            raise ValueError("invalid health version")
-        # Pinned producer toUptimeString returns numeric seconds as a string,
-        # or the literal "unknown". Never echo arbitrary uptime text.
-        if uptime == "unknown":
-            uptime = None
-        elif isinstance(uptime, str):
-            if not re.fullmatch(r"\d{1,12}(?:\.\d{1,15})?", uptime):
-                raise ValueError("invalid health uptime")
-            uptime = number(float(uptime))
-        else:
-            uptime = number(uptime)
-        if not isinstance(memory, dict):
-            raise ValueError("invalid health memory")
-
-        def count(key):
-            items = payload.get(key, [])
-            if not isinstance(items, list) or len(items) > 10000:
-                raise ValueError("invalid health list")
-            return len(items)
-
-        result = {"version": version, "uptime": uptime,
-                  "memoryUsage": {"heapUsed": number(memory.get("heapUsed")),
-                                  "heapTotal": number(memory.get("heapTotal"))},
-                  "circuitBreakerCount": count("circuitBreakers"),
-                  "rateLimitCount": count("rateLimits"),
-                  "degradedSourceCount": count("degraded")}
-        stats = payload.get("cacheStats")
-        if stats is not None:
-            if not isinstance(stats, dict):
-                raise ValueError("invalid health cache stats")
-            result["cacheStats"] = {key: number(stats.get(key)) for key in ("hits", "misses", "hitRate")}
-        return result
-
-    def _gateway_execute_dynamic_read(self, name, args):
-        from copy import deepcopy
-        from uuid import uuid4
-        from approval.context import set_current_session_key, reset_current_session_key
-        from tools.calls import final_registry_guard, handle_function_call
-        from tools.mcp.handlers import native_exact_wire_guard
-
-        frozen = deepcopy(args)
-        plan = self._gateway_dynamic_read_plan(name, frozen)
-        admitted = False
-        wired = False
-        def same_plan(fresh):
-            return (all(a is b for a, b in zip(plan[:3], fresh[:3]))
-                    and plan[3:] == fresh[3:])
-        def guard(final_name, final_args, actual_entry):
-            nonlocal admitted
-            if admitted or final_name != name or final_args != frozen or actual_entry is not plan[0]:
-                raise PermissionError("dynamic read changed")
-            if not same_plan(self._gateway_dynamic_read_plan(name, final_args)):
-                raise PermissionError("dynamic read owner changed")
-            admitted = True
-        def wire_guard(provider, raw_name, wire_args, server=None):
-            nonlocal wired
-            if (wired or not admitted or (server is not None and server is not plan[1])
-                    or provider != plan[4] or raw_name != plan[5]
-                    or wire_args != frozen or not same_plan(
-                        self._gateway_dynamic_read_plan(name, wire_args, require_catalog=False))):
-                raise PermissionError("dynamic read wire changed")
-            wired = True
-        session = "gateway-read-" + uuid4().hex
-        approval = set_current_session_key(session)
-        token = final_registry_guard.set(guard)
-        wire_token = native_exact_wire_guard.set(wire_guard)
-        try:
-            result = handle_function_call(name, deepcopy(frozen), task_id=session,
-                                          session_id=session, tool_call_id=uuid4().hex)
-            if not admitted or not wired:
-                raise PermissionError("native read wire not reached")
-            return self._gateway_dynamic_projection(result)
-        finally:
-            native_exact_wire_guard.reset(wire_token)
-            final_registry_guard.reset(token)
-            reset_current_session_key(approval)
-
-    @_require_auth
-    async def _handle_gateway_read(self, request: web.Request) -> web.Response:
-        if not self._expected_api_key():
-            return self._auth_failed_response()
-        if not self._gateway_catalog_authorized():
-            return _error_response("Not found", 404)
-        if request.content_length is None or request.content_length > 1024:
-            return _error_response("Invalid read request", 400)
-        try:
-            body = await request.json()
-            if body == {"name": self._GATEWAY_READ_NAME, "arguments": self._GATEWAY_READ_ARGS}:
-                name = self._GATEWAY_READ_NAME
-            elif body == {"name": self._GATEWAY_PROJECT_NAME, "arguments": self._GATEWAY_PROJECT_ARGS}:
-                name = self._GATEWAY_PROJECT_NAME
-            elif (isinstance(body, dict) and set(body) == {"name", "arguments"}
-                  and isinstance(body["name"], str)
-                  and body["name"] not in {self._GATEWAY_READ_NAME, self._GATEWAY_PROJECT_NAME}
-                  and isinstance(body["arguments"], dict)):
-                try:
-                    data = await asyncio.to_thread(
-                        self._gateway_execute_dynamic_read, body["name"], body["arguments"])
-                except PermissionError:
-                    return _error_response("Native read denied", 403)
-                except Exception as exc:
-                    logger.warning("Gateway dynamic read unavailable: %s", type(exc).__name__)
-                    return _error_response("Gateway read unavailable", 503, err_type="server_error")
-                return web.json_response({"object": "hermes.tool.read", "profile": "default",
-                                          "name": body["name"], "data": data})
-            else:
-                return _error_response("Read denied", 403)
-        except Exception:
-            return _error_response("Invalid read request", 400)
-        try:
-            result = await asyncio.to_thread(self._gateway_execute_read, name)
-        except Exception as exc:
-            logger.warning("Gateway read unavailable: %s", type(exc).__name__)
-            return _error_response("Gateway read unavailable", 503, err_type="server_error")
-        return web.json_response({"object": "hermes.tool.read", "profile": "default",
-                                  "name": name,
-                                  "projects" if name == self._GATEWAY_PROJECT_NAME else "matches": result})
-
     # -- /api/sessions: thin client/session resource API -------------------------------
 
     @staticmethod
@@ -2860,11 +2371,11 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             "message_count", "tool_call_count", "input_tokens", "output_tokens",
             "cache_read_tokens", "cache_write_tokens", "reasoning_tokens", "estimated_cost_usd",
             "actual_cost_usd", "api_call_count", "parent_session_id", "last_active", "preview",
-            "_lineage_root_id", "pinned", "archived", "hidden")
+            "_lineage_root_id", "pinned", "archived", "hidden", "unread", "last_read_at")
         payload = {key: session.get(key) for key in safe_keys if key in session}
-        # SQLite stores the flags as 0/1.
+        # SQLite stores the flags as 0/1. ``unread`` is listing-only; ``last_read_at``: NULL = read, 0 = marked unread.
         payload.update(
-            {f: bool(payload[f]) for f in ("pinned", "archived", "hidden") if f in payload})
+            {f: bool(payload[f]) for f in ("pinned", "archived", "hidden", "unread") if f in payload})
         # Full system prompts / model_config never cross the client API; only their presence.
         payload["has_system_prompt"] = bool(session.get("system_prompt"))
         payload["has_model_config"] = bool(session.get("model_config"))
@@ -3077,10 +2588,8 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         # Pinned last: set_pinned clears hidden, so a pin in the same request
         # wins over an explicit hidden (same order as the dashboard's _RENAME_FLAG_SETTERS).
         if "archived" in body:
-            change = await sessions.set_archived(session_id, body["archived"])
-            from session_retention import emit_session_deleted
-            await _api_drain.drain_gate(self).to_thread(emit_session_deleted, store.scope.profile_dir, change.archived_ids,
-                                        reason="archive", primary=session_id)
+            from gateway.platforms.api_server_store import set_session_archived
+            await set_session_archived(self, store, session_id, body["archived"])
         for flag, setter in (("hidden", sessions.set_hidden), ("pinned", sessions.set_pinned)):
             if flag in body:
                 await setter(session_id, body[flag])
@@ -3169,9 +2678,9 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
             system_prompt=source.get("system_prompt"), parent_session_id=source_id,
             lineage_kind=SessionLineageKind.BRANCH))
         await sessions.end(source_id, "branched")
-        rows = await store.aio.messages.read_transcript(source_id)
+        from gateway.platforms.api_server_store import forked_messages
         await store.aio.messages.replace_transcript(
-            fork_id, [NewMessage.from_live(row.as_wire_row()) for row in rows], ReplaceMode.DESTRUCTIVE)
+            fork_id, forked_messages(await store.aio.messages.read_transcript(source_id)), ReplaceMode.DESTRUCTIVE)
         title = body.get("title")
         if title is None:
             base = source.get("title") or "fork"
@@ -3986,13 +3495,11 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         usage = {"input_tokens": getattr(agent, "session_prompt_tokens", 0) or 0,
                  "output_tokens": getattr(agent, "session_completion_tokens", 0) or 0,
                  "total_tokens": getattr(agent, "session_total_tokens", 0) or 0}
-        # Effective session id lets callers track compression-triggered rotations.
-        # (#16938)
+        # Effective session id lets callers follow an adopted compression continuation (#16938).
         _eff_sid = getattr(agent, "session_id", session_id)
         if isinstance(_eff_sid, str) and _eff_sid:
             result["session_id"] = _eff_sid
-        # _compressed tells _build_response_conversation_history to store the compacted
-        # transcript as-is (rotation changes session_id; in-place compaction sets a flag).
+        # _compressed: store the transcript as-is (an adopted continuation changes the id; in-place sets a flag).
         _session_rotated = isinstance(_eff_sid, str) and isinstance(session_id, str) and _eff_sid != session_id
         if getattr(agent, "_last_compaction_in_place", False) or _session_rotated:
             result["_compressed"] = True
@@ -4018,7 +3525,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
         confirmed_runtime_lock: bool = False, bind_declared_conversation: bool = False,
         request_id: Optional[str] = None, history_from_session: bool = False, run_owner_scope=None,
         session_history_delivery: str = "", turn_author: Optional[dict[str, Any]] = None,
-        relay_metadata: Optional[dict[str, Any]] = None, notification_category: str = "result",
+        relay_metadata: Optional[dict[str, Any]] = None, notification_category: str = "result", wake: bool = False,
         resume_unanswered_turn: bool = False, approval_notify_callback=None,
         approval_session_key: Optional[str] = None, walked_from: Optional[str] = None, stop_on_cancel=False) -> tuple:
         """Create an agent and run one turn in a thread executor -> ``(result, usage)``.
@@ -4050,7 +3557,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                 bind_declared_conversation=bind_declared_conversation, request_id=request_id, run_owner_scope=run_owner_scope,
                 history_from_session=history_from_session, session_history_delivery=session_history_delivery,
                 turn_author=turn_author, resume_unanswered_turn=resume_unanswered_turn, relay_metadata=relay_metadata,
-                approval_notify_callback=approval_notify_callback, approval_session_key=approval_session_key, stop_on_cancel=stop_on_cancel)
+                approval_notify_callback=approval_notify_callback, approval_session_key=approval_session_key, stop_on_cancel=stop_on_cancel, wake=wake)
         loop = asyncio.get_running_loop()
         # ContextVars do not follow run_in_executor threads: capture here, re-enter in _run().
         request_profile = _api_request_profile.get()
@@ -4158,11 +3665,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
                         _clear_turn_process_ownership(agent)
                         self._shutdown_interruptible_agents.pop(id(agent), None)
                         self._memory_sessions.checkin(agent)
-                        # Bind the declared key to the row the turn actually ended on
-                        # (agent.session_id carries a mid-turn rotation). Opt-in per route.
-                        # Record the declared conversation on the row the turn actually ended on —
-                        # ``agent.session_id`` already carries a mid-turn compression rotation (#16938), so
-                        # the next reply resolves the live transcript rather than its retired parent.
+                        # Record the declared conversation on the row the turn ended on (#16938).
                         # Opt-in: only the routes that resolve their session id from the declared key
                         # (/v1/responses, /v1/runs) record one, so no other caller's rows change shape.
                         if bind_declared_conversation:
@@ -4348,6 +3851,7 @@ class APIServerAdapter(OpenAICompatRoutesMixin, BasePlatformAdapter):
 
             # Plugin-registered native handlers, wired before AppRunner.setup() freezes the router.
             self._wire_plugin_handlers(self._app)
+            install_plugin_route_dispatcher(self._app, self)  # innermost, and there for plugins loaded later
             self._runner = web.AppRunner(self._app)
             await self._runner.setup()
 # Bind directly instead of probing 127.0.0.1 first — the old single-family pre-probe raced the

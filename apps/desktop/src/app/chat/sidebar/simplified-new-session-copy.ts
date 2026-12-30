@@ -1,6 +1,6 @@
 import { useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
-import type { InlineCopyDictionary } from '@/i18n/types'
+import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
   en: {
@@ -48,7 +48,7 @@ const copy = {
     blank: 'بدء محادثة فارغة',
     blankHint: 'يستخدم الوكيل الافتراضي على هذا الجهاز.'
   }
-} satisfies InlineCopyDictionary<{ newSessionIn: string; blank: string; blankHint: string }>
+} satisfies Record<BundledLocale, { newSessionIn: string; blank: string; blankHint: string }>
 
 export const newSessionCopy = redesignCopy('newSession', copy)
 

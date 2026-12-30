@@ -1,25 +1,11 @@
-import { act, cleanup, fireEvent, type RenderOptions, render as renderWithoutI18n, screen } from '@testing-library/react'
-import { type ReactNode, StrictMode } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { I18nProvider } from '@/i18n'
 import { readOutbox } from '@/lib/ui-preferences/outbox'
 import { hydrateFromSnapshot, startUiPreferencesSync } from '@/lib/ui-preferences/sync'
 
 import { ErrorBoundary, RootErrorBoundary } from './error-boundary'
-
-// These recovery assertions deliberately use English copy. Keep the fixture
-// explicit so changing the product's default language cannot change the test.
-function render(ui: ReactNode, options?: Omit<RenderOptions, 'wrapper'>) {
-  return renderWithoutI18n(ui, {
-    ...options,
-    wrapper: ({ children }) => (
-      <I18nProvider configClient={null} initialLocale="en">
-        {children}
-      </I18nProvider>
-    )
-  })
-}
 
 const CURRENT_LOOKUP_ERROR = new Error('useClientLookup: Index 6 out of bounds (length: 2)')
 const RELOAD_WINDOW = { name: 'Reload window', role: 'button' } as const

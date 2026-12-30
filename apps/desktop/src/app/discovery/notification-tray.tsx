@@ -1,11 +1,11 @@
 import './discovery.css'
 
 import { useStore } from '@nanostores/react'
-import { Bell } from 'lucide-react'
 import { type UIEvent, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
+import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { HOVERABLE_TIP_DELAY_MS, Tip } from '@/components/ui/tooltip'
 import { X } from '@/lib/icons'
@@ -37,7 +37,6 @@ const CLOSE_TRAY_TIP = 'close-tray'
  */
 export function NotificationBell() {
   const copy = useDiscoveryCopy()
-  const trayTitle = copy.tray.title
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const listed = useStore(notificationTray.$listed)
@@ -158,16 +157,16 @@ export function NotificationBell() {
   const trigger = (
     <button
       aria-description={hasNews ? copy.tray.unseen : undefined}
-      aria-label={trayTitle}
+      aria-label={copy.tray.title}
       className="portal-nav-row"
       data-nav-spot="notifications"
       type="button"
     >
       <span aria-hidden className="portal-nav-row-icon">
-        <Bell size={19} strokeWidth={1.75} />
+        <Codicon name="bell" />
         {hasNews && <span aria-hidden data-slot="rail-alert" data-tone="news" />}
       </span>
-      <span className="portal-nav-row-label">{trayTitle}</span>
+      <span className="portal-nav-row-label">{copy.tray.title}</span>
       {hasNews && (
         <span aria-hidden className="portal-nav-row-count" data-slot="nav-unread-count">
           {unread}
@@ -179,12 +178,12 @@ export function NotificationBell() {
   return (
     <TrayTipContext value={{ openId: openTip, setOpenId: setOpenTip }}>
       <Popover onOpenChange={onOpenChange} open={open}>
-        <Tip disabled={!collapsed} label={trayTitle} placement="left-rail">
+        <Tip disabled={!collapsed} label={copy.tray.title} placement="left-rail">
           <PopoverTrigger asChild>{trigger}</PopoverTrigger>
         </Tip>
         <PopoverContent
           align="end"
-          aria-label={trayTitle}
+          aria-label={copy.tray.title}
           className="portal-rail-popover discovery-tray"
           collisionPadding={collisionPadding}
           data-slot="notification-tray"
@@ -204,7 +203,7 @@ export function NotificationBell() {
           <div aria-hidden className="discovery-tray-grain" data-slot="tray-grain" />
           <header className="discovery-tray-header">
             <div className="discovery-tray-heading">
-              <h2 className="discovery-tray-title">{trayTitle}</h2>
+              <h2 className="discovery-tray-title">{copy.tray.title}</h2>
               {unread > 0 && (
                 <span className="discovery-tray-count" data-slot="tray-unread-count">
                   {unread}

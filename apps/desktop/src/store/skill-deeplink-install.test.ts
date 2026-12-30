@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
-import { getRuntimeI18nLocale, setRuntimeI18nLocale } from '@/i18n/runtime'
 
 import { $confirmRequest, runConfirm, settleConfirm } from './confirm'
 import { $connectionsRegistry } from './connection-registry-state'
@@ -28,16 +27,6 @@ afterEach(() => {
   setApiRequestConnection(null)
   setApiRequestProfile(null)
   vi.clearAllMocks()
-})
-
-// These assertions specify English wording; the application default remains PT-BR.
-let previousLocale: ReturnType<typeof getRuntimeI18nLocale>
-beforeEach(() => {
-  previousLocale = getRuntimeI18nLocale()
-  setRuntimeI18nLocale('en')
-})
-afterEach(() => {
-  setRuntimeI18nLocale(previousLocale)
 })
 
 describe('skill link installation', () => {

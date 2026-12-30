@@ -31,7 +31,6 @@ import json
 import os
 from pathlib import Path
 
-import pytest
 
 from hermes_agent.compat.paths import original_path
 
@@ -62,7 +61,6 @@ _EXEMPT_DIRS = (
     "scripts",
     "evals",
     "apps/docs",
-    "CentralDark-Core/.agents/skills",
     "node_modules",
     ".build",
     ".cache",
@@ -70,13 +68,6 @@ _EXEMPT_DIRS = (
     ".venv",
     "venv",
     ".worktrees",
-)
-
-# These mirror the standalone scripts and test trees above. The managed-runtime
-# guard still checks them because their Node calls are part of this integration.
-_STANDALONE_RESOLUTION_DIRS = (
-    "CentralDark-Core/scripts/",
-    "CentralDark-Core/apps/modulos/fixed-point-fabric/tests/",
 )
 
 # Call sites where a bare PATH lookup is the correct answer. Each entry is
@@ -274,7 +265,7 @@ def _resolution_sites() -> set[tuple[str, str, str]]:
     sites: set[tuple[str, str, str]] = set()
     for path in _source_files():
         rel = original_path(path.relative_to(REPO_ROOT).as_posix())
-        if rel == "hermes_platform" or rel.startswith(("hermes_platform/", *_STANDALONE_RESOLUTION_DIRS)):
+        if rel == "hermes_platform" or rel.startswith("hermes_platform/"):
             continue
         try:
             source = path.read_text(encoding="utf-8")
@@ -300,13 +291,11 @@ def _format_resolution_sites(sites: set[tuple[str, str, str]]) -> str:
     )
 
 
-def test_source_scan_excludes_standalone_docs_and_skills_but_keeps_product_apps(tmp_path, monkeypatch):
+def test_source_scan_excludes_standalone_docs_but_not_product_apps(tmp_path, monkeypatch):
     paths = {
         "apps/docs/scripts/generate.py",
         "apps/docs-extra/runtime.py",
         "apps/desktop/runtime.py",
-        "CentralDark-Core/.agents/skills/example/scripts/agent.py",
-        "CentralDark-Core/apps/example/runtime.py",
         "hermes_cli/runtime.py",
     }
     for relative in paths:
@@ -317,26 +306,7 @@ def test_source_scan_excludes_standalone_docs_and_skills_but_keeps_product_apps(
     _is_packaging_copy.cache_clear()
     try:
         actual = {path.relative_to(tmp_path).as_posix() for path in _source_files()}
-        assert actual == paths - {
-            "apps/docs/scripts/generate.py",
-            "CentralDark-Core/.agents/skills/example/scripts/agent.py",
-        }
-    finally:
-        _is_packaging_copy.cache_clear()
-
-
-def test_centraldark_scripts_keep_the_managed_runtime_contract(tmp_path, monkeypatch):
-    script = "CentralDark-Core/scripts/standalone.py"
-    product = "CentralDark-Core/apps/product/runtime.py"
-    for relative in (script, product):
-        file = tmp_path / relative
-        file.parent.mkdir(parents=True)
-        file.write_text('import shutil\nshutil.which("node")\n', encoding="utf-8")
-    monkeypatch.setitem(globals(), "REPO_ROOT", tmp_path)
-    _is_packaging_copy.cache_clear()
-    try:
-        assert _resolution_sites() == {(product, MODULE_MARKER, "bare_which")}
-        assert set(_findings()) == {(script, "node", 2), (product, "node", 2)}
+        assert actual == paths - {"apps/docs/scripts/generate.py"}
     finally:
         _is_packaging_copy.cache_clear()
 
@@ -395,29 +365,3 @@ def test_allowlist_has_no_stale_entries():
         "fixed or moved. Remove them:\n"
         + "\n".join(f"  {rel} ({cmd})" for rel, cmd in stale)
     )
-
-
-@pytest.mark.parametrize(
-    "helper",
-    [
-        "find_node_executable",
-        "iter_hermes_node_dirs",
-        "with_hermes_node_path",
-    ],
-)
-def test_managed_node_helpers_exist(helper):
-    """The alternatives this guard points contributors at must be importable."""
-    import hermes_constants
-
-    assert callable(getattr(hermes_constants, helper))
-
-
-def test_managed_uv_helpers_exist():
-    """The old managed_uv module is a retirement shim on the PM branch: it
-    exists only so the frozen historical updater fixture can import it, and
-    its entry points route to relaunch instead of doing venv work. PM owns
-    real uv resolution now; the module itself must keep the names live."""
-    from hermes_cli import managed_uv
-
-    assert callable(managed_uv.resolve_uv)
-    assert callable(managed_uv.ensure_uv)

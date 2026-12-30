@@ -4,13 +4,13 @@ The mailbox is a delivery receipt, not an execution queue. A committed canonical
 admission is the only consumer; unknown execution is never retried as inference.
 """
 import asyncio
-import json
 from collections.abc import Mapping
 from functools import partial
 import logging
 from pathlib import Path
 import time
 
+from agent.model_metadata import estimate_tokens_rough
 from agent.turn_author import parse_turn_author
 
 from gateway.session_contract import SessionActor, SessionRef
@@ -18,6 +18,7 @@ from gateway.config import Platform
 from gateway.platforms.event import MessageEvent
 from gateway.session_persistence import authority_persistence, owner_rule
 from persistence.core.errors import AuthorityRefusal
+from bots.dm_delivery import MESSAGE_MAX_CHARS
 from bots.failure_reasons import HELD_NOT_SENT, OWNER_STATE_REFUSALS, UNKNOWN
 from bots.live_delivery import _TERMINAL, _delivery_id, _read, bot_chat_target
 logger = logging.getLogger(__name__)
@@ -28,7 +29,7 @@ from gateway.session_bot_mailbox import (mailbox_lock, read_receipt, write_recei
 _CANONICAL_RECEIPT_STATUSES = frozenset({
     'canonical', 'queued', 'claimed', 'ambiguous', 'settled', 'failed', 'cancelled',
 })
-_BOT_DM_MAX_CHARS = 16200
+_BOT_DM_MAX_CHARS = MESSAGE_MAX_CHARS + 200
 _PRODUCER_MAX_CHARS = 1024 * 1024
 
 
@@ -579,6 +580,11 @@ def _retry_eligible(authority, record):
     saved = admission_result(store, record['admission_id'])
     if saved is None:
         return False
+    # A message larger than the model's window fails on an empty chat too: its retry would only reset
+    # the fresh chat again, dropping whatever ran there in between.
+    window = saved['result'].get('context_length') or 0
+    if window and estimate_tokens_rough(record['message']) >= window:
+        return False
     from bots.failure_reasons import RETRY_NONE, result_retry_action
     return result_retry_action(saved['result']) != RETRY_NONE
 
@@ -653,7 +659,6 @@ async def _record_reply(authority, home, key, future):
         # A paused FIFO is still queued/unknown. Project that durable state;
         # never turn a wakeup refusal into a failed delivery or a fresh retry.
         paused = True
-    wake_record = None
     async with mailbox_lock(authority):
         root, record = await read_receipt(home, key)
         if record is None:
@@ -663,21 +668,6 @@ async def _record_reply(authority, home, key, future):
         if not paused:
             await _maybe_retry(authority, home, path, record)
         record.update(_delivery_result(authority, record))
-        await write_receipt(home, record)
-        remember_receipt(authority, home, record)
-        if record.get('return_wait_expired') and record.get('status') in _TERMINAL:
-            wake_record = dict(record)
-    if wake_record is None:
-        return
-    wake_status = await _notify_sender_return(authority, wake_record)
-    if wake_status is None:
-        return
-    async with mailbox_lock(authority):
-        _, record = await read_receipt(home, key)
-        if (record is None or record.get('return_session_id') != wake_record.get('return_session_id')
-                or not record.get('return_wait_expired')):
-            return
-        record['reply_wake_status'] = wake_status
         await write_receipt(home, record)
         remember_receipt(authority, home, record)
 
@@ -785,12 +775,6 @@ async def recover_bot_deliveries(authority):
                 continue
             await write_receipt(home, record)
             remember_receipt(authority, home, record)
-            if record.get('return_wait_expired') and record.get('status') in _TERMINAL:
-                wake_status = await _notify_sender_return(authority, record)
-                if wake_status is not None:
-                    record['reply_wake_status'] = wake_status
-                    await write_receipt(home, record)
-                    remember_receipt(authority, home, record)
         row = store.sessions.get_by_title('Bot Chat')
         if row is None:
             return
@@ -830,62 +814,21 @@ async def deliver(connection, params):
     return {**answer, 'target_state': bot_chat_state(connection.authority, answer['session_id'])}
 
 
-def _require_same_delivery(record, actor, message, author, category, return_session_id=None):
+def _require_same_delivery(record, actor, message, author, category):
     """A delivery id names one delivery: the same message, principal, author and category (the
     mailbox writer's identity), whether its receipt is admission-backed or refused."""
     from gateway.owner_identity import same_owner
     if (record['message'] != message or not same_owner(record['principal_id'], actor.subject)
             or record.get('author') != author
-            or record.get('notification_category', 'result') != category
-            or record.get('return_session_id') != return_session_id):
+            or record.get('notification_category', 'result') != category):
         raise AuthorityRefusal('admission_conflict')
 
 
-def _return_profile_name(author):
-    author_id = author.get('id') if isinstance(author, dict) else None
-    if not isinstance(author_id, str) or not author_id.startswith('bot:'):
-        return None
-    profile = author_id[4:]
-    if not profile or '/' in profile or '@' in profile:
-        return None
-    return profile
-
-
-def _raw_return_session_id(raw_author):
-    raw = raw_author.get('return_session_id') if isinstance(raw_author, dict) else None
-    if raw is None:
-        return None
-    if not isinstance(raw, str) or not raw or len(raw) > 256 or raw.strip() != raw:
-        raise AuthorityRefusal('invalid_params')
-    return raw
-
-
-def _valid_return_session_id(authority, actor, author, session_id):
-    profile_name = _return_profile_name(author)
-    if profile_name is None:
-        return False
-    from gateway.session_authorities import local_bots, owner_scope
-    sender = next((bot for bot in local_bots(authority.runner) if bot.name == profile_name), None)
-    if sender is None or sender.problem or sender.retiring:
-        return False
-    with owner_scope(sender.authority, hydrate_secrets=False):
-        store = authority_persistence(sender.authority)
-        session = store.sessions.get(session_id)
-        chat = store.sessions.get_by_title('Bot Chat')
-        if (session is None or session.user_id != actor.subject or chat is None
-                or bot_chat_target(store, chat.session_id, member=session_id) is None):
-            return False
-    return True
-
-
 def _delivery_params(authority, actor, params):
-    """Identity and optional late-reply route of one ``deliver``/``settle`` request."""
+    """``(home, key, message, author, category)`` of one ``deliver``/``settle`` request: the
+    delivery's full identity, validated the same way for both verbs."""
     home = _home(authority, actor, params.get('profile'))
-    if set(params) - {'id', 'profile', 'message', 'session_id', 'author', 'notification_category'}:
-        raise AuthorityRefusal('invalid_params')
-    raw_author = params.get('author')
-    return_wait_expired = raw_author.get('return_wait_expired', False) if isinstance(raw_author, dict) else False
-    if type(return_wait_expired) is not bool:
+    if set(params) - {'id', 'profile', 'message', 'session_id', 'author', 'notification_category', 'presentation'}:
         raise AuthorityRefusal('invalid_params')
     from gateway.session_automation import automation_notification_metadata
     notification = automation_notification_metadata(params)
@@ -904,39 +847,14 @@ def _delivery_params(authority, actor, params):
     author = parse_turn_author(params.get('author'))
     if params.get('author') is not None and (not isinstance(params['author'], dict) or author is None):
         raise AuthorityRefusal('invalid_params')
-    return_session_id = _raw_return_session_id(raw_author)
-    if return_wait_expired and return_session_id is None:
+    # ``notice`` paints the row as Hermes's own background result, so only the trusted local producer
+    # may declare it: cron's Bot Chat report and its deferred drain, which dial the local control
+    # socket (its interactive grant is ``session:operator``) and name no author. A DM, peer or
+    # relayed, always paints as its sender's words.
+    if notification.get('presentation') == 'notice' and (
+            author is not None or 'session:operator' not in actor.capabilities):
         raise AuthorityRefusal('invalid_params')
-    return home, key, message, author, category, return_session_id, return_wait_expired
-
-
-async def _notify_sender_return(authority, record):
-    if not record.get('return_wait_expired') or not record.get('return_session_id'):
-        return None
-    if record.get('status') not in _TERMINAL:
-        return None
-    if record.get('reply_wake_status') in {'queued', 'not_applicable', 'refused'}:
-        return record['reply_wake_status']
-    if record['status'] == 'settled' and not record.get('reply'):
-        return 'not_applicable'
-    profile_name = _return_profile_name(record.get('author'))
-    if profile_name is None:
-        return 'refused'
-    payload = {'delivery_id': record['delivery_id'], 'status': record['status']}
-    for field in ('reply', 'error', 'reason'):
-        if record.get(field):
-            payload[field] = record[field]
-    text = 'Late local Bot Chat delivery result:\n' + json.dumps(payload, ensure_ascii=False, sort_keys=True)
-    try:
-        admitted = await authority.runner._enqueue_late_bot_delivery_reply(
-            profile_name, record['return_session_id'], record['delivery_id'], text,
-        )
-    except AuthorityRefusal as exc:
-        return 'pending' if exc.reason in {'runtime_draining', 'storage_unavailable', 'profile_mismatch'} else 'refused'
-    except Exception:
-        logging.getLogger(__name__).exception('Late Bot Chat reply wake failed for %s', record['delivery_id'])
-        return 'pending'
-    return 'queued' if admitted is True else 'pending' if admitted is False else 'refused'
+    return home, key, message, author, category
 
 
 def _refused_answer(record):
@@ -979,49 +897,20 @@ def _pin_conflict(authority, ref, live, entry, pinned):
 
 async def _deliver(connection, params):
     authority, actor = connection.authority, connection.actor
-    home, key, message, author, category, return_session_id, return_wait_expired = _delivery_params(
-        authority, actor, params)
-    identity = (message, author, category, return_session_id)
+    home, key, message, author, category = _delivery_params(authority, actor, params)
+    identity = (message, author, category)
     authority._require_admission_open()
     async with mailbox_lock(authority):
         root, record = await read_receipt(home, key)
         path = root / f'{key}.json'
-        if return_wait_expired:
-            if record is None or not record.get('admission_id') or not record.get('return_session_id'):
-                raise AuthorityRefusal('unknown_execution')
-            _require_same_delivery(record, actor, *identity)
         answer = await _receipt_answer(authority, actor, home, record, identity, retry_path=path)
         if answer is not None:
-            if return_wait_expired and not record.get('return_wait_expired'):
-                # The waiter's poll may be stale. Under this mailbox lock the
-                # projected outcome decides who owns the reply. If already
-                # terminal, leave it with the normal waiter, not a second wake.
-                if answer['status'] not in {'queued', 'claimed'}:
-                    return answer
-                record['return_wait_expired'] = True
-                await write_receipt(home, record)
-                remember_receipt(authority, home, record)
-            if record and record.get('return_wait_expired'):
-                wake_status = await _notify_sender_return(authority, record)
-                if wake_status is not None:
-                    record['reply_wake_status'] = wake_status
-                    await write_receipt(home, record)
-                    remember_receipt(authority, home, record)
             return answer
         try:
-            if record is None and return_session_id is not None:
-                if not _valid_return_session_id(authority, actor, author, return_session_id):
-                    raise AuthorityRefusal('permission_denied', field='return_session_id')
             await _migrate(authority, actor, home, root)
             _, record = await read_receipt(home, key)
             answer = await _receipt_answer(authority, actor, home, record, identity, retry_path=path)
             if answer is not None:
-                if record and record.get('return_wait_expired'):
-                    wake_status = await _notify_sender_return(authority, record)
-                    if wake_status is not None:
-                        record['reply_wake_status'] = wake_status
-                        await write_receipt(home, record)
-                        remember_receipt(authority, home, record)
                 return answer
             if record is not None:
                 raise AuthorityRefusal('unknown_execution')
@@ -1031,7 +920,7 @@ async def _deliver(connection, params):
             if pinned != entry.session_id and not _moved_aside_by_this_door(authority, holder, pinned):
                 raise _pin_conflict(authority, ref, live, entry, pinned)
             return await _admit(authority, actor, home, root, key, message, ref, live, entry, author=author,
-                                notification_category=category, return_session_id=return_session_id)
+                                notification_category=category, presentation=params.get('presentation'))
         except AuthorityRefusal as exc:
             raise await _held_by_another_writer(home, key, exc) or exc
 
@@ -1062,25 +951,21 @@ async def _settle(connection, params):
     ``session:submit`` principal of the profile can settle an id it never delivered: the trust
     ``deliver`` already grants it over that id."""
     authority, actor = connection.authority, connection.actor
-    home, key, message, author, category, return_session_id, return_wait_expired = _delivery_params(
-        authority, actor, params)
-    if return_wait_expired:
-        raise AuthorityRefusal('invalid_params')
+    home, key, message, author, category = _delivery_params(authority, actor, params)
     async with mailbox_lock(authority):
         _, record = await read_receipt(home, key)
         if record is None:
-            record = _not_sent_record(authority, actor, home, key, message, author, category, return_session_id)
+            record = _not_sent_record(authority, actor, home, key, message, author, category)
             await write_receipt(home, record)
             logging.getLogger(__name__).info('Bot Chat delivery %s settled as not sent (%s)', key, record['reason'])
-        _require_same_delivery(record, actor, message, author, category, return_session_id)
-        answer = await _receipt_answer(authority, actor, home, record,
-                                       (message, author, category, return_session_id))
+        _require_same_delivery(record, actor, message, author, category)
+        answer = await _receipt_answer(authority, actor, home, record, (message, author, category))
         if answer is None:
             raise AuthorityRefusal('unknown_execution')
         return answer
 
 
-def _not_sent_record(authority, actor, home, key, message, author, category, return_session_id=None):
+def _not_sent_record(authority, actor, home, key, message, author, category):
     """The never-admitted id's terminal receipt, in ``refuse_pin``'s shape. Refuses (unknown) when
     the FIFO holds a ``bot:<id>`` row anyway or there is no Bot Chat to name."""
     store = authority_persistence(authority)
@@ -1095,8 +980,6 @@ def _not_sent_record(authority, actor, home, key, message, author, category, ret
     record.update(automation_notification_metadata({'notification_category': category}))
     if author is not None:
         record['author'] = dict(author)
-    if return_session_id is not None:
-        record['return_session_id'] = return_session_id
     return record
 
 
@@ -1125,9 +1008,12 @@ async def _held_by_another_writer(home, key, exc):
 
 
 async def _admit(authority, actor, home, root, key, message, ref, live, entry, author=None, legacy=None,
-                 notification_category='result', return_session_id=None):
+                 notification_category='result', presentation=None):
     from gateway.session_automation import automation_notification_metadata
-    notification = automation_notification_metadata({'notification_category': notification_category})
+    # ``presentation`` (cron's ``notice``) is display only: stored on the receipt for the retry, never
+    # part of the delivery's identity (``_require_same_delivery``).
+    notification = automation_notification_metadata({'notification_category': notification_category,
+                                                     **({'presentation': presentation} if presentation else {})})
     path = root / f'{key}.json'
     event = MessageEvent(text=message, source=live.source, internal=True,
         message_id='bot:' + key, metadata={'gateway_session_key': live.route,
@@ -1144,8 +1030,6 @@ async def _admit(authority, actor, home, root, key, message, ref, live, entry, a
         record['operator'] = True  # admitted on operator access: its one retry keeps it (``_maybe_retry``)
     if author is not None:
         record['author'] = dict(author)
-    if return_session_id is not None:
-        record['return_session_id'] = return_session_id
     # Preserve a foreign cancellation or claim that won after our legacy scan.
     if not await write_receipt(home, record, expect=(legacy or {}).get('status')):
         if legacy is not None:

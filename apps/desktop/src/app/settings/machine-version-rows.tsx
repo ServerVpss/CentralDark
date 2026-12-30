@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+import { isAgentToolsOnlyConnection, LOCAL_CONNECTION_ID } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -8,7 +8,6 @@ import type { DesktopRegistryConnection } from '@/global'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
 import { Loader2, RefreshCw } from '@/lib/icons'
-import { LOCAL_MACHINE_LABEL } from '@/lib/machine-label'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { type MachineState, useMachineState } from '@/store/machine-status'
@@ -91,12 +90,7 @@ function WindowBackendUpdateAction({ badge }: { badge: null | string }) {
 function MachineVersionRow({ connection, liveBackend, thisWindow }: MachineVersionRowProps) {
   const copy = useMachineVersionCopy()
   const pages = useSettingsPagesCopy()
-  const { t } = useI18n()
-  const status = t.shell.gatewayMenu
-  const label =
-    connection.kind === 'local' && connection.label === LOCAL_MACHINE_LABEL
-      ? t.commandCenter.thisDevice
-      : connection.label
+  const status = useI18n().t.shell.gatewayMenu
   // The window's own remote machine reads its whole row (version, status, badge) from the live
   // check its Update button follows, so a channel switch can't leave the two disagreeing.
   // Only an answer for this machine (one from before a switch is the previous machine's), and a
@@ -138,7 +132,7 @@ function MachineVersionRow({ connection, liveBackend, thisWindow }: MachineVersi
         .join(' · ')}
       title={
         <span className="flex min-w-0 items-center gap-2" data-machine-id={connection.id} data-slot="machine-title">
-          <span className="truncate">{label}</span>
+          <span className="truncate">{connection.label}</span>
           {thisWindow && <Pill tone="primary">{copy.thisWindow}</Pill>}
         </span>
       }
@@ -164,7 +158,11 @@ export function MachineVersionList({ checkWindowBackend, id, remote }: MachineVe
   const copy = useMachineVersionCopy()
   const pages = useSettingsPagesCopy()
   const registry = useStore($connectionsRegistry)
-  const connections = registry?.connections ?? NO_CONNECTIONS
+  // A machine with no Hermes has no version and nothing to update.
+  const connections = useMemo(
+    () => (registry?.connections ?? NO_CONNECTIONS).filter(row => !isAgentToolsOnlyConnection(row)),
+    [registry?.connections]
+  )
   const sorted = useMemo(() => sortConnectionsForDisplay(connections), [connections])
   const windowMachine = useWindowMachineId() ?? (remote ? null : LOCAL_CONNECTION_ID)
   const updateAll = useUpdateAllMachines(connections)

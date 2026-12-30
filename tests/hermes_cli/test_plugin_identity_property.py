@@ -162,7 +162,16 @@ def _check(home: Path, row, entry, plugin: str, enabled: list, disabled: list, t
     return failures
 
 
-def check_plugin_list_readers(tmp_path, monkeypatch, plugin, bundled_manifest_cache):
+@pytest.fixture(scope="module")
+def _bundled_manifest_cache():
+    return {}
+
+
+@pytest.mark.platforms("posix")  # a mode-000 folder is unreadable only on POSIX
+@pytest.mark.parametrize("plugin", _plugins())
+def test_every_plugin_list_reader_gives_the_loaders_verdict(
+    tmp_path, monkeypatch, plugin, _bundled_manifest_cache,
+):
     import hermes_constants
     import hermes_yaml as yaml
     from hermes_cli import plugins as plugins_mod
@@ -177,10 +186,10 @@ def check_plugin_list_readers(tmp_path, monkeypatch, plugin, bundled_manifest_ca
     def _cached_bundled_scan(directory, source, prefix="", depth=0, skip_names=None):
         if source == "bundled" and depth == 0 and prefix == "" and directory == bundled_root:
             key = (directory, frozenset(skip_names or ()))
-            cached = bundled_manifest_cache.get(key)
+            cached = _bundled_manifest_cache.get(key)
             if cached is None:
                 cached = real_scan(directory, source, prefix=prefix, depth=depth, skip_names=skip_names)
-                bundled_manifest_cache[key] = cached
+                _bundled_manifest_cache[key] = cached
             return list(cached)
         return real_scan(directory, source, prefix=prefix, depth=depth, skip_names=skip_names)
 
@@ -221,11 +230,3 @@ def check_plugin_list_readers(tmp_path, monkeypatch, plugin, bundled_manifest_ca
                 for tree in trees:
                     tree.chmod(stat.S_IRWXU)
     assert not failures, (sorted({(f[0], f[3]) for f in failures}), failures[:3])
-
-
-@pytest.mark.platforms("posix")  # a mode-000 folder is unreadable only on POSIX
-@pytest.mark.parametrize("plugin", _plugins()[::2])
-def test_every_plugin_list_reader_gives_the_loaders_verdict(
-    tmp_path, monkeypatch, plugin, _bundled_manifest_cache,
-):
-    check_plugin_list_readers(tmp_path, monkeypatch, plugin, _bundled_manifest_cache)

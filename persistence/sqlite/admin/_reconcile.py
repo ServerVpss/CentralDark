@@ -31,7 +31,7 @@ logger = logging.getLogger("hermes_state_reconcile")
 def schema_drift_reason(path: Path):
     """Return a missing declared table/column, not a corruption diagnosis."""
     with closing(_connect_tracked_db(path.resolve().as_uri() + '?mode=ro', uri=True, tracking_path=path)) as conn:
-        return declared_schema_drift(conn, path.parent)
+        return declared_schema_drift(conn)
 
 
 def _reconcile_snapshot(path, guard):
@@ -270,18 +270,14 @@ def _apply_additive_schema(path: Path, budget: _Budget | None = None) -> None:
     budget.check()
     with closing(_connect_tracked_db(path, tracking_path=path, timeout=budget.busy_timeout(),
                                      isolation_level=None)) as conn:
-        budget.arm(conn)
-        # The write barriers run SQL too, particularly on macOS. Apply the
-        # same deadline before setup and stop before opening a transaction
-        # if the best-effort barrier caught an interruption.
         _reapply_durability_barriers(conn)
-        budget.check()
+        budget.arm(conn)
+        conn.execute('BEGIN IMMEDIATE')
         try:
-            conn.execute('BEGIN IMMEDIATE')
             cursor = conn.cursor()
             apply_declared_schema(cursor, path.parent)
             # Postcondition, still inside the transaction: every declared table/column resolves.
-            for statement in schema_read_probe_statements(path.parent):
+            for statement in schema_read_probe_statements():
                 try:
                     cursor.execute(statement).fetchone()
                 except sqlite3.OperationalError as exc:

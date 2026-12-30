@@ -32,7 +32,7 @@ function render(value: unknown, args: unknown[]): null | string {
   return null
 }
 
-/** The active → English → key resolution every translator shares. `source`
+/** The active → DEFAULT → key resolution every translator shares. `source`
  *  yields a message tree per locale — the app catalog, or a plugin's bundles. */
 export function translateFrom(
   source: (locale: Locale) => unknown,
@@ -46,8 +46,8 @@ export function translateFrom(
     return active
   }
 
-  if (locale !== 'en') {
-    const fallback = render(resolvePath(source('en'), key), args)
+  if (locale !== DEFAULT_LOCALE) {
+    const fallback = render(resolvePath(source(DEFAULT_LOCALE), key), args)
 
     if (fallback !== null) {
       return fallback
@@ -59,6 +59,9 @@ export function translateFrom(
 
 export function setRuntimeI18nLocale(locale: Locale) {
   $runtimeLocale.set(locale)
+}
+export function currentRuntimeLocale(): Locale {
+  return $runtimeLocale.get()
 }
 
 /** Observe changes to the locale used by non-React plugin contributions. */

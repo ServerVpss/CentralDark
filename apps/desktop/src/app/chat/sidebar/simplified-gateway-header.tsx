@@ -8,7 +8,6 @@ import { RowButton } from '@/components/ui/row-button'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { ChevronDown, MoreHorizontal, Plus } from '@/lib/icons'
-import { LOCAL_MACHINE_LABEL } from '@/lib/machine-label'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import type { MachineState } from '@/store/machine-status'
@@ -63,15 +62,12 @@ export function SimplifiedGatewayHeader({
   moveUpDisabled = false,
   onMove
 }: SimplifiedGatewayHeaderProps) {
-  const { connectionId, label: storedLabel, selected, state } = machine
+  const { connectionId, label, selected, state } = machine
   const { t } = useI18n()
   const copy = t.shell.gatewayMenu
   const statusId = useId()
   const registry = useStore($connectionsRegistry)
   const registered = registry?.connections.find(connection => connection.id === connectionId)
-  // Localize the built-in name only at presentation; routing and saved labels stay unchanged.
-  const localMachine = connectionId === 'local' || registered?.kind === 'local'
-  const label = localMachine && storedLabel === LOCAL_MACHINE_LABEL ? t.commandCenter.thisDevice : storedLabel
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuSide, setMenuSide] = useState<'right' | 'top'>('right')
   const rowRef = useRef<HTMLDivElement>(null)

@@ -4,7 +4,6 @@ import { configure } from '@testing-library/react'
 import { afterAll, afterEach, vi } from 'vitest'
 
 import { InertResizeObserver } from './src/test/jsdom'
-import { installLegacyLocaleFixture } from './src/test/legacy-locale'
 import {
   captureBaselineDomState,
   hasCapturedBaselineDomState,
@@ -107,7 +106,6 @@ if (!hasCapturedBaselineDomState()) {
 }
 
 cleanHolder[CLEAN_FOR_NEXT_FILE_SYMBOL] = false
-installLegacyLocaleFixture()
 
 afterEach(() => activeReset.resetDesktopTestState())
 

@@ -30,7 +30,6 @@ import {
   prepareDeveloperToolPanel,
   toggleDeveloperToolPanel
 } from './developer-tool-panel'
-import { portalPanelCopy } from './portal-panel-copy'
 export interface OverflowTabEntry {
   active: boolean
   closeable: boolean
@@ -56,8 +55,6 @@ export function PortalTabOverflowChip({
   searchable = false,
   tabs
 }: PortalTabOverflowChipProps) {
-  const { locale, t } = useI18n()
-  const copy = portalPanelCopy(locale)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [highlight, setHighlight] = useState(0)
@@ -100,7 +97,7 @@ export function PortalTabOverflowChip({
       <DropdownMenuTrigger asChild>
         <button
           aria-expanded={open}
-          aria-label={copy.moreTabs(hiddenCount)}
+          aria-label={`${hiddenCount} more tabs`}
           className="portal-tab-overflow-chip [-webkit-app-region:no-drag]"
           data-open={open || undefined}
           data-slot="portal-tab-overflow-chip"
@@ -134,10 +131,10 @@ export function PortalTabOverflowChip({
           <div className="portal-tab-overflow-search">
             <Codicon name="search" size="0.75rem" />
             <input
-              aria-label={copy.searchTabs(tabs.length)}
+              aria-label={`Search ${tabs.length} tabs`}
               onChange={event => setQuery(event.target.value)}
               onKeyDown={event => event.stopPropagation()}
-              placeholder={copy.searchTabs(tabs.length)}
+              placeholder={`Search ${tabs.length} tabs`}
               ref={inputRef}
               type="text"
               value={query}
@@ -168,7 +165,7 @@ export function PortalTabOverflowChip({
                 </span>
                 {entry.closeable && entry.onClose && (
                   <button
-                    aria-label={copy.closeTab(entry.label)}
+                    aria-label={`Close ${entry.label}`}
                     className="portal-tab-overflow-close"
                     onClick={event => {
                       event.stopPropagation()
@@ -194,7 +191,7 @@ export function PortalTabOverflowChip({
               }}
               type="button"
             >
-              {t.zones.closeAll}
+              Close all
             </button>
           </>
         )}
@@ -267,8 +264,7 @@ export function PortalPanelNewTabButton({ floating = false }: { floating?: boole
 /** Engineer-mode `+` button at the far right of the side panel tab row (Figma J4: "Open in this panel").
  *  `shownPanes` are the panel's tabs: whether one is a Browser decides what "Browser" means here. */
 export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: string; shownPanes: readonly string[] }) {
-  const { locale, t } = useI18n()
-  const copy = portalPanelCopy(locale)
+  const { t } = useI18n()
   const filesOpen = useStore($paneVisible('files'))
   const reviewOpen = useStore($paneVisible('review'))
   const terminalOpen = useStore($paneVisible('terminal'))
@@ -305,7 +301,7 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
     {
       icon: 'globe',
       id: 'browser',
-      label: copy.browser,
+      label: 'Browser',
       open: browserOpen,
       // With a Browser already a tab in this panel, in front or behind
       // Overview, this is the panel's way to a SECOND page (fronting the one
@@ -335,10 +331,10 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
 
   return (
     <DropdownMenu>
-      <Tip label={copy.openInThisPanel} placement="toolbar">
+      <Tip label="Open in this panel" placement="toolbar">
         <DropdownMenuTrigger asChild>
           <Button
-            aria-label={copy.openInThisPanel}
+            aria-label="Open in this panel"
             className={cn('portal-panel-add-tool [-webkit-app-region:no-drag]', PANEL_TOOL_HIT_TARGET)}
             data-slot="portal-panel-add-tool"
             onPointerDown={event => event.stopPropagation()}
@@ -351,7 +347,7 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="end" className="portal-panel-add-menu" sideOffset={6}>
-        <DropdownMenuLabel className="normal-case tracking-normal">{copy.openInThisPanel}</DropdownMenuLabel>
+        <DropdownMenuLabel className="normal-case tracking-normal">Open in this panel</DropdownMenuLabel>
         {tools.map(tool => (
           <DropdownMenuItem key={tool.id} onSelect={tool.onSelect}>
             <Codicon name={tool.icon} size="0.875rem" />
@@ -370,8 +366,7 @@ export function PortalPanelAddToolMenu({ groupId, shownPanes }: { groupId: strin
  *  Layout editor row its own (⌘⇧\ or whatever the user remapped them to) — the
  *  same contract as the zone menu's tab-strip row. */
 export function usePortalPanelMoreItems(shownPanes: readonly string[]): (kit: MenuKit) => ReactNode {
-  const { locale, t } = useI18n()
-  const copy = portalPanelCopy(locale)
+  const { t } = useI18n()
   const compact = useStore($widthClass) === 'compact'
   const panelShown = useStore($developerToolShown)
   const closeable = shownPanes.filter(id => id !== OVERVIEW_PANE_ID)
@@ -389,7 +384,7 @@ export function usePortalPanelMoreItems(shownPanes: readonly string[]): (kit: Me
       {closeable.length > 0 &&
         renderActionItem(kit, {
           icon: 'close-all',
-          label: copy.closeToolTabs,
+          label: 'Close tool tabs',
           onSelect: () => closeable.forEach(id => closeTabPane(id))
         })}
       {!compact && (
@@ -414,14 +409,12 @@ const PANEL_TOOL_HIT_TARGET = "relative after:absolute after:-inset-1 after:cont
 
 /** Engineer-mode `⋮` More menu right next to `+` in the side panel tab row (Figma 2366:20758). */
 export function PortalPanelMoreMenu({ shownPanes }: { shownPanes: readonly string[] }) {
-  const { locale } = useI18n()
-  const copy = portalPanelCopy(locale)
   const items = usePortalPanelMoreItems(shownPanes)
 
   return (
-    <ActionsMenu ariaLabel={copy.morePanelActions} contentClassName="portal-panel-add-menu" items={items}>
+    <ActionsMenu ariaLabel="More panel actions" contentClassName="portal-panel-add-menu" items={items}>
       <Button
-        aria-label={copy.morePanelActions}
+        aria-label="More panel actions"
         className={cn('portal-panel-more-tool [-webkit-app-region:no-drag]', PANEL_TOOL_HIT_TARGET)}
         data-slot="portal-panel-more-tool"
         onPointerDown={event => event.stopPropagation()}
@@ -447,12 +440,10 @@ export function PortalPanelMoreContextMenu({
   children: ReactNode
   shownPanes: readonly string[]
 }) {
-  const { locale } = useI18n()
-  const copy = portalPanelCopy(locale)
   const items = usePortalPanelMoreItems(shownPanes)
 
   return (
-    <ActionsContextMenu ariaLabel={copy.morePanelActions} contentClassName="w-max min-w-40" items={items}>
+    <ActionsContextMenu ariaLabel="More panel actions" contentClassName="w-max min-w-40" items={items}>
       {children}
     </ActionsContextMenu>
   )

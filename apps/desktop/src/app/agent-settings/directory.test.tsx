@@ -1,12 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, type RenderOptions, render as renderUi, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, type RenderOptions, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $apiRequestScope } from '@/api/client'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import { I18nProvider, resolveTranslations } from '@/i18n'
+import { en } from '@/i18n/en'
 import { queryClient } from '@/lib/query-client'
 import { $botMeta, $lastRoster } from '@/plugins/hermes-bots/data'
 import { botsText } from '@/plugins/hermes-bots/i18n'
@@ -28,22 +28,6 @@ import type { SimplifiedAgent } from '../chat/sidebar/use-simplified-agents'
 import { AgentDirectory, AgentNavigation } from './directory'
 import { agentDirectoryCopy } from './directory-copy'
 import { $lastViewedAgent } from './landing'
-
-const en = resolveTranslations('en', 'redesign')
-
-// Behavioral fixtures keep English explicit; Portuguese cases select their own locale.
-function render(ui: ReactNode, options: RenderOptions = {}, locale: 'en' | 'pt-br' = 'en') {
-  const Wrapper = options.wrapper
-
-  return renderUi(ui, {
-    ...options,
-    wrapper: ({ children }) => (
-      <I18nProvider configClient={null} initialLocale={locale}>
-        {Wrapper ? <Wrapper>{children}</Wrapper> : children}
-      </I18nProvider>
-    )
-  })
-}
 
 const directoryCopy = agentDirectoryCopy('en')
 
@@ -648,44 +632,6 @@ describe('Bot Mode roster sections on the Agents page', () => {
   })
 })
 
-it('lays the Agents header out as title, description, then one wrapping actions group', () => {
-  botMode = true
-  const { container } = render(
-    <MemoryRouter>
-      <AgentDirectory onClose={vi.fn()} />
-    </MemoryRouter>,
-    { wrapper: withQueries }
-  )
-
-  const header = container.querySelector<HTMLElement>('.portal-page-header')!
-  const heading = within(header).getByRole('heading', { level: 1 })
-  const description = header.querySelector<HTMLElement>('.portal-page-header-description')!
-  const actions = header.querySelector<HTMLElement>('.portal-page-header-actions')!
-  const group = actions.firstElementChild as HTMLElement
-
-  expect(heading.textContent).toBeTruthy()
-  expect(description.textContent).toBe(
-    'Every agent on this device and the machines you connect. Open one to see and change its settings.'
-  )
-
-  // Three actions opt this header into the wider 760px stack (portal-page-header.css); every other
-  // page header stacks only below 520px so Settings Home and Command Center stay inline on desktop.
-  expect(header.className).toContain('agent-directory-header')
-
-  // Source order is the compact stack's paint order (portal-page-header.css, `portal-header` query):
-  // the H1 takes its own full-width row, the description follows, and the actions come last.
-  expect(heading.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  expect(description.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-
-  // The three actions are one wrappable group, so a very narrow pane breaks them across rows
-  // instead of holding them on the H1's line and crushing the title.
-  expect(group.className).toContain('flex-wrap')
-  expect(within(group).getByRole('button', { name: directoryCopy.addSection })).toBeTruthy()
-  expect(within(group).getByRole('button', { name: directoryCopy.importAgent })).toBeTruthy()
-  expect(within(group).getByRole('button', { name: directoryCopy.createAgent })).toBeTruthy()
-  botMode = false
-})
-
 it('uses the Agents directory’s own wording for its three actions', () => {
   botMode = true
   render(
@@ -746,153 +692,4 @@ it('creates no section when Add section is cancelled', async () => {
   expect(screen.queryByRole('dialog')).toBeNull()
   expect($botSections.get()).toEqual([])
   botMode = false
-})
-
-
-describe('Portuguese Agents directory copy and machine presentation', () => {
-  beforeEach(() => {
-    narrow = false
-    botMode = false
-  })
-
-  function installMachineRoster() {
-    roster.owner = 'local'
-    roster.agents = [
-      { id: 'by-id', label: 'Por ID', profile: 'by-id', connectionId: 'local', gateway: 'This device' },
-      {
-        id: 'by-kind', label: 'Por tipo', profile: 'by-kind',
-        connectionId: 'local-kind-connection', connectionKind: 'local', gateway: 'This device'
-      },
-      {
-        id: 'by-registry', label: 'Por registro', profile: 'by-registry',
-        connectionId: 'registered-local', gateway: 'This device'
-      },
-      {
-        id: 'custom', label: 'Personalizado', profile: 'custom',
-        connectionId: 'local', gateway: 'Notebook do chefe'
-      },
-      {
-        id: 'remote', label: 'Remoto', profile: 'remote',
-        connectionId: 'remote', connectionKind: 'remote', gateway: 'This device'
-      },
-      { id: 'unknown', label: 'Sem origem', profile: 'unknown', connectionId: null, gateway: 'This device' },
-      { id: 'named', label: 'This device', profile: 'named', connectionId: 'local', gateway: 'This device' }
-    ]
-    $connectionsRegistry.set({
-      version: 1,
-      primary: 'local',
-      secureTokenStorage: false,
-      connections: [
-        { id: 'registered-local', kind: 'local', label: 'This device', tokenSet: false, tokenPreview: null },
-        { id: 'remote', kind: 'remote', label: 'This device', tokenSet: false, tokenPreview: null }
-      ]
-    })
-
-    return structuredClone(roster.agents)
-  }
-
-  it('names both sections and shared accounts in Portuguese and keeps the Providers route', () => {
-    render(
-      <MemoryRouter>
-        <AgentDirectory onClose={vi.fn()} />
-        <Route />
-      </MemoryRouter>,
-      { wrapper: withQueries },
-      'pt-br'
-    )
-
-    expect(screen.getByRole('heading', { name: 'Seus agentes', level: 2 })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'Todos os agentes', level: 2 })).toBeTruthy()
-    expect(screen.getByText('Contas e chaves de IA')).toBeTruthy()
-    expect(screen.getByText('Compartilhadas por todos os seus agentes. Gerenciadas em Configurações.')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Abrir em Configurações' }))
-    expect(screen.getByLabelText('route').textContent).toBe('/settings?tab=providers')
-  })
-
-  it.each(['directory', 'navigation'] as const)(
-    'localizes only a proven built-in local machine while preserving names and routes (%s)',
-    surface => {
-      const before = installMachineRoster()
-      render(
-        <MemoryRouter initialEntries={['/settings?panel=history']}>
-          {surface === 'directory' ? (
-            <AgentDirectory onClose={vi.fn()} />
-          ) : (
-            <AgentNavigation connectionId="local" profile="by-id" />
-          )}
-          <Route />
-        </MemoryRouter>,
-        { wrapper: withQueries },
-        'pt-br'
-      )
-
-      const labels = [
-        'Por ID · Este dispositivo',
-        'Por tipo · Este dispositivo',
-        'Por registro · Este dispositivo',
-        'Personalizado · Notebook do chefe',
-        'Remoto · This device',
-        'Sem origem · This device',
-        'This device · Este dispositivo'
-      ]
-      const machineNames = [
-        'Este dispositivo', 'Este dispositivo', 'Este dispositivo',
-        'Notebook do chefe', 'This device', 'This device', 'Este dispositivo'
-      ]
-
-      for (const [index, agent] of before.entries()) {
-        const button = screen.getByRole('button', { name: labels[index] })
-        expect(within(button).getByText(agent.label)).toBeTruthy()
-        if (surface === 'directory') {
-          expect(button.querySelector('.agent-directory-card-meta')?.textContent).toBe(machineNames[index])
-        }
-        fireEvent.click(button)
-
-        const [pathname, search] = screen.getByLabelText('route').textContent!.split('?')
-        const params = new URLSearchParams(search)
-        expect(pathname).toBe('/settings')
-        expect(params.get('panel')).toBe('history')
-        expect(params.get('agentProfile')).toBe(agent.profile)
-        expect(params.get('connection')).toBe(agent.connectionId)
-        expect(roster.agents).toEqual(before)
-      }
-    }
-  )
-
-  it('finds the localized machine name while retaining stored names and roster identities', () => {
-    const initial = installMachineRoster()
-    roster.agents = [
-      ...initial,
-      ...Array.from({ length: 2 }, (_, index) => ({
-        id: `spare-${index}`, label: `Spare ${index}`, profile: `spare-${index}`,
-        connectionId: 'remote', connectionKind: 'remote' as const, gateway: 'Studio'
-      }))
-    ]
-    const before = structuredClone(roster.agents)
-    render(
-      <MemoryRouter>
-        <AgentDirectory onClose={vi.fn()} />
-      </MemoryRouter>,
-      { wrapper: withQueries },
-      'pt-br'
-    )
-    const search = screen.getByRole('textbox', { name: resolveTranslations('pt-br', 'redesign').profiles.title })
-
-    fireEvent.change(search, { target: { value: 'Este dispositivo' } })
-    for (const label of ['Por ID', 'Por tipo', 'Por registro', 'This device']) {
-      expect(screen.getByRole('button', { name: `${label} · Este dispositivo` })).toBeTruthy()
-    }
-    expect(screen.queryByRole('button', { name: 'Remoto · This device' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Sem origem · This device' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Personalizado · Notebook do chefe' })).toBeNull()
-
-    fireEvent.change(search, { target: { value: 'This device' } })
-    expect(screen.getByRole('button', { name: 'Por ID · Este dispositivo' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Remoto · This device' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Sem origem · This device' })).toBeTruthy()
-    fireEvent.change(search, { target: { value: 'Notebook do chefe' } })
-    expect(screen.getByRole('button', { name: 'Personalizado · Notebook do chefe' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Por ID · Este dispositivo' })).toBeNull()
-    expect(roster.agents).toEqual(before)
-  })
 })

@@ -37,7 +37,7 @@ afterEach(cleanup)
 describe('ConnectElement Try again', () => {
   it('stays disabled while its start is in flight, so two clicks cannot mint two sign-ins', () => {
     const view = (retrying: boolean) => (
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectElement
           onRetry={() => undefined}
           onStopWaiting={() => undefined}

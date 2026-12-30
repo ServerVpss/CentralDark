@@ -2,7 +2,6 @@ import { setTimeout as nodeSetTimeout } from 'node:timers'
 
 import { afterAll, afterEach, vi } from 'vitest'
 
-import { installLegacyLocaleFixture } from './src/test/legacy-locale'
 import {
   captureBaselineNodeState,
   hasCapturedBaselineNodeState,
@@ -26,7 +25,6 @@ if (!hasCapturedBaselineNodeState()) {
 }
 
 cleanHolder[CLEAN_FOR_NEXT_FILE_SYMBOL] = false
-installLegacyLocaleFixture()
 
 afterEach(() => activeReset.resetDesktopNodeTestState())
 

@@ -21,7 +21,6 @@ import {
 } from '../redesign/artwork'
 import { appearanceAdvancedCopy } from '../settings/appearance-advanced-copy'
 import { appearanceOverviewCopy } from '../settings/appearance-overview-copy'
-import { useSettingsPagesCopy } from '../settings/settings-pages-copy'
 
 import { CustomAccentSwatch } from './custom-accent-swatch'
 import { useFirstTimeCopy } from './first-time-copy'
@@ -154,7 +153,6 @@ export function ArtworkPicker({
   onResetTheme?: () => void
 }) {
   const copy = useFirstTimeCopy().splash.theme
-  const artworkCopy = useSettingsPagesCopy().appearanceAssets
   const { renderedMode } = useTheme()
   const choice = useStore($artworkChoice)
   const painted = useStore($paintedArtwork)
@@ -304,7 +302,7 @@ export function ArtworkPicker({
         </fieldset>
         {scrollEdges.left && (
           <button
-            aria-label={artworkCopy.scrollBackgroundsLeft}
+            aria-label="Scroll backgrounds left"
             className="discovery-artworks-nav"
             data-dir="prev"
             onClick={() => scrollTrack(-1)}
@@ -315,7 +313,7 @@ export function ArtworkPicker({
         )}
         {scrollEdges.right && (
           <button
-            aria-label={artworkCopy.scrollBackgroundsRight}
+            aria-label="Scroll backgrounds right"
             className="discovery-artworks-nav"
             data-dir="next"
             onClick={() => scrollTrack(1)}

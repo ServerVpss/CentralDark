@@ -2,6 +2,22 @@ import { defineConfig } from 'oxlint'
 
 import { createSharedConfig } from '../../oxlint.config.shared.mts'
 
+const SYNC_CHILD_PROCESS_LEGACY = [
+  'electron/**/*.test.ts',
+  'electron/bootstrap-runner.ts',
+  'electron/gateway-stop-before-update.ts',
+  'electron/hardening.ts',
+  'electron/hermes-process.ts',
+  'electron/mac-lock-owner.ts',
+  'electron/main.ts',
+  'electron/no-console-git.ts',
+  'electron/update-marker.ts',
+  'electron/updater-process.ts',
+  'electron/updater/appimage-client.ts',
+  'electron/user-device/descriptor.ts',
+  'electron/windows-user-env.ts',
+]
+
 export default defineConfig(
   createSharedConfig({
     env: { browser: true, node: true },
@@ -12,13 +28,12 @@ export default defineConfig(
         // internals — enforced on bundled plugins so the SDK surface stays sufficient.
         files: ['src/plugins/**/*.{ts,tsx}'],
         rules: {
-          'hermes-desktop/no-plugin-relative-escape': 'error',
           'no-restricted-imports': [
             'error',
             {
               patterns: [
                 {
-                  group: ['@/**', '@hermes/shared', '@hermes/shared/**'],
+                  group: ['@/**', '../**', '@hermes/shared', '@hermes/shared/**'],
                   message: 'Plugins import only @hermes/plugin-sdk (and react). Missing something? Add it to the SDK.'
                 }
               ]
@@ -30,7 +45,6 @@ export default defineConfig(
         // Plugin tests wire real host stores into their @hermes/plugin-sdk mocks.
         files: ['src/plugins/**/*.test.{ts,tsx}', 'src/plugins/**/*test-utils*.{ts,tsx}'],
         rules: {
-          'hermes-desktop/no-plugin-relative-escape': 'off',
           'no-restricted-imports': 'off'
         }
       },
@@ -83,6 +97,28 @@ export default defineConfig(
         rules: {
           'no-restricted-properties': 'off'
         }
+      },
+      {
+        // A synchronous child process in Electron's main process freezes every window until it exits.
+        files: ['electron/**/*.ts'],
+        rules: {
+          'no-restricted-imports': [
+            'error',
+            {
+              paths: ['child_process', 'node:child_process'].map(name => ({
+                name,
+                importNames: ['execFileSync', 'execSync', 'spawnSync'],
+                message: 'This freezes every window until the process exits. Use execFile/spawn and await it.'
+              }))
+            }
+          ]
+        }
+      },
+      {
+        // Callers from before that rule (startup, quit and update hand-off, plus probes still to be made
+        // async). Remove a file here when its last synchronous call goes; do not add one.
+        files: SYNC_CHILD_PROCESS_LEGACY,
+        rules: { 'no-restricted-imports': 'off' }
       },
       {
         // Playwright test fixtures destructure `{}` and call `use(...)`, which are not React hooks.

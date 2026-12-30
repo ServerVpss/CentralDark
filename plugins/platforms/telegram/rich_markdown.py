@@ -283,29 +283,6 @@ def _rich_separate_ordered_lists(text: str) -> str:
     return "\n".join(out)
 
 
-def _rich_protected_regions(text: str):
-    """Yield the same protected matches without rescanning failed fence openers.
-
-    Both alternatives require a newline after their start. A table can start
-    only at a line boundary; a fence can start at the first triple backtick on
-    that line. If that fence has no later closing run, subsequent triples on
-    the same line cannot match either. In particular, a final line full of
-    unmatched runs needs no regex attempts.
-    """
-    pos = 0
-    while (line_end := text.find("\n", pos)) >= 0:
-        match = _RICH_PROTECTED_REGION_RE.match(text, pos)
-        if match is None:
-            tick = text.find("```", pos, line_end)
-            if tick > pos:
-                match = _RICH_PROTECTED_REGION_RE.match(text, tick)
-        if match is not None:
-            yield match
-            pos = match.end()
-        else:
-            pos = line_end + 1
-
-
 def rich_normalize_linebreaks(text: str) -> str:
     """Convert lone ``\\n`` (a Markdown soft break) to hard breaks for sendRichMessage; ``\\n\\n``,
     fenced code and pipe tables are left untouched."""
@@ -313,7 +290,7 @@ def rich_normalize_linebreaks(text: str) -> str:
         return text
     out: list[str] = []
     pos = 0
-    for m in _rich_protected_regions(text):
+    for m in _RICH_PROTECTED_REGION_RE.finditer(text):
         out.append(re.sub(r'(?<!\n)\n(?!\n)', '  \n', _rich_separate_ordered_lists(text[pos:m.start()])))
         out.append(m.group(0))  # protected region kept verbatim
         pos = m.end()

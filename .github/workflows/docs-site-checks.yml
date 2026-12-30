@@ -13,17 +13,10 @@ permissions:
 
 jobs:
   docs-site-checks:
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 20
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ inputs.commit }}
 
@@ -33,6 +26,9 @@ jobs:
           toolchain: all
           node-package-manager: npm
           node-cache-dependency-path: apps/docs/package-lock.json
+
+      - name: Check the Python plugin reference without importing plugins
+        run: python -m scripts.ci.python_packages griffelib==2.4.1 -- apps/docs/scripts/generate-sdk-docs.py --check
 
       - name: Install docs app dependencies
         uses: ./.github/actions/retry

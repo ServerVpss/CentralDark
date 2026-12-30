@@ -132,22 +132,47 @@ def test_image_builds_share_one_layer_disk_per_image_across_events(rel, steps, e
     # docker.yml crosses variant x arch (its include only adds runners); sandbox lists arches.
     combos = ([{"variant": v, "arch": a} for v in matrix["variant"] for a in matrix["arch"]]
               if "variant" in matrix else matrix["include"])
-    # Standard Buildx sets up the builder; build-push owns the GHA cache scope.
-    for name in steps:
-        assert step(job["steps"], name)["uses"].startswith("docker/setup-buildx-action@")
-    builds = [s for s in job["steps"] if str(s.get("uses", "")).startswith("docker/build-push-action@")]
-    assert len(builds) == 1, (rel, builds)
-    cache = builds[0]["with"]
-    prefix = "docker" if "variant" in matrix else "sandbox"
     disks = {}
     for combo in combos:
-        scope = f"{prefix}-{combo['arch']}"
-        for event in events:
-            ctx = {"github": {"event_name": event}, "matrix": combo}
-            assert gha.render(cache["cache-from"], ctx) == f"type=gha,scope={scope}"
-            # PRs never write; Docker slim owns the shared per-arch scope.
-            write = event != "pull_request" and combo.get("variant", "slim") == "slim"
-            expected = f"type=gha,mode=max,scope={scope}" if write else ""
-            assert gha.render(cache["cache-to"], ctx) == expected, (rel, combo, event)
-        disks[combo["arch"]] = scope
+        keys = {gha.render(step(job["steps"], name)["with"]["cache-key"],
+                           {"github": {"event_name": event}, "matrix": combo})
+                for name in steps for event in events}
+        # One nonempty disk for every event and attempt of this image ...
+        assert len(keys) == 1 and "" not in keys, (rel, combo, keys)
+        disks[tuple(sorted(combo.items()))] = keys.pop()
+    # ... and a separate disk for every image.
     assert len(set(disks.values())) == len(disks), (rel, disks)
+
+
+# --- docker.yml: cached apt layers expire weekly ---
+
+def _image_build_args(tmp_path: Path, day: str) -> dict[tuple[str, str], str]:
+    """APT_REFRESH as each image build receives it when docker.yml starts on ``day``."""
+    date = tmp_path / "date"
+    date.write_text(f'#!/bin/sh\nexec /usr/bin/date -d {day} "$@"\n', encoding="utf-8")
+    date.chmod(0o755)
+    output = tmp_path / f"output-{day}"
+    jobs = load(".github/workflows/docker.yml")["jobs"]
+    resolve = next(s for s in jobs["mode"]["steps"] if s.get("id") == "resolve")
+    subprocess.run(["bash", "-eo", "pipefail", "-c", resolve["run"]], check=True,
+                   env={"PATH": f"{tmp_path}:/usr/bin:/bin", "PHASE": "", "GITHUB_OUTPUT": str(output)})
+    resolved = dict(line.split("=", 1) for line in output.read_text(encoding="utf-8").splitlines())
+    ctx = {"steps": {"resolve": {"outputs": resolved}, "gate": {"outputs": {}}}}
+    mode = {name: gha.render(value, ctx) for name, value in jobs["mode"]["outputs"].items()}
+    refresh = {}
+    for job in ("build", "publish"):
+        build = next(s for s in jobs[job]["steps"] if "build-push-action@" in s.get("uses", ""))
+        for variant in jobs[job]["strategy"]["matrix"]["variant"]:
+            text = gha.render(build["with"]["build-args"],
+                              {"matrix": {"variant": variant}, "needs": {"mode": {"outputs": mode}}})
+            refresh[job, variant] = dict(line.split("=", 1) for line in text.split())["APT_REFRESH"]
+    return refresh
+
+
+@pytest.mark.platforms("linux")
+def test_image_builds_reuse_apt_layers_within_a_week_only(tmp_path):
+    last_sunday, monday, sunday = (_image_build_args(tmp_path, day)
+                                   for day in ("2026-12-27", "2026-12-28", "2027-01-03"))
+    assert len(set(monday.values())) == 1 and "" not in monday.values()
+    assert sunday == monday  # one ISO week, across the new year
+    assert set(last_sunday.values()).isdisjoint(monday.values())

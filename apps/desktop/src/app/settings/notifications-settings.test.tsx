@@ -3,34 +3,18 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { I18nProvider } from '@/i18n'
 import { getAudioContext } from '@/lib/audio-context'
-import { COMPLETION_SOUND_VARIANTS, completionSoundMasterGain, playCompletionSound, previewCompletionSound } from '@/lib/completion-sound'
+import { completionSoundMasterGain, playCompletionSound, previewCompletionSound } from '@/lib/completion-sound'
 import { startThinkingSound, stopThinkingSound } from '@/lib/thinking-sound'
 import { playWakeSound } from '@/lib/wake-sound'
 import {
-  $completionSoundVariantId,
   $completionSoundVolume,
-  DEFAULT_COMPLETION_SOUND_VARIANT_ID,
   DEFAULT_COMPLETION_SOUND_VOLUME,
-  setCompletionSoundVariantId,
   setCompletionSoundVolume
 } from '@/store/completion-sound'
 import { $hapticsMuted, setHapticsMuted } from '@/store/haptics'
 
 import { NotificationsSettings } from './notifications-settings'
-
-const initialVariantId = $completionSoundVariantId.get()
-
-function renderSounds(locale: 'en' | 'pt-br' = 'en') {
-  return render(
-    <I18nProvider configClient={null} initialLocale={locale}>
-      <MemoryRouter>
-        <NotificationsSettings subpage="sounds" />
-      </MemoryRouter>
-    </I18nProvider>
-  )
-}
 
 vi.mock('@/lib/audio-context', () => ({ getAudioContext: vi.fn(() => null) }))
 vi.mock('@/store/notifications', () => ({ notify: vi.fn() }))
@@ -51,7 +35,6 @@ beforeEach(() => {
   vi.useFakeTimers()
   setHapticsMuted(false)
   setCompletionSoundVolume(DEFAULT_COMPLETION_SOUND_VOLUME)
-  setCompletionSoundVariantId(DEFAULT_COMPLETION_SOUND_VARIANT_ID)
   vi.clearAllMocks()
 })
 
@@ -60,12 +43,15 @@ afterEach(() => {
   stopThinkingSound()
   setHapticsMuted(false)
   setCompletionSoundVolume(DEFAULT_COMPLETION_SOUND_VOLUME)
-  setCompletionSoundVariantId(initialVariantId)
   vi.useRealTimers()
 })
 
 it('offers a persisted mute that silences automatic completion, wake and thinking cues with native alerts off', () => {
-  renderSounds()
+  render(
+    <MemoryRouter>
+      <NotificationsSettings subpage="sounds" />
+    </MemoryRouter>
+  )
   const toggle = screen.getByRole('switch', { name: 'Mute interface sounds' })
 
   // Native alert preferences alone do not own the foreground completion cue.
@@ -88,7 +74,11 @@ it('offers a persisted mute that silences automatic completion, wake and thinkin
   vi.mocked(getAudioContext).mockClear()
 
   cleanup()
-  renderSounds()
+  render(
+    <MemoryRouter>
+      <NotificationsSettings subpage="sounds" />
+    </MemoryRouter>
+  )
   const restoredToggle = screen.getByRole('switch', { name: 'Mute interface sounds' })
   expect(restoredToggle.getAttribute('aria-checked')).toBe('true')
   fireEvent.click(restoredToggle)
@@ -122,7 +112,11 @@ it('silences cues in this window when a peer window saves mute', () => {
 })
 
 it('persists completion sound volume, maps gain cleanly, and silences playback at 0%', () => {
-  renderSounds()
+  render(
+    <MemoryRouter>
+      <NotificationsSettings subpage="sounds" />
+    </MemoryRouter>
+  )
 
   const slider = screen.getByRole('slider', { name: 'Completion sound volume' })
   expect(slider).toHaveProperty('value', String(DEFAULT_COMPLETION_SOUND_VOLUME))
@@ -155,7 +149,11 @@ it('adopts a completion sound volume saved by a peer window', () => {
 })
 
 it('previews the volume only for keys that actually moved the slider', () => {
-  renderSounds()
+  render(
+    <MemoryRouter>
+      <NotificationsSettings subpage="sounds" />
+    </MemoryRouter>
+  )
 
   const slider = screen.getByRole('slider', { name: 'Completion sound volume' })
   const audio = vi.mocked(getAudioContext)
@@ -178,25 +176,4 @@ it('previews the volume only for keys that actually moved the slider', () => {
   fireEvent.keyDown(slider, { key: 'ArrowRight' })
   fireEvent.keyUp(slider, { key: 'ArrowRight' })
   expect(audio).not.toHaveBeenCalled()
-})
-
-
-it.each<{ locale: 'en' | 'pt-br'; names: string[] }>([
-  { locale: 'en', names: ["None", "Two-note comfort", "Glass ping", "Soft marimba", "Tri-tone message", "Airy whoosh", "Discovery cluster", "Systems online", "IBM terminal", "Modem chirp", "Wind chimes", "Singing bowl", "Harp lift", "Sonar ping", "Music box"] },
-  { locale: 'pt-br', names: ["Sem som", "Conforto em duas notas", "Toque de vidro", "Marimba suave", "Mensagem de três tons", "Sopro suave", "Acorde de descoberta", "Sistemas conectados", "Terminal IBM", "Sinal de modem", "Sinos de vento", "Tigela sonora", "Harpa ascendente", "Sinal de sonar", "Caixa de música"] }
-])('shows every native sound label in $locale while preserving its identity and audio owner', ({ locale, names }) => {
-  const before = COMPLETION_SOUND_VARIANTS.map(({ id, name, play }) => ({ id, name, play }))
-  renderSounds(locale)
-
-  for (const variant of COMPLETION_SOUND_VARIANTS) {
-    act(() => setCompletionSoundVariantId(variant.id))
-    expect(screen.getByRole('combobox').textContent).toContain(names[variant.id])
-    expect($completionSoundVariantId.get()).toBe(variant.id)
-  }
-
-  expect(COMPLETION_SOUND_VARIANTS.map(({ id, name, play }) => ({ id, name, play }))).toEqual(before)
-  act(() => setCompletionSoundVariantId(1))
-  fireEvent.click(screen.getByRole('button', { name: locale === 'pt-br' ? 'Visualizar' : 'Preview' }))
-  expect(getAudioContext).toHaveBeenCalledTimes(1)
-  expect($completionSoundVariantId.get()).toBe(1)
 })

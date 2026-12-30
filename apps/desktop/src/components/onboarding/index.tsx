@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
-import { isBrowserHostedDesktop } from '@/lib/platform'
 import { Check, ChevronDown, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { connectsWithApiKey } from '@/lib/model-options'
@@ -255,7 +254,9 @@ export function DesktopOnboardingOverlay({
 
     const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-    if (reduce) {
+    // Manual provider modals (Settings / Add provider / Reconnect) close immediately
+    // like native dialogs instead of stalling on the first-run dissolve choreography.
+    if (reduce || onboarding.manual) {
       void confirmOnboardingModel(ctx)
 
       return
@@ -382,21 +383,6 @@ export function DesktopOnboardingOverlay({
   // do we know whether to dismiss (true) or surface the picker (false).
   // EXCEPTION: manual mode (user opened the selector from a working app to
   // add/switch a provider) shows the overlay regardless of configured state.
-  // The browser host deliberately skips the local first-run due check. Its
-  // untouched configured=null state must not hold an already-open gateway at
-  // 100%. An explicit provider request/manual picker or free-tier flow stays intact.
-  if (
-    enabled &&
-    isBrowserHostedDesktop() &&
-    onboarding.configured === null &&
-    !onboarding.manual &&
-    !onboarding.requested &&
-    !onboarding.freeTierReady &&
-    onboarding.flow.status === 'idle'
-  ) {
-    return null
-  }
-
   if (onboarding.configured === true && !onboarding.manual && !onboarding.freeTierReady) {
     return null
   }
@@ -440,12 +426,13 @@ export function DesktopOnboardingOverlay({
   const freeTierIntro = onboarding.freeTierReady && !onboarding.manual && flow.status === 'idle'
   const ready = freeTierIntro || onboarding.manual || (enabled && onboarding.configured === false)
   const showPicker = !freeTierIntro && (flow.status === 'idle' || flow.status === 'success')
-  // The final "you're in" screen drops the card chrome and floats centered on
-  // the surface — same bare, cinematic treatment as the connecting overlay.
-  const bare = ready && (freeTierIntro || (!showPicker && flow.status === 'confirming_model'))
+  // The free-tier welcome stays unframed (`bare`); the model confirmation uses a
+  // compact bordered card (`compact`) that fades out together with its contents.
+  const bare = ready && freeTierIntro
+  const compact = ready && !showPicker && flow.status === 'confirming_model'
 
   return (
-    <OnboardingSurface bare={bare} leaving={leaving} manual={onboarding.manual}>
+    <OnboardingSurface bare={bare} compact={compact} leaving={leaving} manual={onboarding.manual}>
       {showPicker || !ready ? <Header page={!onboarding.manual} /> : null}
       <div className="onboarding-body grid gap-3 p-5">
         {reason ? <ReasonNotice reason={reason} /> : null}
@@ -460,7 +447,7 @@ export function DesktopOnboardingOverlay({
           ) : showPicker ? (
             <Picker ctx={ctx} />
           ) : (
-            <FlowPanel ctx={ctx} flow={flow} leaving={leaving} onBegin={finalizeOnboarding} />
+            <FlowPanel ctx={ctx} flow={flow} leaving={leaving} manual={onboarding.manual} onBegin={finalizeOnboarding} />
           )
         ) : (
           <Preparing boot={boot} />

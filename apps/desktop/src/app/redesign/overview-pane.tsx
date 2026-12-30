@@ -5,11 +5,13 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useChatItemsCopy } from '@/app/chat/items/chat-items-copy'
+import { openItemPreview } from '@/app/chat/items/open-item-preview'
 import { useChatItems } from '@/app/chat/items/use-chat-items'
 import { OverviewAgentScreen } from '@/app/chat/sidebar/portal/portal-agent-screen'
 import { useSimplifiedAgents } from '@/app/chat/sidebar/use-simplified-agents'
 import { useChatOwner } from '@/app/chat/use-chat-owner'
 import { mutateAndRefreshCronJobs, refreshCronJobs } from '@/app/cron/cron-actions'
+import { ShowItemInFolder } from '@/app/library/show-item-in-folder'
 import { CRON_ROUTE } from '@/app/routes'
 import { routinePaused, routineTitle } from '@/app/routines/routine-model'
 import { useAgentLabel } from '@/app/routines/routine-parts'
@@ -28,7 +30,6 @@ import { type CronJob, pauseCronJob, resumeCronJob, type SessionInfo } from '@/h
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { Plus } from '@/lib/icons'
-import { localPreviewTarget } from '@/lib/local-preview'
 import type { PixelIconName } from '@/lib/pixel-icon-registry'
 import { useStoreSelector, useStoresSelector } from '@/lib/use-session-slice'
 import { artifactPreviewTarget, type ArtifactRecord } from '@/store/artifacts'
@@ -59,8 +60,7 @@ import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionStates } from '@/store/session-states'
 import { $toolProgress } from '@/store/tool-progress'
 
-import { portalOverviewCopy } from './overview-copy'
-import { useDebouncedOverviewStatus } from './overview-status'
+import { OVERVIEW_STATUS_LABELS, useDebouncedOverviewStatus } from './overview-status'
 
 export const OVERVIEW_PANE_ID = 'portal-overview'
 
@@ -84,10 +84,7 @@ interface NeedsItem {
 }
 
 /** The review card that belongs to the active chat, when the chat has one. */
-const approvalLabel = (
-  request: { command?: string; description?: string; risk?: string; target?: unknown },
-  fallback: string
-): string => {
+const approvalLabel = (request: { command?: string; description?: string; risk?: string; target?: unknown }): string => {
   const target = request.target
 
   if (target && typeof target === 'object') {
@@ -100,12 +97,10 @@ const approvalLabel = (
     }
   }
 
-  return request.description?.trim() || request.command?.trim() || request.risk?.trim() || fallback
+  return request.description?.trim() || request.command?.trim() || request.risk?.trim() || 'Approval needed'
 }
 
 function useNeedsItems(runtimeId: null | string, focusedId: null | string): NeedsItem[] {
-  const { locale } = useI18n()
-  const copy = portalOverviewCopy(locale)
   const approvals = useStore($approvalRequests)
   const clarify = useStore($clarifyRequests)
   const sudo = useStore($sudoRequests)
@@ -129,13 +124,13 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
       const approval = approvals[key]
 
       if (approval) {
-        add(`approval:${approval.requestId ?? key}`, approvalLabel(approval, copy.approvalNeeded))
+        add(`approval:${approval.requestId ?? key}`, approvalLabel(approval))
       }
 
       const question = clarify[key]
 
       if (question) {
-        add(`clarify:${question.requestId}`, question.questions[0]?.question || copy.questionNeedsAnswer)
+        add(`clarify:${question.requestId}`, question.questions[0]?.question || 'A question needs your answer')
       }
 
       const password = sudo[key]
@@ -143,7 +138,7 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
       if (password) {
         add(
           `sudo:${password.requestId}`,
-          password.description?.trim() || password.command?.trim() || copy.administratorPassword
+          password.description?.trim() || password.command?.trim() || 'Administrator password'
         )
       }
 
@@ -155,7 +150,7 @@ function useNeedsItems(runtimeId: null | string, focusedId: null | string): Need
     }
 
     return items
-  }, [approvals, clarify, copy, focusedId, runtimeId, secret, sudo])
+  }, [approvals, clarify, focusedId, runtimeId, secret, sudo])
 }
 
 function reachesAgent(roster: DesktopAgentRoster | null, connectionId: null | string | undefined): boolean {
@@ -310,13 +305,6 @@ function useRoutineToggle(connectionId: null | string | undefined, profile: null
   return { pending, toggle }
 }
 
-/** The pinned Overview tab follows the same active locale as its pane. */
-export function OverviewTabTitle() {
-  const { locale } = useI18n()
-
-  return portalOverviewCopy(locale).title
-}
-
 /** The side panel's Overview pane (Figma M0/M1/M5/M6 & 3175:11109): the current chat's agent or
  *  group chat, anything that needs the user, its routines/members, purpose, and the files it made. */
 export function OverviewPane() {
@@ -383,8 +371,7 @@ function OverviewRoutinesSection({
   profile,
   routines
 }: OverviewRoutinesSectionProps) {
-  const { locale, t } = useI18n()
-  const copy = portalOverviewCopy(locale)
+  const { t } = useI18n()
   const ownerKey = `${normalizeRoutineConnectionId(connectionId) ?? ''}\u0000${profile ?? ''}`
 
   const { retry, retrying: retryingHere } = useRoutinesLoadRetry(ownerKey, async () => {
@@ -402,7 +389,7 @@ function OverviewRoutinesSection({
     <section className="portal-overview-section" data-section="routines">
       <h3 className="portal-overview-section-label portal-overview-routines-label">
         <button className="portal-overview-heading-link" onClick={onOpenPage} type="button">
-          {t.cron.title}
+          Routines
           <span aria-hidden className="portal-overview-chevron">
             ›
           </span>
@@ -452,7 +439,7 @@ function OverviewRoutinesSection({
                   {routineTitle(job)}
                 </button>
                 <Switch
-                  aria-label={paused ? copy.enableRoutine(routineTitle(job)) : copy.disableRoutine(routineTitle(job))}
+                  aria-label={`${paused ? 'Enable' : 'Disable'} ${routineTitle(job)}`}
                   checked={!paused}
                   className="portal-overview-switch"
                   disabled={pending.has(key)}
@@ -469,8 +456,6 @@ function OverviewRoutinesSection({
 }
 
 function OverviewPaneContent() {
-  const { locale } = useI18n()
-  const overview = portalOverviewCopy(locale)
   const advancedChrome = useStore($showsAdvancedChrome)
   const copy = useChatItemsCopy()
   const navigate = useNavigate()
@@ -503,14 +488,6 @@ function OverviewPaneContent() {
     void navigate(CRON_ROUTE)
   }
 
-  const openItem = (item: { value: string }) => {
-    const target = localPreviewTarget(item.value)
-
-    if (target) {
-      openPreview(target)
-    }
-  }
-
   const itemRows = [
     ...items.artifacts.map(artifact => ({
       icon: ARTIFACT_ICONS[artifact.kind],
@@ -518,6 +495,7 @@ function OverviewPaneContent() {
       kind: 'artifacts' as const,
       meta: `${artifact.kind} · v${artifact.versions.length}`,
       onOpen: () => openPreview(artifactPreviewTarget(artifact)),
+      reveal: null,
       title: artifact.title
     })),
     ...items.files.map(item => ({
@@ -525,7 +503,8 @@ function OverviewPaneContent() {
       key: `item:${item.id}`,
       kind: 'files' as const,
       meta: itemType(item),
-      onOpen: () => openItem(item),
+      onOpen: () => void openItemPreview(item),
+      reveal: <ShowItemInFolder chat={items.chat} item={item} />,
       title: item.label
     })),
     ...items.links.map(item => ({
@@ -534,6 +513,7 @@ function OverviewPaneContent() {
       kind: 'links' as const,
       meta: itemType(item),
       onOpen: () => openExternalLink(item.href),
+      reveal: null,
       title: item.label
     }))
   ]
@@ -549,7 +529,7 @@ function OverviewPaneContent() {
 
   return (
     <section
-      aria-label={overview.title}
+      aria-label="Overview"
       className="portal-overview"
       // Simple mode draws no zone header above the overview-only side panel, so the pane gets a
       // thin drag band at its top edge; Advanced already has the strip's drag band above it.
@@ -569,21 +549,21 @@ function OverviewPaneContent() {
           <p aria-live="polite" className="portal-overview-status">
             <span aria-hidden className="portal-overview-status-dot" data-status={status} />
             <span className="portal-overview-status-word" data-status={status}>
-              {overview.status[status]}
+              {OVERVIEW_STATUS_LABELS[status]}
             </span>
           </p>
         </header>
 
         {needs.length > 0 && (
           <section className="portal-overview-section" data-section="needs">
-            <h3 className="portal-overview-section-label">{overview.needsYou}</h3>
+            <h3 className="portal-overview-section-label">Needs you</h3>
             <div className="portal-overview-needs">
               {needs.map(item => (
                 <div className="portal-overview-need" key={item.key}>
                   <PixelIcon className="portal-overview-need-icon" name="warning-diamond" />
                   <span className="portal-overview-need-label">{item.label}</span>
                   <button className="portal-overview-review" onClick={focusReviewTarget} type="button">
-                    {overview.review}
+                    Review
                   </button>
                 </div>
               ))}
@@ -637,14 +617,17 @@ function OverviewPaneContent() {
           )}
           <div className="portal-overview-card">
             {visibleItems.length === 0 ? (
-              <p className="portal-overview-empty">{overview.emptyItems}</p>
+              <p className="portal-overview-empty">Files from this chat show up here</p>
             ) : (
               visibleItems.map(row => (
-                <button className="portal-overview-row" key={row.key} onClick={row.onOpen} type="button">
-                  <PixelIcon className="portal-overview-row-icon" name={row.icon} />
-                  <span className="portal-overview-row-title">{row.title}</span>
-                  <span className="portal-overview-row-meta">{row.meta}</span>
-                </button>
+                <div className="flex items-center" key={row.key}>
+                  <button className="portal-overview-row min-w-0 flex-1" onClick={row.onOpen} type="button">
+                    <PixelIcon className="portal-overview-row-icon" name={row.icon} />
+                    <span className="portal-overview-row-title">{row.title}</span>
+                    <span className="portal-overview-row-meta">{row.meta}</span>
+                  </button>
+                  {row.reveal}
+                </div>
               ))
             )}
           </div>

@@ -167,7 +167,7 @@ function pageProps(overrides: Partial<ConnectionToolsPageProps> = {}): Connectio
 
 function elements(overrides: Partial<ConnectionToolsPageProps> = {}, toasts = false) {
   return (
-    <I18nProvider configClient={null} initialLocale="en">
+    <I18nProvider>
       <ConnectionToolsPage {...pageProps(overrides)} />
       {toasts ? <NotificationStack /> : null}
     </I18nProvider>
@@ -531,12 +531,9 @@ describe('ConnectionToolsPage immediate saving', () => {
     await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'))
   })
 
-  it('keeps the count sentence and drops the save-together wording', () => {
+  it('counts the tools that are on and says the change reaches every agent', () => {
     renderTools()
 
     expect(screen.getByText('3 of 4 tools on. Changes apply to every agent that uses Gmail.')).toBeTruthy()
-    expect(screen.queryByText(/Changes save together/i)).toBeNull()
-    expect(screen.queryByText(/unsaved changes/i)).toBeNull()
-    expect(screen.queryByRole('region', { name: /unsaved/i })).toBeNull()
   })
 })

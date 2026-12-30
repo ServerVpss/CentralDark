@@ -1,19 +1,15 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { I18nProvider } from '@/i18n'
 import { $shellChoice } from '@/store/shell-variant'
 import { ThemeProvider } from '@/themes/context'
-import { BUILTIN_THEMES } from '@/themes/presets'
-import { $userThemes } from '@/themes/user-themes'
 
 import { AppearanceSettings } from './appearance-settings'
 
 const initialChoice = $shellChoice.get()
-const initialUserThemes = $userThemes.get()
 
 beforeEach(() => {
   $shellChoice.set(true)
@@ -23,7 +19,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   $shellChoice.set(initialChoice)
-  $userThemes.set(initialUserThemes)
 })
 
 function size(el: HTMLElement, scrollHeight: number, clientHeight: number) {
@@ -32,19 +27,17 @@ function size(el: HTMLElement, scrollHeight: number, clientHeight: number) {
 }
 
 /** The Appearance page inside a page scroller, with the compact Theme gallery scrolled to `galleryTop`. */
-function renderGallery(galleryTop: number, locale: 'en' | 'pt-br' = 'en') {
+function renderGallery(galleryTop: number) {
   const { container } = render(
-    <I18nProvider configClient={null} initialLocale={locale}>
-      <div data-testid="page" style={{ overflowY: 'auto' }}>
-        <MemoryRouter initialEntries={['/settings?tab=appearance']}>
-          <QueryClientProvider client={new QueryClient()}>
-            <ThemeProvider>
-              <AppearanceSettings />
-            </ThemeProvider>
-          </QueryClientProvider>
-        </MemoryRouter>
-      </div>
-    </I18nProvider>
+    <div data-testid="page" style={{ overflowY: 'auto' }}>
+      <MemoryRouter initialEntries={['/settings?tab=appearance']}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ThemeProvider>
+            <AppearanceSettings />
+          </ThemeProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    </div>
   )
 
   const page = container.firstElementChild as HTMLElement
@@ -90,37 +83,5 @@ describe('compact Theme gallery wheel handoff', () => {
 
     expect(event.defaultPrevented).toBe(false)
     expect(page.scrollTop).toBe(1000)
-  })
-})
-
-
-describe('Theme gallery localized descriptions', () => {
-  it.each<{ locale: 'en' | 'pt-br'; description: string }>([
-    { locale: 'en', description: 'GitHub chrome, Nous blue accent' },
-    { locale: 'pt-br', description: 'Interface do GitHub, com destaque em azul Nous' }
-  ])('localizes built-in descriptions in $locale without changing names or source metadata', ({ locale, description }) => {
-    const before = Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))
-    renderGallery(0, locale)
-
-    const card = screen.getByRole('button', { name: new RegExp('Nous.*' + description) })
-    expect(within(card).getByText('Nous')).toBeTruthy()
-    expect(within(card).getByText(description)).toBeTruthy()
-    expect(Object.values(BUILTIN_THEMES).map(({ name, label, description }) => ({ name, label, description }))).toEqual(before)
-  })
-
-  it('preserves an installed theme name and its original description in Portuguese', () => {
-    const custom = {
-      ...BUILTIN_THEMES.nous,
-      name: 'team-theme-copy-regression',
-      label: 'Team Theme',
-      description: 'GitHub chrome, Nous blue accent'
-    }
-    $userThemes.set({ ...initialUserThemes, [custom.name]: custom })
-    renderGallery(0, 'pt-br')
-
-    const card = screen.getByRole('button', { name: /Team Theme.*GitHub chrome, Nous blue accent/ })
-    expect(within(card).getByText('Team Theme')).toBeTruthy()
-    expect(within(card).getByText(custom.description)).toBeTruthy()
-    expect($userThemes.get()[custom.name]).toBe(custom)
   })
 })

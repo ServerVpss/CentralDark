@@ -4,13 +4,11 @@ import type { MutableRefObject } from 'react'
 
 import type { GatewayEventPayload } from '@/lib/chat-messages'
 import type { ErrorSurface } from '@/lib/error-surface'
-import type { AcceptedExecutionObservation } from '@/store/accepted-execution-observer'
 
 import type { ClientSessionState } from '../../../../types'
 import type { SegmentStamp } from '../segment-identity'
 
 export interface GatewayEventDeps {
-  onAcceptedExecutionObservation?: (value: AcceptedExecutionObservation) => void
   activeGatewayProfile: string
   activeSessionIdRef: MutableRefObject<string | null>
   compactedTurnRef: MutableRefObject<Set<string>>
@@ -28,7 +26,8 @@ export interface GatewayEventDeps {
     responseTransformed?: boolean,
     status?: string,
     responseReused?: boolean,
-    failureReason?: string
+    failureReason?: string,
+    runtimeFooter?: string
   ) => void
   failAssistantMessage: (
     sessionId: string,

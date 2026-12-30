@@ -66,27 +66,20 @@ jobs:
       matrix:
         target:
           - label: linux-x64
-            runner: ubuntu-24.04
+            runner: blacksmith-8vcpu-ubuntu-2404
           - label: linux-arm64
-            runner: ubuntu-24.04-arm
+            runner: blacksmith-8vcpu-ubuntu-2404-arm
           - label: darwin-arm64
-            runner: macos-15
+            runner: blacksmith-12vcpu-macos-15
           - label: win32-x64
-            runner: windows-2025
+            runner: blacksmith-8vcpu-windows-2025
           - label: win32-arm64
             # 8 cores: the native dependency build is not core-bound. "Prepare native
             # payload dependencies" took 980 s warm / 1235 s cold on 8 cores, 904 / 1085 s
             # on 16 and 900-1001 s on 32 (benchmark runs 46730071083, 46771413306).
             runner: windows-latest-8-core-arm
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           # Default to the exact candidate commit (github.sha); inputs.ref
           # remains an escape hatch for a focused manual reproduction.

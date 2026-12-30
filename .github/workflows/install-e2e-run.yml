@@ -76,7 +76,7 @@ on:
         description: 'Runner label.'
         required: false
         type: string
-        default: ubuntu-24.04
+        default: blacksmith-4vcpu-ubuntu-2404
       timeout-minutes:
         description: 'Job timeout. A cold run installs real toolchains twice, and app-update legs add a full Electron build + launch.'
         required: false
@@ -106,13 +106,6 @@ jobs:
     steps:
       # The leg's own timers (--budget) must fire before the job timeout, and setup runs on the
       # job's clock first: the leg gets what is left, less 3 min for the evidence upload.
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Start the leg's job clock
         shell: bash
         run: echo "LEG_JOB_DEADLINE=$(( $(date +%s) + ${{ inputs.timeout-minutes }} * 60 - 180 ))" >> "$GITHUB_ENV"
@@ -120,7 +113,7 @@ jobs:
       # Full history: the driver bare-clones this checkout as the repo the
       # installer/updater talk to, and both OLD and HEAD must be reachable
       # in that clone. A shallow clone cannot serve either need.
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ inputs.tested-commit || inputs.commit || github.sha }}
           fetch-depth: 0

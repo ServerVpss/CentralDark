@@ -7,8 +7,6 @@ import { PIXEL_ICONS, type PixelIconName } from '@/lib/pixel-icon-registry'
 import { KEEP_CLASSIC, RTL_MIRRORED, TABLER_PIXEL, type TablerAlias } from '@/lib/pixel-icons'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
-import { isSquareAlertGlyph, SquareAlertIcon } from './square-alert'
-
 export interface PixelIconProps extends React.SVGProps<SVGSVGElement> {
   name: PixelIconName
 }
@@ -17,9 +15,6 @@ export interface PixelIconProps extends React.SVGProps<SVGSVGElement> {
  *  browser's default anti-aliasing, as Figma draws these at 12–20px: `crispEdges` snaps the
  *  2-unit strokes to uneven 1/2px widths at every size that is not a multiple of 24. */
 export function PixelIcon({ name, ...props }: PixelIconProps) {
-  if (isSquareAlertGlyph(name)) {
-    return <SquareAlertIcon data-icon-set="pixel" data-pixel-icon={name} {...props} />
-  }
   const Glyph = PIXEL_ICONS[name]
 
   return (
@@ -58,7 +53,7 @@ export function shellIcon<P extends ClassicIconProps>(classic: ClassicIcon<P>, a
   const ShellIcon = forwardRef<SVGSVGElement, ClassicIconProps>(function ShellIcon(props, ref) {
     const portal = usePortalPresentation()
 
-    if (!portal && !isSquareAlertGlyph(mapped)) {
+    if (!portal) {
       return <Classic ref={ref} {...props} />
     }
 

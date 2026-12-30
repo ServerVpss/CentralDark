@@ -154,7 +154,7 @@ describe('VersionDetails', () => {
   it('names the source channel, and offers the change action only where the caller passes one', () => {
     const render_ = (action?: boolean) =>
       render(
-        <I18nProvider configClient={null} initialLocale="en">
+        <I18nProvider>
           <VersionDetails
             channelAction={action ? <button type="button">Change</button> : undefined}
             version={baseVersion}

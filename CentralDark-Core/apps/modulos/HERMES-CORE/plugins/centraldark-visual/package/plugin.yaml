@@ -1,0 +1,5 @@
+name: centraldark-visual
+label: "CentralDark · Sala de Controle"
+version: 1.0.0
+description: "Interface CentralDark e leitura de telemetria nativa do Hermes."
+author: CentralDark

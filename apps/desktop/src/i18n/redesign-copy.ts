@@ -11,11 +11,9 @@
  * `npm run i18n:keys` exports the keys for `hermes plugins validate` (`./redesign-copy-keys`).
  */
 
-import { type FlatMessages, formatPositional, isRecord, mergeTranslations, type TranslationOverride, unflattenMessages } from '@hermes/shared/i18n'
+import { type FlatMessages, formatPositional, isRecord, unflattenMessages } from '@hermes/shared/i18n'
 
 import { isBundledLocale } from './catalog'
-import ptBrMessages from './pt-br.messages.json'
-import { ptBrRedesignTyped } from './pt-br.redesign'
 import { $appLocaleVersion, registeredTranslations } from './registry'
 import type { BundledLocale } from './types'
 
@@ -82,34 +80,16 @@ function packLayers(locale: string, namespace: string, english: unknown): Record
   })
 }
 
-/** PT-BR is compiled with the app, including dynamic copy. Resolve it before
- * a plugin or gateway can load, so module-level menus have a complete base. */
-function bundledPortuguese<T>(namespace: string, base: T, english: unknown): T {
-  const prefix = `${REDESIGN_COPY_ROOT}.${namespace}.`
-  const flat: FlatMessages = Object.fromEntries(
-    Object.entries(ptBrMessages)
-      .filter(([key]) => key.startsWith(prefix))
-      .map(([key, value]) => [key.slice(prefix.length), value])
-  )
-  const typed = (ptBrRedesignTyped as Record<string, unknown>)[namespace]
-  if (Object.keys(flat).length === 0 && typed === undefined) {
-    return base
-  }
-  const text = mergeCopy(base, unflattenMessages(flat, english))
-
-  return mergeTranslations(text, typed as TranslationOverride<T> | undefined)
-}
-
 /** A copy module's resolver: the bundled dictionary for `locale` (English otherwise), with
  *  registered packs layered on. Memoized per locale and registry version, so a render reading it
  *  once per row does no work until a pack arrives or leaves. */
-export function redesignCopy<D extends { en: unknown } & Partial<Record<BundledLocale, unknown>>>(
+export function redesignCopy<D extends Record<BundledLocale, unknown>>(
   namespace: string,
   dictionaries: D
-): RedesignCopy<D['en']> {
-  const resolved = new Map<string, { value: D['en']; version: number }>()
+): RedesignCopy<D[BundledLocale]> {
+  const resolved = new Map<string, { value: D[BundledLocale]; version: number }>()
 
-  const resolve = (locale: string): D['en'] => {
+  const resolve = (locale: string): D[BundledLocale] => {
     const version = $appLocaleVersion.get()
     const cached = resolved.get(locale)
 
@@ -117,12 +97,9 @@ export function redesignCopy<D extends { en: unknown } & Partial<Record<BundledL
       return cached.value
     }
 
-    const selected = dictionaries[isBundledLocale(locale) ? locale : 'en'] ?? dictionaries.en
-    const base = locale === 'pt-br'
-      ? bundledPortuguese(namespace, selected as D['en'], dictionaries.en)
-      : selected as D['en']
+    const base = dictionaries[isBundledLocale(locale) ? locale : 'en']
     // No pack for this language leaves the bundled dictionary itself, same object as before.
-    const value = packLayers(locale, namespace, dictionaries.en).reduce<D['en']>(
+    const value = packLayers(locale, namespace, dictionaries.en).reduce<D[BundledLocale]>(
       (merged, layer) => mergeCopy(merged, layer),
       base
     )
@@ -132,5 +109,5 @@ export function redesignCopy<D extends { en: unknown } & Partial<Record<BundledL
     return value
   }
 
-  return Object.assign(resolve, { english: dictionaries.en as D['en'], namespace })
+  return Object.assign(resolve, { english: dictionaries.en as D[BundledLocale], namespace })
 }

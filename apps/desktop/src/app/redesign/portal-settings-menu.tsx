@@ -1,12 +1,13 @@
 import { useStore } from '@nanostores/react'
-import { Settings } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { $globalNavEffectiveWidth, globalNavProgress } from '@/store/global-nav'
 
 import { SETTINGS_ROUTE } from '../routes'
+import { settingsEntryRoute } from '../settings/last-page'
 
 import { $widthClass } from './breakpoints'
 
@@ -15,10 +16,11 @@ interface PortalSettingsMenuProps {
 }
 
 /**
- * The sidebar foot's Settings trigger (HADESK-440): one rail row that opens the full-page Settings
- * home. It used to expand a 240px popover (HADESK-265 §5); the home now owns every destination, so
- * the row navigates instead. Clicking it from a detail page returns to /settings without touching
- * the detail route the user came from, and its state stays exactly the rail row it always was.
+ * The sidebar foot's Settings trigger (HADESK-440): one rail row that opens Settings. It used to
+ * expand a 240px popover (HADESK-265 §5), then always opened the Settings home. Now a plain press
+ * from a chat reopens the last Settings page the user was on (HADESK-1366, last-page.ts), while a
+ * press from inside Settings still returns to the home — the row never traps a user on a detail
+ * page. Its state stays exactly the rail row it always was.
  */
 export function PortalSettingsMenu({ active }: PortalSettingsMenuProps) {
   const { t } = useI18n()
@@ -39,13 +41,13 @@ export function PortalSettingsMenu({ active }: PortalSettingsMenuProps) {
       data-slot="global-nav-settings"
       onClick={() => {
         if (!onSettingsHome) {
-          void navigate(SETTINGS_ROUTE)
+          void navigate(settingsEntryRoute({ pathname, search }))
         }
       }}
       type="button"
     >
       <span aria-hidden className="portal-nav-row-icon">
-        <Settings size={19} strokeWidth={1.75} />
+        <Codicon name="settings-gear" />
       </span>
       <span className="portal-nav-row-label">{t.commandCenter.settings}</span>
     </button>
