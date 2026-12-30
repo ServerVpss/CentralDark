@@ -903,3 +903,37 @@ ULTIMO_PASS: "Runners GitHub atribuídos, Archive pinned PM inputs SUCCESS, Admi
 NEXT_CURSOR: "Publicar somente o atalho e documentação do delta; acompanhar nova preparação, não repetir alteração caso surja outra causa."
 FIXED_POINT: "PENDENTE CI remoto."
 ~~~
+
+## CD-CASCA-PLUGIN-20261230 - testes de Actions no fork
+
+~~~yaml
+MISSION_ID: "CD-CASCA-PLUGIN-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CASCA-CI-TEST-CONTRACT-PARITY"
+FINDING_ID: "PINNED-LOCAL-ACTION-CONTRACT"
+DATA_ISO: "2026-12-30T15:30:47-03:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "GitHub Actions e testes do fork CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "MAIN direta autorizada pelo CHEFE"
+MAIN_SHA: "eb782c8e258c6d6dc509b5c9bac8edaef9bf76dd"
+HEAD_SHA: "eb782c8e258c6d6dc509b5c9bac8edaef9bf76dd"
+BLOB_SHA: "cfaa1dc1f58d5fe075e7d3895d26686e466ca0c7213901830b4a13b612fbe944 (SHA256 do patch testado)"
+ARQUIVO: "tests-js/setup-pm-cache.test.mjs; nove arquivos em tests/ci/"
+LINHA: "11 referências de ações locais; bloco de contrato de cache em test_cache_write_scopes.py"
+DESCOBERTA: "Após CI iniciar, testes de roteamento e permissões procuravam o prefixo de ação local anterior; teste de cache exigia disco Blacksmith ausente."
+HIPOTESE: "Usar o mesmo alvo fixado pelo lockfile e a contraprova GHA nativa anterior preserva os contratos."
+CAUSA: "Adaptação de infraestrutura do fork após a troca de código-base oficial; não é falta de implementação dos recursos."
+BASELINE_T0: "Docker e Nix SUCCESS; Termux 420 testes PASS e um FAIL; CI com múltiplas falhas de sintaxe de teste e passivos independentes."
+MENOR_DELTA: "9 arquivos com 11 substituições ./ para $/ apenas nos alvos de Actions; restaurar o teste equivalente de cache GHA já provado na base anterior, verificando que PRs não escrevem e cada arquitetura mantém seu escopo."
+TESTE: "Linux isolado: 293 routing/guards/build/permissions tests, 13 cache scopes, 13 Vitest setup-pm, e 37 staging/Linux/channel publication = 356 PASS, sem falhas nesses recortes."
+RESULTADO_T1: "Candidato testado de dez arquivos de testes; nenhum workflow, lockfile, gate, motor ou plugin alterado."
+CONTRAPROVA: "git diff --check PASS; patch fixado por SHA256; testes negativos de roteamento, scopes e permissões continuam exigidos."
+EVIDENCIA_SHA256: "patch cfaa1dc1f58d5fe075e7d3895d26686e466ca0c7213901830b4a13b612fbe944; logs 809878c82bbd352af635f6b08c87ae75322e61149ffe3fcae68edca590107a52, 10d1b87a6606feb1b2b69c55d83e0f864170f7d9b17ee57e8d93ce03dfbfa317, d72f9d3dbf553898483edfd7dd651847dc8928ed875ef107826ac389d41a3ad8, 44d65541c2d7b682e7e2deedc91ddfb2f9c9a0d390aa9cf75c4e33af37296294."
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52806877716 ; https://github.com/ServerVpss/CentralDark/actions/runs/52807075492"
+STATUS: "APROVADO candidato de 356 testes, publicação explicitamente autorizada; PENDENTE CI remoto."
+DEPENDENCIAS: "GitHub Actions fixadas pelo lockfile; Vitest 4.1.12; pytest; runners GitHub nativos."
+ULTIMO_PASS: "Docker/Nix em eb782c8e; Admin em ba5fb43a; 356 testes da bancada."
+NEXT_CURSOR: "Publicar lote, reler arquivos e acompanhar os runs novos; tratar separadamente guard de caminhos temporários, Ruff e falhas de runtime com provas por causa."
+FIXED_POINT: "PENDENTE CI remoto; não inferir aprovação da suíte completa."
+~~~

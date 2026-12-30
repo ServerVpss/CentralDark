@@ -132,19 +132,25 @@ def test_image_builds_share_one_layer_disk_per_image_across_events(rel, steps, e
     # docker.yml crosses variant x arch (its include only adds runners); sandbox lists arches.
     combos = ([{"variant": v, "arch": a} for v in matrix["variant"] for a in matrix["arch"]]
               if "variant" in matrix else matrix["include"])
+    # Standard Buildx sets up the builder; build-push owns the GHA cache scope.
+    for name in steps:
+        assert step(job["steps"], name)["uses"].startswith("docker/setup-buildx-action@")
+    builds = [s for s in job["steps"] if str(s.get("uses", "")).startswith("docker/build-push-action@")]
+    assert len(builds) == 1, (rel, builds)
+    cache = builds[0]["with"]
+    prefix = "docker" if "variant" in matrix else "sandbox"
     disks = {}
     for combo in combos:
-        keys = {gha.render(step(job["steps"], name)["with"]["cache-key"],
-                           {"github": {"event_name": event}, "matrix": combo})
-                for name in steps for event in events}
-        # One nonempty disk for every event and attempt of this image ...
-        assert len(keys) == 1 and "" not in keys, (rel, combo, keys)
-        disks[tuple(sorted(combo.items()))] = keys.pop()
-    # ... and a separate disk for every image.
-    assert len(set(disks.values())) == len(disks), (rel, disks)
-
-
-# --- docker.yml: cached apt layers expire weekly ---
+        scope = f"{prefix}-{combo['arch']}"
+        for event in events:
+            ctx = {"github": {"event_name": event}, "matrix": combo}
+            assert gha.render(cache["cache-from"], ctx) == f"type=gha,scope={scope}"
+            # PRs never write; Docker slim owns the shared per-arch scope.
+            write = event != "pull_request" and combo.get("variant", "slim") == "slim"
+            expected = f"type=gha,mode=max,scope={scope}" if write else ""
+            assert gha.render(cache["cache-to"], ctx) == expected, (rel, combo, event)
+        disks[combo["arch"]] = scope
+    assert len(set(disks.values())) == len(disks), (rel, disks)# --- docker.yml: cached apt layers expire weekly ---
 
 def _image_build_args(tmp_path: Path, day: str) -> dict[tuple[str, str], str]:
     """APT_REFRESH as each image build receives it when docker.yml starts on ``day``."""

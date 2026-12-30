@@ -121,7 +121,7 @@ def test_smokes_wait_for_a_staged_package_because_a_failed_build_still_reports_s
 def test_light_never_saves_full_desktops_dependency_cache():
     # A Light preparation holds a subset of the inputs; saved under the shared key it would replace the whole set.
     for name, job in _light()["jobs"].items():
-        phases = [step["with"]["phase"] for step in job.get("steps", []) if step.get("uses") == "./.github/actions/desktop-build-cache"]
+        phases = [step["with"]["phase"] for step in job.get("steps", []) if step.get("uses") == "$/.github/actions/desktop-build-cache"]
         assert phases in ([], ["restore"]), name
     for name, job in load(ROOT / ".github/workflows/desktop-release-linux.yml")["jobs"].items():
         for step in job.get("steps", []):

@@ -48,7 +48,7 @@ def test_archive_gate_uses_bootstrap_python_and_trusted_exact_revision():
     job = workflow["jobs"]["archive-inputs"]
     assert job["environment"] == "release-signing"
     assert R2_ENV <= job["env"].keys()
-    assert not any(s.get("uses") == "./.github/actions/setup-pm" for s in job["steps"])
+    assert not any(s.get("uses") == "$/.github/actions/setup-pm" for s in job["steps"])
     (archive,) = [s for s in job["steps"] if s.get("run") == "python3 -m scripts.ci.archive_inputs"]
     # Pushes to main without R2 credentials skip the archive rather than fail.
     assert needs_r2_credentials(archive)

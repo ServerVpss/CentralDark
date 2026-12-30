@@ -110,7 +110,7 @@ def _detect_outputs(lanes: dict[str, bool], event_name: str = "workflow_dispatch
     detect = _yaml(".github/workflows/ci.yaml")["jobs"]["detect"]
     gate = next(s for s in detect["steps"] if s.get("id") == "gate-lanes")
     classify = next(s for s in detect["steps"] if s.get("id") == "classify")
-    assert classify["uses"] == "./.github/actions/detect-changes"
+    assert classify["uses"] == "$/.github/actions/detect-changes"
     steps = {"classify": {"outputs": action_out}}
     ctx = {"steps": steps, "github": {"event_name": event_name}, "inputs": inputs or {}}
     steps["gate-lanes"] = {"outputs": workflow_steps.outputs(gate, ctx)}

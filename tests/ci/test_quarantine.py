@@ -1014,7 +1014,7 @@ def test_no_blocking_step_runs_after_a_quarantine_pass():
     blocking check runs before the pass. The clean-worktree check (warning mode) stays last."""
     for label, steps, _blocking, observe in _quarantine_lanes():
         for later in steps[observe + 1:]:
-            if later is steps[-1] and later.get("uses") == "./.github/actions/check-clean-worktree":
+            if later is steps[-1] and later.get("uses") == "$/.github/actions/check-clean-worktree":
                 continue
             blocking_run = "run" in later and later.get("continue-on-error") is not True
             assert not blocking_run, f"{label}: {later.get('name')!r} runs after the quarantine pass"
@@ -1032,7 +1032,7 @@ def test_os_and_upgrade_workflows_wire_quarantine_observation_and_junit():
     ]
     for label, job in checked_jobs:
         steps = job["steps"]
-        assert steps[-1].get("uses") == "./.github/actions/check-clean-worktree", label
+        assert steps[-1].get("uses") == "$/.github/actions/check-clean-worktree", label
 
         blocking = [
             s for s in steps if (s.get("env") or {}).get("HERMES_TEST_QUARANTINE_MODE") == "exclude"

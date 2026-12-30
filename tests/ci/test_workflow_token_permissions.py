@@ -19,7 +19,7 @@ def minted_permissions(workflow: str, job: str) -> list[dict]:
     mint = next(s for s in action["runs"]["steps"] if s.get("id") == "app-token")
     minted = []
     for step in load(f"workflows/{workflow}")["jobs"][job]["steps"]:
-        if step.get("uses") != "./.github/actions/get-app-token":
+        if step.get("uses") != "$/.github/actions/get-app-token":
             continue
         assert set(step["with"]) <= set(action["inputs"]), "the action drops an input it does not declare"
         inputs = {name: spec.get("default", "") for name, spec in action["inputs"].items()}

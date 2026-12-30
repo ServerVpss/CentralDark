@@ -183,7 +183,7 @@ def test_termux_commit_branch_is_read_only_and_has_no_apt_signing_key_access():
     for untrusted in (_candidate_dispatch(COMMIT_TAG), _candidate_dispatch(CHANNEL_TAG),
                       DOWNLOADABLE_DISPATCHES["commit"]):
         assert not gate(release_build["with"]["save-caches"], untrusted, {}, job_if=False)
-    setup_pm = next(step for step in commit_job["steps"] if step.get("uses") == "./.github/actions/setup-pm")
+    setup_pm = next(step for step in commit_job["steps"] if step.get("uses") == "$/.github/actions/setup-pm")
     assert setup_pm["with"]["save-tools-cache"] is False
     assert setup_pm["with"]["save-node-cache"] is False
     assert setup_pm["with"]["cache-python"] is False
@@ -597,7 +597,7 @@ def test_every_cache_save_step_skips_commit_and_channel_claims():
         for step in job.get("steps", []):
             uses = str(step.get("uses", ""))
             is_save = uses.startswith("actions/cache/save") or (
-                uses == "./.github/actions/desktop-build-cache"
+                uses == "$/.github/actions/desktop-build-cache"
                 and (step.get("with") or {}).get("phase") == "save"
             )
             if not is_save:
