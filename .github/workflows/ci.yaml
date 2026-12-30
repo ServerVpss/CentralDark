@@ -118,7 +118,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Detect affected areas
         id: classify
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           github-token: ${{ github.token }}
       - name: Force all lanes on release; E2E only on release or dispatch

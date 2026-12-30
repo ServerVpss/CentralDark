@@ -55,7 +55,7 @@ jobs:
           # and force a ~79s server-side pack recomputation.
           fetch-depth: 0
 
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         id: setup
         with:
           cache-python: true
@@ -101,7 +101,7 @@ jobs:
       - name: Install pinned ruff${{ inputs.python && (inputs.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && ' + ty' || '' }}
         id: tools
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: python -m scripts.ci.python_packages "$(python -m scripts.code_health --print-pins)" ${{ inputs.python && (inputs.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) && '"$(python scripts/ci/lint_baseline.py ty-pin)"' || '' }}
 
@@ -208,4 +208,4 @@ jobs:
         # leaves an untracked or modified file in the checkout is reported here. Runs only when
         # every earlier step passed: a step that failed midway can leave its own temp files
         # (a half-extracted download, a worktree its later cleanup never removed).
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree

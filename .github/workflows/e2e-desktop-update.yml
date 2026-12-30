@@ -71,7 +71,7 @@ jobs:
 
       - name: Prepare locked toolchain and test environment
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
@@ -79,7 +79,7 @@ jobs:
 
       # The Playwright runner and its Electron driver. The install under test
       # runs its own dependency install inside the sandbox.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 

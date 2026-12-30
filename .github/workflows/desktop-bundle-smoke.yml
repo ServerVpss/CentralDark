@@ -204,7 +204,7 @@ jobs:
         id: tools
         # Windows ARM64 may have to compile the Light gateway's few source-only wheels.
         timeout-minutes: ${{ inputs.variant == 'light' && 25 || 15 }}
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           packages: ffmpeg
@@ -298,7 +298,7 @@ jobs:
 
       - name: Start screen recording
         id: recording
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: start
           output: ${{ env.SMOKE_ROOT }}/out/recording.mkv
@@ -363,7 +363,7 @@ jobs:
         if: always()
         # Evidence only. A failed stop must not fail a chat that already passed.
         continue-on-error: true
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: stop
           output: ${{ env.SMOKE_ROOT }}/out/recording.mkv

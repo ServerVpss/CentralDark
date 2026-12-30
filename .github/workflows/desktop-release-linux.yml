@@ -194,7 +194,7 @@ jobs:
       # Workspace-relative: in a job container github.workspace and runner.temp name host paths.
       - name: Restore desktop dependency inputs
         id: build-cache
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: restore
           source: .
@@ -222,7 +222,7 @@ jobs:
       # full Desktop's next build.
       - name: Save dependency inputs before building
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && inputs.variant != 'light' && !startsWith(inputs.tag, 'commit.') && !startsWith(inputs.tag, 'channel.') }}
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: save
           source: .

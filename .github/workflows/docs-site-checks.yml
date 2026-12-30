@@ -21,7 +21,7 @@ jobs:
           ref: ${{ inputs.commit }}
 
       - name: Set up the locked site toolchain
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           node-package-manager: npm
@@ -31,12 +31,12 @@ jobs:
         run: python -m scripts.ci.python_packages griffelib==2.4.1 -- apps/docs/scripts/generate-sdk-docs.py --check
 
       - name: Install docs app dependencies
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: just docs-install
 
       - name: Install ascii-guard
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: python -m scripts.ci.python_packages ascii-guard==2.3.0 ruamel.yaml==0.18.17
 

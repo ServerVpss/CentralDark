@@ -801,3 +801,37 @@ ULTIMO_PASS: "Obsidian real ON/OFF/ON e sessao existente; HTTP200/401; config e 
 NEXT_CURSOR: "Publicar lote unico na MAIN e reler commit; adotar a mesma revisao no checkout runtime. Atualizacoes futuras oficiais por novo candidato validado."
 FIXED_POINT: "PENDENTE readback da MAIN e acompanhamento dos gates de publicacao."
 ~~~
+
+## CD-CASCA-PLUGIN-20261230 - lockfile de CI do fork
+
+~~~yaml
+MISSION_ID: "CD-CASCA-PLUGIN-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CASCA-OFFICIAL-ACTIONS-LOCK"
+FINDING_ID: "GITHUB-ACTIONS-LOCK-COVERAGE"
+DATA_ISO: "2026-12-30T13:34:14-03:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "GitHub Actions do fork CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "MAIN direta autorizada"
+MAIN_SHA: "8e3dabefe9fbd18cd20862e4022fe5b45752cc1d"
+HEAD_SHA: "8e3dabefe9fbd18cd20862e4022fe5b45752cc1d"
+BLOB_SHA: "e5da19463a876ce4a5ac8aa37d635893a1bbe685f0da63a123b82afe6438434d"
+ARQUIVO: ".github/workflows/actions.lock; 50 workflows e .github/actions/setup-pm/action.yml"
+LINHA: "uses: ./.github/actions/... -> uses: $/.github/actions/..."
+DESCOBERTA: "GitHub do fork exige lockfile mesmo que upstream oficial nao o inclua. CI 52791635545 startup_failure, zero jobs."
+HIPOTESE: "Gerar lockfile oficial e fixar local actions transitivas permite iniciar CI sem mudar motor."
+CAUSA: "Workflow is not in the repository's lockfile. Run gh actions-lock."
+BASELINE_T0: "MAIN 8e3dabef e runtime aprovados, 11 workflows startup_failure; lockfile anterior ausente."
+MENOR_DELTA: "gh actions-lock v0.5.1 --migrate-local-actions; uma referencia transitiva setup-pm conforme diagnostico; 159 linhas mudam somente sintaxe de apontamento de action local, preservando os mesmos alvos."
+TESTE: "Gerador exit0 valid=true; verify-local exit0 valid=true; contraprova por diff de todas 51 YAML, zero alteracao fora de uses local."
+RESULTADO_T1: "Lock completo gerado; core e plugin sem mudanca."
+CONTRAPROVA: "Nenhuma versao, comando, trigger, runner, gate ou permissao alterada; warnings upstream mantidos; novo CI precisa iniciar."
+EVIDENCIA_SHA256: "e5da19463a876ce4a5ac8aa37d635893a1bbe685f0da63a123b82afe6438434d"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52791635545; gh actions-lock verify-local valid=true."
+STATUS: "APROVADO geracao e cobertura local; CI remoto pendente."
+DEPENDENCIAS: "GitHub lockfile enforcement e gh-actions-lock v0.5.1."
+ULTIMO_PASS: "Obsidian runtime e MAIN inicial 8e3dabef; lockfile corrigido fora do motor."
+NEXT_CURSOR: "Publicar correcao de CI em commit separado inevitavel apos o lote aprovado; conferir run novo e readback."
+FIXED_POINT: "PENDENTE CI remoto."
+~~~

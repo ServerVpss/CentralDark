@@ -202,7 +202,7 @@ jobs:
           key: ${{ steps.git-seed-today.outputs.key }}
 
       - name: Set up locked Python and test dependencies
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           # Installer stage tests inherit setup-pm's HERMES_RUNTIME_DIR. Prepare
           # the verified Git pin once, before per-file parallelism; otherwise
@@ -403,7 +403,7 @@ jobs:
         # leaves an untracked or modified file in the checkout is reported here. Runs only when
         # every earlier step passed: a step that failed midway can leave its own temp files
         # (a half-extracted download, a worktree its later cleanup never removed).
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree
 
   os-tests-win-arm64:
     # One 16-core job (16 workers). Each of the two slices it replaced spent ~170 s
@@ -428,7 +428,7 @@ jobs:
           ref: ${{ inputs.commit }}
 
       - name: Set up locked Python and test dependencies
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           packages: git,ripgrep,pnpm
           extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web", "keychain"]'
@@ -552,7 +552,7 @@ jobs:
           key: os-test-durations-windows-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Check the checkout is clean
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree
 
   install-update-e2e:
     # The real scripts/install.ps1 -> `hermes update` HEAD -> NEXT journey on a real Windows
@@ -593,7 +593,7 @@ jobs:
           ref: ${{ inputs.commit }}
 
       - name: Set up locked Python and test dependencies
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           packages: git,ripgrep
           extras: '["all", "telegram", "anthropic", "mistral", "fal", "modal", "daytona", "parallel-web"]'
@@ -675,4 +675,4 @@ jobs:
         # leaves an untracked or modified file in the checkout is reported here. Runs only when
         # every earlier step passed: a step that failed midway can leave its own temp files
         # (a half-extracted download, a worktree its later cleanup never removed).
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree

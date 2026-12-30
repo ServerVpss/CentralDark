@@ -112,7 +112,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - id: admit
@@ -544,7 +544,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - id: plan
@@ -582,7 +582,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - id: plan
@@ -633,7 +633,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           fetch-tags: true
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - id: manifest
@@ -658,7 +658,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - id: plan
@@ -818,7 +818,7 @@ jobs:
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ github.sha }}
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       # A stable claim's gate reads the run's job listing: a red test caller whose every red is
@@ -909,7 +909,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.stable gate admit docker candidate-manifest publish-docker publish-bundles
@@ -981,11 +981,11 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           fetch-tags: true
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Set up the native identity reader
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: node
           cache-python: false
@@ -1046,7 +1046,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Publish Linux canary updater feeds when both arches passed
@@ -1089,7 +1089,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Move the Light feed of every platform that passed
@@ -1140,7 +1140,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Record Linux stable smoke evidence receipt
@@ -1179,7 +1179,7 @@ jobs:
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ github.sha }}
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Render the builds page from the accepted candidate
@@ -1198,7 +1198,7 @@ jobs:
       - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
         with:
           ref: ${{ github.sha }}
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - run: python -m scripts.ci.python_packages ruamel.yaml==0.18.17 -- -m scripts.releases.stable gate acceptance publish-docker publish-bundles publish-canary publish-commit
@@ -1234,11 +1234,11 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           filter: blob:none
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Set up the native identity reader
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: node
           cache-python: false
@@ -1419,7 +1419,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
       - name: Purge the CDN77 cache of every R2 object this run wrote

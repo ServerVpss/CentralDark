@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 2
       - name: Set up the locked JS build toolchain
         id: node
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           # Desktop checks also run Python payload and icon build helpers, and
           # the electron contracts drive real hermes_cli/pm code through
@@ -106,7 +106,7 @@ jobs:
 
       # No --trust-lockfile: this install is the gate that checks every locked
       # version against pnpm-workspace.yaml's release-age policy.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
         with:
           command: just js-install
@@ -142,7 +142,7 @@ jobs:
       # runs it: shard 2, which the cost balance leaves slightly lighter.
       - name: Install WhatsApp bridge dependencies
         if: matrix.shard == 2
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: just js-install-whatsapp-bridge
       - name: Run WhatsApp bridge node tests
@@ -219,4 +219,4 @@ jobs:
         # leaves an untracked or modified file in the checkout is reported here. Runs only when
         # every earlier step passed: a step that failed midway can leave its own temp files
         # (a half-extracted download, a worktree its later cleanup never removed).
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree

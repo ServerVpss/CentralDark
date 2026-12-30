@@ -69,7 +69,7 @@ jobs:
 
       - name: Detect affected areas
         id: classify
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           github-token: ${{ github.token }}
 

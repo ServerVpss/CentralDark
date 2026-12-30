@@ -32,14 +32,14 @@ jobs:
 
       - name: Prepare locked Desktop build and test toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
           test-environment: 'true'
 
       # Full install (not --ignore-scripts): native addons need their lifecycle scripts.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 

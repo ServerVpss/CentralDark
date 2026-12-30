@@ -114,7 +114,7 @@ jobs:
       - name: Detect affected areas
         id: classify
         if: steps.resolve.outputs.release != 'true'
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           github-token: ${{ github.token }}
 
@@ -277,7 +277,7 @@ jobs:
 
       - name: Set up locked Python and test dependencies
         if: inputs.skip-tests != true
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           extras: '[]'
           test-environment: 'true'

@@ -123,7 +123,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Install system dependencies for Electron
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: >-
             sudo apt-get update -qq &&
@@ -132,13 +132,13 @@ jobs:
 
       - name: Prepare locked Desktop build and test toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
           test-environment: 'false'
 
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 

@@ -164,7 +164,7 @@ jobs:
       - &restore-inputs
         name: Restore desktop dependency inputs
         id: build-cache
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: restore
           source: ${{ github.workspace }}
@@ -407,7 +407,7 @@ jobs:
       - *admitted-checkout
 
       - name: Set up the locked build toolchain
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           cache-python: false
@@ -425,7 +425,7 @@ jobs:
           key: win32-assembly-v1-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
 
       - name: Install the locked Windows bundle tooling
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         env:
           pnpm_config_store_dir: ${{ github.workspace }}/.cache/desktop-inputs/pnpm/store
         with:

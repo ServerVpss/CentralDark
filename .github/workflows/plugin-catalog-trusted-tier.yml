@@ -61,7 +61,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install ruamel.yaml
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: pip install ruamel.yaml==0.18.17
 

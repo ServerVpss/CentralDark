@@ -99,7 +99,7 @@ jobs:
           ref: ${{ inputs.app_run_id == '' && inputs.commit || '' }}
 
       - name: Install system dependencies for Electron
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: >-
             sudo apt-get update -qq &&
@@ -108,7 +108,7 @@ jobs:
 
       - name: Prepare locked Desktop build and test toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
@@ -116,7 +116,7 @@ jobs:
 
       # Native addons still need lifecycle scripts. Electron 42 requires
       # explicit binary preparation before the native fixtures launch.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 
@@ -148,7 +148,7 @@ jobs:
         working-directory: apps/desktop
         run: pnpm run build:webapp
 
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           working-directory: apps/desktop
           command: pnpm exec playwright install --with-deps chromium
@@ -330,7 +330,7 @@ jobs:
           ref: ${{ inputs.commit }}
 
       - name: Install system dependencies for Electron
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: >-
             sudo apt-get update -qq &&
@@ -339,7 +339,7 @@ jobs:
 
       - name: Prepare locked Desktop build and test toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
@@ -347,7 +347,7 @@ jobs:
 
       # Native addons still need lifecycle scripts. Electron 42 requires
       # explicit binary preparation before the native fixtures launch.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 
@@ -364,7 +364,7 @@ jobs:
         working-directory: apps/desktop
         run: pnpm run build:webapp
 
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           working-directory: apps/desktop
           command: pnpm exec playwright install --with-deps chromium

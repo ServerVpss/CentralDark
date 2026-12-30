@@ -329,7 +329,7 @@ jobs:
         # receivers need it, and so does a stable-branded channel before any
         # stable release has published a channel record to copy.
         if: (inputs.disposable_channel != '' && inputs.disposable_receivers) || inputs.branding == 'stable'
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: node
           cache-python: false
@@ -558,7 +558,7 @@ jobs:
       # step-level timeout, which would kill it before that cleanup and leave torn files.
       - name: Restore desktop dependency inputs
         id: build-cache
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: restore
           source: ${{ github.workspace }}
@@ -592,7 +592,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && inputs.build_commit == '' && inputs.channel == '' && !startsWith(inputs.tag, 'commit.') && !startsWith(inputs.tag, 'channel.') }}
         timeout-minutes: 10
         continue-on-error: true
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: save
           source: ${{ github.workspace }}
@@ -941,7 +941,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           toolchain: python
           archive-inputs: false
@@ -1205,7 +1205,7 @@ jobs:
       # step-level timeout, which would kill it before that cleanup and leave torn files.
       - name: Restore desktop dependency inputs
         id: build-cache
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: restore
           source: ${{ github.workspace }}
@@ -1239,7 +1239,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' && inputs.build_commit == '' && inputs.channel == '' && !startsWith(inputs.tag, 'commit.') && !startsWith(inputs.tag, 'channel.') }}
         timeout-minutes: 10
         continue-on-error: true
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: save
           source: ${{ github.workspace }}
@@ -1638,7 +1638,7 @@ jobs:
           ref: ${{ needs.validate.outputs.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           toolchain: python
           archive-inputs: false
@@ -1742,7 +1742,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           fetch-tags: true
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           cache-python: false
           save-tools-cache: false
@@ -1922,7 +1922,7 @@ jobs:
         run: python -m scripts.releases.channel_publish request --out "$RUNNER_TEMP/channel-request.json"
 
       - name: Set up the locked build toolchain
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           archive-inputs: ${{ inputs.disposable_run == '' && inputs.disposable_channel == '' }}
@@ -1943,7 +1943,7 @@ jobs:
           key: win32-assembly-v1-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
 
       - name: Install the locked Windows bundle tooling
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         env:
           # The store restored above. A step env, because setup-pm's
           # GITHUB_ENV export would override a job-level one.
@@ -2182,7 +2182,7 @@ jobs:
 
       - name: Set up the locked build toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: python
           # scripts/termux/build.py installs and builds the TUI on this host with pnpm.
@@ -2346,7 +2346,7 @@ jobs:
 
       - name: Set up the locked build toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: python
           packages: pnpm
