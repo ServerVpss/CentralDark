@@ -245,3 +245,37 @@ ULTIMO_PASS: "Admin status/health HTTP200 e 401 sem sessão após desligar route
 NEXT_CURSOR: "Aceite login Admin; integrar telemetria/distribuição no Hermes; mapear consumidores antes de remover domínios antigos."
 FIXED_POINT: "PENDENTE arquitetura-alvo completa; proxy Admin comprovado."
 ```
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+~~~yaml
+MISSION_ID: "CD-ADMIN-CADDY-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "ADMIN-HMR-VPS-OBSIDIAN"
+FINDING_ID: "VITE-MIME-AND-WS-AUTH"
+DATA_ISO: "2026-12-30T08:30:22-03:00"
+AGENTE: "Dot/Jarvis"
+OWNER: "Hermes nativo + Caddy Admin + plugin Obsidian"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "d154e396085e954846df05636e00e4496bc4f3d8"
+HEAD_SHA: "8d9c380631f040d56e35611923f278254b57de1f (runtime VPS)"
+BLOB_SHA: "b9f84d9117f594dd53145b530c288776e37f220c (base web_server_dashboard.py)"
+ARQUIVO: "CentralDark-Core/infra/caddy/admin.Caddyfile; apps/desktop/vite.admin-hmr.config.ts; hermes_cli/web_server_dashboard.py"
+LINHA: "Caddy @admin_hmr; mount_spa/_serve_index; server.ws"
+DESCOBERTA: "Vite 8 exige Node gerenciado 26; modulo electron retornava HTML; socket falhava."
+HIPOTESE: "Reusar Webapp autenticada; corrigir rota e headers da subconsulta auth."
+CAUSA: "Proxy nao encaminhava modulo compartilhado e headers WS chegavam a consulta de identidade."
+BASELINE_T0: "Admin Caddy Webapp 9119, API 8642, MCP 9102; Casa Vite encerrado; login sem renderer."
+MENOR_DELTA: "Vite local 5174 no mesmo checkout, opt-in HMR, Caddy forward_auth, rota electron, headers de subrequest, plugin Admin."
+TESTE: "HMR local connected/update; status/health 200; modulo autenticado 200 JS, anonimo 401; socket publico connected; UI Obsidian renderizada."
+RESULTADO_T1: "Hermes/SOL/JARVIS e dispositivo conectado; browser recebeu hot updated /src/styles.css."
+CONTRAPROVA: "SHA256 styles.css 1187096d2bc4f6911bb6edeaaedcc9c684635c83b0f436486472863a6f4a96fc igual antes/depois; Gateway active; sem porta publica extra."
+EVIDENCIA_SHA256: "5640dadecb9e61a058ddfe4217b274ae62f9ecf9632e038e7a5bfc7f1628de5e (Caddy Admin)"
+RECIBO: "https://admin.centralldark.com/api/status ; journal HMR 12:30:22 CET; browser [vite] hot updated /src/styles.css"
+STATUS: "APROVADO Admin HMR + render Obsidian; demais integracoes pendentes."
+DEPENDENCIAS: "Node 26.15.1 gerenciado, Vite 8.4.1, auth/me, Caddy e mesma API Hermes; grafo separado 525."
+ULTIMO_PASS: "1812 recursos, render e dispositivo conectado; atualizacao ao vivo recebida na aba autenticada."
+NEXT_CURSOR: "Editar Revisao Noturna diretamente VPS; conciliar grafo e demais setores antes de retirar dominios antigos."
+FIXED_POINT: "PASS HMR especifico; arquitetura Admin unica integral ainda pendente."
+~~~

@@ -4113,3 +4113,7 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
   - Preservação: `centraldark-mcp-reserve-route` inalterado, Gateway/MCP/DNS/Tunnels intactos ✓
 - **Registro de Avaliação:** Branch `hermes/eicpf-formalizacao-20261122`, commit SHA pendente, documento `.agents/skills/centraldark-operational-method/references/ENGENHARIA-POR-INVARIANTES-CONTRAPROVA-E-PONTO-FIXO-HERMES.md`.
 - **Próximo Cursor:** Comparação A/B com versão SOL (quando existir) usando 7 critérios ponderados (100 pts); integrar superior na versão canônica.
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Tela vazia em Vite remoto nao significa falha de Gateway: testar MIME e origem do modulo; Electron compartilhado precisa da rota autenticada. Separar headers Upgrade da subconsulta de autenticacao, sem desabilitar login. Node gerenciado, nao Node 18 do sistema. Prova browser [vite] connected e hot updated /src/styles.css; arquivo igual e Gateway ativo. Reutilizar receita da infra/caddy/README.md.

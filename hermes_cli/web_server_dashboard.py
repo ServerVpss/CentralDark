@@ -200,8 +200,21 @@ def mount_spa(application: FastAPI):
         ``/api/auth/me`` over cookie auth; ``__HERMES_AUTH_REQUIRED__`` tells it which scheme to use
         for /api/pty and /api/ws (ticket vs token).
         """
+        # Admin HMR is opt-in, and only on the native authenticated Webapp surface.
+        dev_html = None
+        if (getattr(application.state, "ui_surface", None) == "webapp"
+                and getattr(application.state, "auth_required", False)
+                and os.environ.get("HERMES_ADMIN_HMR") == "1"):
+            try:
+                from urllib.request import build_opener, ProxyHandler
+                with build_opener(ProxyHandler({})).open("http://127.0.0.1:5174/", timeout=2) as dev:
+                    candidate = dev.read(1024 * 1024).decode("utf-8")
+                if '/@vite/client' in candidate and '/src/entry.ts' in candidate:
+                    dev_html = candidate
+            except (OSError, ValueError):
+                pass
         try:
-            html = (web_dist() / "index.html").read_text(encoding="utf-8-sig")
+            html = dev_html if dev_html is not None else (web_dist() / "index.html").read_text(encoding="utf-8-sig")
         except OSError:
             # Partial build / wiped dist / permissions: same JSON 404 as a fully-missing dist. The
             # Webapp's bundle is built by `hermes webapp`, not by the dashboard's web project.
@@ -209,7 +222,7 @@ def mount_spa(application: FastAPI):
             missing = ("The Webapp is not built. Run: hermes webapp" if webapp
                        else "Frontend not built. Run: pnpm --dir web run build")
             return _bundle_unavailable(request, missing, 404)
-        if getattr(application.state, "ui_surface", "dashboard") == "webapp":
+        if dev_html is None and getattr(application.state, "ui_surface", "dashboard") == "webapp":
             # A bundle `hermes update` could not rebuild was built for the code before the update:
             # refuse it until `hermes webapp` rebuilds it.
             from gateway.webapp_listener import bundle_stale_reason

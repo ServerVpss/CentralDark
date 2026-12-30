@@ -44,3 +44,7 @@ UNKNOWN                      != PASS
 O mapeamento integral Desktop Commander → auditoria MCP → Tool Call Lens → Cockpit, com os dois perfis systemd, a matriz de owners, a fronteira entre chamada externa e audit interno, testes, botões, PID/CID, gates e rollback, está registrado em [`2026-10-17-TOOL-CALL-LENS-DESKTOP-COMMANDER-RECEITA.md`](../../docs/CONSCIENCIA/RECEIPTS/2026-10-17-TOOL-CALL-LENS-DESKTOP-COMMANDER-RECEITA.md).
 
 SOURCE_COMMITTED nos PRs #1842 e #1838 não é prova de runtime instalado.
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Native systemd: hermes-admin-hmr.service usa Node 26.15.1 do Hermes e Vite 8.4.1, loopback 5174, ativo/habilitado. O drop-in hermes-native.service.d/91-admin-hmr.conf habilita bootstrap HMR so na Webapp autenticada. Arquivos versionados neste diretorio. O motor continua em hermes-native.service 9119/8642. Dependencias do workspace existente, sem nova instalacao. Recuperacao e teste no README da infra.

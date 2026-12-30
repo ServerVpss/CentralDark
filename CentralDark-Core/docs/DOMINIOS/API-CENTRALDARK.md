@@ -809,3 +809,7 @@ Contabo: substituição atômica da única linha em `/etc/easypanel/traefik/conf
 
 Contraprova pública sem login: status=200, fs/list (workspace)=401, env (default)=401, config=401, mcp=401, files/upload=418, env/reveal GET=418. Hermes e Traefik mantiveram uptime; sem restart. 401 comprova encaminhamento protegido, não funcionamento autenticado. NEXT_CURSOR: CHEFE testar Arquivos e Chaves de API com sessão legítima no iPhone; validar eventuais rotas adicionais somente por evidência e preservar demais bloqueios. FIXED_POINT=PENDENTE (aceite iPhone e gates Git). Reversão: restaurar atomicamente o backup apenas se hash atual ainda for o posterior acima; revalidar status e autenticação.
 <!-- /CD-HERMEX-FILES-ENV-20261215 -->
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Admin continua mesmo dominio; HMR 5174 e interno, Caddy 2087 com auth/me, Webapp 9119 e Gateway API 8642. APIs antigas ainda nao foram retiradas. Plugin Obsidian CentralDark abre https://admin.centralldark.com/ na aba propria, com webview isolada e sessao persistente. Verifica /api/status (gateway_running true); preserva Estacao DOT offline quando indisponivel. Source e bundle compilado no BRAIN, SHA256 c1df2a12ebb6b4998d2f228bea6017b29f53054213dcfbfc70d7c2887cbf89fe. Vite Casa encerrado; Gateway local 9120 preservado. Grafo separado ainda usa https://grafo.centralldark.com/api/graph?mode=vivo e ?mode=full, 525; integracao pendente.

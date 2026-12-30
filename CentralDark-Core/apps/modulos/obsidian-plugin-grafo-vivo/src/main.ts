@@ -1,7 +1,7 @@
 // CentralDark Plugin — ponto de entrada único; Grafo Vivo permanece módulo existente.
 // Registra views, comandos, Hub de conhecimento e autoatualizador.
 
-import { FileSystemAdapter, ItemView, Modal, normalizePath, Notice, Platform, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { FileSystemAdapter, ItemView, Modal, normalizePath, Notice, Platform, Plugin, requestUrl, TFile, WorkspaceLeaf } from "obsidian";
 import { GrafoVivoView, VIEW_TYPE_GRAFO_VIVO } from "./view";
 import { Grafo3DView, VIEW_TYPE_GRAFO_3D } from "./view3d";
 import { DEFAULT_SETTINGS, GrafoVivoSettings, GrafoVivoSettingTab } from "./settings";
@@ -16,24 +16,116 @@ const VIEW_TYPE_STATION_DOT = "centraldark-estacao-dot";
 const DAILY_NOTE = "00-MAPA-SISTEMA/CHECK-LIST-DIARIO.md";
 
 class StationDotView extends ItemView {
+  private readonly gatewayUrl = "https://admin.centralldark.com/";
+  private timer: number | undefined;
+  private generation = 0;
+  private guest: HTMLElement | null = null;
+  private livePane: HTMLElement | null = null;
+  private offlinePane: HTMLElement | null = null;
+  private offlineRendered = false;
+  private networkFailed = false;
+
   constructor(leaf: WorkspaceLeaf, private readonly plugin: GrafoVivoPlugin) {
     super(leaf);
   }
 
   getViewType() { return VIEW_TYPE_STATION_DOT; }
-  getDisplayText() { return "Estação Dot"; }
+  getDisplayText() { return "CentralDark"; }
 
   async onOpen() {
     this.contentEl.empty();
-    const nav = this.contentEl.createDiv();
-    const pane = this.contentEl.createDiv();
-    const station = nav.createEl("button", { text: "Estação Dot", attr: { type: "button" } });
-    const checklist = nav.createEl("button", { text: "Checklist Diário", attr: { type: "button" } });
-    this.registerDomEvent(station, "click", () => void this.plugin.renderOfflineStation(pane));
-    this.registerDomEvent(checklist, "click", () => void this.renderChecklist(pane));
-    await this.plugin.renderOfflineStation(pane);
+    this.contentEl.style.cssText = "padding:0;display:flex;flex-direction:column;overflow:hidden;height:100%";
+    this.livePane = this.contentEl.createDiv();
+    this.livePane.style.cssText = "flex:1;min-height:0;display:none";
+    this.offlinePane = this.contentEl.createDiv();
+    this.offlinePane.style.cssText = "flex:1;min-height:0;overflow:auto;display:none";
+    const generation = ++this.generation;
+    let wasOnline: boolean | undefined;
+    const check = async () => {
+      let online = false;
+      try {
+        const response = await requestUrl({ url: new URL("/api/status", this.gatewayUrl).href, method: "GET", throw: false });
+        online = response.status === 200 && response.json?.gateway_running === true;
+      } catch {}
+      if (generation !== this.generation) return;
+      if (online && Platform.isDesktopApp) {
+        if (!this.guest) {
+          const guest = document.createElement("webview");
+          guest.setAttribute("partition", "persist:centraldark-gateway");
+          guest.setAttribute("webpreferences", "contextIsolation=yes,sandbox=yes,nodeIntegration=no");
+          guest.setAttribute("src", this.gatewayUrl);
+          guest.style.cssText = "display:flex;width:100%;height:100%;border:0";
+          this.registerDomEvent(guest, "did-fail-load" as keyof HTMLElementEventMap, (event) => {
+            const failure = event as Event & { isMainFrame?: boolean; errorCode?: number };
+            if (failure.isMainFrame && failure.errorCode !== -3) {
+              this.networkFailed = true;
+              void this.showOffline();
+            }
+          });
+          this.guest = guest;
+          this.livePane?.appendChild(guest);
+        } else if (wasOnline === false && this.networkFailed) {
+          this.networkFailed = false;
+          this.guest.setAttribute("src", this.gatewayUrl);
+        }
+        if (!this.networkFailed) this.showLive();
+      } else {
+        await this.showOffline();
+      }
+      wasOnline = online;
+      if (generation === this.generation) this.timer = window.setTimeout(() => void check(), 10000);
+    };
+    await check();
   }
 
+  private showLive() {
+    if (this.livePane) this.livePane.style.display = "flex";
+    if (this.offlinePane) this.offlinePane.style.display = "none";
+  }
+
+  private async showOffline() {
+    if (this.livePane) this.livePane.style.display = "none";
+    const pane = this.offlinePane;
+    if (!pane) return;
+    pane.style.display = "block";
+    if (!this.offlineRendered) {
+      this.offlineRendered = true;
+      await this.plugin.renderOfflineStation(pane);
+    }
+  }
+
+  connectGateway() {
+    if (!this.guest) { new Notice("Admin indisponível."); return; }
+    const modal = new Modal(this.app);
+    modal.setTitle("Conectar ao Hermes");
+    modal.contentEl.createEl("p", { text: "Cole o link temporário do comando hermes webapp --no-open. Ele não será salvo." });
+    const input = modal.contentEl.createEl("input", { attr: { type: "password", autocomplete: "off", placeholder: "Link de entrada do Hermes" } });
+    input.style.width = "100%";
+    const button = modal.contentEl.createEl("button", { text: "Conectar", attr: { type: "button" } });
+    modal.onClose = () => { input.value = ""; modal.contentEl.empty(); };
+    button.addEventListener("click", () => {
+      try {
+        const target = new URL(input.value.trim());
+        if (target.origin !== new URL(this.gatewayUrl).origin || target.pathname !== "/webapp/launch" || !target.hash || target.username || target.password) throw new Error("invalid");
+        input.value = "";
+        this.networkFailed = false;
+        this.guest?.setAttribute("src", target.href);
+        this.showLive();
+        modal.close();
+      } catch { new Notice("Use somente o link de entrada oficial do Hermes no Admin."); }
+    });
+    modal.open();
+    input.focus();
+  }
+
+  async onClose() {
+    this.generation++;
+    if (this.timer !== undefined) window.clearTimeout(this.timer);
+    this.timer = undefined;
+    this.guest?.remove();
+    this.guest = null;
+    this.contentEl.empty();
+  }
   private async renderChecklist(container: HTMLElement) {
     container.empty();
     const view = container.createDiv();
@@ -106,10 +198,19 @@ export default class GrafoVivoPlugin extends Plugin {
 
     this.addCommand({
       id: "abrir-estacao-dot",
-      name: "Abrir Estação Dot em uma aba",
+      name: "Abrir CentralDark",
       callback: () => this.ativarStation(),
     });
 
+    this.addCommand({
+      id: "conectar-gateway-local",
+      name: "Conectar sessão Hermes",
+      callback: async () => {
+        await this.ativarStation();
+        const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_STATION_DOT)[0]?.view;
+        if (view instanceof StationDotView) view.connectGateway();
+      },
+    });
     this.addCommand({
       id: "abrir-estacao-dot-offline",
       name: "Abrir Estação Dot offline",

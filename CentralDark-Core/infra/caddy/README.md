@@ -38,3 +38,12 @@ Todos devem responder `HTTP/2 200` com certificado Let's Encrypt válido.
 ## Estado da Contabo — 29/11/2026
 
 Em 29/11/2026, os snippets acima eram referências históricas, não instrução de instalação; esse estado foi atualizado para o Admin em 30/12/2026. O proxy vigente é o Traefik do EasyPanel. A configuração efetiva e a evidência estão em [infra/easypanel](../easypanel/README.md); os contratos da API em [infra/api](../api/README.md). Preservar as receitas históricas e não ativar um segundo proxy ou importar fragmentos candidatos automaticamente.
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Admin unico: https://admin.centralldark.com, Cloudflare -> Caddy TLS :2087 -> Webapp Hermes :9119; Gateway API :8642 e MCP administrativo :9102 sem mudanca. Vite 8.4.1 executa a fonte oficial em /var/lib/hermes-native/hermes-agent/apps/desktop, 127.0.0.1:5174 com Node 26.15.1 gerenciado pelo Hermes. Node 18 do sistema falhou por falta de node:util.styleText. Dependencias reutilizadas via symlink apps/desktop/node_modules -> .build/webapp-workspace/apps/desktop/node_modules; nao e outra instalacao do app. Servico hermes-admin-hmr.service ativo/habilitado; drop-in 91-admin-hmr.conf opt-in HERMES_ADMIN_HMR=1. O HTML vem do Vite pelo bootstrap nativo da Webapp autenticada; se indisponivel, tenta o bundle instalado. Caddy autoriza modulos e socket /__centraldark_hmr com /api/auth/me antes de encaminhar a 5174; sem porta publica nova ou afrouxamento do CSP.
+
+Causa da tela vazia: /electron/transfer-destination.ts voltava HTML do Gateway, em vez de JS do Vite (MIME text/html). Encaminhar /electron/* autenticado; remover Upgrade, Connection e Sec-WebSocket-* apenas na subconsulta forward_auth para nao interferir no handshake original. /api/status e /health HTTP200, fonte sem login 401, arquivo externo ao fs.allow 403, modulo autenticado 200 text/javascript, socket publico conectado; Obsidian renderizou dispositivo VPS conectado apos 1812 recursos sem falha HTTP observada. Browser recebeu [vite] hot updated: /src/styles.css; SHA256 identico antes/depois, Gateway ativo. Primeira carga do Vite pode ser lenta. CSP nativo manteve bloqueio de scripts analytics do Cloudflare.
+
+Rollback: desabilitar HERMES_ADMIN_HMR (retirar somente drop-in 91-admin-hmr.conf), restaurar admin.Caddyfile da revisao anterior, systemctl reload caddy; systemctl daemon-reload; systemctl restart hermes-native; systemctl disable --now hermes-admin-hmr. Conferir status e login. Nao alterar Gateway, Commander ou os demais dominios.
+

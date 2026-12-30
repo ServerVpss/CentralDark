@@ -31,6 +31,17 @@ https://admin.centralldark.com:2087 {
     handle @unmapped_api {
         respond 404
     }
+    # HMR source modules and socket require the same native Admin session.
+    @admin_hmr path /@vite/* /@react-refresh /@id/* /@fs/* /src/* /electron/* /node_modules/* /.build/webapp-workspace/* /__centraldark_hmr /emojibase/*
+    handle @admin_hmr {
+        forward_auth 127.0.0.1:9119 {
+            uri /api/auth/me
+            header_up -Upgrade
+            header_up -Connection
+            header_up -Sec-WebSocket-*
+        }
+        reverse_proxy 127.0.0.1:5174
+    }
     handle {
         reverse_proxy 127.0.0.1:9119 {
             header_up -X-Forwarded-Prefix
