@@ -234,3 +234,38 @@ ULTIMO_PASS: "VPS_SCOPED_SYNC=PASS e CASA_SCOPED_SYNC=PASS; 12/12 em projeto e r
 NEXT_CURSOR: "Substituir pacote na mesma skill ChatGPT usando ZIP SHA256 2d7c6320b389d75b7f8f93f824af402aef83211ace1b4ec78367e1345f8f5016; conferir leitura e testar continuidade autorizada."
 FIXED_POINT: "PENDENTE apenas para biblioteca ChatGPT e consumo funcional; os três destinos solicitados estão sincronizados."
 ```
+
+
+### Delta !MCCC — CUA local: acesso autorizado e clique real (30/12/2026)
+
+```yaml
+MISSION_ID: "CD-SEGREDO-AGENTE-REMOTO — continuidade do método CUA"
+CHECKPOINT_ID: "CD-SEGREDO-AGENTE-REMOTO"
+DELTA_ID: "D03-CUA-LOCAL-ERRO5"
+FINDING_ID: "F03-CLIENTE-INTEGRIDADE-BAIXA"
+DATA_ISO: "2026-12-30T08:50:00Z aproximadamente; não fixar segundos não medidos"
+AGENTE: "DOT"
+OWNER: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "8fbc0b8405c97d51b0e23d03ce792b880012bd94"
+HEAD_SHA: "8fbc0b8405c97d51b0e23d03ce792b880012bd94"
+BLOB_SHA: "19f3b990d80b824abcb5f25e077a178532ff8a37"
+ARQUIVO: "CentralDark-Core/.agents/skills/centraldark-operational-method/Skills/centraldark-hermes-visual-computer-use/SKILL.md"
+LINHA: "Seção Recuperacao do CUA local quando o canal retorna erro 5 (2026-12-30)"
+DESCOBERTA: "Daemon CUA ativo; acesso negado ao named pipe pelo terminal isolado; mesma identidade e sessão não implicam mesma integridade."
+HIPOTESE: "Comparar identidade, SessionId e nível de integridade antes de consultar o driver; usar autorização pontual nativa para a operação específica."
+CAUSA: "Terminal Administrador sessão 1 com integridade baixa (4096), leitura do pipe falhou erro 5. Execução autorizada do mesmo usuário e sessão com integridade alta (12288) leu o alvo."
+BASELINE_T0: "Aviso PowerShell permanecia após clique do controle remoto; CUA local erro 5; rota RDC atingiu cota."
+MENOR_DELTA: "Nenhuma alteração de ACL/UAC, daemon ou credenciais. Receita local corrigida, catálogo e índice com ponteiros; chamada autorizada por elemento do alvo confirmado."
+TESTE: "get_window_state confirmou Cancelar habilitado; click por token retornou rota accessibility, background, effect unverifiable; end_session active=false."
+RESULTADO_T1: "Inventário independente não continha mais a janela de erro; quatro arquivos MAIN relidos idênticos aos candidatos; mesma skill ChatGPT salva e relida."
+CONTRAPROVA: "Comparação de contexto baixo/alto; confirmação independente do fechamento. move_cursor retornou invalid_action_target; visual do cursor e Halo não comprovados nesta ocorrência."
+EVIDENCIA_SHA256: "UNKNOWN — recibo operacional observado, sem arquivo de evidência com SHA-256 nesta sessão."
+RECIBO: "https://github.com/ServerVpss/CentralDark/commit/8fbc0b8405c97d51b0e23d03ce792b880012bd94"
+STATUS: "PASS_CLIQUE_REAL_E_READBACK_MAIN; PASS_CHATGPT_RECEITA; PENDENTE_SYNC_CONSUMO_VISUAL"
+DEPENDENCIAS: "Reconciliação de pacote e readback nos consumidores Casa/Hermes, quando autorizados, sem substituir checkout ativo; prova específica de deslocamento visual."
+ULTIMO_PASS: "Clique único no aviso e desaparecimento observado; documentação canônica 4/4 exata."
+NEXT_CURSOR: "Recuperar esta receita no próximo caso análogo sem repetir erro 5; validar somente a nova lacuna. Nenhuma elevação permanente, nenhum novo driver."
+FIXED_POINT: "PENDENTE sincronização/consumo e visual do cursor; ação de descartar aviso e atualização MAIN/ChatGPT comprovadas."
+```
