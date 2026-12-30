@@ -170,7 +170,7 @@ workflows:
         - 'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39'
     '.github/workflows/nix.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
-        - 'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342'
+        - 'cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c'
         - 'nix-community/cache-nix-action@7df957e333c1e5da7721f60227dbba6d06080569'
     '.github/workflows/osv-scanner.yml': []
     '.github/workflows/plugin-catalog-ci.yml':
@@ -328,9 +328,9 @@ dependencies:
         commit: 'sha1-f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
         owner_id: 6844498
         repo_id: 210798615
-    'cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342':
-        ref: 'v31.11.0'
-        commit: 'sha1-630ae543ea3a38a9a4166f03376c02c50f408342'
+    'cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c':
+        ref: 'v32.1.1'
+        commit: 'sha1-f0447bf06aa65bf41cbcb8dc59be1676534b620c'
         owner_id: 36824654
         repo_id: 212301524
     'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc':
