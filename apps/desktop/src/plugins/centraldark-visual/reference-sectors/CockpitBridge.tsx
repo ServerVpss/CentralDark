@@ -203,9 +203,11 @@ export function CockpitBridge({ route, onNavigate, skin, onSkin, onLocate, initi
   return <section className="cdos-cockpit-bridge" data-cockpit-route={route} data-pele-cockpit={skin}>
     <div className="cdos-cockpit-bridge-heading">
       <div>
-        <span className="cdos-eyebrow">{group?.name} / CentralDark OS</span>
-        <h1>{heading?.title ?? info.name}</h1>
-        <p>{heading?.intro ?? info.desc}</p>
+        {route!=="dream-reviewer"&&<>
+          <span className="cdos-eyebrow">{group?.name} / CentralDark OS</span>
+          <h1>{heading?.title ?? info.name}</h1>
+          <p>{heading?.intro ?? info.desc}</p>
+        </>}
       </div>
       <div className="cdos-cockpit-bridge-actions">
         <Button aria-pressed={favorite} onClick={() => { setFavorite(!favorite); setStored(sectionKey + ":" + route, String(!favorite)); }} type="button"
@@ -222,7 +224,7 @@ export function CockpitBridge({ route, onNavigate, skin, onSkin, onLocate, initi
         type="button">{tab}</button>)}
     </nav>}
     <div className="cdos-cockpit-bridge-content">
-      <div className="cdos-preview-label">Prévia visual · dados ilustrativos da referência, sem medições atuais</div>
+      {route!=="dream-reviewer"&&<div className="cdos-preview-label">Prévia visual · dados ilustrativos da referência, sem medições atuais</div>}
       <div className="cdos-preview-interactive">{route==="admin" && active==="Contas / Conexões" ? <Connections onTab={selectTab}/> : usesControlRoom(route,active) ? <ControlRoom active={active} fallback={<CockpitWorkspaceArea active={active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>} goTarget={onTarget} inventory={inventory} key={route+"|"+active} logs={[]} route={route} ROV={PreviewROV} setPalette={onLocate} stars={[]}/> : <CockpitWorkspaceArea active={active} key={route+"|"+active} onSkin={onSkin} onTarget={onTarget} route={route} skin={skin}/>}</div>    </div>
     <div className="cdos-cockpit-bridge-foot">
       {/* Integration metadata: imported fixture data is demonstrative, not production telemetry. */}

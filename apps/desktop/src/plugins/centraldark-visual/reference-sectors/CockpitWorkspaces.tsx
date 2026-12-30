@@ -5,6 +5,7 @@ import "./cockpit-workspaces.css";
 
 import {Activity,ArrowRight,ArrowUpRight,Bell,BookOpen,Bot,Check,ChevronLeft,ChevronRight,Clock,Cloud,Code,Compass,Copy,Cpu,Database,Download,Eye,FileText,FolderOpen,Gem,GitBranch,Globe,Grid2X2,Hammer,History,KeyRound,Layers,LayoutDashboard,Lightbulb,Link2,Lock,MemoryStick,MessagesSquare,Monitor,Moon,MousePointer2,Network,Palette,PanelsTopLeft,Plus,Search,Server,Settings,ShieldCheck,SlidersHorizontal,Sparkles,Star,Table2,Target,Terminal,Users,Wallet,Wrench,X} from "lucide-react";
 import React,{useEffect,useMemo,useState} from "react";
+import {useNativeVisualRest} from "@hermes/plugin-sdk";
 
 // Preview only: no subscription or backend measurement.
 import {Button} from "./button";
@@ -12,6 +13,7 @@ import {Card,CardContent,CardDescription,CardHeader,CardTitle} from "./card";
 import {PROFILES,TAB_PROFILES} from "./cockpit-workspace-data";
 
 const icons={activity:Activity,git:GitBranch,bot:Bot,terminal:Terminal,hammer:Hammer,monitor:Monitor,network:Network,hub:Network,server:Server,database:Database,cloud:Cloud,globe:Globe,dashboard:LayoutDashboard,key:KeyRound,lock:Lock,shield:ShieldCheck,users:Users,message:MessagesSquare,folder:FolderOpen,file:FileText,book:BookOpen,code:Code,compass:Compass,search:Search,check:Check,favorite:Star,clock:Clock,target:Target,sparkles:Sparkles,palette:Palette,eye:Eye,mouse:MousePointer2,table:Table2,panels:PanelsTopLeft,link:Link2,bell:Bell,wallet:Wallet,wrench:Wrench,gem:Gem,moon:Moon,download:Download,settings:Settings,cpu:Cpu,memory:MemoryStick,lightbulb:Lightbulb,layers:Layers};
+function DreamSleep(){const resting=useNativeVisualRest();return <span aria-hidden="true" className="ws-dream-sleep" data-resting={resting}><span className="ws-dream-face">😴</span><span className="ws-dream-z z1">z</span><span className="ws-dream-z z2">z</span><span className="ws-dream-z z3">Z</span></span>}
 const fallback=(title)=>({title,desc:"Recurso do setor.",icon:"layers",tag:"Recurso",target:"",url:""});
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function Icon({name="layers",size=19,...props}){const C=icons[name]||Layers;return <C size={size} strokeWidth={1.7} {...props}/>;}
@@ -82,7 +84,7 @@ export default function Workspaces({route,active,inventory,checks={},logs=[] as 
  default: body=catalog;
  }
  return <section className="ws-root" data-mode={profile.mode} data-workspace={route}>
- {route!=="geral"&&<div className="ws-context"><div><span className="eyebrow">CENTRALDARK · {profile.heading.toUpperCase()}</span><h2>{profile.heading}</h2><p>{profile.subtitle}</p></div><div className="ws-context-end"><span className="ws-tag"><Icon name="layers" size={13}/>{items.length} recursos</span><span className="ws-tag"><Icon name="check" size={13}/>{reviewed} revisados</span></div></div>}
+ {route!=="geral"&&<div className="ws-context"><div><span className="eyebrow" style={route==="dream-reviewer"?{color:"#a78bfa",fontSize:12}:undefined}>{route==="dream-reviewer"&&<><DreamSleep/><Moon aria-hidden="true" size={18}/></>}CENTRALDARK · {profile.heading.toUpperCase()}</span><h2>{profile.heading}</h2><p>{profile.subtitle}</p></div><div className="ws-context-end"><span className="ws-tag"><Icon name="layers" size={13}/>{items.length} recursos</span><span className="ws-tag"><Icon name="check" size={13}/>{reviewed} revisados</span></div></div>}
  {body}
  {selected&&<div className="overlay drawer-overlay" onClick={()=>setSelected(null)}><Card aria-label={"Detalhes de "+selected.title} aria-modal="true" className="detail-drawer ws-detail" onClick={e=>e.stopPropagation()} role="dialog"><CardHeader><div className="drawer-top"><Frame name={selected.icon} size="large"/><Button aria-label="Fechar detalhes" id="ws-detail-close" onClick={()=>setSelected(null)} size="icon" variant="ghost"><X/></Button></div><CardTitle>{selected.title}</CardTitle><CardDescription>{selected.desc}</CardDescription></CardHeader><CardContent><div className="ws-detail-meta"><div><span>Categoria</span><strong>{selected.tag||"Recurso"}</strong></div><div><span>Setor</span><strong>{profile.heading}</strong></div><div><span>Revisão</span><Status done={checked(selected)}/></div><div><span>Origem</span><strong>{selected.url?"Fonte externa":"Inventário CentralDark"}</strong></div></div><div className="ws-detail-actions"><Button onClick={()=>review(selected)}><Check size={16}/>{checked(selected)?"Desmarcar revisão":"Marcar revisado"}</Button>{selected.target&&<Button onClick={()=>onTarget(selected.target)} variant="outline">Abrir setor<ArrowRight size={16}/></Button>}{selected.url&&<External url={selected.url}>Consultar origem</External>}</div></CardContent></Card></div>}
  </section>

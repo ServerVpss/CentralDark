@@ -272,3 +272,13 @@
 @media (max-width:720px){.cdos-cockpit-native-task-columns{grid-template-columns:minmax(0,1fr);}}
 
 }
+/* Revisao noturna: small sleeping animation, no layout changes. */
+.ws-dream-sleep{position:relative;display:inline-flex;align-items:center;justify-content:flex-start;flex:none;width:38px;height:26px;letter-spacing:0;text-transform:none;overflow:visible}
+.ws-dream-face{display:block;font-size:22px;line-height:1;transform-origin:50% 80%;animation:ws-dream-nod 3.6s ease-in-out infinite}
+.ws-dream-z{position:absolute;left:21px;top:5px;font-family:inherit;color:#c4b5fd;font-weight:700;font-size:10px;line-height:1;opacity:0;pointer-events:none;animation:ws-dream-rise 3s ease-in-out infinite}
+.ws-dream-z.z2{animation-delay:1s;font-size:11px}.ws-dream-z.z3{animation-delay:2s;font-size:13px}
+@keyframes ws-dream-nod{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(5deg) translateY(2px)}}
+@keyframes ws-dream-rise{0%{opacity:0;transform:translate(0,3px) scale(.55)}20%{opacity:1}65%{opacity:.85}100%{opacity:0;transform:translate(11px,-20px) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.ws-dream-face,.ws-dream-z{animation:none}.ws-dream-z{opacity:0}.ws-dream-z.z2{opacity:1;transform:translate(6px,-7px)}}
+
+.ws-dream-sleep[data-resting="true"] .ws-dream-face,.ws-dream-sleep[data-resting="true"] .ws-dream-z{animation:none}.ws-dream-sleep[data-resting="true"] .ws-dream-z{opacity:0}.ws-dream-sleep[data-resting="true"] .ws-dream-z.z2{opacity:1;transform:translate(6px,-7px)}

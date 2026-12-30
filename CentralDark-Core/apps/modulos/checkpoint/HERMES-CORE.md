@@ -313,3 +313,37 @@ ULTIMO_PASS: "Obsidian Conversas visivel sem modal, JARVIS/SOL/HERMES e disposit
 NEXT_CURSOR: "Edicao Revisao Noturna na VPS; grafo e demais integracoes conforme ordem CHEFE."
 FIXED_POINT: "PASS overlay especifico e HMR; arquitetura-alvo ampla pendente."
 ~~~
+
+## CD-ADMIN-DREAM-VISUAL-20261230 — Revisão Noturna
+
+~~~yaml
+MISSION_ID: "CD-ADMIN-CADDY-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "DREAM-HEADER-MOTION"
+FINDING_ID: "DREAM-REVIEWER-DESIGN"
+DATA_ISO: "2026-12-30T08:50:00-03:00"
+AGENTE: "Dot/Jarvis"
+OWNER: "CentralDark Visual / CockpitWorkspaces"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "cdc9e424505b45d13b42febb76be8c39a2898ecd"
+HEAD_SHA: "8d9c380631f040d56e35611923f278254b57de1f (runtime VPS)"
+BLOB_SHA: "49e0d50657e806dd6c2046920a6d9e84d7298acf (base CockpitWorkspaces.tsx)"
+ARQUIVO: "apps/desktop/src/plugins/centraldark-visual/reference-sectors/CockpitWorkspaces.tsx; CockpitBridge.tsx; cockpit-workspaces.css"
+LINHA: "ws-context eyebrow, DreamSleep e cdos-cockpit-bridge-heading"
+DESCOBERTA: "Revisao Noturna tinha titulos repetidos, aviso e marca dourada."
+HIPOTESE: "Usar mesma linguagem roxa do Dream Reviewer e descanso visual do olho."
+CAUSA: "Higiene visual solicitada pelo CHEFE; comportamento estatico do emoji."
+BASELINE_T0: "Header dourado, titulo externo duplicado, preview label, emoji sem animacao."
+MENOR_DELTA: "Somente rota dream-reviewer: marca roxa, emoji e lua, 3 Z animados, retirar repeticao e aviso."
+TESTE: "HMR aplicado; screenshot; CSS animation running 4/4; rota autenticada e header externo/aviso ausentes."
+RESULTADO_T1: "Titulo interno e etapas preservados; emoji cochilando; tres Z subindo."
+CONTRAPROVA: "Condicionais somente dream-reviewer; SDK visual-rest e preferencia reduzida; dados intactos."
+EVIDENCIA_SHA256: "1241f65a307647573f49a1cecf5b79b178436a4dee86b357e9c23518229ac4ae"
+RECIBO: "Obsidian autenticado: /#/centraldark-preview/dream-reviewer, getAnimations running 4/4; fontes oficiais web.dev/MDN."
+STATUS: "APROVADO alteracao visual e animacao em execucao; CI pendente."
+DEPENDENCIAS: "Vite HMR existente, lucide Moon, SDK visual-rest, CSS existente."
+ULTIMO_PASS: "Rosto e tres Z running; preview false; outer false."
+NEXT_CURSOR: "Ajustes visuais conforme CHEFE, integrar dados reais quando autorizado."
+FIXED_POINT: "PASS visual especifico; arquitetura-alvo ampla pendente."
+~~~
