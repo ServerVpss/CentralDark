@@ -73,3 +73,67 @@ def test_a_stream_cut_before_its_terminal_frame_still_fails_for_a_retry():
     assistant, _finish = _normalize_codex_response(_consume_codex_event_stream(iter(events), model="m"))
     assert "more planning" not in (assistant.content or "")
     assert NARRATION in (assistant.content or "")
+
+
+def _answer(*deltas, reasoning=False):
+    events = [NS(type="response.created", response=NS(id="resp_1"))]
+    if reasoning:
+        rs = NS(id="rs_1", type="reasoning", status="completed", summary=[])
+        events += [NS(type="response.output_item.added", output_index=0, item=rs),
+                   NS(type="response.output_item.done", output_index=0, item=rs)]
+    events.append(NS(type="response.output_item.added", output_index=1, item=NS(
+        id="msg_1", type="message", role="assistant", phase="final_answer", status="in_progress", content=[])))
+    return events + [NS(type="response.output_text.delta", item_id="msg_1", output_index=1, delta=d) for d in deltas]
+
+
+DONE = NS(type="response.output_item.done", output_index=1, item=NS(
+    id="msg_1", type="message", role="assistant", phase="final_answer", status="completed",
+    content=[NS(type="output_text", text="Hello")]))
+TEXT_DONE = NS(type="response.output_text.done", item_id="msg_1", output_index=1, text="Hello")
+FINAL = NS(type="response.completed", response=NS(id="resp_1", status="completed"))
+
+
+@pytest.mark.parametrize(("events", "cut"), [
+    (_answer("Hel"), True),
+    (_answer("Hel", reasoning=True), True),
+    (_answer("Hel", "lo") + [FINAL], False),
+    (_answer("Hel", "lo") + [DONE], False),
+    (_answer("Hel", "lo") + [TEXT_DONE], False),
+    ([NS(type="response.output_text.delta", delta="Hello")], False),
+], ids=["cut", "cut-after-reasoning", "final-event", "item-done", "text-done", "bare-deltas"])
+def test_only_an_announced_answer_that_never_finished_counts_as_cut_off(events, cut):
+    answer = _consume_codex_event_stream(iter(events), model="m")
+    assert answer.cut_answer is cut
+    assert _normalize_codex_response(answer)[0].content == ("Hel" if cut else "Hello")
+
+
+def _asker(*attempts):
+    """run_codex_stream over scripted connections; returns ``ask() -> text`` and the number of requests made."""
+    from agent.codex_runtime import run_codex_stream
+    from tests.agent.test_codex_stream_supersession import _agent
+
+    agent, calls, left = _agent(supersede_after_checks=10**6)[0], [], list(attempts)
+    agent._warning_presentation_enabled = lambda: True
+    agent._reset_stream_delivery_tracking = lambda: None
+
+    class Client:
+        base_url = "https://relay.example/v1"
+        responses = NS(create=lambda **kw: calls.append(1) or iter(left.pop(0)))
+
+    def ask():
+        return run_codex_stream(agent, {"model": "m", "input": []}, client=Client()).output_text
+
+    return ask, calls
+
+
+def test_a_cut_off_answer_is_asked_again():
+    ask, calls = _asker(_answer("Hel"), _answer("Hel", "lo") + [FINAL], _answer("Hel"), _answer("Hel"))
+    assert ask() == "Hello" and len(calls) == 2
+    with pytest.raises(ConnectionError):  # this endpoint does send final events: never pass a cut answer off as whole
+        ask()
+
+
+def test_an_endpoint_without_final_events_keeps_its_answers():
+    ask, calls = _asker(*[_answer("Hel", "lo") for _ in range(3)])
+    assert [ask(), ask()] == ["Hello", "Hello"]
+    assert len(calls) == 3  # one extra request to find out, none after that
