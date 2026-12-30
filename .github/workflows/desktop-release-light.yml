@@ -49,7 +49,7 @@ env:
 jobs:
   validate:
     name: Verify Light candidate claim
-    runs-on: blacksmith-2vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     environment: release-signing
     timeout-minutes: 10
     permissions:
@@ -59,7 +59,7 @@ jobs:
       payload-version: ${{ steps.admission.outputs.payload-version }}
       public-root: ${{ steps.admission.outputs.public-root }}
     steps:
-      - uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -124,7 +124,7 @@ jobs:
   build-darwin-arm64:
     name: light darwin-arm64
     needs: [validate]
-    runs-on: ${{ vars.MACOS_BUILD_RUNNER || 'blacksmith-12vcpu-macos-15' }}
+    runs-on: ${{ vars.MACOS_BUILD_RUNNER || 'macos-15' }}
     environment: release-signing
     cache-mode: read
     continue-on-error: true
@@ -153,7 +153,7 @@ jobs:
 
       # The admitted commit, never a tag ref: this job holds signing credentials.
       - &admitted-checkout
-        uses: useblacksmith/checkout@25227e61ff9dafe400e22fa487b673eac4e4409a  # v1
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ needs.validate.outputs.sha }}
           fetch-depth: 1
@@ -296,7 +296,7 @@ jobs:
       matrix:
         include:
           - arch: x64
-            runner: blacksmith-32vcpu-windows-2025
+            runner: windows-2025
           - arch: arm64
             runner: windows-latest-32-arm-core
     # Each leg sets only its own output, so neither overwrites the other's.
@@ -395,7 +395,7 @@ jobs:
     name: Assemble the Light Windows bundle
     needs: [validate, build-win32]
     if: needs.build-win32.outputs.staged-x64 == 'true' && needs.build-win32.outputs.staged-arm64 == 'true'
-    runs-on: blacksmith-32vcpu-windows-2025
+    runs-on: windows-2025
     environment: release-signing
     cache-mode: read
     continue-on-error: true

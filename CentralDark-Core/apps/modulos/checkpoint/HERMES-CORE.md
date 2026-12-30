@@ -835,3 +835,37 @@ ULTIMO_PASS: "Obsidian runtime e MAIN inicial 8e3dabef; lockfile corrigido fora 
 NEXT_CURSOR: "Publicar correcao de CI em commit separado inevitavel apos o lote aprovado; conferir run novo e readback."
 FIXED_POINT: "PENDENTE CI remoto."
 ~~~
+
+## CD-CASCA-PLUGIN-20261230 - runner do fork CentralDark
+
+~~~yaml
+MISSION_ID: "CD-CASCA-PLUGIN-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CASCA-CI-NATIVE-RUNNERS"
+FINDING_ID: "BLACKSMITH-NOT-INSTALLED"
+DATA_ISO: "2026-12-30T14:43:28-03:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "GitHub Actions do fork CentralDark"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "MAIN direta autorizada"
+MAIN_SHA: "ba5fb43a6eef45bea2e5239135dab3d477220759"
+HEAD_SHA: "ba5fb43a6eef45bea2e5239135dab3d477220759"
+BLOB_SHA: "d93d05e5045d58f3e3e3f0b398f7c1c5e16646ba71b3f8303b8a92866249c42a"
+ARQUIVO: ".github/workflows/; tests/ci/docker_preview/test_preview_workflow.py"
+LINHA: "runs-on, matrix.runner, uses, cache-key Blacksmith"
+DESCOBERTA: "Seis jobs iniciais em fila desde 13h34 Bahia, runner_id=0 e labels Blacksmith."
+HIPOTESE: "Runner GitHub nativo anterior elimina dependencia de fornecedor ausente."
+CAUSA: "Blacksmith nao instalado; nenhum runner com labels exigidos. Actions habilitado. Runner Contabo online mas nao tem os labels, nem e substituto para builds publicos."
+BASELINE_T0: "CI 52792913047, Docker 52792912967, Nix 52792912744, Termux 52792912912 em fila. Jobs antigos 163258289314, 163243814784 e 163249328223 aprovaram ubuntu-24.04."
+MENOR_DELTA: "Restaurar labels GitHub nativos por plataforma/arquitetura; checkout, Buildx e build-push nos pins anteriores; retirar tres cache-key exclusivos; lockfile regenerado. Preservar grafo, comandos, gates, permissoes e isolamento."
+TESTE: "66 YAML comparados estruturalmente, 61 modificados somente nos deltas permitidos; zero Blacksmith em runner/uses; gh actions-lock generate e verify-local valid=true; teste focal 3 PASS / 256 nao selecionados."
+RESULTADO_T1: "Candidato sem dependencia Blacksmith, sem mudanca no motor ou na Casca; fila nova ainda nao comprovada."
+CONTRAPROVA: "Comparacao estrutural a partir de ba5fb43a; mesmo contrato de checkout protegido e pin imutavel; jobs equivalentes anteriores comprovaram runner GitHub."
+EVIDENCIA_SHA256: "actions.lock d93d05e5045d58f3e3e3f0b398f7c1c5e16646ba71b3f8303b8a92866249c42a"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52792913047 e https://github.com/ServerVpss/CentralDark/actions/runs/52743933483"
+STATUS: "APROVADO causa/configuracao e testes focais; PENDENTE inicio e resultado do CI remoto."
+DEPENDENCIAS: "Runners GitHub publicos nativos, gh-actions-lock; sem Blacksmith, sem novo agente/runner pago."
+ULTIMO_PASS: "Admin e Casca comprovados em ba5fb43a; comparacao estrutural + testes focais 3/3."
+NEXT_CURSOR: "Publicar somente delta CI, verificar novo job com GitHub runner atribuido; nao repetir/cancelar runs sem avaliar escopo e nao reiniciar Hermes."
+FIXED_POINT: "PENDENTE CI remoto."
+~~~

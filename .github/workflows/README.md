@@ -986,3 +986,7 @@ coverage:
 - The `push: tags` / `release: published` triggers (`live-providers`,
   `deploy-site` Vercel job) do not fire for tags and
   releases that automation creates with `GITHUB_TOKEN`.
+
+## CentralDark fork: runner portability
+
+The fork uses standard GitHub-hosted runners rather than the upstream Blacksmith service, which is not installed on the ServerVpss organization. Keep the original OS and architecture (ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15 or macos-latest) and native pinned checkout/Buildx/build-push actions. Keep the existing job graph, trust boundaries, release conditions and gates. Rebuild actions.lock with the native GitHub lock tool after changing action references. Verify assigned runners before interpreting queued checks as a code failure. See the canonical HERMES-CORE checkpoint.

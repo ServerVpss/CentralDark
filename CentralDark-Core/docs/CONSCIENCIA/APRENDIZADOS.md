@@ -4144,3 +4144,7 @@ Recibos: `/tmp/cd-upstream-native-reload-proof.log` SHA256 6f83af05ccc6fe4af1447
 As secoes CD-ADMIN-HMR anteriores registram historico e nao sao a configuracao atual.
 
 **CI do fork (30/12/2026):** GitHub exige `.github/workflows/actions.lock`, mesmo que a MAIN oficial do Hermes nao traga esse arquivo. O CI 52791635545 nao iniciou nenhum job. Usar `gh actions-lock --migrate-local-actions`, reconciliar referencias locais transitivas, conferir `--verify-local` e preservar os gates. A migracao alterou 159 referencias de action local em 51 YAML, sem alterar seus alvos, comandos, runners, permissoes ou codigo do motor. Lockfile validado localmente; novo CI remoto pendente. Nao desabilitar a protecao do repositorio.
+
+### Runner de CI do fork após atualização oficial (30/12/2026)
+
+Se os primeiros jobs permanecerem queued, conferir labels e runner_id via Actions API, inventário de runners e Apps da organização. Na revisão ba5fb43a os seis jobs iniciais exigiam Blacksmith, não instalado; os mesmos jobs anteriores executaram ubuntu-24.04. Reusar runners GitHub nativos por OS/arquitetura e os pins nativos já provados; manter todos os gates, isolamento e comandos. Cache-key exclusivo de Blacksmith não pertence ao Buildx oficial. Regenerar e verificar o lockfile, comparar os 66 workflows estruturalmente e validar a saída da fila no novo commit. Não tocar no Hermes ou plugin nem interpretar fila como teste falho. Rastro: CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md, CASCA-CI-NATIVE-RUNNERS.
