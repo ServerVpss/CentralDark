@@ -18,6 +18,7 @@
 | Escolher técnica de execução | [Kimetsu Remix](../../kimetsu-brainstorm/SKILL.md) + [17 Respirações](../references/regenerative-self-refinement-engine.md) | `SPIKE`, `BOUNDED`, `ARCHITECTURAL`, `BREATH_ID`, `Concentração`, `Lua`, `Inseto`, `Fixed Point` |
 | Provar criação/exclusão de arquivo | Receita universal, seção de readback | `ID_MISSAO`, `DONE`, `Test-Path` |
 | Diagnosticar erro de agente | Skill Opus Magus + logs no host | `APIConnectionError`, `runs` |
+| Recuperar CUA local com acesso negado / erro 5 | [Hermes Visual Computer Use](../Skills/centraldark-hermes-visual-computer-use/SKILL.md#recuperacao-do-cua-local-quando-o-canal-retorna-erro-5-2026-12-30) + [Segredo Agente Remoto](../Skills/segredo-agente-remoto/SKILL.md) | `cua-driver`, `named pipe`, `Access denied`, `os error 5`, `integridade`, `SessionId`, `cursor virtual` |
 | Descobrir ferramenta/capacidade | Capability HUD | `capability`, `preflight` |
 | Recuperar uma prova operacional, seu owner ou receita | [CentralDark · Biblioteca Viva de Provas](../../../../docs/RECEIPTS/README.md) | `receipts`, `claims`, `ROV`, `contraprova`, `Biblioteca Viva de Provas` |
 | Localizar dono e evitar duplicação | Reuse Runtime | `reuse`, `owner` |
