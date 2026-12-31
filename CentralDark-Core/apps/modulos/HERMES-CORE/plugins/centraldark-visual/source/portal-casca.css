@@ -1,0 +1,575 @@
+/* CentralDark skin for the actual upstream Portal rail. Loaded/disposed by the
+ * existing disk-plugin wrapper. Native controls, navigation and resize stay owned by Hermes.
+ * Values inherited from the approved native-sidebar.css skin. */
+:root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
+  --cdos-bg: oklch(12% .012 260);
+  --cdos-surface: oklch(16% .016 265);
+  --cdos-ink: oklch(95% .008 90);
+  --cdos-gold: oklch(82% .15 88);
+  --cdos-border: oklch(32% .02 265/.55);
+  --cdos-goldbg: oklch(20% .02 268);
+  --portal-nav-ink: #d1d1d6;
+  --portal-nav-ink-active: var(--cdos-ink);
+  --portal-nav-fill-hover: #232428;
+  --portal-focus-ring-color: var(--cdos-gold);
+  background: linear-gradient(155deg,color-mix(in oklab,var(--cdos-surface) 92%,oklch(72% .17 245)),var(--cdos-bg) 48%);
+  border-inline-end: 1px solid var(--cdos-border);
+  gap: 8px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-wing-badge {
+  border:1px solid color-mix(in oklab,var(--cdos-gold) 42%,var(--cdos-border));
+  border-radius: 8px;
+  color:var(--cdos-gold);
+  background:var(--cdos-bg);
+  width:38px;height:38px;
+  box-shadow:0 1px 2px color-mix(in oklab,var(--cdos-bg) 75%,transparent);
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-wing-badge:hover {
+  background:var(--cdos-goldbg);
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-wing-glyph {
+  /* Geometry from CentralDarkEye, the approved native SVG. */
+  width:25px;height:25px;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='white' stroke-width='1.2'%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3Cpath d='M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z'/%3E%3Ccircle cx='16' cy='16' r='3.7'/%3E%3Cpath d='M16 1v4m0 22v4M1 16h4m22 0h4'/%3E%3C/svg%3E") center/contain no-repeat !important;
+  transform:translate(-50%,-50%);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header {
+  height:52px;gap:9px;margin-bottom:3px;padding-inline-start:2px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-brand {
+  display:flex;flex-direction:column;justify-content:center;gap:0;
+  font-size:0;line-height:1.25;color:transparent;letter-spacing:normal;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-brand::before {
+  content:'CentralDark';font:750 17px/1.2 system-ui,'Segoe UI',sans-serif;
+  letter-spacing:-.025em;color:var(--cdos-ink);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-brand::after {
+  content:'HARNES · OS';font:750 9px/1.35 system-ui,'Segoe UI',sans-serif;
+  letter-spacing:.075em;color:var(--cdos-gold);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row {
+  height:42px;min-height:42px;
+  font: 13px/1.3 system-ui,'Segoe UI',sans-serif;
+  border:1px solid transparent;border-radius:9px;
+  gap:10px;padding-inline:9px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row:is([aria-label='SEGREDO AGENTE/JARVIS'],[aria-label='CENTRALDARK AGENTE']) {
+  font-weight:650;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row:is([aria-label='SEGREDO AGENTE/JARVIS'],[aria-label='CENTRALDARK AGENTE'])[aria-current='page'] {
+  background:linear-gradient(125deg,#47371c,#2b2319);
+  border:1px solid #b48944;color:#f3ca7d;
+  box-shadow:inset 0 0 14px #c9a46312;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row[aria-current='page']:not([aria-label='SEGREDO AGENTE/JARVIS']):not([aria-label='CENTRALDARK AGENTE']) {
+  background:var(--cdos-goldbg);border:1px solid #57452c;color:var(--cdos-gold);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot {
+  border:1px solid var(--cdos-border);border-radius:11px;padding:6px;margin-inline:0;
+  background:var(--cdos-surface);flex-shrink:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] [data-slot='rail-core'] {
+  min-height:0;flex:0 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-group .portal-nav-row {
+  flex-shrink:0;
+}
+@media (max-height:30rem) {
+  :root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] [data-slot='rail-core'] {
+    flex-shrink:0;overflow:visible;
+  }
+}
+
+/* Finish the Casa identity without replacing native controls or changing their order. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[aria-label='Visão geral'] {
+  margin-block-start:29px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[aria-label='Visão geral']::before {
+  content:'ACOMPANHAMENTO';
+  position:absolute;inset-block-start:-23px;inset-inline-start:8px;
+  color:#b1b1b8;font:750 10px/1.4 system-ui,'Segoe UI',sans-serif;
+  letter-spacing:.11em;pointer-events:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row-icon {
+  width:19px;height:19px;font-size:19px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row-icon .codicon[class*='codicon-'] {
+  font-size:19px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row-label {
+  text-overflow:ellipsis;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot {
+  position:relative;padding-block-start:52px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38' fill='none' stroke='%23dcb652'%3E%3Crect x='.5' y='.5' width='37' height='37' rx='8' fill='%2310141c' stroke='%236d5936'/%3E%3Cg transform='translate(6.5 6.5) scale(.78)' stroke-width='1.2'%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3Cpath d='M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z'/%3E%3Ccircle cx='16' cy='16' r='3.7'/%3E%3Cpath d='M16 1v4m0 22v4M1 16h4m22 0h4'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:9px 9px;background-size:38px 38px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot::before {
+  content:'CentralDark';position:absolute;inset-inline-start:55px;inset-block-start:12px;
+  color:var(--cdos-ink);font:750 17px/1.2 system-ui,'Segoe UI',sans-serif;
+  letter-spacing:-.025em;pointer-events:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot::after {
+  content:'HARNES · OS';position:absolute;inset-inline-start:55px;inset-block-start:34px;
+  color:var(--cdos-gold);font:750 9px/1.35 system-ui,'Segoe UI',sans-serif;
+  letter-spacing:.075em;pointer-events:none;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon > .codicon {
+    transition:transform 180ms ease;
+  }
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row:hover .portal-nav-row-icon > .codicon {
+    transform:scale(1.12);
+  }
+}
+
+/* Reuse Hermes Portal's native short-viewport single-scroller recipe at normal height.
+ * Header and settings card remain reachable and sticky; native events/DOM stay intact. */
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'].portal-rail {
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#57575a transparent;
+  scroll-padding-block-start:64px;scroll-padding-block-end:152px;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] :is([data-slot='rail-core'],[data-slot='rail-plugins']) {
+  flex:none;min-block-size:auto;overflow:visible;margin-inline:-.1875rem;
+  scrollbar-width:none;mask-image:none;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] [data-slot='rail-plugins'] .portal-nav-row {
+  inline-size:auto;align-self:stretch;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header {
+  position:sticky;inset-block-start:0;z-index:3;
+  background:var(--cdos-surface);border-radius:8px;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot {
+  position:sticky;inset-block-end:0;z-index:3;margin-block-start:auto;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-nav-resize-handle {
+  position:fixed;inset-inline-start:calc(var(--global-nav-width,var(--portal-rail-width)) - .1875rem);inset-inline-end:auto;
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-nav-drag-pill {
+  position:fixed;inset-inline-start:calc(var(--global-nav-width,var(--portal-rail-width)) + var(--portal-space-tight));
+}
+/* In Chromium 137+ reading-flow keeps visual, sequential focus and accessibility order aligned.
+ * Older hosts keep the official native order, rather than creating a keyboard mismatch. */
+@supports (reading-flow:flex-visual) {
+  :root[data-shell='portal'] [data-slot='global-nav'] [data-slot='rail-core'] {
+    reading-flow:flex-visual;
+  }
+  :root[data-shell='portal'] [data-slot='global-nav'] [data-slot='rail-core'] .portal-nav-row[aria-label='SEGREDO AGENTE/JARVIS'] {order:-2}
+  :root[data-shell='portal'] [data-slot='global-nav'] [data-slot='rail-core'] .portal-nav-row[aria-label='CENTRALDARK AGENTE'] {order:-1}
+}
+
+/*! Original Casa icon SVG geometry from lucide-react 0.577.0, identical dependency version.
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2026 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+/* Sticky chrome must cover the native rail's top/bottom padding while scrolling. */
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header {
+  box-shadow:0 -24px 0 var(--cdos-surface);
+}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot {
+  box-shadow:0 20px 0 var(--cdos-bg);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[data-cdos-group-trigger]::after {
+  content:'';width:17px;height:17px;flex:none;
+  background:#b6b4b0;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row[data-cdos-group-trigger][aria-expanded='true'] {
+  background:#202124;color:#f1efec;
+}
+.cdos-plugin-flyout {width:232px;max-width:calc(100vw - 16px);overscroll-behavior:contain}
+@media(prefers-reduced-motion:reduce){.cdos-plugin-flyout{animation:none}.cdos-plugin-flyout>button>svg{transition:none}}
+/* Exact display tokens from Casa's original tokens/type.css, now owned by the plugin. */
+.cdos-jarvis-preview {
+  --portal-type-cdos-jarvis-hero-size:clamp(28px,3.4vw,38px);
+  --portal-type-cdos-jarvis-hero-compact-size:27px;
+  --portal-tracking-cdos-jarvis-hero:-.035em;
+}
+
+/* Casa chrome metrics: 12px pointer target, 2x34px grip, 32px actions,
+ * 19px icons, 2px action gap, 180ms ease. Native drag/keyboard handlers remain owners. */
+:root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
+  --cdos-sidebar-motion:180ms ease;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-resize-handle {
+  width:12px;inset-inline-end:-11px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-resize-handle {
+  position:fixed;inset-inline-start:calc(var(--global-nav-width,var(--portal-rail-width)) - 1px);inset-inline-end:auto;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-resize-handle::after {
+  inset-block:calc(50% - 17px) auto;inset-inline-start:1px;
+  width:2px;height:34px;border-radius:2px;background:#c4c8cf;
+  transition:background-color var(--cdos-sidebar-motion);
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-resize-handle:is(:hover,:focus-visible)::after,
+:root[data-shell='portal'] [data-slot='global-nav'][data-dragging='true'] .portal-nav-resize-handle::after {
+  background:var(--cdos-gold);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-suppress-hover='true'] .portal-nav-resize-handle::after {
+  background:#c4c8cf;
+}
+/* Reflow the real native notification and settings buttons into the original
+ * right-aligned action row. The rest of the footer, including updates, stays accessible. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot {
+  display:grid;grid-template-columns:minmax(0,1fr) 32px 32px;column-gap:2px;row-gap:6px;
+  align-items:center;justify-items:stretch;padding-block-start:52px;padding-block-end:6px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > :not([data-nav-spot='notifications']):not([data-slot='global-nav-settings']) {
+  grid-column:1/-1;min-width:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > [data-nav-spot='notifications'] {
+  grid-column:2;grid-row:1;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > [data-slot='global-nav-settings'] {
+  grid-column:3;grid-row:1;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > :is([data-nav-spot='notifications'],[data-slot='global-nav-settings']) {
+  position:relative;display:grid;place-items:center;
+  inline-size:32px;min-inline-size:32px;max-inline-size:32px;
+  block-size:32px;min-block-size:32px;max-block-size:32px;
+  padding:0;margin:0;border:0;border-radius:6px;background:transparent;color:var(--cdos-ink);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > :is([data-nav-spot='notifications'],[data-slot='global-nav-settings']):is(:hover,:focus-visible,[aria-current='page'],[data-state='open']) {
+  background:var(--cdos-goldbg);color:var(--cdos-gold);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot > :is([data-nav-spot='notifications'],[data-slot='global-nav-settings']) .portal-nav-row-label {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot [data-nav-spot='notifications'] .portal-nav-row-count {
+  position:absolute;top:0;right:0;font-size:9px;line-height:1;
+}
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row {
+    transition:background-color var(--cdos-sidebar-motion),color var(--cdos-sidebar-motion),border-color var(--cdos-sidebar-motion),opacity var(--cdos-sidebar-motion);
+  }
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon::before {
+    transition:transform var(--cdos-sidebar-motion);
+  }
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row:active .portal-nav-row-icon::before,
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row:active .portal-nav-row-icon > .codicon {
+    transform:scale(.96);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row,
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon::before,
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon>.codicon,
+  :root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-resize-handle::after {transition:none!important;transform:none!important;}
+}
+
+/* Fit the complete wordmark at the official 200px minimum and restore 17px at 240px. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-brand::before {
+  font-size:clamp(13px,calc(13px + (var(--global-nav-width,240px) - 200px) * .1),17px);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row-icon {
+  width:19px;height:19px;font-size:19px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row-icon .codicon[class*='codicon-'] {font-size:19px}
+
+/* Native wing control becomes the top-right disclosure; search is mounted last by the plugin. */
+:root[data-shell='portal'] [data-slot='global-nav']:has([data-cdos-search-owner] .cdos-plugin-search) .portal-nav-search-btn{display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false']:has([data-cdos-search-owner] .cdos-plugin-search) .portal-nav-header:has(button.portal-nav-wing-badge)::before{content:'';width:38px;height:38px;flex:0 0 38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38' fill='none' stroke='%23dcb652'%3E%3Crect x='.5' y='.5' width='37' height='37' rx='8' fill='%2310141c' stroke='%236d5936'/%3E%3Cg transform='translate(6.5 6.5) scale(.78)' stroke-width='1.2'%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3Cpath d='M5.5 16c5.5-7 15.5-7 21 0-5.5 7-15.5 7-21 0Z'/%3E%3Ccircle cx='16' cy='16' r='3.7'/%3E%3Cpath d='M16 1v4m0 22v4M1 16h4m22 0h4'/%3E%3C/g%3E%3C/svg%3E");background-size:contain;background-repeat:no-repeat;order:-1;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false']:has([data-cdos-search-owner] .cdos-plugin-search) .portal-nav-header button.portal-nav-wing-badge {
+  order:2;width:32px;height:32px;flex:0 0 32px;margin-inline-start:auto;
+  background:transparent;border:0;border-radius:8px;color:#bbc0c8;box-shadow:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false']:has([data-cdos-search-owner] .cdos-plugin-search) .portal-nav-header button.portal-nav-wing-badge:hover {
+  background:#232428;color:var(--cdos-gold);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false']:has([data-cdos-search-owner] .cdos-plugin-search) .portal-nav-header button.portal-nav-wing-badge .portal-nav-wing-glyph {
+  width:19px;height:19px;transform:translate(-50%,-50%);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='M9 3v18m7-6-3-3 3-3'/%3E%3C/svg%3E") center/contain no-repeat!important;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] [data-cdos-search-owner] {
+  display:flex;align-self:stretch;min-width:0;flex:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] [data-cdos-search-owner] .cdos-plugin-search {
+  flex:1;inline-size:auto;min-width:0;align-self:stretch;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] [data-cdos-search-owner] .cdos-plugin-search {
+  justify-content:center;padding-inline:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] [data-cdos-search-owner] .cdos-plugin-search .portal-nav-row-label {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+/* Keep full two-line labels on prominent and group rows instead of losing words on narrow rails. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row:is([aria-label='SEGREDO AGENTE/JARVIS'],[aria-label='CENTRALDARK AGENTE'],[data-cdos-group-trigger]) .portal-nav-row-label {
+  white-space:normal;overflow-wrap:anywhere;line-height:1.16;max-height:2.32em;overflow:hidden;
+  font-size:clamp(11px,calc(11px + (var(--global-nav-width,240px) - 200px) * .05),13px);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-search .portal-nav-row-icon > svg {transition:transform 180ms ease;}
+  :root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-search:hover .portal-nav-row-icon > svg {transform:scale(1.12);}
+  :root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-search:active .portal-nav-row-icon > svg {transform:scale(.96);}
+}
+
+/* Compact rail uses the same single scroller and icon axis. Native 80px width
+ * and native expand action remain intact, labels are accessible through aria-label. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'].portal-rail {
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#57575a transparent;
+  scroll-padding-block-start:60px;scroll-padding-block-end:94px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] :is([data-slot='rail-core'],[data-slot='rail-plugins']) {
+  flex:none;min-block-size:auto;overflow:visible;margin-inline:0;padding-inline:0;
+  mask-image:none;scrollbar-width:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header {
+  position:sticky;inset-block-start:0;z-index:3;
+  justify-content:center;align-items:center;padding-inline:0;gap:0;height:52px;
+  background:var(--cdos-surface);border-radius:8px;box-shadow:0 -24px 0 var(--cdos-surface);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-brand {display:none}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row {
+  inline-size:auto;align-self:stretch;justify-content:center;margin-inline:0;padding-inline:0;
+  height:42px;min-height:42px;gap:0;flex:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row-label {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot {
+  position:sticky;inset-block-end:0;z-index:3;margin-block-start:auto;
+  background:var(--cdos-bg);box-shadow:0 20px 0 var(--cdos-bg);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-resize-handle {
+  position:fixed;inset-inline-start:calc(var(--global-nav-width,var(--portal-rail-width)) - 1px);inset-inline-end:auto;
+}
+
+/* The portal-mounted search occupies the same centered track as all compact rows. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] [data-cdos-search-owner] {
+  display:grid;grid-template-columns:minmax(0,1fr);inline-size:100%;padding:0;margin:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] [data-cdos-search-owner] .cdos-plugin-search {
+  display:grid;place-items:center;inline-size:100%;min-inline-size:0;justify-self:stretch;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot {
+  margin-inline:0;padding-inline:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot .portal-nav-row {
+  display:grid;place-items:center;inline-size:100%;
+}
+
+/* Animated eye uses the same CentralDarkEye as Sala de Controle. Preserve the native
+ * disclosure and its accessible name; the plugin mount is decorative/pointer-transparent. */
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-top-brand {
+  display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;order:-1;
+  border:1px solid #6d5936;border-radius:8px;background:#10141c;color:#dcb652;
+  pointer-events:none;box-sizing:border-box;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header:has(> .cdos-plugin-top-brand)::before {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-top-brand {
+  position:absolute;inset-block-start:50%;inset-inline-start:50%;transform:translate(-50%,-50%);
+  border:0;background:transparent;z-index:1;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header:has(> .cdos-plugin-top-brand) .portal-nav-wing-glyph {opacity:0;}
+/* Native notification cards: animate only their severity glyph, not text, dismissal
+ * action, layout, or the notification state. Hidden stack items remain still. */
+@media(prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  :root[data-shell='portal'] .hermes-toast-surface [data-slot='alert']:not([aria-live='off']) > :is(svg,.codicon):first-child {
+    animation:cdos-toast-breathe 2.6s ease-in-out infinite;transform-origin:center;
+  }
+  :root[data-shell='portal'][data-renderer-animations-paused] .hermes-toast-surface [data-slot='alert'] > :is(svg,.codicon):first-child {animation-play-state:paused;}
+}
+@keyframes cdos-toast-breathe {
+  0%,100% {scale:1;opacity:1;}
+  50% {scale:1.12;opacity:.78;}
+}
+
+/* Casa parity: render the actual Lucide React SVGs. Native destinations, badges and
+ * hit targets stay mounted; only their decorative glyphs are replaced. */
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-rail-glyph {
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:inherit;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon:has(>.cdos-plugin-rail-glyph)>:is(.codicon,.portal-rail-robot,svg) {opacity:0;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-rail-glyph>svg {width:19px;height:19px;display:block;}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row-icon>[data-slot='rail-alert'] {z-index:1;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-disclosure {position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-wing-badge:has(>.cdos-plugin-disclosure) .portal-nav-wing-glyph {opacity:0;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-disclosure {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-library-detail {display:flex;gap:11px;align-items:center;flex:none;color:#b6b4b0;pointer-events:none;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-library-detail>svg:first-child {color:#e6bd75;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-library-detail {position:absolute;inset:7px 7px auto auto;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-library-detail>svg:last-child {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row {gap:11px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row:is([aria-label='SEGREDO AGENTE/JARVIS'],[aria-label='CENTRALDARK AGENTE']) {min-height:44px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[aria-label='Biblioteca'] {margin-block-start:7px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] [data-slot='rail-divider'] {margin-block:10px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header {min-height:60px;height:60px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand) {background-image:none;padding:8px;grid-template-columns:minmax(0,1fr) 30px 30px;gap:6px 2px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand)::before,
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand)::after {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-brand {display:flex;align-items:center;gap:8px;grid-column:1/-1;grid-row:1;min-width:0;pointer-events:none;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-eye {display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid color-mix(in oklab,var(--cdos-gold) 42%,var(--cdos-border));border-radius:8px;background:var(--cdos-bg);color:var(--cdos-gold);}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-text {flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-text>strong {font-size:17px;letter-spacing:-.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-text>small {font-size:9px;font-weight:750;letter-spacing:.075em;color:var(--cdos-gold);white-space:nowrap;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand)>:is([data-nav-spot='notifications'],[data-slot='global-nav-settings']) {grid-row:2;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-brand {display:none;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  :root[data-shell='portal'] [data-slot='global-nav'] :is(.cdos-plugin-rail-glyph,.cdos-plugin-disclosure,.cdos-plugin-library-detail)>svg {transition:transform 180ms ease;}
+  :root[data-shell='portal'] [data-slot='global-nav'] :is(.portal-nav-row,.portal-nav-wing-badge):hover :is(.cdos-plugin-rail-glyph,.cdos-plugin-disclosure,.cdos-plugin-library-detail)>svg {transform:scale(1.12);}
+  :root[data-shell='portal'] [data-slot='global-nav'] :is(.portal-nav-row,.portal-nav-wing-badge):active :is(.cdos-plugin-rail-glyph,.cdos-plugin-disclosure,.cdos-plugin-library-detail)>svg {transform:scale(.96);}
+}
+
+/* CHEFE: place the existing notification bell beside the footer wordmark;
+ * settings remains in its own lower-right native slot. Compact rail unchanged. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand)>.cdos-plugin-footer-brand {grid-column:1/3;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-rail-foot:has(>.cdos-plugin-footer-brand)>[data-nav-spot='notifications'] {grid-column:3;grid-row:1;align-self:center;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .cdos-plugin-footer-text>strong {font-size:clamp(13px,calc(13px + (var(--global-nav-width,240px) - 200px)*.1),17px);}
+
+/* Seamless full-width sticky header: same top colour as the rail (no extra card).
+ * Keep the opaque backing so scrolling rows cannot bleed through the wordmark. */
+:root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
+  --cdos-header-bg:color-mix(in oklab,var(--cdos-surface) 92%,oklch(72% .17 245));
+  background:linear-gradient(180deg,var(--cdos-header-bg) 0 80px,var(--cdos-bg) 48%);
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-header {
+  background:var(--cdos-header-bg);border-radius:0;box-shadow:0 -24px 0 var(--cdos-header-bg);
+  margin-inline:-12px;
+  padding-inline:14px 9px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header {padding-inline:0;}
+/* Version below the existing card, read from the native passive version bridge.
+ * Upstream PortalUpdateRow is left untouched: it renders only for genuine signals. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .cdos-plugin-footer-version {
+  position:sticky;inset-block-end:0;z-index:3;display:flex;align-items:center;gap:7px;
+  flex:none;min-height:28px;padding:5px 3px;border-top:1px solid var(--cdos-border);
+  color:#b1b1b8;background:var(--cdos-bg);font:11px/1.3 system-ui,'Segoe UI',sans-serif;
+  box-shadow:0 20px 0 var(--cdos-bg);
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-plugin-footer-version>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false']:has(>.cdos-plugin-footer-version) .portal-rail-foot {inset-block-end:36px;box-shadow:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-version {display:none;}
+/* Match the existing sticky selectors' specificity, preserving a full-bleed
+ * header and the original 14px icon alignment at every expanded rail width. */
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false'] .portal-nav-header {
+  background:var(--cdos-header-bg);border-radius:0;box-shadow:0 -24px 0 var(--cdos-header-bg);
+  padding-inline:14px 9px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header {
+  background:var(--cdos-header-bg);border-radius:0;box-shadow:0 -24px 0 var(--cdos-header-bg);
+}
+
+/* Casa prominent Jarvis entry: static PenSquare, only the original 180ms
+ * hover/press transition; fit one line at 240px, wrap at genuinely narrow widths. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[aria-label='SEGREDO AGENTE/JARVIS'] {
+  min-height:44px;height:44px;padding-inline:5px 2px;gap:10px;font-weight:650;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false'] .portal-nav-row[aria-label='SEGREDO AGENTE/JARVIS'] .portal-nav-row-label {
+  font-size:clamp(11px,calc(11px + (var(--global-nav-width,240px) - 200px)*.0375),12.5px);
+  font-weight:650;letter-spacing:-.012em;white-space:normal;overflow-wrap:normal;line-height:1.3;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-row[aria-label='SEGREDO AGENTE/JARVIS'] .cdos-plugin-rail-glyph>svg {animation:none;}
+
+/* Match the native 160px collapse preview without painting a blue sheet over
+ * the rail. This is visual only: native width, snap, drag and keyboard stay intact. */
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-collapse-outline {
+  background:transparent;border-inline-end:1px dashed color-mix(in oklab,var(--cdos-gold) 50%,transparent);
+}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) :is(.portal-nav-row-label,.portal-nav-brand,.cdos-plugin-footer-text,.cdos-plugin-footer-version) {
+  display:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-nav-row {
+  justify-content:flex-start;padding-inline:18px 0;gap:0;
+}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-nav-row[data-cdos-group-trigger]::after,
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-nav-row[aria-label='Visão geral']::before,
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .cdos-plugin-library-detail>svg:last-child {
+  display:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-nav-row[aria-label='Visão geral'] {margin-block-start:0;}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .cdos-plugin-library-detail {position:absolute;inset:7px auto auto 36px;}
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed='false']:has(>[data-slot='global-nav-collapse-outline']) .portal-rail-foot {inset-block-end:0;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='false']:has(>[data-slot='global-nav-collapse-outline']) .portal-rail-foot:has(>.cdos-plugin-footer-brand) {
+  grid-template-columns:minmax(0,1fr) 0 30px;padding-inline:5px;gap:6px 0;
+}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-rail-foot .cdos-plugin-footer-brand {min-width:0;}
+:root[data-shell='portal'] [data-slot='global-nav']:has(>[data-slot='global-nav-collapse-outline']) .portal-rail-foot .cdos-plugin-footer-eye {width:32px;height:32px;flex-basis:32px;}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-drag-pill {font-size:0;}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-drag-pill::after {content:'Solte para recolher';font-size:11px;line-height:1.3;}
+
+/* Closed rail, exact Casa treatment within the current 80px official host width.
+ * All controls are the existing native buttons, not copies or competing handlers. */
+:root[data-shell='portal'] [data-slot='global-nav'] .cdos-panel-open {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-panel-close {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-panel-open {display:block;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header .portal-nav-wing-badge {width:40px;height:40px;flex:0 0 40px;transition:background-color 180ms ease,border-color 180ms ease;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header .cdos-plugin-top-brand {transition:opacity 150ms ease;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header .cdos-plugin-disclosure {display:grid;opacity:0;transition:opacity 150ms ease;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header:is(:hover,:has(button.portal-nav-wing-badge:focus-visible)) .cdos-plugin-disclosure {opacity:1;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header:is(:hover,:has(button.portal-nav-wing-badge:focus-visible)) .cdos-plugin-top-brand {opacity:0;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header:is(:hover,:has(button.portal-nav-wing-badge:focus-visible)) .portal-nav-wing-badge {background:#232428;border-color:transparent;color:#bbc0c8;}
+@media(hover:none){
+  :root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header .cdos-plugin-disclosure {opacity:1;}
+  :root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header .cdos-plugin-top-brand {opacity:0;}
+}
+@media(prefers-reduced-motion:reduce){
+  :root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-header :is(.cdos-plugin-top-brand,.cdos-plugin-disclosure,.portal-nav-wing-badge) {transition:none;}
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'].portal-rail {gap:0;scroll-padding-block-end:190px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] :is([data-slot='rail-core'],[data-slot='rail-plugins']) {gap:2px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row:is([aria-label='SEGREDO AGENTE/JARVIS'],[aria-label='CENTRALDARK AGENTE']) {height:40px;min-height:40px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row:is([aria-label='Visão geral'],[aria-label='Comparar'],[aria-label='Registros'],[aria-label='O que falta']) {height:39px;min-height:39px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-nav-row[data-cdos-group-trigger] {margin-block-start:5px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] [data-slot='rail-divider'] {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot:has(>.cdos-plugin-footer-brand) {
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  padding:6px 0;margin-inline:0;border:1px solid var(--cdos-border);border-radius:11px;
+  background:var(--cdos-surface);inset-block-end:50px;box-shadow:none;
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-brand {display:flex;justify-content:center;flex:none;order:-2;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-text {display:none;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot>:is([data-nav-spot='notifications'],[data-slot='global-nav-settings']) {inline-size:30px;min-inline-size:30px;min-height:32px;height:32px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .portal-rail-foot>[data-slot='global-nav-update'] {order:3;min-height:42px;}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-version {
+  display:flex;position:sticky;inset-block-end:0;min-height:50px;flex:none;align-items:center;justify-content:center;
+  z-index:3;border-top:1px solid var(--cdos-border);background:var(--cdos-bg);color:#b1b1b8;box-shadow:0 20px 0 var(--cdos-bg);
+}
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed='true'] .cdos-plugin-footer-version>span {display:none;}
+/* Original 12px hit target centred on the rail boundary; same 2x34px seam. */
+:root[data-shell='portal'] [data-slot='global-nav'][data-collapsed] .portal-nav-resize-handle,
+:root[data-shell='portal']:not([data-viewport-short]) [data-slot='global-nav'][data-collapsed] .portal-nav-resize-handle {
+  inset-inline-start:calc(var(--global-nav-width,var(--portal-rail-width)) - 6px);inset-inline-end:auto;width:12px;
+}
+:root[data-shell='portal'] [data-slot='global-nav'] .portal-nav-resize-handle::after {inset-inline-start:5px;}

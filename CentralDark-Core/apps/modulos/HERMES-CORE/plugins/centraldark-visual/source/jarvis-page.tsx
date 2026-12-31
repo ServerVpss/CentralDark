@@ -207,11 +207,11 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
   </section>;
 }
 
-export function JarvisPage() {
+export function JarvisPage({onSearch}:{onSearch:()=>void}) {
   const [accent, setAccent] = useState("default");
   return <section aria-label="SEGREDO AGENTE/JARVIS" className="cdos-followup-preview cdos-jarvis-preview" data-page-surface="">
     <main className="cdos-page" data-pele-cockpit={accent}>
-      <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>NOVO CHAT</strong><ReferenceTopTools accent={accent} onAccent={setAccent}/></header>
+      <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>NOVO CHAT</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onSearch={onSearch}/></header>
       <div className="cdos-page-body"><Chat openDesktop={() => {host.navigate("/"); return { ready: true };}} /></div>
     </main>
   </section>;

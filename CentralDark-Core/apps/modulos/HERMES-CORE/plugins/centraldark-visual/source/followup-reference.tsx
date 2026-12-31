@@ -203,19 +203,12 @@ const paths: Record<string, string> = {
 }
 const labelsByPage: Record<string, string> = {overview:'VISÃO GERAL',compare:'COMPARAR',register:'REGISTROS',queue:'O QUE FALTA'}
 function referenceNavigate(target:string){const id=target.replace(/^cd:/,"");if(paths[id]){host.navigate(paths[id]);}else if(id==="hermes"||id==="os"){host.navigate("/");}else if(id==="agent"){host.navigate("/sala-de-controle");}else if(data.sections.some(g=>g.items.some(([key])=>key===id))||id==="evidencias"){host.navigate("/centraldark-preview/"+id)}}
-export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default",onAccent=()=>{},request=0}:{onNavigate?:Navigate;accent?:string;onAccent?:(skin:string)=>void;request?:number}={}) {
-  const [open, setOpen] = useState<"search" | "notifications" | "palette" | "account" | null>(null);
-  const [query, setQuery] = useState("");
+export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default",onAccent=()=>{},request=0,onSearch}:{onNavigate?:Navigate;accent?:string;onAccent?:(skin:string)=>void;request?:number;onSearch:()=>void}) {
+  const [open, setOpen] = useState<"notifications" | "palette" | "account" | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(request>0){setQuery("");setOpen("search")}},[request]);
+  useEffect(()=>{if(request>0)onSearch()},[request,onSearch]);
   useEffect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "k") {
-        event.preventDefault();
-        setQuery("");
-        setOpen("search");
-      } else if (event.key === "Escape") {setOpen(null);}
-    };
+    const shortcut = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(null); };
     window.addEventListener("keydown", shortcut, true);
     return () => window.removeEventListener("keydown", shortcut, true);
   }, []);
@@ -227,14 +220,9 @@ export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default"
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
-  const toggle = (name: NonNullable<typeof open>) => { setQuery(""); setOpen(current => current === name ? null : name); };
-  const routes = [...Object.entries(labelsByPage),...data.sections.flatMap(group => group.items || [])]
-    .filter(([id, label], i, all) => all.findIndex(item => item[0] === id) === i)
-    .filter(([id, label]) => (id + " " + label).toLocaleLowerCase("pt-BR")
-      .includes(query.toLocaleLowerCase("pt-BR"))).slice(0, 9);
-  const navigateTo = (id: string) => { setOpen(null); onNavigate(id === "hermes" ? "hermes" : id in paths ? id : "cd:" + id); };
+  const toggle = (name: NonNullable<typeof open>) => { setOpen(current => current === name ? null : name); };
   return <div className="cdos-top-tools" ref={rootRef}>
-    <CockpitButton aria-expanded={open === "search"} aria-keyshortcuts="Control+K" aria-label="Buscar páginas" className="cdos-top-search command-trigger" onClick={() => toggle("search")} size="sm"
+    <CockpitButton aria-keyshortcuts="Control+K" aria-label="Buscar páginas" className="cdos-top-search command-trigger" onClick={() => {setOpen(null);onSearch();}} size="sm"
       type="button" variant="ghost">
       <Search /> <span>Buscar</span> <kbd>Ctrl K</kbd>
     </CockpitButton>
@@ -249,20 +237,8 @@ export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default"
     <button aria-expanded={open === "account"} aria-label="Conta CentralDark" className="cdos-top-avatar"
       onClick={() => toggle("account")} type="button">CD</button>
     {open && <div aria-label={
-      open === "search" ? "Buscar páginas" : open === "notifications" ? "Notificações locais" :
+      open === "notifications" ? "Notificações locais" :
       open === "palette" ? "Escolher cores" : "Conta CentralDark"} className="cdos-top-flyout" role="dialog">
-      {open === "search" && <>
-        <label className="cdos-top-searchbox"><Search size={15}/>
-          <input aria-label="Buscar páginas" autoFocus onChange={event => setQuery(event.target.value)}
-            placeholder="Buscar páginas do Harness..." value={query}/>
-        </label>
-        <div className="cdos-top-results">{routes.map(([id, label]) =>
-          <button key={id} onClick={() => navigateTo(id)} type="button">
-            <span>{label}</span><ArrowRight size={14}/>
-          </button>)}
-          {!routes.length && <p>Nenhuma página encontrada.</p>}
-        </div>
-      </>}
       {open === "notifications" && <p>Sem notificações locais disponíveis nesta prévia.</p>}
       {open === "palette" && <>
         <strong>Peles oficiais</strong>
@@ -285,11 +261,11 @@ export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default"
   </div>;
 }
 
-export function FollowupReferencePage({page}:{page:'overview'|'compare'|'register'|'queue'}){
+export function FollowupReferencePage({page,onSearch}:{page:'overview'|'compare'|'register'|'queue';onSearch:()=>void}){
  const onNavigate:Navigate=referenceNavigate;const [accent,setAccent]=useState("default")
  return <section aria-label={labelsByPage[page]} className="cdos-followup-preview" data-page-surface="">
   <main className="cdos-page" data-pele-cockpit={accent}>
-   <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>{labelsByPage[page]}</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onNavigate={onNavigate}/></header>
+   <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>{labelsByPage[page]}</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onNavigate={onNavigate} onSearch={onSearch}/></header>
    <div className="cdos-page-body">
     {page==="overview"?<Overview onNavigate={onNavigate}/>:page==="compare"?<Compare/>:page==="register"?<Registers/>:<div className="cdos-stack">
       <Panel icon={ListChecks} title="Próximos passos"><Steps full onNavigate={onNavigate}/></Panel>
