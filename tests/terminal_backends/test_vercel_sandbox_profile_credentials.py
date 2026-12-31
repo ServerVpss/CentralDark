@@ -115,13 +115,21 @@ def test_every_request_of_a_routed_sandbox_uses_its_profiles_credentials(wire, p
 def test_a_recreated_sandbox_rereads_the_profiles_credentials(wire, profiles):
     with _scope(profiles("B")):
         env = vercel_sandbox.VercelSandboxEnvironment(persistent_filesystem=False)
-    with _scope(profiles("B-rotated")):
-        env._ensure_sandbox_ready()
-    assert [(r.token, r.project) for r in _creates(wire.requests)] == [("vtok-B", "prj_B"),
-                                                                        ("vtok-B-rotated", "prj_B-rotated")]
-    with _scope(profiles("B", "VERCEL_TOKEN=vtok-B\n")), pytest.raises(ValueError, match=_REFUSAL):
-        env._ensure_sandbox_ready()
-    assert len(_creates(wire.requests)) == 2
+    try:
+        with _scope(profiles("B-rotated")):
+            env._ensure_sandbox_ready()
+        assert [(r.token, r.project) for r in _creates(wire.requests)] == [("vtok-B", "prj_B"),
+                                                                            ("vtok-B-rotated", "prj_B-rotated")]
+        with _scope(profiles("B", "VERCEL_TOKEN=vtok-B\n")), pytest.raises(ValueError, match=_REFUSAL):
+            env._ensure_sandbox_ready()
+        assert len(_creates(wire.requests)) == 2
+    finally:
+        # Finish this sandbox while its own HTTP recorder is still installed.
+        # Deferred cross-profile finalization can otherwise reach the next test's wire.
+        with _scope(profiles("B-rotated")):
+            env.cleanup()
+    assert [(r.token, r.team) for r in wire.requests if r.path.endswith("/stop")] == [
+        ("vtok-B-rotated", "team_B-rotated")]
 
 
 @pytest.mark.parametrize("dotenv", [
