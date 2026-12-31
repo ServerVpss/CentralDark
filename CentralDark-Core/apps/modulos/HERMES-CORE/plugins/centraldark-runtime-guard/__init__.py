@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib import error as urllib_error
 from urllib import request as urllib_request
 from pathlib import Path
@@ -47,7 +47,7 @@ SESSION: dict[str, Any] = {
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _is_centraldark_repo(candidate: Path) -> bool:
@@ -114,8 +114,8 @@ def git_snapshot(root: Path) -> dict[str, Any]:
     return {
         "repo": str(root),
         "state": "OBSERVED",
-        "head_sha": head if re.fullmatch(r"[0-9a-f]{40}", head, re.I) else None,
-        "origin_main_sha": remote if remote_rc == 0 and re.fullmatch(r"[0-9a-f]{40}", remote, re.I) else None,
+        "head_sha": head if re.fullmatch(r"[0-9a-f]{40}", head, re.IGNORECASE) else None,
+        "origin_main_sha": remote if remote_rc == 0 and re.fullmatch(r"[0-9a-f]{40}", remote, re.IGNORECASE) else None,
         "worktree_dirty_entries": len([line for line in porcelain.splitlines() if line.strip()]),
     }
 
@@ -164,7 +164,7 @@ def is_mutating(tool_name: str, args: dict[str, Any]) -> bool:
     if tool_name != "terminal":
         return False
     command = str(args.get("command", ""))
-    return bool(re.search(r"\b(git\s+(add|commit|push|merge|rebase|reset|checkout|switch|cherry-pick|revert)|rm\b|mv\b|cp\b|tee\b|chmod\b|chown\b|npm\s+(install|add|remove|update)|pm2\s+(start|stop|restart|reload|delete)|systemctl\s+(start|stop|restart|reload))\b|(?<!>)>>(?!>)|(?<![<>=])>(?![=>])", command, re.I))
+    return bool(re.search(r"\b(git\s+(add|commit|push|merge|rebase|reset|checkout|switch|cherry-pick|revert)|rm\b|mv\b|cp\b|tee\b|chmod\b|chown\b|npm\s+(install|add|remove|update)|pm2\s+(start|stop|restart|reload|delete)|systemctl\s+(start|stop|restart|reload))\b|(?<!>)>>(?!>)|(?<![<>=])>(?![=>])", command, re.IGNORECASE))
 
 
 def logical_mutation(tool_name: str, args: dict[str, Any]) -> bool:
@@ -525,7 +525,7 @@ def self_test() -> dict[str, Any]:
     assert payload_a["kind"] == "session.harvest"
     assert payload_a["head_sha"] == "a" * 40
     assert "Authorization" not in json.dumps(payload_a)
-    assert DEFAULT_MEMORIA_INGEST_TOKEN_FILE.name == "memoria-ingest.token"
+    assert DEFAULT_MEMORIA_INGEST_TOKEN_NAME == "memoria-ingest.token"
     failure = classify_tool_failure("error", "RuntimeError", "controlled failure")
     assert failure and failure["script_first"] is True
     assert failure["model_invocation"] == "ONLY_AFTER_DETERMINISTIC_RECOVERY_FAILS"

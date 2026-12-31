@@ -684,10 +684,10 @@ def canonical_consumption_gate_state(repo: Path) -> dict:
 
 def discover_registry(repo: Path) -> dict:
     trigger_text = (repo / TRIGGERS).read_text(encoding="utf-8")
-    tokens = re.findall(r'^\s*token:\s*["\']?([^"\'\n]+)', trigger_text, flags=re.M)
-    events = re.findall(r'^\s*-\s*event:\s*([A-Z0-9_]+)', trigger_text, flags=re.M)
+    tokens = re.findall(r'^\s*token:\s*["\']?([^"\'\n]+)', trigger_text, flags=re.MULTILINE)
+    events = re.findall(r'^\s*-\s*event:\s*([A-Z0-9_]+)', trigger_text, flags=re.MULTILINE)
     aliases = []
-    for raw in re.findall(r'^\s*aliases:\s*\[([^\]]*)\]', trigger_text, flags=re.M):
+    for raw in re.findall(r'^\s*aliases:\s*\[([^\]]*)\]', trigger_text, flags=re.MULTILINE):
         aliases.extend(x.strip().strip('"\'') for x in raw.split(",") if x.strip())
     return {
         "tokens": sorted(set(tokens)),
@@ -697,7 +697,7 @@ def discover_registry(repo: Path) -> dict:
 
 
 def lock_key(claim_key: str, owner: str) -> str:
-    payload = f"{claim_key.strip()}|{owner.strip()}".encode("utf-8")
+    payload = f"{claim_key.strip()}|{owner.strip()}".encode()
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -983,13 +983,13 @@ def hud_first_gate(repo: Path) -> dict:
         try:
             cmd = ["git", "-C", str(repo), *args]
             result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                    timeout=12, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                                    timeout=12, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, check=False)
             return result.stdout.strip() if result.returncode == 0 else None
         except (OSError, subprocess.TimeoutExpired):
             return None
 
     origin = git("remote", "get-url", "origin")
-    if not origin or not re.search(r"github\.com[:/]ServerVpss/CentralDark(\.git)?$", origin, re.I):
+    if not origin or not re.search(r"github\.com[:/]ServerVpss/CentralDark(\.git)?$", origin, re.IGNORECASE):
         evidence["reason"] = "HUD_ORIGIN_NOT_CANONICAL"
         return evidence
     head = git("rev-parse", "HEAD")
@@ -1044,7 +1044,7 @@ def operational_reconcile_preflight(repo: Path, continuity: dict) -> dict:
         try:
             p = subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
                                text=True, encoding="utf-8", errors="replace",
-                               timeout=12, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                               timeout=12, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, check=False)
             return p.stdout.strip() if p.returncode == 0 else "UNKNOWN"
         except (OSError, subprocess.TimeoutExpired):
             return "UNKNOWN"
@@ -1078,7 +1078,7 @@ def hermes_continuity_preflight(repo: Path) -> dict:
     try:
         proc = subprocess.run(["python3", str(entry), "--status"], cwd=str(repo),
                               capture_output=True, text=True, encoding="utf-8", errors="replace",
-                              timeout=20, env=os.environ.copy())
+                              timeout=20, env=os.environ.copy(), check=False)
     except (OSError, subprocess.TimeoutExpired) as exc:
         result["reason"] = type(exc).__name__
         return result
@@ -1177,7 +1177,7 @@ process.stdout.write(JSON.stringify(routed));
              router.resolve().as_uri(), str(catalog), json.dumps(result["query_tokens"]),
              result["source_id"]],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=12, env={**os.environ, "NODE_NO_WARNINGS": "1"},
+            timeout=12, env={**os.environ, "NODE_NO_WARNINGS": "1"}, check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         result.update(status="BLOCKED", reason="LIBRARY_ROUTER_EXECUTION_FAILED:" + type(exc).__name__)
@@ -1260,8 +1260,8 @@ def document_organization_readback(repo: Path) -> dict:
         if markers != list(range(1, 11)):
             evidence["reason"] = "TEXT_INDEX_PAGE_MARKERS_INCOMPLETE"
             return evidence
-        from datetime import datetime, timezone
-        evidence["last_content_read_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        from datetime import UTC, datetime
+        evidence["last_content_read_at_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
         evidence["content_read_checkpoint"] = "BOOT_LOADER_READ_INDEX_TEXT"
         evidence["checkpoint_sha256"] = hashlib.sha256((observed + indexed_sha).encode("ascii")).hexdigest()
         evidence["reader"] = "scripts/trigger-fabric/centraldark_full_trigger_boot.py"
@@ -1319,7 +1319,7 @@ def cmd_script_first_preflight(repo: Path) -> dict:
         proc = subprocess.run(
             [sys.executable, str(sentinel), "--self-test"],
             cwd=str(repo), capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=120,
+            errors="replace", timeout=120, check=False,
         )
         try:
             payload = json.loads(proc.stdout)

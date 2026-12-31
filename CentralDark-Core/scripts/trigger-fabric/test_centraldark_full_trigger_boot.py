@@ -734,11 +734,11 @@ def test_hud_gate_accepts_git_normalized_windows_line_endings():
                 return subprocess.CompletedProcess(command, 0, "main-sha", "")
             if args == ["ls-remote", "--exit-code", "origin", "refs/heads/main"]:
                 return subprocess.CompletedProcess(command, 0, "main-sha refs/heads/main", "")
-            if args == ["rev-parse", f"main-sha:{rel}"]:
+            if args == ["rev-parse", f"main-sha:./{rel}"]:
                 return subprocess.CompletedProcess(command, 0, blob_oid, "")
             if args == ["hash-object", f"--path={rel}", str(source)]:
                 return subprocess.CompletedProcess(command, 0, blob_oid, "")
-            if args == ["show", f"main-sha:{rel}"]:
+            if args == ["show", f"main-sha:./{rel}"]:
                 return subprocess.CompletedProcess(command, 0, main_bytes, b"")
             raise AssertionError(f"Unexpected git args: {args}")
 
@@ -773,11 +773,11 @@ def test_hud_gate_rejects_normalized_content_drift():
                 return subprocess.CompletedProcess(command, 0, "main-sha", "")
             if args == ["ls-remote", "--exit-code", "origin", "refs/heads/main"]:
                 return subprocess.CompletedProcess(command, 0, "main-sha refs/heads/main", "")
-            if args == ["rev-parse", f"main-sha:{rel}"]:
+            if args == ["rev-parse", f"main-sha:./{rel}"]:
                 return subprocess.CompletedProcess(command, 0, main_blob_oid, "")
             if args == ["hash-object", f"--path={rel}", str(source)]:
                 return subprocess.CompletedProcess(command, 0, drift_blob_oid, "")
-            if args == ["show", f"main-sha:{rel}"]:
+            if args == ["show", f"main-sha:./{rel}"]:
                 return subprocess.CompletedProcess(command, 0, main_bytes, b"")
             raise AssertionError(f"Unexpected git args: {args}")
 
@@ -785,6 +785,48 @@ def test_hud_gate_rejects_normalized_content_drift():
             result = mod.hud_first_gate(repo)
     assert result["status"] == "FAIL_CLOSED"
     assert result["reason"] == "HUD_DISK_DIFFERS_FROM_PINNED_MAIN"
+
+
+
+def test_hud_gate_resolves_git_blob_from_nested_core():
+    # The real monorepo places the Core below the Git root. Only the remote
+    # observation is simulated; rev-parse, hash-object and show run on Git.
+    rel = "apps/instinto-superior/src/components/central/HudDeterministico.tsx"
+    main_bytes = b"import React from 'react';\nconst hudMigrationSnapshot = {};\n"
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        core = root / "CentralDark-Core"
+        source = core / rel
+        source.parent.mkdir(parents=True)
+        source.write_bytes(main_bytes)
+        (root / ".gitattributes").write_text("* text eol=lf\n", encoding="utf-8")
+
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+        git("init", "--initial-branch=main")
+        git("remote", "add", "origin", "https://github.com/ServerVpss/CentralDark.git")
+        git("add", ".")
+        git("-c", "user.name=HUD Fixture", "-c", "user.email=hud@example.test", "commit", "-m", "fixture")
+        head = git("rev-parse", "HEAD")
+        blob = git("rev-parse", f"{head}:CentralDark-Core/{rel}")
+        real_run = subprocess.run
+
+        def observed_remote(command, **kwargs):
+            if command[3:] == ["ls-remote", "--exit-code", "origin", "refs/heads/main"]:
+                return subprocess.CompletedProcess(command, 0, f"{head} refs/heads/main\n", "")
+            return real_run(command, **kwargs)
+
+        source.write_bytes(main_bytes.replace(b"\n", b"\r\n"))
+        with patch.object(mod.subprocess, "run", side_effect=observed_remote), \
+             patch.dict(mod.os.environ, {"CENTRALDARK_HUD_RUNTIME_PATH": ""}):
+            verified = mod.hud_first_gate(core)
+            assert verified["status"] == "PASS", verified
+            assert verified["source_blob_oid"] == blob
+            source.write_bytes(main_bytes + b"// changed\n")
+            denied = mod.hud_first_gate(core)
+            assert denied["status"] == "FAIL_CLOSED", denied
+            assert denied["reason"] == "HUD_DISK_DIFFERS_FROM_PINNED_MAIN"
 
 
 def test_missing_checkpoint_blocks_resume_after_canonical_main_read():
@@ -889,6 +931,7 @@ if __name__ == "__main__":
         test_boot_discovers_repository_root_without_fixed_drive_path,
         test_hud_gate_accepts_git_normalized_windows_line_endings,
         test_hud_gate_rejects_normalized_content_drift,
+        test_hud_gate_resolves_git_blob_from_nested_core,
         test_missing_checkpoint_blocks_resume_after_canonical_main_read,
         test_hud_failure_keeps_canonical_readback_and_skips_resume,
     ]

@@ -16,7 +16,7 @@ ROOT = Path(os.environ.get("CENTRALDARK_HERMES_CHECKPOINTS", str(Path.home() / "
 
 def invoke(*args, timeout=12):
     return subprocess.run([sys.executable, str(CHECKPOINT), *args],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          capture_output=True,
                           text=True, timeout=timeout, check=False)
 
 def state():
@@ -137,7 +137,7 @@ def main():
         result = subprocess.run(
             [sys.executable, str(CHECKPOINT), "plan", "--mission", d["mission"], "--file", str(plan)],
             cwd=str(Path.home()),
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=180, check=False,
+            capture_output=True, text=True, timeout=180, check=False,
         )
         print(result.stdout[-6000:], end="" if result.stdout.endswith("\n") else "\n")
         if result.stderr:

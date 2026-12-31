@@ -1553,3 +1553,37 @@ ULTIMO_PASS: "22/22 unitários, 13 asserts focais e 1 verificação real do Juke
 NEXT_CURSOR: "Aguardar confirmação única para publicar apenas o lote; monitorar CI e continuar próximo delta."
 FIXED_POINT: "PENDENTE MAIN deste lote e CI integral."
 ~~~
+
+## CD-SENTINELA-CI-COMPAT-20261230 — BOOT/Guard lote focal 20
+
+~~~yaml
+MISSION_ID: "CD-SENTINELA-CI-COMPAT-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CI-CORE-BOOT-GUARD-20"
+FINDING_ID: "Ruff-boot-guard-stale-tests"
+DATA_ISO: "2026-12-31T01:52:57.943894+00:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "CentralDark-Core/scripts/trigger-fabric, HERMES-CORE/plugins/centraldark-runtime-guard, central-horario e scripts/hermes"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "Bancada nuvem, sem commit"
+MAIN_SHA: "ac9eb4fa647597d025edb0d611d68d2c72b0360b"
+HEAD_SHA: "ac9eb4fa647597d025edb0d611d68d2c72b0360b"
+BLOB_SHA: "36af597c8ab8e03bb7a69419ed2de36ae42f4293"
+ARQUIVO: "CentralDark-Core/apps/modulos/HERMES-CORE/plugins/centraldark-runtime-guard/__init__.py; CentralDark-Core/central-horario/python.py; CentralDark-Core/scripts/hermes/centraldark-entry.py; CentralDark-Core/scripts/trigger-fabric/centraldark_full_trigger_boot.py; CentralDark-Core/scripts/trigger-fabric/test_centraldark_full_trigger_boot.py"
+LINHA: "20 diagnósticos e duas falhas de teste por referência desatualizada"
+DESCOBERTA: "BOOT: 40 PASS, fixture Git falhou esperando main-sha:rel em vez de main-sha:./rel. Guard: NameError no self-test, constante removida. CI MAIN atual ainda pending; CI lote 2 superseded antes dos jobs."
+HIPOTESE: "Ajustar fixtures para refletir o código vigente e provar comportamento em Git real isolado; aliases equivalentes e check explícito."
+CAUSA: "Fixture antiga sem ./ ignora resolução de path relativo à pasta Core; self-test referencia DEFAULT_MEMORIA_INGEST_TOKEN_FILE que foi substituída por DEFAULT_MEMORIA_INGEST_TOKEN_NAME."
+BASELINE_T0: "Ruff 5595; BOOT falha após 40 PASS; guard self-test NameError; checkpoint 7 e relógio 5+JS PASS."
+MENOR_DELTA: "11 lints BOOT, 4 guard, 3 hora, 2 entry; atualizar duas fixtures Git e constante guard, acrescentar contraprova real Git em Core aninhado. Não alterar lógica de autorização, shell replay, caminho de produção ou gate."
+TESTE: "BOOT 45 PASS incluindo Git real com remoto simulado e CRLF; guard self-test PASS (14 reportados pelo script); checkpoint 7; relógio 5 fixtures e JS nativo; 4 fixtures token fictício."
+RESULTADO_T1: "Ruff 5595→5575, 20 alertas removidos e nenhum grupo novo. Duas falhas locais reproduzidas agora verdes. 8 alertas shell intocados (S602 1 e S604 7); investigar separadamente, sem suprimir."
+CONTRAPROVA: "Git real em Core abaixo da raiz: CRLF normalizado aceita, mudança de conteúdo recusa; caminho token default/override/env/ausente somente com dados fictícios; nenhum acesso/set de credenciais reais. Motor e gates intactos."
+EVIDENCIA_SHA256: "CentralDark-Core/apps/modulos/HERMES-CORE/plugins/centraldark-runtime-guard/__init__.py=2e7d8082bae2d911c04c1c361cf7e615789c48a4e60b5d4245df3bf670ddfff7; CentralDark-Core/central-horario/python.py=b3fcf46f1cf0ef057252d87b79f0650db2766a3c27bb0c423e743fd2211f7517; CentralDark-Core/scripts/hermes/centraldark-entry.py=b665b502c9304312f07927177b98dff79097bfb1f420650e28f4c0fdccb7814f; CentralDark-Core/scripts/trigger-fabric/centraldark_full_trigger_boot.py=fc8309b1d7aff70864fb934bfaef265cd7a6aaca1d7d7ec7a1402b97ad2852d9; CentralDark-Core/scripts/trigger-fabric/test_centraldark_full_trigger_boot.py=c941f144ed374711230183158e3d6f0ee9525b18d52287d8f828242f7d8383dc"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52880762592"
+STATUS: "APROVADO focal; CI remoto e lint integral pendentes"
+DEPENDENCIAS: "Python 3.12.16, git, Node, Ruff 0.15.22; sem nova dependência."
+ULTIMO_PASS: "45 BOOT + 7 checkpoint + self-tests/fixtures; HEAD anterior ac9eb4fa publicado e relido."
+NEXT_CURSOR: "Pedir autorização única para lote e preferir publicar quando CI atual iniciar para não cancelar a execução em fila; se CHEFE preferir publicar agora, respeitar a decisão."
+FIXED_POINT: "PENDENTE MAIN deste lote e CI integral."
+~~~
