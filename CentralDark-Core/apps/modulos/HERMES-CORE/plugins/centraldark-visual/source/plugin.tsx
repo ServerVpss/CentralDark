@@ -80,7 +80,7 @@ const plugin: HermesPlugin = {
       { id: 'ragnarok-cursor', area: 'titleBar.left', render: () => <VisualCursor preferences={preferences} /> },
       { id: 'group-flyout', area: 'titleBar.left', render: () => <GroupFlyout /> },
       { id: 'sidebar-search', area: 'titleBar.left', render: () => <SidebarSearch onSearch={openSearch} /> },
-      { id: 'jarvis-page', area: ROUTES_AREA, title: 'SEGREDO AGENTE/JARVIS', data: { path: '/centraldark-jarvis' } satisfies RouteContribution, render: () => <JarvisPage onSearch={openSearch} /> },
+      { id: 'jarvis-page', area: ROUTES_AREA, title: 'SEGREDO AGENTE/JARVIS', data: { path: '/centraldark-jarvis' } satisfies RouteContribution, render: () => <JarvisPage onSearch={openSearch} storage={ctx.storage} /> },
       { id: 'jarvis-nav', area: SIDEBAR_NAV_AREA, order: 19, data: { codicon: 'comment-discussion', label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' } satisfies SidebarNavContribution },
       ...sectorDestinations.flatMap(({id,title})=>{
         const path='/centraldark-preview/'+id

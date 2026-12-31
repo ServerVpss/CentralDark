@@ -1,17 +1,16 @@
 import './jarvis-page.css'
 
-import { host } from '@hermes/plugin-sdk'
-import { Tip } from '@hermes/plugin-sdk'
-import { AlertTriangle, ArrowUp, AudioLines, Check, CheckCircle2, ChevronDown, ExternalLink, Mic, MicOff, Settings2, ShieldCheck } from 'lucide-react'
+import { Tip, host, useValue, type PluginStorage } from '@hermes/plugin-sdk'
+import { AlertTriangle, ArrowUp, AudioLines, Check, CheckCircle2, ChevronDown, ExternalLink, Mic, MicOff, Network, Settings2, ShieldCheck } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { ReferenceTopTools } from './followup-reference'
 import { type JarvisMicControl, JarvisParticleOrb } from './JarvisParticleOrb'
+import { JarvisTerminalCanvas } from './jarvis-terminal-canvas'
+import { useJarvisChat } from './jarvis-chat-connection'
 
-// Original Monitor 1 Chat, kept separate from native Hermes sessions.
-// Local messages and approval selections retain the original local-only semantics.
-type OpenDesktop = () => { ready?: boolean } | undefined | Promise<{ ready?: boolean } | undefined>
+// CentralDark visual chat, attached to the native canonical JARVIS Bot Chat.
 const CHAT_INTELLIGENCE = ["Instantânea", "Média", "Alta"];
 const CHAT_APPROVALS = [
   { name: "Solicitar aprovação", description: "Sempre pedir aprovação para editar arquivos externos e usar a internet", Icon: ShieldCheck },
@@ -20,9 +19,11 @@ const CHAT_APPROVALS = [
   { name: "Personalizado", description: "Usa as permissões definidas em config.toml", Icon: Settings2 }
 ];
 
-function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
+function Chat({ canvasMode, storage }: { canvasMode: boolean; storage:PluginStorage }) {
+  const connectionScope=useValue(host.state.connectionId) ?? host.activeConnectionId() ?? "local";
   const [value, setValue] = useState("");
-  const [messages, setMessages] = useState<Array<{ role: string; content: string }>>([]);
+  const connection = useJarvisChat();
+  const messages = connection.messages;
   const [mode, setMode] = useState("Instantânea");
   const [approval, setApproval] = useState("Personalizado");
   const [menu, setMenu] = useState<"approval" | "intelligence" | null>(null);
@@ -58,29 +59,24 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
     };
   }, [menu]);
 
-  const submitLocal = (event?: FormEvent<HTMLFormElement>) => {
+  const submitNative = async (event?: FormEvent<HTMLFormElement>) => {
     event?.preventDefault();
     const message = value.trim();
-    if (!message) {
-      setHint("Voz não conectada a este painel.");
-      return;
-    }
-    setMessages(previous => [...previous, { role: "Você", content: message }]);
-    setValue("");
-    setHint("Mensagem registrada nesta conversa local. Não foi enviada ao Hermes.");
+    if (!message || !connection.connected || connection.sending) return;
+    if (await connection.send(message)) { setValue(current => current === value ? "" : current); setHint(""); }
     inputRef.current?.focus();
   };
 
   const keyComposer = (event: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
-      submitLocal();
+      submitNative();
     }
   };
 
   const launch = async () => {
     try {
-      const result = await openDesktop();
+      const result = await connection.openNative();
       setLaunchState(result?.ready
         ? "CENTRALDARK · OS aberto."
         : "Abertura solicitada no aplicativo existente.");
@@ -89,21 +85,22 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
     }
   };
 
-  return <section aria-label="Conversa CENTRALDARK · OS" className="cdos-chat" data-cdos-conversation="halo">
-    <div className="cdos-chat-hero">
+  return <section aria-label="Conversa CENTRALDARK · OS" className="cdos-chat" data-cdos-conversation="halo" data-canvas-mode={canvasMode}>
+    <div className="cdos-chat-hero"><div className="cdos-chat-hero-content">
       <span className="cdos-eyebrow">CENTRALDARK · CONVERSA</span>
       <h1>Como posso ajudar?</h1>
       <p>Converse com a CentralDark · OS.</p>
-    </div>
+    </div></div>
 
     <div className="cdos-chat-stage" data-has-messages={messages.length > 0}>
-    <div aria-label="Mensagens da conversa" aria-live="polite" className="cdos-chat-messages" role="log">
-      {messages.map((message, index) =>
+    <div aria-label="Mensagens da conversa" aria-live="polite" className="cdos-chat-messages" role="log" hidden={canvasMode}>
+      {[...messages, ...(connection.stream ? [{role:"JARVIS", content:connection.stream}] : [])].map((message, index) =>
         <article className="cdos-chat-bubble" key={index}>
           <strong>{message.role}</strong>
           <p>{message.content}</p>
         </article>)}
     </div>
+    {canvasMode && <JarvisTerminalCanvas key={connectionScope} scope={connectionScope} storage={storage} jarvisConnected={connection.connected} jarvisRows={connection.rows} jarvisOutput={connection.stream || messages.filter(m => m.role === "JARVIS").at(-1)?.content || ""} />}
     <aside aria-label="Orbe e configurações de áudio" className="remote-orb-area">
       <JarvisParticleOrb controlRef={jarvisControl} interactive onMicStateChange={setJarvisMic} showSettings={audioSettingsOpen} size={175} />
     </aside>
@@ -111,7 +108,7 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
 
     <div className="cdos-chat-bottom-row">
     <div className="cdos-chat-bottom" ref={composerRef}>
-      <form className="cdos-chat-compose" onSubmit={submitLocal}>
+      <form className="cdos-chat-compose" onSubmit={submitNative}>
         <textarea aria-label="Sua mensagem" onChange={event => { setValue(event.target.value); setHint(""); }}
           onKeyDown={keyComposer} placeholder="Escreva uma mensagem..." ref={inputRef}
           rows={3}
@@ -182,10 +179,10 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
               type="button">
               <Mic aria-hidden="true" size={19} />
             </button></Tip>
-            <Tip label={value.trim() ? "Adicionar mensagem local" : jarvisMic?.active ? "Desligar Jarvis (captura local)" : "Ligar Jarvis (captura local)"}><button aria-label={value.trim() ? "Adicionar mensagem local" : jarvisMic?.active ? "Desligar microfone do Jarvis" : "Ligar microfone do Jarvis"}
+            <Tip label={value.trim() ? "Enviar mensagem ao JARVIS" : jarvisMic?.active ? "Desligar Jarvis (captura local)" : "Ligar Jarvis (captura local)"}><button aria-label={value.trim() ? "Enviar mensagem ao JARVIS" : jarvisMic?.active ? "Desligar microfone do Jarvis" : "Ligar microfone do Jarvis"}
               aria-pressed={!value.trim() ? Boolean(jarvisMic?.active) : undefined}
               className={"cdos-chat-send" + (value.trim() ? " has-text" : "")}
-              disabled={!value.trim() && Boolean(jarvisMic?.busy)}
+              disabled={value.trim() ? !connection.connected || connection.sending : Boolean(jarvisMic?.busy)}
               onClick={!value.trim() ? (onVoiceToggle || (() => setHint("Voz não conectada. Nenhuma gravação iniciada."))) : undefined}
               type={value.trim() ? "submit" : "button"}>
               {value.trim() ? <ArrowUp aria-hidden="true" size={19} /> : jarvisMic?.active ?
@@ -196,9 +193,9 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
         {hint && <div className="cdos-chat-hint" role="status">{hint}</div>}
       </form>
       <div className="cdos-chat-caption">
-        <span role="status">{jarvisMic?.busy ? "Aguardando permissão do microfone do Jarvis." : jarvisMic?.active ? "Jarvis ouvindo neste dispositivo · sem envio ao Hermes." : jarvisMic?.error ? jarvisMic.error : "Mensagens locais; nenhuma permissão, gravação ou envio real."}</span>
+        <span role="status">{jarvisMic?.busy ? "Aguardando permissão do microfone do Jarvis." : jarvisMic?.active ? "Jarvis ouvindo neste dispositivo · voz sem envio ao Hermes." : jarvisMic?.error ? jarvisMic.error : connection.state}</span>{!connection.connected && <button className="cdos-chat-open-agent" type="button" onClick={connection.retry}>Reconectar</button>}
         <button className="cdos-chat-open-agent" onClick={launch} type="button">
-          Abrir CENTRALDARK · OS <ExternalLink aria-hidden="true" size={13} />
+          Abrir chat nativo de JARVIS <ExternalLink aria-hidden="true" size={13} />
         </button>
       </div>
       {launchState && <small className="cdos-chat-launch-state" role="status">{launchState}</small>}
@@ -207,12 +204,13 @@ function Chat({ openDesktop }: { openDesktop: OpenDesktop }) {
   </section>;
 }
 
-export function JarvisPage({onSearch}:{onSearch:()=>void}) {
+export function JarvisPage({onSearch,storage}:{onSearch:()=>void;storage:PluginStorage}) {
   const [accent, setAccent] = useState("default");
+  const [canvasMode, setCanvasMode] = useState(false);
   return <section aria-label="SEGREDO AGENTE/JARVIS" className="cdos-followup-preview cdos-jarvis-preview" data-page-surface="">
     <main className="cdos-page" data-pele-cockpit={accent}>
-      <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>NOVO CHAT</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onSearch={onSearch}/></header>
-      <div className="cdos-page-body"><Chat openDesktop={() => {host.navigate("/"); return { ready: true };}} /></div>
+      <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>NOVO CHAT</strong><Tip label={canvasMode ? "Voltar à conversa" : "Ativar modo Canvas"}><button type="button" className="cdos-canvas-toggle" aria-pressed={canvasMode} aria-label={canvasMode ? "Desativar modo Canvas" : "Ativar modo Canvas"} onClick={() => setCanvasMode(on => !on)}><Network size={16} aria-hidden="true"/><span>Canvas</span><i aria-hidden="true"/></button></Tip><ReferenceTopTools accent={accent} onAccent={setAccent} onSearch={onSearch}/></header>
+      <div className="cdos-page-body"><Chat canvasMode={canvasMode} storage={storage} /></div>
     </main>
   </section>;
 }
