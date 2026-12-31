@@ -20,7 +20,7 @@ use tauri::Manager;
 const MANIFEST_SHA256: &str = "02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021";
 // C13 must pin the exact independently packaged motor and file count before enabling the protocol.
 const C13_NATIVE_PACKAGE: Option<(&str, usize)> = Some((
-    "1edc5982e007aa4242d462010d3eced108e8a8c80d641f51969f92481f333adb",
+    "2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441",
     21257,
 ));
 // A01/R2: exact manifest, isolated Windows Sandbox lifecycle PASS (PR #2236, receipt 7715468037).

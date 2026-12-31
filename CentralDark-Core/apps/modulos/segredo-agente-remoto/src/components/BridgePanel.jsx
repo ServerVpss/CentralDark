@@ -885,7 +885,7 @@ export default function BridgePanel({ centralDark }) {
           title="Executor Casa"
           state={engineState}
           headline={executorReady ? "Leitura comprovada" : motorReady ? "Motor local pronto" : "Aguardando conexao"}
-          detail={executorReady ? "Última leitura list_processes confirmada pela API neste motor e dispositivo. Outras ferramentas têm autorização separada."
+          detail={executorReady ? "Última leitura confirmada pela API neste motor e dispositivo. Outras ferramentas têm autorização separada."
             : motorReady ? "Motor integrado pronto; despacho autenticado ainda nao comprovado."
             : apiReady ? "API central disponivel. Aguardando o motor interno."
             : "Aguardando o motor interno e a API central."}

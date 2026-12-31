@@ -7,7 +7,7 @@ const PIN = Object.freeze({
   source:'ServerVpss/CentralDarkDesktopCommanderMCP', tag:'plugin-v0.1.5',
   commit:'7d41836afcd6758c4c6b302699e4768563b5de02',
   name:'@centraldark/desktop-commander', version:'0.3.3',
-  manifestSha256:'1edc5982e007aa4242d462010d3eced108e8a8c80d641f51969f92481f333adb',
+  manifestSha256:'2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441',
   runtimeSha256:'b48b0224081224cda1f49374e2fc63d143041ade51754f0cc6608fe8510ba29e',
   runtimeVersion:'v26.5.1', motorFiles:21257,
   baselineManifestSha256:'02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021',

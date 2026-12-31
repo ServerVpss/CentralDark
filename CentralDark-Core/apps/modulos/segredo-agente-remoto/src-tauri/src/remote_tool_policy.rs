@@ -944,7 +944,7 @@ pub(crate) fn legacy_read_allowed(call: &Value) -> bool {
 // The exact-protocol guard uses only a *locally enrolled* grant; never
 // construct enrollment from server-provided preflight/claim data.
 // The expanded queue has no operation-point authority yet.
-fn deadline_ms(v: &Value, key: &str) -> R<u64> {
+pub(crate) fn deadline_ms(v: &Value, key: &str) -> R<u64> {
     let raw = string(v, key)?;
     let normal = if let Some(t) = raw.strip_suffix("+00:00") {
         format!("{t}Z")

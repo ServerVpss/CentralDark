@@ -2097,12 +2097,91 @@ async fn consume_scoped_queue(auth: &Value) -> Result<(), String> {
     }
     Err("REMOTE_TERMINAL_RECEIPT_UNCERTAIN".into())
 }
+// The server's existing verified expiry is advisory for renewal timing only.
+const DEVICE_REFRESH_LEAD_MS: u64 = 30_000;
+fn device_refresh_due(auth: &Value, now_ms: u64) -> bool {
+    crate::remote_tool_policy::deadline_ms(auth, "token_expires_at")
+        .is_ok_and(|expiry| expiry <= now_ms.saturating_add(DEVICE_REFRESH_LEAD_MS))
+}
+
+#[cfg(test)]
+#[test]
+fn proactive_device_refresh_uses_verified_utc_expiry_only() {
+    let now = 1_000_000;
+    for (expiry, due) in [
+        ("1970-01-01T00:16:40Z", true),
+        ("1970-01-01T00:17:10+00:00", true),
+        ("1970-01-01T00:17:10.001Z", false),
+        ("1970-01-01T00:17:30Z", false),
+        ("1970-01-01T00:00:01Z", true),
+        ("invalid", false),
+        ("1970-02-30T00:16:40Z", false),
+    ] {
+        assert_eq!(
+            device_refresh_due(&json!({"token_expires_at": expiry}), now),
+            due
+        );
+    }
+    assert!(!device_refresh_due(&json!({}), now));
+    assert!(!device_refresh_due(
+        &json!({"token_expires_at": 1000000}),
+        now
+    ));
+}
+async fn rotate_native_device(
+    auth: &mut Value,
+    expected_owner: &str,
+    persist_new: bool,
+) -> Result<(), String> {
+    let refresh = auth
+        .get("refresh_token")
+        .and_then(Value::as_str)
+        .ok_or("DEVICE_REFRESH_MISSING")?;
+    let new_auth = device_post(
+        "/token/refresh",
+        &json!({"expected_owner_user_id": expected_owner, "device_id":auth["device_id"]}),
+        Some(refresh),
+    )
+    .await?;
+    validate_native_heartbeat(auth, &new_auth)?;
+    let old_id = auth.get("device_id").and_then(Value::as_str);
+    if new_auth.get("device_id").and_then(Value::as_str) != old_id {
+        return Err("DEVICE_REFRESH_ID_MISMATCH".into());
+    }
+    let new_token = new_auth
+        .get("token")
+        .and_then(Value::as_str)
+        .filter(|v| !v.is_empty())
+        .ok_or("DEVICE_REFRESH_INVALID")?;
+    let new_refresh = new_auth
+        .get("refresh_token")
+        .and_then(Value::as_str)
+        .filter(|v| !v.is_empty())
+        .ok_or("DEVICE_REFRESH_INVALID")?;
+    auth["token"] = json!(new_token);
+    auth["refresh_token"] = json!(new_refresh);
+    auth["token_expires_at"] = new_auth["token_expires_at"].clone();
+    // Rotation invalidates both previous credentials; preserve the verified replacement.
+    if persist_new {
+        if let Some(pending) = PENDING_REMOTE_PAIR
+            .lock()
+            .map_err(|_| "PAIRING_LOCK_FAILED")?
+            .as_mut()
+        {
+            pending.collected_auth = Some(auth.clone());
+        }
+    } else {
+        save_device_auth(auth)?;
+    }
+
+    Ok(())
+}
+
 async fn verify_native_device(mut auth: Value, persist_new: bool) -> Result<Value, String> {
     if logout_is_pending(&auth) {
         return Err("LOGOUT_REVOKE_PENDING".into());
     }
-    let token = auth
-        .get("token")
+    auth.get("token")
         .and_then(Value::as_str)
         .ok_or("DEVICE_TOKEN_MISSING")?;
     let expected_owner = auth
@@ -2152,57 +2231,32 @@ async fn verify_native_device(mut auth: Value, persist_new: bool) -> Result<Valu
         }
     }
     let mut refreshed = false;
+    // The caller already serializes native pairing and queue access. Renew
+    // once before the request when the current server-issued token is about
+    // to expire; keep the 401 fallback for missing/old expiry or clock skew.
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()
+        .and_then(|t| u64::try_from(t.as_millis()).ok());
+    if !persist_new && now.is_some_and(|t| device_refresh_due(&auth, t)) {
+        crate::logging::diag_transition("mcp_heartbeat_auth", "pending", "TOKEN_REFRESH_DUE");
+        rotate_native_device(&mut auth, &expected_owner, persist_new).await?;
+        refreshed = true;
+    }
+    let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
     let first = device_post("/heartbeat", &body, Some(token)).await;
     let result = match first {
         Ok(value) => value,
-        Err(error) if error == "MCP_DEVICE_HTTP_401" => {
+        Err(error) if !refreshed && error == "MCP_DEVICE_HTTP_401" => {
             crate::logging::diag_transition(
                 "mcp_heartbeat_auth",
                 "pending",
                 "TOKEN_REFRESH_REQUIRED",
             );
-            let refresh = auth
-                .get("refresh_token")
-                .and_then(Value::as_str)
-                .ok_or("DEVICE_REFRESH_MISSING")?;
-            let new_auth = device_post(
-                "/token/refresh",
-                &json!({"expected_owner_user_id": expected_owner, "device_id":auth["device_id"]}),
-                Some(refresh),
-            )
-            .await?;
-            validate_native_heartbeat(&auth, &new_auth)?;
-            let old_id = auth.get("device_id").and_then(Value::as_str);
-            if new_auth.get("device_id").and_then(Value::as_str) != old_id {
-                return Err("DEVICE_REFRESH_ID_MISMATCH".into());
-            }
-            let new_token = new_auth
-                .get("token")
-                .and_then(Value::as_str)
-                .filter(|v| !v.is_empty())
-                .ok_or("DEVICE_REFRESH_INVALID")?;
-            let new_refresh = new_auth
-                .get("refresh_token")
-                .and_then(Value::as_str)
-                .filter(|v| !v.is_empty())
-                .ok_or("DEVICE_REFRESH_INVALID")?;
-            auth["token"] = json!(new_token);
-            auth["refresh_token"] = json!(new_refresh);
-            auth["token_expires_at"] = new_auth["token_expires_at"].clone();
-            // Rotation invalidates both previous credentials; preserve the verified replacement.
-            if persist_new {
-                if let Some(pending) = PENDING_REMOTE_PAIR
-                    .lock()
-                    .map_err(|_| "PAIRING_LOCK_FAILED")?
-                    .as_mut()
-                {
-                    pending.collected_auth = Some(auth.clone());
-                }
-            } else {
-                save_device_auth(&auth)?;
-            }
+            rotate_native_device(&mut auth, &expected_owner, persist_new).await?;
             refreshed = true;
-            device_post("/heartbeat", &body, Some(new_token)).await?
+            let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
+            device_post("/heartbeat", &body, Some(token)).await?
         }
         Err(error) => return Err(error),
     };

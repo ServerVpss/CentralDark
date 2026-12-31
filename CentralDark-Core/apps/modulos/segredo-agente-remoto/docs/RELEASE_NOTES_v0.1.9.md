@@ -118,7 +118,7 @@ RECORDED_UTC=2026-12-02T23:37:15.5700077Z
 ## C13 — motor gerenciado Windows (candidato)
 
 - Owner de release: docs/RELEASE.md, secao CENTRALDARK_MANAGED_MOTOR_C13, e scripts/release/managed-motor-c13/.
-- Selo C13: 1edc5982e007aa4242d462010d3eced108e8a8c80d641f51969f92481f333adb. 21.259 arquivos totais; 12 substituidos, 3 novos.
+- Selo C13 final: 2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441. 21.259 arquivos totais; 12 JS substituidos, 3 JS novos e 1 binario Windows rg.exe oficial substituido. Prova real isolada: search/pager/stop e negacao de outro dono no ambiente limpo, catalogo 24 preservado.
 - PASS: patch historico aplicado isoladamente, reproducao exata de 15 JS, verificacao dos 21.258 itens, entrada real dist/index.js com bootstrap/preflight HMAC, catalogo 24, leitura sintetica assinada, rejeicoes. Sem alteracao de producao.
 - PENDENTE: NSIS funcional e verificador de extracao, installer/build completo, instalacao isolada, pareamento real, escopos remotos e reconexao, rollback, tag/readback. Versionamento atual preservado. Nao declarar release.
 
