@@ -23,7 +23,7 @@ import hashlib
 import json
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 import sys
 import urllib.parse
 from dataclasses import dataclass, asdict
@@ -31,14 +31,14 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 
-SHA_RE = re.compile(r"(?<![0-9a-f])([0-9a-f]{7,40})(?![0-9a-f])", re.I)
+SHA_RE = re.compile(r"(?<![0-9a-f])([0-9a-f]{7,40})(?![0-9a-f])", re.IGNORECASE)
 COMMIT_URL_RE = re.compile(
     r"https://github\.com/(?P<owner>[^/\s]+)/(?P<repo>[^/\s]+)/commit/(?P<sha>[0-9a-f]{7,40})",
-    re.I,
+    re.IGNORECASE,
 )
 BLOB_URL_RE = re.compile(
     r"https://github\.com/(?P<owner>[^/\s]+)/(?P<repo>[^/\s]+)/blob/(?P<ref>[^/\s]+)/(?P<path>[^\s)#]+)",
-    re.I,
+    re.IGNORECASE,
 )
 PATH_FIELD_RE = re.compile(r"(?im)^\s*(?:PATH|CAMINHO)\s*[:=]\s*[`\"']?(?P<value>[^\n`\"']+)")
 SHA_FIELD_RE = re.compile(r"(?im)^\s*(?:COMMIT_SHA|SHA|COMMIT)\s*[:=]\s*[`\"']?(?P<value>[0-9a-f]{7,40})")
@@ -51,40 +51,40 @@ CURRENT_MAIN_RE = re.compile(r"(?im)^\s*(?:CURRENT_MAIN|MAIN_HEAD|HEAD_CURRENT)\
 WRITE_CLAIM_RE = re.compile(
     r"\b(gravei|gravado|salvei|salvo|publiquei|publicado|commitei|commitado|"
     r"escrevi|escrito|atualizei|atualizado|criei|criado|wrote|saved|published|committed|updated|created)\b",
-    re.I,
+    re.IGNORECASE,
 )
 MEMORY_CLAIM_RE = re.compile(
     r"\b(mem[oó]ria|memory)\b.*\b(salvei|salvo|gravei|gravado|guardei|guardado|saved|stored|wrote)\b|"
     r"\b(salvei|salvo|gravei|gravado|guardei|guardado|saved|stored|wrote)\b.*\b(mem[oó]ria|memory)\b",
-    re.I,
+    re.IGNORECASE,
 )
-DIRECT_MAIN_RE = re.compile(r"\b(main)\b", re.I)
+DIRECT_MAIN_RE = re.compile(r"\b(main)\b", re.IGNORECASE)
 MEASURABLE_CURRENT_UNKNOWN_RE = re.compile(
     r"(?:CURRENT_MAIN(?:_SHA)?|MAIN_HEAD|HEAD_CURRENT).{0,120}"
     r"(?:UNKNOWN|NOT[_ -]?YET[_ -]?MEASURED|NAO\s+MEDID|NÃO\s+MEDID|A\s+REMEDIR|POR\s+MEDIR)",
-    re.I | re.S,
+    re.IGNORECASE | re.DOTALL,
 )
 LEDGER_CURRENT_CONTEXT_RE = re.compile(
     r"(?:#1757|#1562|PR[- _]?M[ÃA]E).{0,500}"
     r"(?:CURRENT_MAIN(?:_SHA)?|HEAD\s+ATUAL|MAIN\s+(?:AGORA|ATUAL|CORRENTE)|CORRENTE)",
-    re.I | re.S,
+    re.IGNORECASE | re.DOTALL,
 )
 NOT_LOCATED_COMMENT_RE = re.compile(
     r"(?:NOT[_ -]?YET[_ -]?LOCATED|N[AÃ]O\s+LOCALIZAD[OA]).{0,180}(?P<after>\d{6,})"
     r"|(?P<before>\d{6,}).{0,180}(?:NOT[_ -]?YET[_ -]?LOCATED|N[AÃ]O\s+LOCALIZAD[OA])",
-    re.I | re.S,
+    re.IGNORECASE | re.DOTALL,
 )
 
 LOCAL_CAPABILITY_TERMINAL_RE = re.compile(
     r"(?:sem\s+shell|shell\s+(?:nao|não)\s+esta|no\s+shell|capability\s+gap).{0,500}"
     r"(?:fronteira|terminal|blocker|bloqueio|medicao\s+(?:nao|não)\s+existe)",
-    re.I | re.S,
+    re.IGNORECASE | re.DOTALL,
 )
 CAPABILITY_HANDOFF_EVIDENCE_RE = re.compile(
     r"(?:CAPABILITY_HANDOFF|HANDOFF_RECEIPT|HANDOFF_EXHAUSTED|"
     r"LOCAL_BLOCKED_IS_NOT_GLOBAL_BLOCKER|CASA\s*->\s*SSH\s*->\s*VPS|"
     r"MCP_CASA|ROTAS_TENTADAS)",
-    re.I,
+    re.IGNORECASE,
 )
 
 # Canonical executable output-guard contract.
@@ -101,13 +101,13 @@ NOTE_REQUIRED_FIELDS = (
 )
 NOTE_VALID_GROUPS = {"GRUPO_01", "GRUPO_02", "GRUPO_03", "GRUPO_04", "GRUPO_05"}
 NOTE_VALID_STATES = {"PASS", "FAIL", "UNKNOWN", "BLOCKED"}
-NOTE_HASH_RE = re.compile(r"^(?:sha256:)?[0-9a-f]{64}$", re.I)
-NOTE_HASH_FIELD_RE = re.compile(r"(?m)^([ \t]*hash_conteudo[ \t]*:[ \t]*)[^\r\n]*", re.I)
+NOTE_HASH_RE = re.compile(r"^(?:sha256:)?[0-9a-f]{64}$", re.IGNORECASE)
+NOTE_HASH_FIELD_RE = re.compile(r"(?m)^([ \t]*hash_conteudo[ \t]*:[ \t]*)[^\r\n]*", re.IGNORECASE)
 
 
 def _note_metadata(text: str) -> dict[str, str]:
     # Frontmatter YAML escalar; não busca campos no corpo para impedir falso PASS.
-    match = re.match(r"\A(?:\ufeff)?---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", text, re.S)
+    match = re.match(r"\A(?:\ufeff)?---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", text, re.DOTALL)
     if not match:
         return {}
     result: dict[str, str] = {}
@@ -120,7 +120,7 @@ def _note_metadata(text: str) -> dict[str, str]:
 
 def _timezone_timestamp(value: str) -> bool:
     try:
-        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        moment = datetime.fromisoformat(value)
         return moment.tzinfo is not None and moment.utcoffset() is not None
     except (ValueError, TypeError):
         return False
@@ -183,7 +183,7 @@ def verify_note_metadata(text: str, note_path: str = "") -> dict[str, Any]:
         "owner": "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/RASTRO.md",
         "note_path": note_path,
         "verdict": verdict,
-        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "checked_at": datetime.now(UTC).isoformat(),
         "checks": [asdict(c) for c in checks],
         "missing_fields": missing,
         "grupo_notas": props.get("grupo_notas") or None,
@@ -450,7 +450,7 @@ def _ledger_issue_number(ref: Optional[str]) -> Optional[int]:
         r"\bPR\s*#?(\d+)\b",
         r"^#(\d+)$",
     ):
-        match = re.search(pattern, raw, re.I)
+        match = re.search(pattern, raw, re.IGNORECASE)
         if match:
             return int(match.group(1))
     return None
@@ -464,7 +464,7 @@ def _ledger_comment_id(ref: Optional[str]) -> Optional[int]:
         r"/issues/comments/(\d+)",
         r"\bcomment(?:_id)?\s*[:=#-]?\s*(\d{6,})\b",
     ):
-        match = re.search(pattern, raw, re.I)
+        match = re.search(pattern, raw, re.IGNORECASE)
         if match:
             return int(match.group(1))
     if re.fullmatch(r"\d{6,}", raw):
@@ -550,10 +550,10 @@ MCCC_FIELDS = (
 )
 MCCC_SCHEMA = "centraldark.rastro-mccc.v1"
 MCCC_KEY_RE = re.compile(r"^([A-Z][A-Z0-9_]*):[ \t]*(.*)$")
-MCCC_PENDING_RE = re.compile(r"^(?:UNKNOWN|PENDENTE|NAO_APLICAVEL|NÃO_APLICÁVEL)(?:\s*[:;-]\s*\S.*|_[A-Z0-9_]+)$", re.I)
-MCCC_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}", re.I)
-MCCC_HASH_RE = re.compile(r"(?:sha256:)?[0-9a-f]{64}", re.I)
-MCCC_COMMENT_RE = re.compile(r"https://github\.com/([^/\s]+)/([^/\s]+)/(?:pull|issues)/(\d+)#issuecomment-(\d+)(?!\d)", re.I)
+MCCC_PENDING_RE = re.compile(r"^(?:UNKNOWN|PENDENTE|NAO_APLICAVEL|NÃO_APLICÁVEL)(?:\s*[:;-]\s*\S.*|_[A-Z0-9_]+)$", re.IGNORECASE)
+MCCC_GIT_SHA_RE = re.compile(r"[0-9a-f]{40}", re.IGNORECASE)
+MCCC_HASH_RE = re.compile(r"(?:sha256:)?[0-9a-f]{64}", re.IGNORECASE)
+MCCC_COMMENT_RE = re.compile(r"https://github\.com/([^/\s]+)/([^/\s]+)/(?:pull|issues)/(\d+)#issuecomment-(\d+)(?!\d)", re.IGNORECASE)
 
 
 def _mccc_blocks(text: str) -> list[tuple[int, list[str], bool]]:
@@ -667,7 +667,7 @@ def verify_checkpoint_records(text: str, repo: str, backend: Any,
             if identity in identities:
                 errors.append("identidade de achado duplicada")
             identities.add(identity)
-            if not (re.search(r"https://github\.com/" + re.escape(repo) + r"/(?:commit|blob|pull|issues)/", fields["RECIBO"], re.I)
+            if not (re.search(r"https://github\.com/" + re.escape(repo) + r"/(?:commit|blob|pull|issues)/", fields["RECIBO"], re.IGNORECASE)
                     or MCCC_PENDING_RE.fullmatch(fields["RECIBO"])):
                 errors.append("RECIBO sem link direto do repositório ou pendência justificada")
         structure.append(Check(label + "_structure", "FAIL" if errors else "PASS",
@@ -712,7 +712,8 @@ def verify_checkpoint_records(text: str, repo: str, backend: Any,
                     source = None
                 else:
                     raw = source.encode("utf-8")
-                    blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+                    # Git SHA-1 object identity, not a security-signature algorithm.
+                    blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest()
                     add("blob", "PASS" if blob.lower() == fields["BLOB_SHA"].lower() else "FAIL", "blob Git recalculado no HEAD")
             except BackendUnavailable:
                 add("blob", "UNKNOWN", "arquivo não relido")
@@ -1166,7 +1167,7 @@ def verify_session_replay(receipt: dict[str, Any], repo: str, backend: Any) -> d
     check("repo", "PASS" if receipt.get("repo") == repo else "FAIL", "escopo do repositório")
     names = ("main", "create", "update", "delete")
     shas = [receipt.get(name + "_sha", "") for name in names]
-    valid_sha = all(isinstance(x, str) and re.fullmatch(r"[a-f0-9]{40}", x, re.I) for x in shas)
+    valid_sha = all(isinstance(x, str) and re.fullmatch(r"[a-f0-9]{40}", x, re.IGNORECASE) for x in shas)
     distinct = len(set(shas)) == len(names) if valid_sha else False
     check("commit_ids", "PASS" if valid_sha and distinct else "FAIL", "quatro SHA completos e distintos")
 
@@ -1349,7 +1350,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             payload = json.loads(target.read_text(encoding="utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("recibo não é objeto JSON")
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError):
             print(json.dumps({"verdict": "UNKNOWN", "reason": "RECEIPT_NOT_READABLE"}))
             return 2
         import platform
@@ -1358,7 +1359,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         result = verify_session_replay(payload, args.repo, GitHubBackend(args.repo))
         if args.replay_execution_metadata:
             result["EXECUTION_METADATA"] = {
-                "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+                "checked_at_utc": datetime.now(UTC).isoformat(),
                 "elapsed_ms": round((time.monotonic() - started) * 1000, 2),
                 "platform": platform.system(),
             }

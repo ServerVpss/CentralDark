@@ -5,7 +5,7 @@ import json
 import time
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Callable, Iterable
 
 from .models import FixedPointReceipt, ProbeReceipt, Snapshot
@@ -59,7 +59,7 @@ class FixedPointEngine:
         snapshot = Snapshot(
             snapshot_id=self.snapshot_factory(),
             round_number=round_number,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
             receipts=receipts,
             signature=signature,
             material_delta=material,

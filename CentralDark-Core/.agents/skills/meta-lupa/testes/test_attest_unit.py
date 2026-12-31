@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.meta_lupa import (  # noqa: E402
+from scripts.meta_lupa import (
     _record_hash, record_hash_legacy, record_hash_valid,
     attested_targets, attested_orphan_resolvers,
 )
@@ -97,7 +97,7 @@ if __name__ == "__main__":
         try:
             fn()
             print(f"PASS {fn.__name__}")
-        except Exception as e:  # noqa
+        except Exception as e:
             fails += 1
             print(f"FAIL {fn.__name__}: {e!r}")
     print(f"TOTAL={len(fns)} FAIL={fails}")

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from urllib.parse import urlencode
 
 from ..models import Evidence, ProbeReceipt, Status
@@ -34,7 +34,7 @@ class ScreenpipeProbe:
         except Exception as error:
             return ProbeReceipt(self.domain, Status.BLOCKED, "Screenpipe indisponível", (), (f"HEALTH_{type(error).__name__}",))
 
-        params = urlencode({"limit": 5, "start_time": datetime.fromtimestamp(datetime.now(timezone.utc).timestamp() - recent_seconds, timezone.utc).isoformat()})
+        params = urlencode({"limit": 5, "start_time": datetime.fromtimestamp(datetime.now(UTC).timestamp() - recent_seconds, UTC).isoformat()})
         try:
             search_status, payload = fetch_json(f"{base}/search?{params}", headers=headers)
             clean = redact(payload)

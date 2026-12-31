@@ -112,3 +112,36 @@ Aprovações acima se referem à leitura de fonte/contrato e recuperação de re
 
 Concluir 100% dos critérios obrigatórios do escopo; preservar suite, cenários positivos, negativos e adversariais, regressão, mutação controlada, contraprova independente e rastreabilidade; mínimo de 30 cenários integrados quando a missão material exigir essa régua do CHEFE. Registrar prova de runtime real quando aplicável, publicação e readback no mesmo HEAD, e rollback comprovado quando houver mudança operacional. Sem falso verde, sem afrouxar gates. Ao concluir, ROADMAP e CHECKLIST ficam CONCLUIDOS e o snapshot final é preservado na MAIN antes de substituir somente o bloco da missão no mesmo arquivo.
 
+## CD-SENTINELA-CI-COMPAT-20261230 — Ruff focal Fixed Point
+
+~~~yaml
+MISSION_ID: "CD-SENTINELA-CI-COMPAT-20261230"
+CHECKPOINT_ID: "fixed-point-fabric"
+DELTA_ID: "CI-FP-RUFF-9"
+FINDING_ID: "Ruff-UTC-Regex-Subprocess"
+DATA_ISO: "2026-12-31T01:13:02.178095+00:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "Fixed Point Fabric"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "Bancada nuvem, sem commit"
+MAIN_SHA: "11c165c2c187408569b623560a974f97d639fcba"
+HEAD_SHA: "11c165c2c187408569b623560a974f97d639fcba"
+BLOB_SHA: "366430633c3688c9c5aa7783e55632d5ce5707cc"
+ARQUIVO: "CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/engine.py; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/models.py; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/policy.py; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/probes/screenpipe.py; CentralDark-Core/apps/modulos/fixed-point-fabric/tests/test_grok_build_adapter.py; CentralDark-Core/apps/modulos/fixed-point-fabric/tests/test_history_resilience.py"
+LINHA: "9 diagnostics em 6 arquivos"
+DESCOBERTA: "Ruff integral 5729; Fixed Point Fabric 9."
+HIPOTESE: "Alterações sintáticas locais sem alterar consumidores."
+CAUSA: "UTC aliases, re.S, parse ISO, capture_output obsoletos na régua original."
+BASELINE_T0: "9 lint, 28 testes focais antes aprovados."
+MENOR_DELTA: "datetime.UTC, re.DOTALL, fromisoformat nativo Python >=3.11, capture_output=True."
+TESTE: "Ruff 0.15.22 local módulo 0; unittest test_core/history/counterproof/writer_lease/grok 28/28 antes e depois."
+RESULTADO_T1: "Ruff total 5729→5720; motor não alterado."
+CONTRAPROVA: "UTC Z/+00:00/offset/inválido e Screenpipe mock PASS antes/depois; sem chamada real."
+EVIDENCIA_SHA256: "CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/engine.py=52cf8e840846291e79fe670f4c77b09945efbd757fb1ec99921fcc727f0be90e; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/models.py=c8e95e034c07093dd87e3e624777266df9794ce0bf6c8f85167fc8d83421fc73; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/policy.py=7756c8a164f43579fc4474d94e77bb348dbfca08f1ece766bc8af692294913bd; CentralDark-Core/apps/modulos/fixed-point-fabric/src/centraldark_fixed_point/probes/screenpipe.py=9be9665fc66215597253337f6695d63d928d7919af69e64236291ad6794991d8; CentralDark-Core/apps/modulos/fixed-point-fabric/tests/test_grok_build_adapter.py=840267b47d14bc69313dc5dc5e53d27e5afb49e24fe45add4366dfea14f9cf66; CentralDark-Core/apps/modulos/fixed-point-fabric/tests/test_history_resilience.py=571bb805f5ae18b5d3dd2809d01c21c57e5def5042b5ed8cba20961a34a7f10e"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52872951147/job/163683030977"
+STATUS: "APROVADO focal, PENDENTE global/MAIN"
+DEPENDENCIAS: "Python >=3.11 do módulo, Ruff 0.15.22, Node self-test local."
+ULTIMO_PASS: "28+6 casos focais e lint zero no módulo."
+NEXT_CURSOR: "Continuar cone próprio por causa; gates globais permanecem."
+FIXED_POINT: "PENDENTE validação global, publicação e runtime."
+~~~
