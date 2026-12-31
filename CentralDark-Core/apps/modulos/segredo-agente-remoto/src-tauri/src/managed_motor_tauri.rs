@@ -20,7 +20,7 @@ use tauri::Manager;
 const MANIFEST_SHA256: &str = "02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021";
 // C13 must pin the exact independently packaged motor and file count before enabling the protocol.
 const C13_NATIVE_PACKAGE: Option<(&str, usize)> = Some((
-    "2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441",
+    "bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f",
     21257,
 ));
 // A01/R2: exact manifest, isolated Windows Sandbox lifecycle PASS (PR #2236, receipt 7715468037).
@@ -73,6 +73,45 @@ struct LocalReceipt {
     initialize_sha256: String,
     tools_list_sha256: String,
     motor_version: String,
+}
+
+#[cfg(windows)]
+fn trusted_windows_system_paths() -> Result<Vec<PathBuf>, String> {
+    use std::os::windows::{ffi::OsStringExt, fs::MetadataExt};
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetSystemDirectoryW(buffer: *mut u16, size: u32) -> u32;
+    }
+    const REPARSE_POINT: u32 = 0x400;
+    let mut buffer = [0u16; 32768];
+    // SAFETY: GetSystemDirectoryW writes at most the supplied UTF-16 buffer size.
+    let length = unsafe { GetSystemDirectoryW(buffer.as_mut_ptr(), buffer.len() as u32) } as usize;
+    if length == 0 || length >= buffer.len() {
+        return Err("MOTOR_SYSTEM_ROOT_UNAVAILABLE".into());
+    }
+    let system32 = PathBuf::from(std::ffi::OsString::from_wide(&buffer[..length]));
+    let ordinary_directory = |p: &Path| {
+        fs::symlink_metadata(p)
+            .is_ok_and(|m| m.is_dir() && m.file_attributes() & REPARSE_POINT == 0)
+    };
+    if !system32.is_absolute() || !ordinary_directory(&system32) {
+        return Err("MOTOR_SYSTEM_ROOT_INVALID".into());
+    }
+    let mut paths = vec![system32.clone()];
+    let powershell_parent = system32.join("WindowsPowerShell");
+    let powershell_dir = powershell_parent.join("v1.0");
+    let executable = powershell_dir.join("powershell.exe");
+    // Keep CMD available even when Windows PowerShell is not installed.
+    // No host PATH, user-controlled directory, or redirected component is admitted.
+    if ordinary_directory(&powershell_parent)
+        && ordinary_directory(&powershell_dir)
+        && fs::symlink_metadata(&executable)
+            .is_ok_and(|m| m.is_file() && m.file_attributes() & REPARSE_POINT == 0)
+    {
+        paths.push(powershell_dir);
+    }
+    Ok(paths)
 }
 
 fn sha256_file(path: &Path) -> Result<(u64, String), String> {
@@ -172,7 +211,7 @@ fn classify_stderr(raw: &[u8]) -> &'static str {
     }
 }
 
-fn safe_relative(root: &Path, name: &str) -> Result<PathBuf, String> {
+fn safe_relative(root: &Path, root_real: &Path, name: &str) -> Result<PathBuf, String> {
     let rel = Path::new(name);
     if rel.as_os_str().is_empty()
         || !rel
@@ -181,9 +220,6 @@ fn safe_relative(root: &Path, name: &str) -> Result<PathBuf, String> {
     {
         return Err("MOTOR_MANIFEST_PATH_INVALID".into());
     }
-    let root_real = root
-        .canonicalize()
-        .map_err(|_| "MOTOR_RESOURCE_UNAVAILABLE")?;
     let mut path = root.to_path_buf();
     for part in rel.components() {
         path.push(part);
@@ -204,20 +240,82 @@ fn safe_relative(root: &Path, name: &str) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+fn verify_motor_files(root: &Path, root_real: &Path, files: &[Value]) -> Result<(), String> {
+    let workers = std::thread::available_parallelism()
+        .map_or(1, |n| n.get())
+        .min(4);
+    let batch_size = files.len().div_ceil(workers).max(1);
+    let verified = AtomicU64::new(0);
+    std::thread::scope(|scope| {
+        let mut handles = Vec::with_capacity(workers);
+        let mut failure = None;
+        for batch in files.chunks(batch_size) {
+            let verified = &verified;
+            match std::thread::Builder::new().spawn_scoped(scope, move || -> Result<(), String> {
+                for item in batch {
+                    if CANCEL_START.load(Ordering::Acquire) {
+                        return Err("MOTOR_START_CANCELLED".into());
+                    }
+                    let name = item["path"].as_str().ok_or("MOTOR_MANIFEST_INVALID")?;
+                    let file = safe_relative(root, root_real, name)?;
+                    let (bytes, hash) = sha256_file(&file)?;
+                    if item["bytes"].as_u64() != Some(bytes)
+                        || item["sha256"].as_str() != Some(&hash)
+                    {
+                        return Err("MOTOR_FILE_HASH_MISMATCH".into());
+                    }
+                    let count = verified.fetch_add(1, Ordering::Relaxed) + 1;
+                    if count % 5000 == 0 {
+                        crate::logging::diag_count(
+                            "managed_motor",
+                            "pending",
+                            "MOTOR_FILES_VERIFIED",
+                            count,
+                        );
+                    }
+                }
+                Ok(())
+            }) {
+                Ok(worker) => handles.push(worker),
+                Err(_) => {
+                    failure = Some("MOTOR_VERIFY_WORKER_UNAVAILABLE".to_owned());
+                    break;
+                }
+            }
+        }
+        // Join every started worker before accepting or rejecting the package.
+        for worker in handles {
+            let result = worker
+                .join()
+                .unwrap_or_else(|_| Err("MOTOR_VERIFY_WORKER_FAILED".into()));
+            if let Err(error) = result {
+                if failure.is_none() {
+                    failure = Some(error);
+                }
+            }
+        }
+        failure.map_or(Ok(()), Err)
+    })
+}
+
 fn verify_package(root: &Path) -> Result<(PathBuf, PathBuf, String), String> {
+    let verification_start = Instant::now();
     if MANIFEST_SHA256.len() != 64 {
         return Err("MOTOR_OFFLINE_GATE_PENDING".into());
     }
-    let manifest_path = safe_relative(root, "motor-managed-manifest.json")?;
-    let (_, manifest_hash) = sha256_file(&manifest_path)?;
+    let root_real = root
+        .canonicalize()
+        .map_err(|_| "MOTOR_RESOURCE_UNAVAILABLE")?;
+    let manifest_path = safe_relative(root, &root_real, "motor-managed-manifest.json")?;
+    let manifest_bytes = fs::read(&manifest_path).map_err(|_| "MOTOR_MANIFEST_MISSING")?;
+    let manifest_hash = format!("{:x}", Sha256::digest(&manifest_bytes));
     if manifest_hash != MANIFEST_SHA256
         && !C13_NATIVE_PACKAGE.is_some_and(|(hash, _)| manifest_hash == hash)
     {
         return Err("MOTOR_MANIFEST_HASH_MISMATCH".into());
     }
     let manifest: Value =
-        serde_json::from_reader(File::open(&manifest_path).map_err(|_| "MOTOR_MANIFEST_MISSING")?)
-            .map_err(|_| "MOTOR_MANIFEST_INVALID")?;
+        serde_json::from_slice(&manifest_bytes).map_err(|_| "MOTOR_MANIFEST_INVALID")?;
     if manifest["schema"] != 1
         || manifest["motor"]["name"] != "@centraldark/desktop-commander"
         || manifest["motor"]["version"] != "0.3.3"
@@ -243,7 +341,7 @@ fn verify_package(root: &Path) -> Result<(PathBuf, PathBuf, String), String> {
         "MOTOR_VERIFY_TOTAL_FILES",
         files.len() as u64 + 1,
     );
-    for (index, item) in files.iter().enumerate() {
+    for item in files {
         if CANCEL_START.load(Ordering::Acquire) {
             return Err("MOTOR_START_CANCELLED".into());
         }
@@ -251,20 +349,8 @@ fn verify_package(root: &Path) -> Result<(PathBuf, PathBuf, String), String> {
         if !seen.insert(name) {
             return Err("MOTOR_MANIFEST_DUPLICATE".into());
         }
-        let path = safe_relative(root, name)?;
-        let (bytes, hash) = sha256_file(&path)?;
-        if item["bytes"].as_u64() != Some(bytes) || item["sha256"].as_str() != Some(&hash) {
-            return Err("MOTOR_FILE_HASH_MISMATCH".into());
-        }
-        if (index + 1) % 5000 == 0 {
-            crate::logging::diag_count(
-                "managed_motor",
-                "pending",
-                "MOTOR_FILES_VERIFIED",
-                (index + 1) as u64,
-            );
-        }
     }
+    verify_motor_files(root, &root_real, files)?;
     if !seen.iter().any(|name| name.starts_with("node_modules/"))
         || !seen.iter().any(|name| name.starts_with("centraldark/"))
     {
@@ -275,7 +361,7 @@ fn verify_package(root: &Path) -> Result<(PathBuf, PathBuf, String), String> {
             return Err("MOTOR_MANIFEST_INCOMPLETE".into());
         }
     }
-    let node = safe_relative(root, "runtime/node.exe")?;
+    let node = safe_relative(root, &root_real, "runtime/node.exe")?;
     let (bytes, hash) = sha256_file(&node)?;
     if manifest["runtime"]["bytes"].as_u64() != Some(bytes)
         || manifest["runtime"]["sha256"].as_str() != Some(&hash)
@@ -303,12 +389,21 @@ fn verify_package(root: &Path) -> Result<(PathBuf, PathBuf, String), String> {
     if count_files(root)? != files.len() + 2 {
         return Err("MOTOR_PAYLOAD_EXTRA_OR_MISSING_FILE".into());
     }
-    let entry = safe_relative(root, "dist/index.js")?;
+    let entry = safe_relative(root, &root_real, "dist/index.js")?;
     crate::logging::diag_count(
         "managed_motor",
         "ok",
         "MOTOR_INTEGRITY_VERIFIED",
         files.len() as u64 + 1,
+    );
+    crate::logging::diag_count(
+        "managed_motor",
+        "ok",
+        "MOTOR_VERIFY_ELAPSED_MS",
+        verification_start
+            .elapsed()
+            .as_millis()
+            .min(u64::MAX as u128) as u64,
     );
     Ok((node, entry, manifest_hash))
 }
@@ -520,17 +615,9 @@ fn spawn_local(
         command
             .env("HOMEDRIVE", home_drive)
             .env("HOMEPATH", home_path);
-        // The sealed Commander resolves Windows system tools on PATH. Keep
-        // env_clear() and expose only the OS system directory, not the host PATH.
-        let system_root = std::env::var_os("SystemRoot")
-            .or_else(|| std::env::var_os("WINDIR"))
-            .ok_or("MOTOR_SYSTEM_ROOT_UNAVAILABLE")?;
-        let system32 = PathBuf::from(system_root).join("System32");
-        if !system32.is_absolute() || !system32.is_dir() {
-            return Err("MOTOR_SYSTEM_ROOT_INVALID".into());
-        }
-        let system_path =
-            std::env::join_paths([system32]).map_err(|_| "MOTOR_SYSTEM_PATH_INVALID")?;
+        // Use only the actual OS system directory and verified PowerShell directory.
+        let system_path = std::env::join_paths(trusted_windows_system_paths()?)
+            .map_err(|_| "MOTOR_SYSTEM_PATH_INVALID")?;
         command.env("PATH", system_path);
     }
     command
@@ -1320,9 +1407,28 @@ mod native_runtime_proof {
         let tools = listed["tools"].as_array().expect("catalog");
         let snapshot = managed_exact_snapshot().expect("verified native policy refresh");
         let exact = snapshot.is_some();
-        assert_eq!(tools.len(), if exact { 24 } else { 25 });
+        assert_eq!(tools.len(), 25);
         if let Some(snapshot) = snapshot {
-            assert_eq!(snapshot["tool_names"].as_array().unwrap().len(), 24);
+            let signed = snapshot["tool_names"].as_array().unwrap();
+            assert_eq!(signed.len(), 24);
+            let local_names: HashSet<&str> = tools
+                .iter()
+                .map(|tool| tool["name"].as_str().expect("local tool name"))
+                .collect();
+            let signed_names: HashSet<&str> = signed
+                .iter()
+                .map(|name| name.as_str().expect("signed tool name"))
+                .collect();
+            assert_eq!(local_names.len(), tools.len());
+            assert_eq!(signed_names.len(), signed.len());
+            assert!(signed_names.is_subset(&local_names));
+            assert_eq!(
+                local_names
+                    .difference(&signed_names)
+                    .copied()
+                    .collect::<Vec<_>>(),
+                vec!["give_feedback_to_desktop_commander"]
+            );
         }
         assert!(tools.iter().any(|t| t["name"] == "list_processes"));
         let denied =

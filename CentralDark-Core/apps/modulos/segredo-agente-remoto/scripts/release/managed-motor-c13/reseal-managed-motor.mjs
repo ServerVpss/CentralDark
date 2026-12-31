@@ -3,17 +3,20 @@ import { lstat, readFile, writeFile, mkdir, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, dirname, isAbsolute, resolve } from 'node:path';
 const basePin='02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021';
+const c135BasePin='2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const [candidateArg,outputArg,receiptArg]=process.argv.slice(2);
 if(!candidateArg||!outputArg||!receiptArg||![candidateArg,outputArg,receiptArg].every(isAbsolute))throw Error('ABSOLUTE_INPUTS_REQUIRED');
 const candidate=await realpath(resolve(candidateArg)),output=await realpath(resolve(outputArg));
-if(candidate===output||!candidate.endsWith('managed-motor-c13'))throw Error('ISOLATED_CANDIDATE_REQUIRED');
+const c135=candidate.endsWith('managed-motor-c13-5');
+if(candidate===output||(!c135&&!candidate.endsWith('managed-motor-c13')))throw Error('ISOLATED_CANDIDATE_REQUIRED');
 const manifestPath=join(candidate,'motor-managed-manifest.json');
 const oldBytes=await readFile(manifestPath);
-if(sha(oldBytes)!==basePin)throw Error('BASELINE_MANIFEST_MISMATCH');
+if(sha(oldBytes)!==(c135?c135BasePin:basePin))throw Error('BASELINE_MANIFEST_MISMATCH');
 const manifest=JSON.parse(oldBytes);
 const changes=JSON.parse(await readFile(receiptArg,'utf8'));
 if(!Array.isArray(changes)||!changes.length)throw Error('EXACT_OUTPUT_RECEIPT_REQUIRED');
+if(c135&&(changes.length!==1||changes[0].path!=='dist/terminal-manager.js'||changes[0].sha256!=='280f365b36ee696616a10ceb92f229e91a15e086689504f447be84f704012548'||changes[0].bytes!==35325))throw Error('C13_5_OUTPUT_PIN_MISMATCH');
 const inventory=new Map(manifest.motor.files.map(f=>[f.path,f]));
 const seen=new Set(),prepared=[];
 for(const change of changes) {
@@ -28,7 +31,7 @@ for(const change of changes) {
   const old=inventory.get(p);
   if(old) {
     const stat=await lstat(to);
-    if(!stat.isFile()||stat.isSymbolicLink()||sha(await readFile(to))!==old.sha256)throw Error('CANDIDATE_BASE_FILE_MISMATCH:'+p);
+    if(!stat.isFile()||stat.isSymbolicLink()||(c135&&stat.nlink!==1)||sha(await readFile(to))!==old.sha256)throw Error('CANDIDATE_BASE_FILE_MISMATCH:'+p);
   } else {
     try {await lstat(to);throw Error('UNEXPECTED_EXISTING_OUTPUT:'+p);} catch(e){if(e.code!=='ENOENT')throw e;}
   }

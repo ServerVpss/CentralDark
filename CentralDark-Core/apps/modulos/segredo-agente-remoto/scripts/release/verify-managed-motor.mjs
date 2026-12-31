@@ -7,12 +7,15 @@ const PIN = Object.freeze({
   source:'ServerVpss/CentralDarkDesktopCommanderMCP', tag:'plugin-v0.1.5',
   commit:'7d41836afcd6758c4c6b302699e4768563b5de02',
   name:'@centraldark/desktop-commander', version:'0.3.3',
-  manifestSha256:'2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441',
+  manifestSha256:'bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f',
   runtimeSha256:'b48b0224081224cda1f49374e2fc63d143041ade51754f0cc6608fe8510ba29e',
   runtimeVersion:'v26.5.1', motorFiles:21257,
   baselineManifestSha256:'02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021',
   sourcePatchSha256:'fb7e04dcda721f56fc2b9b70e81dd028ac29acab9f34b8bffe3f5022d82eb0b8',
   outputReceiptSha256:'1747939d35969ab3de6f5ccf83e03c485551948c1bf25af5c4c18ab23d59ba01',
+  c135BaseManifestSha256:'2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441',
+  c135SourcePatchSha256:'4a7ae7d22ea6adcfa1f125da4beab9ca9beba4ad2ba94a0c6349da9dd170d698',
+  c135OutputReceiptSha256:'d2d0ad78560167fa3a4f54db1959334246ecb20cc33bd3d7c18176ca1baaa623',
 });
 const manifestName='motor-managed-manifest.json';
 const sha = data => createHash('sha256').update(data).digest('hex');

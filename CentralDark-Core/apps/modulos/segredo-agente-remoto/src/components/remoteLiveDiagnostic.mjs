@@ -1,7 +1,7 @@
 // Presentation only: decode actual, sanitized native events. Do not synthesize readiness.
 const stageNames = {
   startup: "Segredo Agente Remoto", managed_motor: "CentralDark Desktop Commander", native_runtime: "Tauri / Rust",
-  remote_executor: "Executor Casa", window_listener: "Janela nativa", window_status: "Janela nativa", window_maximize: "Janela nativa",
+  exact_call: "Executor Casa", exact_call_preflight: "Executor Casa", remote_executor: "Executor Casa", window_listener: "Janela nativa", window_status: "Janela nativa", window_maximize: "Janela nativa",
   vault: "Cofre DPAPI", vault_ipc: "Cofre DPAPI", session_restore: "Sessão CentralDark",
   supabase_auth: "Supabase Auth", device_vault: "Cofre do dispositivo", pairing: "Pareamento Commander",
   pairing_start: "Pareamento Commander", pairing_approval: "Pareamento Commander", pairing_ipc: "Pareamento Commander",
@@ -24,6 +24,7 @@ const steps = {
   MOTOR_STARTING: ["CentralDark Desktop Commander", "Iniciando motor local"],
   MOTOR_VERIFY_TOTAL_FILES: ["CentralDark Desktop Commander", "Verificando integridade do pacote"],
   MOTOR_FILES_VERIFIED: ["CentralDark Desktop Commander", "Arquivos verificados"],
+  MOTOR_VERIFY_ELAPSED_MS: ["CentralDark Desktop Commander", "Tempo de verificação do pacote"],
   MOTOR_INTEGRITY_VERIFIED: ["CentralDark Desktop Commander", "Integridade do pacote confirmada"],
   MOTOR_PATH_VERBATIM_STRIPPED: ["CentralDark Desktop Commander", "Preparando caminho do executável"],
   MOTOR_CHILD_STARTED_PID: ["CentralDark Desktop Commander", "Processo nativo iniciado"],
@@ -55,6 +56,13 @@ const steps = {
   SUBSCRIBED: ["Supabase Realtime", "Canal de notificações inscrito"],
   STATUS_STALE: ["Monitor de saúde", "Atualização de estado pendente"],
   QUEUE_RECEIPT_PENDING: ["Executor Casa", "Aguardando confirmação da fila"],
+  EXACT_CALL_PREFLIGHT_VERIFIED: ["Executor Casa", "Validação da chamada confirmada"],
+  EXACT_CLAIM_VERIFIED: ["Executor Casa", "Chamada autorizada e reservada"],
+  EXACT_EXECUTION_STARTED: ["Executor Casa", "Executando chamada"],
+  EXACT_EXECUTION_MS: ["Executor Casa", "Execução local concluída"],
+  EXACT_EXECUTION_FAILED_MS: ["Executor Casa", "Execução local falhou"],
+  EXACT_TERMINAL_ACKNOWLEDGED: ["Commander API", "Recibo de execução confirmado"],
+  REMOTE_TERMINAL_RECEIPT_UNCERTAIN: ["Commander API", "Recibo não confirmado"],
   TERMINAL_RECEIPT_ACCEPTED: ["Executor Casa", "Recibo de leitura confirmado pela API"],
   TERMINAL_FAILURE_ACCEPTED: ["Executor Casa", "Falha de execução confirmada pela API"],
   ACTION_FAILURE_UNCLASSIFIED: [null, "Ação retornou erro; ver diagnóstico original"],
@@ -101,6 +109,7 @@ export function presentLiveDiagnostic(message,total) {
   if (code==="MOTOR_VERIFY_TOTAL_FILES" && count!==null) detail += " · " + number(count) + " arquivos";
   else if (code==="MOTOR_FILES_VERIFIED" && count!==null) detail += " · " + number(count) + (Number.isSafeInteger(total)&&total>=count ? "/" + number(total) + " (" + Math.floor(count/total*100) + "%)" : "");
   else if (code==="MOTOR_INTEGRITY_VERIFIED" && count!==null) detail += " · " + number(count) + " arquivos";
+  else if (["MOTOR_VERIFY_ELAPSED_MS", "EXACT_EXECUTION_MS", "EXACT_EXECUTION_FAILED_MS"].includes(code) && count!==null) detail += " · " + number(count) + " ms";
   else if (code==="MOTOR_CHILD_STARTED_PID" && count!==null) detail += " · PID " + count;
   else if (code==="MCP_TOOLS_LIST_VERIFIED" && count!==null) detail += " · " + number(count) + " ferramentas";
   else if (code==="OVERLAYS_READY" && count!==null) detail += " · " + number(count) + " monitores";

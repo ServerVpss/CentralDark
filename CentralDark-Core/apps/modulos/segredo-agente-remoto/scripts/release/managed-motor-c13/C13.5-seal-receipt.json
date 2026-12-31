@@ -1,0 +1,72 @@
+{
+  "baselineManifestSha256": "2eb45353e94fb85e13029975e02b81968fb7cc6271e6c9b0ea9cb5eabdd8c441",
+  "manifestSha256": "bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f",
+  "motorFiles": 21257,
+  "verifiedFiles": 21258,
+  "totalFiles": 21259,
+  "sourcePatchSha256": "4a7ae7d22ea6adcfa1f125da4beab9ca9beba4ad2ba94a0c6349da9dd170d698",
+  "outputReceiptSha256": "d2d0ad78560167fa3a4f54db1959334246ecb20cc33bd3d7c18176ca1baaa623",
+  "delta": [
+    {
+      "path": "dist/terminal-manager.js",
+      "oldSha256": "235d03d616791bdee28e60656649a85475e4638226e3a5b39538703f5397c988",
+      "newSha256": "280f365b36ee696616a10ceb92f229e91a15e086689504f447be84f704012548",
+      "bytes": 35325
+    }
+  ],
+  "upstream": {
+    "repository": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+    "reference": "43c8bbe2",
+    "license": "MIT"
+  },
+  "proof": {
+    "sourceReproduced": true,
+    "compiler": "5.8.3",
+    "runtime": "Node v26.5.1",
+    "nativeFullIntegrity": true,
+    "independentJsFullIntegrity": true,
+    "hashMismatchDenied": true,
+    "cancelDenied": true,
+    "fullIntegrityBenchmark": {
+      "baselineMs": 125567,
+      "candidateMs": 110189,
+      "method": "one paired debug Rust benchmark; all entries and runtime hashed, concurrent workload, no app startup claim"
+    },
+    "utf8ActualProcess": {
+      "baselineCorrupt": true,
+      "candidateExact": true,
+      "stdout": true,
+      "stderr": true,
+      "pagination": true
+    },
+    "powershellTrustedOSPath": true,
+    "powershellInteraction": true,
+    "blockedCommandDenied": true,
+    "untrustedShellDenied": true,
+    "searchActiveStop": true,
+    "searchPagination": true,
+    "crossOwnerDenied": true,
+    "nativeProtocol": {
+      "catalogCount": 24,
+      "bootstrapHmac": true,
+      "preflightHmac": true,
+      "negativeChecks": 6,
+      "nonJsonStdout": 0
+    },
+    "nativeCargoCheck": true,
+    "frontendBuild": true,
+    "diagnosticAssertions": 7,
+    "nativeBuildSha256": "10b1c489d9c2802d56c6c4951247c09c6734a34f05ba0c3d60771c83a5f3d505",
+    "nativeTests": {
+      "correctedCatalogTest": "25 local; 24 signed; difference feedback only",
+      "initialPass": 55,
+      "focalCounterproofSeconds": 28.97,
+      "focalCounterproofFailed": 0,
+      "focalCounterproofPass": 2,
+      "sandboxTasklistCounterproofMs": 853,
+      "initialFailed": 2,
+      "combinedValidated": 57
+    }
+  },
+  "deployment": "PENDING; C13.4 remains live and 24 remote tools already proved; no C13.5 live claim."
+}

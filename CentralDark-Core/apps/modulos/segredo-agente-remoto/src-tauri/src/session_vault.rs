@@ -1560,6 +1560,7 @@ async fn execute_exact_call(
         exact_now()?,
     )?;
     let claim_id = claim["claim_id"].as_str().ok_or("CLAIM_MISMATCH")?;
+    crate::logging::diag("exact_call", "ok", "EXACT_CLAIM_VERIFIED");
     // Persist one-use execution marker before the process sends the real RPC.
     // Never retry uncertain effects, even after app restart.
     let mut saved = auth.clone();
@@ -1582,6 +1583,8 @@ async fn execute_exact_call(
     if read_effect {
         clear_last_remote_read();
     }
+    let execution_start = std::time::Instant::now();
+    crate::logging::diag("exact_call", "start", "EXACT_EXECUTION_STARTED");
     let effect = tauri::async_runtime::spawn_blocking(move || {
         crate::managed_motor_tauri::managed_exact_dispatch(&dispatch)
     })
@@ -1596,6 +1599,17 @@ async fn execute_exact_call(
             None,
         ),
     };
+    let succeeded = terminal["status"] == "completed";
+    crate::logging::diag_count(
+        "exact_call",
+        if succeeded { "ok" } else { "error" },
+        if succeeded {
+            "EXACT_EXECUTION_MS"
+        } else {
+            "EXACT_EXECUTION_FAILED_MS"
+        },
+        execution_start.elapsed().as_millis().min(u64::MAX as u128) as u64,
+    );
     let mut accepted = false;
     for _ in 0..2 {
         if exact_call_post(client, origin, token, id, "finish", &terminal)
@@ -1607,8 +1621,10 @@ async fn execute_exact_call(
         }
     }
     if !accepted {
+        crate::logging::diag("exact_call", "error", "REMOTE_TERMINAL_RECEIPT_UNCERTAIN");
         return Err("REMOTE_TERMINAL_RECEIPT_UNCERTAIN".into());
     }
+    crate::logging::diag("exact_call", "ok", "EXACT_TERMINAL_ACKNOWLEDGED");
     // Server terminal ack makes this claim forever nonexecutable; remove only the
     // exact acknowledged journal marker. The atomic SQL claim also rejects replay.
     if let Some(j) = saved["exact_claim_journal"].as_array_mut() {
