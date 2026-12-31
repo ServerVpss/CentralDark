@@ -1162,6 +1162,134 @@ fn project_remote_read(result: &mut Value) {
 
 // Expanded protocol inspection uses existing verified heartbeat/owner,
 // opaque bearer and pairing lock. No grant or effect is synthesized.
+// Static allowlist only; never log remote arguments, paths, IDs, or tokens.
+fn exact_http_code(status: u16) -> &'static str {
+    match status {
+        400 => "EXACT_QUEUE_HTTP_400",
+        401 => "EXACT_QUEUE_HTTP_401",
+        403 => "EXACT_QUEUE_HTTP_403",
+        404 => "EXACT_QUEUE_HTTP_404",
+        409 => "EXACT_QUEUE_HTTP_409",
+        410 => "EXACT_QUEUE_HTTP_410",
+        429 => "EXACT_QUEUE_HTTP_429",
+        500..=599 => "EXACT_QUEUE_HTTP_5XX",
+        _ => "EXACT_QUEUE_HTTP_REJECTED",
+    }
+}
+fn safe_exact_queue_code(code: &str) -> &str {
+    match code {
+        "EXACT_QUEUE_UNAVAILABLE"
+        | "EXACT_QUEUE_INVALID"
+        | "EXACT_QUEUE_RESPONSE_TOO_LARGE"
+        | "EXACT_QUEUE_HTTP_400"
+        | "EXACT_QUEUE_HTTP_401"
+        | "EXACT_QUEUE_HTTP_403"
+        | "EXACT_QUEUE_HTTP_404"
+        | "EXACT_QUEUE_HTTP_409"
+        | "EXACT_QUEUE_HTTP_410"
+        | "EXACT_QUEUE_HTTP_429"
+        | "EXACT_QUEUE_HTTP_5XX"
+        | "EXACT_QUEUE_HTTP_REJECTED"
+        | "EXACT_QUEUE_NOT_READY"
+        | "EXACT_QUEUE_ID_INVALID"
+        | "EXACT_QUEUE_TOOL_MISMATCH"
+        | "EXACT_QUEUE_IDENTITY_MISMATCH"
+        | "EXACT_QUEUE_CLOCK_INVALID"
+        | "EXACT_CONFIRM_UNCERTAIN"
+        | "EXACT_CALL_UNCERTAIN"
+        | "EXACT_DECISION_UNVERIFIED"
+        | "NATIVE_GRANT_DURATION_INVALID"
+        | "NATIVE_GRANT_BINDING_MISMATCH"
+        | "NATIVE_SESSION_BINDING_MISMATCH"
+        | "NATIVE_CHANNEL_UNVERIFIED"
+        | "NATIVE_POLICY_SET_MISMATCH"
+        | "NATIVE_GRANT_PROOF_REQUIRED"
+        | "NATIVE_BOUNDARY_INVALID"
+        | "LOCAL_ENROLLMENT_REQUIRED"
+        | "LOCAL_TOOL_ENROLLMENT_REQUIRED"
+        | "PROPOSAL_IDENTITY_MISMATCH"
+        | "PROPOSAL_POLICY_MISMATCH"
+        | "CALL_PROPOSAL_INVALID"
+        | "TOOLSET_PROPOSAL_INVALID"
+        | "DIGEST_MISMATCH"
+        | "CANONICAL_JSON_INVALID"
+        | "CANONICAL_JSON_MISMATCH"
+        | "SCHEMA_INVALID"
+        | "NATIVE_PREFLIGHT_DENIED"
+        | "NATIVE_PREFLIGHT_UNVERIFIED"
+        | "NATIVE_TARGET_DENIED"
+        | "NATIVE_PREFLIGHT_BINDING_INVALID"
+        | "NATIVE_PREFLIGHT_MAC_INVALID"
+        | "NATIVE_PREFLIGHT_RESPONSE_INVALID"
+        | "NATIVE_PREFLIGHT_INVALID"
+        | "NATIVE_RECEIPT_BINDING_INVALID"
+        | "MOTOR_RPC_TASK_FAILED"
+        | "MOTOR_RPC_NOT_READY"
+        | "MOTOR_HANDSHAKE_REJECTED"
+        | "MOTOR_HANDSHAKE_TIMEOUT"
+        | "MOTOR_HANDSHAKE_NO_RESPONSE"
+        | "DEVICE_TOKEN_MISSING"
+        | "DEVICE_OWNER_PROOF_UNAVAILABLE"
+        | "DEVICE_ID_MISSING"
+        | "MCP_AUTHORITY_UNVERIFIED"
+        | "MCP_HTTP_CLIENT_UNAVAILABLE"
+        | "REMOTE_QUEUE_REQUEST_UNAVAILABLE"
+        | "REMOTE_QUEUE_NOT_READY"
+        | "REMOTE_QUEUE_RESPONSE_INVALID"
+        | "REMOTE_QUEUE_CLOCK_INVALID"
+        | "REMOTE_QUEUE_CLAIM_INVALID"
+        | "REMOTE_TERMINAL_RECEIPT_UNCERTAIN"
+        | "URL_POLICY_REQUIRED"
+        | "EXACT_TEXT_EDIT_REQUIRED"
+        | "PDF_LOCAL_MODIFICATION_REQUIRED"
+        | "PDF_LOCAL_SOURCE_REQUIRED"
+        | "CONFIG_FIELD_DENIED"
+        | "SESSION_NOT_OWNED"
+        | "VIRTUAL_NODE_DENIED"
+        | "COMMAND_POLICY_DENIED"
+        | "INPUT_POLICY_DENIED"
+        | "OPERATION_NOT_READY" => code,
+        _ => "EXACT_QUEUE_UNCLASSIFIED",
+    }
+}
+fn signed_target_denial(proof: &Value) -> &'static str {
+    match proof.get("reason").and_then(Value::as_str) {
+        Some("SCHEMA_INVALID") => "SCHEMA_INVALID",
+        Some("URL_POLICY_REQUIRED") => "URL_POLICY_REQUIRED",
+        Some("EXACT_TEXT_EDIT_REQUIRED") => "EXACT_TEXT_EDIT_REQUIRED",
+        Some("PDF_LOCAL_MODIFICATION_REQUIRED") => "PDF_LOCAL_MODIFICATION_REQUIRED",
+        Some("PDF_LOCAL_SOURCE_REQUIRED") => "PDF_LOCAL_SOURCE_REQUIRED",
+        Some("CONFIG_FIELD_DENIED") => "CONFIG_FIELD_DENIED",
+        Some("SESSION_NOT_OWNED") => "SESSION_NOT_OWNED",
+        Some("VIRTUAL_NODE_DENIED") => "VIRTUAL_NODE_DENIED",
+        Some("COMMAND_POLICY_DENIED") => "COMMAND_POLICY_DENIED",
+        Some("INPUT_POLICY_DENIED") => "INPUT_POLICY_DENIED",
+        Some("OPERATION_NOT_READY") => "OPERATION_NOT_READY",
+        _ => "NATIVE_TARGET_DENIED",
+    }
+}
+#[cfg(test)]
+#[test]
+fn exact_queue_diagnostic_is_static_and_bounded() {
+    assert_eq!(exact_http_code(403), "EXACT_QUEUE_HTTP_403");
+    assert_eq!(exact_http_code(503), "EXACT_QUEUE_HTTP_5XX");
+    assert_eq!(
+        safe_exact_queue_code("NATIVE_PREFLIGHT_DENIED"),
+        "NATIVE_PREFLIGHT_DENIED"
+    );
+    assert_eq!(
+        safe_exact_queue_code("C:\\secret\\token"),
+        "EXACT_QUEUE_UNCLASSIFIED"
+    );
+    assert_eq!(
+        signed_target_denial(&json!({"reason":"COMMAND_POLICY_DENIED"})),
+        "COMMAND_POLICY_DENIED"
+    );
+    assert_eq!(
+        signed_target_denial(&json!({"reason":"C:\\secret\\token"})),
+        "NATIVE_TARGET_DENIED"
+    );
+}
 async fn exact_device_get(
     client: &reqwest::Client,
     origin: &str,
@@ -1179,7 +1307,7 @@ async fn exact_device_get(
         .await
         .map_err(|_| "EXACT_QUEUE_UNAVAILABLE")?;
     if !response.status().is_success() {
-        return Err("EXACT_QUEUE_UNAVAILABLE".into());
+        return Err(exact_http_code(response.status().as_u16()).into());
     }
     let mut bytes = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| "EXACT_QUEUE_INVALID")? {
@@ -1317,6 +1445,9 @@ async fn prepare_exact_call(
     })
     .await
     .map_err(|_| "MOTOR_RPC_TASK_FAILED")??;
+    if proof["ok"] == false {
+        return Err(signed_target_denial(&proof).into());
+    }
     if !res.preflight_result_matches(&proof, exact_now()?) {
         return Err("NATIVE_PREFLIGHT_DENIED".into());
     }
@@ -1330,6 +1461,47 @@ fn terminal_exact_success(value: &Value) -> bool {
         && value.get("content").and_then(Value::as_array).is_some()
         && serde_json::to_vec(value).is_ok_and(|b| b.len() <= 524288)
 }
+// Only a successful read with an acknowledged terminal result from the same
+// live child boot may project a new read receipt. Claim/heartbeat alone never
+// proves execution; a write or a stale/error/uncertain result cannot set it.
+fn accepted_same_read_boot<T: Copy + Eq>(
+    read_effect: bool,
+    terminal_ack: bool,
+    completed: Option<T>,
+    current: Option<T>,
+) -> Option<T> {
+    if read_effect && terminal_ack && completed.is_some() && completed == current {
+        completed
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn exact_read_receipt_requires_terminal_ack_and_current_boot() {
+    assert_eq!(
+        accepted_same_read_boot(true, true, Some(1u64), Some(1)),
+        Some(1)
+    );
+    assert_eq!(
+        accepted_same_read_boot(true, false, Some(1u64), Some(1)),
+        None
+    );
+    assert_eq!(
+        accepted_same_read_boot(false, true, Some(1u64), Some(1)),
+        None
+    );
+    assert_eq!(
+        accepted_same_read_boot(true, true, None::<u64>, Some(1)),
+        None
+    );
+    assert_eq!(
+        accepted_same_read_boot(true, true, Some(1u64), Some(2)),
+        None
+    );
+    assert_eq!(accepted_same_read_boot(true, true, Some(1u64), None), None);
+}
 async fn execute_exact_call(
     auth: &Value,
     client: &reqwest::Client,
@@ -1340,6 +1512,7 @@ async fn execute_exact_call(
     local_confirmation: bool,
 ) -> Result<Value, String> {
     let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
+    let read_effect = !res.needs_confirmation();
     let proposal = res.proposal();
     let id = proposal["reservation_id"]
         .as_str()
@@ -1406,15 +1579,22 @@ async fn execute_exact_call(
     journal.push(json!({"reservation_id":id,"call_id":call,"claim_id":claim_id,"state":"claimed"}));
     saved["exact_claim_journal"] = json!(journal);
     save_device_auth(&saved)?;
+    if read_effect {
+        clear_last_remote_read();
+    }
     let effect = tauri::async_runtime::spawn_blocking(move || {
         crate::managed_motor_tauri::managed_exact_dispatch(&dispatch)
     })
     .await;
-    let terminal = match effect {
-        Ok(Ok(value)) if terminal_exact_success(&value) => {
-            json!({"claim_id":claim_id,"status":"completed","result":value})
-        }
-        _ => json!({"claim_id":claim_id,"status":"failed","result":Value::Null}),
+    let (terminal, completed_incarnation) = match effect {
+        Ok(Ok((value, incarnation))) if terminal_exact_success(&value) => (
+            json!({"claim_id":claim_id,"status":"completed","result":value}),
+            Some(incarnation),
+        ),
+        _ => (
+            json!({"claim_id":claim_id,"status":"failed","result":Value::Null}),
+            None,
+        ),
     };
     let mut accepted = false;
     for _ in 0..2 {
@@ -1435,6 +1615,28 @@ async fn execute_exact_call(
         j.retain(|e| e["claim_id"] != claim_id);
     }
     save_device_auth(&saved)?;
+    if let Some(incarnation) = accepted_same_read_boot(
+        read_effect,
+        accepted,
+        completed_incarnation,
+        crate::managed_motor_tauri::managed_current_incarnation(),
+    ) {
+        if let (Some(owner), Some(device)) = (
+            auth["owner_user_id"]
+                .as_str()
+                .filter(|id| valid_queue_uuid(id)),
+            auth["device_id"].as_str().filter(|id| valid_queue_uuid(id)),
+        ) {
+            if let Ok(mut entry) = LAST_REMOTE_READ.lock() {
+                *entry = Some(LastRemoteReadReceipt {
+                    owner: owner.to_owned(),
+                    device: device.to_owned(),
+                    incarnation,
+                });
+            }
+            crate::logging::diag("remote_executor", "ok", "TERMINAL_RECEIPT_ACCEPTED");
+        }
+    }
     Ok(json!({"status":if terminal["status"]=="completed"{"COMPLETED"}else{"FAILED"}}))
 }
 #[tauri::command]
@@ -1592,93 +1794,172 @@ async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
     }
     let origin = checked_mcp_origin().await?;
     let client = mcp_client_for(&origin)?;
-    let pending = exact_device_get(&client, &origin, token, "/toolsets/pending").await?;
-    let toolsets = pending
-        .as_array()
-        .filter(|a| a.len() <= 100)
-        .ok_or("EXACT_QUEUE_INVALID")?;
     let mut tool_count = 0;
     let mut toolset_confirmed = false;
-    if let Some(pending) = auth.get("exact_pending_toolset") {
-        let id = pending["consent_id"]
-            .as_str()
-            .filter(|s| valid_queue_uuid(s))
-            .ok_or("EXACT_CONFIRM_UNCERTAIN")?;
-        let proposal = exact_device_get(
-            &client,
-            &origin,
-            token,
-            &format!("/toolsets/{id}/preflight"),
-        )
-        .await?;
-        toolset_confirmed =
-            confirm_prepared_toolset(auth, &client, &origin, token, &proposal, true).await?;
-    }
-    if let Some(first) = toolsets.first() {
-        let id = first["consent_id"]
-            .as_str()
-            .filter(|s| valid_queue_uuid(s))
-            .ok_or("EXACT_QUEUE_ID_INVALID")?;
-        let proposal = exact_device_get(
-            &client,
-            &origin,
-            token,
-            &format!("/toolsets/{id}/preflight"),
-        )
-        .await?;
-        if proposal["client_id"] != first["client_id"] {
-            return Err("EXACT_QUEUE_IDENTITY_MISMATCH".into());
-        }
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|_| "EXACT_QUEUE_CLOCK_INVALID")?
-            .as_millis()
-            .min(u64::MAX as u128) as u64;
-        tool_count =
-            crate::remote_tool_policy::inspect_toolset_proposal(&proposal, id, owner, device, now)?;
-        if proposal["duration"] == "persistent" && auth.get("exact_pending_toolset").is_none() {
-            // Candidate legacy motor has no signed channel: no automatic consent.
-            if let Ok(confirmed) =
-                confirm_prepared_toolset(auth, &client, &origin, token, &proposal, false).await
-            {
-                toolset_confirmed = confirmed;
+    // Separate uncertain/expired toolset reconciliation from existing grants.
+    // Preserve saved intent; do not approve a different consent behind it.
+    let toolsets = match exact_device_get(&client, &origin, token, "/toolsets/pending").await {
+        Ok(v) => match v.as_array().filter(|a| a.len() <= 100) {
+            Some(a) => a.clone(),
+            None => {
+                crate::logging::diag_transition(
+                    "exact_toolset_poll",
+                    "pending",
+                    "EXACT_QUEUE_INVALID",
+                );
+                Vec::new()
             }
+        },
+        Err(error) => {
+            crate::logging::diag_transition(
+                "exact_toolset_poll",
+                "pending",
+                safe_exact_queue_code(&error),
+            );
+            Vec::new()
+        }
+    };
+    if let Some(pending) = auth.get("exact_pending_toolset") {
+        let reconciliation: Result<bool, String> = async {
+            let id = pending["consent_id"]
+                .as_str()
+                .filter(|s| valid_queue_uuid(s))
+                .ok_or("EXACT_CONFIRM_UNCERTAIN")?;
+            let proposal = exact_device_get(
+                &client,
+                &origin,
+                token,
+                &format!("/toolsets/{id}/preflight"),
+            )
+            .await?;
+            confirm_prepared_toolset(auth, &client, &origin, token, &proposal, true).await
+        }
+        .await;
+        match reconciliation {
+            Ok(confirmed) => {
+                toolset_confirmed = confirmed;
+                crate::logging::diag_transition(
+                    "exact_toolset_poll",
+                    "ok",
+                    "EXACT_TOOLSET_CONFIRMED",
+                );
+            }
+            Err(error) => crate::logging::diag_transition(
+                "exact_toolset_poll",
+                "pending",
+                safe_exact_queue_code(&error),
+            ),
+        }
+    } else if let Some(first) = toolsets.first() {
+        let proposed: Result<usize, String> = async {
+            let id = first["consent_id"]
+                .as_str()
+                .filter(|s| valid_queue_uuid(s))
+                .ok_or("EXACT_QUEUE_ID_INVALID")?;
+            let proposal = exact_device_get(
+                &client,
+                &origin,
+                token,
+                &format!("/toolsets/{id}/preflight"),
+            )
+            .await?;
+            if proposal["client_id"] != first["client_id"] {
+                return Err("EXACT_QUEUE_IDENTITY_MISMATCH".into());
+            }
+            let count = crate::remote_tool_policy::inspect_toolset_proposal(
+                &proposal,
+                id,
+                owner,
+                device,
+                exact_now()?,
+            )?;
+            if proposal["duration"] == "persistent" {
+                toolset_confirmed =
+                    confirm_prepared_toolset(auth, &client, &origin, token, &proposal, false)
+                        .await?;
+            }
+            Ok(count)
+        }
+        .await;
+        match proposed {
+            Ok(count) => {
+                tool_count = count;
+                crate::logging::diag_transition(
+                    "exact_toolset_poll",
+                    "ok",
+                    "EXACT_TOOLSET_CHECKED",
+                );
+            }
+            Err(error) => crate::logging::diag_transition(
+                "exact_toolset_poll",
+                "pending",
+                safe_exact_queue_code(&error),
+            ),
         }
     }
     let pending = exact_device_get(&client, &origin, token, "/calls/approvals").await?;
     let mut pending_action = Value::Null;
     let mut execution = Value::Null;
+    let mut invalid_count = 0usize;
     let calls = pending
         .as_array()
         .filter(|a| a.len() <= 100)
         .ok_or("EXACT_QUEUE_INVALID")?;
-    if let Some(first) = calls.first() {
-        let id = first["reservation_id"]
-            .as_str()
-            .filter(|s| valid_queue_uuid(s))
-            .ok_or("EXACT_QUEUE_ID_INVALID")?;
-        let proposal =
-            exact_device_get(&client, &origin, token, &format!("/calls/{id}/preflight")).await?;
-        if proposal["tool"] != first["tool"] {
-            return Err("EXACT_QUEUE_TOOL_MISMATCH".into());
+    // SQL bounds the returned list to 16. Attempt only one verified operation
+    // per poll. Skip invalid/expired/denied prechecks without any decision.
+    // An uncertain actual claim or effect still aborts; never retry blindly.
+    let scan_start = std::time::Instant::now();
+    for first in calls.iter().take(16) {
+        if scan_start.elapsed() > Duration::from_secs(5) {
+            break;
         }
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_err(|_| "EXACT_QUEUE_CLOCK_INVALID")?
-            .as_millis()
-            .min(u64::MAX as u128) as u64;
-        crate::remote_tool_policy::inspect_call_proposal(&proposal, id, owner, device, now)?;
-        // Read operations proceed only after actual signed target guard preflight;
-        // write/execute remain pending until an exact user action in this app.
-        let current = load_device_auth()?.ok_or("DEVICE_TOKEN_MISSING")?;
-        if let Ok((res, proof)) = prepare_exact_call(&current, &proposal, id).await {
-            if res.needs_confirmation() {
-                pending_action = json!({"reservationId":id,"tool":proposal["tool"],"arguments":proposal["args"],"argsDigest":proposal["args_digest"],"policyDigest":proposal["policy_digest"],"deadline":proposal["deadline"]});
-            } else {
-                execution =
-                    execute_exact_call(&current, &client, &origin, res, proof, true, false).await?;
+        let prepared: Result<_, String> = async {
+            let id = first["reservation_id"]
+                .as_str()
+                .filter(|s| valid_queue_uuid(s))
+                .ok_or("EXACT_QUEUE_ID_INVALID")?;
+            let proposal =
+                exact_device_get(&client, &origin, token, &format!("/calls/{id}/preflight"))
+                    .await?;
+            if proposal["tool"] != first["tool"] {
+                return Err("EXACT_QUEUE_TOOL_MISMATCH".into());
             }
+            crate::remote_tool_policy::inspect_call_proposal(
+                &proposal,
+                id,
+                owner,
+                device,
+                exact_now()?,
+            )?;
+            let current = load_device_auth()?.ok_or("DEVICE_TOKEN_MISSING")?;
+            let (res, proof) = prepare_exact_call(&current, &proposal, id).await?;
+            Ok((id.to_owned(), proposal, current, res, proof))
         }
+        .await;
+        let (id, proposal, current, res, proof) = match prepared {
+            Ok(value) => value,
+            Err(error) => {
+                invalid_count += 1;
+                crate::logging::diag_transition(
+                    "exact_call_preflight",
+                    "pending",
+                    safe_exact_queue_code(&error),
+                );
+                continue;
+            }
+        };
+        crate::logging::diag_transition(
+            "exact_call_preflight",
+            "ok",
+            "EXACT_CALL_PREFLIGHT_VERIFIED",
+        );
+        if res.needs_confirmation() {
+            pending_action = json!({"reservationId":id,"tool":proposal["tool"],"arguments":proposal["args"],"argsDigest":proposal["args_digest"],"policyDigest":proposal["policy_digest"],"deadline":proposal["deadline"]});
+        } else {
+            execution =
+                execute_exact_call(&current, &client, &origin, res, proof, true, false).await?;
+        }
+        break;
     }
     // Never extend the legacy list_processes proof to the expanded toolset or
     // expose raw arguments/identity details to the renderer.
@@ -1688,13 +1969,15 @@ async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
         "EXACT_READ_COMPLETED"
     } else if execution["status"] == "FAILED" {
         "EXACT_CALL_FAILED"
+    } else if invalid_count > 0 {
+        "EXACT_PRECHECK_BLOCKED"
     } else if toolset_confirmed {
         "EXACT_TOOLSET_CONFIRMED"
     } else {
         "EXACT_PRECHECK_PENDING"
     };
     Ok(
-        json!({"status":status,"pendingToolsets":toolsets.len(),"firstToolsetPolicyCount":tool_count,"toolsetConfirmed":toolset_confirmed,"pendingCalls":calls.len(),"pendingAction":pending_action,"execution":execution,"expandedExecutionReady":false}),
+        json!({"status":status,"pendingToolsets":toolsets.len(),"firstToolsetPolicyCount":tool_count,"toolsetConfirmed":toolset_confirmed,"pendingCalls":calls.len(),"invalidPreflights":invalid_count,"pendingAction":pending_action,"execution":execution,"expandedExecutionReady":false}),
     )
 }
 
@@ -2080,15 +2363,46 @@ async fn remote_pairing_status_impl(window: tauri::WebviewWindow) -> Result<Valu
             Ok(mut result) => {
                 if result.get("queueReady").and_then(Value::as_bool) == Some(true) {
                     if let Some(current) = load_device_auth()? {
-                        if consume_scoped_queue(&current).await.is_err() {
+                        let legacy_ok = match consume_scoped_queue(&current).await {
+                            Ok(()) => {
+                                crate::logging::diag_transition(
+                                    "legacy_queue",
+                                    "ok",
+                                    "LEGACY_QUEUE_CHECKED",
+                                );
+                                true
+                            }
+                            Err(error) => {
+                                crate::logging::diag_transition(
+                                    "legacy_queue",
+                                    "pending",
+                                    safe_exact_queue_code(&error),
+                                );
+                                false
+                            }
+                        };
+                        let exact_ok = match inspect_exact_queue(&current).await {
+                            Ok(exact) => {
+                                result["exactToolset"] = exact;
+                                crate::logging::diag_transition(
+                                    "exact_queue",
+                                    "ok",
+                                    "EXACT_QUEUE_CHECKED",
+                                );
+                                true
+                            }
+                            Err(error) => {
+                                crate::logging::diag_transition(
+                                    "exact_queue",
+                                    "pending",
+                                    safe_exact_queue_code(&error),
+                                );
+                                result["exactToolset"] = json!({"status":if current.get("exact_pending_toolset").is_some(){"EXACT_CONFIRM_UNCERTAIN"}else{"EXACT_PROTOCOL_UNAVAILABLE"},"expandedExecutionReady":false});
+                                false
+                            }
+                        };
+                        if !legacy_ok && !exact_ok {
                             result["queueReady"] = json!(false);
-                            crate::logging::diag_transition(
-                                "remote_executor",
-                                "pending",
-                                "QUEUE_RECEIPT_PENDING",
-                            );
-                        } else {
-                            result["exactToolset"]=inspect_exact_queue(&current).await.unwrap_or_else(|_|json!({"status":if current.get("exact_pending_toolset").is_some(){"EXACT_CONFIRM_UNCERTAIN"}else{"EXACT_PROTOCOL_UNAVAILABLE"},"expandedExecutionReady":false}));
                         }
                     } else {
                         result["queueReady"] = json!(false);
@@ -2364,6 +2678,9 @@ fn safe_action_failure(code: &str) -> &str {
         }) =>
         {
             code
+        }
+        _ if safe_exact_queue_code(code) != "EXACT_QUEUE_UNCLASSIFIED" => {
+            safe_exact_queue_code(code)
         }
         _ => "ACTION_FAILURE_UNCLASSIFIED",
     }

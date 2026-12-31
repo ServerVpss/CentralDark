@@ -866,11 +866,21 @@ pub(crate) fn managed_exact_preflight(
 }
 pub(crate) fn managed_exact_dispatch(
     dispatch: &crate::remote_tool_policy::NativeDispatch,
-) -> Result<Value, String> {
+) -> Result<(Value, MotorIncarnation), String> {
     let mut state = MOTOR.lock().map_err(|_| "MOTOR_LOCK_FAILED")?;
     if status_locked(&mut state)["state"] != "MOTOR_LOCAL_READY" {
         return Err("MOTOR_RPC_NOT_READY".into());
     }
+    // Capture the actual child boot while holding the dispatch lock. A later
+    // child restart cannot inherit this successful remote receipt.
+    let incarnation = state
+        .receipt
+        .as_ref()
+        .map(|r| MotorIncarnation {
+            generation: r.generation,
+            child_id: r.child_id,
+        })
+        .ok_or("MOTOR_RPC_NOT_READY")?;
     let result = (|| {
         let MotorState { child, rpc, .. } = &mut *state;
         let rpc = rpc.as_mut().ok_or("MOTOR_RPC_NOT_READY")?;
@@ -884,7 +894,7 @@ pub(crate) fn managed_exact_dispatch(
             &json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":receipt["tool"],"arguments":dispatch.args(),"_meta":{"centraldarkNativeReceipt":wire}}}),
         )?;
         let (response, _) = read_response(&rpc.rx, id)?;
-        Ok::<Value, String>(response["result"].clone())
+        Ok::<(Value, MotorIncarnation), String>((response["result"].clone(), incarnation))
     })();
     if result
         .as_ref()
