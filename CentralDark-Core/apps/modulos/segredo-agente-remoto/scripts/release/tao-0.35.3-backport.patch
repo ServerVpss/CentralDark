@@ -1,0 +1,117 @@
+diff --git a/src/platform_impl/windows/event_loop.rs b/src/platform_impl/windows/event_loop.rs
+index d580d0d..7f11a21 100644
+--- a/src/platform_impl/windows/event_loop.rs
++++ b/src/platform_impl/windows/event_loop.rs
+@@ -2136,26 +2136,64 @@ unsafe fn public_window_callback_inner<T: 'static>(
+           {
+             let mut rect = monitor_info.monitorInfo.rcWork;
+ 
+-            fn has_edge(edge: u32) -> bool {
+-              let mut app_data = APPBARDATA {
+-                cbSize: std::mem::size_of::<APPBARDATA>() as _,
+-                uEdge: edge,
+-                ..Default::default()
++            // CentralDark: the shell query may block while Explorer is hung.
++            // Keep it off the window procedure and permit at most one worker.
++            // Until a complete result is available, use the monitor work area.
++            fn cached_auto_hide_edges() -> u8 {
++              use std::sync::{
++                atomic::{AtomicBool, AtomicU8, Ordering},
++                Mutex, OnceLock,
+               };
+-              unsafe { SHAppBarMessage(ABM_GETAUTOHIDEBAR, &mut app_data) != 0 }
++              use std::time::{Duration, Instant};
++              static EDGES: AtomicU8 = AtomicU8::new(0);
++              static IN_FLIGHT: AtomicBool = AtomicBool::new(false);
++              static LAST_START: OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
++              if let Ok(mut last) = LAST_START.get_or_init(|| Mutex::new(None)).try_lock() {
++                if last.as_ref().map_or(true, |t| t.elapsed() >= Duration::from_secs(1))
++                  && IN_FLIGHT.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_ok()
++                {
++                  *last = Some(Instant::now());
++                  drop(last);
++                  if std::thread::Builder::new().name("tao-appbar-query".into()).spawn(|| {
++                    struct Reset;
++                    impl Drop for Reset {
++                      fn drop(&mut self) {
++                        IN_FLIGHT.store(false, Ordering::Release);
++                      }
++                    }
++                    let _reset = Reset;
++                    let mut mask = 0u8;
++                    for (bit, edge) in [(1u8, ABE_BOTTOM), (2, ABE_LEFT), (4, ABE_TOP), (8, ABE_RIGHT)] {
++                      let mut app_data = APPBARDATA {
++                        cbSize: std::mem::size_of::<APPBARDATA>() as _,
++                        uEdge: edge,
++                        ..Default::default()
++                      };
++                      if unsafe { SHAppBarMessage(ABM_GETAUTOHIDEBAR, &mut app_data) } != 0 {
++                        mask |= bit;
++                      }
++                    }
++                    EDGES.store(mask, Ordering::Release);
++                  }).is_err() {
++                    IN_FLIGHT.store(false, Ordering::Release);
++                  }
++                }
++              }
++              EDGES.load(Ordering::Acquire)
+             }
+ 
+-            // keep a 1px for taskbar auto-hide to work
+-            if has_edge(ABE_BOTTOM) {
++            // Reserve the original 1px for a confirmed auto-hide edge.
++            let edges = cached_auto_hide_edges();
++            if edges & 1 != 0 {
+               rect.bottom -= 1;
+             }
+-            if has_edge(ABE_LEFT) {
++            if edges & 2 != 0 {
+               rect.left += 1;
+             }
+-            if has_edge(ABE_TOP) {
++            if edges & 4 != 0 {
+               rect.top += 1;
+             }
+-            if has_edge(ABE_RIGHT) {
++            if edges & 8 != 0 {
+               rect.right -= 1;
+             }
+ 
+@@ -2248,8 +2286,8 @@ unsafe fn public_window_callback_inner<T: 'static>(
+         update_theme(subclass_input, window, false);
+         result = ProcResult::Value(LRESULT(0));
+       } else if msg == *S_U_TASKBAR_RESTART {
+-        let window_state = subclass_input.window_state.lock();
+-        let _ = set_skip_taskbar(window, window_state.skip_taskbar);
++        let skip_taskbar = subclass_input.window_state.lock().skip_taskbar;
++        let _ = set_skip_taskbar(window, skip_taskbar);
+       }
+     }
+   };
+diff --git a/src/platform_impl/windows/window.rs b/src/platform_impl/windows/window.rs
+index 170de36..02c547d 100644
+--- a/src/platform_impl/windows/window.rs
++++ b/src/platform_impl/windows/window.rs
+@@ -1527,6 +1527,21 @@ unsafe fn force_window_active(handle: HWND) {
+ }
+ 
+ pub(crate) unsafe fn set_skip_taskbar(hwnd: HWND, skip: bool) -> Result<(), ExternalError> {
++  // CentralDark: do not enter shell COM when the taskbar is already unavailable.
++  // The caller retains desired skip_taskbar state; TaskbarCreated can reapply it.
++  let class: Vec<u16> = "Shell_TrayWnd\0".encode_utf16().collect();
++  let shell_unavailable = || ExternalError::Os(os_error!(OsError::IoError(
++    io::Error::new(io::ErrorKind::TimedOut, "Windows taskbar unavailable")
++  )));
++  let tray = FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null())
++    .map_err(|_| shell_unavailable())?;
++  let mut reply = 0usize;
++  if SendMessageTimeoutW(
++    tray, WM_NULL, WPARAM(0), LPARAM(0),
++    SMTO_ABORTIFHUNG | SMTO_BLOCK, 150, Some(&mut reply as *mut usize),
++  ).0 == 0 {
++    return Err(shell_unavailable());
++  }
+   com_initialized();
+   let taskbar_list: ITaskbarList = CoCreateInstance(&TaskbarList, None, CLSCTX_SERVER)?;
+   if skip {

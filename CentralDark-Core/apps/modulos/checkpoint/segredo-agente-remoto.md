@@ -269,3 +269,42 @@ ULTIMO_PASS: "Clique único no aviso e desaparecimento observado; documentação
 NEXT_CURSOR: "Recuperar esta receita no próximo caso análogo sem repetir erro 5; validar somente a nova lacuna. Nenhuma elevação permanente, nenhum novo driver."
 FIXED_POINT: "PENDENTE sincronização/consumo e visual do cursor; ação de descartar aviso e atualização MAIN/ChatGPT comprovadas."
 ```
+
+## 2026-12-31 — CD-CASA-COMMANDER-20261231 / C13
+
+- C12: vinculo permanente em producao, ChatGPT retornou 424 processos apos mais de dez minutos sem login ou pareamento; renovacao DPAPI/OAuth comprovada. C13: SQL em transacao na base existente, 24 politicas, zero novos grants na ativacao, RLS e 13 RPCs restritos ao service_role. Motor selado `1edc5982e007aa4242d462010d3eced108e8a8c80d641f51969f92481f333adb`, 21259 arquivos; 24 operacoes remotas com efeitos sinteticos comprovados, feedback local. Canal nativo HMAC, preflight, claim e replay aprovados.
+- Lotes comerciais [C13](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/commit/c109e4c04ba494468c2bee4e8f18da55f359221a) e [C13.1](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/commit/8bf1552f7dc8593c86ff1d6fdf99296d037e6152). C13: 100 testes aprovados/1 skip; C13.1: 102/1 skip, sem falhas. 8 rotas nativas existentes no mesmo backend com recusas anonimas HTTP401. Worker existente apenas allowlist seletiva. Escopo antigo preservado; novas capacidades requerem consentimento exato do conjunto.
+- Aplicativo C13 final SHA256 `C0FEDE847D2F1283FEEC69E70C22A0A04106AE9DCFF45FC5C7D80DACB915A9A3` com UI embutida, mesmo perfil DPAPI e selo. Motor C13 online e 24 politicas verificadas, chamada real list_processes via ChatGPT apos primeira troca (7/7 chamadas permanentes). Correcao de quatro refs de refresh e restore do login testada; segunda troca sem novo pareamento e 24 policies online. Halo, cursor, janela, Realtime e identidade visual preservados. Consentimento exato confirmado pelo CHEFE e aplicado: um toolset aprovado, 24 grants ativos, mcp.tools session ativo, 24 policies e 24 proofs no dispositivo online. A primeira chamada get_config atingiu o escopo novo, mas o transporte recusou metadados MCP padrao; correcao C13.2 pendente.
+- Fonte reconciliada: 34 modificados, 25 adicionados, 0 removidos; 167/167 rastreados, 58 exclusivos MAIN preservados. Patch canonico `bda12478c448948b3352278bab331efb6cef5a6cea1e1cdec77bce0482181079` e recibo `a25b94360500b4fb2c24b21eb38a81f23c5458fbe0e1d5f41bae4fd1e2d74f0a`; 59/59 hashes. Cargo locked/offline check, ESLint, TypeScript, Vite, pairing/login PASS. Formato dos 15 Rust modificados conferido; permanece a divergencia preexistente em ragnarok_cursor.rs e avisos Rust; nenhum gate desligado. NSIS/7-Zip indisponiveis, instalador final nao demonstrado.
+
+```yaml
+MISSION_ID: "CD-CASA-COMMANDER-20261231"
+CHECKPOINT_ID: "SEGREDO-AGENTE-REMOTO-C13"
+DELTA_ID: "C13-NATIVE-EXACT-TOOLSET"
+FINDING_ID: "C13-UI-REFRESH-STEPUP"
+DATA_ISO: "2026-12-31T09:30:00Z"
+AGENTE: "DOT"
+OWNER: "CentralDark-Core/apps/modulos/segredo-agente-remoto"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "main"
+MAIN_SHA: "9e77ee8948c708ab28d2cd78e790f23b9e242e2c"
+HEAD_SHA: "9e77ee8948c708ab28d2cd78e790f23b9e242e2c"
+BLOB_SHA: "PENDENTE_PUBLICACAO"
+ARQUIVO: "CentralDark-Core/apps/modulos/segredo-agente-remoto/src-tauri/src/managed_motor_tauri.rs"
+LINHA: "Integridade motor, canal nativo assinado, heartbeat e fila de chamadas"
+DESCOBERTA: "Motor 0.3.3 reaproveitado; 24 operacoes e feedback local; scope legado permanece no ChatGPT."
+HIPOTESE: "Descritores OAuth por ferramenta e insufficient_scope permitem step-up no mesmo conector."
+CAUSA: "Vinculo antes limitado aos processos; refresh de UI falhava por refs ausentes; ChatGPT conservou mcp.read."
+BASELINE_T0: "C12 leitura real e sessao permanente comprovadas; 25 ferramentas locais, 1 remota."
+MENOR_DELTA: "Mesmo app, mesmo cofre DPAPI, motor selado, Supabase e fila existentes; reconciliacao 59 arquivos sem deletar."
+TESTE: "24 operacoes sinteticas reais; HMAC/claim/replay; 102/103 gate comercial; 59/59 patch; cargo check, lint, Vite e regressao pairing/login."
+RESULTADO_T1: "C13 online com 24 policies e leitura real legada; UI atualiza; C13.1 publicado; consentimento ampliado aplicado, 24 grants ativos; get_config bloqueado por metadados MCP."
+CONTRAPROVA: "Acesso anonimo HTTP401, legacy sem execucao ampliada, replay sem duplicar, mesmo vinculo recuperado apos troca."
+EVIDENCIA_SHA256: "a25b94360500b4fb2c24b21eb38a81f23c5458fbe0e1d5f41bae4fd1e2d74f0a"
+RECIBO: "https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/commit/8bf1552f7dc8593c86ff1d6fdf99296d037e6152"
+STATUS: "PASS_MOTOR_E_BACKEND; PASS_LEITURA_REAL; PASS_CONSENTIMENTO_24; PENDENTE_COMPATIBILIDADE_METADATA_E_EFEITO_REAL_DEMAIS_FERRAMENTAS"
+DEPENDENCIAS: "Correcao do transporte MCP sem novo pareamento; instalador NSIS e 7-Zip; warnings Rust e fmt legado nao resolvidos."
+ULTIMO_PASS: "C13 final recuperou vinculo, DB online e policies 24, sem recadastro."
+NEXT_CURSOR: "Corrigir metadata MCP no transporte e testar o mesmo grant, prova real em fixture sem tocar dados do usuario fora do escopo."
+FIXED_POINT: "PENDENTE prova externa das novas capacidades e instalador."
+```

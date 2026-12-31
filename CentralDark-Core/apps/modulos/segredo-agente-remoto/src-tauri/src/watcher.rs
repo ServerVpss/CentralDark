@@ -147,6 +147,7 @@ where
         .map_err(|error| error.to_string())?;
 
     log::info!("Watching local state directory");
+    crate::logging::diag("startup", "ok", "STATE_WATCHER_READY");
     let mut last_timestamp = 0;
     if let Ok(event) = read_current_state(state_file) {
         last_timestamp = event.updated_at;
@@ -407,8 +408,10 @@ mod tests {
 
     #[test]
     fn parses_valid_state_file() {
-        let path =
-            std::env::temp_dir().join(format!("centraldark-halo-state-{}.json", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "centraldark-halo-state-{}.json",
+            std::process::id()
+        ));
         let now = crate::state::unix_time_ms();
         std::fs::write(&path, format!(r#"{{"state":"working","updatedAt":{now}}}"#))
             .expect("write state fixture");

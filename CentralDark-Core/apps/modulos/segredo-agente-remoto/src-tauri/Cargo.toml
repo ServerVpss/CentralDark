@@ -1,8 +1,8 @@
 [package]
-name = "centraldark-halo-lite"
+name = "segredo-agente-remoto"
 version = "0.1.8"
-description = "CentralDark Halo - Screen edge glows with your AI assistant"
-authors = ["CentralDark Halo"]
+description = "Segredo Agente Remoto - CentralDark OS"
+authors = ["CentralDark"]
 edition = "2021"
 
 [lib]
@@ -19,6 +19,9 @@ tauri-plugin-autostart = "2"
 tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "=0.10.9"
+ring = "=0.17.14"
+base64 = "=0.22.1"
 reqwest = { version = "0.13.4", features = ["json", "form", "query"] }
 log = "0.4"
 env_logger = "0.11"
@@ -26,8 +29,15 @@ notify = { version = "7", default-features = false, features = ["macos_fsevent"]
 dirs = "6"
 
 [target.'cfg(windows)'.dependencies]
+notify-rust = "=4.18.0"
+winreg = "=0.55.0"
+windows = { version = "=0.61.3", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Shell", "Win32_UI_Shell_PropertiesSystem"] }
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
 
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+
+# Backport upstream tao#1264 for pinned runtime-wry 2.11.4 (tao 0.35.x).
+[patch.crates-io]
+tao = { path = "vendor/tao-0.35.3" }

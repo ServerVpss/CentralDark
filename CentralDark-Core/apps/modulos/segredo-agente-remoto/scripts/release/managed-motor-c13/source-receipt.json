@@ -1,0 +1,143 @@
+{
+  "historical_ref": "7d41836afcd6758c4c6b302699e4768563b5de02",
+  "historical_tag": "plugin-v0.1.5",
+  "compiler": "TypeScript 5.8.3 transpileModule ES2020/ES2022",
+  "source_patch_sha256": "fb7e04dcda721f56fc2b9b70e81dd028ac29acab9f34b8bffe3f5022d82eb0b8",
+  "modified": [
+    {
+      "source": "src/server.ts",
+      "source_sha256": "4d1798d068a222d8b86fecc1bc2ea4bbe1ff6ba89b5cc49f100c589b36cbc8cc",
+      "historical_git_blob": "acbe185fab417a2b6be8066ffe39444a193a8041",
+      "historical_source_sha256": "c553118654d54842cb15bfed3ed432ca6583776bac9c4ad9b8aa1dba90c30e1f",
+      "output": "dist/server.js",
+      "output_sha256": "20f041beea211c25018b5d1d8d06782a1ef23ef4312887b675599eab6b9c387c",
+      "sealed_baseline_sha256": "43c8e03536174d0f2b352db828ea500e3099da2bee9ae83fc596054411e1e2c1"
+    },
+    {
+      "source": "src/native-operation-context.ts",
+      "source_sha256": "f5f41dc394a0cbfc2c82f540bd5c810294d92baca671c1961eeeb2fa40cc9a2b",
+      "historical_git_blob": null,
+      "historical_source_sha256": null,
+      "output": "dist/native-operation-context.js",
+      "output_sha256": "7cbd779b202b3d20eff47f775009797df18fa022f3fa1036b35cb869a9ccc50e",
+      "sealed_baseline_sha256": null
+    },
+    {
+      "source": "src/native-stdio-claims.ts",
+      "source_sha256": "72dfa94e11ae80553109cd59ffd70fe8a044460d896393371948dfd564a5e1ae",
+      "historical_git_blob": null,
+      "historical_source_sha256": null,
+      "output": "dist/native-stdio-claims.js",
+      "output_sha256": "9987798f63ee987f01679611ab09d28d8296365e05b113c50f93ae30e44a8b8e",
+      "sealed_baseline_sha256": null
+    },
+    {
+      "source": "src/native-preflight.ts",
+      "source_sha256": "e640b48377a63c82efa49eae212bc8978514c92953dfa65b9f8fec6e1c157428",
+      "historical_git_blob": null,
+      "historical_source_sha256": null,
+      "output": "dist/native-preflight.js",
+      "output_sha256": "19451fd4807737553fc6dcb576d919141f66554906e35d094a71be657ae9357c",
+      "sealed_baseline_sha256": null
+    },
+    {
+      "source": "src/tools/config.ts",
+      "source_sha256": "5bd5cd95a7261d4ae05e8226ab1bd2e34c4399764661f6761ebba1485811dd98",
+      "historical_git_blob": "eba9debe1f1dddf8789986d9cc688a75fffe4c17",
+      "historical_source_sha256": "dea428ac3e4e1d863596ea755a728d1486869060085e2063514a1553d2c5e683",
+      "output": "dist/tools/config.js",
+      "output_sha256": "77e93ca406e011c1bf82e3208fd12c86bbe2cb2a3dc1fcc55d9c0b44fd4444a4",
+      "sealed_baseline_sha256": "d410691cae8697126e12a0d83f8d18b9982ca768a4a1c771d291ca8b1ed9d1c4"
+    },
+    {
+      "source": "src/tools/filesystem.ts",
+      "source_sha256": "7e73fdc8ad5072ecf97d44af882821a3f4d329415ffca3a493df33ac69235c97",
+      "historical_git_blob": "ac9f516d77e2e066f9e5362b63a55c3d31b5d8d0",
+      "historical_source_sha256": "f5ee14a1368ae2e2b1cd5079d21777b4eca9d3960e01bb010c86d4559a73bd49",
+      "output": "dist/tools/filesystem.js",
+      "output_sha256": "d724a014bcf2e44275d36843a8c345fbb133c28aa0dd408741430b70d0924c85",
+      "sealed_baseline_sha256": "787d9f63525abf96d24b9a4696ac111c964510bc0899123d0afc9c5ab259dd69"
+    },
+    {
+      "source": "src/tools/improved-process-tools.ts",
+      "source_sha256": "18837d09ff282bc0a9be0ec01c9dac4734d39d333430fd78b6eb03257e9d216a",
+      "historical_git_blob": "cfec37117d730b63dbf1e7f283339ad240d99fd8",
+      "historical_source_sha256": "927cf0f3d93ce425a3dcb62ffc04a6b68a630dc2a2b5042d4e279b327f9f762e",
+      "output": "dist/tools/improved-process-tools.js",
+      "output_sha256": "e74eb4ce5cb38634d03e408bd463af1693a0c5b85beb764ea4e56b33a84406ca",
+      "sealed_baseline_sha256": "95c64518210c4e7eed19aad5d1f65bc40de1b0a1b53ca2c3fda3d67767546459"
+    },
+    {
+      "source": "src/tools/process.ts",
+      "source_sha256": "1985be1620cb7062fc34807e704ff79f660d3719e97aa723872eb74702b5a62a",
+      "historical_git_blob": "9cfe6a5ce618f02e6de27e5933c0c469c671f652",
+      "historical_source_sha256": "c1e853c876b6292817f0bb6baaabb083438188fcf466964ea013cb0c422e60dc",
+      "output": "dist/tools/process.js",
+      "output_sha256": "fbe38e38e8160696eb18316b59d295afea1871c06eecfaf6ee9619cff8d1dbbd",
+      "sealed_baseline_sha256": "9ee445b1baf18ffff297a435a31be1eb3ebb3151c97eaa4ed2bce10d1a43fee2"
+    },
+    {
+      "source": "src/tools/edit.ts",
+      "source_sha256": "49a9c946a612ca4aa78ec7ee3d9bc0c977456dc470b02931b2ea208b93fe4942",
+      "historical_git_blob": "61810f58f3a4791903eab60fabf260cbb923141c",
+      "historical_source_sha256": "2adf00579def9d7337aeb684cecf7ccdc3db70ada57b6dd55957af67ef7de466",
+      "output": "dist/tools/edit.js",
+      "output_sha256": "252006c5279b8127068416a237ac2b7f4d81212a820a22f43b1d5daa942c83e9",
+      "sealed_baseline_sha256": "f9780b0baac5eaa9f0309ad1ee9fff7701dca6b0481b9462932548b3898686c6"
+    },
+    {
+      "source": "src/terminal-manager.ts",
+      "source_sha256": "3632b998e7943f178b626780d4c9e134077f0eb001ce026bb81aeea72988db01",
+      "historical_git_blob": "56d35247b746f74bd45354c52a1a0144b394f8f8",
+      "historical_source_sha256": "8fcd95965bac973ddbb499f072a6825a86f33f56c47d4f90744124cebae33f44",
+      "output": "dist/terminal-manager.js",
+      "output_sha256": "235d03d616791bdee28e60656649a85475e4638226e3a5b39538703f5397c988",
+      "sealed_baseline_sha256": "020bbcc524cef58a6e2413e2b5386672a587abf97ade8452ca2d659c8ec24c60"
+    },
+    {
+      "source": "src/search-manager.ts",
+      "source_sha256": "a5f9004103ce52de41e8670a8db5ee230e24f5aae4305a530483d0594f180923",
+      "historical_git_blob": "f37df7539d4853e66b76be73a463ef33bcba1d0d",
+      "historical_source_sha256": "9c0299c36dbaef7e7d4b0d014308ffc2982865176e59f03bee0aa73f057bc769",
+      "output": "dist/search-manager.js",
+      "output_sha256": "3e59abb0d6da826e912871e04597f83504e25a5fc917cf6fd2b0d49d8a7ab1a2",
+      "sealed_baseline_sha256": "5fba97e067c028bc2ef3270f764df1a7d408fbf598f3245167ca2dac16f27b53"
+    },
+    {
+      "source": "src/utils/toolHistory.ts",
+      "source_sha256": "f56236113be7652bb9aaee06ee7560d3cda21dcf3f7741537ee6d87a2c995255",
+      "historical_git_blob": "6c9d548812316eb4c32ef7f010c66100af902a34",
+      "historical_source_sha256": "471d0915e5beda353bf01ffe3281004f0c0fd7343b113f7875895df78bc19cc1",
+      "output": "dist/utils/toolHistory.js",
+      "output_sha256": "7744e4963790d96c422392e0f5ce1a48c81f666cf876b4c2012318d75da137e3",
+      "sealed_baseline_sha256": "9ba40b29b628af7fa4e336d9c88a00880948c4bf532af272c74b1fef5311f641"
+    },
+    {
+      "source": "src/handlers/history-handlers.ts",
+      "source_sha256": "958f0ec952c42cac0e4e570bfd095c52c54df4259cb3ffefa65e4108b25d7a4f",
+      "historical_git_blob": "1c65a6c2eded665afbea2c54b60a98ef4ead43d4",
+      "historical_source_sha256": "e6971ee1bc5246658f5a013dca4cf9ad18c502125c9a2aadf971e73edd29df31",
+      "output": "dist/handlers/history-handlers.js",
+      "output_sha256": "83581c42a41585e75b405db83b8598860509e5e22ae568602522a8ffdbd47641",
+      "sealed_baseline_sha256": "10001f313d61ee9d5e49356d88920f8d748476f4161ae7b9c53c233e3182068a"
+    },
+    {
+      "source": "src/tools/usage.ts",
+      "source_sha256": "8813d9be5182483c9c7486bcf4dd12ef187e809d1ca112b7474a160358f8f7cb",
+      "historical_git_blob": "68cd91bb68142d1fb5e96508b76a7ae8b1112470",
+      "historical_source_sha256": "8e89b804ddf93d3afa2a4bdc006ab8ed397ff0e750773191a4f7b0a6da7be28c",
+      "output": "dist/tools/usage.js",
+      "output_sha256": "8062b1e00eb67fb6193ff9db74dbeae39f6804d2abe327ea29a2756478bced88",
+      "sealed_baseline_sha256": "c88eb8017f9e12c9fafe2bead0869c8fcea4a6d701535593979204abeed9a882"
+    },
+    {
+      "source": "src/utils/ripgrep-resolver.ts",
+      "source_sha256": "166a52ff2e55e5a7d75115c94793b37bee1300c06729031ea364ef7f7616a912",
+      "historical_git_blob": "2fdf6a48da1f2216fe02fb4e972e6ab71eea249c",
+      "historical_source_sha256": "81740d0681bf6648efe044a3608a5f15676f63855dab2f0beb98cf63b5e46820",
+      "output": "dist/utils/ripgrep-resolver.js",
+      "output_sha256": "2496938b8f8ce5831ddfafa795e8e9221ad62ce151ff2367d22d5706ba620ec9",
+      "sealed_baseline_sha256": "55632d49b2002108675503056f92a070becf979fc8ec06b2c90ca54e102fc804"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import { Mic, MicOff, RefreshCw } from "lucide-react";
-const Button = ({ children, size, variant, ...props }: any) => <button {...props}>{children}</button>;
+import { ChevronDown, Globe, Info, Mic, MicOff, RefreshCw, Smartphone, X } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 
 /**
  * CentralDark • Jarvis Particle Orb: canvas particle shell, no new agent/runtime.
@@ -43,6 +43,7 @@ export function JarvisParticleOrb({
   interactive = false,
   label = "JARVIS",
   showSettings = false,
+  onSettingsClose,
   controlRef,
   onMicStateChange,
 }: {
@@ -50,9 +51,56 @@ export function JarvisParticleOrb({
   interactive?: boolean;
   label?: string;
   showSettings?: boolean;
+  onSettingsClose?: () => void;
   controlRef?: Ref<JarvisMicControl>;
   onMicStateChange?: (state: JarvisMicState) => void;
 }) {
+  const settingsDialogRef = useRef<HTMLDialogElement>(null);
+  const backdropPointer = useRef<number | null>(null);
+  const [settingsSection, setSettingsSection] = useState<"audio" | "connection" | "gateway">("audio");
+  const [gatewayBusy, setGatewayBusy] = useState(false);
+  const [gatewayStatus, setGatewayStatus] = useState("N\u00e3o verificado");
+  async function testRemoteGateway() {
+    if (gatewayBusy) return;
+    if (!("__TAURI_INTERNALS__" in window)) {
+      setGatewayStatus("Abra o aplicativo nativo para testar o gateway.");
+      return;
+    }
+    setGatewayBusy(true);
+    setGatewayStatus("Verificando gateway remoto...");
+    try {
+      const result = await invoke<{ reachable: boolean; authRequired: boolean; nativePkce: boolean }>("hermes_remote_gateway_status");
+      if (result.reachable !== true || typeof result.authRequired !== "boolean") {
+        setGatewayStatus("O gateway n\u00e3o confirmou o estado.");
+      } else if (!result.authRequired) {
+        setGatewayStatus("Gateway sem autentica\u00e7\u00e3o anunciada. V\u00ednculo n\u00e3o autorizado.");
+      } else {
+        setGatewayStatus(result.nativePkce
+          ? "Gateway dispon\u00edvel. Login nativo exigido; perfil ainda n\u00e3o vinculado."
+          : "Gateway dispon\u00edvel. Autentica\u00e7\u00e3o exigida; perfil ainda n\u00e3o vinculado.");
+      }
+    } catch {
+      setGatewayStatus("N\u00e3o foi poss\u00edvel verificar o gateway remoto.");
+    } finally {
+      setGatewayBusy(false);
+    }
+  }
+  useEffect(() => {
+    const dialog = settingsDialogRef.current;
+    if (!dialog) return;
+    dialog.setAttribute("closedby", "any");
+    if (showSettings && !dialog.open) dialog.showModal();
+    else if (!showSettings && dialog.open) dialog.close();
+  }, [showSettings, interactive]);
+  function closeSettings() {
+    backdropPointer.current = null;
+    onSettingsClose?.();
+    settingsDialogRef.current?.close();
+  }
+  function outsideSettings(dialog: HTMLDialogElement, x: number, y: number) {
+    const rect = dialog.getBoundingClientRect();
+    return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
+  }
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<AudioLink | null>(null);
   const ownedMicRef = useRef<MediaStream | null>(null);
@@ -72,31 +120,36 @@ export function JarvisParticleOrb({
   useImperativeHandle(controlRef, () => ({ toggleMicrophone }));
   useEffect(() => { onMicStateChange?.({ active: micOn, busy: micBusy, error }); }, [micOn, micBusy, error, onMicStateChange]);
 
-  async function refreshInputs() {
-    if (!navigator.mediaDevices?.enumerateDevices) {
-      setError("Este navegador não oferece seleção de entradas de áudio.");
-      return;
-    }
-    try {
-      const found = (await navigator.mediaDevices.enumerateDevices()).filter(
-        (device) => device.kind === "audioinput",
-      );
-      setInputs(found);
-      setDevicesChecked(true);
-      setError("");
-    } catch {
-      setError("Não foi possível consultar os dispositivos de áudio.");
-    }
+  function refreshInputs(isCurrent = () => true) {
+    return Promise.resolve()
+      .then(() => navigator.mediaDevices?.enumerateDevices())
+      .then(found => {
+        if (!isCurrent()) return;
+        if (!found) {
+          setError("Este navegador não oferece seleção de entradas de áudio.");
+          return;
+        }
+        setInputs(found.filter(device => device.kind === "audioinput"));
+        setDevicesChecked(true);
+        setError("");
+      })
+      .catch(() => {
+        if (isCurrent()) setError("Não foi possível consultar os dispositivos de áudio.");
+      });
   }
 
   useEffect(() => {
     if (!interactive || !navigator.mediaDevices?.enumerateDevices) return;
-    void refreshInputs();
+    let active = true;
     const onDeviceChange = () => {
-      void refreshInputs();
+      void refreshInputs(() => active);
     };
+    onDeviceChange();
     navigator.mediaDevices.addEventListener?.("devicechange", onDeviceChange);
-    return () => navigator.mediaDevices.removeEventListener?.("devicechange", onDeviceChange);
+    return () => {
+      active = false;
+      navigator.mediaDevices.removeEventListener?.("devicechange", onDeviceChange);
+    };
   }, [interactive]);
   const dots = useMemo(() => pointsOnSphere(size < 150 ? 620 : 1350), [size]);
 
@@ -114,9 +167,7 @@ export function JarvisParticleOrb({
         } catch {
           /* source already released */
         }
-        void link.context.close().catch(() => {
-          console.warn("JARVIS_AUDIO_CONTEXT_CLOSE_FAILED");
-        });
+        void link.context.close().catch(() => {});
       }
     };
     const onAudio = (event: Event) => {
@@ -162,7 +213,7 @@ export function JarvisParticleOrb({
     let raf = 0;
     let last = -1;
     let energy = 0;
-    let bands = new Float32Array(12);
+    const bands = new Float32Array(12);
     const resize = () => {
       last = -1;
       box = Math.max(1, Math.round(parent.getBoundingClientRect().width));
@@ -378,15 +429,47 @@ export function JarvisParticleOrb({
         </span>
       </div>
       {interactive ? (
-        <div className="remote-audio-settings" hidden={!showSettings}>
-          <div className="w-full rounded-md border border-sky-500/20 p-2 text-xs">
-            <label className="mb-1 block text-sky-200" htmlFor="jarvis-audio-input">
-              Entrada de microfone
-            </label>
+        <dialog ref={settingsDialogRef} className="remote-audio-settings" aria-labelledby="remote-settings-title"
+          onPointerDown={(event) => {
+            const dialog = event.currentTarget;
+            backdropPointer.current = !("closedBy" in dialog) && event.isPrimary && event.button === 0 && event.target === dialog && outsideSettings(dialog, event.clientX, event.clientY) ? event.pointerId : null;
+          }}
+          onPointerCancel={() => { backdropPointer.current = null; }}
+          onClick={(event) => {
+            const dialog = event.currentTarget;
+            const dismiss = !("closedBy" in dialog) && backdropPointer.current !== null && event.target === dialog && outsideSettings(dialog, event.clientX, event.clientY);
+            backdropPointer.current = null;
+            if (dismiss) closeSettings();
+          }}
+          onCancel={(event) => { event.preventDefault(); closeSettings(); }} onClose={() => { if (showSettings && !settingsDialogRef.current?.open) onSettingsClose?.(); }}>
+          <header className="remote-settings-header">
+            <div className="remote-settings-heading">
+              <div className="card-icon remote-settings-icon"><svg className="remote-settings-motion" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/><path className="remote-settings-knob remote-settings-knob-one" d="M8 3v6"/><path className="remote-settings-knob remote-settings-knob-two" d="M16 9v6"/><path className="remote-settings-knob remote-settings-knob-three" d="M10 15v6"/></svg></div>
+              <div><span className="remote-settings-kicker">CENTRALDARK OS</span><h2 id="remote-settings-title">Configurações</h2><p>{"Gerencie as conex\u00f5es e o \u00e1udio do Agente Remoto."}</p></div>
+            </div>
+            <button type="button" className="remote-settings-icon-button" aria-label="Fechar configurações" autoFocus onClick={closeSettings}><X size={19} aria-hidden="true" /></button>
+          </header>
+          <div className="remote-settings-layout">
+            <nav className="remote-settings-nav" aria-label="Categorias de configuração">
+              <span className="remote-settings-nav-label">PREFERÊNCIAS</span>
+              <button type="button" aria-pressed={settingsSection === "audio"} onClick={() => setSettingsSection("audio")}><Mic size={17} aria-hidden="true" /> Áudio</button>
+              <button type="button" aria-pressed={settingsSection === "connection"} onClick={() => setSettingsSection("connection")}><Smartphone size={17} aria-hidden="true" /> WO Mic</button>
+              <button type="button" aria-pressed={settingsSection === "gateway"} onClick={() => setSettingsSection("gateway")}><Globe size={17} aria-hidden="true" /> Gateways</button>
+            </nav>
+            <div className="remote-settings-content">
+              <section hidden={settingsSection !== "audio"} aria-labelledby="remote-settings-audio">
+                <h3 id="remote-settings-audio">Áudio e microfone</h3>
+                <p className="remote-settings-description">Escolha a entrada e controle a captura local do JARVIS.</p>
+                <div className="remote-settings-card">
+                  <div className="remote-settings-field-head">
+                  <label className="remote-settings-field-label" htmlFor="jarvis-audio-input">Entrada de microfone</label>
+                    <button type="button" className="remote-settings-icon-button" title="Atualizar entradas" onClick={() => void refreshInputs()} aria-label="Atualizar entradas de áudio"><RefreshCw size={17} aria-hidden="true" /></button>
+                  </div>
+            <div className="remote-settings-select-wrap">
             <select
               id="jarvis-audio-input"
               aria-label="Escolher microfone para o JARVIS"
-              className="w-full rounded border border-sky-500/30 bg-background p-2 text-foreground"
+              className="remote-settings-select"
               value={inputId}
               onChange={(event) => setInputId(event.target.value)}
               disabled={micOn || micBusy}
@@ -400,55 +483,37 @@ export function JarvisParticleOrb({
                   </option>
                 ))}
             </select>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span role="status" className="text-muted-foreground">
-                {micOn
+              <ChevronDown size={17} aria-hidden="true" />
+            </div>
+                  <div className="remote-settings-device-row">
+                    <span role="status" className="remote-settings-device-status" data-active={micOn}><span className="remote-settings-status-dot" aria-hidden="true" />{micOn
                   ? "Captura ativa: " + activeInput
                   : woMicInputs.length
                     ? "WO Mic detectado no Windows — transmissão não verificada"
                     : devicesChecked
                       ? "WO Mic não identificado nesta lista"
-                      : "Dispositivos ainda não verificados"}
-              </span>
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => void refreshInputs()}
-                aria-label="Atualizar entradas de áudio"
-              >
-                <RefreshCw className="size-4" />
-              </Button>
-            </div>
-            {micOn ? (
-              <p className="mt-1 text-amber-300">Desligue o microfone antes de trocar a entrada.</p>
-            ) : null}
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            aria-pressed={micOn}
-            disabled={micBusy}
-            onClick={() => void toggleMicrophone()}
-          >
-            {micOn ? <MicOff className="mr-2 size-4" /> : <Mic className="mr-2 size-4" />}
-            {micOn ? "Desligar microfone" : "Ativar microfone"}
-          </Button>
-          <p className="max-w-64 text-center text-[11px] leading-relaxed text-muted-foreground">
-            Ocioso: animação. Ouvindo: FFT da entrada selecionada, apenas neste navegador. Falando:
-            requer o áudio real do motor de voz. O indicador não prova conexão celular → PC.
-          </p>
-          <details className="w-full rounded-md border border-sky-500/20 p-2 text-xs">
-            <summary className="cursor-pointer font-medium text-sky-200">
-              Conectar WO Mic (celular → Windows)
-            </summary>
-            <label className="mt-2 block" htmlFor="jarvis-wo-mic-transport">
+                      : "Dispositivos ainda não verificados"}</span>
+
+                  </div>
+                  {micOn ? <p className="remote-settings-note">Desligue o microfone antes de trocar a entrada.</p> : null}
+                </div>
+                <div className="remote-settings-card remote-settings-capture">
+                  <div className="remote-settings-capture-copy"><strong>Captura local</strong><p className="remote-settings-description" role="status">{micOn ? "Microfone ativo" : "Microfone desativado"}</p></div>
+                  <button type="button" className="remote-settings-primary" aria-pressed={micOn} disabled={micBusy} onClick={() => void toggleMicrophone()}>{micOn ? <MicOff size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}{micOn ? "Desligar microfone" : "Ativar microfone"}</button>
+                </div>
+                <div className="remote-settings-info"><Info size={16} aria-hidden="true" /><p className="remote-settings-note">A esfera reage ao áudio capturado localmente. A fala depende do áudio real do motor de voz. O indicador não comprova a conexão do celular com o PC.</p></div>
+              </section>
+              <section hidden={settingsSection !== "connection"} aria-labelledby="remote-settings-connection">
+                <h3 id="remote-settings-connection">Conectar WO Mic</h3>
+                <p className="remote-settings-description">Use o celular como microfone do Windows.</p>
+                <div className="remote-settings-card">
+            <label className="remote-settings-field-label" htmlFor="jarvis-wo-mic-transport">
               Transporte
             </label>
+            <div className="remote-settings-select-wrap">
             <select
               id="jarvis-wo-mic-transport"
-              className="mt-1 w-full rounded border border-sky-500/30 bg-background p-2 text-foreground"
+              className="remote-settings-select"
               value={transport}
               onChange={(event) => setTransport(event.target.value as typeof transport)}
             >
@@ -457,7 +522,9 @@ export function JarvisParticleOrb({
               <option value="bluetooth">Bluetooth (Android)</option>
               <option value="direct">Wi-Fi Direct (Android)</option>
             </select>
-            <ol className="mt-2 list-inside list-decimal space-y-1 text-muted-foreground">
+              <ChevronDown size={17} aria-hidden="true" />
+            </div>
+            <ol className="remote-settings-steps">
               <li>Abra WO Mic no telefone, selecione o mesmo transporte e inicie o servidor.</li>
               <li>
                 {transport === "wifi"
@@ -481,24 +548,43 @@ export function JarvisParticleOrb({
               </li>
             </ol>
             <a
-              className="mt-2 inline-block text-sky-300 underline underline-offset-2"
+              className="remote-settings-link"
               href="https://wolicheng.com/womic/tutorial.html"
               target="_blank"
               rel="noopener noreferrer"
             >
               Instruções do fabricante
             </a>
-            <p className="mt-2 text-muted-foreground">
+            <p className="remote-settings-note">
               O navegador não controla o aplicativo WO Mic nem instala drivers. Nenhum áudio é
               enviado para a VPS por este controle.
             </p>
-          </details>
-          {error ? (
-            <p role="status" className="text-xs text-amber-400">
-              {error}
-            </p>
-          ) : null}
-        </div>
+                </div>
+              </section>
+              <section hidden={settingsSection !== "gateway"} aria-labelledby="remote-settings-gateway">
+                <h3 id="remote-settings-gateway">Gateway remoto</h3>
+                <p className="remote-settings-description">{"Conex\u00e3o com o Hermes existente na Contabo."}</p>
+                <div className="remote-settings-card">
+                  <label className="remote-settings-field-label" htmlFor="remote-gateway-origin">URL remota</label>
+                  <input id="remote-gateway-origin" className="remote-settings-select" value="https://api.centralldark.com" readOnly />
+                  <div className="remote-settings-device-row">
+                    <span role="status" className="remote-settings-device-status">{gatewayStatus}</span>
+                  </div>
+                  <button type="button" className="remote-settings-primary" disabled={gatewayBusy} onClick={() => void testRemoteGateway()}>
+                    <RefreshCw size={17} aria-hidden="true" /> {gatewayBusy ? "Verificando..." : "Testar remoto"}
+                  </button>
+                </div>
+                <div className="remote-settings-card">
+                  <strong>Perfil de atendimento</strong>
+                  <p className="remote-settings-description">Segredo GSM Server</p>
+                  <p className="remote-settings-note">{"V\u00ednculo do perfil e sess\u00e3o do gateway pendentes. A conta autenticada determina as permiss\u00f5es."}</p>
+                </div>
+              </section>
+              {error ? <p role="status" className="remote-settings-error">{error}</p> : null}
+            </div>
+          </div>
+          <footer className="remote-settings-footer"><span>Alterações aplicadas na hora.</span><button type="button" className="remote-settings-done" onClick={closeSettings}>Concluído</button></footer>
+        </dialog>
       ) : null}
     </div>
   );

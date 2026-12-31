@@ -49,15 +49,23 @@ impl HaloState {
 }
 
 /// !RASTRO: escopo fisico exclusivo do Halo. Sem alvo explicito, ALL legado.
-/// @owner segredo-agente-remoto @doc_ref docs/RELEASE.md
+/// @owner centraldark-halo-main @doc_ref docs/RELEASE.md
 /// @last_updated 2026-11-19T08:55:00Z
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum HaloTarget {
     #[default]
     All,
-    Monitor { x: i32, y: i32, width: u32, height: u32 },
-    Window { pid: u32, hwnd: u64 },
+    Monitor {
+        x: i32,
+        y: i32,
+        width: u32,
+        height: u32,
+    },
+    Window {
+        pid: u32,
+        hwnd: u64,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -96,8 +104,12 @@ impl StateFile {
             }
         }
         match &self.target {
-            HaloTarget::Monitor { width, height, .. } if *width == 0 || *height == 0 => return Err("invalid monitor bounds"),
-            HaloTarget::Window { pid, hwnd } if *pid == 0 || *hwnd == 0 => return Err("invalid window identity"),
+            HaloTarget::Monitor { width, height, .. } if *width == 0 || *height == 0 => {
+                return Err("invalid monitor bounds")
+            }
+            HaloTarget::Window { pid, hwnd } if *pid == 0 || *hwnd == 0 => {
+                return Err("invalid window identity")
+            }
             _ => {}
         }
         Ok(HaloEvent {
@@ -156,7 +168,8 @@ mod tests {
 
     #[test]
     fn legacy_event_keeps_all_monitors_and_no_cursor() {
-        let f: StateFile = serde_json::from_str(r#"{"state":"working","updatedAt":10000}"#).unwrap();
+        let f: StateFile =
+            serde_json::from_str(r#"{"state":"working","updatedAt":10000}"#).unwrap();
         let e = f.validate(10_000).unwrap();
         assert_eq!(e.target, HaloTarget::All);
         assert!(!e.blink_cursor);
@@ -165,10 +178,15 @@ mod tests {
     #[test]
     fn monitor_and_window_targets_fail_closed_when_invalid() {
         let mut monitor = state_file("working", 10_000);
-        monitor.target = HaloTarget::Monitor { x:1920,y:-840,width:0,height:1920 };
+        monitor.target = HaloTarget::Monitor {
+            x: 1920,
+            y: -840,
+            width: 0,
+            height: 1920,
+        };
         assert!(monitor.validate(10_000).is_err());
         let mut window = state_file("working", 10_000);
-        window.target = HaloTarget::Window { pid:0,hwnd:1 };
+        window.target = HaloTarget::Window { pid: 0, hwnd: 1 };
         assert!(window.validate(10_000).is_err());
     }
 
@@ -176,7 +194,7 @@ mod tests {
     fn targeted_window_round_trips_with_cua_marker() {
         let f: StateFile = serde_json::from_str(r#"{"state":"working","updatedAt":10000,"target":{"kind":"window","pid":42,"hwnd":202},"blinkCursor":true}"#).unwrap();
         let e = f.validate(10_000).unwrap();
-        assert_eq!(e.target, HaloTarget::Window {pid:42,hwnd:202});
+        assert_eq!(e.target, HaloTarget::Window { pid: 42, hwnd: 202 });
         assert!(e.blink_cursor);
     }
 }

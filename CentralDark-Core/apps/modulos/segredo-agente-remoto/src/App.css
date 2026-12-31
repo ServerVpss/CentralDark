@@ -378,10 +378,7 @@ body,
 }
 
 /* CENTRALDARK_HERO_PARITY: same visual effects, transparent click-through renderer. */
-.halo-hero-window,.halo-hero-mark,.halo-hero-caption{pointer-events:none;user-select:none;}
-.halo-hero-window{position:absolute;inset:68px 96px;border:1px solid rgba(179,235,255,.13);border-radius:24px;background:transparent;box-shadow:0 32px 110px rgba(0,0,0,.14);}
-.halo-hero-window::before{content:"";position:absolute;top:22px;left:24px;width:56px;height:10px;border-radius:999px;background:rgba(220,252,255,.14);box-shadow:74px 0 0 rgba(220,252,255,.08),148px 0 0 rgba(220,252,255,.06);}
-.halo-hero-window::after{content:"";position:absolute;top:66px;right:8%;left:8%;height:1px;background:rgba(215,252,255,.09);box-shadow:0 74px 0 rgba(215,252,255,.055),0 148px 0 rgba(215,252,255,.04),0 222px 0 rgba(215,252,255,.03);}
+.halo-hero-mark,.halo-hero-caption{pointer-events:none;user-select:none;}
 .halo-hero-mark{position:absolute;top:50%;left:50%;width:152px;height:152px;transform:translate(-50%,-53%);filter:drop-shadow(0 0 28px var(--halo-color));animation:halo-hero-arrive 2.4s ease-in-out infinite;}
 .halo-hero-ring{fill:none;stroke:var(--halo-color);stroke-width:10;stroke-linecap:round;stroke-dasharray:245 62;transform:rotate(-32deg);transform-origin:center;}
 .halo-hero-code{fill:none;stroke:#e9fdff;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;}

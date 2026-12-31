@@ -1,23 +1,21 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 import { RealtimeClient } from "@supabase/realtime-js";
 
 const BridgePanel = lazy(() => import("./BridgePanel"));
-import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import "./RemoteAgentLogin.css";
 import { recordDiagnostic, observeDiagnostic } from "../agentDiagnostics";
 
-type AuthConfig = { url: string; publishableKey: string };
+type AuthConfig = { url: string; publishableKey: string; mode?: "official" | "dev-local" };
 type AgentRealtimeSession = { access_token?: string; refresh_token?: string; user?: { id?: string } };
 type RealtimeStateListener = (state: string) => void;
-/* #OBSERVACOES#
-@owner: segredo-agente-remoto / RemoteAgentLogin
-@doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
-@last_updated: 2026-12-19T04:39:17.968Z
-@implementado: login, refresh e Realtime usam a mesma autoridade Supabase self-hosted do Gateway MCP.
-@pendente: validar login real e comparar user.id sem registrar o identificador.
-@next_cursor: compilar Tauri, autenticar e confirmar identidade/refresh/pareamento.
-*/
+type DevicePresenceState = "PRESENT" | "ABSENT" | "UNKNOWN";
 const REALTIME_ORIGIN = "https://supabase.centralldark.com";
+
+function isOfficialOrigin(url: string): boolean {
+  return url === REALTIME_ORIGIN;
+}
+const DEV_LOCAL_ORIGIN = "http://127.0.0.1:54321";
 
 function accessExpiry(token: string): number {
   try {
@@ -33,14 +31,23 @@ const AUTH_CONFIG_PATH = "/centraldark-auth-public.json";
 /**
  * @rastro Carregar somente a configuracao PUBLICA do Supabase.
  * POR_QUE: bloquear endpoint inesperado e jamais usar chave service-role no React.
- * CONTRATO: aceita somente a autoridade Supabase oficial anunciada pelo Gateway MCP e chave publica; nao pareia aparelho.
+ * CONTRATO: aceita apenas a autoridade HTTPS CentralDark e chave publica; nao pareia aparelho.
  */
 async function publicConfig(): Promise<AuthConfig> {
+  if (isTauri()) {
+    const config = await invoke<AuthConfig>("agent_supabase_public_config");
+    const official = config.mode === "official" && isOfficialOrigin(config.url) &&
+      /^(sb_publishable_|eyJ)/.test(config.publishableKey);
+    const local = config.mode === "dev-local" && config.url === DEV_LOCAL_ORIGIN &&
+      /^sb_publishable_[A-Za-z0-9_-]+$/.test(config.publishableKey);
+    if (!official && !local) throw new Error("SUPABASE_AUTH_ORIGIN_INVALID");
+    return config;
+  }
   const response = await fetch(AUTH_CONFIG_PATH, { cache: "no-store" });
   if (!response.ok) throw new Error("Configuração pública do Supabase indisponível.");
   const config: AuthConfig = await response.json();
-  if (config.url !== REALTIME_ORIGIN ||
-      !/^(?:sb_publishable_[A-Za-z0-9_-]+|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/.test(config.publishableKey)) {
+  if (!isOfficialOrigin(config.url) ||
+      !/^(sb_publishable_|eyJ)/.test(config.publishableKey)) {
     throw new Error("Configuração pública do Supabase inválida.");
   }
   return config;
@@ -69,7 +76,7 @@ function friendlyError(error: unknown): string {
     case "SUPABASE_AUTH_NATIVE_UNAVAILABLE": case "SUPABASE_AUTH_CLIENT_UNAVAILABLE":
       return "Falha no acesso HTTPS nativo do aplicativo.";
     case "SUPABASE_AUTH_CONFIG_INVALID": case "SUPABASE_AUTH_ORIGIN_INVALID":
-    case "SUPABASE_AUTH_PUBLIC_KEY_MISSING":
+    case "SUPABASE_AUTH_PUBLIC_KEY_MISSING": case "DEV_LOCAL_AUTH_CONFIG_INVALID": case "DEV_LOCAL_AUTH_PROFILE_REQUIRED":
       return "Configuração pública do Supabase inválida.";
     default: return "Operação não concluída. Confira os dados e tente novamente.";
   }
@@ -103,6 +110,28 @@ async function authRequest(path: string, payload: Record<string, unknown>) {
   return result;
 }
 
+/** One restore per live renderer. Effect cleanup must not discard a rotated refresh token. */
+let restoreInFlight: Promise<boolean> | null = null;
+function restoreProtectedSession(): Promise<boolean> {
+  if (restoreInFlight) return restoreInFlight;
+  const task = (async () => {
+    const session = await observeDiagnostic("vault-ipc", invoke<AgentRealtimeSession | null>("load_agent_session"));
+    if (!session) return false;
+    if (!session.user?.id || typeof session.refresh_token !== "string") throw new Error("INVALID_REFRESH_SESSION");
+    const renewed: AgentRealtimeSession = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+    if (renewed.user?.id !== session.user.id || !renewed.access_token || !renewed.refresh_token) {
+      throw new Error("INVALID_REFRESH_SESSION");
+    }
+    // Save the rotated credential even if the React effect was remounted.
+    await invoke("save_agent_session", { session: renewed });
+    return true;
+  })();
+  restoreInFlight = task;
+  const clear = () => { if (restoreInFlight === task) restoreInFlight = null; };
+  void task.then(clear, clear);
+  return task;
+}
+
 /**
  * @rastro Fluxo unico de entrada do Agente Remoto para conta Supabase.
  * POR_QUE: reusar a sessao autenticada, com DPAPI opt-in no app Windows.
@@ -120,6 +149,8 @@ export function RemoteAgentLogin() {
   const [status, setStatus] = useState<LoginStatus>("idle");
   const [message, setMessage] = useState("");
   const [signedIn, setSignedIn] = useState(false);
+  const [restoringSession, setRestoringSession] = useState(() => isTauri());
+  const [authOriginMode, setAuthOriginMode] = useState<"official" | "dev-local" | "pending">("pending");
   const [sessionStartedAt] = useState(() => Date.now());
   const realtimeStop = useRef<(() => void) | null>(null);
   const realtimeRenewal = useRef<Promise<AgentRealtimeSession> | null>(null);
@@ -127,43 +158,50 @@ export function RemoteAgentLogin() {
   useEffect(() => () => realtimeStop.current?.(), []);
 
   useEffect(() => {
+    let active = true;
+    void publicConfig().then((config) => {
+      if (active) setAuthOriginMode(config.mode === "dev-local" ? "dev-local" : "official");
+    }).catch(() => {
+      if (active) setAuthOriginMode("pending");
+    });
+    return () => { active = false; };
+  }, []);
+
+  // Mount/refresh is a lifecycle event, not a reaction to login or logout.
+  const isAuthenticatedForRestore = useEffectEvent(() => signedIn);
+  useEffect(() => {
     if (!isTauri()) return;
     let active = true;
-    (async () => {
+    // Let a discarded Strict Mode/Fast Refresh effect cancel before restoring.
+    void Promise.resolve().then(async () => {
+      if (!active) return;
+      // Preserve an authenticated component across React Fast Refresh.
+      if (isAuthenticatedForRestore()) { setRestoringSession(false); return; }
+      setRestoringSession(true);
       try {
         void recordDiagnostic("restore", "start");
-        const session = await observeDiagnostic("vault-ipc", invoke<Record<string, unknown> | null>("load_agent_session"));
+        const restored = await restoreProtectedSession();
         if (!active) return;
         setVaultReady(true);
-        if (!session) {
+        if (!restored) {
           void recordDiagnostic("restore", "pending", "SESSION_NOT_FOUND");
           return;
         }
-        if (typeof session.refresh_token !== "string") throw new Error("INVALID_REFRESH_SESSION");
-        const renewed = await authRequest("token?grant_type=refresh_token", {
-          refresh_token: session.refresh_token,
-        });
-        if (!active) return;
-        if (!renewed.user?.id || !renewed.access_token || !renewed.refresh_token) {
-          throw new Error("INVALID_REFRESH_SESSION");
-        }
-        await invoke("save_agent_session", { session: renewed });
-        if (!active) return;
         setRemember(true);
         setSignedIn(true);
         setStatus("success");
-        setMessage("Sessão recuperada e renovada pelo Supabase com proteção do Windows.");
+        setMessage("Sess\u00e3o recuperada e renovada pelo Supabase com prote\u00e7\u00e3o do Windows.");
         void recordDiagnostic("restore", "ok");
       } catch (error) {
         if (!active) return;
         void recordDiagnostic("restore", "error", error);
-        // Falha de rede na renovação não autoriza apagar o cofre protegido.
-        // Manter a sessão cifrada; nunca declarar autenticação sem refresh válido.
         setRemember(true);
         setSignedIn(false);
-        setMessage("Sessão protegida preservada. Não foi possível validá-la agora.");
+        setMessage("Sess\u00e3o protegida preservada. N\u00e3o foi poss\u00edvel valid\u00e1-la agora.");
+      } finally {
+        if (active) setRestoringSession(false);
       }
-    })();
+    });
     return () => { active = false; };
   }, []);
   const createAccount = mode === "signup";
@@ -240,13 +278,23 @@ export function RemoteAgentLogin() {
   // Same private Broadcast topic/event used by the existing Commander.
   // The native session owner remains responsible for login and token renewal.
   // This subscription receives notifications only; it does not grant tool access.
-  const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void): (() => void) => {
+  const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void, onPresence?: (state: DevicePresenceState) => void): (() => void) => {
     realtimeStop.current?.();
     let active = true;
     let client: RealtimeClient | null = null;
     let ownerId: string | undefined;
     let lastState = "";
     let lastProbeId = "";
+    let presencePending = false;
+    let presenceFailures = 0;
+    let nextPresenceAttemptAt = 0;
+    let presenceGeneration = 0;
+    let lastPresence: DevicePresenceState = "UNKNOWN";
+    const reportPresence = (state: DevicePresenceState) => {
+      if (!active || state === lastPresence) return;
+      lastPresence = state;
+      onPresence?.(state);
+    };
     const emit = (state: string) => {
       if (!active || lastState === state) return;
       lastState = state;
@@ -279,7 +327,9 @@ export function RemoteAgentLogin() {
       finally { if (realtimeRenewal.current === task) realtimeRenewal.current = null; }
     };
     const stop = () => {
+      reportPresence("UNKNOWN");
       active = false;
+      presenceGeneration++;
       client?.disconnect();
       client = null;
       if (realtimeStop.current === stop) realtimeStop.current = null;
@@ -291,13 +341,15 @@ export function RemoteAgentLogin() {
       try {
         const config = await publicConfig();
         failureStage = "SESSION_UNAVAILABLE";
-        if (config.url !== REALTIME_ORIGIN) throw new Error("REALTIME_ORIGIN_INVALID");
+        if (!isOfficialOrigin(config.url) &&
+            !(isTauri() && config.mode === "dev-local" && config.url === DEV_LOCAL_ORIGIN))
+          throw new Error("REALTIME_ORIGIN_INVALID");
         const session = await getSession();
         ownerId = session.user?.id;
         if (!active) return;
         if (!ownerId) throw new Error("REALTIME_SESSION_OWNER_MISSING");
         failureStage = "CHANNEL_UNAVAILABLE";
-        client = new RealtimeClient(REALTIME_ORIGIN.replace(/^https:/, "wss:") + "/realtime/v1", {
+        client = new RealtimeClient(config.url.replace(/^http(s?):/, (_match, secure) => secure ? "wss:" : "ws:") + "/realtime/v1", {
           params: { apikey: config.publishableKey },
           accessToken: async () => {
             try {
@@ -311,7 +363,14 @@ export function RemoteAgentLogin() {
         });
         await client.setAuth();
         if (!active || !client) return;
-        client.channel("user:" + ownerId, { config: { private: true } })
+        // Same owner-scoped private channel and event-driven Presence used by our fork.
+        // Presence is display-only: it never grants tool calls or replaces the authenticated lease.
+        const channel = client.channel("user:" + ownerId, { config: { private: true, presence: { key: deviceId, enabled: true } } });
+        channel.on("presence", { event: "sync" }, () => {
+            if (!active || lastState !== "SUBSCRIBED") return;
+            const own = channel.presenceState<{ device_id?: string }>()[deviceId] || [];
+            reportPresence(own.some(meta => meta.device_id === deviceId) ? "PRESENT" : "ABSENT");
+          })
           .on("broadcast", { event: "new_call" }, ({ payload }) => {
             if (active && payload?.device_id === deviceId && typeof payload?.call_id === "string")
               void recordDiagnostic("realtime-broadcast", "ok", "EVENT_RECEIVED");
@@ -325,7 +384,36 @@ export function RemoteAgentLogin() {
               void recordDiagnostic("realtime-probe", "ok", "EVENT_RECEIVED");
             }
           })
-          .subscribe((state) => emit(state));
+          .subscribe((state) => {
+            emit(state);
+            if (!active) return;
+            if (state !== "SUBSCRIBED") {
+              presenceGeneration++;
+              reportPresence("UNKNOWN");
+              return;
+            }
+            // Track once on channel join/rejoin, not on a polling interval.
+            // Inherit the fork cooldown after an error so Presence cannot create a reconnect storm.
+            if (presencePending || performance.now() < nextPresenceAttemptAt) return;
+            const generation = ++presenceGeneration;
+            presencePending = true;
+            void (async () => {
+              let ok = false;
+              try {
+                ok = await channel.track({ device_id: deviceId, runtime: "tauri-rust" }) === "ok";
+              } catch { /* Presence is best effort; do not invalidate Broadcast or pairing. */ }
+              finally { presencePending = false; }
+              if (!active) return;
+              if (ok) {
+                presenceFailures = 0;
+                nextPresenceAttemptAt = 0;
+              } else {
+                presenceFailures++;
+                nextPresenceAttemptAt = performance.now() + Math.min(60 * 60_000, 5 * 60_000 * 2 ** Math.min(presenceFailures - 1, 4));
+                if (generation === presenceGeneration) reportPresence("UNKNOWN");
+              }
+            })();
+          });
       } catch {
         emit(failureStage);
         client?.disconnect();
@@ -334,47 +422,65 @@ export function RemoteAgentLogin() {
     return stop;
   }, []);
 
+  if (restoringSession && !signedIn) {
+    return <main className="cd-agent-login">Abrindo o Agente Remoto...</main>;
+  }
+
   if (signedIn) {
     const native = isTauri();
     const centralDark = {
       isNative: native,
+      authOriginMode,
       canPair: native && remember,
       getAuthStatus: async () => ({
         authenticated: true, checking: false, sessionStartedAt, user: { email },
       }),
-      getStatus: async (streamConnected = false) => {
-        const health = native && !streamConnected
-          ? await observeDiagnostic("bridge-ipc", invoke<Record<string, unknown>>("local_bridge_health")).catch(() => ({
-              reachable: false, engineConnected: false, remoteVendor: false,
-            }))
-          : { reachable: false, engineConnected: false, remoteVendor: false };
+      getStatus: async () => {
         const pairing = native && remember
           ? await observeDiagnostic("pairing-ipc", invoke<Record<string, unknown>>("remote_pairing_status"))
               .catch(() => ({ state: "LOCAL_TOKEN_UNVERIFIED" }))
           : { state: native ? "VAULT_NOT_ENABLED" : "DEV_WEB_PREVIEW" };
         const networking = native
-          ? await observeDiagnostic("network-ipc", invoke<{ tailscale: Record<string, unknown>; mcp: Record<string, unknown> }>("remote_network_status"))
-              .catch(() => ({
-                tailscale: { available: false, state: "UNKNOWN" },
-                mcp: { reachable: false },
-              }))
-          : { tailscale: { available: false, state: "UNKNOWN" }, mcp: { reachable: false } };
+          ? await observeDiagnostic("network-ipc", invoke<{ deviceName?: string; mcp: Record<string, unknown> }>("remote_network_status"))
+              .catch(() => ({ deviceName: undefined, mcp: { reachable: false } }))
+          : { deviceName: undefined, mcp: { reachable: false } };
+        let mcp: Record<string, unknown> = networking.mcp;
+        // Live editing only: an older native binary may not forward the public version yet.
+        // The installed build uses the existing remote_network_status IPC, never this fallback.
+        if (import.meta.env.DEV && native && mcp.reachable === true && !("version" in mcp)) {
+          try {
+            const response = await fetch("https://api.centralldark.com/mcp/health", {
+              cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout(3500),
+            });
+            if (response.ok) {
+              const payload = await response.json();
+              if (payload.ok === true && payload.service === "mcp-centraldark" && typeof payload.version === "string") {
+                mcp = { ...mcp, version: payload.version };
+              }
+            }
+          } catch { /* Do not invent a version when the public sensor is unavailable. */ }
+        }
+        const motor = native
+          ? await invoke<Record<string, unknown>>("managed_motor_status").catch(() => ({
+              state: "MOTOR_NOT_LINKED", handshakeVerified: false, toolsListReceipt: false, receipt: false, remoteExecution: false,
+            }))
+          : { state: "MOTOR_NOT_LINKED", handshakeVerified: false, toolsListReceipt: false, receipt: false, remoteExecution: false };
         return {
           observedAt: new Date().toISOString(),
-          health, pairing,
-          tailscale: networking.tailscale,
-          mcp: networking.mcp,
+          pairing, motor,
+          deviceName: networking.deviceName,
+          mcp,
         };
       },
       pairCasa: () => native && remember
         ? invoke("start_remote_pairing")
         : Promise.reject(new Error("PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO")),
-      confirmPair: (traceId: string) => native && remember
-        ? invoke("approve_remote_pairing", { traceId })
+      confirmPair: (traceId: string, persistentBinding = false) => native && remember
+        ? invoke("approve_remote_pairing", { traceId, persistentBinding })
         : Promise.reject(new Error("AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO")),
       recordDiagnostic,
       getLiveLogs: () => native
-        ? invoke<string[]>("recent_remote_bridge_logs")
+        ? invoke<Array<{ sequence: number; at: number; level: string; message: string } | string>>("recent_remote_bridge_logs")
         : Promise.resolve([]),
       openCockpit: async () => {
         if (native) {
@@ -384,44 +490,11 @@ export function RemoteAgentLogin() {
           window.open("https://admin.centralldark.com", "_blank", "noopener,noreferrer");
         }
       },
-      subscribeLocalHealth: native ? (report: (event: { state: string; observedAt?: number; health?: Record<string, unknown> }) => void) => {
-        let active = true;
-        let retry: number | undefined;
-        let streamId: number | undefined;
-        const connect = async () => {
-          if (!active) return;
-          const channel = new Channel<{ state: string; observedAt?: number; health?: Record<string, unknown> }>();
-          const retryLater = () => {
-            if (!active || retry !== undefined) return;
-            retry = window.setTimeout(() => { retry = undefined; void connect(); }, 2500);
-          };
-          channel.onmessage = (event) => {
-            if (!active) return;
-            report(event);
-            if (event.state === "DISCONNECTED") retryLater();
-          };
-          try {
-            const id = await invoke<number>("start_local_health_stream", { onEvent: channel });
-            if (!active) await invoke("stop_local_health_stream", { streamId: id });
-            else streamId = id;
-          } catch {
-            if (active) { report({ state: "DISCONNECTED" }); retryLater(); }
-          }
-        };
-        void connect();
-        return () => {
-          active = false;
-          if (retry !== undefined) window.clearTimeout(retry);
-          if (streamId !== undefined) void invoke("stop_local_health_stream", { streamId }).catch(() => {
-            console.warn("LOCAL_HEALTH_STREAM_STOP_FAILED");
-          });
-        };
-      } : undefined,
       subscribeRealtime: native && remember ? subscribeRealtime : undefined,
       logout: async () => {
         realtimeStop.current?.();
         await realtimeRenewal.current?.catch(() => undefined);
-        if (native) await invoke("clear_agent_session");
+        if (native) await invoke("logout_agent_and_revoke_device");
         setSignedIn(false); setRemember(false); setEmail(""); setPassword("");
         setStatus("idle"); setMessage("");
       },
@@ -442,6 +515,8 @@ export function RemoteAgentLogin() {
           </svg>
         </div>
         <span className="cd-agent-eyebrow">CENTRALDARK · ACESSO SEGURO</span>
+        {authOriginMode === "dev-local" && <p className="cd-agent-warning" role="status">Modo DEV/teste · origem local selecionada. Pareamento depende do MCP DEV e da sua confirmação.</p>}
+        {isTauri() && authOriginMode === "pending" && <p className="cd-agent-warning" role="status">Origem de autenticação pendente de verificação.</p>}
         {(
           <>
             <h1>{createAccount ? "Criar conta" : "Entrar no Agente Remoto"}</h1>

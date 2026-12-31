@@ -1,7 +1,11 @@
 mod halo_focus;
 mod logging;
+mod managed_motor;
+mod managed_motor_tauri;
+mod native_motor_channel;
 mod platform;
 mod ragnarok_cursor;
+mod remote_tool_policy;
 mod session_vault;
 mod settings;
 mod state;
@@ -9,16 +13,19 @@ mod tray;
 mod watcher;
 
 mod hermes_chat;
+#[cfg(windows)]
+mod notification_windows;
 
 use settings::AppSettings;
-use state::{HaloEvent, HaloState, HaloTarget, unix_time_ms};
+use state::{unix_time_ms, HaloEvent, HaloState, HaloTarget};
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, mpsc};
+use std::sync::{mpsc, Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{
     AppHandle, Emitter, Manager, Monitor, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
+#[cfg(not(windows))]
 use tauri_plugin_notification::NotificationExt;
 
 const OVERLAY_PREFIX: &str = "overlay-";
@@ -29,7 +36,9 @@ where
     I: IntoIterator<Item = S>,
     S: AsRef<std::ffi::OsStr>,
 {
-    args.into_iter().skip(1).any(|arg| arg.as_ref() == std::ffi::OsStr::new(BACKGROUND_ARG))
+    args.into_iter()
+        .skip(1)
+        .any(|arg| arg.as_ref() == std::ffi::OsStr::new(BACKGROUND_ARG))
 }
 
 const CONTROL_LABEL: &str = "agent-control";
@@ -44,7 +53,11 @@ pub(crate) fn show_agent_control(app: &AppHandle) -> Result<(), String> {
     let window = match app.get_webview_window(CONTROL_LABEL) {
         Some(existing) => existing,
         None => WebviewWindowBuilder::new(app, CONTROL_LABEL, WebviewUrl::App("index.html".into()))
-            .title("Segredo Agente Remoto")
+            .title(if platform::dev_preview_root().is_some() {
+                "Segredo Agente Remoto - DEV VISUAL"
+            } else {
+                "Segredo Agente Remoto"
+            })
             // Barra nativa substituida pela UI React; overlays preservados.
             .decorations(false)
             .resizable(true)
@@ -193,7 +206,7 @@ fn sync_overlays(app: &AppHandle) -> Result<Vec<WebviewWindow>, String> {
 }
 
 /// !RASTRO: estado legado ilumina todos; alvo explicito limita a unica janela/superficie.
-/// @owner segredo-agente-remoto @doc_ref docs/RELEASE.md
+/// @owner centraldark-halo-main @doc_ref docs/RELEASE.md
 /// @last_updated 2026-11-19T08:55:00Z
 fn render_state(app: &AppHandle, state: HaloState, target: &HaloTarget) {
     let windows = match sync_overlays(app) {
@@ -255,6 +268,24 @@ fn render_state(app: &AppHandle, state: HaloState, target: &HaloTarget) {
     let _ = app.emit("halo-state", payload);
 }
 
+#[cfg(windows)]
+fn notify(app: &AppHandle, body: &str) {
+    if let Err(error) = notification_windows::show(&app.config().identifier, body) {
+        log::warn!("Falha ao enviar a notifica\u{00e7}\u{00e3}o nativa: {error}");
+    }
+}
+
+// Debug-only one-shot test: calls the same native sender, without initializing
+// the Tauri runtime, overlays, watchers, bridge or credentials.
+#[cfg(all(windows, debug_assertions))]
+pub fn preview_notification() -> Result<(), String> {
+    notification_windows::show(
+        notification_windows::APP_ID,
+        "Oi! Este \u{00e9} um aviso de teste. Tudo continua como estava.",
+    )
+}
+
+#[cfg(not(windows))]
 fn notify(app: &AppHandle, body: &str) {
     if let Err(error) = app
         .notification()
@@ -469,15 +500,52 @@ pub fn run_demo(app: AppHandle) -> Result<(), String> {
 /// !RASTRO: bootstrap unico do aplicativo Tauri, bandeja e watchers.
 /// POR_QUE: evitar segundo executor e manter lifecycle das janelas no Rust.
 /// PROVA: inicio nativo, um tray, overlays e comandos do agent-control.
+#[cfg(debug_assertions)]
+mod dev_pairing;
+
+#[cfg(target_os = "windows")]
+fn taskbar_responding() -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        FindWindowW, SendMessageTimeoutW, SMTO_ABORTIFHUNG, SMTO_BLOCK, WM_NULL,
+    };
+    let class: Vec<u16> = "Shell_TrayWnd\0".encode_utf16().collect();
+    let mut reply = 0usize;
+    unsafe {
+        let tray = FindWindowW(class.as_ptr(), std::ptr::null());
+        !tray.is_null()
+            && SendMessageTimeoutW(
+                tray,
+                WM_NULL,
+                0,
+                0,
+                SMTO_ABORTIFHUNG | SMTO_BLOCK,
+                150,
+                &mut reply,
+            ) != 0
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+fn taskbar_responding() -> bool {
+    true
+}
+
 pub fn run() {
+    #[cfg(debug_assertions)]
+    let _ = platform::dev_preview_root().expect("DEV_PREVIEW_PROFILE_REQUIRED");
     if let Err(error) = logging::init() {
         eprintln!("Não foi possível iniciar os registros do Segredo Agente Remoto: {error}");
     }
     std::panic::set_hook(Box::new(|info| {
-        ragnarok_cursor::restore_system_cursors();
+        if platform::dev_preview_root().is_none() {
+            ragnarok_cursor::restore_system_cursors();
+        }
         // Source line only, never the panic payload or local filesystem paths.
         if let Some(location) = info.location() {
-            log::error!("AGENT_DIAG stage=native_runtime state=error code=RUST_PANIC line={}", location.line());
+            log::error!(
+                "AGENT_DIAG stage=native_runtime state=error code=RUST_PANIC line={}",
+                location.line()
+            );
         } else {
             logging::diag("native_runtime", "error", "RUST_PANIC");
         }
@@ -537,21 +605,40 @@ pub fn run() {
             }
         })        .manage(app_state)
         .setup(move |app| {
+            logging::attach_live_log_emitter(app.handle().clone());
             #[cfg(target_os = "macos")]
             app.handle()
                 .set_activation_policy(tauri::ActivationPolicy::Accessory)?;
 
-            let overlays = sync_overlays(app.handle()).map_err(std::io::Error::other)?;
-            ragnarok_cursor::spawn_ragnarok_cursor();
-            log::info!("Sobreposições prontas para {} monitor(es)", overlays.len());
-            tray::create_tray(app.handle())?;
-            // Abertura manual foca a janela existente; autostart continua silencioso.
+            // Show the interactive surface first; taskbar/tray is not the control owner.
             if !background_start {
+                logging::diag("startup", "start", "CONTROL_WINDOW_REQUESTED");
                 if let Err(error) = show_agent_control(app.handle()) {
                     log::warn!("Agente Remoto: janela indisponivel: {error}");
+                    logging::diag("startup", "error", "CONTROL_WINDOW_FAILED");
+                } else {
+                    logging::diag("startup", "ok", "CONTROL_WINDOW_READY");
                 }
             }
+            logging::diag("startup", "start", "OVERLAYS_REQUESTED");
+            let overlays = sync_overlays(app.handle()).map_err(std::io::Error::other)?;
+            if platform::dev_preview_root().is_none() { ragnarok_cursor::spawn_ragnarok_cursor(); }
+            log::info!("Sobreposicoes prontas para {} monitor(es)", overlays.len());
+            logging::diag_count("startup", "ok", "OVERLAYS_READY", overlays.len() as u64);
+            if taskbar_responding() {
+                logging::diag("startup", "start", "TRAY_REQUESTED");
+                match tray::create_tray(app.handle()) {
+                    Ok(()) => logging::diag("startup", "ok", "TRAY_READY"),
+                    Err(error) => {
+                        log::warn!("Bandeja indisponivel: {error}");
+                        logging::diag("startup", "error", "TRAY_CREATE_FAILED");
+                    }
+                }
+            } else {
+                logging::diag("startup", "pending", "TRAY_DEFERRED_SHELL_UNAVAILABLE");
+            }
             start_timeout_worker(app.handle().clone(), current.clone(), timeout_rx);
+            logging::diag("startup", "ok", "TIMEOUT_WORKER_STARTED");
             // !RASTRO: mesma janela Halo acompanha a aplicacao (sem novo processo).
             let focus_app = app.handle().clone();
             let focus_state = current.clone();
@@ -600,22 +687,28 @@ pub fn run() {
                     "Diretório de sessões do Codex indisponível; a integração por eventos continua ativa"
                 );
             }
+            managed_motor_tauri::start_at_app_boot(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            session_vault::agent_supabase_auth_request,
+            session_vault::agent_supabase_public_config,
+        session_vault::agent_supabase_auth_request,
             session_vault::save_agent_session,
             session_vault::load_agent_session,
             session_vault::clear_agent_session,
+            session_vault::logout_agent_and_revoke_device,
+            managed_motor_tauri::start_managed_motor,
+            managed_motor_tauri::managed_motor_status,
+            managed_motor_tauri::stop_managed_motor,
             session_vault::remote_pairing_status,
             session_vault::start_remote_pairing,
             session_vault::approve_remote_pairing,
+            session_vault::confirm_exact_action,
             session_vault::record_remote_diagnostic,
-            session_vault::local_bridge_health,
-            session_vault::start_local_health_stream,
-            session_vault::stop_local_health_stream,
+            session_vault::recent_remote_bridge_logs,
             hermes_chat::hermes_chat_reply,
             hermes_chat::hermes_typed_mode,
+            session_vault::hermes_remote_gateway_status,
             session_vault::remote_network_status,
             session_vault::open_cockpit_in_browser,
             get_state,
@@ -629,7 +722,12 @@ pub fn run() {
 
     app.run(|app_handle, event| {
         if let tauri::RunEvent::ExitRequested { .. } = event {
-            ragnarok_cursor::restore_system_cursors();
+            if managed_motor_tauri::shutdown_owned().is_err() {
+                logging::diag("managed_motor", "error", "MOTOR_REAP_FAILED");
+            }
+            if platform::dev_preview_root().is_none() {
+                ragnarok_cursor::restore_system_cursors();
+            }
             render_state(app_handle, HaloState::Idle, &HaloTarget::All);
             log::info!("Segredo Agente Remoto encerrado");
         }
@@ -667,7 +765,9 @@ fn open_logs() -> Result<(), String> {
 
 #[tauri::command]
 fn quit_app(app: AppHandle) {
-    ragnarok_cursor::restore_system_cursors();
+    if platform::dev_preview_root().is_none() {
+        ragnarok_cursor::restore_system_cursors();
+    }
     render_state(&app, HaloState::Idle, &HaloTarget::All);
     app.exit(0);
 }

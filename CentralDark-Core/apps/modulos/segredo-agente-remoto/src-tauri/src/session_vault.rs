@@ -2,7 +2,7 @@
 //! Uses Windows DPAPI (CryptProtectData/CryptUnprotectData), not a second auth provider.
 //! Stores only a Supabase session; NEVER a password or service-role credential.
 use serde_json::Value;
-use std::{fs, path::PathBuf, sync::atomic::{AtomicBool, Ordering}};
+use std::{fs, path::PathBuf};
 
 #[cfg(windows)]
 mod dpapi {
@@ -17,12 +17,22 @@ mod dpapi {
     #[link(name = "Crypt32")]
     extern "system" {
         fn CryptProtectData(
-            input: *mut DataBlob, description: *const u16, entropy: *mut DataBlob,
-            reserved: *mut c_void, prompt: *mut c_void, flags: u32, output: *mut DataBlob,
+            input: *mut DataBlob,
+            description: *const u16,
+            entropy: *mut DataBlob,
+            reserved: *mut c_void,
+            prompt: *mut c_void,
+            flags: u32,
+            output: *mut DataBlob,
         ) -> i32;
         fn CryptUnprotectData(
-            input: *mut DataBlob, description: *mut *mut u16, entropy: *mut DataBlob,
-            reserved: *mut c_void, prompt: *mut c_void, flags: u32, output: *mut DataBlob,
+            input: *mut DataBlob,
+            description: *mut *mut u16,
+            entropy: *mut DataBlob,
+            reserved: *mut c_void,
+            prompt: *mut c_void,
+            flags: u32,
+            output: *mut DataBlob,
         ) -> i32;
     }
     #[link(name = "Kernel32")]
@@ -33,34 +43,59 @@ mod dpapi {
 
     fn transform(input: &[u8], encrypt: bool) -> Result<Vec<u8>, String> {
         let len = u32::try_from(input.len()).map_err(|_| "SESSION_TOO_LARGE")?;
-        let mut input_blob = DataBlob { len, data: input.as_ptr() as *mut u8 };
-        let mut output_blob = DataBlob { len: 0, data: ptr::null_mut() };
+        let mut input_blob = DataBlob {
+            len,
+            data: input.as_ptr() as *mut u8,
+        };
+        let mut output_blob = DataBlob {
+            len: 0,
+            data: ptr::null_mut(),
+        };
         // DPAPI protects data for the current Windows user. No admin privileges required.
         let ok = unsafe {
             if encrypt {
                 CryptProtectData(
-                    &mut input_blob, ptr::null(), ptr::null_mut(), ptr::null_mut(),
-                    ptr::null_mut(), CRYPTPROTECT_UI_FORBIDDEN, &mut output_blob,
+                    &mut input_blob,
+                    ptr::null(),
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    CRYPTPROTECT_UI_FORBIDDEN,
+                    &mut output_blob,
                 )
             } else {
                 CryptUnprotectData(
-                    &mut input_blob, ptr::null_mut(), ptr::null_mut(), ptr::null_mut(),
-                    ptr::null_mut(), CRYPTPROTECT_UI_FORBIDDEN, &mut output_blob,
+                    &mut input_blob,
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    ptr::null_mut(),
+                    CRYPTPROTECT_UI_FORBIDDEN,
+                    &mut output_blob,
                 )
             }
         };
-        if ok == 0 { return Err("WINDOWS_DPAPI_UNAVAILABLE".into()); }
-        if output_blob.data.is_null() { return Err("WINDOWS_DPAPI_EMPTY".into()); }
+        if ok == 0 {
+            return Err("WINDOWS_DPAPI_UNAVAILABLE".into());
+        }
+        if output_blob.data.is_null() {
+            return Err("WINDOWS_DPAPI_EMPTY".into());
+        }
         let bytes = unsafe {
-            let copy = std::slice::from_raw_parts(output_blob.data, output_blob.len as usize).to_vec();
+            let copy =
+                std::slice::from_raw_parts(output_blob.data, output_blob.len as usize).to_vec();
             LocalFree(output_blob.data.cast());
             copy
         };
         Ok(bytes)
     }
 
-    pub fn protect(input: &[u8]) -> Result<Vec<u8>, String> { transform(input, true) }
-    pub fn unprotect(input: &[u8]) -> Result<Vec<u8>, String> { transform(input, false) }
+    pub fn protect(input: &[u8]) -> Result<Vec<u8>, String> {
+        transform(input, true)
+    }
+    pub fn unprotect(input: &[u8]) -> Result<Vec<u8>, String> {
+        transform(input, false)
+    }
 }
 
 #[cfg(windows)]
@@ -68,46 +103,147 @@ fn replace_existing(target: &std::path::Path, replacement: &std::path::Path) -> 
     use std::os::windows::ffi::OsStrExt;
     #[link(name = "Kernel32")]
     extern "system" {
-        fn ReplaceFileW(replaced: *const u16, replacement: *const u16, backup: *const u16,
-            flags: u32, exclude: *mut std::ffi::c_void, reserved: *mut std::ffi::c_void) -> i32;
+        fn ReplaceFileW(
+            replaced: *const u16,
+            replacement: *const u16,
+            backup: *const u16,
+            flags: u32,
+            exclude: *mut std::ffi::c_void,
+            reserved: *mut std::ffi::c_void,
+        ) -> i32;
     }
     let old: Vec<u16> = target.as_os_str().encode_wide().chain(Some(0)).collect();
-    let new: Vec<u16> = replacement.as_os_str().encode_wide().chain(Some(0)).collect();
+    let new: Vec<u16> = replacement
+        .as_os_str()
+        .encode_wide()
+        .chain(Some(0))
+        .collect();
     let ok = unsafe {
-        ReplaceFileW(old.as_ptr(), new.as_ptr(), std::ptr::null(), 0,
-            std::ptr::null_mut(), std::ptr::null_mut())
+        ReplaceFileW(
+            old.as_ptr(),
+            new.as_ptr(),
+            std::ptr::null(),
+            0,
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+        )
     };
-    if ok == 0 { Err("SESSION_ATOMIC_REPLACE_FAILED".into()) } else { Ok(()) }
+    if ok == 0 {
+        Err("SESSION_ATOMIC_REPLACE_FAILED".into())
+    } else {
+        Ok(())
+    }
 }
 /// !RASTRO: barreira de label na entrada de comandos com dados da conta.
 /// POR_QUE: renderer overlay-* nao pode consultar nem alterar tokens DPAPI.
 /// INVARIANTE: somente agent-control e aceito, mesmo se renderer invocar comando.
-fn require_control_window(window: &tauri::WebviewWindow) -> Result<(), String> {
+pub(crate) fn require_control_window(window: &tauri::WebviewWindow) -> Result<(), String> {
     if window.label() != "agent-control" {
         return Err("AUTH_VAULT_FORBIDDEN_FOR_WINDOW".into());
     }
     Ok(())
 }
+// Explicit developer-only routing; pin one origin for the process lifetime.
+// Never retry credentials or refresh tokens against a different authority.
+// The Contabo Supabase (custom domain) is the ONLY authoritative auth origin.
+// The raw Supabase Cloud URL is NOT accepted — no equivalence proven.
+const OFFICIAL_AUTH_ORIGIN: &str = "https://supabase.centralldark.com";
+
+fn is_official_origin(url: &str) -> bool {
+    url == OFFICIAL_AUTH_ORIGIN
+}
+const DEV_LOCAL_AUTH_ORIGIN: &str = "http://127.0.0.1:54321";
+
+fn resolve_auth_public_config() -> Result<Value, String> {
+    #[cfg(debug_assertions)]
+    if let Some(flag) = std::env::var_os("CENTRALDARK_DEV_LOCAL_AUTH") {
+        if flag != "1" {
+            return Err("DEV_LOCAL_AUTH_CONFIG_INVALID".into());
+        }
+        let root = crate::platform::dev_preview_root().ok_or("DEV_LOCAL_AUTH_PROFILE_REQUIRED")?;
+        let text = fs::read_to_string(root.join("local-auth-public.json"))
+            .map_err(|_| "DEV_LOCAL_AUTH_CONFIG_INVALID")?;
+        let config: Value =
+            serde_json::from_str(&text).map_err(|_| "DEV_LOCAL_AUTH_CONFIG_INVALID")?;
+        let key = config
+            .get("publishableKey")
+            .and_then(Value::as_str)
+            .filter(|k| {
+                k.starts_with("sb_publishable_")
+                    && k.len() > "sb_publishable_".len()
+                    && k.bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+            })
+            .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
+        if config.get("url").and_then(Value::as_str) != Some(DEV_LOCAL_AUTH_ORIGIN) {
+            return Err("SUPABASE_AUTH_ORIGIN_INVALID".into());
+        }
+        return Ok(
+            json!({"url": DEV_LOCAL_AUTH_ORIGIN, "publishableKey": key, "mode": "dev-local"}),
+        );
+    }
+    let config: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../public/centraldark-auth-public.json"
+    )))
+    .map_err(|_| "SUPABASE_AUTH_CONFIG_INVALID")?;
+    if !is_official_origin(config.get("url").and_then(Value::as_str).unwrap_or("")) {
+        return Err("SUPABASE_AUTH_ORIGIN_INVALID".into());
+    }
+    let key = config
+        .get("publishableKey")
+        .and_then(Value::as_str)
+        .filter(|key| key.starts_with("sb_publishable_") || key.starts_with("eyJ"))
+        .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
+    Ok(json!({"url": OFFICIAL_AUTH_ORIGIN, "publishableKey": key, "mode": "official"}))
+}
+
+fn auth_public_config() -> Result<Value, String> {
+    static CONFIG: std::sync::OnceLock<Result<Value, String>> = std::sync::OnceLock::new();
+    CONFIG.get_or_init(resolve_auth_public_config).clone()
+}
+
+fn local_dev_auth_enabled() -> Result<bool, String> {
+    Ok(auth_public_config()?.get("mode").and_then(Value::as_str) == Some("dev-local"))
+}
+
+#[tauri::command]
+pub(crate) fn agent_supabase_public_config(window: tauri::WebviewWindow) -> Result<Value, String> {
+    require_control_window(&window)?;
+    auth_public_config()
+}
+
 fn session_file() -> Result<PathBuf, String> {
+    if let Some(root) = crate::platform::dev_preview_root() {
+        let name = if local_dev_auth_enabled()? {
+            "supabase-session.local.dpapi"
+        } else {
+            "supabase-session.selfhost.dpapi"
+        };
+        return Ok(root.join("vault").join(name));
+    }
     let mut path = dirs::data_local_dir().ok_or("LOCAL_DATA_UNAVAILABLE")?;
     path.push("CentralDark");
     path.push("AgenteRemoto");
-    path.push(SESSION_FILE_NAME);
+    path.push("supabase-session.selfhost.dpapi");
     Ok(path)
 }
 
-/// #OBSERVACOES# @owner: Agente Remoto / cofre DPAPI
-/// @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
-/// @last_updated: 2026-12-19T04:39:17.968Z
-/// @implementado: cofre self-hosted separado; preserva a sessao legada do projeto hospedado.
-/// @pendente: confirmar login e refresh com a mesma identidade do MCP.
-/// @next_cursor: validar user.id, refresh e consentimento do dispositivo.
 /// !RASTRO: verifica presenca do formato minimo de sessao Supabase.
 /// LIMITE: formato valido nao significa token ainda autentico; refresh e obrigatorio.
 fn valid_session(value: &Value) -> bool {
-    value.get("access_token").and_then(Value::as_str).is_some_and(|s| !s.is_empty())
-        && value.get("refresh_token").and_then(Value::as_str).is_some_and(|s| !s.is_empty())
-        && value.pointer("/user/id").and_then(Value::as_str).is_some_and(|s| !s.is_empty())
+    value
+        .get("access_token")
+        .and_then(Value::as_str)
+        .is_some_and(|s| !s.is_empty())
+        && value
+            .get("refresh_token")
+            .and_then(Value::as_str)
+            .is_some_and(|s| !s.is_empty())
+        && value
+            .pointer("/user/id")
+            .and_then(Value::as_str)
+            .is_some_and(|s| !s.is_empty())
 }
 
 /// !RASTRO: salva somente sessao validada sob DPAPI do usuario Windows.
@@ -115,7 +251,10 @@ fn valid_session(value: &Value) -> bool {
 /// INVARIANTES: agent-control, gravacao atomica e rollback de arquivo temporario.
 /// PROVA: salvar, reiniciar, recuperar/refresh e limpar cofre.
 #[tauri::command]
-pub(crate) fn save_agent_session(window: tauri::WebviewWindow, session: Value) -> Result<(), String> {
+pub(crate) fn save_agent_session(
+    window: tauri::WebviewWindow,
+    session: Value,
+) -> Result<(), String> {
     require_control_window(&window)?;
     if !valid_session(&session) {
         crate::logging::diag("vault", "error", "INVALID_SUPABASE_SESSION");
@@ -133,7 +272,11 @@ pub(crate) fn save_agent_session(window: tauri::WebviewWindow, session: Value) -
     {
         let tmp = file.with_extension("tmp");
         fs::write(&tmp, encrypted).map_err(|_| "SESSION_WRITE_FAILED")?;
-        let committed = if file.exists() { replace_existing(&file, &tmp) } else { fs::rename(&tmp, &file).map_err(|_| "SESSION_ATOMIC_RENAME_FAILED".to_string()) };
+        let committed = if file.exists() {
+            replace_existing(&file, &tmp)
+        } else {
+            fs::rename(&tmp, &file).map_err(|_| "SESSION_ATOMIC_RENAME_FAILED".to_string())
+        };
         if committed.is_err() {
             let _ = fs::remove_file(&tmp);
             return Err("SESSION_ATOMIC_RENAME_FAILED".into());
@@ -180,11 +323,14 @@ pub(crate) fn load_agent_session(window: tauri::WebviewWindow) -> Result<Option<
 pub(crate) fn clear_agent_session(window: tauri::WebviewWindow) -> Result<(), String> {
     require_control_window(&window)?;
     let file = session_file()?;
-    if file.exists() { fs::remove_file(file).map_err(|_| "SESSION_CLEAR_FAILED")?; }
+    if file.exists() {
+        fs::remove_file(file).map_err(|_| "SESSION_CLEAR_FAILED")?;
+    }
+    #[cfg(debug_assertions)]
+    crate::dev_pairing::hide_code();
     crate::logging::diag("vault", "ok", "SESSION_SIGNED_OUT");
     Ok(())
 }
-
 
 // Pareamento nativo do mesmo Agente Remoto. Nao cria servidor, executor ou
 // janela paralela: reutiliza o OAuth e as rotas /device do MCP CentralDark.
@@ -193,17 +339,112 @@ use serde_json::json;
 use std::sync::Mutex as PairMutex;
 use std::time::Duration;
 
-const AUTH_ORIGIN: &str = "https://supabase.centralldark.com";
-const SESSION_FILE_NAME: &str = "supabase-session.selfhost.dpapi";
-const DEVICE_AUTH_FILE_NAME: &str = "device-auth.selfhost.dpapi";
-static MCP_AUTH_CONFIG_VALIDATED: AtomicBool = AtomicBool::new(false);
 const MCP_ORIGIN: &str = "https://mcp.centralldark.com";
-const MCP_PAIR_CONSENT_PATH: &str = "/mcp-autorizar";
-const MCP_PAIRING_ROUTE_HEADER: &str = "x-centraldark-pairing-route";
-const MCP_PAIRING_ROUTE: &str = "mcp-v1";
+const DEV_MCP_CONFIG: &str = "local-mcp-public.json";
 
-fn is_mcp_pair_consent(url: &reqwest::Url) -> bool {
-    url.origin().ascii_serialization() == MCP_ORIGIN
+fn parse_dev_mcp_origin(raw: &str) -> Option<String> {
+    let url = reqwest::Url::parse(raw).ok()?;
+    if url.scheme() != "http"
+        || url.host_str() != Some("127.0.0.1")
+        || url.port().is_none()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+        || !url.username().is_empty()
+        || url.password().is_some()
+    {
+        return None;
+    }
+    Some(url.origin().ascii_serialization())
+}
+
+#[cfg(debug_assertions)]
+fn official_pairing_mode(flag: Option<&str>, local_auth: bool) -> Result<bool, String> {
+    match flag {
+        None => Ok(false),
+        Some("1") if !local_auth => Ok(true),
+        _ => Err("OFFICIAL_PAIRING_PROFILE_INVALID".into()),
+    }
+}
+
+#[cfg(debug_assertions)]
+fn official_pairing_in_preview() -> Result<bool, String> {
+    let flag = std::env::var("CENTRALDARK_DEV_OFFICIAL_PAIRING").ok();
+    official_pairing_mode(flag.as_deref(), local_dev_auth_enabled()?)
+}
+
+fn selected_mcp_origin() -> Result<String, String> {
+    #[cfg(debug_assertions)]
+    if let Some(root) = crate::platform::dev_preview_root() {
+        if official_pairing_in_preview()? {
+            return Ok(MCP_ORIGIN.into());
+        }
+        if !local_dev_auth_enabled()? {
+            return Err("DEV_PAIRING_ENV_NOT_READY".into());
+        }
+        let config: Value = serde_json::from_str(
+            &fs::read_to_string(root.join(DEV_MCP_CONFIG))
+                .map_err(|_| "DEV_PAIRING_ENV_NOT_READY")?,
+        )
+        .map_err(|_| "DEV_PAIRING_ENV_NOT_READY")?;
+        let raw = config
+            .get("url")
+            .and_then(Value::as_str)
+            .ok_or("DEV_PAIRING_ENV_NOT_READY")?;
+        return parse_dev_mcp_origin(raw).ok_or("DEV_PAIRING_ENV_NOT_READY".into());
+    }
+    Ok(MCP_ORIGIN.into())
+}
+
+async fn checked_mcp_origin() -> Result<String, String> {
+    let origin = selected_mcp_origin()?;
+    #[cfg(debug_assertions)]
+    if crate::platform::dev_preview_root().is_some() && origin != MCP_ORIGIN {
+        let response = mcp_client_for(&origin)?
+            .get(format!("{origin}/health"))
+            .send()
+            .await
+            .map_err(|_| "DEV_MCP_HEALTH_UNVERIFIED")?;
+        if !response.status().is_success() {
+            return Err("DEV_MCP_HEALTH_UNVERIFIED".into());
+        }
+        let health: Value = response
+            .json()
+            .await
+            .map_err(|_| "DEV_MCP_HEALTH_UNVERIFIED")?;
+        if health.get("ok").and_then(Value::as_bool) != Some(true)
+            || health.get("service").and_then(Value::as_str) != Some("mcp-centraldark")
+        {
+            return Err("DEV_MCP_HEALTH_UNVERIFIED".into());
+        }
+    }
+    // Production authority must match before any pairing request or credential is sent.
+    if origin == MCP_ORIGIN {
+        let response = mcp_client_for(&origin)?
+            .get(format!("{origin}/api/mcp-info"))
+            .send()
+            .await
+            .map_err(|_| "MCP_AUTHORITY_UNVERIFIED")?;
+        if !response.status().is_success() {
+            return Err("MCP_AUTHORITY_UNVERIFIED".into());
+        }
+        let info: Value = response
+            .json()
+            .await
+            .map_err(|_| "MCP_AUTHORITY_UNVERIFIED")?;
+        let supabase_url = info.get("supabaseUrl").and_then(Value::as_str);
+        if supabase_url.is_none() || !is_official_origin(supabase_url.unwrap()) {
+            return Err("MCP_AUTHORITY_MISMATCH".into());
+        }
+    }
+    Ok(origin)
+}
+#[cfg(test)]
+const MCP_PAIR_CONSENT_PATH: &str = "/mcp-autorizar";
+
+#[cfg(test)]
+fn is_mcp_pair_consent(url: &reqwest::Url, origin: &str) -> bool {
+    url.origin().ascii_serialization() == origin
         && url.path() == MCP_PAIR_CONSENT_PATH
         && url.username().is_empty()
         && url.password().is_none()
@@ -212,86 +453,211 @@ fn is_mcp_pair_consent(url: &reqwest::Url) -> bool {
 
 #[cfg(test)]
 mod mcp_pair_consent_tests {
-    use super::{is_mcp_pair_consent, MCP_ORIGIN};
+    use super::{is_mcp_pair_consent, parse_dev_mcp_origin, MCP_ORIGIN};
 
     #[test]
     fn pairing_consent_is_only_on_the_mcp_origin() {
         let base = reqwest::Url::parse(MCP_ORIGIN).unwrap();
-        assert!(is_mcp_pair_consent(&base.join("/mcp-autorizar?success=1").unwrap()));
-        assert!(!is_mcp_pair_consent(&reqwest::Url::parse(
-            "https://admin.centralldark.com/mcp-autorizar"
-        ).unwrap()));
-        assert!(!is_mcp_pair_consent(&base.join("/authorize").unwrap()));
-        assert!(!is_mcp_pair_consent(&base.join("/mcp-autorizar#fragment").unwrap()));
+        assert!(is_mcp_pair_consent(
+            &base.join("/mcp-autorizar?success=1").unwrap(),
+            MCP_ORIGIN
+        ));
+        assert!(!is_mcp_pair_consent(
+            &reqwest::Url::parse("https://admin.centralldark.com/mcp-autorizar").unwrap(),
+            MCP_ORIGIN
+        ));
+        assert!(!is_mcp_pair_consent(
+            &base.join("/authorize").unwrap(),
+            MCP_ORIGIN
+        ));
+        assert!(!is_mcp_pair_consent(
+            &base.join("/mcp-autorizar#fragment").unwrap(),
+            MCP_ORIGIN
+        ));
     }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn official_pairing_preview_requires_explicit_opt_in_and_official_auth() {
+        use super::official_pairing_mode;
+        assert_eq!(official_pairing_mode(None, false), Ok(false));
+        assert_eq!(official_pairing_mode(None, true), Ok(false));
+        assert_eq!(official_pairing_mode(Some("1"), false), Ok(true));
+        assert!(official_pairing_mode(Some("1"), true).is_err());
+        assert!(official_pairing_mode(Some("0"), false).is_err());
+        assert!(official_pairing_mode(Some("https://other.example"), false).is_err());
+    }
+
+    #[test]
+    fn dev_origin_requires_exact_loopback_http_origin() {
+        assert_eq!(
+            parse_dev_mcp_origin("http://127.0.0.1:19100"),
+            Some("http://127.0.0.1:19100".into())
+        );
+        for bad in [
+            "https://127.0.0.1:19100",
+            "http://localhost:19100",
+            "http://127.0.0.1",
+            "http://127.0.0.1:19100/device",
+            "http://127.0.0.1:19100?x=1",
+            "http://127.0.0.1:19100#x",
+            "http://user@127.0.0.1:19100",
+            "http://127.0.0.1.evil:19100",
+        ] {
+            assert!(parse_dev_mcp_origin(bad).is_none(), "{bad}");
+        }
+    }
+}
+#[cfg(test)]
+const PAIR_CLIENT: &str = "centraldark.remote-bridge";
+
+// @rastro Same contract as centraldark/pairing-test.mjs in DesktopCommanderMCP.
+// A browser receives only the public consent parameters, never a code or secret.
+#[cfg(test)]
+fn mcp_browser_consent_matches(url: &reqwest::Url, pair_id: &str, origin: &str) -> bool {
+    if !is_mcp_pair_consent(url, origin) || url.as_str().len() > 4096 {
+        return false;
+    }
+    let mut fields = std::collections::HashMap::new();
+    for (key, value) in url.query_pairs() {
+        if !matches!(
+            key.as_ref(),
+            "client_id" | "client_name" | "scope" | "pair_id" | "pair_nonce" | "auth_method"
+        ) || fields
+            .insert(key.into_owned(), value.into_owned())
+            .is_some()
+        {
+            return false;
+        }
+    }
+    fields.get("client_id").map(String::as_str) == Some(PAIR_CLIENT)
+        && fields.get("pair_id").map(String::as_str) == Some(pair_id)
+        && fields.get("scope").map(String::as_str) == Some("mcp")
+        && fields.get("auth_method").map(String::as_str) == Some("code")
+        && fields.get("pair_nonce").is_some_and(|v| {
+            (32..=128).contains(&v.len())
+                && v.bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        })
 }
 
 #[cfg(test)]
-mod shared_supabase_auth_tests {
-    use super::{validate_mcp_auth_config, AUTH_ORIGIN, DEVICE_AUTH_FILE_NAME, SESSION_FILE_NAME};
-    use serde_json::Value;
-
-    #[test]
-    fn embedded_auth_config_matches_the_mcp_gateway() {
-        let raw = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../public/centraldark-auth-public.json"));
-        let config: Value = serde_json::from_str(raw).expect("public auth config must be valid JSON");
-        assert_eq!(config.get("url").and_then(Value::as_str), Some(AUTH_ORIGIN));
-        let key = config.get("publishableKey").and_then(Value::as_str).unwrap_or_default();
-        assert!(key.starts_with("eyJ") || key.starts_with("sb_publishable_"));
-        assert!(!key.starts_with("sb_secret_"));
+#[test]
+fn mcp_browser_consent_preserves_only_the_live_challenge() {
+    let raw = format!("{MCP_ORIGIN}/mcp-autorizar?client_id={PAIR_CLIENT}&pair_id=fixture&scope=mcp&auth_method=code&pair_nonce=abcdefghijklmnopqrstuvwxyz012345");
+    let valid = reqwest::Url::parse(&raw).unwrap();
+    assert!(mcp_browser_consent_matches(&valid, "fixture", MCP_ORIGIN));
+    assert!(!mcp_browser_consent_matches(&valid, "other", MCP_ORIGIN));
+    for suffix in [
+        "&pair_secret=secret",
+        "&pair_code=AAAA-BBBB",
+        "&access_token=secret",
+        "&pair_id=fixture",
+        "#fragment",
+    ] {
+        assert!(!mcp_browser_consent_matches(
+            &reqwest::Url::parse(&(raw.clone() + suffix)).unwrap(),
+            "fixture",
+            MCP_ORIGIN
+        ));
     }
-
-    #[test]
-    fn selfhost_session_file_does_not_overwrite_the_legacy_vault() {
-        assert_eq!(SESSION_FILE_NAME, "supabase-session.selfhost.dpapi");
-        assert_ne!(SESSION_FILE_NAME, "supabase-session.dpapi");
-    }
-
-    #[test]
-    fn selfhost_device_auth_file_does_not_reuse_legacy_device_grant() {
-        assert_eq!(DEVICE_AUTH_FILE_NAME, "device-auth.selfhost.dpapi");
-        assert_ne!(DEVICE_AUTH_FILE_NAME, "device-auth.dpapi");
-    }
-
-    #[test]
-    fn auth_config_must_match_runtime_mcp_authority_and_public_key() {
-        let config = serde_json::json!({
-            "url": AUTH_ORIGIN,
-            "publishableKey": "eyJ.public.anon"
-        });
-        let matching = serde_json::json!({
-            "supabaseUrl": AUTH_ORIGIN,
-            "supabasePublishableKey": "eyJ.public.anon"
-        });
-        assert!(validate_mcp_auth_config(&config, &matching).is_ok());
-
-        let wrong_origin = serde_json::json!({
-            "supabaseUrl": "https://other.example",
-            "supabasePublishableKey": "eyJ.public.anon"
-        });
-        assert!(validate_mcp_auth_config(&config, &wrong_origin).is_err());
-
-        let wrong_key = serde_json::json!({
-            "supabaseUrl": AUTH_ORIGIN,
-            "supabasePublishableKey": "eyJ.other.anon"
-        });
-        assert!(validate_mcp_auth_config(&config, &wrong_key).is_err());
-    }
-
-    #[test]
-    fn tauri_csp_uses_the_same_supabase_host_for_https_and_realtime() {
-        let csp = include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/tauri.conf.json"));
-        assert!(csp.contains("https://supabase.centralldark.com"));
-        assert!(csp.contains("wss://supabase.centralldark.com"));
-        assert!(!csp.contains("lyoigsqluyktoclwdaft.supabase.co"));
+    for bad in [
+        raw.replace(MCP_ORIGIN, "https://admin.centralldark.com"),
+        raw.replace("scope=mcp", "scope=admin"),
+        raw.replace("auth_method=code", "auth_method=password"),
+        raw.replace("abcdefghijklmnopqrstuvwxyz012345", "short"),
+    ] {
+        assert!(!mcp_browser_consent_matches(
+            &reqwest::Url::parse(&bad).unwrap(),
+            "fixture",
+            MCP_ORIGIN
+        ));
     }
 }
 
-const PAIR_CLIENT: &str = "centraldark.remote-bridge";
 const DEVICE_REPAIR_REQUIRED: &str = "DEVICE_REPAIR_REQUIRED";
 
+fn device_owner_binding_error(route: &str, status: u16, body: &Value) -> Option<&'static str> {
+    if !matches!(route, "/heartbeat" | "/token/refresh")
+        || body.get("ok").and_then(Value::as_bool) != Some(false)
+    {
+        return None;
+    }
+    match (status, body.get("error").and_then(Value::as_str)) {
+        (409, Some("device_owner_unbound")) => Some(DEVICE_REPAIR_REQUIRED),
+        (403, Some("device_owner_mismatch")) => Some("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"),
+        (403, Some("device_owner_proof_required")) => Some("DEVICE_OWNER_PROOF_UNAVAILABLE"),
+        (403, Some("device_id_mismatch")) => Some("DEVICE_HEARTBEAT_UNVERIFIED"),
+        _ => None,
+    }
+}
+
+fn validate_native_heartbeat(auth: &Value, result: &Value) -> Result<(), &'static str> {
+    let id = auth
+        .get("device_id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .ok_or("DEVICE_HEARTBEAT_UNVERIFIED")?;
+    if result.get("ok").and_then(Value::as_bool) != Some(true)
+        || result.get("device_id").and_then(Value::as_str) != Some(id)
+    {
+        return Err("DEVICE_HEARTBEAT_UNVERIFIED");
+    }
+    if result.get("owner_binding").and_then(Value::as_str) != Some("matched") {
+        return Err("DEVICE_OWNER_PROOF_UNAVAILABLE");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn owner_proof_rejects_unbound_or_wrong_device() {
+    let auth = json!({"device_id":"d1"});
+    assert!(validate_native_heartbeat(
+        &auth,
+        &json!({"ok":true,"device_id":"d1","owner_binding":"matched"})
+    )
+    .is_ok());
+    assert_eq!(
+        validate_native_heartbeat(&auth, &json!({"ok":true,"device_id":"d1"})),
+        Err("DEVICE_OWNER_PROOF_UNAVAILABLE")
+    );
+    assert_eq!(
+        validate_native_heartbeat(
+            &auth,
+            &json!({"ok":true,"device_id":"d2","owner_binding":"matched"})
+        ),
+        Err("DEVICE_HEARTBEAT_UNVERIFIED")
+    );
+    assert_eq!(
+        device_owner_binding_error(
+            "/heartbeat",
+            409,
+            &json!({"ok":false,"error":"device_owner_unbound"})
+        ),
+        Some(DEVICE_REPAIR_REQUIRED)
+    );
+    assert_eq!(
+        device_owner_binding_error(
+            "/heartbeat",
+            403,
+            &json!({"ok":false,"error":"device_owner_mismatch"})
+        ),
+        Some("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT")
+    );
+    assert_eq!(
+        device_owner_binding_error(
+            "/heartbeat",
+            503,
+            &json!({"ok":false,"error":"device_owner_unbound"})
+        ),
+        None
+    );
+}
+
 fn is_invalid_device_refresh(route: &str, status: u16, body: &Value) -> bool {
-    route == "/token/refresh" && status == 401
+    route == "/token/refresh"
+        && status == 401
         && body.get("ok").and_then(Value::as_bool) == Some(false)
         && body.get("error").and_then(Value::as_str) == Some("invalid_refresh_token")
 }
@@ -304,7 +670,28 @@ fn only_definitively_invalid_refresh_allows_repair() {
     assert!(!is_invalid_device_refresh("/heartbeat", 401, &invalid));
     assert!(!is_invalid_device_refresh("/token/refresh", 403, &invalid));
     assert!(!is_invalid_device_refresh("/token/refresh", 503, &invalid));
-    assert!(!is_invalid_device_refresh("/token/refresh", 401, &json!({"error":"unauthorized"})));
+    assert!(!is_invalid_device_refresh(
+        "/token/refresh",
+        401,
+        &json!({"error":"unauthorized"})
+    ));
+}
+
+// Pairing lifetime is independent of tool permissions. Require an exact server
+// marker for persistent consent; a legacy response can only be a short lease.
+fn approved_binding_mode(requested: Option<bool>, result: &Value) -> Result<&'static str, String> {
+    match (
+        requested,
+        result.get("binding_mode").and_then(Value::as_str),
+    ) {
+        (Some(true), Some("persistent")) => Ok("persistent"),
+        (Some(false) | None, Some("lease") | None) => Ok("lease"),
+        _ => Err("PAIRING_CONSENT_MODE_MISMATCH".into()),
+    }
+}
+
+fn logout_is_pending(auth: &Value) -> bool {
+    auth.get("logout_pending").and_then(Value::as_bool) == Some(true)
 }
 
 #[derive(Clone)]
@@ -314,6 +701,8 @@ struct PendingRemotePair {
     secret: String,
     code: String,
     expires_at: String,
+    collected_auth: Option<Value>,
+    requested_persistent: Option<bool>,
 }
 // Serialize o ciclo do pareamento antes de ler o estado local. O MCP entrega os tokens uma unica vez.
 static PAIRING_FLOW_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> =
@@ -321,17 +710,19 @@ static PAIRING_FLOW_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> =
 
 static PENDING_REMOTE_PAIR: PairMutex<Option<PendingRemotePair>> = PairMutex::new(None);
 
-/// #OBSERVACOES# @owner: Agente Remoto / cofre DPAPI de dispositivo
-/// @doc_ref: docs/TROUBLESHOOTING.md#identidade-compartilhada-mcp-agente-remoto
-/// @last_updated: 2026-12-19T04:55:00Z
-/// @implementado: autorização do dispositivo self-hosted separada do arquivo legado.
-/// @pendente: reautorizar o dispositivo após confirmar a identidade da conta.
-/// @next_cursor: testar o novo cofre sem ler ou copiar o DPAPI legado.
 fn device_auth_file() -> Result<PathBuf, String> {
+    if let Some(root) = crate::platform::dev_preview_root() {
+        let name = if local_dev_auth_enabled()? {
+            "device-auth.local.dpapi"
+        } else {
+            "device-auth.selfhost.dpapi"
+        };
+        return Ok(root.join("vault").join(name));
+    }
     let mut path = dirs::data_local_dir().ok_or("LOCAL_DATA_UNAVAILABLE")?;
     path.push("CentralDark");
     path.push("AgenteRemoto");
-    path.push(DEVICE_AUTH_FILE_NAME);
+    path.push("device-auth.selfhost.dpapi");
     Ok(path)
 }
 
@@ -358,7 +749,10 @@ fn load_device_auth() -> Result<Option<Value>, String> {
         Ok(Some(value))
     }
     #[cfg(not(windows))]
-    { let _ = encrypted; Err("WINDOWS_DPAPI_REQUIRED".into()) }
+    {
+        let _ = encrypted;
+        Err("WINDOWS_DPAPI_REQUIRED".into())
+    }
 }
 
 fn save_device_auth(value: &Value) -> Result<(), String> {
@@ -385,51 +779,27 @@ fn save_device_auth(value: &Value) -> Result<(), String> {
         result
     }
     #[cfg(not(windows))]
-    { let _ = raw; Err("WINDOWS_DPAPI_REQUIRED".into()) }
+    {
+        let _ = raw;
+        Err("WINDOWS_DPAPI_REQUIRED".into())
+    }
 }
 
-fn mcp_client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder()
+fn mcp_client_for(origin: &str) -> Result<reqwest::Client, String> {
+    let mut builder = reqwest::Client::builder();
+    if origin.starts_with("http://127.0.0.1:") {
+        builder = builder.no_proxy();
+    }
+    builder
         .timeout(Duration::from_secs(12))
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|_| "MCP_HTTP_CLIENT_UNAVAILABLE".into())
 }
-fn validate_mcp_auth_config(public_config: &Value, mcp_info: &Value) -> Result<(), String> {
-    let configured_origin = public_config.get("url").and_then(Value::as_str);
-    let advertised_origin = mcp_info.get("supabaseUrl").and_then(Value::as_str);
-    let configured_key = public_config.get("publishableKey").and_then(Value::as_str)
-        .filter(|key| key.starts_with("sb_publishable_") || key.starts_with("eyJ"))
-        .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
-    let advertised_key = mcp_info.get("supabasePublishableKey").and_then(Value::as_str)
-        .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
-    if configured_origin != Some(AUTH_ORIGIN)
-        || advertised_origin != Some(AUTH_ORIGIN)
-        || configured_key != advertised_key
-    {
-        return Err("SUPABASE_AUTH_CONFIG_INVALID".into());
-    }
-    Ok(())
-}
 
-async fn verify_mcp_auth_config(public_config: &Value) -> Result<(), String> {
-    if MCP_AUTH_CONFIG_VALIDATED.load(Ordering::Acquire) {
-        return Ok(());
-    }
-    let client = mcp_client().map_err(|_| "SUPABASE_AUTH_CLIENT_UNAVAILABLE")?;
-    let response = client.get(format!("{MCP_ORIGIN}/api/mcp-info"))
-        .send().await
-        .map_err(|_| "SUPABASE_AUTH_NETWORK_UNAVAILABLE")?;
-    if !response.status().is_success() {
-        return Err("SUPABASE_AUTH_CONFIG_INVALID".into());
-    }
-    let mcp_info: Value = response.json().await
-        .map_err(|_| "SUPABASE_AUTH_INVALID_RESPONSE")?;
-    validate_mcp_auth_config(public_config, &mcp_info)?;
-    MCP_AUTH_CONFIG_VALIDATED.store(true, Ordering::Release);
-    Ok(())
+fn mcp_client() -> Result<reqwest::Client, String> {
+    mcp_client_for(MCP_ORIGIN)
 }
-
 
 // !RASTRO: usar o cliente HTTPS Rust existente para a autenticacao Supabase no .exe.
 // POR_QUE: falha de fetch no WebView2 mesmo quando a rede/TLS foi confirmada.
@@ -443,7 +813,8 @@ pub(crate) async fn agent_supabase_auth_request(
     payload: Value,
 ) -> Result<Value, String> {
     require_control_window(&window)?;
-    if !matches!(route.as_str(),
+    if !matches!(
+        route.as_str(),
         "signup" | "token?grant_type=password" | "token?grant_type=refresh_token"
     ) {
         crate::logging::diag("supabase_auth", "error", "ROUTE_NOT_ALLOWED");
@@ -459,45 +830,58 @@ pub(crate) async fn agent_supabase_auth_request(
     if !payload.is_object() {
         return Err("SUPABASE_AUTH_INPUT_INVALID".into());
     }
-    let public_config: Value = serde_json::from_str(include_str!(
-        concat!(env!("CARGO_MANIFEST_DIR"), "/../public/centraldark-auth-public.json")
-    )).map_err(|_| "SUPABASE_AUTH_CONFIG_INVALID")?;
-    if public_config.get("url").and_then(Value::as_str) != Some(AUTH_ORIGIN) {
-        return Err("SUPABASE_AUTH_ORIGIN_INVALID".into());
-    }
-    let public_key = public_config.get("publishableKey")
+    let public_config = auth_public_config()?;
+    let origin = public_config
+        .get("url")
         .and_then(Value::as_str)
-        .filter(|key| key.starts_with("sb_publishable_") || key.starts_with("eyJ"))
+        .ok_or("SUPABASE_AUTH_ORIGIN_INVALID")?;
+    let public_key = public_config
+        .get("publishableKey")
+        .and_then(Value::as_str)
         .ok_or("SUPABASE_AUTH_PUBLIC_KEY_MISSING")?;
-    verify_mcp_auth_config(&public_config).await?;
-    let client = reqwest::Client::builder()
+    let mut builder = reqwest::Client::builder()
         .timeout(Duration::from_secs(15))
-        .redirect(reqwest::redirect::Policy::none())
+        .redirect(reqwest::redirect::Policy::none());
+    if origin == DEV_LOCAL_AUTH_ORIGIN {
+        builder = builder.no_proxy();
+    }
+    let client = builder
         .build()
         .map_err(|_| "SUPABASE_AUTH_CLIENT_UNAVAILABLE")?;
-    let response = client.post(format!("{AUTH_ORIGIN}/auth/v1/{route}"))
+    let response = client
+        .post(format!("{origin}/auth/v1/{route}"))
         .header("apikey", public_key)
         .json(&payload)
-        .send().await
-        .map_err(|error| if error.is_timeout() {
-            crate::logging::diag("supabase_auth", "error", "HTTPS_TIMEOUT");
-            "SUPABASE_AUTH_TIMEOUT".to_owned()
-        } else {
-            crate::logging::diag("supabase_auth", "error", "HTTPS_NETWORK_UNAVAILABLE");
-            "SUPABASE_AUTH_NETWORK_UNAVAILABLE".to_owned()
+        .send()
+        .await
+        .map_err(|error| {
+            if error.is_timeout() {
+                crate::logging::diag("supabase_auth", "error", "HTTPS_TIMEOUT");
+                "SUPABASE_AUTH_TIMEOUT".to_owned()
+            } else {
+                crate::logging::diag("supabase_auth", "error", "HTTPS_NETWORK_UNAVAILABLE");
+                "SUPABASE_AUTH_NETWORK_UNAVAILABLE".to_owned()
+            }
         })?;
     let status = response.status();
-    let result: Value = response.json().await
-        .map_err(|_| {
-            crate::logging::diag("supabase_auth", "error", "INVALID_JSON");
-            "SUPABASE_AUTH_INVALID_RESPONSE"
-        })?;
+    let result: Value = response.json().await.map_err(|_| {
+        crate::logging::diag("supabase_auth", "error", "INVALID_JSON");
+        "SUPABASE_AUTH_INVALID_RESPONSE"
+    })?;
     if !status.is_success() {
-        log::warn!("AGENT_DIAG stage=supabase_auth state=error operation={operation} http_status={}", status.as_u16());
-        let code = result.get("code").or_else(|| result.get("error_code"))
+        log::warn!(
+            "AGENT_DIAG stage=supabase_auth state=error operation={operation} http_status={}",
+            status.as_u16()
+        );
+        let code = result
+            .get("code")
+            .or_else(|| result.get("error_code"))
             .and_then(Value::as_str)
-            .filter(|s| s.len() <= 64 && s.bytes().all(|b|
-                b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_'))
+            .filter(|s| {
+                s.len() <= 64
+                    && s.bytes()
+                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+            })
             .unwrap_or("unknown");
         return Err(code.to_owned());
     }
@@ -506,16 +890,23 @@ pub(crate) async fn agent_supabase_auth_request(
 }
 
 async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result<Value, String> {
+    // Every DEV request requires a healthy MCP at the pinned loopback origin.
+    let origin = checked_mcp_origin().await?;
     // Cada rota pertence ao owner existente; nunca gravar value nem bearer.
     let stage = match route {
         "/heartbeat" => "mcp_heartbeat",
         "/pair/start" => "mcp_pair_start",
         "/pair/status" => "mcp_pair_status",
+        "/pair/approve" => "mcp_pair_approve",
         "/token/refresh" => "mcp_token_refresh",
         _ => "mcp_device",
     };
-    let mut req = mcp_client()?.post(format!("{MCP_ORIGIN}/device{route}")).json(value);
-    if let Some(token) = bearer { req = req.bearer_auth(token); }
+    let mut req = mcp_client_for(&origin)?
+        .post(format!("{origin}/device{route}"))
+        .json(value);
+    if let Some(token) = bearer {
+        req = req.bearer_auth(token);
+    }
     let res = req.send().await.map_err(|_| {
         crate::logging::diag_transition(stage, "error", "HTTP_REQUEST_UNAVAILABLE");
         "MCP_DEVICE_REQUEST_UNAVAILABLE"
@@ -533,7 +924,15 @@ async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result
             _ => "HTTP_REJECTED",
         };
         crate::logging::diag_transition(stage, "error", code);
-        if route == "/token/refresh" && status.as_u16() == 401 {
+        if matches!(route, "/heartbeat" | "/token/refresh") && matches!(status.as_u16(), 403 | 409)
+        {
+            let http_status = status.as_u16();
+            if let Ok(body) = res.json::<Value>().await {
+                if let Some(error) = device_owner_binding_error(route, http_status, &body) {
+                    return Err(error.into());
+                }
+            }
+        } else if route == "/token/refresh" && status.as_u16() == 401 {
             if let Ok(body) = res.json::<Value>().await {
                 if is_invalid_device_refresh(route, status.as_u16(), &body) {
                     return Err(DEVICE_REPAIR_REQUIRED.into());
@@ -552,48 +951,1023 @@ async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result
 
 /// !RASTRO: exige sessao do dono antes de consultar pareamento.
 /// LIMITE: token local nao concede por si so aprovacao do dispositivo/acao remota.
+// History uses only the local diagnostic stream and the same control-window
+// owner check as pairing. No external process or raw log file is read.
+#[tauri::command]
+pub(crate) fn recent_remote_bridge_logs(
+    window: tauri::WebviewWindow,
+) -> Result<Vec<Value>, String> {
+    require_control_window(&window)?;
+    let _ = native_owner(&window)?;
+    Ok(crate::logging::recent_diagnostics())
+}
+
+fn native_pair_bearer(owner: &Value) -> Result<&str, String> {
+    owner
+        .get("access_token")
+        .and_then(Value::as_str)
+        .filter(|token| !token.is_empty())
+        .ok_or("SUPABASE_ACCESS_TOKEN_MISSING".into())
+}
+
+#[cfg(test)]
+#[test]
+fn native_pair_uses_only_existing_session_bearer() {
+    assert_eq!(
+        native_pair_bearer(&json!({"access_token":"fixture-only"})),
+        Ok("fixture-only")
+    );
+    assert!(native_pair_bearer(&json!({"user":{"id":"fixture"}})).is_err());
+    assert!(native_pair_bearer(&json!({"access_token":""})).is_err());
+}
 fn native_owner(window: &tauri::WebviewWindow) -> Result<Value, String> {
     let session = load_agent_session(window.clone())?.ok_or("SUPABASE_SESSION_REQUIRED")?;
-    if session.pointer("/user/id").and_then(Value::as_str).is_none()
-        || session.get("access_token").and_then(Value::as_str).is_none()
-    { return Err("SUPABASE_SESSION_INVALID".into()); }
+    if session
+        .pointer("/user/id")
+        .and_then(Value::as_str)
+        .is_none()
+        || session
+            .get("access_token")
+            .and_then(Value::as_str)
+            .is_none()
+    {
+        return Err("SUPABASE_SESSION_INVALID".into());
+    }
     Ok(session)
 }
 
 /// !RASTRO: confirmar vinculo pelo heartbeat remoto e renovar token se preciso.
 /// POR_QUE: somente um retorno verificado pode anunciar PAIRED_VERIFIED.
 /// INVARIANTE: conferir device_id antes de gravar refresh; motor ainda pendente.
-async fn verify_native_device(mut auth: Value) -> Result<Value, String> {
-    let token = auth.get("token").and_then(Value::as_str).ok_or("DEVICE_TOKEN_MISSING")?;
-    let body = json!({"capabilities": {
+// !RASTRO @owner: segredo-agente-remoto/session_vault @doc_ref: docs/RELEASE.md @last_updated: 2026-12-11T08:44:43.143Z
+async fn native_queue_supported() -> bool {
+    let origin = match checked_mcp_origin().await {
+        Ok(value) => value,
+        Err(_) => return false,
+    };
+    if origin != MCP_ORIGIN {
+        return false;
+    }
+    let client = match mcp_client_for(&origin) {
+        Ok(value) => value,
+        Err(_) => return false,
+    };
+    match client.get(format!("{origin}/api/mcp-info")).send().await {
+        Ok(r) if r.status().is_success() => r
+            .json::<Value>()
+            .await
+            .is_ok_and(|v| v.get("deviceQueue").and_then(Value::as_bool) == Some(true)),
+        _ => false,
+    }
+}
+
+fn valid_queue_uuid(value: &str) -> bool {
+    value.len() == 36
+        && value.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 8 | 13 | 18 | 23) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
+}
+
+fn validate_queue_claim(call: &Value, device: &str, now_ms: u64) -> bool {
+    crate::remote_tool_policy::legacy_read_allowed(call)
+        && call
+            .get("id")
+            .and_then(Value::as_str)
+            .is_some_and(valid_queue_uuid)
+        && call
+            .get("claim_id")
+            .and_then(Value::as_str)
+            .is_some_and(valid_queue_uuid)
+        && call.get("device_id").and_then(Value::as_str) == Some(device)
+        && call.get("tool_name").and_then(Value::as_str) == Some("list_processes")
+        && call.get("tool_args") == Some(&json!({}))
+        && call
+            .get("timeout_epoch_ms")
+            .and_then(Value::as_u64)
+            .is_some_and(|deadline| deadline > now_ms)
+}
+
+#[cfg(test)]
+#[test]
+fn queue_claim_is_scoped_and_unexpired() {
+    let good = json!({"id":"aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa",
+        "claim_id":"bbbbbbbb-bbbb-4bbb-bbbb-bbbbbbbbbbbb",
+        "device_id":"cccccccc-cccc-4ccc-cccc-cccccccccccc",
+        "tool_name":"list_processes","tool_args":{},"timeout_epoch_ms":1000});
+    let device = "cccccccc-cccc-4ccc-cccc-cccccccccccc";
+    assert!(validate_queue_claim(&good, device, 999));
+    assert!(!validate_queue_claim(&good, device, 1000));
+    assert!(!validate_queue_claim(&good, "foreign", 999));
+    let mut bad = good.clone();
+    bad["tool_name"] = json!("read_file");
+    assert!(!validate_queue_claim(&bad, device, 999));
+    let mut bad = good.clone();
+    bad["claim_id"] = json!("../../unexpected");
+    assert!(!validate_queue_claim(&bad, device, 999));
+}
+
+// In-memory read proof only. An app restart or changed child incarnation
+// invalidates it. Never store raw process results or expose remote credentials.
+#[derive(Clone, Debug)]
+struct LastRemoteReadReceipt {
+    owner: String,
+    device: String,
+    incarnation: crate::managed_motor_tauri::MotorIncarnation,
+}
+static LAST_REMOTE_READ: PairMutex<Option<LastRemoteReadReceipt>> = PairMutex::new(None);
+fn clear_last_remote_read() {
+    if let Ok(mut entry) = LAST_REMOTE_READ.lock() {
+        *entry = None;
+    }
+}
+fn successful_process_read(result: &Value) -> bool {
+    // Exact motor tool result: no MCP error, bounded payload and an actual
+    // process list row; empty or invented success does not prove the read.
+    if !result.is_object()
+        || result
+            .get("isError")
+            .is_some_and(|v| v.as_bool() != Some(false))
+        || !serde_json::to_vec(result).is_ok_and(|bytes| bytes.len() <= 524288)
+    {
+        return false;
+    }
+    let Some(content) = result["content"].as_array().filter(|a| a.len() == 1) else {
+        return false;
+    };
+    if content[0]["type"] != "text" {
+        return false;
+    }
+    content[0]["text"].as_str().is_some_and(|s| {
+        s.lines().any(|line| {
+            line.strip_prefix("PID: ")
+                .and_then(|line| line.split_once(", Command: "))
+                .is_some_and(|(pid, command)| {
+                    pid.parse::<u32>().is_ok_and(|pid| pid > 0) && !command.trim().is_empty()
+                })
+        })
+    })
+}
+fn receipt_matches(
+    receipt: &LastRemoteReadReceipt,
+    owner: &str,
+    device: &str,
+    incarnation: Option<crate::managed_motor_tauri::MotorIncarnation>,
+    verified_binding: bool,
+    heartbeat_verified: bool,
+    queue_ready: bool,
+) -> bool {
+    verified_binding
+        && heartbeat_verified
+        && queue_ready
+        && receipt.owner == owner
+        && receipt.device == device
+        && incarnation == Some(receipt.incarnation)
+}
+fn project_remote_read(result: &mut Value) {
+    let owner = result
+        .get("ownerUserId")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let device = result.get("deviceId").and_then(Value::as_str).unwrap_or("");
+    let incarnation = crate::managed_motor_tauri::managed_current_incarnation();
+    let ok = LAST_REMOTE_READ
+        .lock()
+        .ok()
+        .and_then(|receipt| receipt.as_ref().cloned())
+        .is_some_and(|receipt| {
+            receipt_matches(
+                &receipt,
+                owner,
+                device,
+                incarnation,
+                result["state"] == "PAIRED_VERIFIED",
+                result["heartbeatVerified"] == true,
+                result["queueReady"] == true,
+            )
+        });
+    result["last_read_receipt_verified"] = json!(ok);
+    result["last_read_receipt_motor_incarnation"] = if ok {
+        json!(incarnation.map(|i| i.generation.to_string()))
+    } else {
+        Value::Null
+    };
+    if ok {
+        result["engine"] = json!("READ_RECEIPT_VERIFIED")
+    }
+}
+
+// Expanded protocol inspection uses existing verified heartbeat/owner,
+// opaque bearer and pairing lock. No grant or effect is synthesized.
+async fn exact_device_get(
+    client: &reqwest::Client,
+    origin: &str,
+    token: &str,
+    route: &str,
+) -> Result<Value, String> {
+    if origin != MCP_ORIGIN {
+        return Err("MCP_AUTHORITY_UNVERIFIED".into());
+    }
+    let mut response = client
+        .get(format!("{origin}/device{route}"))
+        .bearer_auth(token)
+        .timeout(Duration::from_secs(3))
+        .send()
+        .await
+        .map_err(|_| "EXACT_QUEUE_UNAVAILABLE")?;
+    if !response.status().is_success() {
+        return Err("EXACT_QUEUE_UNAVAILABLE".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| "EXACT_QUEUE_INVALID")? {
+        if bytes.len().saturating_add(chunk.len()) > 524288 {
+            return Err("EXACT_QUEUE_RESPONSE_TOO_LARGE".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let body: Value = serde_json::from_slice(&bytes).map_err(|_| "EXACT_QUEUE_INVALID")?;
+    if body["ok"] != true {
+        return Err("EXACT_QUEUE_INVALID".into());
+    }
+    body.get("data")
+        .cloned()
+        .ok_or("EXACT_QUEUE_INVALID".into())
+}
+// Only a browser-owner-consented pending toolset with exact current native
+// policy reaches confirmation. Existing device token is the only bearer.
+async fn exact_confirm_toolset(
+    client: &reqwest::Client,
+    origin: &str,
+    token: &str,
+    id: &str,
+    digest: &str,
+) -> Result<Value, String> {
+    if origin != MCP_ORIGIN
+        || !valid_queue_uuid(id)
+        || digest.len() != 64
+        || !digest
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err("EXACT_QUEUE_ID_INVALID".into());
+    }
+    let mut response = client
+        .post(format!("{origin}/device/toolsets/{id}/confirm"))
+        .bearer_auth(token)
+        .json(&json!({"set_digest":digest,"confirm":true,"local_policy_ok":true}))
+        .timeout(Duration::from_secs(3))
+        .send()
+        .await
+        .map_err(|_| "EXACT_CONFIRM_UNCERTAIN")?;
+    if !response.status().is_success() {
+        return Err("EXACT_CONFIRM_UNCERTAIN".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| "EXACT_CONFIRM_UNCERTAIN")?
+    {
+        if bytes.len().saturating_add(chunk.len()) > 524288 {
+            return Err("EXACT_CONFIRM_UNCERTAIN".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let body: Value = serde_json::from_slice(&bytes).map_err(|_| "EXACT_CONFIRM_UNCERTAIN")?;
+    if body["ok"] != true {
+        return Err("EXACT_CONFIRM_UNCERTAIN".into());
+    }
+    body.get("data")
+        .cloned()
+        .ok_or("EXACT_CONFIRM_UNCERTAIN".into())
+}
+fn exact_now() -> Result<u64, String> {
+    Ok(std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| "EXACT_QUEUE_CLOCK_INVALID")?
+        .as_millis()
+        .min(u64::MAX as u128) as u64)
+}
+async fn exact_call_post(
+    client: &reqwest::Client,
+    origin: &str,
+    token: &str,
+    id: &str,
+    action: &str,
+    body: &Value,
+) -> Result<Value, String> {
+    if origin != MCP_ORIGIN
+        || !valid_queue_uuid(id)
+        || !matches!(action, "decide" | "claim" | "finish")
+    {
+        return Err("EXACT_QUEUE_ID_INVALID".into());
+    }
+    let mut response = client
+        .post(format!("{origin}/device/calls/{id}/{action}"))
+        .bearer_auth(token)
+        .json(body)
+        .timeout(Duration::from_secs(5))
+        .send()
+        .await
+        .map_err(|_| "EXACT_CALL_UNCERTAIN")?;
+    if !response.status().is_success() {
+        return Err("EXACT_CALL_UNCERTAIN".into());
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| "EXACT_CALL_UNCERTAIN")? {
+        if bytes.len().saturating_add(chunk.len()) > 524288 {
+            return Err("EXACT_CALL_UNCERTAIN".into());
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    let reply: Value = serde_json::from_slice(&bytes).map_err(|_| "EXACT_CALL_UNCERTAIN")?;
+    if reply["ok"] != true {
+        return Err("EXACT_CALL_UNCERTAIN".into());
+    }
+    reply
+        .get("data")
+        .cloned()
+        .ok_or("EXACT_CALL_UNCERTAIN".into())
+}
+async fn prepare_exact_call(
+    auth: &Value,
+    proposal: &Value,
+    id: &str,
+) -> Result<(crate::remote_tool_policy::NativeReservation, Value), String> {
+    let session = auth["native_session_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("NATIVE_SESSION_BINDING_MISMATCH")?;
+    let snapshot =
+        tauri::async_runtime::spawn_blocking(crate::managed_motor_tauri::managed_exact_snapshot)
+            .await
+            .map_err(|_| "MOTOR_RPC_TASK_FAILED")??
+            .ok_or("NATIVE_CHANNEL_UNVERIFIED")?;
+    let mut registry = crate::remote_tool_policy::native_registry(&snapshot, session)?;
+    let now = exact_now()?;
+    crate::remote_tool_policy::attach_local_proofs(&mut registry, auth, now)?;
+    let res =
+        crate::remote_tool_policy::prepare_native_reservation(proposal, auth, &registry, id, now)?;
+    let (res, proof) = tauri::async_runtime::spawn_blocking(move || {
+        let proof = crate::managed_motor_tauri::managed_exact_preflight(&res)?;
+        Ok::<_, String>((res, proof))
+    })
+    .await
+    .map_err(|_| "MOTOR_RPC_TASK_FAILED")??;
+    if !res.preflight_result_matches(&proof, exact_now()?) {
+        return Err("NATIVE_PREFLIGHT_DENIED".into());
+    }
+    Ok((res, proof))
+}
+fn terminal_exact_success(value: &Value) -> bool {
+    value.is_object()
+        && value
+            .get("isError")
+            .map_or(true, |v| v.as_bool() == Some(false))
+        && value.get("content").and_then(Value::as_array).is_some()
+        && serde_json::to_vec(value).is_ok_and(|b| b.len() <= 524288)
+}
+async fn execute_exact_call(
+    auth: &Value,
+    client: &reqwest::Client,
+    origin: &str,
+    res: crate::remote_tool_policy::NativeReservation,
+    proof: Value,
+    approve: bool,
+    local_confirmation: bool,
+) -> Result<Value, String> {
+    let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
+    let proposal = res.proposal();
+    let id = proposal["reservation_id"]
+        .as_str()
+        .ok_or("EXACT_QUEUE_ID_INVALID")?;
+    let args_digest = &proposal["args_digest"];
+    let policy_digest = &proposal["policy_digest"];
+    if !res.preflight_result_matches(&proof, exact_now()?) {
+        return Err("NATIVE_PREFLIGHT_UNVERIFIED".into());
+    }
+    if approve && res.needs_confirmation() && !local_confirmation {
+        return Err("LOCAL_EFFECT_APPROVAL_REQUIRED".into());
+    }
+    let decided=exact_call_post(client,origin,token,id,"decide",&json!({"args_digest":args_digest,"policy_digest":policy_digest,"approve":approve,"guard_ok":approve,"local_confirmation":approve&&local_confirmation})).await?;
+    if decided["reservation_id"] != id {
+        return Err("EXACT_DECISION_UNVERIFIED".into());
+    }
+    if !approve {
+        if decided["decision"] != "denied" {
+            return Err("EXACT_DECISION_UNVERIFIED".into());
+        }
+        return Ok(json!({"status":"DENIED"}));
+    }
+    let call = decided["call_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("EXACT_DECISION_UNVERIFIED")?;
+    if decided["decision"] != "approved" {
+        return Err("EXACT_DECISION_UNVERIFIED".into());
+    }
+    let claim = exact_call_post(
+        client,
+        origin,
+        token,
+        id,
+        "claim",
+        &json!({"args_digest":args_digest,"policy_digest":policy_digest}),
+    )
+    .await?;
+    let dispatch = crate::remote_tool_policy::verify_native_claim(
+        &res,
+        &claim,
+        call,
+        &proof,
+        local_confirmation,
+        exact_now()?,
+    )?;
+    let claim_id = claim["claim_id"].as_str().ok_or("CLAIM_MISMATCH")?;
+    // Persist one-use execution marker before the process sends the real RPC.
+    // Never retry uncertain effects, even after app restart.
+    let mut saved = auth.clone();
+    let mut journal = saved["exact_claim_journal"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    if journal
+        .iter()
+        .any(|j| j["reservation_id"] == id || j["call_id"] == call || j["claim_id"] == claim_id)
+    {
+        return Err("CLAIM_REPLAY".into());
+    }
+    if journal.len() >= 256 {
+        return Err("EXACT_CLAIM_JOURNAL_FULL".into());
+    }
+    journal.push(json!({"reservation_id":id,"call_id":call,"claim_id":claim_id,"state":"claimed"}));
+    saved["exact_claim_journal"] = json!(journal);
+    save_device_auth(&saved)?;
+    let effect = tauri::async_runtime::spawn_blocking(move || {
+        crate::managed_motor_tauri::managed_exact_dispatch(&dispatch)
+    })
+    .await;
+    let terminal = match effect {
+        Ok(Ok(value)) if terminal_exact_success(&value) => {
+            json!({"claim_id":claim_id,"status":"completed","result":value})
+        }
+        _ => json!({"claim_id":claim_id,"status":"failed","result":Value::Null}),
+    };
+    let mut accepted = false;
+    for _ in 0..2 {
+        if exact_call_post(client, origin, token, id, "finish", &terminal)
+            .await
+            .is_ok_and(|ack| ack == true)
+        {
+            accepted = true;
+            break;
+        }
+    }
+    if !accepted {
+        return Err("REMOTE_TERMINAL_RECEIPT_UNCERTAIN".into());
+    }
+    // Server terminal ack makes this claim forever nonexecutable; remove only the
+    // exact acknowledged journal marker. The atomic SQL claim also rejects replay.
+    if let Some(j) = saved["exact_claim_journal"].as_array_mut() {
+        j.retain(|e| e["claim_id"] != claim_id);
+    }
+    save_device_auth(&saved)?;
+    Ok(json!({"status":if terminal["status"]=="completed"{"COMPLETED"}else{"FAILED"}}))
+}
+#[tauri::command]
+pub(crate) async fn confirm_exact_action(
+    window: tauri::WebviewWindow,
+    reservation_id: String,
+    args_digest: String,
+    policy_digest: String,
+    approve: bool,
+) -> Result<Value, String> {
+    require_control_window(&window)?;
+    let _lock = PAIRING_FLOW_LOCK.lock().await;
+    let owner = native_owner(&window)?;
+    let owner_id = owner.pointer("/user/id").and_then(Value::as_str);
+    let auth = load_device_auth()?.ok_or("DEVICE_TOKEN_MISSING")?;
+    if logout_is_pending(&auth)
+        || auth["owner_user_id"].as_str() != owner_id
+        || !valid_queue_uuid(&reservation_id)
+    {
+        return Err("NATIVE_CONFIRMATION_UNVERIFIED".into());
+    }
+    let state = verify_owned_device(auth, owner_id).await?;
+    if state["state"] != "PAIRED_VERIFIED" || state["heartbeatVerified"] != true {
+        return Err("NATIVE_CONFIRMATION_UNVERIFIED".into());
+    }
+    let auth = load_device_auth()?.ok_or("DEVICE_TOKEN_MISSING")?;
+    let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
+    let origin = checked_mcp_origin().await?;
+    let client = mcp_client_for(&origin)?;
+    let proposal = exact_device_get(
+        &client,
+        &origin,
+        token,
+        &format!("/calls/{reservation_id}/preflight"),
+    )
+    .await?;
+    if proposal["args_digest"] != args_digest
+        || proposal["policy_digest"] != policy_digest
+        || proposal["requires_confirmation"] != true
+    {
+        return Err("NATIVE_CONFIRMATION_MISMATCH".into());
+    }
+    if !approve {
+        let owner_id = auth["owner_user_id"]
+            .as_str()
+            .ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
+        let device = auth["device_id"].as_str().ok_or("DEVICE_ID_MISSING")?;
+        crate::remote_tool_policy::inspect_call_proposal(
+            &proposal,
+            &reservation_id,
+            owner_id,
+            device,
+            exact_now()?,
+        )?;
+        let decision=exact_call_post(&client,&origin,token,&reservation_id,"decide",&json!({"args_digest":args_digest,"policy_digest":policy_digest,"approve":false,"guard_ok":false,"local_confirmation":false})).await?;
+        if decision["reservation_id"] != reservation_id || decision["decision"] != "denied" {
+            return Err("EXACT_DECISION_UNVERIFIED".into());
+        }
+        return Ok(json!({"status":"DENIED"}));
+    }
+    let (res, proof) = prepare_exact_call(&auth, &proposal, &reservation_id).await?;
+    execute_exact_call(&auth, &client, &origin, res, proof, true, true).await
+}
+async fn confirm_prepared_toolset(
+    auth: &Value,
+    client: &reqwest::Client,
+    origin: &str,
+    token: &str,
+    proposal: &Value,
+    replay: bool,
+) -> Result<bool, String> {
+    let owner = auth["owner_user_id"]
+        .as_str()
+        .ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
+    let device = auth["device_id"].as_str().ok_or("DEVICE_ID_MISSING")?;
+    let id = proposal["consent_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("EXACT_QUEUE_ID_INVALID")?;
+    if proposal["duration"] != "persistent" || (!replay && proposal["decision"] != "pending") {
+        return Err("NATIVE_GRANT_DURATION_INVALID".into());
+    }
+    crate::remote_tool_policy::inspect_toolset_proposal(proposal, id, owner, device, exact_now()?)?;
+    let native_session = auth["native_session_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("NATIVE_SESSION_BINDING_MISMATCH")?;
+    let snapshot =
+        tauri::async_runtime::spawn_blocking(crate::managed_motor_tauri::managed_exact_snapshot)
+            .await
+            .map_err(|_| "MOTOR_RPC_TASK_FAILED")??
+            .ok_or("NATIVE_CHANNEL_UNVERIFIED")?;
+    let registry = crate::remote_tool_policy::native_registry(&snapshot, native_session)?;
+    crate::remote_tool_policy::toolset_matches_registry(proposal, &registry, native_session)?;
+    let mut saved = auth.clone();
+    let records = saved["exact_toolsets"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    if records.len() >= 32 {
+        return Err("NATIVE_GRANT_STORE_FULL".into());
+    }
+    if let Some(pending) = saved.get("exact_pending_toolset") {
+        if !replay
+            || pending["consent_id"] != id
+            || pending["set_digest"] != proposal["set_digest"]
+            || pending["canonical_toolset"] != proposal["canonical_toolset"]
+        {
+            return Err("EXACT_CONFIRM_UNCERTAIN".into());
+        }
+    } else if replay {
+        return Err("EXACT_CONFIRM_UNCERTAIN".into());
+    }
+    // Save the exact pre-confirm intent before the idempotent request. Only
+    // server-confirmed actual grant ID becomes proof.
+    saved["exact_pending_toolset"] = json!({"consent_id":id,"set_digest":proposal["set_digest"],"canonical_toolset":proposal["canonical_toolset"]});
+    save_device_auth(&saved)?;
+    let confirmation = exact_confirm_toolset(
+        client,
+        origin,
+        token,
+        id,
+        proposal["set_digest"]
+            .as_str()
+            .ok_or("EXACT_CONFIRM_UNCERTAIN")?,
+    )
+    .await?;
+    let receipt = crate::remote_tool_policy::confirmed_toolset_receipt(proposal, &confirmation)?;
+    let mut records = records;
+    records.retain(|g| g["consent_id"] != id);
+    records.push(receipt);
+    saved["exact_toolsets"] = json!(records);
+    saved
+        .as_object_mut()
+        .ok_or("DEVICE_AUTH_INVALID")?
+        .remove("exact_pending_toolset");
+    save_device_auth(&saved)?;
+    Ok(true)
+}
+async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
+    let token = auth["token"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .ok_or("DEVICE_TOKEN_MISSING")?;
+    let owner = auth["owner_user_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
+    let device = auth["device_id"]
+        .as_str()
+        .filter(|s| valid_queue_uuid(s))
+        .ok_or("DEVICE_ID_MISSING")?;
+    if logout_is_pending(auth) || !crate::managed_motor_tauri::managed_queue_ready() {
+        return Err("EXACT_QUEUE_NOT_READY".into());
+    }
+    let origin = checked_mcp_origin().await?;
+    let client = mcp_client_for(&origin)?;
+    let pending = exact_device_get(&client, &origin, token, "/toolsets/pending").await?;
+    let toolsets = pending
+        .as_array()
+        .filter(|a| a.len() <= 100)
+        .ok_or("EXACT_QUEUE_INVALID")?;
+    let mut tool_count = 0;
+    let mut toolset_confirmed = false;
+    if let Some(pending) = auth.get("exact_pending_toolset") {
+        let id = pending["consent_id"]
+            .as_str()
+            .filter(|s| valid_queue_uuid(s))
+            .ok_or("EXACT_CONFIRM_UNCERTAIN")?;
+        let proposal = exact_device_get(
+            &client,
+            &origin,
+            token,
+            &format!("/toolsets/{id}/preflight"),
+        )
+        .await?;
+        toolset_confirmed =
+            confirm_prepared_toolset(auth, &client, &origin, token, &proposal, true).await?;
+    }
+    if let Some(first) = toolsets.first() {
+        let id = first["consent_id"]
+            .as_str()
+            .filter(|s| valid_queue_uuid(s))
+            .ok_or("EXACT_QUEUE_ID_INVALID")?;
+        let proposal = exact_device_get(
+            &client,
+            &origin,
+            token,
+            &format!("/toolsets/{id}/preflight"),
+        )
+        .await?;
+        if proposal["client_id"] != first["client_id"] {
+            return Err("EXACT_QUEUE_IDENTITY_MISMATCH".into());
+        }
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| "EXACT_QUEUE_CLOCK_INVALID")?
+            .as_millis()
+            .min(u64::MAX as u128) as u64;
+        tool_count =
+            crate::remote_tool_policy::inspect_toolset_proposal(&proposal, id, owner, device, now)?;
+        if proposal["duration"] == "persistent" && auth.get("exact_pending_toolset").is_none() {
+            // Candidate legacy motor has no signed channel: no automatic consent.
+            if let Ok(confirmed) =
+                confirm_prepared_toolset(auth, &client, &origin, token, &proposal, false).await
+            {
+                toolset_confirmed = confirmed;
+            }
+        }
+    }
+    let pending = exact_device_get(&client, &origin, token, "/calls/approvals").await?;
+    let mut pending_action = Value::Null;
+    let mut execution = Value::Null;
+    let calls = pending
+        .as_array()
+        .filter(|a| a.len() <= 100)
+        .ok_or("EXACT_QUEUE_INVALID")?;
+    if let Some(first) = calls.first() {
+        let id = first["reservation_id"]
+            .as_str()
+            .filter(|s| valid_queue_uuid(s))
+            .ok_or("EXACT_QUEUE_ID_INVALID")?;
+        let proposal =
+            exact_device_get(&client, &origin, token, &format!("/calls/{id}/preflight")).await?;
+        if proposal["tool"] != first["tool"] {
+            return Err("EXACT_QUEUE_TOOL_MISMATCH".into());
+        }
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|_| "EXACT_QUEUE_CLOCK_INVALID")?
+            .as_millis()
+            .min(u64::MAX as u128) as u64;
+        crate::remote_tool_policy::inspect_call_proposal(&proposal, id, owner, device, now)?;
+        // Read operations proceed only after actual signed target guard preflight;
+        // write/execute remain pending until an exact user action in this app.
+        let current = load_device_auth()?.ok_or("DEVICE_TOKEN_MISSING")?;
+        if let Ok((res, proof)) = prepare_exact_call(&current, &proposal, id).await {
+            if res.needs_confirmation() {
+                pending_action = json!({"reservationId":id,"tool":proposal["tool"],"arguments":proposal["args"],"argsDigest":proposal["args_digest"],"policyDigest":proposal["policy_digest"],"deadline":proposal["deadline"]});
+            } else {
+                execution =
+                    execute_exact_call(&current, &client, &origin, res, proof, true, false).await?;
+            }
+        }
+    }
+    // Never extend the legacy list_processes proof to the expanded toolset or
+    // expose raw arguments/identity details to the renderer.
+    let status = if !pending_action.is_null() {
+        "AWAITING_LOCAL_ACTION"
+    } else if execution["status"] == "COMPLETED" {
+        "EXACT_READ_COMPLETED"
+    } else if execution["status"] == "FAILED" {
+        "EXACT_CALL_FAILED"
+    } else if toolset_confirmed {
+        "EXACT_TOOLSET_CONFIRMED"
+    } else {
+        "EXACT_PRECHECK_PENDING"
+    };
+    Ok(
+        json!({"status":status,"pendingToolsets":toolsets.len(),"firstToolsetPolicyCount":tool_count,"toolsetConfirmed":toolset_confirmed,"pendingCalls":calls.len(),"pendingAction":pending_action,"execution":execution,"expandedExecutionReady":false}),
+    )
+}
+
+async fn consume_scoped_queue(auth: &Value) -> Result<(), String> {
+    let token = auth
+        .get("token")
+        .and_then(Value::as_str)
+        .ok_or("DEVICE_TOKEN_MISSING")?;
+    let device = auth
+        .get("device_id")
+        .and_then(Value::as_str)
+        .ok_or("DEVICE_ID_MISSING")?;
+    let owner = auth
+        .get("owner_user_id")
+        .and_then(Value::as_str)
+        .filter(|id| valid_queue_uuid(id))
+        .ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?;
+    if !valid_queue_uuid(device) || !crate::managed_motor_tauri::managed_queue_ready() {
+        return Err("MOTOR_RPC_NOT_READY".into());
+    }
+    let origin = checked_mcp_origin().await?;
+    if origin != MCP_ORIGIN {
+        return Err("MCP_AUTHORITY_UNVERIFIED".into());
+    }
+    let client = mcp_client_for(&origin)?;
+    let response = client
+        .get(format!("{origin}/device/calls/pending"))
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|_| "REMOTE_QUEUE_REQUEST_UNAVAILABLE")?;
+    if !response.status().is_success() {
+        return Err("REMOTE_QUEUE_NOT_READY".into());
+    }
+    let value: Value = response
+        .json()
+        .await
+        .map_err(|_| "REMOTE_QUEUE_RESPONSE_INVALID")?;
+    let calls = value
+        .get("calls")
+        .and_then(Value::as_array)
+        .ok_or("REMOTE_QUEUE_RESPONSE_INVALID")?;
+    if calls.is_empty() {
+        return Ok(());
+    }
+    if calls.len() != 1 {
+        return Err("REMOTE_QUEUE_RESPONSE_INVALID".into());
+    }
+    let call = &calls[0];
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_err(|_| "REMOTE_QUEUE_CLOCK_INVALID")?
+        .as_millis()
+        .min(u64::MAX as u128) as u64;
+    if !validate_queue_claim(call, device, now_ms) {
+        return Err("REMOTE_QUEUE_CLAIM_INVALID".into());
+    }
+    let call_id = call["id"].as_str().ok_or("REMOTE_QUEUE_CLAIM_INVALID")?;
+    let claim_id = call["claim_id"]
+        .as_str()
+        .ok_or("REMOTE_QUEUE_CLAIM_INVALID")?;
+    // The server already claimed the UUID atomically; never execute an uncertain claim again.
+    // A new claimed read supersedes prior proof until its result is acknowledged.
+    clear_last_remote_read();
+    let deadline = call["timeout_epoch_ms"]
+        .as_u64()
+        .ok_or("REMOTE_QUEUE_CLAIM_INVALID")?;
+    let identity = (
+        owner.to_owned(),
+        device.to_owned(),
+        call_id.to_owned(),
+        claim_id.to_owned(),
+    );
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        crate::managed_motor_tauri::managed_legacy_queue_rpc(
+            &identity.0,
+            &identity.1,
+            &identity.2,
+            &identity.3,
+            deadline,
+        )
+    })
+    .await
+    .map_err(|_| "MOTOR_RPC_TASK_FAILED");
+    let (terminal, completed_incarnation) = match result {
+        Ok(Ok((value, incarnation))) if successful_process_read(&value) => (
+            json!({"claim_id":claim_id,"status":"completed","result":value}),
+            Some(incarnation),
+        ),
+        _ => (json!({"claim_id":claim_id,"status":"failed"}), None),
+    };
+    let route = format!("/calls/{call_id}/result");
+    // Retry only the exact terminal response; no re-execution.
+    for _ in 0..2 {
+        if device_post(&route, &terminal, Some(token))
+            .await
+            .is_ok_and(|ack| ack.get("ok").and_then(Value::as_bool) == Some(true))
+        {
+            if let Some(incarnation) = completed_incarnation {
+                // A child can stop while HTTP is in flight. Do not resurrect proof
+                // for that incarnation or mislabel a terminal failure as a read.
+                if crate::managed_motor_tauri::managed_current_incarnation() == Some(incarnation) {
+                    if let Ok(mut entry) = LAST_REMOTE_READ.lock() {
+                        *entry = Some(LastRemoteReadReceipt {
+                            owner: owner.to_owned(),
+                            device: device.to_owned(),
+                            incarnation,
+                        });
+                    }
+                }
+                crate::logging::diag("remote_executor", "ok", "TERMINAL_RECEIPT_ACCEPTED");
+            } else {
+                crate::logging::diag("remote_executor", "error", "TERMINAL_FAILURE_ACCEPTED");
+            }
+            return Ok(());
+        }
+    }
+    Err("REMOTE_TERMINAL_RECEIPT_UNCERTAIN".into())
+}
+async fn verify_native_device(mut auth: Value, persist_new: bool) -> Result<Value, String> {
+    if logout_is_pending(&auth) {
+        return Err("LOGOUT_REVOKE_PENDING".into());
+    }
+    let token = auth
+        .get("token")
+        .and_then(Value::as_str)
+        .ok_or("DEVICE_TOKEN_MISSING")?;
+    let expected_owner = auth
+        .get("owner_user_id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .ok_or("DEVICE_OWNER_PROOF_UNAVAILABLE")?
+        .to_owned();
+    let queue_ready = !persist_new
+        && crate::managed_motor_tauri::managed_queue_ready()
+        && native_queue_supported().await;
+    let mut body = json!({"expected_owner_user_id": expected_owner, "device_id": auth["device_id"], "capabilities": {
         "runtime": "tauri-rust",
         "halo_glow": true,
-        "remote_execution": "not_verified"
+        "remote_execution": "not_verified",
+        "motor_handshake_verified": queue_ready, "tools_list_verified": queue_ready,
+        "queue_consumer_ready": queue_ready, "granted_tool": "list_processes"
     }});
+    // A legacy device/session or an unpinned/unverified channel cannot
+    // advertise an exact registry. The prior server-authenticated session ID
+    // is only corroborated again by the next successful heartbeat.
+    if queue_ready {
+        if let Some(session_id) = auth["native_session_id"]
+            .as_str()
+            .filter(|s| valid_queue_uuid(s))
+        {
+            if let Ok(Ok(Some(snapshot))) = tauri::async_runtime::spawn_blocking(
+                crate::managed_motor_tauri::managed_exact_snapshot,
+            )
+            .await
+            {
+                if let Ok(mut registry) =
+                    crate::remote_tool_policy::native_registry(&snapshot, session_id)
+                {
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .ok()
+                        .map(|t| t.as_millis().min(u64::MAX as u128) as u64);
+                    if now.is_some_and(|t| {
+                        crate::remote_tool_policy::attach_local_proofs(&mut registry, &auth, t)
+                            .is_ok()
+                    }) {
+                        body["capabilities"]["exact_native"] = registry;
+                    }
+                }
+            }
+        }
+    }
+    let mut refreshed = false;
     let first = device_post("/heartbeat", &body, Some(token)).await;
     let result = match first {
         Ok(value) => value,
         Err(error) if error == "MCP_DEVICE_HTTP_401" => {
-            crate::logging::diag_transition("mcp_heartbeat_auth", "pending", "TOKEN_REFRESH_REQUIRED");
-            let refresh = auth.get("refresh_token").and_then(Value::as_str).ok_or("DEVICE_REFRESH_MISSING")?;
-            let new_auth = device_post("/token/refresh", &json!({}), Some(refresh)).await?;
+            crate::logging::diag_transition(
+                "mcp_heartbeat_auth",
+                "pending",
+                "TOKEN_REFRESH_REQUIRED",
+            );
+            let refresh = auth
+                .get("refresh_token")
+                .and_then(Value::as_str)
+                .ok_or("DEVICE_REFRESH_MISSING")?;
+            let new_auth = device_post(
+                "/token/refresh",
+                &json!({"expected_owner_user_id": expected_owner, "device_id":auth["device_id"]}),
+                Some(refresh),
+            )
+            .await?;
+            validate_native_heartbeat(&auth, &new_auth)?;
             let old_id = auth.get("device_id").and_then(Value::as_str);
             if new_auth.get("device_id").and_then(Value::as_str) != old_id {
                 return Err("DEVICE_REFRESH_ID_MISMATCH".into());
             }
-            let new_token = new_auth.get("token").and_then(Value::as_str).ok_or("DEVICE_REFRESH_INVALID")?;
+            let new_token = new_auth
+                .get("token")
+                .and_then(Value::as_str)
+                .filter(|v| !v.is_empty())
+                .ok_or("DEVICE_REFRESH_INVALID")?;
+            let new_refresh = new_auth
+                .get("refresh_token")
+                .and_then(Value::as_str)
+                .filter(|v| !v.is_empty())
+                .ok_or("DEVICE_REFRESH_INVALID")?;
             auth["token"] = json!(new_token);
+            auth["refresh_token"] = json!(new_refresh);
             auth["token_expires_at"] = new_auth["token_expires_at"].clone();
-            save_device_auth(&auth)?;
+            // Rotation invalidates both previous credentials; preserve the verified replacement.
+            if persist_new {
+                if let Some(pending) = PENDING_REMOTE_PAIR
+                    .lock()
+                    .map_err(|_| "PAIRING_LOCK_FAILED")?
+                    .as_mut()
+                {
+                    pending.collected_auth = Some(auth.clone());
+                }
+            } else {
+                save_device_auth(&auth)?;
+            }
+            refreshed = true;
             device_post("/heartbeat", &body, Some(new_token)).await?
         }
         Err(error) => return Err(error),
     };
-    if result.get("ok").and_then(Value::as_bool) != Some(true)
-        || result.get("device_id").and_then(Value::as_str)
-            != auth.get("device_id").and_then(Value::as_str)
-    { return Err("DEVICE_HEARTBEAT_UNVERIFIED".into()); }
-    Ok(json!({"state":"PAIRED_VERIFIED","deviceId":auth["device_id"],"engine":"PENDING_EXECUTION_PROOF"}))
+    validate_native_heartbeat(&auth, &result)?;
+    let mut native_session_changed = false;
+    if let Some(session_id) = result
+        .get("native_session_id")
+        .and_then(Value::as_str)
+        .filter(|s| valid_queue_uuid(s))
+    {
+        if auth["native_session_id"]
+            .as_str()
+            .is_some_and(|old| old != session_id)
+        {
+            // Do not carry an old exact grant across a server-bound session
+            // change. The native device remains paired, but exact authority
+            // must be recovered through an explicit authenticated toolset.
+            auth.as_object_mut()
+                .ok_or("DEVICE_AUTH_INVALID")?
+                .remove("exact_toolsets");
+            auth.as_object_mut()
+                .ok_or("DEVICE_AUTH_INVALID")?
+                .remove("exact_pending_toolset");
+        }
+        if auth["native_session_id"].as_str() != Some(session_id) {
+            auth["native_session_id"] = json!(session_id);
+            native_session_changed = true;
+        }
+    } else if auth.get("native_session_id").is_some() {
+        auth.as_object_mut()
+            .ok_or("DEVICE_AUTH_INVALID")?
+            .remove("native_session_id");
+        auth.as_object_mut()
+            .ok_or("DEVICE_AUTH_INVALID")?
+            .remove("exact_toolsets");
+        auth.as_object_mut()
+            .ok_or("DEVICE_AUTH_INVALID")?
+            .remove("exact_pending_toolset");
+        native_session_changed = true;
+    }
+    if persist_new || refreshed || native_session_changed {
+        save_device_auth(&auth)?;
+    }
+    Ok(
+        json!({"state":"PAIRED_VERIFIED","deviceId":auth["device_id"],"ownerUserId":expected_owner,
+        "bindingStored":true,"bindingMode":auth.get("binding_mode").and_then(Value::as_str).unwrap_or("unconfirmed"),
+        "heartbeatVerified":true,"queueReady":result.get("queue_ready").and_then(Value::as_bool)==Some(true),"engine":"PENDING_EXECUTION_PROOF"}),
+    )
 }
 
 /// !RASTRO: resolver status de pareamento sem inventar confirmacao.
@@ -609,10 +1983,16 @@ pub(crate) async fn remote_pairing_status(window: tauri::WebviewWindow) -> Resul
             Some("WAITING_OWNER_CONSENT") => ("pending", "OWNER_CONSENT_WAIT"),
             Some("PAIRED_VERIFIED") => ("ok", "DEVICE_HEARTBEAT_VERIFIED"),
             Some("LOCAL_TOKEN_UNVERIFIED") => ("error", "LOCAL_TOKEN_UNVERIFIED"),
+            Some("LOGOUT_REVOKE_PENDING") => ("pending", "LOGOUT_REVOKE_PENDING"),
             Some("DEVICE_REPAIR_REQUIRED") => ("pending", "DEVICE_REPAIR_REQUIRED"),
-            Some("TOKEN_SAVED_HEARTBEAT_PENDING") => ("pending", "DEVICE_HEARTBEAT_PENDING"),
+            Some("TOKEN_COLLECTED_HEARTBEAT_PENDING") => ("pending", "DEVICE_HEARTBEAT_PENDING"),
             Some("PAIRING_EXPIRED") => ("error", "PAIRING_EXPIRED"),
             Some("PAIRING_DENIED") => ("error", "PAIRING_DENIED"),
+            Some("DEV_PAIR_TEST_IDLE") => ("unpaired", "DEV_PAIR_TEST_IDLE"),
+            Some("DEV_PAIR_TEST_READY") => ("pending", "DEV_PAIR_TEST_READY"),
+            Some("DEV_PAIR_TEST_RUNNING") => ("pending", "DEV_PAIR_TEST_RUNNING"),
+            Some("DEV_PAIR_TEST_PASSED") => ("ok", "DEV_PAIR_TEST_PASSED"),
+            Some("DEV_PAIR_TEST_FAILED") => ("error", "DEV_PAIR_TEST_FAILED"),
             _ => ("pending", "PAIRING_STATE_OTHER"),
         },
         Err(error) => ("error", safe_action_failure(error)),
@@ -626,63 +2006,144 @@ async fn remote_pairing_status_impl(window: tauri::WebviewWindow) -> Result<Valu
     let _pairing_guard = PAIRING_FLOW_LOCK.lock().await;
     let owner = native_owner(&window)?;
     let owner_id = owner.pointer("/user/id").and_then(Value::as_str);
+    #[cfg(debug_assertions)]
+    if crate::platform::dev_preview_root().is_some() {
+        if !local_dev_auth_enabled()? && !official_pairing_in_preview()? {
+            return crate::dev_pairing::status(owner_id.ok_or("SUPABASE_SESSION_INVALID")?);
+        }
+    }
+    let stored_auth = load_device_auth()?;
+    if let Some(ref saved) = stored_auth {
+        if logout_is_pending(saved) {
+            if saved.get("owner_user_id").and_then(Value::as_str) != owner_id {
+                return Err("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT".into());
+            }
+            return Ok(
+                json!({"state":"LOGOUT_REVOKE_PENDING","bindingStored":true,"heartbeatVerified":false,"queueReady":false,"engine":"PENDING"}),
+            );
+        }
+    }
     // Liberar o MutexGuard antes de qualquer await (Tauri exige Future: Send).
     let pending_pair = {
-        PENDING_REMOTE_PAIR.lock()
-            .map_err(|_| "PAIRING_LOCK_FAILED")?.clone()
+        PENDING_REMOTE_PAIR
+            .lock()
+            .map_err(|_| "PAIRING_LOCK_FAILED")?
+            .clone()
     };
-    if let Some(pending) = pending_pair {
+    if let Some(mut pending) = pending_pair {
         if Some(pending.owner_user_id.as_str()) != owner_id {
             return Err("PAIRING_BELONGS_TO_ANOTHER_ACCOUNT".into());
         }
+        if let Some(auth) = pending.collected_auth.clone() {
+            return finish_collected_pair(auth).await;
+        }
         let result = device_post("/pair/status",
-            &json!({"id":pending.id,"secret":pending.secret}), None).await?;
+            &json!({"id":pending.id,"secret":pending.secret,"expected_owner_user_id":pending.owner_user_id}), Some(native_pair_bearer(&owner)?)).await?;
         match result.get("status").and_then(Value::as_str) {
-            Some("pending") => return Ok(json!({"state":"WAITING_OWNER_CONSENT",
-                "code":pending.code,"expiresAt":pending.expires_at})),
+            Some("pending") => {
+                return Ok(json!({"state":"WAITING_OWNER_CONSENT",
+                "code":pending.code,"expiresAt":pending.expires_at}))
+            }
             Some("approved") => {
+                // Server compares the persisted owner before delivering the token.
+                // Heartbeat independently confirms the same owner/device before DPAPI.
+                if result.get("owner_binding").and_then(Value::as_str) != Some("matched") {
+                    return Err("DEVICE_OWNER_PROOF_UNAVAILABLE".into());
+                }
                 let token = result.get("token").and_then(Value::as_str);
                 let refresh = result.get("refresh_token").and_then(Value::as_str);
                 let device_id = result.get("device_id").and_then(Value::as_str);
                 if let (Some(token), Some(refresh), Some(device_id)) = (token, refresh, device_id) {
+                    let mode = approved_binding_mode(pending.requested_persistent, &result)?;
                     let auth = json!({"token":token,"refresh_token":refresh,
                         "token_expires_at":result["token_expires_at"],
-                        "device_id":device_id,"owner_user_id":owner_id});
-                    save_device_auth(&auth)?;
-                    *PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")? = None;
-                    return match verify_native_device(auth).await {
-                        Ok(value) => Ok(value),
-                        Err(_) => Ok(json!({"state":"TOKEN_SAVED_HEARTBEAT_PENDING",
-                            "engine":"PENDING"})),
-                    };
+                        "device_id":device_id,"owner_user_id":owner_id,"binding_mode":mode});
+                    pending.collected_auth = Some(auth.clone());
+                    *PENDING_REMOTE_PAIR
+                        .lock()
+                        .map_err(|_| "PAIRING_LOCK_FAILED")? = Some(pending);
+                    return finish_collected_pair(auth).await;
                 }
                 return Err("PAIRING_APPROVED_TOKEN_INCOMPLETE".into());
             }
             Some(status) => {
-                *PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")? = None;
+                *PENDING_REMOTE_PAIR
+                    .lock()
+                    .map_err(|_| "PAIRING_LOCK_FAILED")? = None;
                 return Ok(json!({"state":format!("PAIRING_{}",status.to_uppercase())}));
             }
             None => return Err("PAIRING_RESPONSE_INVALID".into()),
         }
     }
-    if let Some(auth) = load_device_auth()? {
+    if let Some(auth) = stored_auth {
         return match verify_owned_device(auth, owner_id).await {
-            Ok(result) => Ok(result),
-            Err(err) if err == DEVICE_REPAIR_REQUIRED => {
-                Ok(json!({"state":DEVICE_REPAIR_REQUIRED,"engine":"PENDING"}))
+            Ok(mut result) => {
+                if result.get("queueReady").and_then(Value::as_bool) == Some(true) {
+                    if let Some(current) = load_device_auth()? {
+                        if consume_scoped_queue(&current).await.is_err() {
+                            result["queueReady"] = json!(false);
+                            crate::logging::diag_transition(
+                                "remote_executor",
+                                "pending",
+                                "QUEUE_RECEIPT_PENDING",
+                            );
+                        } else {
+                            result["exactToolset"]=inspect_exact_queue(&current).await.unwrap_or_else(|_|json!({"status":if current.get("exact_pending_toolset").is_some(){"EXACT_CONFIRM_UNCERTAIN"}else{"EXACT_PROTOCOL_UNAVAILABLE"},"expandedExecutionReady":false}));
+                        }
+                    } else {
+                        result["queueReady"] = json!(false);
+                    }
+                }
+                project_remote_read(&mut result);
+                Ok(result)
             }
+            Err(err) if err == DEVICE_REPAIR_REQUIRED => Ok(
+                json!({"state":DEVICE_REPAIR_REQUIRED,"bindingStored":true,"heartbeatVerified":false,"queueReady":false,"engine":"PENDING"}),
+            ),
+            Err(err) if err == "LOGOUT_REVOKE_PENDING" => Ok(
+                json!({"state":"LOGOUT_REVOKE_PENDING","bindingStored":true,"heartbeatVerified":false,"queueReady":false,"engine":"PENDING"}),
+            ),
             Err(err) if err == "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT" => Err(err),
-            Err(_) => Ok(json!({"state":"LOCAL_TOKEN_UNVERIFIED","engine":"PENDING"})),
+            Err(_) => Ok(
+                json!({"state":"LOCAL_TOKEN_UNVERIFIED","bindingStored":true,"heartbeatVerified":false,"queueReady":false,"engine":"PENDING"}),
+            ),
         };
     }
     Ok(json!({"state":"UNPAIRED","engine":"PENDING"}))
+}
+
+async fn finish_collected_pair(auth: Value) -> Result<Value, String> {
+    clear_last_remote_read();
+    // Caller holds PAIRING_FLOW_LOCK, so no concurrent collection or repair.
+    match verify_native_device(auth, true).await {
+        Ok(value) => {
+            *PENDING_REMOTE_PAIR
+                .lock()
+                .map_err(|_| "PAIRING_LOCK_FAILED")? = None;
+            Ok(value)
+        }
+        Err(err) if err == DEVICE_REPAIR_REQUIRED => {
+            *PENDING_REMOTE_PAIR
+                .lock()
+                .map_err(|_| "PAIRING_LOCK_FAILED")? = None;
+            Ok(json!({"state":DEVICE_REPAIR_REQUIRED,"engine":"PENDING"}))
+        }
+        Err(err) if err == "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT" => {
+            *PENDING_REMOTE_PAIR
+                .lock()
+                .map_err(|_| "PAIRING_LOCK_FAILED")? = None;
+            Err(err)
+        }
+        // Transient failure: keep the once-delivered candidate only in memory.
+        Err(_) => Ok(json!({"state":"TOKEN_COLLECTED_HEARTBEAT_PENDING","engine":"PENDING"})),
+    }
 }
 
 async fn verify_owned_device(auth: Value, owner_id: Option<&str>) -> Result<Value, String> {
     if owner_id.is_none() || auth.get("owner_user_id").and_then(Value::as_str) != owner_id {
         return Err("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT".into());
     }
-    verify_native_device(auth).await
+    verify_native_device(auth, false).await
 }
 
 /// !RASTRO: iniciar desafio do MESMO dispositivo, idempotente enquanto pending.
@@ -692,28 +2153,46 @@ async fn verify_owned_device(auth: Value, owner_id: Option<&str>) -> Result<Valu
 pub(crate) async fn start_remote_pairing(window: tauri::WebviewWindow) -> Result<Value, String> {
     crate::logging::diag("pairing_start", "start", "REQUESTED");
     require_control_window(&window)?;
-    let pairing_guard = PAIRING_FLOW_LOCK.lock().await;
-    let _ = native_owner(&window)?;
-    if load_device_auth()?.is_some() {
-        // O status adquire a mesma trava e rele o estado atual.
-        drop(pairing_guard);
-        return remote_pairing_status(window).await;
-    }
+    let _pairing_guard = PAIRING_FLOW_LOCK.lock().await;
     let owner = native_owner(&window)?;
     let owner_id = owner.pointer("/user/id").and_then(Value::as_str);
+    #[cfg(debug_assertions)]
+    if crate::platform::dev_preview_root().is_some() {
+        if !local_dev_auth_enabled()? && !official_pairing_in_preview()? {
+            return crate::dev_pairing::prepare(owner_id.ok_or("SUPABASE_SESSION_INVALID")?);
+        }
+    }
+    let stored_auth = load_device_auth()?;
+    if let Some(ref saved) = stored_auth {
+        if logout_is_pending(saved) {
+            if saved.get("owner_user_id").and_then(Value::as_str) != owner_id {
+                return Err("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT".into());
+            }
+            return Ok(
+                json!({"state":"LOGOUT_REVOKE_PENDING","bindingStored":true,"heartbeatVerified":false,"queueReady":false,"engine":"PENDING"}),
+            );
+        }
+    }
     // Serializar cliques: nunca abrir dois desafios para o mesmo dispositivo.
-    static START_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> = std::sync::LazyLock::new(|| tauri::async_runtime::Mutex::new(()));
+    static START_LOCK: std::sync::LazyLock<tauri::async_runtime::Mutex<()>> =
+        std::sync::LazyLock::new(|| tauri::async_runtime::Mutex::new(()));
     let _start_guard = START_LOCK.lock().await;
     let pending_pair = {
-        PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")?.clone()
+        PENDING_REMOTE_PAIR
+            .lock()
+            .map_err(|_| "PAIRING_LOCK_FAILED")?
+            .clone()
     };
     if let Some(p) = pending_pair {
         if Some(p.owner_user_id.as_str()) != owner_id {
             return Err("PAIRING_BELONGS_TO_ANOTHER_ACCOUNT".into());
         }
+        if let Some(auth) = p.collected_auth.clone() {
+            return finish_collected_pair(auth).await;
+        }
         return Ok(json!({"state":"WAITING_OWNER_CONSENT","code":p.code,"expiresAt":p.expires_at}));
     }
-    if let Some(auth) = load_device_auth()? {
+    if let Some(auth) = stored_auth {
         match verify_owned_device(auth, owner_id).await {
             Ok(result) => return Ok(result),
             Err(err) if err == DEVICE_REPAIR_REQUIRED => {
@@ -723,29 +2202,49 @@ pub(crate) async fn start_remote_pairing(window: tauri::WebviewWindow) -> Result
             Err(err) => return Err(err),
         }
     }
-    let result = device_post("/pair/start", &json!({
-        "device_name":std::env::var("COMPUTERNAME").unwrap_or_else(|_| "SEGREDO".into()),
-        "executor":"remote-bridge","surface":"tauri-windows-tray"
-    }), None).await?;
+    let result = device_post(
+        "/pair/start",
+        &json!({
+            "device_name":std::env::var("COMPUTERNAME").unwrap_or_else(|_| "SEGREDO".into()),
+            "executor":"remote-bridge","surface":"tauri-windows-tray"
+        }),
+        Some(native_pair_bearer(&owner)?),
+    )
+    .await?;
     if result.get("ok").and_then(Value::as_bool) != Some(true) {
         return Err("PAIRING_START_REJECTED".into());
     }
     let p = PendingRemotePair {
         owner_user_id: owner_id.ok_or("SUPABASE_SESSION_INVALID")?.to_owned(),
-        id: result.get("pair_id").and_then(Value::as_str)
-            .ok_or("PAIRING_ID_MISSING")?.to_owned(),
-        secret: result.get("pair_secret").and_then(Value::as_str)
-            .ok_or("PAIRING_SECRET_MISSING")?.to_owned(),
-        code: result.get("code").and_then(Value::as_str)
-            .ok_or("PAIRING_CODE_MISSING")?.to_owned(),
-        expires_at: result.get("expires_at").and_then(Value::as_str)
-            .ok_or("PAIRING_EXPIRY_MISSING")?.to_owned(),
+        id: result
+            .get("pair_id")
+            .and_then(Value::as_str)
+            .ok_or("PAIRING_ID_MISSING")?
+            .to_owned(),
+        secret: result
+            .get("pair_secret")
+            .and_then(Value::as_str)
+            .ok_or("PAIRING_SECRET_MISSING")?
+            .to_owned(),
+        code: result
+            .get("code")
+            .and_then(Value::as_str)
+            .ok_or("PAIRING_CODE_MISSING")?
+            .to_owned(),
+        expires_at: result
+            .get("expires_at")
+            .and_then(Value::as_str)
+            .ok_or("PAIRING_EXPIRY_MISSING")?
+            .to_owned(),
+        collected_auth: None,
+        requested_persistent: None,
     };
-    let public = json!({"state":"WAITING_OWNER_CONSENT",
-        "code":p.code,"expiresAt":p.expires_at});
-    *PENDING_REMOTE_PAIR.lock().map_err(|_| "PAIRING_LOCK_FAILED")? = Some(p);
+    *PENDING_REMOTE_PAIR
+        .lock()
+        .map_err(|_| "PAIRING_LOCK_FAILED")? = Some(p.clone());
     crate::logging::diag("pairing_start", "ok", "CHALLENGE_CREATED");
-    Ok(public)
+    // Keep the existing explicit confirmation button; no automatic approval.
+    Ok(json!({"state":"WAITING_OWNER_CONSENT","code":p.code,"expiresAt":p.expires_at}))
 }
 
 /// !RASTRO: concluir a aprovacao do dono em desafio autenticado.
@@ -755,34 +2254,91 @@ pub(crate) async fn start_remote_pairing(window: tauri::WebviewWindow) -> Result
 // Only fixed codes or a fixed HTTP prefix plus a real status can reach the log.
 fn safe_action_failure(code: &str) -> &str {
     match code {
-        "AUTH_VAULT_FORBIDDEN_FOR_WINDOW" | "SUPABASE_SESSION_REQUIRED"
-        | "SUPABASE_SESSION_INVALID" | "SUPABASE_ACCESS_TOKEN_MISSING"
-        | "MCP_URL_INVALID" | "MCP_HTTP_CLIENT_UNAVAILABLE"
-        | "PAIRING_LOCK_FAILED" | "PAIRING_NOT_PENDING"
-        | "PAIRING_BELONGS_TO_ANOTHER_ACCOUNT" | "PAIRING_START_REJECTED"
-        | "PAIRING_ID_MISSING" | "PAIRING_SECRET_MISSING" | "PAIRING_CODE_MISSING"
-        | "PAIRING_EXPIRY_MISSING" | "PAIRING_CHALLENGE_UNAVAILABLE"
-        | "PAIRING_CHALLENGE_LOCATION_MISSING" | "PAIRING_REDIRECT_INVALID"
-        | "PAIRING_CHALLENGE_ORIGIN_MISMATCH" | "PAIRING_NONCE_MISSING"
-        | "PAIRING_CHALLENGE_ID_MISMATCH" | "PAIRING_OWNER_APPROVAL_UNAVAILABLE"
-        | "PAIRING_APPROVAL_REDIRECT_MISSING" | "PAIRING_APPROVAL_REDIRECT_INVALID"
-        | "PAIRING_OWNER_APPROVAL_UNVERIFIED" | "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"
-        | "DEVICE_HEARTBEAT_UNVERIFIED" | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
-        | "AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO" | "MOTOR_REMOTO_AINDA_NAO_VINCULADO"
-        | "INVALID_REFRESH_SESSION" | "MISSING_SESSION" | "VAULT_NOT_READY"
-        | "SIGNUP_NAME_INVALID" | "SIGNUP_PASSWORD_TOO_SHORT"
-        | "SUPABASE_AUTH_TIMEOUT" | "SUPABASE_AUTH_NETWORK_UNAVAILABLE"
-        | "SUPABASE_AUTH_NATIVE_UNAVAILABLE" | "SUPABASE_AUTH_CLIENT_UNAVAILABLE"
-        | "SUPABASE_AUTH_INVALID_RESPONSE" | "SUPABASE_AUTH_CONFIG_INVALID"
-        | "SUPABASE_AUTH_ORIGIN_INVALID" | "SUPABASE_AUTH_PUBLIC_KEY_MISSING"
-        | "MCP_DEVICE_REQUEST_UNAVAILABLE" | "MCP_DEVICE_INVALID_JSON"
-        | "PAIRING_RESPONSE_INVALID" | "PAIRING_APPROVED_TOKEN_INCOMPLETE"
-        | "COCKPIT_BROWSER_LAUNCH_FAILED" | "COCKPIT_BROWSER_WINDOWS_ONLY"
-        | "SESSION_DPAPI_DECRYPT_FAILED" | "SESSION_DPAPI_WRITE_FAILED"
-        | "SESSION_CLEAR_FAILED" | "SESSION_DPAPI_ENCRYPT_FAILED" | "SESSION_CORRUPT" | "SESSION_READ_FAILED" | "SESSION_WRITE_FAILED" | "SESSION_DIRECTORY_UNAVAILABLE" | "SESSION_PATH_INVALID" | "SESSION_ATOMIC_RENAME_FAILED" | "SESSION_ATOMIC_REPLACE_FAILED" | "SESSION_TOO_LARGE" | "SESSION_SERIALIZATION_FAILED" | "INVALID_SUPABASE_SESSION" | "WINDOWS_DPAPI_EMPTY" | "WINDOWS_DPAPI_REQUIRED" | "WINDOWS_DPAPI_UNAVAILABLE"
-        | "CASA_COMMANDER_UNAVAILABLE" | "CASA_COMMANDER_INVALID_JSON"
-        | "TAILSCALE_STATUS_UNAVAILABLE" | "JS_UNCAUGHT_ERROR"
-        | "JS_UNHANDLED_REJECTION" | "REACT_RENDER_ERROR" | "REACT_RECOVERABLE_ERROR" | "WINDOW_CONTROL_FAILED" => code,
+        "AUTH_VAULT_FORBIDDEN_FOR_WINDOW"
+        | "SUPABASE_SESSION_REQUIRED"
+        | "SUPABASE_SESSION_INVALID"
+        | "SUPABASE_ACCESS_TOKEN_MISSING"
+        | "MCP_URL_INVALID"
+        | "MCP_HTTP_CLIENT_UNAVAILABLE"
+        | "PAIRING_LOCK_FAILED"
+        | "PAIRING_NOT_PENDING"
+        | "PAIRING_BELONGS_TO_ANOTHER_ACCOUNT"
+        | "PAIRING_START_REJECTED"
+        | "PAIRING_ID_MISSING"
+        | "PAIRING_SECRET_MISSING"
+        | "PAIRING_CODE_MISSING"
+        | "PAIRING_EXPIRY_MISSING"
+        | "PAIRING_CHALLENGE_UNAVAILABLE"
+        | "PAIRING_CHALLENGE_LOCATION_MISSING"
+        | "PAIRING_REDIRECT_INVALID"
+        | "PAIRING_CHALLENGE_ORIGIN_MISMATCH"
+        | "PAIRING_NONCE_MISSING"
+        | "PAIRING_CHALLENGE_ID_MISMATCH"
+        | "PAIRING_OWNER_APPROVAL_UNAVAILABLE"
+        | "PAIRING_APPROVAL_REDIRECT_MISSING"
+        | "PAIRING_APPROVAL_REDIRECT_INVALID"
+        | "PAIRING_OWNER_APPROVAL_UNVERIFIED"
+        | "DEVICE_BELONGS_TO_ANOTHER_ACCOUNT"
+        | "DEV_PAIRING_ENV_NOT_READY"
+        | "DEV_MCP_HEALTH_UNVERIFIED"
+        | "DEV_PAIR_TEST_DISABLED"
+        | "DEV_PAIR_TEST_ENGINE_UNAVAILABLE"
+        | "DEVICE_HEARTBEAT_UNVERIFIED"
+        | "DEVICE_OWNER_PROOF_UNAVAILABLE"
+        | "DEVICE_REPAIR_REQUIRED"
+        | "PAIRING_BROWSER_LAUNCH_FAILED"
+        | "PAREAMENTO_REQUER_TAURI_E_COFRE_NATIVO"
+        | "AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO"
+        | "MOTOR_REMOTO_AINDA_NAO_VINCULADO"
+        | "INVALID_REFRESH_SESSION"
+        | "MISSING_SESSION"
+        | "VAULT_NOT_READY"
+        | "EXACT_CALL_FAILED"
+        | "EXACT_CALL_UNCERTAIN"
+        | "EXACT_CONFIRM_UNCERTAIN"
+        | "NATIVE_CONFIRMATION_MISMATCH"
+        | "NATIVE_PREFLIGHT_DENIED"
+        | "LOCAL_EFFECT_APPROVAL_REQUIRED"
+        | "SIGNUP_NAME_INVALID"
+        | "SIGNUP_PASSWORD_TOO_SHORT"
+        | "SUPABASE_AUTH_TIMEOUT"
+        | "SUPABASE_AUTH_NETWORK_UNAVAILABLE"
+        | "SUPABASE_AUTH_NATIVE_UNAVAILABLE"
+        | "SUPABASE_AUTH_CLIENT_UNAVAILABLE"
+        | "SUPABASE_AUTH_INVALID_RESPONSE"
+        | "SUPABASE_AUTH_CONFIG_INVALID"
+        | "SUPABASE_AUTH_ORIGIN_INVALID"
+        | "SUPABASE_AUTH_PUBLIC_KEY_MISSING"
+        | "MCP_DEVICE_REQUEST_UNAVAILABLE"
+        | "MCP_DEVICE_INVALID_JSON"
+        | "PAIRING_RESPONSE_INVALID"
+        | "PAIRING_APPROVED_TOKEN_INCOMPLETE"
+        | "COCKPIT_BROWSER_LAUNCH_FAILED"
+        | "COCKPIT_BROWSER_WINDOWS_ONLY"
+        | "SESSION_DPAPI_DECRYPT_FAILED"
+        | "SESSION_DPAPI_WRITE_FAILED"
+        | "SESSION_CLEAR_FAILED"
+        | "SESSION_DPAPI_ENCRYPT_FAILED"
+        | "SESSION_CORRUPT"
+        | "SESSION_READ_FAILED"
+        | "SESSION_WRITE_FAILED"
+        | "SESSION_DIRECTORY_UNAVAILABLE"
+        | "SESSION_PATH_INVALID"
+        | "SESSION_ATOMIC_RENAME_FAILED"
+        | "SESSION_ATOMIC_REPLACE_FAILED"
+        | "SESSION_TOO_LARGE"
+        | "SESSION_SERIALIZATION_FAILED"
+        | "INVALID_SUPABASE_SESSION"
+        | "WINDOWS_DPAPI_EMPTY"
+        | "WINDOWS_DPAPI_REQUIRED"
+        | "WINDOWS_DPAPI_UNAVAILABLE"
+        | "CASA_COMMANDER_UNAVAILABLE"
+        | "CASA_COMMANDER_INVALID_JSON"
+        | "JS_UNCAUGHT_ERROR"
+        | "JS_UNHANDLED_REJECTION"
+        | "REACT_RENDER_ERROR"
+        | "REACT_RECOVERABLE_ERROR"
+        | "WINDOW_CONTROL_FAILED" => code,
         "invalid_credentials" => "INVALID_CREDENTIALS",
         "email_not_confirmed" => "EMAIL_NOT_CONFIRMED",
         "email_exists" | "user_already_exists" => "ACCOUNT_ALREADY_EXISTS",
@@ -790,10 +2346,25 @@ fn safe_action_failure(code: &str) -> &str {
         "weak_password" => "WEAK_PASSWORD",
         "over_email_send_rate_limit" | "over_request_rate_limit" => "AUTH_RATE_LIMIT",
         "refresh_token_not_found" | "refresh_token_already_used" => "REFRESH_TOKEN_REJECTED",
-        _ if ["PAIRING_CHALLENGE_HTTP_", "PAIRING_OWNER_APPROVAL_HTTP_", "MCP_DEVICE_HTTP_", "CASA_COMMANDER_HTTP_"]
-            .iter().any(|prefix| code.strip_prefix(*prefix).is_some_and(|status|
-                status.len() == 3 && status.bytes().all(|b| b.is_ascii_digit())
-                    && status.parse::<u16>().is_ok_and(|n| (100..=599).contains(&n)))) => code,
+        _ if [
+            "PAIRING_CHALLENGE_HTTP_",
+            "PAIRING_OWNER_APPROVAL_HTTP_",
+            "MCP_DEVICE_HTTP_",
+            "CASA_COMMANDER_HTTP_",
+        ]
+        .iter()
+        .any(|prefix| {
+            code.strip_prefix(*prefix).is_some_and(|status| {
+                status.len() == 3
+                    && status.bytes().all(|b| b.is_ascii_digit())
+                    && status
+                        .parse::<u16>()
+                        .is_ok_and(|n| (100..=599).contains(&n))
+            })
+        }) =>
+        {
+            code
+        }
         _ => "ACTION_FAILURE_UNCLASSIFIED",
     }
 }
@@ -809,40 +2380,66 @@ pub(crate) fn record_remote_diagnostic(
     require_control_window(&window)?;
     let safe_code = write_remote_diagnostic(action, state, code)?;
     if (action, state, code) == ("realtime-probe", "ok", "EVENT_RECEIVED") {
-        crate::notify(tauri::Manager::app_handle(&window), "Notificação de teste recebida. Nenhum atendimento foi iniciado.");
+        crate::notify(
+            tauri::Manager::app_handle(&window),
+            "Notificação de teste recebida. Nenhum atendimento foi iniciado.",
+        );
     }
-    if let (Some(trace), Some(error_code)) = (trace_id.as_deref().filter(|id| valid_support_trace(id)), safe_code.as_deref()) {
+    if let (Some(trace), Some(error_code)) = (
+        trace_id.as_deref().filter(|id| valid_support_trace(id)),
+        safe_code.as_deref(),
+    ) {
         log::warn!("AGENT_DIAG component=agente-remoto stage=ui_action action={action} state=error code={error_code} trace_id={trace} reference=CD-{trace}");
     }
     Ok(safe_code)
 }
 
 fn valid_support_trace(value: &str) -> bool {
-    value.len() == 32 && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    value.len() == 32
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 // No free-form text, session identifiers, topic or payload crosses the log boundary.
-fn broadcast_diagnostic(action: &str, state: &str, code: &str) -> Option<(&'static str, &'static str, &'static str)> {
+fn broadcast_diagnostic(
+    action: &str,
+    state: &str,
+    code: &str,
+) -> Option<(&'static str, &'static str, &'static str)> {
     match (action, state, code) {
         ("realtime", "pending", "CONNECTING") => Some(("realtime", "pending", "CONNECTING")),
         ("realtime", "ok", "SUBSCRIBED") => Some(("realtime", "ok", "SUBSCRIBED")),
         ("realtime", "error", "CHANNEL_ERROR") => Some(("realtime", "error", "CHANNEL_ERROR")),
         ("realtime", "error", "TIMED_OUT") => Some(("realtime", "error", "TIMED_OUT")),
         ("realtime", "pending", "CLOSED") => Some(("realtime", "pending", "CLOSED")),
-        ("realtime", "error", "CONFIG_UNAVAILABLE") => Some(("realtime", "error", "CONFIG_UNAVAILABLE")),
-        ("realtime", "error", "SESSION_UNAVAILABLE") => Some(("realtime", "error", "SESSION_UNAVAILABLE")),
-        ("realtime", "error", "CHANNEL_UNAVAILABLE") => Some(("realtime", "error", "CHANNEL_UNAVAILABLE")),
-        ("realtime-broadcast", "ok", "EVENT_RECEIVED") => Some(("realtime_broadcast", "ok", "EVENT_RECEIVED")),
-        ("realtime-probe", "ok", "EVENT_RECEIVED") => Some(("realtime_probe", "ok", "EVENT_RECEIVED")),
+        ("realtime", "error", "CONFIG_UNAVAILABLE") => {
+            Some(("realtime", "error", "CONFIG_UNAVAILABLE"))
+        }
+        ("realtime", "error", "SESSION_UNAVAILABLE") => {
+            Some(("realtime", "error", "SESSION_UNAVAILABLE"))
+        }
+        ("realtime", "error", "CHANNEL_UNAVAILABLE") => {
+            Some(("realtime", "error", "CHANNEL_UNAVAILABLE"))
+        }
+        ("realtime-broadcast", "ok", "EVENT_RECEIVED") => {
+            Some(("realtime_broadcast", "ok", "EVENT_RECEIVED"))
+        }
+        ("realtime-probe", "ok", "EVENT_RECEIVED") => {
+            Some(("realtime_probe", "ok", "EVENT_RECEIVED"))
+        }
         _ => None,
     }
 }
 
-
-fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Option<String>, String> {
+fn write_remote_diagnostic(
+    action: &str,
+    state: &str,
+    code: &str,
+) -> Result<Option<String>, String> {
     if matches!(action, "realtime" | "realtime-broadcast" | "realtime-probe") {
-        let (stage, safe_state, safe_code) = broadcast_diagnostic(action, state, code)
-            .ok_or("ACTION_DIAGNOSTIC_UNKNOWN")?;
+        let (stage, safe_state, safe_code) =
+            broadcast_diagnostic(action, state, code).ok_or("ACTION_DIAGNOSTIC_UNKNOWN")?;
         if stage == "realtime" {
             crate::logging::diag_transition(stage, safe_state, safe_code);
         } else {
@@ -855,6 +2452,7 @@ fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Opti
     let stage = match action {
         "pair" => "pairing_start",
         "confirmar-codigo" => "pairing_approval",
+        "confirmar-acao" => "exact_action_approval",
         "start" => "engine_start",
         "login" => "login",
         "signup" => "signup",
@@ -877,7 +2475,18 @@ fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Opti
         "window-resize" => "window_resize",
         _ => return Err("ACTION_DIAGNOSTIC_UNKNOWN".into()),
     };
-    let periodic = matches!(action, "monitor" | "monitor-refresh" | "vault-ipc" | "bridge-ipc" | "network-ipc" | "pairing-ipc" | "frontend" | "window-listener" | "window-status");
+    let periodic = matches!(
+        action,
+        "monitor"
+            | "monitor-refresh"
+            | "vault-ipc"
+            | "bridge-ipc"
+            | "network-ipc"
+            | "pairing-ipc"
+            | "frontend"
+            | "window-listener"
+            | "window-status"
+    );
     let state = match state {
         "start" if !periodic => "start",
         "ok" => "ok",
@@ -910,262 +2519,322 @@ fn write_remote_diagnostic(action: &str, state: &str, code: &str) -> Result<Opti
 #[cfg(test)]
 #[test]
 fn action_failure_log_accepts_only_fixed_codes_and_http_statuses() {
-    assert_eq!(safe_action_failure("PAIRING_OWNER_APPROVAL_HTTP_403"), "PAIRING_OWNER_APPROVAL_HTTP_403");
-    assert_eq!(safe_action_failure("PAIRING_CHALLENGE_ORIGIN_MISMATCH"), "PAIRING_CHALLENGE_ORIGIN_MISMATCH");
-    assert_eq!(safe_action_failure("invalid_credentials"), "INVALID_CREDENTIALS");
+    assert_eq!(
+        safe_action_failure("PAIRING_OWNER_APPROVAL_HTTP_403"),
+        "PAIRING_OWNER_APPROVAL_HTTP_403"
+    );
+    assert_eq!(
+        safe_action_failure("PAIRING_CHALLENGE_ORIGIN_MISMATCH"),
+        "PAIRING_CHALLENGE_ORIGIN_MISMATCH"
+    );
+    assert_eq!(
+        safe_action_failure("invalid_credentials"),
+        "INVALID_CREDENTIALS"
+    );
     assert!(valid_support_trace("0123456789abcdef0123456789abcdef"));
     assert!(!valid_support_trace("0123456789abcdef0123456789abcdef\n"));
     assert!(!valid_support_trace("0123456789abcdef0123456789abcdeX"));
-    assert_eq!(safe_action_failure("JS_UNHANDLED_REJECTION"), "JS_UNHANDLED_REJECTION");
-    assert!(write_remote_diagnostic("arbitrary-action", "error", "JS_UNHANDLED_REJECTION").is_err());
+    assert_eq!(
+        safe_action_failure("JS_UNHANDLED_REJECTION"),
+        "JS_UNHANDLED_REJECTION"
+    );
+    assert!(
+        write_remote_diagnostic("arbitrary-action", "error", "JS_UNHANDLED_REJECTION").is_err()
+    );
     assert!(write_remote_diagnostic("login", "arbitrary-state", "JS_UNHANDLED_REJECTION").is_err());
-    assert_eq!(write_remote_diagnostic("login", "error", "invalid_credentials"), Ok(Some("INVALID_CREDENTIALS".into())));
-    for rejected in ["PAIRING_OWNER_APPROVAL_HTTP_999", "PAIRING_OWNER_APPROVAL_HTTP_401 secret",
-        "PAIRING_CHALLENGE_HTTP_403\nBearer secret", "Bearer secret", "user@example.test"] {
+    assert_eq!(
+        write_remote_diagnostic("login", "error", "invalid_credentials"),
+        Ok(Some("INVALID_CREDENTIALS".into()))
+    );
+    for rejected in [
+        "PAIRING_OWNER_APPROVAL_HTTP_999",
+        "PAIRING_OWNER_APPROVAL_HTTP_401 secret",
+        "PAIRING_CHALLENGE_HTTP_403\nBearer secret",
+        "Bearer secret",
+        "user@example.test",
+    ] {
         assert_eq!(safe_action_failure(rejected), "ACTION_FAILURE_UNCLASSIFIED");
     }
 }
 
 #[tauri::command]
-pub(crate) async fn approve_remote_pairing(window: tauri::WebviewWindow, trace_id: String) -> Result<Value, String> {
+pub(crate) async fn approve_remote_pairing(
+    window: tauri::WebviewWindow,
+    trace_id: String,
+    persistent_binding: Option<bool>,
+) -> Result<Value, String> {
     require_control_window(&window)?;
     let _pairing_guard = PAIRING_FLOW_LOCK.lock().await;
-    if !valid_support_trace(&trace_id) { return Err("ACTION_DIAGNOSTIC_UNKNOWN".into()); }
+    if !valid_support_trace(&trace_id) {
+        return Err("ACTION_DIAGNOSTIC_UNKNOWN".into());
+    }
     crate::logging::diag("pairing_approval", "start", "OWNER_APPROVAL_REQUESTED");
     let owner = native_owner(&window)?;
-    let pending = PENDING_REMOTE_PAIR.lock()
-        .map_err(|_| "PAIRING_LOCK_FAILED")?.clone().ok_or("PAIRING_NOT_PENDING")?;
+    #[cfg(debug_assertions)]
+    if crate::platform::dev_preview_root().is_some() {
+        if !local_dev_auth_enabled()? && !official_pairing_in_preview()? {
+            return crate::dev_pairing::approve(
+                owner
+                    .pointer("/user/id")
+                    .and_then(Value::as_str)
+                    .ok_or("SUPABASE_SESSION_INVALID")?,
+            );
+        }
+    }
+    if load_device_auth()?.as_ref().is_some_and(logout_is_pending) {
+        return Err("LOGOUT_REVOKE_PENDING".into());
+    }
+    let mut pending = PENDING_REMOTE_PAIR
+        .lock()
+        .map_err(|_| "PAIRING_LOCK_FAILED")?
+        .clone()
+        .ok_or("PAIRING_NOT_PENDING")?;
     if owner.pointer("/user/id").and_then(Value::as_str) != Some(pending.owner_user_id.as_str()) {
         return Err("PAIRING_BELONGS_TO_ANOTHER_ACCOUNT".into());
     }
-    let bearer = owner.get("access_token").and_then(Value::as_str)
-        .ok_or("SUPABASE_ACCESS_TOKEN_MISSING")?;
-    let client = mcp_client()?;
-    let challenge = client.get(format!("{MCP_ORIGIN}/authorize"))
-        .header(MCP_PAIRING_ROUTE_HEADER, MCP_PAIRING_ROUTE)
-        .header("x-centraldark-trace-id", &trace_id)
-        .query(&[("client_id", PAIR_CLIENT), ("pair_id", pending.id.as_str())])
-        .send().await.map_err(|_| "PAIRING_CHALLENGE_UNAVAILABLE")?;
-    if challenge.status().as_u16() != 302 {
-        return Err(format!("PAIRING_CHALLENGE_HTTP_{}", challenge.status().as_u16()));
+    let persistent = persistent_binding == Some(true);
+    if pending
+        .requested_persistent
+        .is_some_and(|previous| previous != persistent)
+    {
+        return Err("PAIRING_CONSENT_MODE_MISMATCH".into());
     }
-    let location = challenge.headers().get(reqwest::header::LOCATION)
-        .and_then(|h| h.to_str().ok()).ok_or("PAIRING_CHALLENGE_LOCATION_MISSING")?;
-    let redirect = reqwest::Url::parse(MCP_ORIGIN).map_err(|_| "MCP_URL_INVALID")?
-        .join(location).map_err(|_| "PAIRING_REDIRECT_INVALID")?;
-    if !is_mcp_pair_consent(&redirect) {
-        return Err("PAIRING_CHALLENGE_ORIGIN_MISMATCH".into());
+    pending.requested_persistent = Some(persistent);
+    // Record explicit choice before the network request; no lost response can
+    // silently turn a lease into a persistent binding or vice versa.
+    *PENDING_REMOTE_PAIR
+        .lock()
+        .map_err(|_| "PAIRING_LOCK_FAILED")? = Some(pending.clone());
+    if let Some(auth) = pending.collected_auth.clone() {
+        return finish_collected_pair(auth).await;
     }
-    let nonce = redirect.query_pairs().find(|(k,_)|k=="pair_nonce")
-        .map(|(_,v)|v.into_owned()).ok_or("PAIRING_NONCE_MISSING")?;
-    let pair_code = redirect.query_pairs().find(|(k,_)|k=="pair_code")
-        .map(|(_,v)|v.into_owned()).ok_or("PAIRING_CODE_MISSING")?;
-    let pair_id = redirect.query_pairs().find(|(k,_)|k=="pair_id")
-        .map(|(_,v)|v.into_owned()).ok_or("PAIRING_ID_MISSING")?;
-    if pair_id != pending.id || pair_code != pending.code {
-        return Err("PAIRING_CHALLENGE_ID_MISMATCH".into());
-    }
-    let approved = client.post(format!("{MCP_ORIGIN}/authorize"))
-        .header(MCP_PAIRING_ROUTE_HEADER, MCP_PAIRING_ROUTE)
-        .header("x-centraldark-trace-id", &trace_id)
-        .bearer_auth(bearer).form(&[
-            ("client_id",PAIR_CLIENT),("pair_id",pending.id.as_str()),
-            ("pair_code",pending.code.as_str()),("pair_nonce",nonce.as_str()),
-        ]).send().await.map_err(|_| "PAIRING_OWNER_APPROVAL_UNAVAILABLE")?;
-    if approved.status().as_u16() != 302 {
-        let status = approved.status().as_u16();
-        log::warn!("AGENT_DIAG component=agente-remoto stage=pairing action=owner_approval state=error code=PAIRING_OWNER_APPROVAL_HTTP_{status} http_status={status} origin=mcp retryable=false function=approve_remote_pairing trace_id={trace_id} reference=CD-{trace_id} source_file={} source_line={}", file!(), line!());
-        return Err(format!("PAIRING_OWNER_APPROVAL_HTTP_{status}"));
-    }
-    let target = approved.headers().get(reqwest::header::LOCATION)
-        .and_then(|h|h.to_str().ok()).ok_or("PAIRING_APPROVAL_REDIRECT_MISSING")?;
-    let redirect = reqwest::Url::parse(MCP_ORIGIN).map_err(|_| "MCP_URL_INVALID")?
-        .join(target).map_err(|_| "PAIRING_APPROVAL_REDIRECT_INVALID")?;
-    if !is_mcp_pair_consent(&redirect)
-        || !redirect.query_pairs().any(|(k,v)|k=="success" && v=="1") {
+    let result = device_post(
+        "/pair/approve",
+        &json!({
+            "id": pending.id, "secret": pending.secret, "code": pending.code,
+            "expected_owner_user_id": pending.owner_user_id,
+            "binding_mode": if persistent { "persistent" } else { "lease" }
+        }),
+        Some(native_pair_bearer(&owner)?),
+    )
+    .await?;
+    if result.get("ok").and_then(Value::as_bool) != Some(true)
+        || result.get("owner_binding").and_then(Value::as_str) != Some("matched")
+    {
         return Err("PAIRING_OWNER_APPROVAL_UNVERIFIED".into());
     }
-    log::info!("AGENT_DIAG component=agente-remoto stage=pairing action=owner_approval state=ok code=AUTH_RESULT_PENDING http_status=302 origin=mcp trace_id={trace_id} reference=CD-{trace_id}");
-    Ok(json!({"state":"AUTH_RESULT_PENDING","code":pending.code}))
+    let token = result
+        .get("token")
+        .and_then(Value::as_str)
+        .filter(|v| !v.is_empty())
+        .ok_or("PAIRING_APPROVED_TOKEN_INCOMPLETE")?;
+    let refresh = result
+        .get("refresh_token")
+        .and_then(Value::as_str)
+        .filter(|v| !v.is_empty())
+        .ok_or("PAIRING_APPROVED_TOKEN_INCOMPLETE")?;
+    let device_id = result
+        .get("device_id")
+        .and_then(Value::as_str)
+        .filter(|v| !v.is_empty())
+        .ok_or("PAIRING_APPROVED_TOKEN_INCOMPLETE")?;
+    let mode = approved_binding_mode(pending.requested_persistent, &result)?;
+    let auth = json!({"token":token,"refresh_token":refresh,
+        "token_expires_at":result["token_expires_at"],"device_id":device_id,
+        "owner_user_id":pending.owner_user_id,"binding_mode":mode});
+    pending.collected_auth = Some(auth.clone());
+    *PENDING_REMOTE_PAIR
+        .lock()
+        .map_err(|_| "PAIRING_LOCK_FAILED")? = Some(pending);
+    finish_collected_pair(auth).await
 }
 
-
-/// !RASTRO: leitura do endpoint local de saude do Casa Agent (sem escrita).
-/// POR_QUE: engine_connected e tool receipt sao independentes do HTTP 200.
-/// INVARIANTE: retornar somente campos filtrados para a interface do cliente.
-// The existing Casa owner publishes snapshots on the same loopback socket.
-// A Channel carries sanitized health only, with no authorization or tools.
-static LOCAL_HEALTH_STREAM: PairMutex<Option<(u64, tauri::async_runtime::JoinHandle<()>)>> = PairMutex::new(None);
-static LOCAL_HEALTH_STREAM_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
+// Explicit sign-out is not the same as clearing an unremembered login.
+// Stop new queue claims under the pairing lock before revoking. If the remote
+// outcome is uncertain, keep only the encrypted revocation-pending credential
+// and deny all queue execution; never report logout/revocation as complete.
 #[tauri::command]
-pub(crate) fn stop_local_health_stream(window: tauri::WebviewWindow, stream_id: u64) -> Result<(), String> {
+pub(crate) async fn logout_agent_and_revoke_device(
+    window: tauri::WebviewWindow,
+) -> Result<(), String> {
     require_control_window(&window)?;
-    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
-    if slot.as_ref().is_some_and(|(id, _)| *id == stream_id) {
-        if let Some((_, task)) = slot.take() { task.abort(); }
+    let _guard = PAIRING_FLOW_LOCK.lock().await;
+    clear_last_remote_read();
+    let stored = load_device_auth()?;
+    let pending = {
+        PENDING_REMOTE_PAIR
+            .lock()
+            .map_err(|_| "PAIRING_LOCK_FAILED")?
+            .clone()
+    };
+    let collected = pending.as_ref().and_then(|p| p.collected_auth.clone());
+    if stored.is_some() || collected.is_some() {
+        let owner = native_owner(&window)?;
+        let expected = owner
+            .pointer("/user/id")
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+            .ok_or("SUPABASE_SESSION_INVALID")?;
+        if [stored.as_ref(), collected.as_ref()]
+            .into_iter()
+            .flatten()
+            .any(|auth| auth.get("owner_user_id").and_then(Value::as_str) != Some(expected))
+        {
+            return Err("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT".into());
+        }
     }
+    let mut auth = match (stored, collected) {
+        (Some(a), Some(b)) if a["device_id"] != b["device_id"] => {
+            // Never discard either credential or claim a completed logout; this
+            // rare condition must be reconciled by the existing pairing flow.
+            let mut a = a;
+            a["logout_pending"] = json!(true);
+            save_device_auth(&a)?;
+            return Err("LOGOUT_PAIRING_CONFLICT".into());
+        }
+        (Some(a), _) | (_, Some(a)) => Some(a),
+        (None, None) => None,
+    };
+    if let Some(ref mut auth) = auth {
+        let owner = native_owner(&window)?;
+        let expected = owner
+            .pointer("/user/id")
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
+            .ok_or("SUPABASE_SESSION_INVALID")?
+            .to_owned();
+        if auth.get("owner_user_id").and_then(Value::as_str) != Some(expected.as_str()) {
+            return Err("DEVICE_BELONGS_TO_ANOTHER_ACCOUNT".into());
+        }
+        let id = auth
+            .get("device_id")
+            .and_then(Value::as_str)
+            .filter(|id| valid_queue_uuid(id))
+            .ok_or("DEVICE_ID_MISSING")?
+            .to_owned();
+        auth["logout_pending"] = json!(true);
+        save_device_auth(auth)?;
+        if auth.get("logout_revoked").and_then(Value::as_bool) != Some(true) {
+            let body = json!({"device_id":id,"expected_owner_user_id":expected});
+            let token = auth
+                .get("token")
+                .and_then(Value::as_str)
+                .ok_or("DEVICE_TOKEN_MISSING")?;
+            let result = match device_post("/devices/self/revoke", &body, Some(token)).await {
+                Ok(result) => result,
+                Err(err) if err == "MCP_DEVICE_HTTP_401" => {
+                    let refresh = auth
+                        .get("refresh_token")
+                        .and_then(Value::as_str)
+                        .ok_or("DEVICE_REFRESH_MISSING")?;
+                    let next = device_post("/token/refresh", &body, Some(refresh))
+                        .await
+                        .map_err(|_| "LOGOUT_REVOKE_PENDING")?;
+                    validate_native_heartbeat(auth, &next)?;
+                    let token = next
+                        .get("token")
+                        .and_then(Value::as_str)
+                        .filter(|v| !v.is_empty())
+                        .ok_or("DEVICE_REFRESH_INVALID")?
+                        .to_owned();
+                    let refresh = next
+                        .get("refresh_token")
+                        .and_then(Value::as_str)
+                        .filter(|v| !v.is_empty())
+                        .ok_or("DEVICE_REFRESH_INVALID")?
+                        .to_owned();
+                    auth["token"] = json!(token);
+                    auth["refresh_token"] = json!(refresh);
+                    auth["token_expires_at"] = next["token_expires_at"].clone();
+                    save_device_auth(auth)?;
+                    device_post("/devices/self/revoke", &body, Some(&token))
+                        .await
+                        .map_err(|_| "LOGOUT_REVOKE_PENDING")?
+                }
+                Err(_) => return Err("LOGOUT_REVOKE_PENDING".into()),
+            };
+            validate_native_heartbeat(auth, &result).map_err(|_| "LOGOUT_REVOKE_PENDING")?;
+            auth["logout_revoked"] = json!(true);
+            save_device_auth(auth)?;
+        }
+        // Remote acknowledgement is verified; no credential reaches the UI.
+        let path = device_auth_file()?;
+        if path.exists() {
+            fs::remove_file(path).map_err(|_| "DEVICE_AUTH_CLEAR_FAILED")?;
+        }
+    }
+    *PENDING_REMOTE_PAIR
+        .lock()
+        .map_err(|_| "PAIRING_LOCK_FAILED")? = None;
+    clear_agent_session(window)?;
+    crate::logging::diag("device_vault", "ok", "EXPLICIT_DEVICE_LOGOUT_COMPLETE");
     Ok(())
 }
 
+// Public Hermes gateway probe, reusing the existing restricted HTTPS client.
 #[tauri::command]
-pub(crate) fn start_local_health_stream(window: tauri::WebviewWindow, on_event: tauri::ipc::Channel<Value>) -> Result<u64, String> {
+pub(crate) async fn hermes_remote_gateway_status(
+    window: tauri::WebviewWindow,
+) -> Result<Value, String> {
     require_control_window(&window)?;
-    let mut slot = LOCAL_HEALTH_STREAM.lock().map_err(|_| "HEALTH_STREAM_LOCK")?;
-    if let Some((_, task)) = slot.take() { task.abort(); }
-    let id = LOCAL_HEALTH_STREAM_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
-    let task = tauri::async_runtime::spawn(async move {
-        let result = async {
-            let client = reqwest::Client::builder()
-                .connect_timeout(Duration::from_secs(3))
-                .read_timeout(Duration::from_secs(25))
-                .redirect(reqwest::redirect::Policy::none())
-                .build().map_err(|_| ())?;
-            let mut response = client.get("http://127.0.0.1:9101/health/events")
-                .header("accept", "text/event-stream").send().await.map_err(|_| ())?;
-            if !response.status().is_success() || !response.headers().get("content-type")
-                .and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("text/event-stream")) { return Err(()); }
-            let mut buffer: Vec<u8> = Vec::new();
-            while let Some(chunk) = response.chunk().await.map_err(|_| ())? {
-                buffer.extend_from_slice(&chunk);
-                if buffer.len() > 65536 { return Err(()); }
-                while let Some(end) = buffer.windows(2).position(|w| w == b"\n\n") {
-                    let frame: Vec<u8> = buffer.drain(..end+2).collect();
-                    if let Some(data) = frame.strip_prefix(b"data: ") {
-                        let raw: Value = serde_json::from_slice(data).map_err(|_| ())?;
-                        if raw.get("reachable").and_then(Value::as_bool) != Some(true) { return Err(()); }
-                        let health = json!({
-                            "reachable": true,
-                            "engineConnected": raw.get("engineConnected").and_then(Value::as_bool).unwrap_or(false),
-                            "remoteVendor": false,
-                            "receipt": raw.get("receipt").and_then(Value::as_bool).unwrap_or(false),
-                            "mqtt": {
-                                "enabled": raw.pointer("/mqtt/enabled").and_then(Value::as_bool).unwrap_or(false),
-                                "connected": raw.pointer("/mqtt/connected").and_then(Value::as_bool).unwrap_or(false),
-                                "state": raw.pointer("/mqtt/state").and_then(Value::as_str).filter(|s| s.len() <= 64).unwrap_or("UNKNOWN")
-                            }
-                        });
-                        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
-                            .map(|d| d.as_millis() as u64).unwrap_or(0);
-                        on_event.send(json!({"state":"CONNECTED","health":health,"observedAt":at})).map_err(|_| ())?;
-                    }
-                }
-            }
-            Err::<(), ()>(())
-        }.await;
-        if result.is_err() { let _ = on_event.send(json!({"state":"DISCONNECTED"})); }
-    });
-    *slot = Some((id, task));
-    Ok(id)
+    const ORIGIN: &str = "https://api.centralldark.com";
+    let response = mcp_client_for(ORIGIN)?
+        .get(format!("{ORIGIN}/api/status"))
+        .send()
+        .await
+        .map_err(|_| "HERMES_GATEWAY_UNREACHABLE")?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "HERMES_GATEWAY_HTTP_{}",
+            response.status().as_u16()
+        ));
+    }
+    let payload = response
+        .json::<Value>()
+        .await
+        .map_err(|_| "HERMES_GATEWAY_INVALID_STATUS")?;
+    let auth_required = payload
+        .get("auth_required")
+        .and_then(Value::as_bool)
+        .ok_or("HERMES_GATEWAY_INVALID_STATUS")?;
+    let native_pkce = payload
+        .get("auth_flows")
+        .and_then(Value::as_array)
+        .map(|flows| {
+            flows
+                .iter()
+                .any(|flow| flow.as_str() == Some("native_pkce"))
+        })
+        .unwrap_or(false);
+    Ok(json!({"reachable": true, "authRequired": auth_required, "nativePkce": native_pkce}))
 }
 
-#[tauri::command]
-pub(crate) async fn local_bridge_health(window: tauri::WebviewWindow) -> Result<Value, String> {
-    require_control_window(&window)?;
-    let result = mcp_client()?
-        .get("http://127.0.0.1:9101/health")
-        .send().await.map_err(|_| {
-            // 127.0.0.1 referencia ESTE PC; notebook sem Casa Agent nao e falha de Tailscale.
-            crate::logging::diag_transition("local_bridge", "error", "LOOPBACK_9101_UNREACHABLE");
-            "CASA_COMMANDER_UNAVAILABLE"
-        })?;
-    if !result.status().is_success() {
-        crate::logging::diag_transition("local_bridge", "error", "HEALTH_HTTP_REJECTED");
-        return Err(format!("CASA_COMMANDER_HTTP_{}", result.status().as_u16()));
-    }
-    let health: Value = result.json().await.map_err(|_| {
-        crate::logging::diag_transition("local_bridge", "error", "HEALTH_INVALID_JSON");
-        "CASA_COMMANDER_INVALID_JSON"
-    })?;
-    let reachable = health.get("ok").and_then(Value::as_bool) == Some(true);
-    crate::logging::diag_transition("local_bridge", if reachable { "ok" } else { "error" },
-        if reachable { "HEALTH_VERIFIED" } else { "HEALTH_NOT_READY" });
-    if !reachable {
-        crate::logging::diag_transition("remote_executor", "pending", "LOCAL_HEALTH_UNVERIFIED");
-    } else if health.get("engine_connected").and_then(Value::as_bool) == Some(true) {
-        crate::logging::diag_transition("remote_executor", "ok", "ENGINE_CONNECTED");
-    } else {
-        crate::logging::diag_transition("remote_executor", "pending", "ENGINE_NOT_CONNECTED");
-    }
-    Ok(json!({
-        "reachable": health.get("ok").and_then(Value::as_bool).unwrap_or(false),
-        "engineConnected": health.get("engine_connected").and_then(Value::as_bool).unwrap_or(false),
-        "remoteVendor": false,
-        "receipt": health.pointer("/last_authorized_tool/verified")
-            .and_then(Value::as_bool).unwrap_or(false)
-    }))
-}
-
-
-// Leitura de conexoes do Bridge original, sem iniciar outro executor.
-// Somente agent-control pode consultar o status; nenhum token e exposto.
-/// !RASTRO: consolidar apenas status de Tailscale e MCP publico na UI.
-/// POR_QUE: disponibilidade da rede nao equivale a capacidade de execucao.
-/// INVARIANTES: sem console Windows, sem tokens e sem iniciar outro executor.
+// CentralDark: query only the existing central MCP API. Local readiness comes from the owned motor IPC.
 #[tauri::command]
 pub(crate) async fn remote_network_status(window: tauri::WebviewWindow) -> Result<Value, String> {
     require_control_window(&window)?;
 
-    #[cfg(target_os = "windows")]
-    let tailscale = tauri::async_runtime::spawn_blocking(|| {
-        use std::os::windows::process::CommandExt;
-        let program_files = std::env::var("ProgramFiles")
-            .unwrap_or_else(|_| r"C:\Program Files".to_owned());
-        let exe = std::path::Path::new(&program_files)
-            .join("Tailscale").join("tailscale.exe");
-        if !exe.is_file() {
-            return json!({"available": false, "state": "UNKNOWN"});
-        }
-        // CREATE_NO_WINDOW: consultar a rede sem abrir console no Windows.
-        let output = std::process::Command::new(exe)
-            .args(["status", "--json"])
-            .creation_flags(0x0800_0000)
-            .output();
-        if let Ok(result) = output {
-            if result.status.success() {
-                if let Ok(state) = serde_json::from_slice::<Value>(&result.stdout) {
-                    return json!({
-                        "available": true,
-                        "state": state.get("BackendState")
-                            .and_then(Value::as_str).unwrap_or("UNKNOWN"),
-                        "self": state.pointer("/Self/HostName")
-                            .and_then(Value::as_str)
-                    });
-                }
-            }
-        }
-        json!({"available": false, "state": "UNKNOWN"})
-    }).await.map_err(|_| "TAILSCALE_STATUS_UNAVAILABLE")?;
-
-    #[cfg(not(target_os = "windows"))]
-    let tailscale = json!({"available": false, "state": "UNKNOWN"});
-
-    // O health HTTP publico confirma o tunel MCP, nao permissao de usar ferramentas.
-    let mcp = match mcp_client()?
-        .get("https://mcp.centralldark.com/health")
-        .send().await
+    let mcp = match mcp_client_for(MCP_ORIGIN)?
+        .get(format!("{MCP_ORIGIN}/api/mcp-info"))
+        .send()
+        .await
     {
         Ok(response) if response.status().is_success() => match response.json::<Value>().await {
             Ok(payload) => json!({
-                "reachable": payload.get("ok").and_then(Value::as_bool) == Some(true)
-                    && payload.get("service").and_then(Value::as_str) == Some("mcp-centraldark"),
-                "toolCount": payload.get("toolCount").and_then(Value::as_u64),
+                "reachable": payload.get("protocol").and_then(Value::as_str) == Some("centraldark-device-v1")
+                    && payload.get("supabaseUrl").and_then(Value::as_str).is_some_and(is_official_origin),
+                "pairingOnly": payload.get("pairingOnly").and_then(Value::as_bool).unwrap_or(true),
+                "deviceQueue": payload.get("deviceQueue").and_then(Value::as_bool).unwrap_or(false),
             }),
             Err(_) => json!({"reachable": false, "diag":"HEALTH_INVALID_JSON"}),
         },
-        Ok(response) => json!({"reachable": false, "diag":format!("HEALTH_HTTP_{}", response.status().as_u16())}),
+        Ok(response) => {
+            json!({"reachable": false, "diag":format!("HEALTH_HTTP_{}", response.status().as_u16())})
+        }
         Err(error) if error.is_timeout() => json!({"reachable": false, "diag":"HEALTH_TIMEOUT"}),
         Err(_) => json!({"reachable": false, "diag":"HEALTH_NETWORK_UNAVAILABLE"}),
     };
 
-    // Somente alteracoes de estado: sem hostnames, IPs, tokens ou payloads nos logs.
-    if tailscale.get("state").and_then(Value::as_str) == Some("Running") {
-        crate::logging::diag_transition("tailscale", "ok", "BACKEND_RUNNING");
-    } else if tailscale.get("available").and_then(Value::as_bool) == Some(false) {
-        crate::logging::diag_transition("tailscale", "error", "CLI_OR_DAEMON_UNAVAILABLE");
-    } else {
-        crate::logging::diag_transition("tailscale", "pending", "BACKEND_NOT_RUNNING");
-    }
     if mcp.get("reachable").and_then(Value::as_bool) == Some(true) {
         crate::logging::diag_transition("mcp_public", "ok", "HEALTH_VERIFIED");
     } else if let Some(code) = mcp.get("diag").and_then(Value::as_str) {
@@ -1173,9 +2842,10 @@ pub(crate) async fn remote_network_status(window: tauri::WebviewWindow) -> Resul
     } else {
         crate::logging::diag_transition("mcp_public", "error", "HEALTH_NOT_READY");
     }
-    Ok(json!({"tailscale": tailscale, "mcp": mcp}))
+    Ok(
+        json!({"deviceName": std::env::var("COMPUTERNAME").ok().filter(|name| !name.is_empty() && name.len() <= 128), "mcp": mcp}),
+    )
 }
-
 
 // Abre somente a URL fixa do Cockpit no navegador padrao.
 // Nao cria outro WebView nem amplia permissoes de controle remoto.

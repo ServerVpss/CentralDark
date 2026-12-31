@@ -16,8 +16,17 @@ export default tseslint.config(
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["scripts/**/*.mjs", "tests/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        process: "readonly", Buffer: "readonly", console: "readonly",
+        setTimeout: "readonly", clearTimeout: "readonly", URL: "readonly", fetch: "readonly",
+      },
+    },
+  },
+  {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
-    languageOptions: { globals: { window: "readonly" } },
+    languageOptions: { globals: { window: "readonly", document: "readonly", getComputedStyle: "readonly", ResizeObserver: "readonly" } },
     plugins: {
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,

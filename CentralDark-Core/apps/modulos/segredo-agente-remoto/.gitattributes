@@ -10,3 +10,10 @@
 *.gif binary
 *.icns binary
 *.ico binary
+
+# Preserve byte-pinned source patch and receipt artifacts across Windows checkout.
+/scripts/release/tao-0.35.3-backport.patch -text
+/scripts/release/managed-motor-c13/C13-source.patch -text
+/scripts/release/managed-motor-c13/payload-files.json text eol=lf
+/scripts/release/managed-motor-c13/source-receipt.json text eol=lf
+/scripts/release/managed-motor-c13/managed-motor-c13-seal-receipt.json text eol=lf

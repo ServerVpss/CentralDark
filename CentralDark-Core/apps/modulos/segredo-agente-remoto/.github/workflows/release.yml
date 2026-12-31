@@ -21,6 +21,7 @@ jobs:
         with:
           targets: x86_64-apple-darwin,aarch64-apple-darwin
       - run: pnpm install --frozen-lockfile
+      - run: pnpm prepare:tao
       - run: bash scripts/release/package-macos.sh "${GITHUB_REF_NAME#v}"
       - uses: actions/upload-artifact@v7
         with:
@@ -40,6 +41,7 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
       - run: pnpm install --frozen-lockfile
+      - run: pnpm prepare:tao
       - shell: pwsh
         run: scripts/release/package-windows.ps1 $env:GITHUB_REF_NAME.TrimStart("v")
       - uses: actions/upload-artifact@v7

@@ -2,7 +2,7 @@
 
 RELEASE_VERSION=0.1.9
 RELEASE_STATUS=DRAFT_NOT_RELEASED
-RELEASE_LAST_UPDATED_UTC=2026-11-19T09:06:53.084Z
+RELEASE_LAST_UPDATED_UTC=2026-12-31T09:22:41.000Z
 SOURCE_MANIFEST_VERSION=0.1.8
 RELEASE_TAG=NOT_CREATED
 RELEASE_INSTALLER=NOT_BUILT
@@ -114,3 +114,19 @@ SOURCE_COMMIT=NOT_CREATED
 - Escopo: somente cursor. O painel de logs ao vivo da copia local diverge da main e nao foi promovido aqui. Nao houve novo instalador, release, deploy ou teste individual nos quatro monitores.
 - NEXT_CURSOR: sincronizar a Casa preservando deltas alheios e reconciliar painel de logs no owner existente.
 RECORDED_UTC=2026-12-02T23:37:15.5700077Z
+
+## C13 — motor gerenciado Windows (candidato)
+
+- Owner de release: docs/RELEASE.md, secao CENTRALDARK_MANAGED_MOTOR_C13, e scripts/release/managed-motor-c13/.
+- Selo C13: 1edc5982e007aa4242d462010d3eced108e8a8c80d641f51969f92481f333adb. 21.259 arquivos totais; 12 substituidos, 3 novos.
+- PASS: patch historico aplicado isoladamente, reproducao exata de 15 JS, verificacao dos 21.258 itens, entrada real dist/index.js com bootstrap/preflight HMAC, catalogo 24, leitura sintetica assinada, rejeicoes. Sem alteracao de producao.
+- PENDENTE: NSIS funcional e verificador de extracao, installer/build completo, instalacao isolada, pareamento real, escopos remotos e reconexao, rollback, tag/readback. Versionamento atual preservado. Nao declarar release.
+
+
+- Reconciliacao canonica sem excluir arquivos MAIN; Tao 119 arquivos reproduzidos via patch/arquivo oficial pinados, Cargo resolucao locked/offline 348 pacotes PASS, pnpm 17 importers confirmados, typecheck + Vite producao PASS. A prova nativa isolada C13 assinada incluiu a leitura legada; instalador e deploy permanecem pendentes.
+
+- Gate final de fonte: ESLint 0 erros/avisos, typecheck/Vite 1725 modulos PASS; fixture do restore lifecycle e fixture de concorrencia/owner/bearer/consentimento PASS. Instalacao/pareamento remoto real nao executados neste lote de fonte.
+
+- Formatacao das 15 fontes Rust alteradas PASS; fixture pairing apos formatacao PASS. Gate global fmt ainda aponta somente ragnarok_cursor.rs preexistente, preservado fora do escopo; nao declarado verde global.
+
+- Compilacao canonica formatada cargo check --locked --offline PASS; duas imagens de notificacao incorporadas iguais ao build nativo. 34 warnings compilador permanecem, clippy nao executado. Nenhuma alteracao do binario/recursos reais, sem NSIS/deploy.

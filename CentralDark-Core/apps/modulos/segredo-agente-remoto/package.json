@@ -1,5 +1,5 @@
 {
-  "name": "centraldark-halo-lite",
+  "name": "segredo-agente-remoto",
   "private": true,
   "version": "0.1.8",
   "packageManager": "pnpm@9.1.1",
@@ -15,7 +15,8 @@
     "build": "npm run typecheck && vite build",
     "check": "pnpm lint && pnpm build",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "prepare:tao": "node scripts/release/prepare-tao-backport.mjs --fetch",
+    "tauri": "node scripts/release/prepare-tao-backport.mjs --fetch && tauri"
   },
   "dependencies": {
     "@supabase/realtime-js": "2.90.0",
