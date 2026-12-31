@@ -45,7 +45,10 @@ class VaultTests(unittest.TestCase):
                 member.size = len(content)
                 archive.addfile(member, io.BytesIO(content))
         if checksum:
-            Path(str(path) + ".sha256").write_text(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + str(path) + "\n")
+            Path(str(path) + ".sha256").write_text(
+                hashlib.sha256(path.read_bytes()).hexdigest() + "  " + str(path) + "\n",
+                encoding="utf-8",
+            )
         return path
 
     def run_owner(self, packet, apply="0"):
@@ -54,7 +57,7 @@ class VaultTests(unittest.TestCase):
                    CENTRALDARK_BOOTSTRAP_APPLY="0",
                    CENTRALDARK_RESTORE_ROOT=str(self.root / "restored"),
                    CENTRALDARK_RESTORE_BACKUP_DIR=str(self.root / "backup"))
-        return subprocess.run(["bash", str(OWNER)], env=env, text=True, capture_output=True)
+        return subprocess.run(["bash", str(OWNER)], env=env, text=True, capture_output=True, check=False)
 
     def test_valid_readonly_payload(self):
         result = self.run_owner(self.packet())

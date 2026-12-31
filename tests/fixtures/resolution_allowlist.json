@@ -625,5 +625,23 @@
     "symbol": "_installed_git",
     "kind": "bare_which",
     "reason": "only asks whether the caller's bare git is on PATH; when it is not (Desktop on a Windows install whose only git is install.ps1's PM-staged copy) it defers to update_pause_record._git_executable, the updater's own resolution"
+  },
+  {
+    "path": "CentralDark-Core/scripts/centraldark-inventory-reconcile.test.py",
+    "symbol": "<module>",
+    "kind": "bare_which",
+    "reason": "Standalone POSIX test fixture requires the host bash, git and flock used by its subprocesses, not Hermes-managed runtimes; the integration test exercises native flock and isolated Git state."
+  },
+  {
+    "path": "CentralDark-Core/scripts/centraldark-inventory-reconcile.test.py",
+    "symbol": "InventoryTests.setUp",
+    "kind": "bare_which",
+    "reason": "Builds a temporary fixture PATH using host dirname, mkdir and timeout to test the standalone inventory owner without live service access; preserving PATH is the test behavior."
+  },
+  {
+    "path": "CentralDark-Core/scripts/skill-sync-check.test.py",
+    "symbol": "SyncTest.seed_full_package",
+    "kind": "bare_which",
+    "reason": "Captures the real host Git executable before installing the temporary fixture shim for a local bare origin; no managed Hermes runtime lookup is involved."
   }
 ]

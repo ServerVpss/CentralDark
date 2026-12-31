@@ -1655,3 +1655,37 @@ ULTIMO_PASS: "14/14 normal e 14/14 cronograma controlado; Ruff focal verde; runt
 NEXT_CURSOR: "Publicar teste e recibo no checkpoint existente após confirmação; reavaliar CI exato, seguir nos demais erros próprios sem isenções genéricas."
 FIXED_POINT: "PENDENTE novo CI da MAIN e demais erros."
 ~~~
+
+## CD-CASCA-PLUGIN-20261230 — Revisão focal de resolução das fixtures e lint
+
+~~~yaml
+MISSION_ID: "CD-CASCA-PLUGIN-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CI-RESOLUTION-FIXTURES-3-LINT-2"
+FINDING_ID: "FIXTURES-PROPRIAS-PATH-LEGITIMO"
+DATA_ISO: "2026-12-31T03:25:00+00:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "Testes próprios CentralDark / ratchet oficial de resolução"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "MAIN candidata; autorização pendente"
+MAIN_SHA: "bbbbd1ff7e047b55f9d86d2be9ef4d98fbdc126c"
+HEAD_SHA: "bbbbd1ff7e047b55f9d86d2be9ef4d98fbdc126c"
+BLOB_SHA: "44f1b193c118a5b88d86fcc85c94fd28ef39229b; 2871d8700190aea1509631d682f569c3c456b4a5"
+ARQUIVO: "tests/fixtures/resolution_allowlist.json; CentralDark-Core/scripts/vps/centraldark-os-bootstrap-restore.test.py"
+LINHA: "3 símbolos: inventory <module>, InventoryTests.setUp, SyncTest.seed_full_package; VaultTests.packet e run_owner"
+DESCOBERTA: "CI shard4 anterior listou 70 sites de resolução sem revisão, três são fixtures offline próprias. Lint atual job 163749487157 tem 5575 erros, dois em fixture de restauração."
+HIPOTESE: "Para fixtures que exercitam o PATH do próprio ambiente e um Git simulado, escolher runtime gerenciado altera o teste. O guard oficial prevê uma linha específica justificada. Dois achados Ruff em fixture Vault são defaults não declarados."
+CAUSA: "O ratchet isenta tests/scripts na raiz, mas nossos testes estão sob CentralDark-Core/scripts; não são subprocessos Hermes nem runtimes gerenciados. O teste Vault não declarava UTF-8 e check=False."
+BASELINE_T0: "70 sites globais comprovados no log; 3/3 focalmente detectados pelo visitante AST oficial. Ruff fixture Vault 2 erros; 10 testes offline PASS antes."
+MENOR_DELTA: "Adicionar apenas três linhas de revisão exatas, com motivo, preservando todos os registros anteriores e os dois gates. Não isentar diretórios nem código operativo. Declarar encoding UTF-8 e check=False no teste Vault, cujo retorno é validado pelo próprio teste."
+TESTE: "3 testes de inventário (flock, recepção e Git sujo), 2 testes de pacote de skills (origin local, drift e backup), 5 testes Vault (checksum, conteúdo adulterado e restauro em diretório temporário): 10/10 antes e 10/10 depois; Python 3.12 sandbox sem rede, git protocol file. Ruff 0.15.22 fixture Vault 2→0. Gate focal 3→0; caso novo de node não revisado recusado pelos dois gates."
+RESULTADO_T1: "Três casos legítimos revisados e dois avisos lint eliminados na bancada; projeção global 67 sites e 5573 erros, não medição de CI novo."
+CONTRAPROVA: "JSON anterior preservado exatamente, sem alteração do algoritmo do ratchet; todos os arquivos de teste de inventário/sync e scripts operativos byte-idênticos ao MAIN. Nenhum script ofensivo incluído, nenhuma regra removida, sem acesso a VPS/Casa."
+EVIDENCIA_SHA256: "allowlist c6f0548f4eb4f45c80b069257ede53f26d38683cced232d121be5ab723bbd6c7; prova focal f1ac0f94903efa6b8542ee8acc7c47b8eb38bf69686a40d6f3f9739feb976f58; Vault test aab6c4caab19eb61e63d4a540b4eca87e1982ec78fed9694004c5a6d96933158"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52884768568/job/163730315066; https://github.com/ServerVpss/CentralDark/actions/runs/52892926254/job/163749487157"
+STATUS: "APROVADO lote focal; PENDENTE autorização de publicação e CI global. Restantes não dispensados."
+DEPENDENCIAS: "Ruff 0.15.22 e ratchet oficial; bash, git e flock do ambiente da fixture, nenhuma dependência nova."
+ULTIMO_PASS: "10/10 testes antes/depois, Ruff focal 0, três sites legítimos com revisão individual, contraprova negativa PASS."
+NEXT_CURSOR: "Após confirmação publicar somente dois arquivos e checkpoint. Reavaliar CI; continuar casos próprios benignos e preservar gates."
+FIXED_POINT: "PENDENTE CI global e demais sites/erros."
+~~~
