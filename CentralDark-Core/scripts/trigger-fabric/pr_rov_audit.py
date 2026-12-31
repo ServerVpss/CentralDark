@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 import yaml
 from typing import Any
@@ -207,11 +207,11 @@ def verify_receipt(receipt_path: Path, contract_path: Path) -> dict:
         return {"valid": False, "problems": ["CONTRACT_NOT_FOUND"], "details": [f"contract={contract}"], "missing": [], "checks": {}}
     try:
         contract_data = yaml.safe_load(contract.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"valid": False, "problems": ["CONTRACT_PARSE_FAIL"], "details": [str(exc)], "missing": [], "checks": {}}
     try:
         data = yaml.safe_load(receipt.read_text(encoding="utf-8"))
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return {"valid": False, "problems": ["RECEIPT_PARSE_FAIL"], "details": [str(exc)], "missing": [], "checks": {}}
     if not isinstance(data, dict):
         return {"valid": False, "problems": ["RECEIPT_NOT_A_MAPPING"], "details": [f"type={type(data).__name__}"], "missing": [], "checks": {}}
@@ -324,7 +324,7 @@ def main() -> int:
     rows.sort(key=lambda row: row["number"], reverse=True)
     counts = Counter(row["category"] for row in rows)
     current_origin_main_sha = git_ref("origin/main")
-    audit_timestamp = datetime.now(timezone.utc).isoformat()
+    audit_timestamp = datetime.now(UTC).isoformat()
     print(
         json.dumps(
             {

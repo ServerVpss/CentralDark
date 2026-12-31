@@ -291,7 +291,7 @@ REQUIRED_VALUES = {
 
 
 def active_values(text: str, key: str) -> list[str]:
-    pattern = re.compile(rf"^\s*{re.escape(key)}\s*:\s*([^#\n]*?)\s*(?:#.*)?$", re.M)
+    pattern = re.compile(rf"^\s*{re.escape(key)}\s*:\s*([^#\n]*?)\s*(?:#.*)?$", re.MULTILINE)
     return [m.group(1).strip().strip("\"'") for m in pattern.finditer(text)]
 
 
@@ -331,10 +331,10 @@ def validate_intent_binding_json(path: Path, text: str) -> list[str]:
         if b.get(key) != expected_value:
             errors.append(f"WRONG_BINDING_VALUE {path}: {key}={b.get(key)!r} expected={expected_value!r}")
     required_skills = set(data.get("canonical_skills", []))
-    for required in {
+    for required in (
         ".agents/skills/centraldark-operational-method/Skills/centraldark-unified-surface-parity/SKILL.md",
         ".claude/skills/synced/voice-semantic-classifier/SKILL.md",
-    }:
+    ):
         if required not in required_skills:
             errors.append(f"MISSING_CANONICAL_SKILL {path}: {required}")
     return errors
@@ -450,7 +450,7 @@ def read_text(path: Path) -> str:
 # "forbid X" e "X: false" são a regra correta, não a violação.
 NEGATION_PREFIX = re.compile(
     r"(NAO_CRIAR_|NAO_|NÃO_|\bnão\s+(?:\w+\s+){0,2}|\bnao\s+(?:\w+\s+){0,2}|\bnunca\s+|forbid_?)$",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -530,7 +530,8 @@ def validate_plugin_metadata() -> list[str]:
             for path, key in ((PLUGIN_MANIFEST, "manifest_blob"), (PLUGIN_MCP, "mcp_blob"),
                               (PLUGIN_BUNDLED_SKILL, "skill_blob")):
                 payload = path.read_bytes()
-                digest = hashlib.sha1(f"blob {len(payload)}\0".encode("ascii") + payload).hexdigest()
+                # Git object identity is defined by the repository hash format.
+                digest = hashlib.sha1(f"blob {len(payload)}\0".encode("ascii") + payload, usedforsecurity=False).hexdigest()
                 if digest != candidate.get(key):
                     errors.append(f"PLUGIN_CANDIDATE_BLOB_DRIFT: {key}")
             if endpoint != candidate.get("endpoint") or endpoint != "https://mcp.centralldark.com/api/mcp":

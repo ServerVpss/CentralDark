@@ -14,7 +14,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, Optional
+from typing import Any, Optional
 from pathlib import Path
 
 # Relativo ao owner existente: <repo>/scripts/trigger-fabric/engine_gap_probe.py.
@@ -44,7 +44,7 @@ def git_value(*args: str) -> Optional[str]:
     return value or None
 
 
-def probe_health(url: str, timeout: float) -> Dict[str, Any]:
+def probe_health(url: str, timeout: float) -> dict[str, Any]:
     started = time.time()
     try:
         req = urllib.request.Request(url, headers={"Accept": "application/json"})
@@ -77,13 +77,13 @@ def probe_health(url: str, timeout: float) -> Dict[str, Any]:
     }
 
 
-def engine_cards(health: Dict[str, Any]) -> Dict[str, Any]:
+def engine_cards(health: dict[str, Any]) -> dict[str, Any]:
     payload = health.get("payload") or {}
     engines = payload.get("engines") if isinstance(payload, dict) else None
     if not isinstance(engines, dict):
         return {}
 
-    cards: Dict[str, Any] = {}
+    cards: dict[str, Any] = {}
     for name, info in engines.items():
         info = info if isinstance(info, dict) else {}
         configured = bool(info.get("configured"))
@@ -98,7 +98,7 @@ def engine_cards(health: Dict[str, Any]) -> Dict[str, Any]:
     return cards
 
 
-def build_report(url: str, timeout: float) -> Dict[str, Any]:
+def build_report(url: str, timeout: float) -> dict[str, Any]:
     health = probe_health(url, timeout)
     payload = health.get("payload") if isinstance(health.get("payload"), dict) else {}
     is_commander = payload.get("name") == "CentralDark Casa Commander"

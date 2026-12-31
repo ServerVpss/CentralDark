@@ -715,7 +715,7 @@ def check_soul_sync(classification='SOUL_SYNC_CURRENT_FOR_FIXED_POINT'):
     """SOUL guarda a impressão dos donos que afetam a alma; divergência = SOUL atrasada = sem ponto fixo."""
     soul='docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md'
     text=(ROOT/soul).read_text(encoding='utf-8',errors='replace')
-    m=re.search(r'SOUL_SYNC_ANCHOR_BEGIN\n(.*?)\nSOUL_SYNC_ANCHOR_END',text,re.S)
+    m=re.search(r'SOUL_SYNC_ANCHOR_BEGIN\n(.*?)\nSOUL_SYNC_ANCHOR_END',text,re.DOTALL)
     problems=[]
     if not m:
         problems.append('SOUL_SYNC_ANCHOR ausente na SOUL')
@@ -2502,12 +2502,12 @@ except Exception as exc:
 if tracked:
     package_names={'package.json','pyproject.toml','Cargo.toml','go.mod','pom.xml','composer.json'}
     markdown=[p for p in tracked if p.lower().endswith('.md')]
-    packages=[p for p in tracked if Path(p).name in package_names or re.match(r'requirements[^/]*\.txt$', Path(p).name, re.I)]
+    packages=[p for p in tracked if Path(p).name in package_names or re.match(r'requirements[^/]*\.txt$', Path(p).name, re.IGNORECASE)]
     claude_files=[p for p in tracked if p=='CLAUDE.md' or p.startswith('.claude/')]
     agents_files=[p for p in tracked if p=='AGENTS.md' or p.startswith('.agents/')]
     architecture_files=[p for p in tracked if p.startswith('docs/ARQUITETURA/')]
-    hermes_files=[p for p in tracked if re.search(r'HERMES-CORE|hermes-core|/hermes/',p,re.I)]
-    bot_files=[p for p in tracked if re.search(r'bot|telegram|guardiao',p,re.I)]
+    hermes_files=[p for p in tracked if re.search(r'HERMES-CORE|hermes-core|/hermes/',p,re.IGNORECASE)]
+    bot_files=[p for p in tracked if re.search(r'bot|telegram|guardiao',p,re.IGNORECASE)]
     inventory={
       'tracked':len(tracked),'markdown':len(markdown),'packages':len(packages),
       'claude':len(claude_files),'agents':len(agents_files),'architecture':len(architecture_files),
