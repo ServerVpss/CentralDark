@@ -21,7 +21,9 @@ from tests.ci.workflow_steps import is_checkout
 ROOT = Path(__file__).resolve().parents[2]
 ACTION_DIR = ".github/actions/check-clean-worktree"
 ACTION = ROOT / ACTION_DIR / "action.yml"
-USES = f"./{ACTION_DIR}"
+# GitHub Actions-lock uses $/ for the same checkout-relative action.
+# Preserve both exact spellings; neither changes job ordering, mode or target.
+USES = frozenset({f"./{ACTION_DIR}", f"$/{ACTION_DIR}"})
 WORKFLOWS = ("tests.yml", "tests-os.yml", "lint.yml", "js-tests.yml")
 MODES = ("blocking", "warning", "off")
 
@@ -44,7 +46,7 @@ def test_every_checkout_job_ends_with_the_clean_worktree_step():
     problems = []
     for label, job, steps in jobs:
         last = steps[-1]
-        if last.get("uses") != USES:
+        if last.get("uses") not in USES:
             problems.append(f"{label}: last step is {last.get('name') or last.get('uses')!r}")
             continue
         if "if" in last:
@@ -60,12 +62,33 @@ def test_every_checkout_job_ends_with_the_clean_worktree_step():
     assert not problems, "\n".join(problems)
 
 
+
+@pytest.mark.parametrize("prefix", ["./", "$/"])
+def test_local_action_spellings_keep_checkout_contract(prefix, monkeypatch):
+    checkout = {"uses": "actions/checkout@v6", "with": {"sparse-checkout": ACTION_DIR}}
+    step = {"uses": f"{prefix}{ACTION_DIR}"}
+    jobs = [(f"fixture:{index}", {}, [checkout, dict(step)]) for index in range(7)]
+    monkeypatch.setitem(globals(), "_checkout_jobs", lambda: iter(jobs))
+    test_every_checkout_job_ends_with_the_clean_worktree_step()
+    for invalid in (
+        {"uses": f"{prefix}{ACTION_DIR}-other"},
+        {**step, "if": "always()"},
+        {**step, "with": {"mode": "off"}},
+    ):
+        jobs[0] = ("fixture:0", {}, [checkout, invalid])
+        with pytest.raises(AssertionError):
+            test_every_checkout_job_ends_with_the_clean_worktree_step()
+    jobs[0] = ("fixture:0", {}, [{**checkout, "with": {"sparse-checkout": "other"}}, step])
+    with pytest.raises(AssertionError, match="sparse checkout omits"):
+        test_every_checkout_job_ends_with_the_clean_worktree_step()
+
+
 def test_no_workflow_overrides_the_master_switch():
     offenders = []
     for path in sorted((ROOT / ".github/workflows").glob("*.y*ml")):
         for name, job in (_load(path).get("jobs") or {}).items():
             for step in job.get("steps") or []:
-                if step.get("uses") == USES and "mode" in (step.get("with") or {}):
+                if step.get("uses") in USES and "mode" in (step.get("with") or {}):
                     offenders.append(f"{path.name}:{name}")
     assert not offenders, offenders
 

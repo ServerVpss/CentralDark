@@ -1587,3 +1587,37 @@ ULTIMO_PASS: "45 BOOT + 7 checkpoint + self-tests/fixtures; HEAD anterior ac9eb4
 NEXT_CURSOR: "Pedir autorização única para lote e preferir publicar quando CI atual iniciar para não cancelar a execução em fila; se CHEFE preferir publicar agora, respeitar a decisão."
 FIXED_POINT: "PENDENTE MAIN deste lote e CI integral."
 ~~~
+
+## CD-SENTINELA-CI-COMPAT-20261230 — Action-lock: checkout limpo
+
+~~~yaml
+MISSION_ID: "CD-SENTINELA-CI-COMPAT-20261230"
+CHECKPOINT_ID: "HERMES-CORE"
+DELTA_ID: "CI-CLEAN-WORKTREE-LOCKED-USES"
+FINDING_ID: "PYTHON-SHARD6-CLEAN-WORKTREE"
+DATA_ISO: "2026-12-31T02:13:17.963720+00:00"
+AGENTE: "DOT/Jarvis"
+OWNER: "tests/ci/test_clean_worktree_check.py"
+REPO: "ServerVpss/CentralDark"
+BRANCH: "Bancada cloud; sem commit"
+MAIN_SHA: "e2f11cd1a91d01d64079a9031dc64fdfdb7a9380"
+HEAD_SHA: "e2f11cd1a91d01d64079a9031dc64fdfdb7a9380"
+BLOB_SHA: "960ac1ab2b3cda51f3a6a7357b8f26dd2a9b1925"
+ARQUIVO: "tests/ci/test_clean_worktree_check.py"
+LINHA: "USES e comparações de último step e override de mode; fixtures parametrizadas"
+DESCOBERTA: "CI shard6 163701738005: 21065 testes PASS, 1 FAIL, 201 skips; 9 jobs são reconhecidos incorretamente porque usam o prefixo local de Actions-lock."
+HIPOTESE: "Reconhecer as duas grafias exatas do mesmo action sem alterar proteção ou workflow."
+CAUSA: "GitHub Actions-lock migrou 159 referências locais ./ para $/ em ba5fb43a (necessário à proteção). O teste oficial de checkout limpo permaneceu preso à grafia ./."
+BASELINE_T0: "Reprodução local: 1 FAIL e 8 PASS no teste original. Tentativa de restaurar referências oficiais ./ em bancada foi descartada: incompatível com proteção lock e testes já migrados. Nenhuma alteração de workflow persistiu."
+MENOR_DELTA: "Set com as duas grafias exatas do action; aplicar classificação tanto ao último step como à detecção de override mode. 2 fixtures (grafias) validam 4 violações por variante."
+TESTE: "25 PASS: checkout limpo, checks independentes, concorrência CI, graph workflow e Docker concurrency. Ruff arquivo zero. PR 2344 2031 paths auditados, sem conflito."
+RESULTADO_T1: "O teste vermelho reproduzido está verde localmente. Nenhuma alteração de workflow/action-lock/motor. CI atual confirmou Ruff 5575, ainda vermelho."
+CONTRAPROVA: "Recusa action diferente, if always(), mode off e sparse checkout omitindo action nas duas grafias; 8 negativos. Outro vermelho managed runtime resolução permanece 70 sites/57 arquivos, 55 em skills e 15 nos demais owners do Core, não afrouxar guard."
+EVIDENCIA_SHA256: "tests/ci/test_clean_worktree_check.py=de1892f7595f48effc945a4735fc648fffa3fc7085abdf90156a6196eaf52024"
+RECIBO: "https://github.com/ServerVpss/CentralDark/actions/runs/52877647731/job/163701738005"
+STATUS: "APROVADO focal; aguardando MAIN, CI remoto e restante"
+DEPENDENCIAS: "Python 3.14.11 ambiente CI compatível, pytest, ruamel.yaml; nenhum pacote novo."
+ULTIMO_PASS: "25/25 e lint focal zero; CI PRE 1 FAIL local e remoto."
+NEXT_CURSOR: "Confirmação única do CHEFE para publicar lote; manter lock e investigar sites de resolução por owner sem excluir em bloco."
+FIXED_POINT: "PENDENTE publicação e CI global."
+~~~
