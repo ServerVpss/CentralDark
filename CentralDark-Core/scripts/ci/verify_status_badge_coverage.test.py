@@ -23,7 +23,7 @@ class BadgeCoverageTests(unittest.TestCase):
     def run_verify(self):
         return subprocess.run(
             [sys.executable, str(self.tmp / 'scripts' / 'ci' / VERIFY.name)],
-            cwd=self.tmp, text=True, capture_output=True
+            cwd=self.tmp, text=True, capture_output=True, check=False
         )
 
     def contract(self):
@@ -59,7 +59,7 @@ class BadgeCoverageTests(unittest.TestCase):
         env['BADGE_FABRIC_LOCAL_ONLY'] = '1'
         generated = subprocess.run(
             [sys.executable, str(self.tmp / 'scripts' / 'ci' / 'generate_status_badges.py')],
-            cwd=self.tmp, text=True, capture_output=True, env=env
+            cwd=self.tmp, text=True, capture_output=True, env=env, check=False
         )
         self.assertEqual(generated.returncode, 0, generated.stdout + generated.stderr)
         closed = self.run_verify()

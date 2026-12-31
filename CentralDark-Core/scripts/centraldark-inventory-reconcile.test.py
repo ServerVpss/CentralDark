@@ -117,7 +117,7 @@ else:
 
     def run_owner(self, *args, env=None):
         return subprocess.run([BASH, str(self.owner), *(args or ("--inventory",))],
-                              env=env or self.env, text=True, capture_output=True, timeout=20)
+                              env=env or self.env, text=True, capture_output=True, timeout=20, check=False)
 
     def preserved_git(self):
         files = ("staged.txt", "unstaged.txt", "untracked.txt", ".git/index")
@@ -179,14 +179,14 @@ else:
                 time.sleep(.01)
             self.assertTrue(ready.exists())
             blocked = subprocess.run([FLOCK, "--nonblock", str(self.state / ".lock"), "true"],
-                                     capture_output=True, timeout=5)
+                                     capture_output=True, timeout=5, check=False)
             self.assertEqual(blocked.returncode, 1)
         finally:
             release.write_text("release")
             out, err = child.communicate(timeout=15)
         self.assertEqual(child.returncode, 0, out + err)
         released = subprocess.run([FLOCK, "--nonblock", str(self.state / ".lock"), "true"],
-                                  capture_output=True, timeout=5)
+                                  capture_output=True, timeout=5, check=False)
         self.assertEqual(released.returncode, 0)
         self.assertEqual(json.loads(self.receipt.read_text())["schema"], "centraldark.reconcile.v1")
 
@@ -276,12 +276,12 @@ raise SystemExit(17)
         env = {**self.env, "TEST_MARKER": str(marker)}
         command = [BASH, str(self.owner), "--section", "7", "--confirm"]
         cancelled = subprocess.run(command, env=env, input="n\n", text=True,
-                                   capture_output=True, timeout=20)
+                                   capture_output=True, timeout=20, check=False)
         self.assertEqual(cancelled.returncode, 64)
         self.assertFalse(marker.exists())
         question = "literal ; $(echo no)"
         failed = subprocess.run(command, env=env, input="s\n" + question + "\n",
-                                text=True, capture_output=True, timeout=20)
+                                text=True, capture_output=True, timeout=20, check=False)
         self.assertEqual(failed.returncode, 17, failed.stdout + failed.stderr)
         self.assertEqual(json.loads(marker.read_text()), ["agent", "-m", question])
 
@@ -366,7 +366,7 @@ class SemaforoTests(unittest.TestCase):
                    "CENTRALDARK_INVENTORY_STATE_DIR": str(state),
                    "GIT_OPTIONAL_LOCKS": "0"}
             result = subprocess.run([BASH, str(semaforo), "--check"], env=env,
-                                    capture_output=True, text=True, timeout=30)
+                                    capture_output=True, text=True, timeout=30, check=False)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             log = (state / "semaforo/logs/CentralDark-Resultado-Atual.txt").read_text()
             rows = {row["arquivo"]: row for row in (

@@ -21,7 +21,7 @@ class MissionProofTests(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, str(SCRIPT), *args],
                               cwd=self.root, env=self.env, text=True,
-                              capture_output=True, timeout=30)
+                              capture_output=True, timeout=30, check=False)
 
     def test_no_proof_and_failed_proof_never_advance(self):
         x = self.run_cli("run", "--mission", "a", "--step", "unverified",
@@ -186,7 +186,7 @@ class MissionProofTests(unittest.TestCase):
         entry = SCRIPT.with_name("centraldark-entry.py")
         for _ in range(2):
             resumed = subprocess.run([sys.executable, str(entry), "--continue"], env=self.env,
-                                     text=True, capture_output=True, timeout=30)
+                                     text=True, capture_output=True, timeout=30, check=False)
             self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
             self.assertIn("PLAN_COMPLETE", resumed.stdout)
         self.assertEqual(publish.read_text(), "1")

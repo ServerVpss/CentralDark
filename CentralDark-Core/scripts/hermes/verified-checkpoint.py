@@ -4,7 +4,7 @@ Uso: verified-checkpoint.py --help. Só PASS + contraprova gera estado corrente.
 """
 import argparse
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 try:
     import fcntl
 except ImportError:  # Windows
@@ -179,9 +179,9 @@ def read_chain(folder, plan_events=None):
                     event = json.loads(raw)
                     hash_value = event.pop("sha256")
                 except (ValueError, KeyError):
-                    stop("JOURNAL_PARSE_FAILURE_LINE_%s" % count, 3)
+                    stop(f"JOURNAL_PARSE_FAILURE_LINE_{count}", 3)
                 if event.get("schema") != SCHEMA or event.get("prev_sha256") != previous or sha(encode(event)) != hash_value:
-                    stop("JOURNAL_HASH_CHAIN_INVALID_LINE_%s" % count, 3)
+                    stop(f"JOURNAL_HASH_CHAIN_INVALID_LINE_{count}", 3)
                 event["sha256"] = hash_value
                 previous = hash_value
                 if plan_events is not None:
@@ -271,7 +271,7 @@ def step(folder, mission, step_id, cursor, argv, expect, verifier, intent, timeo
         verify_code = execute(verifier, cwd, timeout, logs / (ident + ".verify.stdout"), logs / (ident + ".verify.stderr"))
     passed = code == 0 and (not expect or match) and (not verifier or verify_code == 0)
     record = add_event(folder, prev, {
-        "at": datetime.now(timezone.utc).isoformat(), "mission": mission, "step": step_id,
+        "at": datetime.now(UTC).isoformat(), "mission": mission, "step": step_id,
         "step_index": index, "intent": intent, "next_cursor": cursor, "fingerprint": signature,
         "attribution": identity, "attribution_complete": attribution_complete(identity),
         "plan_sha256": plan_hash, "outcome": "VERIFIED" if passed else "FAILED",
