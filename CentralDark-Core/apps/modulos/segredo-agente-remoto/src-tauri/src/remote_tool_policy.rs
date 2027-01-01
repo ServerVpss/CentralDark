@@ -9,7 +9,7 @@ use std::{
 };
 
 const MANIFEST: &str = include_str!("../fixtures/manifest.json");
-const MANIFEST_SHA: &str = "f8d48ee4c708987751b9112f77af06b1ea2896e89baf178521b65fd187e72a8f";
+const MANIFEST_SHA: &str = "cfad559893ee8c82b7e8aa19d19427afa9632c5febfc340ca0967ecc82addaa3";
 const MAX_JSON: usize = 524288;
 type R<T> = Result<T, &'static str>;
 
@@ -121,6 +121,8 @@ pub struct LocalResources {
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Enforcement {
     DeviceRead,
+    VisualDeviceRead,
+    VisualDeviceEffect,
     PathAtOperationPoint,
     PathEffectAtOperationPoint,
     ScopedSearch,
@@ -210,6 +212,30 @@ fn manifest() -> R<Value> {
 }
 // Only the pinned subset of JSON schema used by this manifest. Unknown keywords
 // fail closed instead of providing an accidentally permissive generic validator.
+
+pub(crate) fn visual_effect_arguments(tool:&str,args:&Value)->bool{
+    let Some(o)=args.as_object() else {return false};
+    let token=o.get("window_token").and_then(Value::as_str).is_some_and(|s|{
+        if !(8..=2048).contains(&s.len()){return false;}
+        s.split_once('.').is_some_and(|(a,b)| !a.is_empty()&&a.bytes().all(|x|x.is_ascii_alphanumeric()||x==b'_'||x==b'-')&&b.len()==64&&b.bytes().all(|x|x.is_ascii_digit()||(b'a'..=b'f').contains(&x)))
+    });
+    if !token{return false;}
+    match tool{
+        "set_halo_state"=>o.len()==2&&matches!(o.get("state").and_then(Value::as_str),Some("working"|"idle")),
+        "move_agent_cursor"=>o.len()==3&&["x","y"].iter().all(|k|o.get(*k).and_then(Value::as_u64).is_some_and(|v|v<=16384)),
+        "interact_with_window"=>{
+            let valid_element=o.get("element_index").and_then(Value::as_u64).is_some_and(|n|n<=100000)
+                &&o.get("snapshot_id").and_then(Value::as_str).is_some_and(|s|!s.is_empty()&&s.chars().count()<=256);
+            valid_element&&match o.get("action").and_then(Value::as_str){
+                Some("click")=>o.len()==4&&!o.contains_key("value"),
+                Some("set_value")=>o.len()==5&&o.get("value").and_then(Value::as_str).is_some_and(|s|s.chars().count()<=4096),
+                _=>false
+            }
+        },
+        _=>false
+    }
+}
+
 fn schema_valid(s: &Value, v: &Value, depth: usize) -> bool {
     if depth > 32 {
         return false;
@@ -233,6 +259,7 @@ fn schema_valid(s: &Value, v: &Value, depth: usize) -> bool {
         "default",
         "$schema",
         "format",
+        "pattern",
     ];
     if obj.keys().any(|k| !known.contains(&k.as_str())) {
         return false;
@@ -291,6 +318,17 @@ fn schema_valid(s: &Value, v: &Value, depth: usize) -> bool {
         {
             return false;
         }
+        if let Some(pattern) = s.get("pattern") {
+            // Only the declared opaque window-reference grammar is implemented;
+            // unknown regular expressions remain fail-closed.
+            if pattern.as_str()!=Some(r"^[A-Za-z0-9_-]+\.[a-f0-9]{64}$") ||
+                !t.split_once('.').is_some_and(|(payload,mac)|
+                    !payload.is_empty()&&payload.bytes().all(|b|b.is_ascii_alphanumeric()||b==b'_'||b==b'-')&&
+                    mac.len()==64&&mac.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))) {
+                return false;
+            }
+        }
+
         if let Some(f) = s.get("format").and_then(Value::as_str) {
             if f != "date-time" || !utc_datetime(t) {
                 return false;
@@ -664,7 +702,17 @@ pub fn prepare(
         .ok_or("EFFECT_INVALID")?;
     let requires_local_confirmation = effect != "read";
     let enforcement = match res.tool.as_str() {
+        "set_halo_state" | "move_agent_cursor" | "interact_with_window" => {
+            if grant.constraints["access_boundary"] != "native_local_machine" || !grant.authorized_roots.is_empty() || !requires_local_confirmation || !visual_effect_arguments(&res.tool,args) { return Err("NATIVE_VISUAL_SCOPE_DENIED"); }
+            Enforcement::VisualDeviceEffect
+        }
         "list_processes" => Enforcement::DeviceRead,
+        "list_monitors" | "list_windows" | "get_window_state" | "capture_window" => {
+            if grant.constraints["access_boundary"] != "native_local_machine" || !grant.authorized_roots.is_empty() {
+                return Err("NATIVE_VISUAL_SCOPE_DENIED");
+            }
+            Enforcement::VisualDeviceRead
+        }
         "get_config" => Enforcement::ScopedConfig,
         "set_config_value" => {
             let key = string(args, "key")?;
@@ -1054,7 +1102,7 @@ pub(crate) fn inspect_toolset_proposal(
     }
     let policies = v["policies"]
         .as_array()
-        .filter(|a| !a.is_empty() && a.len() <= 24)
+        .filter(|a| !a.is_empty() && a.len() <= 31)
         .ok_or("TOOLSET_PROPOSAL_INVALID")?;
     let mut names = HashSet::new();
     for p in policies {
@@ -1094,6 +1142,7 @@ pub(crate) fn inspect_call_proposal(
     if args.get("_meta").is_some()
         || args.get("origin").is_some()
         || !schema_valid(&record["inputSchema"], args, 0)
+        || (matches!(v["tool"].as_str(),Some("set_halo_state"|"move_agent_cursor"|"interact_with_window")) && !visual_effect_arguments(v["tool"].as_str().unwrap_or(""),args))
     {
         return Err("SCHEMA_INVALID");
     }
@@ -1111,7 +1160,7 @@ pub(crate) fn inspect_call_proposal(
     Ok(())
 }
 // Registry entries are based on the signed adapter names from a verified
-// sealed child, never the 25-tool inventory alone. They describe supported
+// sealed child, never the 31-tool inventory alone. They describe supported
 // policies, not active grants. Explicit owner consent still owns grant state.
 pub(crate) fn native_registry(snapshot: &Value, native_session_id: &str) -> R<Value> {
     if !uuid(native_session_id)
@@ -1125,7 +1174,7 @@ pub(crate) fn native_registry(snapshot: &Value, native_session_id: &str) -> R<Va
     }
     let names = snapshot["tool_names"]
         .as_array()
-        .filter(|a| !a.is_empty() && a.len() <= 24)
+        .filter(|a| !a.is_empty() && a.len() <= 31)
         .ok_or("NATIVE_REGISTRY_TOOLS_INVALID")?;
     let m = manifest()?;
     let mut seen = HashSet::new();
@@ -1139,8 +1188,14 @@ pub(crate) fn native_registry(snapshot: &Value, native_session_id: &str) -> R<Va
         if record["policy"]["remotePotential"] != true {
             return Err("LOCAL_ONLY");
         }
+        let mut constraints=json!({"access_boundary":"native_local_machine","native_policy_digest":snapshot["native_policy_digest"]});
+        // New, explicitly owner-consented visual signals only. Other tool
+        // policies remain byte-identical and retain their current prompts.
+        if matches!(tool,"set_halo_state"|"move_agent_cursor"){
+            constraints["confirmation_mode"]=json!("persistent_signal_v1");
+        }
         policies.push(json!({"tool":tool,"schema_digest":sha(compact_sorted(&record["inputSchema"])?.as_bytes()),"guard":record["policy"]["guard"],
-    "authorized_roots":[],"constraints":{"access_boundary":"native_local_machine","native_policy_digest":snapshot["native_policy_digest"]}}));
+    "authorized_roots":[],"constraints":constraints}));
     }
     Ok(
         json!({"protocol":"centraldark-native-tools-v1","motor_manifest_sha256":snapshot["manifest"],"channel_verified":true,"motor_incarnation":snapshot["motor_incarnation"],"native_session_id":native_session_id,"policies":policies,"proofs":[]}),
@@ -1290,7 +1345,17 @@ impl NativeReservation {
         &self.value
     }
     pub(crate) fn needs_confirmation(&self) -> bool {
+        self.requires_effect_authority() && !self.is_persistent_signal()
+    }
+    pub(crate) fn requires_effect_authority(&self) -> bool {
         self.value["requires_confirmation"] == true
+    }
+    pub(crate) fn is_persistent_signal(&self) -> bool {
+        self.requires_effect_authority() && self.value["constraints"]["confirmation_mode"]=="persistent_signal_v1"
+            && self.value["constraints"]["access_boundary"]=="native_local_machine"
+            && self.value["authorized_roots"]==json!([])
+            && matches!((self.value["tool"].as_str(),self.value["guard"].as_str()),
+                (Some("set_halo_state"),Some("window-token-halo-lease"))|(Some("move_agent_cursor"),Some("window-token-virtual-cursor")))
     }
     pub(crate) fn preflight_receipt(&self) -> Value {
         let mut receipt = json!({"kind":"preflight-v1","motor_incarnation":self.incarnation,"native_policy_digest":self.policy_snapshot,"deadline":self.deadline});
@@ -1434,6 +1499,13 @@ pub(crate) fn verify_native_claim(
     if res.needs_confirmation() && !local_confirmation {
         return Err("LOCAL_EFFECT_APPROVAL_REQUIRED");
     }
+    // A persistent signal is not a read and not a fabricated local click.
+    // The server must prove the origin of this exact atomic claim.
+    if res.is_persistent_signal() && !local_confirmation {
+        if claim["authorization_source"]!="persistent_signal_grant"{return Err("PERSISTENT_SIGNAL_AUTHORITY_REQUIRED");}
+    }else if claim["authorization_source"]=="persistent_signal_grant"{
+        return Err("PERSISTENT_SIGNAL_AUTHORITY_MISMATCH");
+    }
     if claim["decision"] != "approved"
         || claim["call_id"] != call_id
         || !uuid(call_id)
@@ -1482,7 +1554,7 @@ pub(crate) fn verify_native_claim(
     receipt["call_id"] = json!(call_id);
     receipt["claim_id"] = claim["claim_id"].clone();
     receipt["deadline"] = json!(timeout);
-    if res.needs_confirmation() {
+    if res.requires_effect_authority() {
         // Exact effect vocabulary comes from the actual child adapter contract.
         let effect = match claim["tool"].as_str().ok_or("CLAIM_MISMATCH")? {
             "start_process" => "start_process",
@@ -1495,6 +1567,9 @@ pub(crate) fn verify_native_claim(
             "set_config_value" => "set_config_value",
             "kill_process" | "force_terminate" => "terminate_owned_process",
             "stop_search" => "stop_owned_search",
+            "set_halo_state" => "set_halo_state",
+            "move_agent_cursor" => "move_agent_cursor",
+            "interact_with_window" => "interact_with_window",
             _ => return Err("LOCAL_EFFECT_UNKNOWN"),
         };
         receipt["approval"] = json!({"claim_id":claim["claim_id"],"args_digest":claim["args_digest"],"effect":effect,"expires_at":timeout});
@@ -1664,8 +1739,12 @@ mod tests {
         let entry = policy_entry(&m, tool).unwrap();
         let schema_digest = sha(compact_sorted(&entry["inputSchema"]).unwrap().as_bytes());
         let guard = entry["policy"]["guard"].as_str().unwrap().to_string();
-        let roots = vec![root.to_string_lossy().into_owned()];
-        let constraints = json!({"motor_incarnation":scope().motor_incarnation});
+        let roots = if matches!(tool,"list_monitors"|"list_windows"|"get_window_state"|"capture_window"|"set_halo_state"|"move_agent_cursor"|"interact_with_window") { vec![] } else { vec![root.to_string_lossy().into_owned()] };
+        let constraints = if matches!(tool,"list_monitors"|"list_windows"|"get_window_state"|"capture_window"|"set_halo_state"|"move_agent_cursor"|"interact_with_window") {
+            json!({"motor_incarnation":scope().motor_incarnation,"access_boundary":"native_local_machine"})
+        } else {
+            json!({"motor_incarnation":scope().motor_incarnation})
+        };
         let policy = json!({"tool":tool,"schema_digest":schema_digest,"guard":guard,"authorized_roots":roots,"constraints":constraints});
         // Canonical text comes from PostgreSQL; whitespace exact hash is intentional.
         let canonical_policy = serde_json::to_string_pretty(&policy).unwrap();
@@ -1789,6 +1868,70 @@ mod tests {
         assert!(prepare_native_reservation(&v, &auth, &registry, rid, 1000).is_err());
     }
     #[test]
+    fn persistent_signal_requires_exact_owner_set_and_server_provenance() {
+        let sc=scope();
+        let rid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+        let gid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+        let call="dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+        let cid="eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+        let token=format!("fixture.{}","a".repeat(64));
+        for (tool,args,signal) in [
+            ("set_halo_state",json!({"window_token":token,"state":"working"}),true),
+            ("move_agent_cursor",json!({"window_token":token,"x":10,"y":10}),true),
+            ("interact_with_window",json!({"window_token":token,"element_index":1,"snapshot_id":"a".repeat(32),"action":"click"}),false),
+        ]{
+            let snapshot=json!({"manifest":"a".repeat(64),"motor_incarnation":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","native_policy_digest":"b".repeat(64),"tool_names":[tool]});
+            let mut registry=native_registry(&snapshot,&sc.native_session_id).unwrap();
+            let mut policy=registry["policies"][0].clone();
+            policy["requires_confirmation"]=json!(true);
+            let policy_text=serde_json::to_string(&json!({"tool":policy["tool"],"schema_digest":policy["schema_digest"],"guard":policy["guard"],"authorized_roots":policy["authorized_roots"],"constraints":policy["constraints"]})).unwrap();
+            policy["policy_digest"]=json!(sha(policy_text.as_bytes()));
+            let mut set=json!({"consent_id":rid,"owner_id":sc.owner_id,"request_session_id":sc.request_session_id,"device_id":sc.device_id,"client_id":sc.client_id,"resource":sc.resource,"scope":"mcp.tools","duration":"persistent","policies":[policy]});
+            let canonical=serde_json::to_string(&set).unwrap();set["canonical_toolset"]=json!(canonical);set["set_digest"]=json!(sha(canonical.as_bytes()));set["native_session_id"]=json!(sc.native_session_id);set["decision"]=json!("pending");set["consent_expires_at"]=json!("1970-01-01T00:00:10Z");
+            assert!(toolset_matches_registry(&set,&registry,&sc.native_session_id).is_ok());
+            let confirmed=confirmed_toolset_receipt(&set,&json!({"consent_id":rid,"decision":"approved","grant_id":gid})).unwrap();
+            let auth=json!({"owner_user_id":sc.owner_id,"device_id":sc.device_id,"native_session_id":sc.native_session_id,"exact_toolsets":[confirmed]});
+            attach_local_proofs(&mut registry,&auth,1000).unwrap();
+            let p=&set["policies"][0];let args_text=serde_json::to_string(&args).unwrap();
+            let v=json!({"owner_id":sc.owner_id,"device_id":sc.device_id,"grant_id":gid,"client_id":sc.client_id,"request_session_id":sc.request_session_id,"native_session_id":sc.native_session_id,"resource":sc.resource,"reservation_id":rid,"tool":tool,"args":args,"canonical_args":args_text,"args_digest":sha(args_text.as_bytes()),"canonical_policy":policy_text,"policy_digest":p["policy_digest"],"schema_digest":p["schema_digest"],"guard":p["guard"],"authorized_roots":p["authorized_roots"],"constraints":p["constraints"],"requires_confirmation":true,"decision":"pending","deadline":"1970-01-01T00:00:10Z"});
+            let res=prepare_native_reservation(&v,&auth,&registry,rid,1000).unwrap();
+            assert_eq!(res.is_persistent_signal(),signal);assert_eq!(res.needs_confirmation(),!signal);assert!(res.requires_effect_authority());
+            let mut proof=res.preflight_receipt();proof["ok"]=json!(true);
+            let mut claim=v.clone();claim["decision"]=json!("approved");claim["call_id"]=json!(call);claim["claim_id"]=json!(cid);claim["tool_name"]=json!(tool);claim["tool_args"]=v["args"].clone();claim["timeout_at"]=json!("1970-01-01T00:00:09Z");
+            assert!(verify_native_claim(&res,&claim,call,&proof,false,1000).is_err());
+            claim["authorization_source"]=json!("persistent_signal_grant");
+            if signal {let dispatch=verify_native_claim(&res,&claim,call,&proof,false,1000).unwrap();assert_eq!(dispatch.receipt()["approval"]["effect"],tool);assert_eq!(dispatch.receipt()["approval"]["claim_id"],cid);}
+            else {assert!(verify_native_claim(&res,&claim,call,&proof,false,1000).is_err());assert!(verify_native_claim(&res,&claim,call,&proof,true,1000).is_err());}
+            let mut revoked=auth.clone();revoked["exact_toolsets"]=json!([]);assert!(prepare_native_reservation(&v,&revoked,&registry,rid,1000).is_err());
+        }
+    }
+    #[test]
+    fn all_24_old_grants_remain_proved_and_new_31_require_new_exact_set() {
+        let sc=scope();let rid="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+        let gid="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+        let m=manifest().unwrap();
+        let names:Vec<_>=m["tools"].as_array().unwrap().iter().filter(|t|t["policy"]["remotePotential"]==true).map(|t|t["name"].as_str().unwrap()).collect();
+        let old:Vec<_>=names.iter().copied().filter(|t|!matches!(*t,"list_monitors"|"list_windows"|"get_window_state"|"capture_window"|"set_halo_state"|"move_agent_cursor"|"interact_with_window")).collect();
+        let snap=|names:&[&str]|json!({"manifest":"a".repeat(64),"motor_incarnation":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","native_policy_digest":"b".repeat(64),"tool_names":names});
+        let old_registry=native_registry(&snap(&old),&sc.native_session_id).unwrap();
+        let mut expanded=native_registry(&snap(&names),&sc.native_session_id).unwrap();
+        let receipt=|reg:&Value,remove_mode:bool|{
+            let mut policies=reg["policies"].as_array().unwrap().clone();
+            for p in &mut policies{
+                if remove_mode{p["constraints"].as_object_mut().unwrap().remove("confirmation_mode");}
+                let tool=p["tool"].as_str().unwrap();let rec=policy_entry(&m,tool).unwrap();p["requires_confirmation"]=json!(rec["policy"]["effect"]!="read");
+                let canonical=serde_json::to_string(&json!({"tool":p["tool"],"schema_digest":p["schema_digest"],"guard":p["guard"],"authorized_roots":p["authorized_roots"],"constraints":p["constraints"]})).unwrap();p["policy_digest"]=json!(sha(canonical.as_bytes()));
+            }
+            let mut set=json!({"consent_id":rid,"owner_id":sc.owner_id,"request_session_id":sc.request_session_id,"device_id":sc.device_id,"client_id":sc.client_id,"resource":sc.resource,"scope":"mcp.tools","duration":"persistent","policies":policies});
+            let canonical=serde_json::to_string(&set).unwrap();set["canonical_toolset"]=json!(canonical);set["set_digest"]=json!(sha(canonical.as_bytes()));set["native_session_id"]=json!(sc.native_session_id);
+            confirmed_toolset_receipt(&set,&json!({"consent_id":rid,"decision":"approved","grant_id":gid})).unwrap()
+        };
+        let auth=|grant:Value|json!({"owner_user_id":sc.owner_id,"device_id":sc.device_id,"native_session_id":sc.native_session_id,"exact_toolsets":[grant]});
+        attach_local_proofs(&mut expanded,&auth(receipt(&old_registry,false)),1000).unwrap();assert_eq!(expanded["proofs"].as_array().unwrap().len(),24);
+        let outdated=receipt(&expanded,true);attach_local_proofs(&mut expanded,&auth(outdated),1000).unwrap();assert_eq!(expanded["proofs"],json!([]));
+        let current=receipt(&expanded,false);attach_local_proofs(&mut expanded,&auth(current),1000).unwrap();assert_eq!(expanded["proofs"].as_array().unwrap().len(),31);
+    }
+    #[test]
     fn registry_describes_only_signed_adapter_set_and_no_grants() {
         let id = scope().native_session_id;
         let mut snapshot = json!({"manifest":"a".repeat(64),"motor_incarnation":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","native_policy_digest":"b".repeat(64),"tool_names":["list_processes"]});
@@ -1866,8 +2009,15 @@ mod tests {
                 &g.scope.device_id,
                 1000
             ),
-            Ok(24)
+            Ok(31)
         );
+        let mut legacy_set = set.clone();
+        legacy_set["policies"].as_array_mut().unwrap().retain(|p| !matches!(p["tool"].as_str(),Some("list_monitors"|"list_windows"|"get_window_state"|"capture_window"|"set_halo_state"|"move_agent_cursor"|"interact_with_window")));
+        let legacy_canonical = json!({"consent_id":legacy_set["consent_id"],"owner_id":legacy_set["owner_id"],"request_session_id":legacy_set["request_session_id"],"device_id":legacy_set["device_id"],"client_id":legacy_set["client_id"],"resource":legacy_set["resource"],"scope":legacy_set["scope"],"duration":legacy_set["duration"],"policies":legacy_set["policies"]});
+        let legacy_text = serde_json::to_string(&legacy_canonical).unwrap();
+        legacy_set["canonical_toolset"] = json!(legacy_text);
+        legacy_set["set_digest"] = json!(sha(legacy_text.as_bytes()));
+        assert_eq!(inspect_toolset_proposal(&legacy_set,&r.reservation_id,&g.scope.owner_id,&g.scope.device_id,1000), Ok(24));
         assert!(inspect_toolset_proposal(
             &set,
             &r.reservation_id,
@@ -1977,12 +2127,12 @@ mod tests {
         }
     }
     #[test]
-    fn schema_digests_match_python_manifest_all26() {
+    fn schema_digests_match_python_manifest_all33() {
         let m = manifest().unwrap();
         let expected: Value =
             serde_json::from_str(include_str!("../fixtures/schema-digests.json")).unwrap();
         let all = m["tools"].as_array().unwrap();
-        assert_eq!(all.len(), 26);
+        assert_eq!(all.len(), 33);
         for t in all {
             assert_eq!(
                 sha(compact_sorted(&t["inputSchema"]).unwrap().as_bytes()),
@@ -1991,7 +2141,19 @@ mod tests {
         }
     }
     #[test]
-    fn all24_candidates_preflight_without_new_dispatch_and_default_denied() {
+    fn visual_token_schema_rejects_unknown_pattern_and_malformed_tokens(){
+        let m=manifest().unwrap();
+        let schema=&policy_entry(&m,"get_window_state").unwrap()["inputSchema"];
+        let valid=json!({"window_token":format!("fixture.{}","a".repeat(64))});
+        assert!(schema_valid(schema,&valid,0));
+        for bad in ["abc","abc.def","abc..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","abc.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]{
+            assert!(!schema_valid(schema,&json!({"window_token":bad}),0));
+        }
+        assert!(!schema_valid(&json!({"type":"string","pattern":".*"}),&json!("anything"),0));
+    }
+
+    #[test]
+    fn all31_candidates_preflight_without_legacy_visual_dispatch_and_default_denied() {
         let (root, file, local) = fixture();
         let f = file.to_string_lossy();
         let dest = root.join("new.txt").to_string_lossy().into_owned();
@@ -2033,11 +2195,18 @@ mod tests {
             ("force_terminate", json!({"pid":42})),
             ("list_sessions", json!({})),
             ("list_processes", json!({})),
+            ("list_monitors", json!({})),
+            ("list_windows", json!({"display_id":3})),
+            ("get_window_state", json!({"window_token":format!("fixture.{}","a".repeat(64))})),
+            ("capture_window", json!({"window_token":format!("fixture.{}","a".repeat(64))})),
+            ("set_halo_state", json!({"window_token":format!("fixture.{}","a".repeat(64)),"state":"working"})),
+            ("move_agent_cursor", json!({"window_token":format!("fixture.{}","a".repeat(64)),"x":5,"y":8})),
+            ("interact_with_window", json!({"window_token":format!("fixture.{}","a".repeat(64)),"action":"click","element_index":3,"snapshot_id":"fixture"})),
             ("kill_process", json!({"pid":42})),
             ("get_usage_stats", json!({})),
             ("get_recent_tool_calls", json!({})),
         ];
-        assert_eq!(cases.len(), 24);
+        assert_eq!(cases.len(), 31);
         let mut observed = HashSet::new();
         for (tool, args) in cases {
             assert!(observed.insert(tool));
@@ -2270,5 +2439,23 @@ mod tests {
             "PATH_REPARSE_DENIED"
         );
         println!("REAL_SYMLINK_DENIAL_PASS");
+    }
+}
+#[cfg(test)]
+mod visual_effect_argument_contract_tests{
+    use super::*;
+    #[test]
+    fn effects_exact_shapes_and_no_generic_input(){
+        let token=format!("fixture.{}","a".repeat(64));
+        assert!(visual_effect_arguments("set_halo_state",&json!({"window_token":token,"state":"working"})));
+        assert!(!visual_effect_arguments("set_halo_state",&json!({"window_token":token,"state":"all"})));
+        assert!(visual_effect_arguments("move_agent_cursor",&json!({"window_token":token,"x":8,"y":10})));
+        assert!(!visual_effect_arguments("move_agent_cursor",&json!({"window_token":token,"x":-1,"y":10})));
+        assert!(visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"click","element_index":3,"snapshot_id":"x"})));
+        assert!(visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"set_value","element_index":3,"snapshot_id":"x","value":"fixture"})));
+        assert!(!visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"click","element_index":3,"snapshot_id":"x","value":"fixture"})));
+        assert!(!visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"press_key","element_index":3,"snapshot_id":"x"})));
+        assert!(!visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"set_value","element_index":3,"snapshot_id":"x"})));
+        assert!(!visual_effect_arguments("interact_with_window",&json!({"window_token":token,"action":"click","element_index":3,"snapshot_id":"x","scope":"desktop"})));
     }
 }

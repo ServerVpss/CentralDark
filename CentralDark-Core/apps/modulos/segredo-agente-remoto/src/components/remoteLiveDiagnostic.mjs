@@ -54,20 +54,31 @@ const steps = {
   HEALTH_NOT_READY: ["Commander API", "Conexão HTTPS ainda não comprovada"],
   CONNECTING: ["Supabase Realtime", "Conectando notificações e presença"],
   SUBSCRIBED: ["Supabase Realtime", "Canal de notificações inscrito"],
+  CHANNEL_ERROR: ["Supabase Realtime", "Conexão interrompida; aguardando recuperação"],
+  TIMED_OUT: ["Supabase Realtime", "Tempo de conexão esgotado; aguardando recuperação"],
+  CLOSED: ["Supabase Realtime", "Canal desconectado"],
   STATUS_STALE: ["Monitor de saúde", "Atualização de estado pendente"],
   QUEUE_RECEIPT_PENDING: ["Executor Casa", "Aguardando confirmação da fila"],
   EXACT_CALL_PREFLIGHT_VERIFIED: ["Executor Casa", "Validação da chamada confirmada"],
+  EXACT_CALL_RECEIVED: ["Executor Casa", "Chamada recebida e validada"],
+  EXACT_PERSISTENT_SIGNAL_CONSENT_VERIFIED: ["Executor Casa", "Sinal autorizado pelo vínculo permanente confirmado"],
+  EXACT_CALL_DENIED: ["Executor Casa", "Chamada recusada sem execução"],
+  EXACT_CALL_INTERRUPTED: ["Executor Casa", "Chamada interrompida; resultado não confirmado"],
   EXACT_CLAIM_VERIFIED: ["Executor Casa", "Chamada autorizada e reservada"],
   EXACT_EXECUTION_STARTED: ["Executor Casa", "Executando chamada"],
   EXACT_EXECUTION_MS: ["Executor Casa", "Execução local concluída"],
   EXACT_EXECUTION_FAILED_MS: ["Executor Casa", "Execução local falhou"],
   EXACT_TERMINAL_ACKNOWLEDGED: ["Commander API", "Recibo de execução confirmado"],
+  EXACT_TERMINAL_FAILURE_ACKNOWLEDGED: ["Commander API", "Falha devolvida e confirmada"],
+  EXACT_VISUAL_EFFECT_UNVERIFIABLE: ["Executor Casa", "Resultado entregue; efeito visual ainda não comprovado"],
+  VISUAL_HALO_CLEANUP_UNCERTAIN: ["Halo nativo", "Retirada do sinal ainda não confirmada"],
   REMOTE_TERMINAL_RECEIPT_UNCERTAIN: ["Commander API", "Recibo não confirmado"],
   TERMINAL_RECEIPT_ACCEPTED: ["Executor Casa", "Recibo de leitura confirmado pela API"],
   TERMINAL_FAILURE_ACCEPTED: ["Executor Casa", "Falha de execução confirmada pela API"],
   ACTION_FAILURE_UNCLASSIFIED: [null, "Ação retornou erro; ver diagnóstico original"],
 };
 const stageDetails = {
+  realtime_broadcast: {EVENT_RECEIVED: "Notificação de nova chamada recebida; consultando fila autorizada"},
   window_listener: {COMPLETED: "Escuta de eventos da janela pronta"},
   window_status: {COMPLETED: "Estado da janela consultado"},
   window_maximize: {REQUESTED: "Ajustando janela", COMPLETED: "Janela ajustada"},
@@ -85,12 +96,34 @@ const stageDetails = {
 };
 const states = { start: "INICIANDO", ok: "OK", pending: "AGUARDANDO", error: "FALHA", missing: "PENDENTE" };
 const number = value => Number(value).toLocaleString("pt-BR");
+const detailLabels={timeout_ms:"Limite de espera (ms)",verbose_timing:"Medição detalhada",pid:"PID",offset:"Posição inicial",length:"Limite de leitura",wait_for_prompt:"Aguardar prompt",isUrl:"Consulta de URL",depth:"Profundidade",mode:"Modo",expected_replacements:"Substituições esperadas",maxResults:"Limite de resultados",contextLines:"Linhas de contexto",ignoreCase:"Ignorar maiúsculas",includeHidden:"Incluir ocultos",earlyTermination:"Encerrar busca cedo",literalSearch:"Busca literal",searchType:"Tipo de busca",key:"Configuração",display_id:"Monitor",state:"Estado",x:"Posição X",y:"Posição Y",element_index:"Controle identificado",action:"Ação",file_count:"Quantidade de arquivos",content_bytes:"Tamanho do conteúdo (bytes)",success:"Retorno local",content_items:"Itens retornados",waitLimitMs:"Limite de espera (ms)",shownLines:"Linhas exibidas",totalLines:"Total de linhas",exitCode:"Código de saída",waitCapped:"Espera limitada",truncated:"Saída limitada",status:"Estado do processo",fileReadLineLimit:"Limite de leitura",fileWriteLineLimit:"Limite de escrita",verified:"Efeito comprovado"};
+const detailEnums={rewrite:"Substituir",append:"Acrescentar",files:"Arquivos",content:"Conteúdo",fileReadLineLimit:"Limite de leitura",fileWriteLineLimit:"Limite de escrita",working:"Em atividade",idle:"Inativo",click:"Clicar",set_value:"Alterar valor",value_set:"Valor alterado",unverifiable:"Não comprovado",waiting_for_input:"Aguardando entrada",finished:"Encerrado",timeout:"Tempo limite",running:"Em execução"};
+export function presentLiveDetails(details){
+  if(!details||typeof details!=="object"||Array.isArray(details))return [];
+  const rows=[];
+  if(["ChatGPT (cliente autenticado)","Cliente autenticado"].includes(details.requester))rows.push({label:"Solicitante",value:details.requester});
+  if(details.device==="Este dispositivo autorizado")rows.push({label:"Dispositivo",value:details.device});
+  for(const [section,title] of [["parameters","Entrada"],["result","Retorno"]]){
+    const fields=details[section];if(!fields||typeof fields!=="object"||Array.isArray(fields))continue;
+    for(const [key,value] of Object.entries(fields)){
+      if(!Object.hasOwn(detailLabels,key))continue;
+      let formatted=null;
+      if(typeof value==="boolean")formatted=value?"Sim":"Não";
+      else if(Number.isSafeInteger(value)&&Math.abs(value)<=4294967295)formatted=number(value);
+      else if(typeof value==="string"&&Object.hasOwn(detailEnums,value))formatted=detailEnums[value];
+      if(formatted!==null)rows.push({label:`${title} · ${detailLabels[key]}`,value:formatted});
+    }
+  }
+  return rows.slice(0,24);
+}
+const eventIcons={EXACT_CALL_RECEIVED:"🔧",EXACT_CLAIM_VERIFIED:"🔑",EXACT_PERSISTENT_SIGNAL_CONSENT_VERIFIED:"🔑",EXACT_EXECUTION_STARTED:"▶️",EXACT_EXECUTION_MS:"📥",EXACT_EXECUTION_FAILED_MS:"❌",EXACT_TERMINAL_ACKNOWLEDGED:"📋",EXACT_TERMINAL_FAILURE_ACKNOWLEDGED:"❌",EXACT_VISUAL_EFFECT_UNVERIFIABLE:"⚠️",EXACT_CALL_DENIED:"🚫",REMOTE_TERMINAL_RECEIPT_UNCERTAIN:"⚠️",CONNECTING:"🔄",SUBSCRIBED:"🟢",CHANNEL_ERROR:"❌",TIMED_OUT:"⚠️",CLOSED:"🔴",DEVICE_HEARTBEAT_VERIFIED:"🔗"};
 function matchDiagnostic(message) {
   if (typeof message !== "string") return null;
-  const match = message.match(/\bAGENT_DIAG\s+stage=([a-z0-9_]+)\s+state=([a-z]+)(?:\s+code=([A-Z0-9_]+))?(?:\s+operation=([a-z0-9_]+))?/i);
+  const match = message.match(/^(?:\[TAURI\]\s+)?AGENT_DIAG\s+stage=([a-z0-9_]{1,64})\s+state=([a-z]{1,16})(?:\s+code=([A-Z0-9_]{1,80}))?(?:\s+operation=([a-z0-9_]{1,64}))?(?:\s+call=\d{1,20})?(?:\s+count=\d{1,20})?$/i);
   if (!match) return null;
   const countMatch = message.match(/\bcount=(\d+)\b/);
-  return { stage: match[1], state: match[2], code: match[3], operation: match[4], count: countMatch ? Number(countMatch[1]) : null };
+  const callMatch = message.match(/\bcall=(\d+)\b/);
+  return { stage: match[1], state: match[2], code: match[3], operation: match[4], count: countMatch ? Number(countMatch[1]) : null, call: callMatch ? Number(callMatch[1]) : null };
 }
 export function liveMotorTotal(events) {
   for (let index=events.length-1; index>=0; index--) {
@@ -102,17 +135,31 @@ export function liveMotorTotal(events) {
 export function presentLiveDiagnostic(message,total) {
   const event=matchDiagnostic(message);
   if (!event) return null;
-  const { stage,state,code,operation,count }=event;
+  const { stage,state,code,operation,count,call }=event;
   const entry=steps[code];
   const component=entry?.[0] || stageNames[stage] || stage.replaceAll("_"," ");
   let detail=stageDetails[stage]?.[code] || entry?.[1] || (operation==="refresh" ? "Renovação da sessão" : null) || (code==="HTTP_2XX" ? "Resposta HTTPS confirmada" : code) || "Etapa do componente";
+  if (stage==="exact_call" && Number.isSafeInteger(call) && call>0 && operation) {
+    if (code==="EXACT_EXECUTION_MS" && operation==="start_process") detail="Inicialização do processo concluída; o processo pode continuar ativo";
+    if (code==="EXACT_EXECUTION_MS" && operation==="read_process_output") detail="Leitura da saída concluída; a sessão pode continuar ativa";
+    detail=`#${call} · ${operation} · ${detail}`;
+  }
   if (code==="MOTOR_VERIFY_TOTAL_FILES" && count!==null) detail += " · " + number(count) + " arquivos";
   else if (code==="MOTOR_FILES_VERIFIED" && count!==null) detail += " · " + number(count) + (Number.isSafeInteger(total)&&total>=count ? "/" + number(total) + " (" + Math.floor(count/total*100) + "%)" : "");
   else if (code==="MOTOR_INTEGRITY_VERIFIED" && count!==null) detail += " · " + number(count) + " arquivos";
-  else if (["MOTOR_VERIFY_ELAPSED_MS", "EXACT_EXECUTION_MS", "EXACT_EXECUTION_FAILED_MS"].includes(code) && count!==null) detail += " · " + number(count) + " ms";
+  else if (["MOTOR_VERIFY_ELAPSED_MS", "EXACT_EXECUTION_MS", "EXACT_EXECUTION_FAILED_MS", "EXACT_TERMINAL_ACKNOWLEDGED", "EXACT_TERMINAL_FAILURE_ACKNOWLEDGED", "REMOTE_TERMINAL_RECEIPT_UNCERTAIN"].includes(code) && count!==null) detail += " · " + number(count) + " ms";
   else if (code==="MOTOR_CHILD_STARTED_PID" && count!==null) detail += " · PID " + count;
   else if (code==="MCP_TOOLS_LIST_VERIFIED" && count!==null) detail += " · " + number(count) + " ferramentas";
   else if (code==="OVERLAYS_READY" && count!==null) detail += " · " + number(count) + " monitores";
   else if (count!==null) detail += " · " + number(count);
-  return { component, status: code==="MOTOR_FILES_VERIFIED" && state==="pending" ? "VERIFICANDO" : states[state] || state.toUpperCase(), detail, code };
+  return { component, status: code==="EXACT_CALL_DENIED" ? "NEGADA" : code==="EXACT_VISUAL_EFFECT_UNVERIFIABLE" ? "NÃO COMPROVADO" : code==="MOTOR_FILES_VERIFIED" && state==="pending" ? "VERIFICANDO" : states[state] || state.toUpperCase(), detail, code, icon:eventIcons[code]||null };
+}
+
+/** Live call metadata is visible only in its owning diagnostic generation. */
+export function diagnosticAllowedForGeneration(event, generation) {
+  if (!event || typeof event.message !== "string") return false;
+  const toolCall = /(?:^|\s)stage=exact_call(?:\s|$)/.test(event.message);
+  if (event.generation === undefined) return !toolCall;
+  return Number.isSafeInteger(generation) && generation > 0 &&
+    Number.isSafeInteger(event.generation) && event.generation === generation;
 }

@@ -278,7 +278,7 @@ export function RemoteAgentLogin() {
   // Same private Broadcast topic/event used by the existing Commander.
   // The native session owner remains responsible for login and token renewal.
   // This subscription receives notifications only; it does not grant tool access.
-  const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void, onPresence?: (state: DevicePresenceState) => void): (() => void) => {
+  const subscribeRealtime = useCallback((deviceId: string, report: RealtimeStateListener, onProbe?: () => void, onPresence?: (state: DevicePresenceState) => void, onQueueWake?: () => void): (() => void) => {
     realtimeStop.current?.();
     let active = true;
     let client: RealtimeClient | null = null;
@@ -372,8 +372,12 @@ export function RemoteAgentLogin() {
             reportPresence(own.some(meta => meta.device_id === deviceId) ? "PRESENT" : "ABSENT");
           })
           .on("broadcast", { event: "new_call" }, ({ payload }) => {
-            if (active && payload?.device_id === deviceId && typeof payload?.call_id === "string")
+            if (active && lastState === "SUBSCRIBED" && payload?.device_id === deviceId && typeof payload?.call_id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(payload.call_id)) {
               void recordDiagnostic("realtime-broadcast", "ok", "EVENT_RECEIVED");
+              // Notification is a wake only. Native status fetch and its signed
+              // reservation/claim journal remain the sole execution authority.
+              onQueueWake?.();
+            }
           })
           .on("broadcast", { event: "diagnostic_probe" }, ({ payload }) => {
             if (active && lastState === "SUBSCRIBED" && payload?.device_id === deviceId &&
@@ -385,6 +389,7 @@ export function RemoteAgentLogin() {
             }
           })
           .subscribe((state) => {
+            const rejoined = state === "SUBSCRIBED" && lastState !== "SUBSCRIBED";
             emit(state);
             if (!active) return;
             if (state !== "SUBSCRIBED") {
@@ -392,6 +397,7 @@ export function RemoteAgentLogin() {
               reportPresence("UNKNOWN");
               return;
             }
+            if (rejoined) onQueueWake?.();
             // Track once on channel join/rejoin, not on a polling interval.
             // Inherit the fork cooldown after an error so Presence cannot create a reconnect storm.
             if (presencePending || performance.now() < nextPresenceAttemptAt) return;
@@ -480,8 +486,8 @@ export function RemoteAgentLogin() {
         : Promise.reject(new Error("AUTORIZACAO_REQUER_TAURI_E_COFRE_NATIVO")),
       recordDiagnostic,
       getLiveLogs: () => native
-        ? invoke<Array<{ sequence: number; at: number; level: string; message: string } | string>>("recent_remote_bridge_logs")
-        : Promise.resolve([]),
+        ? invoke<{ generation: number | null; events: Array<{ sequence: number; at: number; level: string; message: string; generation?: number }> }>("recent_remote_bridge_logs")
+        : Promise.resolve({ generation: null, events: [] }),
       openCockpit: async () => {
         if (native) {
           // URL fixa; Explorer abre no navegador padrao, sem segundo WebView.

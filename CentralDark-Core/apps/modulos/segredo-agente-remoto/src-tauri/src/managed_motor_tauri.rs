@@ -20,7 +20,7 @@ use tauri::Manager;
 const MANIFEST_SHA256: &str = "02406abc00d012f81e53a1b88b4c3d94bc878c510a88ed8e382d581b8b44e021";
 // C13 must pin the exact independently packaged motor and file count before enabling the protocol.
 const C13_NATIVE_PACKAGE: Option<(&str, usize)> = Some((
-    "bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f",
+    "90c10d20bcd14f98ca6bd7c934773b890f0e4e335bbe6d81bc72bd404475953e",
     21257,
 ));
 // A01/R2: exact manifest, isolated Windows Sandbox lifecycle PASS (PR #2236, receipt 7715468037).
@@ -951,9 +951,18 @@ pub(crate) fn managed_exact_preflight(
     }
     result
 }
+fn current_visual_deadline() -> Result<u64, String> {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis().min(u64::MAX as u128) as u64)
+        .map_err(|_| "NATIVE_CLOCK_INVALID".to_owned())
+}
+
 pub(crate) fn managed_exact_dispatch(
     dispatch: &crate::remote_tool_policy::NativeDispatch,
+    app: &tauri::AppHandle,
 ) -> Result<(Value, MotorIncarnation), String> {
+    let is_visual_dispatch = matches!(dispatch.receipt()["tool"].as_str(),Some("list_monitors"|"list_windows"|"get_window_state"|"capture_window"|"set_halo_state"|"move_agent_cursor"|"interact_with_window"));
     let mut state = MOTOR.lock().map_err(|_| "MOTOR_LOCK_FAILED")?;
     if status_locked(&mut state)["state"] != "MOTOR_LOCAL_READY" {
         return Err("MOTOR_RPC_NOT_READY".into());
@@ -981,6 +990,17 @@ pub(crate) fn managed_exact_dispatch(
             &json!({"jsonrpc":"2.0","id":id,"method":"tools/call","params":{"name":receipt["tool"],"arguments":dispatch.args(),"_meta":{"centraldarkNativeReceipt":wire}}}),
         )?;
         let (response, _) = read_response(&rpc.rx, id)?;
+        if is_visual_dispatch {
+            if response.get("error").is_some() {
+                return Err("NATIVE_VISUAL_HANDOFF_UNVERIFIED".into());
+            }
+            channel.verify_parent_visual_dispatch(&response["result"], &wire, dispatch, current_visual_deadline()?)?;
+            // The private ack never enters a tool result, even on failure.
+            return Ok::<(Value, MotorIncarnation), String>((Value::Null, incarnation));
+        }
+        if response["result"]["_meta"].get("centraldarkParentMonitorDispatch").is_some() || response["result"]["_meta"].get("centraldarkParentVisualDispatch").is_some() {
+            return Err("NATIVE_VISUAL_HANDOFF_UNEXPECTED".into());
+        }
         Ok::<(Value, MotorIncarnation), String>((response["result"].clone(), incarnation))
     })();
     if result
@@ -991,7 +1011,129 @@ pub(crate) fn managed_exact_dispatch(
         state.receipt = None;
         state.failed = true;
     }
+    drop(state);
+    if is_visual_dispatch {
+        let (_, incarnation) = result?;
+        let receipt_deadline = dispatch.receipt()["deadline"].as_u64().ok_or("NATIVE_VISUAL_HANDOFF_BINDING_INVALID")?;
+        let deadline=if matches!(dispatch.receipt()["tool"].as_str(),Some("set_halo_state"|"move_agent_cursor"|"interact_with_window")){
+            receipt_deadline.min(dispatch.receipt()["approval"]["expires_at"].as_u64().ok_or("NATIVE_VISUAL_EFFECT_APPROVAL_REQUIRED")?)
+        }else{receipt_deadline};
+        if managed_current_incarnation() != Some(incarnation) || current_visual_deadline()? >= deadline {
+            return Err("NATIVE_VISUAL_HANDOFF_STALE".into());
+        }
+        #[cfg(windows)]
+        {
+            use crate::halo_focus::{visual_monitor_snapshot,visual_window_snapshot,execute_visual_window_read,execute_visual_cursor_effect,execute_visual_interaction,VisualCuaRead};
+            let tool=dispatch.receipt()["tool"].as_str().ok_or("NATIVE_VISUAL_HANDOFF_BINDING_INVALID")?;
+            let value=match tool {
+                "list_monitors"=>{
+                    let rows=visual_monitor_snapshot(app)?;
+                    with_current_visual_channel(incarnation,|_|{
+                        if current_visual_deadline()? >= deadline{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                        let text=serde_json::to_string(&json!({"monitors":rows})).map_err(|_|"NATIVE_VISUAL_PROJECTION_FAILED")?;
+                        Ok(json!({"content":[{"type":"text","text":text}]}))
+                    })?
+                }
+                "list_windows"=>{
+                    let display=dispatch.args()["display_id"].as_u64().filter(|id|(1..=99).contains(id)).ok_or("NATIVE_VISUAL_HANDOFF_BINDING_INVALID")? as u32;
+                    let windows=visual_window_snapshot(app,display)?;
+                    with_current_visual_channel(incarnation,|channel|{
+                        let now=current_visual_deadline()?;
+                        if now>=deadline{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                        let mut rows=Vec::with_capacity(windows.len());
+                        for window in &windows{
+                            let target=window.token_target();
+                            let token=channel.mint_visual_window_token(dispatch,target,now)?;
+                            let mut row=serde_json::to_value(window).map_err(|_|"NATIVE_VISUAL_PROJECTION_FAILED")?;
+                            row["window_token"]=json!(token);
+                            rows.push(row);
+                        }
+                        if current_visual_deadline()? >= deadline{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                        let text=serde_json::to_string(&json!({"windows":rows})).map_err(|_|"NATIVE_VISUAL_PROJECTION_FAILED")?;
+                        if text.len()>350_000{return Err("NATIVE_VISUAL_PROJECTION_LIMIT".into());}
+                        Ok(json!({"content":[{"type":"text","text":text}]}))
+                    })?
+                }
+                "get_window_state"|"capture_window"=>{
+                    let token=dispatch.args()["window_token"].as_str().ok_or("NATIVE_VISUAL_WINDOW_TOKEN_INVALID")?;
+                    let (target,session)=with_current_visual_channel(incarnation,|channel|{
+                        let now=current_visual_deadline()?;
+                        Ok((channel.verify_visual_window_token(dispatch,token,now)?,channel.visual_cua_session(dispatch,token,now)?))
+                    })?;
+                    let now=current_visual_deadline()?;
+                    if now>=deadline{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                    let timeout=std::time::Instant::now()+Duration::from_millis((deadline-now).min(15_000));
+                    let kind=if tool=="capture_window"{VisualCuaRead::Capture}else{VisualCuaRead::Tree};
+                    let output=execute_visual_window_read(app,&target,&session,kind,timeout)?;
+                    with_current_visual_channel(incarnation,|channel|{
+                        let now=current_visual_deadline()?;
+                        if now>=deadline||channel.verify_visual_window_token(dispatch,token,now)?!=target{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                        Ok(output)
+                    })?
+                }
+                "set_halo_state"|"move_agent_cursor"|"interact_with_window"=>{
+                    if !crate::remote_tool_policy::visual_effect_arguments(tool,dispatch.args()){return Err("NATIVE_VISUAL_EFFECT_ARGS_INVALID".into());}
+                    let token=dispatch.args()["window_token"].as_str().ok_or("NATIVE_VISUAL_WINDOW_TOKEN_INVALID")?;
+                    let (target,session)=with_current_visual_channel(incarnation,|channel|{
+                        let now=current_visual_deadline()?;
+                        Ok((channel.verify_visual_window_token(dispatch,token,now)?,channel.visual_cua_session(dispatch,token,now)?))
+                    })?;
+                    let now=current_visual_deadline()?;
+                    if now>=deadline{return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+                    let timeout=std::time::Instant::now()+Duration::from_millis((deadline-now).min(15_000));
+                    // The already-authorized operation owns its own visual signal.
+                    // Reuse the native Halo; do not request a second tool call,
+                    // retarget foreground or interrupt another Halo owner.
+                    let signal=if tool=="set_halo_state"{false}else{
+                        crate::execute_visual_halo_effect(app,&target,&session,&json!({"state":"working"}),timeout)
+                            .ok().and_then(|v|v["content"][0]["text"].as_str().and_then(|s|serde_json::from_str::<Value>(s).ok()))
+                            .is_some_and(|v|v["verified"]==true)
+                    };
+                    let outcome=match tool {
+                        "set_halo_state"=>crate::execute_visual_halo_effect(app,&target,&session,dispatch.args(),timeout),
+                        "move_agent_cursor"=>execute_visual_cursor_effect(app,&target,&session,dispatch.args(),timeout),
+                        "interact_with_window"=>execute_visual_interaction(app,&target,&session,dispatch.args(),timeout),
+                        _=>Err("NATIVE_VISUAL_HANDOFF_UNEXPECTED")
+                    };
+                    if signal{
+                        // Cleanup is scoped to the same recorded owner; a newer
+                        // native event or timeout already supersedes this lease.
+                        if crate::release_visual_halo_for_session(app,&target,&session).is_err(){
+                            crate::logging::diag("exact_call","pending","VISUAL_HALO_CLEANUP_UNCERTAIN");
+                        }
+                    }
+                    let output=outcome?;
+                    with_current_visual_channel(incarnation,|channel|{
+                        let now=current_visual_deadline()?;
+                        if now>=deadline||channel.verify_visual_window_token(dispatch,token,now)?!=target{return Err("NATIVE_VISUAL_EFFECT_OUTCOME_UNCERTAIN".into());}
+                        Ok(output)
+                    })?
+                }
+                _=>return Err("NATIVE_VISUAL_HANDOFF_UNEXPECTED".into())
+            };
+            return Ok((value,incarnation));
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = app;
+            return Err("NATIVE_VISUAL_PLATFORM_UNAVAILABLE".into());
+        }
+    }
+
     result
+}
+
+
+
+// Reacquire only for channel-bound operations. The Win32/CUA read runs outside
+// the motor mutex; a changed or busy incarnation cannot publish its result.
+fn with_current_visual_channel<T>(incarnation:MotorIncarnation,body:impl FnOnce(&crate::native_motor_channel::Channel)->Result<T,String>)->Result<T,String>{
+    let mut state=MOTOR.try_lock().map_err(|_|"NATIVE_VISUAL_CHANNEL_BUSY")?;
+    if status_locked(&mut state)["state"]!="MOTOR_LOCAL_READY" {return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+    let live=state.receipt.as_ref().map(|r|MotorIncarnation{generation:r.generation,child_id:r.child_id});
+    if live!=Some(incarnation){return Err("NATIVE_VISUAL_HANDOFF_STALE".into());}
+    let channel=state.rpc.as_ref().and_then(|r|r.channel.as_ref()).ok_or("NATIVE_CHANNEL_UNVERIFIED")?;
+    body(channel)
 }
 
 pub(crate) fn managed_current_incarnation() -> Option<MotorIncarnation> {
@@ -1407,10 +1549,10 @@ mod native_runtime_proof {
         let tools = listed["tools"].as_array().expect("catalog");
         let snapshot = managed_exact_snapshot().expect("verified native policy refresh");
         let exact = snapshot.is_some();
-        assert_eq!(tools.len(), 25);
+        assert_eq!(tools.len(), if exact {32} else {25});
         if let Some(snapshot) = snapshot {
             let signed = snapshot["tool_names"].as_array().unwrap();
-            assert_eq!(signed.len(), 24);
+            assert_eq!(signed.len(), 31);
             let local_names: HashSet<&str> = tools
                 .iter()
                 .map(|tool| tool["name"].as_str().expect("local tool name"))

@@ -3567,6 +3567,7 @@ dependencies = [
  "log",
  "notify",
  "notify-rust",
+ "png 0.17.16",
  "reqwest",
  "ring",
  "serde",

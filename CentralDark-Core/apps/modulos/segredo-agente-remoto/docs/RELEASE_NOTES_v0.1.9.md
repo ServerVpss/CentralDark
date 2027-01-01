@@ -2,7 +2,7 @@
 
 RELEASE_VERSION=0.1.9
 RELEASE_STATUS=DRAFT_NOT_RELEASED
-RELEASE_LAST_UPDATED_UTC=2026-12-31T09:22:41.000Z
+RELEASE_LAST_UPDATED_UTC=2027-01-01T03:05:06.331Z
 SOURCE_MANIFEST_VERSION=0.1.8
 RELEASE_TAG=NOT_CREATED
 RELEASE_INSTALLER=NOT_BUILT
@@ -14,7 +14,7 @@ WINDOWS_TREE_APPDATA_MIGRATION=NOT_IMPLEMENTED
 WINDOWS_TREE_NSIS_DUAL_TEST=NOT_RUN
 WINDOWS_TREE_100_PERCENT_RUNTIME=NOT_PROVEN
 DOC_SCOPE_UPDATED=docs/RELEASE.md,docs/RELEASE_NOTES_v0.1.9.md
-DOC_SCOPE_REVIEW_UTC=2026-11-19T09:06:53.084Z
+DOC_SCOPE_REVIEW_UTC=2027-01-01T03:05:06.331Z
 DOC_SCOPE_REVIEWED_NOOP=CONTRIBUTING.md,CODE_OF_CONDUCT.md,docs/RELEASE_NOTES_v0.1.8.md
 DOC_SCOPE_NOOP_REASON=contributing ja rege o writer, codigo de conduta sem mudanca, notas da release 0.1.8 historicas e congeladas.
 DOC_WRITER_OWNER=centraldark-halo-main (owner existente; metodo self-documentation)
@@ -51,6 +51,12 @@ WORKFLOW_GATE=LOCAL_TEST_REQUIRED_REMOTE_CI_UNKNOWN
 - [ ] Gerar tag e Release oficial, confirmar links/artefatos e so entao marcar RELEASE_STATUS=RELEASED.
 
 ## Historico de atualizacoes desta candidata
+
+- 2027-01-01T03:05:06.331Z: RC3 intermediario normal (PE app asInvoker/setup highestAvailable, uiAccess=false; selo integral e bytes confirmados), sem instalacao, admin persistente nem publicacao; detalhes e hashes abaixo. NEXT_CURSOR=PROVAR_INSTALACAO_E_PAREAMENTO_NO_NOTEBOOK_SEM_AFETAR_CASA.
+
+- 2027-01-01T02:21:01.972Z: baseline NSIS extraido/verificado, delta final de recibo nativo em session_vault.rs e provas 80 Rust, 28 API/MCP, 17 SQL/biblioteca; ver detalhes abaixo. Novo build incremental pendente, nenhuma instalacao ou publicacao.
+
+- 2027-01-01T01:51:56.929Z: C13.8 candidato visual 24 + 7, receita deterministica no owner `scripts/release/managed-motor-c13/`, manifesto final `90c10d20bcd14f98ca6bd7c934773b890f0e4e335bbe6d81bc72bd404475953e`. Recibos locais: selo 21.258/21.258, API+MCP 17/17 e SQL historico 13/13; detalhes e limites no bloco C13.8 abaixo. Nao ha tag, instalacao nem prova dos sete via MCP remoto nesta rodada. NEXT_CURSOR=VALIDAR_RUST_FINAL_NSIS_E_MCP_REMOTO_SEM_REGRESSAO.
 
 - 2026-11-15T04:14:35.517Z: unica arvore Windows TARGET documentada em docs/INSTALLATION.md; writer revisou os 10 documentos pertinentes, registrou CURRENT versus TARGET, NSIS both, dados por usuario e gates de DPAPI/migracao/rollback. Nenhum motor Rust/instalador v0.1.9 foi implementado nem arquivo existente movido. NEXT_CURSOR=NATIVE_RUST_MCP_AND_NONDESTRUCTIVE_MIGRATION_THEN_DUAL_NSIS_TEST.
 
@@ -130,3 +136,39 @@ RECORDED_UTC=2026-12-02T23:37:15.5700077Z
 - Formatacao das 15 fontes Rust alteradas PASS; fixture pairing apos formatacao PASS. Gate global fmt ainda aponta somente ragnarok_cursor.rs preexistente, preservado fora do escopo; nao declarado verde global.
 
 - Compilacao canonica formatada cargo check --locked --offline PASS; duas imagens de notificacao incorporadas iguais ao build nativo. 34 warnings compilador permanecem, clippy nao executado. Nenhuma alteracao do binario/recursos reais, sem NSIS/deploy.
+
+
+## C13.8 — pacote visual nativo e telemetria (candidato de bancada)
+
+RECORDED_UTC=2027-01-01T01:51:56.929Z
+CANDIDATE=0.1.9-DRAFT
+MOTOR_CANDIDATE=C13.8
+MOTOR_BASE_MANIFEST_SHA256=bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f
+MOTOR_CANDIDATE_MANIFEST_SHA256=90c10d20bcd14f98ca6bd7c934773b890f0e4e335bbe6d81bc72bd404475953e
+RELEASE_INSTALLER=NOT_BUILT
+RELEASE_TAG=NOT_CREATED
+
+- Fonte e reproducao: `docs/RELEASE.md`, secao CENTRALDARK_MANAGED_MOTOR_C13, com patch `scripts/release/managed-motor-c13/C13.8-source.patch`, recibos e verificadores existentes. Cinco JS do motor reproduzidos; 21.252 entradas do motor intactas e runtime Node v26.5.1 preservado. Nenhum novo executor ou payload pesado versionado. O motor comercial C13.5 anterior permanece como referencia comprovada; a selagem C13.8 nao demonstra implantacao.
+- Catalogo candidato: quatro leituras (`list_monitors`, `list_windows`, `get_window_state`, `capture_window`) e tres efeitos (`set_halo_state`, `move_agent_cursor`, `interact_with_window`). O par autenticado existente e a cadeia assinada preflight/claim/recibo permanecem; somente os dois sinais visuais podem usar concessao persistente especifica, sem auto-grant. Interacao requer autoridade especifica e nao repete efeito incerto. Captura observa os limites de alvo, formato e tamanho; nenhuma ampliacao automatica de escopos existentes.
+- Contraprovas locais relatadas pelo executor do lote, sem chamada de producao: selo integral 21.258/21.258; API+MCP 17/17; SQL historico 13/13 com definicoes reais capturadas e identidades sinteticas. Fixture PGlite da migracao preservou 24 grants, catalogo 31 ainda pendente de autorizacao, 28 casos negativos e dois sinais.
+- Interface e telemetria: suite de diagnostico 3/3, incluindo geracao e replay tardio; Realtime 3/3; Vite 1.726 modulos. Rust focal de isolamento de logging PASS; suite Rust integral final: 79 PASS, 0 falhas, 3 ignorados, 102,15 s. `cargo build --offline --locked --bin segredo-agente-remoto` exit 0 em 1 min 58 s (perfil debug DEV, nao instalador). Fixture de lifecycle do terminal retornou exit code 7 local, sem aplicativo vivo; nao prova lifecycle em producao.
+- PENDENTE: gates de release/NSIS, extracao e verificador independente, instalacao isolada, rollback, reconexao e sete capacidades pelo cliente MCP remoto autorizado; regressao das 24 e concessoes em producao. Os testes de SQL, efeitos locais e interface nao substituem a contraprova real ponta a ponta. Nenhuma tag, release ou implantacao C13.8 declarada. FIXED_POINT=PENDENTE.
+- NEXT_CURSOR: reconciliar os recibos finais no checkpoint existente `CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md`, validar o mesmo candidato exato e preservar a base comprovada ate o aceite.
+
+ 
+#### C13.8 - refinamento final de telemetria e baseline NSIS
+
+- Baseline NSIS de bancada anterior ao refinamento final: compilacao Release otimizada PASS (6m35s); receita oficial completou em 876,63 s, extracao 7-Zip e verificacao de 21.258/21.258 entradas PASS, selo C13.8 inalterado. Setup SHA-256 `98dbb297cb8d9eba7e0b2e550b6e372b83c28388fd8a1a7a1e4ff9b4574ee89a`, ZIP SHA-256 `a5d904cdf16c5741b7dc185c6db1dfad81fcef5e35de06eaae8e28edcaac9b39`, recibo SHA-256 `17183457a4a96f45299584e07c31293208584312f5342b10c644bdaad85d34e1`, estado INSTALLER_CONTENT_VERIFIED_NOT_INSTALLED. Instalacao e runtime NAO provados. Artefatos preservados como baseline distinto.
+- Delta final estritamente em `src-tauri/src/session_vault.rs` SHA-256 `e6eb7aab1f5636a3a32386845d84024a2f8e0411ef224f51b412245c8744dd26`: recibo `native_dispatch_v1` com tempo real de dispatch medido, aceito apenas para terminal completed/failed e intervalo 0 a 45.000 ms; amostra fora da faixa permanece somente no log local, sem inventar ou truncar metrica persistida. Sem motor novo, tabela duplicada, alteracao de grants ou exposicao de credenciais.
+- Provas de bancada fornecidas pelo owner deste lote: suite Rust final 80 PASS/0 fail/3 ignored, API/MCP 28 aprovadas, SQL/biblioteca de recibos 17/17. O resultado refere-se a fixture e contratos auditados, nao a implantacao. Novo instalador com este delta pendente de build incremental e contraprova de extracao; publicacao, instalacao e sete ferramentas remotas continuam pendentes. NEXT_CURSOR=REBUILD_NSIS_EXACT_NATIVE_RECEIPT_AND_VERIFY; FIXED_POINT=PENDENTE.
+
+ 
+#### C13.8 RC3 intermediario - Windows normal, sem elevacao persistente
+
+- Base canonica do lote: `ServerVpss/CentralDark@e7e70248bbde5108ad093b25f159a6aa97c9acd1`, owner `CentralDark-Core/apps/modulos/segredo-agente-remoto`. A fonte historica do motor e os selos C13/C13.5/C13.8 continuam os mesmos; nenhuma alteracao no catalogo ou na autorizacao por este delta PE. A copia de fonte RC3 apresentou 194 arquivos com readback SHA-256; fonte testada documentada no recibo de bancada, sem copiar payload de 21 mil arquivos nem registrar caminhos locais de desenvolvimento em Git.
+- Dois arquivos do app esclarecem explicitamente sua identidade PE: `src-tauri/build.rs` SHA-256 `834f848bb560c4fffe8d7b98511a31794cab1b88fc04cd50726f18b0a3dec764` e `src-tauri/windows-app-manifest.xml` SHA-256 `debbc886d79228c211ae063f3b1d230b59bb39768c9ff3b574c08c7a10a4ccab`. Manifesto validado por `mt.exe` no EXE bruto e extraido: `asInvoker` e `uiAccess=false`. Setup NSIS `highestAvailable` e `uiAccess=false`, preservando `installMode:"both"`; elevacao eventual do instalador nao implica elevacao permanente do aplicativo. Sem hooks extras, tarefa elevada ou alteracao de UAC.
+- O segundo NSIS de telemetria, anterior ao manifesto explicito, ficou preservado: setup SHA-256 `943efe0ac6121fe3a0d8ddbf2704c539d0c78e0fc68ef2349bc34dee6353b201`; ZIP `ced8cda891639d7d7b11559de7b3415687fff640ee3cba48332c9084a77303cb`; recibo `9232c48cd31204799c90145f52f98b45a4816a2b24db00b4f579a0e50cc97da2`. Verificacao de 21.258 entradas e leitura de retorno PASS, sem instalacao.
+- RC3 oficial candidato v0.1.8: setup SHA-256 `ab90bddad57c21b3befd90ae64810224dc3b91a729819e942843eff7d81c9041`; ZIP `048dd0e888dad3198754f3d549500c08554711b836a94e8722663142bc5f8b7b`; recibo oficial `b20375a718011d4840b4ba3a360e8569f373770cfe5c2457ba9f1b11317a8f4d`, recibo PE complementar `31e2173927bc0040c32f7c3271ba7b8ecd17a8050e965f00219ce84698947b90`. A receita oficial `package-windows.ps1` ficou inalterada. Estado INSTALLER_CONTENT_VERIFIED_NOT_INSTALLED; extracao 7-Zip e verificador integral conferiram 21.258/21.258 entradas, 21.259 arquivos totais, manifesto `90c10d20bcd14f98ca6bd7c934773b890f0e4e335bbe6d81bc72bd404475953e`.
+- Contraprova independente do EXE: 18.491.904 bytes em bruto e extraido, SHA-256 bruto `11e6c213a159c3c1909c17e0c37d5e5d10085006fdf6e9a008c67ae67c95c9dd`, empacotado `ef3e66b09b7d3c162cac6b951e7b1d0aba986c24e901776eb234d6ae1f8f9769`. A unica diferenca sao os tres bytes do token oficial `__TAURI_BUNDLE_TYPE_VAR_UNK` -> `__TAURI_BUNDLE_TYPE_VAR_NSS`, inicio do token no offset 14.250.298. A [fonte Tauri CLI 2.11.4](https://github.com/tauri-apps/tauri/blob/tauri-cli-v2.11.4/crates/tauri-bundler/src/bundle.rs) blob `8c6735bf2da9f7c2f7713a49747db92b3a7bdd24` define essa marcacao e a restauracao do binario bruto. Reproduzindo somente a substituicao em memoria, a comparacao ficou byte a byte identica ao EXE extraido, sem modificar arquivo.
+- Gates: Rust integral 80 PASS/0 falhas/3 ignorados, API/MCP 28 aprovadas, SQL/biblioteca de recibos 17/17 e interface 6/6 na bancada do lote; TypeScript e Vite 1.726 modulos PASS no RC3, compilacao Release otimizada 2m20s (36 warnings; nao se afirma clippy verde), receita build+extração 576,37 s. A primeira tentativa com raiz app e motor em volumes distintos falhou na resolucao de recurso Tauri; retomada isolada no mesmo volume do motor passou. Os originais dos dois candidatos anteriores e configuracoes de build ficaram intactos/restaurados.
+- Limites: RC3 intermediario entregue para prova normal no notebook separado; instalacao real, login/pareamento, reboot/reconexao, revogacao, desinstalacao/rollback e 7/7 novas capacidades remotas ainda precisam de provas correspondentes. Administracao persistente nao implementada nem declarada funcional; nenhuma tarefa elevada de logon foi criada. O v0.1.9 continua DRAFT, sem tag ou Release publicada; a versao dos manifests permanece v0.1.8. NEXT_CURSOR=PROVAR_INSTALACAO_E_PAREAMENTO_NO_NOTEBOOK_SEM_AFETAR_CASA; FIXED_POINT=PENDENTE.

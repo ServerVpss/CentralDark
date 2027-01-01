@@ -16,7 +16,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
-import { liveMotorTotal, presentLiveDiagnostic } from './remoteLiveDiagnostic.mjs';
+import { liveMotorTotal, presentLiveDiagnostic, presentLiveDetails, diagnosticAllowedForGeneration } from './remoteLiveDiagnostic.mjs';
+import { createQueueWake } from './remoteQueueWake.mjs';
 import "./BridgePanel.css";
 import NativeConversation from "./NativeConversation";
 
@@ -52,6 +53,10 @@ function pairingMessagePtBr(state) {
     default: return "Pareamento ainda não confirmado";
   }
 }
+
+const remoteActionLabels={write_file:"Escrever arquivo",edit_block:"Editar conteúdo",move_file:"Mover arquivo",create_directory:"Criar pasta",write_pdf:"Exportar PDF",start_process:"Iniciar processo",interact_with_process:"Enviar entrada ao terminal",force_terminate:"Encerrar processo",kill_process:"Encerrar processo",stop_search:"Parar busca",set_config_value:"Alterar configuração",interact_with_window:"Interagir com janela"};
+const remoteFieldLabels={path:"Arquivo ou pasta",file_path:"Arquivo",source:"Origem",destination:"Destino",command:"Comando",input:"Entrada",pid:"Processo (PID)",key:"Configuração",value:"Valor",content:"Conteúdo",action:"Ação",element_index:"Controle da janela",snapshot_id:"Referência da leitura",window_token:"Referência da janela"};
+const exactActionText=value=>(typeof value==="string"?value:JSON.stringify(value,null,2)??String(value)).replace(/[\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"));
 
 function realtimeMessagePtBr(state) {
   switch (state) {
@@ -299,6 +304,7 @@ export default function BridgePanel({ centralDark }) {
   const [auth, setAuth] = useState({ authenticated: false, checking: true });
   const [loading, setLoading] = useState(true);
   const refreshInFlight = useRef(null);
+  const queueRefresh = useRef(null);
   const lastMotorEvent = useRef("");
   const lastHeartbeatEvent = useRef("");
   const lastAvailabilityEvent = useRef("");
@@ -347,17 +353,18 @@ export default function BridgePanel({ centralDark }) {
     }
   }, []);
 
-  const appendLiveEvent = useCallback((level, message, at = Date.now(), id = globalThis.crypto.randomUUID()) => {
+  const followLiveLog = useRef(true);
+  const appendLiveEvent = useCallback((level, message, at = Date.now(), id = globalThis.crypto.randomUUID(), details = [], generation = undefined) => {
     setLiveEvents((previous) => previous.some(event => event.id === id) ? previous : [
       ...previous,
-      { id, at, level, message },
+      { id, at, level, message, details, generation },
     ].sort((a, b) => a.at - b.at).slice(-200));
   }, []);
 
   // Mesmo contrato da sidebar: captura o ponteiro, mede o delta e só persiste ao soltar.
   useLayoutEffect(() => {
     const feed = liveLogFeedRef.current;
-    if (!feed) return undefined;
+    if (!feed || !followLiveLog.current) return undefined;
     const scrollToLatest = () => { feed.scrollTop = feed.scrollHeight; };
     scrollToLatest();
     const frame = window.requestAnimationFrame(scrollToLatest);
@@ -420,14 +427,26 @@ export default function BridgePanel({ centralDark }) {
   useEffect(() => {
     if (!centralDark.isNative) return undefined;
     let active = true;
+    let generation = null;
+    let ready = false;
+    const pending = [];
     const receive = (payload) => {
       const event = typeof payload === "string" ? { message: payload } : payload;
       if (!event || typeof event.message !== "string") return;
+      if (event.generation !== undefined) {
+        if (!ready) { if (pending.length < 200) pending.push(event); return; }
+      }
+      if (!diagnosticAllowedForGeneration(event, generation)) return;
+      // The existing native channel exposes structured diagnostics only.
+      // Never render arbitrary raw tool output or an unrecognized payload.
+      if (!presentLiveDiagnostic(event.message,null)) return;
       appendLiveEvent(
-        ["ok", "warn", "error"].includes(event.level) ? event.level : "info",
+        /(?:^|\s)state=pending(?:\s|$)/.test(event.message) ? "warn" : ["ok", "warn", "error"].includes(event.level) ? event.level : "info",
         event.message,
         Number.isFinite(event.at) && event.at > 0 ? event.at : Date.now(),
         Number.isSafeInteger(event.sequence) ? "native-" + event.sequence : undefined,
+        presentLiveDetails(event.details),
+        event.generation,
       );
     };
     // Subscribe before replaying the bounded native history, preserving source time
@@ -437,8 +456,13 @@ export default function BridgePanel({ centralDark }) {
     });
     void unlisten.then(() => {
       if (active && typeof centralDark.getLiveLogs === "function") {
-        return centralDark.getLiveLogs().then((lines) => {
-          if (active && Array.isArray(lines)) lines.forEach(receive);
+        return centralDark.getLiveLogs().then((snapshot) => {
+          if (!active || !snapshot || !Array.isArray(snapshot.events)) return;
+          generation = Number.isSafeInteger(snapshot.generation) ? snapshot.generation : null;
+          ready = true;
+          setLiveEvents(previous => previous.filter(item => diagnosticAllowedForGeneration(item, generation)));
+          snapshot.events.forEach(receive);
+          pending.splice(0).forEach(receive);
         });
       }
     }).catch(() => undefined);
@@ -513,6 +537,7 @@ export default function BridgePanel({ centralDark }) {
     try { return await task; }
     finally { if (refreshInFlight.current === task) refreshInFlight.current = null; }
   }, [centralDark, appendLiveEvent, auth.authenticated]);
+  useEffect(() => { queueRefresh.current = refresh; }, [refresh]);
 
   useEffect(() => {
     let live = true;
@@ -551,6 +576,7 @@ export default function BridgePanel({ centralDark }) {
    */
   async function logout() {
     await centralDark.logout();
+    setLiveEvents([]);
     setStatus(initialState);
     setAuth({ authenticated: false, checking: false });
   }
@@ -646,6 +672,7 @@ export default function BridgePanel({ centralDark }) {
     if (!realtimeScope) return;
     let active = true;
     let previous = "";
+    const wakeQueue=createQueueWake(()=>active,()=>refreshInFlight.current,()=>queueRefresh.current?.());
     const stop = realtimeScope.subscribe(realtimeScope.deviceId, (state) => {
       if (!active) return;
       setRealtimeSnapshot((current) => applyRealtimeState(current, realtimeScope, state));
@@ -659,7 +686,7 @@ export default function BridgePanel({ centralDark }) {
       appendLiveEvent("ok", "Notificação de teste recebida.");
     }, (presence) => {
       if (active) setRealtimeSnapshot((current) => applyRealtimePresence(current, realtimeScope, presence));
-    });
+    }, wakeQueue);
     return () => { active = false; stop(); };
   }, [realtimeScope, appendLiveEvent]);
   const broadcastLabel = pairingVerified && realtimeState === "SUBSCRIBED"
@@ -806,9 +833,11 @@ export default function BridgePanel({ centralDark }) {
       {pairingVerified && status.pairing?.exactToolset?.pendingAction && (
         <div className="pairing-options" role="dialog" aria-modal="true" aria-label="Confirmar ação remota">
           <div>
-            <strong>Confirmar ação remota: {status.pairing.exactToolset.pendingAction.tool}</strong>
-            <p>Esta ação pode modificar ou executar algo neste computador. Confira os argumentos exatos antes de autorizar uma única vez.</p>
-            <pre style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:220,overflowY:"auto"}}>{JSON.stringify(status.pairing.exactToolset.pendingAction.arguments,null,2).replace(/[\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4,"0"))}</pre>
+            <strong>{remoteActionLabels[status.pairing.exactToolset.pendingAction.tool] || status.pairing.exactToolset.pendingAction.tool}</strong>
+            <p>Esta ação modifica ou executa algo neste computador. Confira os detalhes antes de autorizar.</p>
+            <dl style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",maxHeight:220,overflowY:"auto"}}>
+              {Object.entries(status.pairing.exactToolset.pendingAction.arguments || {}).map(([name,value])=><div key={name}><dt>{remoteFieldLabels[name] || name}</dt><dd>{exactActionText(value)}</dd></div>)}
+            </dl>
           </div>
           <div className="pairing-option-buttons">
             {[false,true].map(approve => <button key={String(approve)} type="button" disabled={action?.state==="running"} onClick={() => {
@@ -912,7 +941,7 @@ export default function BridgePanel({ centralDark }) {
           <div><span className={"live-dot " + (monitoringActive && motorReady ? "online cd-port-dot--pass" : "idle")} aria-hidden="true" /><strong>Execução ao vivo</strong></div>
           <small>{"Saude do motor por verificacao"} · {broadcastLabel} · {presenceLabel}</small>
         </div>
-        <div ref={liveLogFeedRef} className="live-log-feed" role="log" aria-live="polite">
+        <div ref={liveLogFeedRef} className="live-log-feed" role="log" aria-live="polite" onScroll={event=>{const f=event.currentTarget;followLiveLog.current=f.scrollHeight-f.clientHeight-f.scrollTop<48;}}>
           {liveEvents.length === 0 ? (
             <div className="live-log-empty">Aguardando a primeira leitura do motor local…</div>
           ) : liveEvents.map((event) => {
@@ -920,9 +949,10 @@ export default function BridgePanel({ centralDark }) {
             return (
               <div className={`live-log-row ${event.level}`} key={event.id}>
                 <time>{new Date(event.at).toLocaleTimeString("pt-BR")}</time>
-                <span title={diagnostic ? event.message : undefined}>
-                  {diagnostic ? <><strong>{diagnostic.component}</strong> · [{diagnostic.status}] {diagnostic.detail}</> : event.message}
-                </span>
+                <div>
+                  <span>{diagnostic ? <>{diagnostic.icon&&<span aria-hidden="true">{diagnostic.icon} </span>}<strong>{diagnostic.component}</strong> · [{diagnostic.status}] {diagnostic.detail}</> : event.message}</span>
+                  {event.details?.length>0&&<details onToggle={e=>{if(e.currentTarget.open)followLiveLog.current=false;}}><summary>Detalhes permitidos</summary><dl>{event.details.map((field,index)=><div key={index}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl></details>}
+                </div>
               </div>
             );
           })}

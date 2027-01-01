@@ -477,6 +477,12 @@ button {
 .live-log-row.ok span { color: #aaf0b9; }
 .live-log-row.warn span { color: var(--gold-soft); }
 .live-log-row.error span { color: #ffb2ac; }
+.live-log-row details { margin-top: 4px; color: var(--muted); }
+.live-log-row summary { cursor: pointer; width: fit-content; }
+.live-log-row summary:focus-visible { outline: 1px solid var(--gold-soft); outline-offset: 3px; border-radius: 3px; }
+.live-log-row details dl { margin: 6px 0 2px; display: grid; gap: 3px; }
+.live-log-row details dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.live-log-row details dd { margin: 0; overflow-wrap: anywhere; }
 .live-log-empty { padding: 21px 14px; color: var(--muted); }
 @media (max-width: 520px) {
   .live-log-row { grid-template-columns: 1fr; gap: 2px; }

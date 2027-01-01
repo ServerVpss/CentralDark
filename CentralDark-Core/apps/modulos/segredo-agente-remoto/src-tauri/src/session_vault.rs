@@ -3,6 +3,7 @@
 //! Stores only a Supabase session; NEVER a password or service-role credential.
 use serde_json::Value;
 use std::{fs, path::PathBuf};
+static LIVE_SESSION_TRANSITION: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[cfg(windows)]
 mod dpapi {
@@ -256,6 +257,7 @@ pub(crate) fn save_agent_session(
     session: Value,
 ) -> Result<(), String> {
     require_control_window(&window)?;
+    let _transition=LIVE_SESSION_TRANSITION.lock().map_err(|_|"SESSION_TRANSITION_LOCK_FAILED")?;
     if !valid_session(&session) {
         crate::logging::diag("vault", "error", "INVALID_SUPABASE_SESSION");
         return Err("INVALID_SUPABASE_SESSION".into());
@@ -281,6 +283,7 @@ pub(crate) fn save_agent_session(
             let _ = fs::remove_file(&tmp);
             return Err("SESSION_ATOMIC_RENAME_FAILED".into());
         }
+        crate::logging::bind_diagnostic_owner(session.pointer("/user/id").and_then(Value::as_str));
         crate::logging::diag("vault", "ok", "SESSION_DPAPI_SAVED");
         Ok(())
     }
@@ -292,8 +295,10 @@ pub(crate) fn save_agent_session(
 #[tauri::command]
 pub(crate) fn load_agent_session(window: tauri::WebviewWindow) -> Result<Option<Value>, String> {
     require_control_window(&window)?;
+    let _transition=LIVE_SESSION_TRANSITION.lock().map_err(|_|"SESSION_TRANSITION_LOCK_FAILED")?;
     let file = session_file()?;
     if !file.exists() {
+        crate::logging::bind_diagnostic_owner(None);
         crate::logging::diag_transition("vault", "missing", "SESSION_NOT_FOUND");
         return Ok(None);
     }
@@ -312,6 +317,7 @@ pub(crate) fn load_agent_session(window: tauri::WebviewWindow) -> Result<Option<
             crate::logging::diag("vault", "error", "INVALID_SUPABASE_SESSION");
             return Err("INVALID_SUPABASE_SESSION".into());
         }
+        crate::logging::bind_diagnostic_owner(session.pointer("/user/id").and_then(Value::as_str));
         crate::logging::diag_transition("vault", "ok", "SESSION_DPAPI_LOADED");
         Ok(Some(session))
     }
@@ -322,12 +328,14 @@ pub(crate) fn load_agent_session(window: tauri::WebviewWindow) -> Result<Option<
 #[tauri::command]
 pub(crate) fn clear_agent_session(window: tauri::WebviewWindow) -> Result<(), String> {
     require_control_window(&window)?;
+    let _transition=LIVE_SESSION_TRANSITION.lock().map_err(|_|"SESSION_TRANSITION_LOCK_FAILED")?;
     let file = session_file()?;
     if file.exists() {
         fs::remove_file(file).map_err(|_| "SESSION_CLEAR_FAILED")?;
     }
     #[cfg(debug_assertions)]
     crate::dev_pairing::hide_code();
+    crate::logging::bind_diagnostic_owner(None);
     crate::logging::diag("vault", "ok", "SESSION_SIGNED_OUT");
     Ok(())
 }
@@ -956,10 +964,10 @@ async fn device_post(route: &str, value: &Value, bearer: Option<&str>) -> Result
 #[tauri::command]
 pub(crate) fn recent_remote_bridge_logs(
     window: tauri::WebviewWindow,
-) -> Result<Vec<Value>, String> {
+) -> Result<Value, String> {
     require_control_window(&window)?;
-    let _ = native_owner(&window)?;
-    Ok(crate::logging::recent_diagnostics())
+    let owner = native_owner(&window)?;
+    Ok(crate::logging::recent_diagnostics(owner.pointer("/user/id").and_then(Value::as_str).ok_or("SUPABASE_SESSION_INVALID")?))
 }
 
 fn native_pair_bearer(owner: &Value) -> Result<&str, String> {
@@ -1502,7 +1510,34 @@ fn exact_read_receipt_requires_terminal_ack_and_current_boot() {
     );
     assert_eq!(accepted_same_read_boot(true, true, Some(1u64), None), None);
 }
+// Record a measured native dispatch in the existing terminal receipt only.
+// A suspended/overbound sample is kept in the local log, never clamped or invented.
+fn native_dispatch_receipt(elapsed_ms: u128, status: &Value) -> Option<Value> {
+    let terminal = status.as_str()?;
+    if elapsed_ms > 45_000 || !matches!(terminal, "completed" | "failed") {
+        return None;
+    }
+    Some(json!({
+        "version": "native_dispatch_v1",
+        "native_dispatch_elapsed_ms": elapsed_ms as u64,
+        "terminal": terminal
+    }))
+}
+
+#[cfg(test)]
+#[test]
+fn native_dispatch_receipt_is_measured_bounded_and_terminal_only() {
+    assert_eq!(native_dispatch_receipt(0,&json!("completed")).unwrap(),
+        json!({"version":"native_dispatch_v1","native_dispatch_elapsed_ms":0,"terminal":"completed"}));
+    assert_eq!(native_dispatch_receipt(45_000,&json!("failed")).unwrap()["native_dispatch_elapsed_ms"],45_000);
+    assert!(native_dispatch_receipt(45_001,&json!("completed")).is_none());
+    assert!(native_dispatch_receipt(u128::MAX,&json!("failed")).is_none());
+    assert!(native_dispatch_receipt(1,&json!("executing")).is_none());
+    assert!(native_dispatch_receipt(1,&Value::Null).is_none());
+}
+
 async fn execute_exact_call(
+    app: tauri::AppHandle,
     auth: &Value,
     client: &reqwest::Client,
     origin: &str,
@@ -1512,7 +1547,8 @@ async fn execute_exact_call(
     local_confirmation: bool,
 ) -> Result<Value, String> {
     let token = auth["token"].as_str().ok_or("DEVICE_TOKEN_MISSING")?;
-    let read_effect = !res.needs_confirmation();
+    let read_effect = !res.requires_effect_authority();
+    let persistent_signal = res.is_persistent_signal() && !local_confirmation;
     let proposal = res.proposal();
     let id = proposal["reservation_id"]
         .as_str()
@@ -1522,6 +1558,8 @@ async fn execute_exact_call(
     if !res.preflight_result_matches(&proof, exact_now()?) {
         return Err("NATIVE_PREFLIGHT_UNVERIFIED".into());
     }
+    let tool=proposal["tool"].as_str().ok_or("EXACT_TOOL_INVALID")?;
+    let mut trace=crate::logging::ToolCallTrace::received(tool,&proposal["args"],proposal["client_id"].as_str().unwrap_or(""),auth["owner_user_id"].as_str().ok_or("DEVICE_OWNER_MISSING")?);
     if approve && res.needs_confirmation() && !local_confirmation {
         return Err("LOCAL_EFFECT_APPROVAL_REQUIRED".into());
     }
@@ -1533,6 +1571,7 @@ async fn execute_exact_call(
         if decided["decision"] != "denied" {
             return Err("EXACT_DECISION_UNVERIFIED".into());
         }
+        trace.finish("pending","EXACT_CALL_DENIED",None);
         return Ok(json!({"status":"DENIED"}));
     }
     let call = decided["call_id"]
@@ -1560,7 +1599,8 @@ async fn execute_exact_call(
         exact_now()?,
     )?;
     let claim_id = claim["claim_id"].as_str().ok_or("CLAIM_MISMATCH")?;
-    crate::logging::diag("exact_call", "ok", "EXACT_CLAIM_VERIFIED");
+    if persistent_signal {trace.event("ok","EXACT_PERSISTENT_SIGNAL_CONSENT_VERIFIED",None);}
+    trace.event("ok","EXACT_CLAIM_VERIFIED",None);
     // Persist one-use execution marker before the process sends the real RPC.
     // Never retry uncertain effects, even after app restart.
     let mut saved = auth.clone();
@@ -1584,12 +1624,13 @@ async fn execute_exact_call(
         clear_last_remote_read();
     }
     let execution_start = std::time::Instant::now();
-    crate::logging::diag("exact_call", "start", "EXACT_EXECUTION_STARTED");
+    trace.event("start","EXACT_EXECUTION_STARTED",None);
     let effect = tauri::async_runtime::spawn_blocking(move || {
-        crate::managed_motor_tauri::managed_exact_dispatch(&dispatch)
+        crate::managed_motor_tauri::managed_exact_dispatch(&dispatch, &app)
     })
     .await;
-    let (terminal, completed_incarnation) = match effect {
+    let execution_elapsed_ms=execution_start.elapsed().as_millis();
+    let (mut terminal, completed_incarnation) = match effect {
         Ok(Ok((value, incarnation))) if terminal_exact_success(&value) => (
             json!({"claim_id":claim_id,"status":"completed","result":value}),
             Some(incarnation),
@@ -1600,17 +1641,27 @@ async fn execute_exact_call(
         ),
     };
     let succeeded = terminal["status"] == "completed";
-    crate::logging::diag_count(
-        "exact_call",
+    trace.record_result(&terminal["result"],succeeded);
+    // A successful tool response or ACK is not evidence that a cursor was
+    // painted or a click had its intended semantic effect.
+    let visual_effect=matches!(tool,"set_halo_state"|"move_agent_cursor"|"interact_with_window");
+    let effect_verified=if succeeded&&visual_effect{
+        Some(terminal["result"]["content"][0]["text"].as_str().and_then(|text|serde_json::from_str::<Value>(text).ok()).is_some_and(|value|value["verified"]==true))
+    }else{None};
+    trace.event(
         if succeeded { "ok" } else { "error" },
         if succeeded {
             "EXACT_EXECUTION_MS"
         } else {
             "EXACT_EXECUTION_FAILED_MS"
         },
-        execution_start.elapsed().as_millis().min(u64::MAX as u128) as u64,
+        Some(execution_elapsed_ms.min(u64::MAX as u128) as u64),
     );
+    if let Some(receipt)=native_dispatch_receipt(execution_elapsed_ms,&terminal["status"]){
+        terminal["native_receipt"]=receipt;
+    }
     let mut accepted = false;
+    let ack_started=std::time::Instant::now();
     for _ in 0..2 {
         if exact_call_post(client, origin, token, id, "finish", &terminal)
             .await
@@ -1621,10 +1672,11 @@ async fn execute_exact_call(
         }
     }
     if !accepted {
-        crate::logging::diag("exact_call", "error", "REMOTE_TERMINAL_RECEIPT_UNCERTAIN");
+        trace.finish("pending","REMOTE_TERMINAL_RECEIPT_UNCERTAIN",Some(ack_started.elapsed().as_millis().min(u64::MAX as u128) as u64));
         return Err("REMOTE_TERMINAL_RECEIPT_UNCERTAIN".into());
     }
-    crate::logging::diag("exact_call", "ok", "EXACT_TERMINAL_ACKNOWLEDGED");
+    trace.finish(if succeeded {"ok"} else {"error"},if succeeded {"EXACT_TERMINAL_ACKNOWLEDGED"} else {"EXACT_TERMINAL_FAILURE_ACKNOWLEDGED"},Some(ack_started.elapsed().as_millis().min(u64::MAX as u128) as u64));
+    if effect_verified==Some(false){trace.event("pending","EXACT_VISUAL_EFFECT_UNVERIFIABLE",None);}
     // Server terminal ack makes this claim forever nonexecutable; remove only the
     // exact acknowledged journal marker. The atomic SQL claim also rejects replay.
     if let Some(j) = saved["exact_claim_journal"].as_array_mut() {
@@ -1653,7 +1705,7 @@ async fn execute_exact_call(
             crate::logging::diag("remote_executor", "ok", "TERMINAL_RECEIPT_ACCEPTED");
         }
     }
-    Ok(json!({"status":if terminal["status"]=="completed"{"COMPLETED"}else{"FAILED"}}))
+    Ok(json!({"status":if terminal["status"]=="completed"{"COMPLETED"}else{"FAILED"},"effect_kind":if read_effect{"read"}else if persistent_signal{"signal"}else{"effect"},"effect_verified":effect_verified}))
 }
 #[tauri::command]
 pub(crate) async fn confirm_exact_action(
@@ -1714,7 +1766,7 @@ pub(crate) async fn confirm_exact_action(
         return Ok(json!({"status":"DENIED"}));
     }
     let (res, proof) = prepare_exact_call(&auth, &proposal, &reservation_id).await?;
-    execute_exact_call(&auth, &client, &origin, res, proof, true, true).await
+    execute_exact_call(tauri::Manager::app_handle(&window).clone(), &auth, &client, &origin, res, proof, true, true).await
 }
 async fn confirm_prepared_toolset(
     auth: &Value,
@@ -1792,7 +1844,7 @@ async fn confirm_prepared_toolset(
     save_device_auth(&saved)?;
     Ok(true)
 }
-async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
+async fn inspect_exact_queue(app: tauri::AppHandle, auth: &Value) -> Result<Value, String> {
     let token = auth["token"]
         .as_str()
         .filter(|s| !s.is_empty())
@@ -1973,7 +2025,7 @@ async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
             pending_action = json!({"reservationId":id,"tool":proposal["tool"],"arguments":proposal["args"],"argsDigest":proposal["args_digest"],"policyDigest":proposal["policy_digest"],"deadline":proposal["deadline"]});
         } else {
             execution =
-                execute_exact_call(&current, &client, &origin, res, proof, true, false).await?;
+                execute_exact_call(app.clone(), &current, &client, &origin, res, proof, true, false).await?;
         }
         break;
     }
@@ -1982,7 +2034,10 @@ async fn inspect_exact_queue(auth: &Value) -> Result<Value, String> {
     let status = if !pending_action.is_null() {
         "AWAITING_LOCAL_ACTION"
     } else if execution["status"] == "COMPLETED" {
-        "EXACT_READ_COMPLETED"
+        if execution["effect_verified"]==false {if execution["effect_kind"]=="signal" {"EXACT_SIGNAL_UNVERIFIABLE"} else {"EXACT_EFFECT_UNVERIFIABLE"}}
+        else if execution["effect_kind"]=="signal" {"EXACT_SIGNAL_COMPLETED"}
+        else if execution["effect_kind"]=="read" {"EXACT_READ_COMPLETED"}
+        else {"EXACT_EFFECT_COMPLETED"}
     } else if execution["status"] == "FAILED" {
         "EXACT_CALL_FAILED"
     } else if invalid_count > 0 {
@@ -2451,7 +2506,7 @@ async fn remote_pairing_status_impl(window: tauri::WebviewWindow) -> Result<Valu
                                 false
                             }
                         };
-                        let exact_ok = match inspect_exact_queue(&current).await {
+                        let exact_ok = match inspect_exact_queue(tauri::Manager::app_handle(&window).clone(), &current).await {
                             Ok(exact) => {
                                 result["exactToolset"] = exact;
                                 crate::logging::diag_transition(
