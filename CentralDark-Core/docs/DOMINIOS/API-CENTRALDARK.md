@@ -5,6 +5,29 @@
 Admin passa a exibir a Web App Hermes e suas APIs nativas; origem Cloudflare 2087 → Caddy nativo → 9119/8642; rotas MCP administrativas existentes → 9102. As APIs de autenticação preservam os controles existentes. O antigo Instinto Superior está temporariamente em gateway.centralldark.com no Traefik, permitindo migração orientada. `api.centralldark.com` permanece configurado nesta etapa; não concluir ausência de consumidores pelo 418 da raiz. A retirada de Gateway/API é arquitetura-alvo, ainda não executada. Commander comercial fora do escopo. [Mapa vigente infra](../../infra/README.md), [Caddy](../../infra/caddy/README.md), [checkpoint](../../apps/modulos/checkpoint/HERMES-CORE.md).
 
 
+## CURRENT — Commander comercial: reconciliação do Worker (01/01/2027)
+
+**Estado: CANDIDATO LOCAL; NÃO PUBLICADO.** A leitura do recurso Cloudflare existente `centraldark-mcp-reserve-route` confirmou deployment `b6c26621-0787-45ac-84ec-091afc73c29d`, versão `04c8505d-abcd-4b2a-8c3b-002fc793627a` a 100%, module ESM `index.js`, data de compatibilidade `2026-08-18`, bindings vazios. Origem comercial fixa: `https://commandermcp.centralldark.com`. O source histórico abaixo apontava à API administrativa e não deve ser republicado. Os 25 padrões vivos existentes permanecem intactos. O frontend comercial usa a origem VPS; o Worker só encaminha os endpoints selecionados.
+
+O candidato convergente acrescenta exclusivamente oito padrões:
+
+| Novo padrão Cloudflare exato (sem asterisco) | Métodos |
+| --- | --- |
+| `mcp.centralldark.com/device/account/usage` | GET, OPTIONS |
+| `mcp.centralldark.com/admin/commander/metering` | GET, POST, OPTIONS |
+| `mcp.centralldark.com/device/account/plan` | GET, OPTIONS |
+| `mcp.centralldark.com/admin/commander/plans` | GET, OPTIONS |
+| `mcp.centralldark.com/admin/commander/plans/save` | POST, OPTIONS |
+| `mcp.centralldark.com/admin/commander/assignments` | POST, OPTIONS |
+| `mcp.centralldark.com/admin/commander/assignments/save` | POST, OPTIONS |
+| `mcp.centralldark.com/admin/commander/history` | POST, OPTIONS |
+
+Sem query, sem nova origem, novo Worker ou serviço. A autenticação da conta e a autorização administrativa são do backend, não inferidas pelo Worker. O backend valida a configuração, planos e atribuições com controle de versão; histórico admin exclusivamente de metadados e revisões, sem concessão operacional, pagamento ou cobrança. O Worker preserva os cabeçalhos de autenticação, método e corpo, não segue redirect, e responde com `Cache-Control: no-store` ao encaminhar respostas. Rejeitar caminhos semelhantes, origens erradas e métodos não permitidos; não reabrir caminhos históricos retirados.
+
+Provas locais sem rede: 2688 comparações do candidato literal com o código vivo para caminhos antigos e negativos; 56 casos de métodos novos; 3024 comparações da fonte legível com o candidato literal. 15/15 testes do owner canônico aprovados. A publicação permanece condicionada ao backend integrado e seus testes. O código histórico foi reconciliado com as restrições reais do Worker 04c8505d: métodos removidos continuam negados; UUIDs estritos; não encaminhar /register, /admin/provider/read, /device/desktop/start ou /device/desktop/session/check. As tabelas de novembro abaixo são históricas, não um contrato de deploy vigente.
+
+Publicação condicionada ao backend saudável e aos testes de autenticação/isolamento. Fazer upload de uma nova versão, sem deploy automático; conferir metadata/código; deploy a 100%; adicionar apenas os oito padrões exatos e registrar seus IDs, preservar 25 IDs antigos (33 associações no total). Em caso de falha, remover somente os oito IDs adicionados e restaurar a versão `04c8505d-abcd-4b2a-8c3b-002fc793627a` a 100%, sem excluir versões. Nenhuma mudança de DNS, Caddy, Traefik, binds ou firewall integra este delta.
+
 ## Domínio oficial
 
 ```txt
@@ -15,7 +38,7 @@ https://api.centralldark.com
 
 ## Referências CURRENT de infraestrutura — 06/12/2026
 
-Este documento mantém autoridade sobre os domínios oficiais e o histórico das mudanças de roteamento. Para executar na Contabo, consumir [mapa SSH CURRENT](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [inventário Docker/EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026). Acesso administrativo do Windows: `ssh.exe contabo`; host observado `vmi3790535`, root, exit 0 sem prompt. O IP de origem `144.91.114.42` está documentado na medição abaixo, não deve substituir o alias nem ser tratado como DNS imutável. Domínios públicos, SSH administrativo, rede interna Docker e portas de aplicação são camadas distintas.
+Este documento mantém autoridade sobre os domínios oficiais e o histórico das mudanças de roteamento. Para executar na Contabo, consumir [mapa SSH CURRENT](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia) e [inventário Docker/EasyPanel](../../infra/easypanel/README.md#snapshot-current--06122026). Acesso administrativo do Windows: `ssh.exe contabo`; host observado `vmi3790535`, root, exit 0 sem prompt. O IP de origem `<servidor-publico>` está documentado na medição abaixo, não deve substituir o alias nem ser tratado como DNS imutável. Domínios públicos, SSH administrativo, rede interna Docker e portas de aplicação são camadas distintas.
 
 Na leitura de 06/12, o MCP produtivo respondeu HTTP 200 em 127.0.0.1:9100/health; o Hermes estava em execução, porém o nome do serviço interno não resolveu a partir do MCP. Ver [contrato Hermes](../../infra/api/hermes/README.md#current--06122026). A saúde local não revalida todos os domínios, TLS, OAuth, rotas Traefik ou firewall da medição de 28/11. Nenhum DNS público, listener, proxy ou regra foi alterado nesta revisão.
 
@@ -23,7 +46,7 @@ Na leitura de 06/12, o MCP produtivo respondeu HTTP 200 em 127.0.0.1:9100/health
 
 `api.centralldark.com` tem o setor MCP publicado por HTTPS normal, sem dependência de túnel nessa rota. A configuração canônica de domínio permanece nesta documentação; o roteamento vivo está no Traefik existente da Contabo (`vmi3790535`), e não em um segundo proxy.
 
-- Cloudflare: registro A `144.91.114.42`, proxy ativo, Full (strict). Nameservers preservados. Regra de origem exclusiva do host API `b80f2bbc6ef44c149aaea62480257809` encaminha a porta HTTPS de origem 2053; a URL pública continua na porta padrão 443. A regra EasyPanel 8443 permanece intacta. O Worker reservado de `/api/mcp` foi desvinculado da rota, sem excluir seu script.
+- Cloudflare: registro A `<servidor-publico>`, proxy ativo, Full (strict). Nameservers preservados. Regra de origem exclusiva do host API `b80f2bbc6ef44c149aaea62480257809` encaminha a porta HTTPS de origem 2053; a URL pública continua na porta padrão 443. A regra EasyPanel 8443 permanece intacta. O Worker reservado de `/api/mcp` foi desvinculado da rota, sem excluir seu script.
 - Contabo: `/etc/easypanel/traefik/config/centraldark-api.yaml` SHA-256 `bdacf8ebf85b06e61f3760f89dadb66fcf0b8ad209263d17c1c6d9ec844a5e71`; `/etc/centraldark/contabo-private.nft` SHA-256 `b3cf9e59800a013ae11d8a0f5283488e34d348d52232e7df972180a701c3f060`. A porta 2053 aceita apenas IPv4 da Cloudflare; os bloqueios públicos de 80/443/3000/9100 foram preservados. Certificado Origin CA específico para a API, válido até 28/11/2027. Compose do MCP reaproveita a rede `easypanel`, com alias `centraldark-mcp-api`; porta 9100 permanece local. O Traefik foi atualizado, sem redeploy do Hermes ou MCP.
 - Prova externa pela Casa: `GET /mcp/health` = 200 JSON `service=mcp-centraldark`, 162 ferramentas declaradas, CF-Ray `a61650562c0c8933-GRU`. `GET /api/mcp` e `POST /api/mcp` sem token = 401 JSON. `/admin/catalog` = 418 (bloqueio do roteador). EasyPanel = 302; `mcp.centralldark.com/` = 200 HTML. Os hosts administrativos também foram rejeitados no teste local da entrada 2053.
 - Rollback preservado: backups dos arquivos existentes com sufixo `.before-api-https-20261128`; configuração anterior do DNS CNAME `centralldark.com.cdn.hstgr.net`; Worker `centraldark-mcp-reserve-route` preservado. Alteração do serviço Traefik depende de reconciliação caso o EasyPanel regenere a configuração.
@@ -561,7 +584,7 @@ Continuidade: PR [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), H
 
 ### Identidade da rota que funcionou
 
-- **VPS:** Contabo `144.91.114.42`, Hermes já existente (porta interna relatada `9119`); não criar segundo motor.
+- **VPS:** Contabo `<servidor-publico>`, Hermes já existente (porta interna relatada `9119`); não criar segundo motor.
 - **Entrada pública correta, sem barra adicional nem .br:** `https://api.centralldark.com`; host DNS tem **dois L em centralldark**, TLD `.com`. No Hermex, informar essa raiz no campo Endereço do servidor.
 - **Reverse proxy vivo:** Traefik EasyPanel, configuração `/etc/easypanel/traefik/config/centraldark-api.yaml`; roteamento seletivo dos endpoints Hermes, preservando prioridade das rotas MCP e bloqueio dos caminhos não aprovados. O histórico da missão relata backup, aplicação sem reiniciar Hermes e readback da main, commit `69cf9823` (hash curto relatado; não inferir SHA completo nem que esta documentação seja o próprio deploy).
 - **Autenticação:** usuário `admin`, senha **própria do dashboard Hermes** (não presumir ser a da VPS/EasyPanel). Hash scrypt armazenado no runtime, nunca registrar senha/token. A API preserva a autenticação própria: a disponibilidade de `/api/status` não autoriza login anônimo.
@@ -587,12 +610,12 @@ Continuidade: PR [#2172](https://github.com/ServerVpss/CentralDark/pull/2172), H
 
 **Comando existente e confirmado pelo CHEFE em 07/12 — reutilizar primeiro.**
 
-1. Confirmar o destino vivo pela [rota SSH nativa atual](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): `ssh.exe contabo` no terminal Windows da Casa. Se já estiver em `root@vmi3790535`, reutilizar a sessão. Não abrir outro terminal sem necessidade.
-2. Conferir que há exatamente um Hermes ativo no prefixo `centraldark_centraldark-agent.1.`, que a autenticação é basic e que o helper existente continua íntegro, compatível com o runtime e autorizado. Na leitura de 07/12, `/root/.centraldark/hermex-password-reset.py` existia (root:root, modo 0700, 6996 bytes; SHA-256 do **script**, não de credencial: `9138575f64e462735cfb408fa62a1e7327830bb095d949d1b93e665740ec2c61`). Não fixar ID de contêiner ou PID como pré-requisito futuro. Não publicar o conteúdo de configurações privadas.
+1. Confirmar o destino vivo pela [rota SSH nativa atual](../CONSCIENCIA/05-SSH-VPS.md#mapa-current-de-acesso--06122026-bahia): `ssh.exe contabo` no terminal Windows da Casa. Se já estiver em `<servidor>`, reutilizar a sessão. Não abrir outro terminal sem necessidade.
+2. Conferir que há exatamente um Hermes ativo no prefixo `centraldark_centraldark-agent.1.`, que a autenticação é basic e que o helper existente continua íntegro, compatível com o runtime e autorizado. Na leitura de 07/12, `<caminho-vps>` existia (root:root, modo 0700, 6996 bytes; SHA-256 do **script**, não de credencial: `9138575f64e462735cfb408fa62a1e7327830bb095d949d1b93e665740ec2c61`). Não fixar ID de contêiner ou PID como pré-requisito futuro. Não publicar o conteúdo de configurações privadas.
 3. Na sessão interativa da Contabo, executar somente:
 
    ```bash
-   python3 /root/.centraldark/hermex-password-reset.py
+   python3 <caminho-vps>
    ```
 
    CHEFE escolhe e confirma a senha com no mínimo 14 caracteres, por entrada oculta; usuário `admin`. O helper verifica precondições, gera hash scrypt, preserva o segredo de assinatura, atualiza `/opt/data/config.yaml` e `/run/s6/container_environment/HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH`, faz backups privados (0600) dos dois estados anteriores, preserva ownership e faz rollback em caso de erro durante a escrita. Ele próprio chama `/command/s6-svc -r /run/service/dashboard`. Não repetir restart por rotina.

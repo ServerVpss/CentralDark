@@ -1,72 +1,76 @@
 // @owner CentralDark-Core/scripts/cloudflare/centraldark-mcp-reserve-route.js
 // @doc_ref ../../docs/DOMINIOS/API-CENTRALDARK.md
-// @last_updated 2026-11-28
-// Reuses the existing Worker. Bind only the documented MCP path patterns.
-// The Pages UI stays outside those routes. API->MCP routing must remain disabled.
-const MCP_PUBLIC_METHODS = new Map([
-  ["/.well-known/oauth-authorization-server", ["GET", "HEAD", "OPTIONS"]],
-  ["/.well-known/oauth-protected-resource", ["GET", "HEAD", "OPTIONS"]],
-  ["/api/mcp", ["GET", "HEAD", "POST", "OPTIONS"]],
-  ["/api/mcp-info", ["GET", "HEAD", "OPTIONS"]],
-  ["/admin/provider/read", ["POST", "OPTIONS"]],
-  ["/device/account/devices", ["GET", "OPTIONS"]],
-  ["/device/account/devices/revoke", ["POST", "OPTIONS"]],
-  ["/authorize", ["GET", "HEAD", "POST", "OPTIONS"]],
-  ["/register", ["POST", "OPTIONS"]],
-  ["/token", ["POST", "OPTIONS"]],
-  ["/device/pair/start", ["POST", "OPTIONS"]],
-  ["/device/pair/status", ["GET", "HEAD", "POST", "OPTIONS"]],
-  ["/device/token/refresh", ["POST", "OPTIONS"]],
-  ["/device/heartbeat", ["POST", "OPTIONS"]],
-  ["/device/devices/self/revoke", ["POST", "OPTIONS"]],
-  ["/device/desktop/start", ["POST", "OPTIONS"]],
-  ["/device/desktop/session/check", ["POST", "OPTIONS"]],
-  ["/device/calls/pending", ["GET", "OPTIONS"]],
-]);
+// Reconciled from deployed version 04c8505d-abcd-4b2a-8c3b-002fc793627a.
+// Commander backend owns authentication, authorization and request validation.
+const MCP_PUBLIC_METHODS = {
+  "/api/mcp-info": ["GET","HEAD","OPTIONS"],
+  "/api/mcp": ["GET","POST","DELETE","OPTIONS"],
+  "/.well-known/oauth-protected-resource": ["GET"],
+  "/.well-known/oauth-protected-resource/api/mcp": ["GET"],
+  "/.well-known/oauth-authorization-server": ["GET"],
+  "/token": ["POST"],
+  "/token/revoke": ["POST"],
+  "/oauth/callback": ["GET","OPTIONS"],
+  "/device/start": ["POST","OPTIONS"],
+  "/device/poll": ["POST","OPTIONS"],
+  "/device/revoke": ["POST","OPTIONS"],
+  "/device/pair/start": ["POST","OPTIONS"],
+  "/device/pair/status": ["POST","OPTIONS"],
+  "/device/pair/approve": ["POST","OPTIONS"],
+  "/device/heartbeat": ["POST","OPTIONS"],
+  "/device/token/refresh": ["POST","OPTIONS"],
+  "/device/devices/self/revoke": ["POST","OPTIONS"],
+  "/device/account/devices": ["GET","OPTIONS"],
+  "/device/account/usage": ["GET","OPTIONS"],
+  "/admin/commander/metering": ["GET","POST","OPTIONS"],
+  "/device/account/plan": ["GET","OPTIONS"],
+  "/admin/commander/plans": ["GET","OPTIONS"],
+  "/admin/commander/plans/save": ["POST","OPTIONS"],
+  "/admin/commander/assignments": ["POST","OPTIONS"],
+  "/admin/commander/assignments/save": ["POST","OPTIONS"],
+  "/admin/commander/history": ["POST","OPTIONS"],
+  "/device/account/devices/revoke": ["POST","OPTIONS"],
+  "/device/calls/pending": ["GET","OPTIONS"],
+  "/device/toolsets/pending": ["GET"],
+  "/device/calls/approvals": ["GET"],
+  "/authorize": ["GET","POST","OPTIONS"],
+};
+const CALL_RESULT_RE = /^\/device\/calls\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/result$/i;
+const PREFLIGHT_RE = /^\/device\/(?:toolsets|calls)\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/preflight$/i;
+const TOOLSET_CONFIRM_RE = /^\/device\/toolsets\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/confirm$/i;
+const CALL_ACTION_RE = /^\/device\/calls\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:decide|claim|finish)$/i;
 
-const CALL_RESULT_RE = /^\/device\/calls\/[^/]+\/result$/;
-
-function routeError(status, error, extraHeaders = {}) {
-  return new Response(JSON.stringify({ error }), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store",
-      ...extraHeaders,
-    },
-  });
+function allowedMethods(path) {
+  return MCP_PUBLIC_METHODS[path] ||
+    (CALL_RESULT_RE.test(path) ? ["POST", "OPTIONS"] :
+      PREFLIGHT_RE.test(path) ? ["GET"] :
+        TOOLSET_CONFIRM_RE.test(path) || CALL_ACTION_RE.test(path) ? ["POST"] : null);
 }
 
-addEventListener("fetch", (event) => {
-  event.respondWith(proxy(event.request));
-});
-
-async function proxy(request) {
-  const incoming = new URL(request.url);
-  if (incoming.origin !== "https://mcp.centralldark.com") {
-    return routeError(404, "route_not_forwarded");
-  }
-  const allowed = MCP_PUBLIC_METHODS.get(incoming.pathname) || (CALL_RESULT_RE.test(incoming.pathname) ? ["POST", "OPTIONS"] : null);
-  if (!allowed) return routeError(404, "route_not_forwarded");
-  if (!allowed.includes(request.method)) {
-    return routeError(405, "method_not_allowed", { Allow: allowed.join(", ") });
-  }
-
-  // Copy method, headers, query and body. Never fabricate Origin or credentials.
-  incoming.hostname = "api.centralldark.com";
-  const upstream = new Request(incoming.toString(), request);
-  try {
-    // OAuth redirects and their credentials must not be followed by the proxy.
-    const response = await fetch(upstream, { redirect: "manual" });
-    const headers = new Headers(response.headers);
-    headers.set("Cache-Control", "no-store");
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
-  } catch {
-    // No request body, token, nonce or upstream exception is written to logs.
-    return routeError(502, "upstream_unavailable");
-  }
+function routeError(status, error) {
+  return new Response(JSON.stringify({ error }), { status });
 }
+
+export default {
+  async fetch(request) {
+    const incoming = new URL(request.url);
+    const allowed = allowedMethods(incoming.pathname);
+    if (incoming.origin !== "https://mcp.centralldark.com" || !allowed) {
+      return routeError(404, "route_not_forwarded");
+    }
+    if (!allowed.includes(request.method)) {
+      return routeError(405, "method_not_allowed");
+    }
+    // Forward original headers, method, query and body to the fixed Commander origin.
+    // Never invent credentials or follow an upstream OAuth redirect.
+    const target = new URL(incoming.pathname + incoming.search, "https://commandermcp.centralldark.com");
+    try {
+      const response = await fetch(new Request(target, request), { redirect: "manual" });
+      const headers = new Headers(response.headers);
+      headers.set("Cache-Control", "no-store");
+      return new Response(response.body, { status: response.status, headers });
+    } catch {
+      return routeError(502, "upstream_unavailable");
+    }
+  },
+};
