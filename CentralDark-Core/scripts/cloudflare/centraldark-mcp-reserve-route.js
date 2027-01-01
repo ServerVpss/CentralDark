@@ -17,6 +17,10 @@ const MCP_PUBLIC_METHODS = {
   "/device/pair/start": ["POST","OPTIONS"],
   "/device/pair/status": ["POST","OPTIONS"],
   "/device/pair/approve": ["POST","OPTIONS"],
+  "/device/headless/code": ["POST","OPTIONS"],
+  "/device/headless/inspect": ["POST","OPTIONS"],
+  "/device/headless/approve": ["POST","OPTIONS"],
+  "/device/headless/token": ["POST","OPTIONS"],
   "/device/heartbeat": ["POST","OPTIONS"],
   "/device/token/refresh": ["POST","OPTIONS"],
   "/device/devices/self/revoke": ["POST","OPTIONS"],
@@ -74,3 +78,4 @@ export default {
     }
   },
 };
+
