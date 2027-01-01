@@ -1,0 +1,59 @@
+name: Delete Cloudflare Worker Routes
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run only'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  delete-routes:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+    steps:
+      - name: Delete Worker Routes
+        run: |
+          set -euo pipefail
+          ZONE_ID="${CF_ZONE_ID}"
+          TOKEN="${CF_API_TOKEN}"
+          
+          # Get all routes for the zone
+          routes=$(curl -s -X GET "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/workers/routes" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            -H "Content-Type: application/json")
+          
+          echo "Routes fetched:"
+          echo "$routes" | jq '.result[] | {id: .id, pattern: .pattern, script: .script}'
+          
+          # Filter routes for centraldark-mcp-reserve-route
+          route_ids=$(echo "$routes" | jq -r '.result[] | select(.script == "centraldark-mcp-reserve-route") | .id')
+          
+          if [ -z "$route_ids" ]; then
+            echo "No routes found for centraldark-mcp-reserve-route"
+            exit 0
+          fi
+          
+          echo "Found route IDs to delete:"
+          echo "$route_ids"
+          
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "DRY RUN - not deleting"
+            exit 0
+          fi
+          
+          for id in $route_ids; do
+            echo "Deleting route $id..."
+            result=$(curl -s -X DELETE "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/workers/routes/${id}" \
+              -H "Authorization: Bearer ${TOKEN}" \
+              -H "Content-Type: application/json")
+            echo "$result" | jq '{success: .success, errors: .errors, messages: .messages}'
+          done
+          
+          echo "Done"
