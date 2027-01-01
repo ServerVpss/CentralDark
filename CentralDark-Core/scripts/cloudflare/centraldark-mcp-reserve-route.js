@@ -28,6 +28,7 @@ const MCP_PUBLIC_METHODS = {
   "/device/account/usage": ["GET","OPTIONS"],
   "/admin/commander/metering": ["GET","POST","OPTIONS"],
   "/device/account/plan": ["GET","OPTIONS"],
+  "/device/account/catalog": ["GET","OPTIONS"],
   "/admin/commander/plans": ["GET","OPTIONS"],
   "/admin/commander/plans/save": ["POST","OPTIONS"],
   "/admin/commander/assignments": ["POST","OPTIONS"],
@@ -52,7 +53,7 @@ function allowedMethods(path) {
 }
 
 function routeError(status, error) {
-  return new Response(JSON.stringify({ error }), { status });
+  return new Response(JSON.stringify({ error }), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 }
 
 export default {
@@ -78,4 +79,3 @@ export default {
     }
   },
 };
-
