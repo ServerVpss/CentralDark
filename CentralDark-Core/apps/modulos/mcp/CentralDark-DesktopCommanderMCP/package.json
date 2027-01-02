@@ -130,7 +130,7 @@
     "markdown-it": "^14.3.3",
     "md-to-pdf": "^5.2.5",
     "mqtt": "5.16.1",
-    "node-forge": "1.4.4",
+    "node-forge": "1.7.0",
     "open": "^11.0.4",
     "pdf-lib": "^1.17.1",
     "pizzip": "^3.3.0",
