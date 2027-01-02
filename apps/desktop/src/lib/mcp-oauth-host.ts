@@ -1,29 +1,4 @@
-import { LOCAL_CONNECTION_ID } from '@hermes/shared'
-
-import { capabilityScoped } from '@/api/client'
-import { type McpOAuthFlow } from '@/api/mcp'
-
-import {
-  completeMcpDesktopOAuth,
-  type CompleteOptions,
-  isLoopbackCallbackUri,
-  McpOAuthCancelled,
-  pinnedCallbackOnBackendHost
-} from './mcp-dashboard-oauth'
-import { type BrowserHostGlobals, isBrowserHostedDesktop } from './platform'
-
-const defaultSleep = (milliseconds: number) => new Promise<void>(resolve => window.setTimeout(resolve, milliseconds))
-const CALLBACK_SEGMENT = '/api/mcp/oauth/callback/'
-
-/** MCP OAuth for whichever host this page runs in.
- *
- *  The browser-hosted Desktop (Webapp) usually runs on a different machine from the gateway and
- *  has no native callback bridge, so a loopback redirect (gateway-hosted or client-hosted) can
- *  never reach it. There the gateway's REST flow is used: it redirects the provider to its own
- *  public callback route. The native app keeps its existing flow. */
-export function completeMcpOAuth(options: CompleteOptions): Promise<McpOAuthFlow> {
-  return isBrowserHostedDesktop() ? completeMcpBrowserOAuth(options) : completeMcpDesktopOAuth(options)
-}
+/** MCP OAuth for whichever host this page runs in. */
 
 type DesktopApi = Window['hermesDesktop']['api']
 type BrowserScope = ReturnType<typeof capabilityScoped>
@@ -315,7 +290,7 @@ async function completeMcpBrowserOAuth({
   const api = window.hermesDesktop.api
   const scope = capabilityScoped(requestedProfile)
   // Opened now, while the click's user activation lasts; detach opener immediately so the blank
-  // same-origin tab never exposes window.opener across the async start round-trip.
+  // same-origin tab never exposes window.opener across the async round-trip.
   const popup = window.open('', '_blank')
 
   // No tab means this site's pop-ups are blocked, and a later window.open (the browser's
@@ -377,4 +352,14 @@ async function completeMcpBrowserOAuth({
       }
     }
   }
+}
+
+/** MCP OAuth for whichever host this page runs in. */
+export function completeMcpOAuth(options: CompleteOptions): Promise<McpOAuthFlow> {
+  const scope = capabilityScoped(options.profile)
+  // For remote gateways (non-local connection), use the gateway-hosted flow with public callback URL
+  // which works with providers that don't accept loopback redirect URIs. Local connection uses native bridge.
+  return (isBrowserHostedDesktop() || scope.connectionId !== 'local')
+    ? completeMcpBrowserOAuth(options)
+    : completeMcpDesktopOAuth(options)
 }
