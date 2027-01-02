@@ -81,13 +81,7 @@ function renderSection(props: Parameters<typeof Harness>[0] = {}, accounts: Conn
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <I18nProvider
-        configClient={{
-          getConfig: async () => ({ display: { language: 'en' } }),
-          saveConfig: async () => ({ ok: true })
-        }}
-        initialLocale="en"
-      >
+      <I18nProvider>
         <Harness {...props} />
       </I18nProvider>
     </QueryClientProvider>

@@ -13,8 +13,8 @@ KYLINBOT_SOCKET="$HOME/.kylinbot/gateway.sock"
 MODEL_REPO="/usr/share/kylin-ai/model-repository"
 CODEX_CONFIG="$HOME/.codex/config.toml"
 CLAUDE_MCP_LOGS="$HOME/.cache/claude-cli-nodejs/-home-$(basename "$HOME")"
-KYLINBOT_HEALTH_BODY="/tmp/centraldark_kylinbot_health"
-TRITON_HEALTH_BODY="/tmp/centraldark_triton_health"
+KYLINBOT_HEALTH_BODY="${TMPDIR:-/tmp}/centraldark_kylinbot_health"
+TRITON_HEALTH_BODY="${TMPDIR:-/tmp}/centraldark_triton_health"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -216,8 +216,8 @@ kylinbot_panel() {
     head -c 500 "$KYLINBOT_HEALTH_BODY" 2>/dev/null | mask
     echo
     echo "### / dashboard/root, se existir"
-    timeout 5s curl --unix-socket "$KYLINBOT_SOCKET" -sS -o /tmp/kylinbot_panel_sock_root -w 'HTTP %{http_code} ERR %{errormsg}\n' http://localhost/ 2>&1 | mask
-    head -c 500 /tmp/kylinbot_panel_sock_root 2>/dev/null | mask
+    timeout 5s curl --unix-socket "$KYLINBOT_SOCKET" -sS -o "${TMPDIR:-/tmp}/kylinbot_panel_sock_root" -w 'HTTP %{http_code} ERR %{errormsg}\n' http://localhost/ 2>&1 | mask
+    head -c 500 "${TMPDIR:-/tmp}/kylinbot_panel_sock_root" 2>/dev/null | mask
     echo
     pause
 }
@@ -296,14 +296,14 @@ routes_health() {
         http://127.0.0.1:42617/health \
         http://127.0.0.1:9515/status \
         http://127.0.0.1:8787/v1/actions; do
-        http_probe "$u" /tmp/centraldark_ai_probe
+        http_probe "$u" "${TMPDIR:-/tmp}/centraldark_ai_probe"
     done
     echo
     echo "### Kylin AI / Triton"
-    http_probe http://127.0.0.1:8000/v2 /tmp/centraldark_ai_probe
-    http_probe http://127.0.0.1:8000/v2/health/live /tmp/centraldark_ai_probe
-    http_probe http://127.0.0.1:8000/v2/health/ready /tmp/centraldark_ai_probe
-    http_probe http://127.0.0.1:8002/metrics /tmp/centraldark_ai_probe
+    http_probe http://127.0.0.1:8000/v2 "${TMPDIR:-/tmp}/centraldark_ai_probe"
+    http_probe http://127.0.0.1:8000/v2/health/live "${TMPDIR:-/tmp}/centraldark_ai_probe"
+    http_probe http://127.0.0.1:8000/v2/health/ready "${TMPDIR:-/tmp}/centraldark_ai_probe"
+    http_probe http://127.0.0.1:8002/metrics "${TMPDIR:-/tmp}/centraldark_ai_probe"
     echo
     echo "### 8001"
     echo "127.0.0.1:8001 = Triton gRPC listener. Nao testar como HTTP; erro HTTP aqui e protocolo errado, nao prova falha."

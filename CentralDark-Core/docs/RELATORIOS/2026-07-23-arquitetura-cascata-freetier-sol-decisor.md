@@ -1,1 +1,1 @@
-{{FILE:/tmp/pr316/relatorio.md}}
+<!-- Referência histórica: PR 316, artefato temporário relatorio.md; não é um caminho operacional. -->

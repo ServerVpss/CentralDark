@@ -69,7 +69,7 @@ it('only dependency-carrying callers touch the uv cache', () => {
 const desktop = action('../.github/workflows/desktop-bundled-release.yml')
 const desktopLinux = action('../.github/workflows/desktop-release-linux.yml')
 const payload = action('../.github/workflows/pm-bundle.yml')
-const BUILD_CACHE = './.github/actions/desktop-build-cache'
+const BUILD_CACHE = '$/.github/actions/desktop-build-cache'
 // Jobs are found by the cache action they use, not by id: build legs get
 // split and renamed while this contract stays the same.
 const cacheUsers = workflow => Object.entries(workflow.jobs)

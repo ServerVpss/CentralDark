@@ -32,6 +32,9 @@ mitre_attack:
 - T1195
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Scanning Container Images with Grype
 
 ## Overview
@@ -157,7 +160,7 @@ ignore:
 
 db:
   auto-update: true
-  cache-dir: "/tmp/grype-db"
+  cache-dir: "<scratch-dir>/grype-db"
   max-allowed-built-age: 120h  # 5 days
 
 match:

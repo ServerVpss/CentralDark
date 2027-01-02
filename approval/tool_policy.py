@@ -37,7 +37,6 @@ import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from contextvars import ContextVar
 from typing import Any
 
 from agent.redact import redact_approval_display
@@ -207,7 +206,11 @@ def _policy_rules() -> list[ToolRule]:
 def evaluate_tool_policy(tool_name: str, args: Any) -> tuple[str | None, list[ToolRule], list[ToolRule]]:
     """``(verb, deciding_rules, matched_rules)``: the strictest verb among the matching rules (None when
     no rule matches), the rules carrying that verb, and every matching rule in config order."""
-    matched = [rule for rule in _policy_rules() if rule.matches(tool_name, args)]
+    names: tuple[str, ...] = (tool_name,)
+    if tool_name.startswith("mcp__"):
+        from tools.mcp.schema import names_for_user_rules  # health: allow PLC0415 -- heavy import, already loaded once an MCP tool exists
+        names = names_for_user_rules(tool_name)
+    matched = [rule for rule in _policy_rules() if any(rule.matches(name, args) for name in names)]
     if not matched:
         return None, [], []
     verb = max((rule.verb for rule in matched), key=_STRICTNESS.__getitem__)
@@ -272,25 +275,11 @@ def _unavailable_message(tool_name: str) -> str:
             "(details are in the Hermes log).")
 
 
-# Scoped to one server-owned exact RUN after strict native receipt CAS. Not a
-# session grant: an exact mismatch must refuse instead of opening another prompt.
-native_exact_ask_receipt: ContextVar = ContextVar("native_exact_ask_receipt", default=None)
-
-
-def _ask(tool_name: str, args: Any, approval_callback, rules: str, *, exact_prompt=None) -> str | None:
-    receipt = native_exact_ask_receipt.get()
-    if receipt is not None:
-        if exact_prompt is not None or not receipt(tool_name,args,rules):
-            return "BLOCKED: exact native ask receipt mismatch."
-        return None
-    description = (exact_prompt["description"] if exact_prompt is not None else
-        f"approvals.tools rule {rules} asks before this call; approving covers only these exact arguments")
+def _ask(tool_name: str, args: Any, approval_callback, rules: str) -> str | None:
+    description = f"approvals.tools rule {rules} asks before this call; approving covers only these exact arguments"
     result = _run_approval_gate(
-        pattern_key=(exact_prompt["pattern_key"] if exact_prompt is not None else
-                     f"tool_policy:{tool_name}:{_invocation_digest(tool_name, args)}"),
-        description=description, display_target=(exact_prompt["display_target"] if exact_prompt is not None else
-                                                 _display_invocation(tool_name, args)),
-        once_only=exact_prompt is not None, fail_closed_when_no_human=exact_prompt is not None,
+        pattern_key=f"tool_policy:{tool_name}:{_invocation_digest(tool_name, args)}",
+        description=description, display_target=_display_invocation(tool_name, args),
         approval_callback=approval_callback, subject=f"Tool '{tool_name}' requires approval ({description})",
         advice="Find an alternative approach.", require_human=True,
         autoapprove_log_prefix=f"approvals.tools ask for '{tool_name}'",

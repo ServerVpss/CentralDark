@@ -59,6 +59,9 @@ mitre_f3:
     source: f3
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Performing Firmware Extraction with Binwalk
 
 ## When to Use
@@ -156,20 +159,20 @@ Mount extracted filesystems for deep inspection:
 
 ```bash
 # Mount SquashFS filesystem
-mkdir /tmp/squashfs_root
-unsquashfs -d /tmp/squashfs_root extracted.squashfs
+mkdir <scratch-dir>/squashfs_root
+unsquashfs -d <scratch-dir>/squashfs_root extracted.squashfs
 
 # Mount CramFS filesystem
-mkdir /tmp/cramfs_root
-mount -t cramfs -o loop extracted.cramfs /tmp/cramfs_root
+mkdir <scratch-dir>/cramfs_root
+mount -t cramfs -o loop extracted.cramfs <scratch-dir>/cramfs_root
 
 # Extract JFFS2 filesystem
-jefferson extracted.jffs2 -d /tmp/jffs2_root
+jefferson extracted.jffs2 -d <scratch-dir>/jffs2_root
 
 # Inspect the extracted filesystem
-ls -la /tmp/squashfs_root/
-find /tmp/squashfs_root -name "*.conf" -o -name "*.cfg" -o -name "*.key"
-find /tmp/squashfs_root -name "passwd" -o -name "shadow"
+ls -la <scratch-dir>/squashfs_root/
+find <scratch-dir>/squashfs_root -name "*.conf" -o -name "*.cfg" -o -name "*.key"
+find <scratch-dir>/squashfs_root -name "passwd" -o -name "shadow"
 ```
 
 ### Step 5: String Analysis and Credential Discovery
@@ -182,18 +185,18 @@ strings -a firmware.bin > all_strings.txt
 strings -n 12 firmware.bin | sort -u > long_strings.txt
 
 # Search for credentials and secrets
-grep -rni "password\|passwd\|secret\|api_key\|token" /tmp/squashfs_root/etc/
-grep -rni "BEGIN.*PRIVATE KEY" /tmp/squashfs_root/
+grep -rni "password\|passwd\|secret\|api_key\|token" <scratch-dir>/squashfs_root/etc/
+grep -rni "BEGIN.*PRIVATE KEY" <scratch-dir>/squashfs_root/
 
 # Find hardcoded URLs and endpoints
-grep -rnoE "https?://[a-zA-Z0-9./?=_-]+" /tmp/squashfs_root/
+grep -rnoE "https?://[a-zA-Z0-9./?=_-]+" <scratch-dir>/squashfs_root/
 
 # Search for certificate files
-find /tmp/squashfs_root -name "*.pem" -o -name "*.crt" -o -name "*.key" -o -name "*.p12"
+find <scratch-dir>/squashfs_root -name "*.pem" -o -name "*.crt" -o -name "*.key" -o -name "*.p12"
 
 # Identify busybox and service versions
-strings /tmp/squashfs_root/bin/busybox | grep "BusyBox v"
-cat /tmp/squashfs_root/etc/banner 2>/dev/null
+strings <scratch-dir>/squashfs_root/bin/busybox | grep "BusyBox v"
+cat <scratch-dir>/squashfs_root/etc/banner 2>/dev/null
 ```
 
 ### Step 6: Generate Firmware Analysis Report
@@ -243,7 +246,7 @@ Report should include:
 2. Use `binwalk -E firmware.bin` to check entropy and identify encrypted regions
 3. Locate the SquashFS root filesystem in the extracted output
 4. Mount with `unsquashfs` and inspect `/etc/passwd`, `/etc/shadow`, and web server configs
-5. Search for hardcoded credentials with `grep -rni "password" /tmp/root/etc/`
+5. Search for hardcoded credentials with `grep -rni "password" <scratch-dir>/root/etc/`
 6. Identify service versions and cross-reference with CVE databases
 7. Check for debug interfaces (telnet, UART, JTAG references) in startup scripts
 8. Examine web application code for authentication bypass or command injection

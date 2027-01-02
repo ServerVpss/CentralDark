@@ -1,4 +1,7 @@
 # 📚 APRENDIZADOS DO HERMES
+
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
 # Base de conhecimento empírica — fatos, não opiniões
 # Formato: DATA | TIPO | CONTEXTO | CAUSA | ACAO_CORRETIVA | CONFIRMADO_POR
 
@@ -18,7 +21,7 @@
 - 2026-07-03 | TIPO: tecnica | CONTEXTO: diagnóstico PM2 | CAUSA: pm2 logs sem --nostream trava o shell da etapa até o timeout | ACAO_CORRETIVA: pm2 logs NOME --lines 30 --nostream; pm2 describe NOME; após QUALQUER mudança de estado: pm2 save; nunca restart/delete em massa | CONFIRMADO_POR: fabler
 - 2026-07-03 | TIPO: tecnica | CONTEXTO: escrever arquivo que já funciona | CAUSA: sobrescrever sem backup nem validação já quebrou GatewayCard (faltou }) | ACAO_CORRETIVA: cp arquivo arquivo.bak antes; depois validar: .mjs=node --check, .json=python3 json.load, .ts/.tsx=npx tsc --noEmit; falhou = restaurar o .bak | CONFIRMADO_POR: fabler
 - 2026-07-03 | TIPO: tecnica | CONTEXTO: substituição em massa multi-arquivo | CAUSA: sed cego em massa quebra arquivos que não deviam mudar | ACAO_CORRETIVA: 1) grep -rln "padrao" src/ lista alvos; 2) xargs -r sed -i.bak 's/velho/novo/g'; 3) grep de novo pra conferir; 4) remover .bak só depois do typecheck passar | CONFIRMADO_POR: fabler
-- 2026-07-03 | TIPO: tecnica | CONTEXTO: arquivo disputado por vários processos (painel-data.json) | CAUSA: escrita concorrente gera conflito/JSON quebrado | ACAO_CORRETIVA: exec 9>/tmp/lock-X; flock -n 9 || desistir; escrever; flock -u 9 — ou simplesmente não tocar em arquivo de automation | CONFIRMADO_POR: fabler
+- 2026-07-03 | TIPO: tecnica | CONTEXTO: arquivo disputado por vários processos (painel-data.json) | CAUSA: escrita concorrente gera conflito/JSON quebrado | ACAO_CORRETIVA: exec 9><scratch-dir>/lock-X; flock -n 9 || desistir; escrever; flock -u 9 — ou simplesmente não tocar em arquivo de automation | CONFIRMADO_POR: fabler
 - 2026-07-03 | TIPO: licao | CONTEXTO: tutor-fable smoke-test | CAUSA: path do cerebro.mjs estava quebrado pos-move | ACAO_CORRETIVA: corrigido ../../ARSENAL e integrado no executor | CONFIRMADO_POR: fable-tutor
 - 2026-07-03 | TIPO: correcao | CONTEXTO: aula-tutor-2 decisor.mjs | CAUSA: Hermes burlava anti-loop trocando echo-marcador (tsc 4x) | ACAO_CORRETIVA: detector v3 detectarEfeitoRepetido: normaliza comando e bloqueia 3x/6 etapas + escala 2.5-pro | CONFIRMADO_POR: fable-tutor
 - 2026-07-03 | TIPO: correcao | CONTEXTO: aula-tutor-2 executor.mjs | CAUSA: ferramenta git interna usava add -A contra a licao da aula 1 | ACAO_CORRETIVA: commit_push com paths explicitos; fallback add -u excluindo painel/ambiente/.bak; rebase autostash com abort seguro | CONFIRMADO_POR: fable-tutor

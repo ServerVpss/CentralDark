@@ -437,7 +437,9 @@ function buildClaudeMenu(chatId) {
 }
 
 /** Protocolo Grok via PC: request/response em /tmp (não chama API na VPS). */
+// no-tmp: ok - fixed VPS/PC request-response protocol endpoint, not local scratch
 const GROK_REQ = '/tmp/grok_request.json';
+// no-tmp: ok - fixed VPS/PC request-response protocol endpoint, not local scratch
 const GROK_RES = '/tmp/grok_response.json';
 const GROK_WAIT_MS = Number(process.env.GROK_PC_WAIT_MS || 180000);
 const GROK_POLL_MS = Number(process.env.GROK_PC_POLL_MS || 500);
@@ -1118,9 +1120,9 @@ async function callLLM(history, brain) {
     return (
       'Canal 🟣 Grok: pedi pro PC e não veio resposta a tempo.\n\n' +
       'No PC (sempre ligado) precisa rodar o worker que:\n' +
-      '1) lê /tmp/grok_request.json na VPS\n' +
+      '1) lê ' + GROK_REQ + ' na VPS\n' +
       '2) chama Grok/TokenRouter aí\n' +
-      '3) grava /tmp/grok_response.json\n\n' +
+      '3) grava ' + GROK_RES + '\n\n' +
       'Claude não entra neste botão. Timeout ' +
       Math.round(GROK_WAIT_MS / 1000) +
       's.'

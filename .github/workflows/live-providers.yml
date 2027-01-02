@@ -77,13 +77,13 @@ jobs:
 
       - name: Set up Python 3.14
         if: steps.gate.outputs.configured != '0'
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: uv python install 3.14
 
       - name: Install dependencies
         if: steps.gate.outputs.configured != '0'
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: uv sync --locked --python 3.14 --extra all --group dev --extra anthropic
 

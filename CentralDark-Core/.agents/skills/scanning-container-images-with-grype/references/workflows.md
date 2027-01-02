@@ -1,3 +1,5 @@
+> Before saving the example configuration, replace `<scratch-dir>` with the absolute temporary directory resolved in the running environment.
+
 # Workflow - Container Image Scanning with Grype
 
 ## Phase 1: Environment Setup
@@ -26,7 +28,7 @@ check-for-app-update: false
 fail-on-severity: "high"
 db:
   auto-update: true
-  cache-dir: "/tmp/grype-db"
+  cache-dir: "<scratch-dir>/grype-db"
   max-allowed-built-age: 120h
 ignore:
   # Add known false positives here

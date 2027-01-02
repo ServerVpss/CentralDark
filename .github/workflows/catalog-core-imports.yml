@@ -43,13 +43,13 @@ jobs:
           python-version: "3.14"
 
       - name: Install ruamel.yaml
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         with:
           command: pip install ruamel.yaml==0.18.17
 
       - name: Get GitHub App token
         id: app-token
-        uses: ./.github/actions/get-app-token
+        uses: $/.github/actions/get-app-token
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}

@@ -6,10 +6,10 @@ use std::time::{Duration, Instant};
 #[cfg(target_os = "windows")]
 static CUA_RECOGNITION_ACTIVE: AtomicBool = AtomicBool::new(false);
 use tauri::{
-    AppHandle, Emitter, Manager,
     image::Image,
     menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder, SubmenuBuilder},
     tray::TrayIconBuilder,
+    AppHandle, Emitter, Manager,
 };
 use tauri_plugin_autostart::ManagerExt;
 
@@ -50,14 +50,9 @@ pub(crate) fn halo_tray_icon(phase: f32) -> Image<'static> {
     for step in 0..=24 {
         let t = step as f32 / 24.0;
         let u = 1.0 - t;
-        let x = u * u * u * 5.5
-            + 3.0 * u * u * t * 11.0
-            + 3.0 * u * t * t * 21.0
-            + t * t * t * 26.5;
-        let y = u * u * u * 16.0
-            + 3.0 * u * u * t * 9.0
-            + 3.0 * u * t * t * 9.0
-            + t * t * t * 16.0;
+        let x =
+            u * u * u * 5.5 + 3.0 * u * u * t * 11.0 + 3.0 * u * t * t * 21.0 + t * t * t * 26.5;
+        let y = u * u * u * 16.0 + 3.0 * u * u * t * 9.0 + 3.0 * u * t * t * 9.0 + t * t * t * 16.0;
         upper_eye.push((x, y));
     }
 
@@ -187,13 +182,13 @@ pub fn create_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         .build(app)?;
     let recognize_three =
         MenuItemBuilder::with_id("cua_recognize_three", "Reconhecer tela 3 (mouse virtual)")
-            .enabled(cfg!(target_os = "windows"))
+            .enabled(cfg!(target_os = "windows") && crate::platform::dev_preview_root().is_none())
             .build(app)?;
     let recognize_all = MenuItemBuilder::with_id(
         "cua_recognize_all",
         "Reconhecer todas as telas (mouse virtual)",
     )
-    .enabled(cfg!(target_os = "windows"))
+    .enabled(cfg!(target_os = "windows") && crate::platform::dev_preview_root().is_none())
     .build(app)?;
     let cua_menu = SubmenuBuilder::new(app, "Mouse virtual (Cua)")
         .item(&recognize_three)
@@ -412,6 +407,10 @@ fn set_theme(app: &AppHandle, theme: ThemeId, items: &ThemeItems) {
 }
 
 fn toggle_autostart(app: &AppHandle, item: &CheckMenuItem<tauri::Wry>) {
+    if crate::platform::dev_preview_root().is_some() {
+        let _ = item.set_checked(app.autolaunch().is_enabled().unwrap_or(false));
+        return;
+    }
     let current = app.autolaunch().is_enabled().unwrap_or(false);
     let desired = !current;
     let result = if desired {

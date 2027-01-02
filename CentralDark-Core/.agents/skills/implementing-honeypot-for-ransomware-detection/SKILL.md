@@ -262,14 +262,14 @@ curl -X POST "https://CONSOLE.canary.tools/api/v1/canarytoken/create" \
   -d "auth_token=YOUR_API_TOKEN" \
   -d "memo=Finance_Share_Canary" \
   -d "kind=doc-msword" \
-  -o /tmp/canary_budget_report.docx
+  -o "${TMPDIR:-/tmp}"/canary_budget_report.docx
 
 # PDF document token
 curl -X POST "https://CONSOLE.canary.tools/api/v1/canarytoken/create" \
   -d "auth_token=YOUR_API_TOKEN" \
   -d "memo=HR_Share_Canary" \
   -d "kind=pdf-acrobat-reader" \
-  -o /tmp/canary_employee_handbook.pdf
+  -o "${TMPDIR:-/tmp}"/canary_employee_handbook.pdf
 
 # Windows folder token (alerts when folder is browsed)
 curl -X POST "https://CONSOLE.canary.tools/api/v1/canarytoken/create" \

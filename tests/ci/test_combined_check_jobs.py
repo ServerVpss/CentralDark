@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 COMBINED = (("repo-guards.yml", "guards"), ("lint.yml", "lint"))
 # Steps that must keep the default success(): the clean-worktree check skips after a failed step
 # on purpose (that step may have left its own temp files; tests/ci/test_clean_worktree_check.py).
-SUCCESS_ONLY = "./.github/actions/check-clean-worktree"
+SUCCESS_ONLY = "$/.github/actions/check-clean-worktree"
 
 
 def _steps(filename: str, job: str) -> list[dict]:

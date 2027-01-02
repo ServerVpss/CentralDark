@@ -30,7 +30,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HARDWARE_CHECK="$SCRIPT_DIR/hardware_check.py"
-LOG_FILE="/tmp/comfyui_setup.$$.log"
+LOG_FILE="${TMPDIR:-/tmp}/comfyui_setup.$$.log"
 PORT=8188
 WORKSPACE=""
 GPU_FLAG=""

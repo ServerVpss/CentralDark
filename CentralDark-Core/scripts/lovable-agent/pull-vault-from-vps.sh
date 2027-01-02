@@ -25,7 +25,7 @@ export PATH="/nix/store/a8q1aypk785ari2q2a3xr0c2agpwkxb2-openssh-10.2p1/bin:$PAT
 source "$(dirname "$0")/setup-vps-ssh.sh"
 
 VAULT_REMOTE="/root/CentralDark/secrets/lovable.env"
-VAULT_LOCAL="/tmp/lovable-vault.env"
+VAULT_LOCAL="${TMPDIR:-/tmp}/lovable-vault.env"
 
 echo "[cofre] baixando $VAULT_REMOTE da VPS..."
 scp-vps "${VPS_USER}@${VPS_HOST}:${VAULT_REMOTE}" "$VAULT_LOCAL"

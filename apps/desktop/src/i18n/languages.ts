@@ -12,8 +12,7 @@ import {
 } from './registry'
 import type { BundledLocale, Locale } from './types'
 
-// CentralDark Desktop starts in Portuguese unless the user explicitly saved another language.
-export const DEFAULT_LOCALE: BundledLocale = 'pt-br'
+export const DEFAULT_LOCALE: BundledLocale = 'en'
 
 export const LOCALE_OPTIONS = [
   {
@@ -69,12 +68,6 @@ export const LOCALE_OPTIONS = [
     name: LOCALE_ENDONYMS.es,
     englishName: 'Spanish',
     configValue: 'es'
-  },
-  {
-    id: 'pt-br',
-    name: 'Português (Brasil)',
-    englishName: 'Brazilian Portuguese',
-    configValue: 'pt-br'
   }
 ] as const satisfies readonly { configValue: string; englishName: string; id: BundledLocale; name: string }[]
 
@@ -213,13 +206,7 @@ const LOCALE_ALIASES: Record<string, BundledLocale> = {
   es_419: 'es',
   spanish: 'es',
   español: 'es',
-  espanol: 'es',
-  'pt-br': 'pt-br',
-  pt_br: 'pt-br',
-  portuguese: 'pt-br',
-  português: 'pt-br',
-  portugues: 'pt-br',
-  brasileiro: 'pt-br'
+  espanol: 'es'
 }
 
 /** A language the app can render right now: bundled or registered. Aliases
@@ -229,7 +216,7 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 /** Alias table first (`zh-TW` → `zh-hant`), then any registered id as-is
- *  (lowercased, `_` → `-`), else the CentralDark default (pt-br). */
+ *  (lowercased, `_` → `-`), else English. */
 export function normalizeLocale(value: unknown): Locale {
   if (typeof value !== 'string') {
     return DEFAULT_LOCALE
@@ -270,14 +257,13 @@ export function osPreferredLocale(tag: string | null | undefined): Locale | null
   return (base && LOCALE_ALIASES[normalize(base)]) || null
 }
 
-/** Respect an explicit choice; otherwise start in pt-br regardless of the OS locale.
- * This inferred default is not written over a user's saved preference. */
-export function resolveInitialLocale(saved: string | null | undefined, _osLocale: string | null | undefined): Locale {
+/** An explicit choice must win even when it differs from the OS language. */
+export function resolveInitialLocale(saved: string | null | undefined, osLocale: string | null | undefined): Locale {
   if (isSupportedLocaleValue(saved)) {
     return normalizeLocale(saved)
   }
 
-  return DEFAULT_LOCALE
+  return osPreferredLocale(osLocale) ?? DEFAULT_LOCALE
 }
 
 /** The `display.language` value for a picker choice — the bundled option's

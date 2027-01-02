@@ -6,6 +6,7 @@ workflows:
     '.github/workflows/archive-inputs.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/bootstrap-installer-build.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
@@ -14,12 +15,15 @@ workflows:
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/canary-e2e.yml': []
     '.github/workflows/canary-release.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/catalog-core-imports.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/catalog-dead-repos.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/catalog-tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -38,11 +42,13 @@ workflows:
         - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
     '.github/workflows/dependabot-auto-merge.yml': []
     '.github/workflows/deploy-docs-vercel.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'vercel/authenticate-cli-action@1d60c0e74a487523ecfe0345df7d8045e187d70a'
     '.github/workflows/deploy-site.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
@@ -58,16 +64,22 @@ workflows:
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
     '.github/workflows/desktop-deps-warm.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/desktop-perf.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+    '.github/workflows/desktop-release-light.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
     '.github/workflows/desktop-release-linux.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/desktop-release-publish.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0'
     '.github/workflows/desktop-release-win32-bundle.yml':
@@ -105,6 +117,8 @@ workflows:
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+    '.github/workflows/flake-watchdog.yml':
+        - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
     '.github/workflows/install-e2e-macos-bundled.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
@@ -145,6 +159,7 @@ workflows:
     '.github/workflows/label-rerun.yml': []
     '.github/workflows/language-packs-pin.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97'
     '.github/workflows/lint.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -190,19 +205,25 @@ workflows:
     '.github/workflows/sign-pm-inputs.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca'
     '.github/workflows/skills-index-freshness.yml':
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
     '.github/workflows/skills-index.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     '.github/workflows/stable-release-publication.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
         - 'docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f'
     '.github/workflows/stable-release.yml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'docker/login-action@4907a6ddec9925e35a0a9e82d7399ccc52663121'
@@ -213,10 +234,12 @@ workflows:
     '.github/workflows/tests-os.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
     '.github/workflows/tests.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a'
         - 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020'
+        - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         - 'astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39'
     '.github/workflows/windows-bundle-sdk.yml':
         - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'

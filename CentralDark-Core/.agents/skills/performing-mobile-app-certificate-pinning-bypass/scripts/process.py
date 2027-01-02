@@ -8,6 +8,8 @@ Provides pre-built bypass scripts and validates successful bypass.
 Usage:
     python process.py --platform android --package com.target.app [--proxy-host 192.168.1.100]
 """
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import argparse
 import json
@@ -104,7 +106,7 @@ if (ObjC.available) {
 def run_bypass(platform: str, package: str, device_id: str = None) -> dict:
     """Deploy and run SSL pinning bypass script."""
     script = ANDROID_BYPASS_SCRIPT if platform == "android" else IOS_BYPASS_SCRIPT
-    script_file = Path(f"/tmp/ssl_bypass_{platform}.js")
+    script_file = Path(_cd_tmp_join(_cd_tmpdir(), f"ssl_bypass_{platform}.js"))
     script_file.write_text(script)
 
     cmd = ["frida", "-U", "-f", package, "-l", str(script_file), "--no-pause"]

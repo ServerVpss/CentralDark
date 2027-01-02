@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 
@@ -14,7 +16,7 @@ async function main() {
   const tools = data.tools || (data.toolNames ? data.toolNames.map(n => ({ name: n })) : []);
   const server = data.server || { name: "centralldark-mcp", version: data.catalogVersion || "1.0.0" };
 
-  const sqlFile = "/tmp/catalog-sync.sql";
+  const sqlFile = join(tmpdir(), "catalog-sync.sql");
   const lines = [
     "BEGIN;",
     `INSERT INTO catalog.sync_runs(status) VALUES('running') RETURNING id \\gset run_`,

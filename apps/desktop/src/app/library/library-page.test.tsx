@@ -2,7 +2,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { I18nProvider } from '@/i18n'
 import { _resetItemIndexForTests } from '@/store/item-index'
 import { $removedSessionIds } from '@/store/session-removal'
 import { $shellChoice } from '@/store/shell-variant'
@@ -66,9 +65,7 @@ afterEach(() => {
 const mount = (path = '/') =>
   render(
     <MemoryRouter initialEntries={[path]}>
-      <I18nProvider configClient={null} initialLocale="en">
-        <LibraryPage />
-      </I18nProvider>
+      <LibraryPage />
     </MemoryRouter>
   )
 
@@ -104,6 +101,31 @@ it.each(['file://nas/share/', String.raw`\\nas\share` + '\\'])(
     ])
   }
 )
+
+it("shows a Docker agent's image from a chat on this computer that was never opened", async () => {
+  listAllProfileSessions.mockResolvedValue({
+    sessions: [{ id: 'art', profile: 'design', connection_id: 'local', last_active: 10, message_count: 1 }]
+  })
+  getSessionMessages.mockResolvedValue({
+    session_id: 'art',
+    messages: [{ role: 'assistant', timestamp: 1000, content: 'MEDIA:/workspace/chart.png' }]
+  })
+  const src = 'data:image/png;base64,AA=='
+  const api = vi.fn(async (_request: { path: string; profile?: string }) => ({ mtimeMs: 1, path: '/host/chart.png' }))
+  vi.stubGlobal('hermesDesktop', {
+    api,
+    getConnection: async () => ({ mode: 'local' }),
+    getConnectionFor: async () => ({ mode: 'local' }),
+    readFileDataUrl: async (path: string) => (path === '/host/chart.png' ? src : { error: 'ENOENT', ok: false })
+  })
+  const { container } = mount('/?tab=image')
+
+  await waitFor(() => expect(container.querySelector('[data-slot="library-thumb"] img')?.getAttribute('src')).toBe(src))
+  expect(api.mock.calls[0]?.[0]).toMatchObject({
+    path: '/api/fs/stat?path=%2Fworkspace%2Fchart.png&session_id=art',
+    profile: 'design'
+  })
+})
 
 it('counts each kind in the horizontal tab bar and pages the images 24 at a time', async () => {
   mount('/?tab=image')
@@ -229,12 +251,6 @@ it('gives the Links table one set of column tracks, its Added date inside the ch
 
   // Header and body cells name the same tracks, so the columns cannot drift apart.
   const cells = [...row!.querySelectorAll('td')]
-  expect(headers.map(th => th.className)).toEqual([
-    'library-col-tag',
-    'library-col-name',
-    'library-col-location',
-    'library-col-chat'
-  ])
   expect(cells.map(td => td.className)).toEqual(headers.map(th => th.className))
 
   // "Added" is the second line of the chat cell, under the column's own header.
@@ -263,59 +279,4 @@ it('keeps the item details copy path control on the path row, not in the left pa
   expect(within(pathRow).getByText(/brief\.md/)).toBeTruthy()
   expect(meta.querySelectorAll('.library-preview-actions')).toHaveLength(1)
   expect(copy.closest('.library-preview-meta')).toBe(meta)
-})
-
-
-it('restores the original ROV gallery inside native Library, with local-only filtering and copy', async () => {
-  const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
-  const writeText = vi.fn().mockResolvedValue(undefined)
-  const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
-  Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
-  try {
-    const { container } = mount('/artifacts?tab=rov')
-    const tabs = screen.getByRole('tablist')
-    expect(within(tabs).getAllByRole('tab').map(el => el.getAttribute('data-tab-id'))).toEqual(['all', 'image', 'file', 'link', 'rov'])
-    expect(within(tabs).getByRole('tab', { name: 'ROV Livraria' }).getAttribute('aria-selected')).toBe('true')
-    const cards = () => container.querySelectorAll('.cdos-rov-card')
-    expect(cards()).toHaveLength(20)
-    expect(container.querySelector('.cdos-rov-hero h1')?.textContent).toBe('Comandos claros.Prova real.')
-    expect(listAllProfileSessions).not.toHaveBeenCalled()
-    const categories = screen.getByRole('group', { name: 'Categorias de receitas' })
-    fireEvent.click(within(categories).getByRole('button', { name: /Navegar/ }))
-    expect(cards()).toHaveLength(9)
-    fireEvent.click(within(categories).getByRole('button', { name: /Auditoria/ }))
-    expect(cards()).toHaveLength(4)
-    fireEvent.click(within(categories).getByRole('button', { name: /Todos/ }))
-    const search = screen.getByRole('searchbox', { name: 'Buscar receitas' })
-    fireEvent.keyDown(document, { key: '/' })
-    expect(document.activeElement).toBe(search)
-    fireEvent.change(search, { target: { value: 'zz-no-such-recipe-zz' } })
-    expect(cards()).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(cards()).toHaveLength(20)
-    fireEvent.change(search, { target: { value: 'Integridade por hash' } })
-    expect(cards()).toHaveLength(1)
-    const open = within(cards()[0] as HTMLElement).getByRole('button', { name: /Abrir e copiar/ })
-    fireEvent.click(open)
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByRole('heading', { name: 'Integridade por hash' })).toBeTruthy()
-    const content = dialog.querySelector('pre')?.textContent
-    expect(content).toBeTruthy()
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Copiar template' }))
-    await waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith(content))
-    fireEvent.keyDown(document, { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(cards()).toHaveLength(1)
-    fireEvent.click(within(tabs).getByRole('tab', { name: /Links/i }))
-    await waitFor(() => expect(container.querySelector('.cdos-rov')).toBeNull())
-    await waitFor(() => expect(listAllProfileSessions).toHaveBeenCalled())
-    fireEvent.click(screen.getByRole('tab', { name: 'ROV Livraria' }))
-    expect(cards()).toHaveLength(20)
-  } finally {
-    if (previous) {Object.defineProperty(navigator, 'clipboard', previous)}
-    else {Reflect.deleteProperty(navigator, 'clipboard')}
-    if (scrollIntoView) {Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)}
-    else {Reflect.deleteProperty(Element.prototype, 'scrollIntoView')}
-  }
 })

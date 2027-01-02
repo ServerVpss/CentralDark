@@ -9,7 +9,7 @@ import re
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -80,20 +80,20 @@ TRIGGER_SEALS = {
 }
 
 ERROR_SIGNATURES = [
-    ("PROVIDER_SPENDING_LIMIT", re.compile(r"personal-team-blocked:spending-limit|run out of credits|need a Grok subscription|out of credits", re.I)),
-    ("MODEL_EXPIRED", re.compile(r"free period has ended|select a different model|model(?:\s+is)?\s+expired|free(?:\s+access|\s+period).*ended", re.I)),
-    ("MISSING_PROVIDER_KEY", re.compile(r"missing environment variable\s*:\s*`?[A-Z0-9_]+_API_KEY`?|[A-Z0-9_]+_API_KEY.*(?:missing|ausente|not configured)", re.I)),
-    ("HOUSE_PATH_DRIFT", re.compile(r"(?:^|[\s'\"])(?:C:\\\\CentralDark|C:\\CentralDark)(?:\\|/|$)", re.I)),
-    ("SURFACE_ROUTE_DRIFT", re.compile(r"bypass.*omni|direct provider|provider.*direct|route.*outside.*omni", re.I)),
-    ("HTTP_403", re.compile(r"HTTP\s*403|request was blocked|forbidden", re.I)),
-    ("PYTHON_LOCK_RELEASE", re.compile(r"cannot release un-acquired lock", re.I)),
-    ("TOOL_PROTOCOL_LEAK", re.compile(r"<longcat_tool_call>|<longcat_arg_key>|<longcat_arg_value>", re.I)),
-    ("PROVIDER_RATE_LIMIT", re.compile(r"\b429\b|rate.?limit", re.I)),
-    ("PROVIDER_TIMEOUT", re.compile(r"timeout|timed out", re.I)),
-    ("PROVIDER_5XX", re.compile(r"\b5\d\d\b|temporarily unavailable", re.I)),
-    ("MODEL_UNAVAILABLE", re.compile(r"model unavailable|model.*not found|unsupported model", re.I)),
-    ("AUTH_CONFIG_ERROR", re.compile(r"\b401\b|auth error|token not configured|api key.*not configured|config error", re.I)),
-    ("ROUTE_FAILURE", re.compile(r"route (?:failed|failure|offline|unavailable)|connector (?:offline|unavailable)|device (?:offline|unreachable)|capability gap", re.I)),
+    ("PROVIDER_SPENDING_LIMIT", re.compile(r"personal-team-blocked:spending-limit|run out of credits|need a Grok subscription|out of credits", re.IGNORECASE)),
+    ("MODEL_EXPIRED", re.compile(r"free period has ended|select a different model|model(?:\s+is)?\s+expired|free(?:\s+access|\s+period).*ended", re.IGNORECASE)),
+    ("MISSING_PROVIDER_KEY", re.compile(r"missing environment variable\s*:\s*`?[A-Z0-9_]+_API_KEY`?|[A-Z0-9_]+_API_KEY.*(?:missing|ausente|not configured)", re.IGNORECASE)),
+    ("HOUSE_PATH_DRIFT", re.compile(r"(?:^|[\s'\"])(?:C:\\\\CentralDark|C:\\CentralDark)(?:\\|/|$)", re.IGNORECASE)),
+    ("SURFACE_ROUTE_DRIFT", re.compile(r"bypass.*omni|direct provider|provider.*direct|route.*outside.*omni", re.IGNORECASE)),
+    ("HTTP_403", re.compile(r"HTTP\s*403|request was blocked|forbidden", re.IGNORECASE)),
+    ("PYTHON_LOCK_RELEASE", re.compile(r"cannot release un-acquired lock", re.IGNORECASE)),
+    ("TOOL_PROTOCOL_LEAK", re.compile(r"<longcat_tool_call>|<longcat_arg_key>|<longcat_arg_value>", re.IGNORECASE)),
+    ("PROVIDER_RATE_LIMIT", re.compile(r"\b429\b|rate.?limit", re.IGNORECASE)),
+    ("PROVIDER_TIMEOUT", re.compile(r"timeout|timed out", re.IGNORECASE)),
+    ("PROVIDER_5XX", re.compile(r"\b5\d\d\b|temporarily unavailable", re.IGNORECASE)),
+    ("MODEL_UNAVAILABLE", re.compile(r"model unavailable|model.*not found|unsupported model", re.IGNORECASE)),
+    ("AUTH_CONFIG_ERROR", re.compile(r"\b401\b|auth error|token not configured|api key.*not configured|config error", re.IGNORECASE)),
+    ("ROUTE_FAILURE", re.compile(r"route (?:failed|failure|offline|unavailable)|connector (?:offline|unavailable)|device (?:offline|unreachable)|capability gap", re.IGNORECASE)),
 ]
 
 TRIGGER_ROUTE = {
@@ -118,7 +118,7 @@ TRIGGER_ROUTE = {
 
 
 def now_utc() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def sha256_text(text: str) -> str:
@@ -161,7 +161,7 @@ def normalize_event(raw: dict[str, Any]) -> dict[str, Any]:
     state = str(raw.get("state") or "FAILURE").upper()
     observation_pass = bool(
         state in {"OBSERVED", "PASS", "HEALTHY"}
-        and re.search(r"\bHTTP\s*=?\s*2\d{2}\b", error_text, re.I)
+        and re.search(r"\bHTTP\s*=?\s*2\d{2}\b", error_text, re.IGNORECASE)
     )
     signature = "OBSERVATION_PASS" if observation_pass else str(raw.get("signature") or classify_signature(error_text))
     source_surface = str(raw.get("source_surface") or raw.get("surface") or "UNKNOWN")

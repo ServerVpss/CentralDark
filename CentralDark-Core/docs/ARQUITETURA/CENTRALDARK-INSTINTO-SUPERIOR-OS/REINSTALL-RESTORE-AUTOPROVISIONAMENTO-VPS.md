@@ -293,7 +293,7 @@ systemctl list-units \
 
 pm2 ping 2>/dev/null || true
 pm2 list 2>/dev/null || true
-pm2 jlist > /tmp/centraldark-pm2-before.json 2>/dev/null || true
+pm2 jlist > "${TMPDIR:-/tmp}"/centraldark-pm2-before.json 2>/dev/null || true
 ```
 
 E capture as portas, sem alterar firewall:

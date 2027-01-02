@@ -420,3 +420,113 @@ BRIDGE_PRESERVED: PASS
 NATIVE_HOVER_VISUAL_READBACK: PENDING
 GLOBAL_THEME_COVERAGE: PENDING
 ```
+
+
+---
+
+## Text Shimmer — brilho nas letras
+
+**Decisão do CHEFE — 01/01/2027:** cristalizar a demonstração original aprovada no chat como receita visual reutilizável no Design System CentralDark e no fork comercial CentralDark Desktop Commander MCP. Os pedidos “brilho nas letras”, “efeito que brilha”, “brilho do nosso Design System”, “brilho nas letras do Remote/Commander” e `TextShimmer` devem recuperar esta receita, sem reinventar o efeito.
+
+**Nome técnico:** CSS Text Shimmer Effect — Animated Linear Gradient + Background Clip Text + Keyframe Animation. Brilho estreito que atravessa apenas os glifos, sem animar o fundo do card, sem deslocar o layout e sem bibliotecas ou JavaScript para a animação. A origem é o exemplo CSS produzido e aprovado nesta conversa, não o código interno do ChatGPT.
+
+### Fixture original de referência (não modificar os valores)
+
+```html
+<div class="demo">
+  <div class="shimmer">Estou pensando...</div>
+  <div class="shimmer delay">Analisando as informações...</div>
+  <div class="shimmer delay2">Preparando a resposta...</div>
+</div>
+```
+
+```css
+.demo{padding:24px 18px;display:flex;flex-direction:column;gap:20px;font-family:system-ui,sans-serif;--base:#85858d;--shine:#25252b}
+.shimmer{font-size:17px;font-weight:500;width:max-content;max-width:100%;color:var(--base);background:linear-gradient(105deg,var(--base) 38%,var(--shine) 49%,var(--base) 60%);background-size:250% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 2.6s linear infinite}
+.delay{animation-delay:.25s}.delay2{animation-delay:.5s}
+@keyframes shimmer{from{background-position:150% 0}to{background-position:-100% 0}}
+@media(prefers-color-scheme:dark){.demo{--base:#777780;--shine:#ffffff}}
+@media(prefers-reduced-motion:reduce){.shimmer{animation:none;background-position:50% 0}}
+```
+
+**Contrato visual:** 105deg; stops 38% / 49% / 60%; background-size 250% 100%; percurso 150% 0 → -100% 0; 2.6s linear infinite; delays opcionais .25s e .5s. Fonte de referência system-ui, 17px, peso 500. No tema escuro, base #777780 e faixa branca #ffffff; no claro, base #85858d e faixa escura #25252b. Movimento reduzido: animation:none, posição 50% 0. O wrapper e as três linhas formam a bancada visual, não exigem que a aplicação replique seu layout.
+
+### Método de aplicação e aceite
+
+1. Recuperar este contrato e o owner visual/tema ativo do aplicativo; localizar o componente e os tokens existentes. Reusar antes de criar. O componente/utility reutilizável pode se chamar `TextShimmer`; não criar outro design system, engine ou biblioteca.
+2. Para reprodução idêntica, usar os valores da fixture, inclusive o gradiente, duração, easing, largura e direção. Se a pele ativa exigir adaptação de cores ou tipografia, manter a fixture intocada, documentar o delta e não apresentar a adaptação como reprodução 100% idêntica. Escopar classes e variáveis ao componente; não redefinir a paleta global.
+3. Ativar a animação somente enquanto o estado real do agente/operação estiver ativo (pensando, analisando, executando, processando); retirar a classe ou a animação em repouso, conclusão, erro e cancelamento. Não inferir atividade, progresso ou autorização a partir da animação. Respeitar o tema ativo, acessibilidade, contraste e `prefers-reduced-motion`; preservar texto legível quando o movimento estiver reduzido ou o recorte de texto não for suportado. Não anunciar cada frame a leitores de tela.
+4. A regra de movimento infinito é específica para este indicador temporal de atividade real; não altera as proibições existentes de loops decorativos em outros componentes.
+5. Provar no alvo real: brilho atravessa somente as letras; mesma cadência/gradiente da fixture; dimensões sem deslocamento; ausência de animação no estado inativo; temas claro/escuro e reduced-motion; verificar a superfície afetada sem alterar auth, MCP, dados, rotas ou outros componentes. Comparar a receita com a fixture antes de declarar paridade.
+
+### Referências técnicas
+
+- [MDN — linear-gradient](https://developer.mozilla.org/en-US/docs/Web/CSS/gradient/linear-gradient)
+- [MDN — background-clip](https://developer.mozilla.org/en-US/docs/Web/CSS/background-clip)
+- [MDN — background-position](https://developer.mozilla.org/en-US/docs/Web/CSS/background-position)
+- [MDN — background-size](https://developer.mozilla.org/en-US/docs/Web/CSS/background-size)
+- [MDN — animation](https://developer.mozilla.org/en-US/docs/Web/CSS/animation)
+- [MDN — @keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/@keyframes)
+- [MDN — prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)
+- [MDN — prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
+
+**Limite da etapa:** receita e decisão documentadas; implementação nos componentes, build, deploy e paridade em runtime ainda dependem de teste no alvo. Não alterar o site/instalação atual por esta cristalização.
+
+**Owner transversal:** este documento; [Visual Design Method](https://github.com/ServerVpss/CentralDark/blob/main/CentralDark-Core/.agents/skills/visual-design-method/SKILL.md). Consumo no fork comercial: [web/README.md](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/main/web/README.md#text-shimmer--brilho-nas-letras).
+
+<!-- #OBSERVACOES#
+@owner: Design System CentralDark 
+@doc_ref: CentralDark-Core/docs/CONSCIENCIA/ARQUITETURA/DESIGN-SISTEMA.md
+@last_updated: 2027-01-01
+@escopo: registro documental de Text Shimmer aprovado pelo CHEFE; sem alteração de runtime
+@implementado: fixture original HTML/CSS, aliases, referências, método de reuso
+@pendente: consumo pelo componente e prova visual no alvo quando solicitado
+-->
+
+### Seamless Continuous Text Shimmer — variante aprovada (01/01/2027)
+
+**Decisão do CHEFE às 01h55 (Bahia):** “agora sim” e salvar o método no Design System. Manter a fixture original acima byte a byte. A variante não substitui o indicador temporal de atividade nem abre exceção geral a animações decorativas: foi aprovada para os textos secundários selecionados do portal de conta do Commander. Recuperar esta variante quando o pedido for brilho contínuo sem intervalo, com a faixa atravessando o texto da esquerda para a direita.
+
+Implementação de referência no consumidor homologado:
+
+```css
+.cd-text-shimmer { --text-shimmer-base:#777780; --text-shimmer-shine:#ffffff; width:max-content; max-width:100%; }
+.cd-account[data-appearance="light"] .cd-text-shimmer { --text-shimmer-base:#85858d; --text-shimmer-shine:#25252b; }
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  .cd-text-shimmer { background:linear-gradient(105deg,var(--text-shimmer-base) 38%,var(--text-shimmer-shine) 49%,var(--text-shimmer-base) 60%); background-size:80% 100%; background-repeat:repeat-x; background-clip:text; -webkit-background-clip:text; background-position:0 0; animation:cd-text-shimmer 2.6s linear infinite; }
+  @keyframes cd-text-shimmer { from { color:transparent; -webkit-text-fill-color:transparent; background-position:0 0; } to { color:transparent; -webkit-text-fill-color:transparent; background-position:400% 0; } }
+  @media (prefers-reduced-motion:reduce) { .cd-text-shimmer { animation:none; background-position:50% 0; } }
+}
+```
+
+- A faixa repete horizontalmente com largura de 80% da caixa de pintura. O espaço livre é 20%; mudar a posição de 0% para 400% move +80% da caixa, exatamente um período, da esquerda para a direita. Preserva o gradiente de 105°, stops 38/49/60, cores e 2,6 s lineares. Não usar múltiplas faixas estreitas nem inverter o sentido como substituto do efeito aprovado.
+- Usar a fixture original para reproduzir o indicador de atividade real conforme seu contrato. Usar a variante contínua somente nos textos explicitamente autorizados: “Sessão autenticada” no rodapé, “Última conexão” com data válida (online ou offline), descrição do Perfil, rótulo do provedor autenticado, descrição de Alterar senha e de Aparência. “Última conexão não comprovada” permanece estático. Não animar o e-mail, nome do dispositivo, títulos, botões, estados desconhecidos ou todos os parágrafos por seleção global. A animação é decoração nestes textos; não comprova presença, processamento, atualização, autorização ou saúde.
+- Herdar a tipografia e o espaçamento originais, inclusive 12 px para timestamp/provedor e 14 px para descrições dos cards no consumidor. O tamanho 17 px e o wrapper da demonstração original não devem ser impostos ao layout. Preservar quebra de linha, contraste e leitura por tecnologia assistiva; sem recorte de texto ou com movimento reduzido, manter a cor original estática e legível.
+- Nas atualizações de dados da mesma conta, preservar nós estáveis (chave do dispositivo) e o último conjunto verificado enquanto a consulta estiver pendente, com rótulo explícito “Atualizando… Últimos dados verificados”; o brilho não reinicia por remount periódico. Erro invalida o conjunto exibido e mostra estado desconhecido; troca de titular invalida a visualização anterior. Não criar GET adicional, loop, cache de autorização ou mudança no backend para sustentar efeito visual.
+
+**Prova e limite desta variante:** Chrome, ensaio de 13 quadros: 13/13 com brilho no rodapé e no texto quebrado em claro e escuro; a receita anterior obteve 6/13 no ensaio comparado. Quadros de 0 e 2600 ms iguais no período fechado. A diferença raster de 2599 para 0 ms foi de 47–116 pixels acima do limiar 5 (subpixel); não declarar igualdade de todos os quadros adjacentes nem generalizar a qualquer tamanho/fonte. O CHEFE aprovou a reprodução visual às 01h55. Fonte exata: [styles.css](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/src/styles.css#L165-L172), [account.tsx](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/src/routes/account.tsx) e [README do consumidor](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/README.md#text-shimmer--brilho-nas-letras). Identificador SHA-256 da release pública informada: `b79ece69d4cb9d9f734bddd2018918df333a7fd9f5f727680e44f48ced1f0d04`. Sem mudanças de backend neste refinamento.
+
+### Preferências recentes do portal Commander — dispositivos, botões e integrações (01/01/2027)
+
+**Decisão do CHEFE às 01h56 (Bahia):** preservar também os botões e últimas preferências visuais aprovadas na mesma receita do Design System, sem copiar arquitetura de terceiros. O consumidor comprovado é o portal Commander `/conta#dispositivos`, não uma nova paleta ou regra de negócio para todos os projetos.
+
+- **Botões:** “Adicionar dispositivo” primário âmbar do tema ativo, com `Plus`, fora e antes do card de dispositivos. Dentro do card, “Atualizar” outline neutro com `RefreshCw` de 15 px; gira 0→360° em .85 s ease-in-out ao hover/foco/active habilitados e .85 s linear infinito somente com `data-refreshing="true"` durante consulta real, nunca em idle ou relação a erro. Movimento reduzido desliga rotação. “Revogar todos”, “Revogar” e “Remover vínculo” outline destrutivo (texto misturado 72% destructive + foreground, borda 45% destructive, hover fundo 11% destructive), “Reconectar” outline neutro. Controles internos 28 px de altura, padding horizontal 9 px, fonte 12 px e gap 8 px; preservar botão, efeito, autorização e significado.
+- **Confirmação destrutiva:** dialog nativo do próprio Design System, não `window.confirm`: largura min(460 px, 100% − 32 px), backdrop preto .64, card com título e consequência, ShieldCheck 46×46 px no símbolo, foco inicial em Cancelar, Esc não faz POST. Identificar o dispositivo com nome/sufixo ou quantidade de vínculos; revalidar titular e seleção, confirmação única; revogar e remover requer novo pareamento. Se resposta incerta, não repetir automaticamente: atualizar e verificar. Reutilizar a rota, sessão e modal existentes, sem regras de acesso novas.
+- **Dispositivos:** cards com `--radius-xl` (16 px na pele de referência), `--card`, borda de `--border` e contorno interno sutil de 1 px com 45% de border. Card dispositivos padding 15/22/8 px; título 14 px 700, controles alinhados e com wrap. Linha flex min-height 60 px, padding vertical 11 px, separador de 1 px, gap 8/12 px; nome 13 px 600, timestamp 12 px recuado 18 px; ponto circular 8×8 px junto ao nome, gap 10 px. Cápsula de status min-height 24 px, padding 3/9 px, radius 8 px, fonte 12 px. Online real: `--neon-green`, fundo 12% verde e pulso do anel 1.9 s ease-out (inset −3 px, escala .8→1.55, opacidade .55→0 até 75%); offline real: ponto `--destructive` e cápsula vermelha de fundo 10%, sem pulso; UNKNOWN: cor muted, sem pulso. Redução de movimento retira o anel animado. Não inferir estado pelo efeito, não inventar dispositivo/contagem; manter nome e sufixo de vínculos distintos.
+- **Integrações:** card “Onde você usa” com padding 20/22 px e mesmo contorno interno. Oito clientes: ChatGPT, Hermes, Claude, Codex, Gemini, Lovable, Muse e Qualquer cliente MCP. SVGs locais genuínos e procedência em [SOURCES.md](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/public/icons/clients/SOURCES.md), sem buscar ativos em runtime. Tiles 36×36 px (32×32 no mobile), raio 9 px, imagem real contida em 23×23 px; superfícies de marca quando adequadas (OpenAI #74aa9c, Claude #d97757, Gemini/Lovable/Muse branco). Linha `details/summary` nativa min-height 68 px, gap 11 px, padding vertical 12 px, sem separadores, texto 14/12 px e ação “Configurar” `--neon-blue` (MCP genérico muted; tema claro mistura com foreground). Hover 50% surface-2, 160 ms; foco outline 2 px azul, offset 3 px; chevron gira 180° quando aberto. Preservar nomes oficiais, conteúdo expansível, endpoint e autorização; não inventar links de integração.
+- **Responsividade:** preservar sidebar desktop. Em <=850 px, cabeçalho de 60 px com marca própria e botão hamburger/fechar de 40×40 px; menu da mesma navegação abre sobre o conteúdo (absolute, `aria-expanded`, foco e Escape). Sem barra horizontal ou breadcrumb desktop nesse modo. Grade explícita `grid-template-columns:minmax(0,1fr); grid-template-rows:60px auto; align-content:start` elimina a linha auto esticada; conteúdo inicia com padding top 25 px (sem área vazia dependente da altura da janela). Em <=540 px, gutters 18 px, card geral padding 17 px, dispositivos 13/15/6 px, identidade em largura integral e ações/cápsula com wrap; redução de movimento preservada. Critério de reuso: testar 320/520/570/827/1280 px (incluindo viewport alto) sem overflow, corte ou perda de controles, desktop inalterado.
+- Reutilizar os tokens, classes e componentes da aplicação em vez de espalhar estilos ou criar um segundo Design System. Conferir o resultado no consumidor e registrar a evidência real; esta página não declara a mesma paridade em todos os runtimes. Por desenho, não muda backend, pareamento, identidade, acesso nem autorização.
+
+**Fonte canônica de consumo:** [portal Commander, CSS no commit 45dd6d85](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/src/styles.css#L199-L324), [componentes e ações no mesmo commit](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/src/routes/account.tsx#L80-L174) e [documentação do consumidor](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/45dd6d85f021b566226e055fb5948ff9d0976f0d/web/README.md). A fonte única de reuso transversal permanece este Design System; os links registram a implementação comprovada, não uma segunda arquitetura.
+
+#### Complemento móvel comprovado — gaveta de navegação e botão animado (01/01/2027)
+
+Atualização da receita anterior: o menu móvel do Commander passou de painel absoluto para gaveta lateral animada, sem mudar os itens, a ordem da navegação ou a barra de desktop. Reutilizar o componente e os tokens existentes; não adicionar biblioteca de animação, novo menu, rota ou mecanismo de acesso.
+
+- **Estrutura responsiva:** somente em `max-width:850px`, manter o cabeçalho de 60 px, botão de 40 × 40 px e grade explícita `60px auto` com `align-content:start`. A gaveta está em `position:fixed`, fora do fluxo, sem deslocar título, card ou conteúdo; topo 61 px, largura `min(340px, calc(100% - 24px))`, altura máxima `calc(100dvh - 73px)`, scroll vertical interno e `overscroll-behavior:contain`. Padding 8 px. A barra de desktop permanece como antes; ao sair do breakpoint móvel, fechar o estado da gaveta.
+- **Botão hamburger:** glifo decorativo de 20 × 20 px, três segmentos CSS nativos de 18 × 2 px, raio 2 px, cor `currentColor`, origem no centro. Fechado: segmento superior em −6 px, centro visível, inferior em +6 px. Aberto: superior gira 45°, inferior −45°, centro perde opacidade e reduz X a .4; o mesmo botão vira X sem trocar de ícone. Transições de transform e opacidade em **280 ms**, `cubic-bezier(.22,1,.36,1)`. Não animar tamanho, margens ou a grade da página.
+- **Gaveta:** fechada em `translateX(calc(-100% - 16px))`, opacidade 0, `visibility:hidden`, sem eventos de ponteiro. Abertura em `translateX(12px)`, opacidade 1, visível, eventos habilitados; transform/opacidade com os mesmos 280 ms e curva. No fechamento, atrasar apenas visibility por 280 ms; na abertura, retirar o atraso. A camada de fundo fixa cobre a tela, preto com alfa .44, z-index 9, transição de opacidade igual, sem interceptar eventos quando fechada. Cabeçalho z-index 10, gaveta z-index 2 dentro dele. Não animar `display` nem desmontar a navegação para simular o movimento.
+- **Controle real e acessibilidade:** botão nativo com `aria-expanded`, `aria-controls` e nome “Abrir menu”/“Fechar menu”; glifo e camada de fundo decorativos com `aria-hidden`. A navegação móvel fechada recebe `inert` para não aceitar foco indevido. O botão, clique fora, seleção de item e mudança de hash fecham a gaveta; Escape fecha e devolve o foco ao botão. Preservar `aria-current`, navegação por link e autorização real de Administração. O callback da mídia e os eventos são removidos ao desmontar. Não tratar este menu de navegação como confirmação destrutiva.
+- **Movimento reduzido:** em `prefers-reduced-motion:reduce`, desativar as transições de gaveta, camada de fundo e segmentos; o estado visual e funcional continua correto sem animação. Conferir abertura/fechamento, foco, seleção, Escape, clique fora, mudança de largura, scroll e ausência de deslocamento do conteúdo; usar os critérios responsivos já definidos acima. Não atribuir indicação de atividade a esta animação decorativa.
+
+**Evidência e fonte de reuso:** [delta da gaveta no Commander c7fa23f](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/commit/c7fa23f38e155e5e803d9c31c8fbe3472a0f1864), preservado na [implementação final CSS](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/25ed9a9c70a3719b82334837658b2bbbf45f9ea8/web/src/styles.css#L392-L451) e [controle JSX](https://github.com/ServerVpss/CentralDarkDesktopCommanderMCP/blob/25ed9a9c70a3719b82334837658b2bbbf45f9ea8/web/src/routes/account.tsx#L337-L449). Contraprova independente Chrome: 58/58 normal e 55/55 com movimento reduzido; gate final do Build Watch 52 testes aprovados. Readback público de `/conta` e marcador de versão: `450ccf053d326bcf95ee5095ffa7e75a34576ebc895d9999af3ba9a109513942`, ativos `/assets/index-C2hxrx1o.js` e `/assets/index-CbjnBTPL.css`. Esta evidência identifica o consumidor real e os testes desta receita; não declara aprovação visual de todas as superfícies, nem modifica o motor ou o backend.

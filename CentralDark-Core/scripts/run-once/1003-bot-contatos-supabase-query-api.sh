@@ -2,7 +2,7 @@
 set -euo pipefail
 
 TS="$(date +%Y%m%d-%H%M%S)"
-OUT="/root/Multizap/revisoes/$TS/contatos-supabase-query-api"
+export OUT="/root/Multizap/revisoes/$TS/contatos-supabase-query-api"
 mkdir -p "$OUT"
 chmod 700 "$OUT"
 
@@ -12,12 +12,7 @@ echo "Relatorio: $OUT" | tee -a "$OUT/resumo.txt"
 python3 <<'PY'
 import json, os, pathlib, urllib.request, urllib.error, urllib.parse, time
 
-OUT = pathlib.Path(os.environ.get('OUT', '/tmp'))
-# quando OUT nao vem exportado pelo shell, usa o ultimo diretorio criado pelo nome do script
-if str(OUT) == '/tmp':
-    import glob
-    dirs = sorted(glob.glob('/root/Multizap/revisoes/*/contatos-supabase-query-api'))
-    OUT = pathlib.Path(dirs[-1]) if dirs else pathlib.Path('/tmp/contatos-supabase-query-api')
+OUT = pathlib.Path(os.environ['OUT'])
 OUT.mkdir(parents=True, exist_ok=True)
 
 REF = 'lyoigsqluyktoclwdaft'

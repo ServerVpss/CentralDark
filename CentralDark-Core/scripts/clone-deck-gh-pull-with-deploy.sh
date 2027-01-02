@@ -23,6 +23,7 @@ GATED_SHA="$(git -C "$REPO_DIR" rev-parse "origin/$BRANCH")"
 
 LOG_DIR="${REPO_DIR}/logs"
 LOG="${LOG_DIR}/github-sync.log"
+# no-tmp: ok - existing shared VPS lock identity; not process scratch
 LOCK="/tmp/centraldark-gh-pull.lock"
 EXPECTED_ORIGIN_RE='^(git@github\.com:|https://github\.com/|ssh://git@github\.com/)ServerVpss/CentralDark(\.git)?$'
 

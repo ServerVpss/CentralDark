@@ -23,30 +23,30 @@ REQUIRED_ALWAYS = {
     "🎯": "próximo passo",
 }
 REQUIRED_PROGRESS = {"🟢", "🔴"}
-PROOF_WORDS = re.compile(r"\b(commit|blob|arquivo|file|message_id|endpoint|rota|receipt|sha|PR|pull request)\b", re.I)
+PROOF_WORDS = re.compile(r"\b(commit|blob|arquivo|file|message_id|endpoint|rota|receipt|sha|PR|pull request)\b", re.IGNORECASE)
 PERCENT_RE = re.compile(r"(?<![A-Za-z0-9])\d{1,3}\s*%")
-FORBIDDEN_FALSE_GREEN = re.compile(r"UNKNOWN\s*=\s*PASS|ACTION\s*=\s*PROOF|DOCUMENTED\s*=\s*EXECUTED", re.I)
+FORBIDDEN_FALSE_GREEN = re.compile(r"UNKNOWN\s*=\s*PASS|ACTION\s*=\s*PROOF|DOCUMENTED\s*=\s*EXECUTED", re.IGNORECASE)
 
 # §10 — endereço de ausência e de presença
 ABSENCE_RE = re.compile(
     r"(n[ãa]o achei|nao achei|zero resultados?|zero ocorr[êe]ncias?|n[ãa]o existe|nao existe|ausente|sem resultados)",
-    re.I,
+    re.IGNORECASE,
 )
-PRESENCE_RE = re.compile(r"\b(existe|encontrei|achei|est[áa] (na|no|em)|consta)\b", re.I)
+PRESENCE_RE = re.compile(r"\b(existe|encontrei|achei|est[áa] (na|no|em)|consta)\b", re.IGNORECASE)
 ADDRESS_RE = re.compile(
     r"(repo(sit[óo]rio)?\s+[\w./-]+|branch\s+[\w./-]+|\bmain\b|arbolha|arquivo\s+[\w./-]+|"
     r"linha\s*\d+|\bL\d+\b|sha\s*[0-9a-f]{7,40}|[0-9a-f]{40})",
-    re.I,
+    re.IGNORECASE,
 )
-ABSENCE_CLAIM = re.compile(r"\b(?:não\s+(?:achei|encontrei|localizei|consta|há\s+evidência)|nenhum\s+resultado|zero\s+resultados|não\s+localizado|not\s+found|no\s+results|não\s+existe\b)", re.I)
-PRESENCE_CLAIM = re.compile(r"\b(?:achei|encontrei|localizei|foi\s+encontrado|foi\s+localizado|está\s+presente|(?<!não )existe\b|implementado\s+em|confirmed\s+in|found\s+in)\b", re.I)
-REPOSITORY = re.compile(r"(?:\b[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\b|\brepositório\s*:\s*\S+)", re.I)
-BRANCH = re.compile(r"\b(?:branch|ramo)\s*[:=]?\s*['\"]?[A-Za-z0-9._/-]+", re.I)
-FILE_PATH = re.compile(r"(?:\b(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\b|\b[A-Za-z0-9_.-]+\.(?:py|md|yml|yaml|json|ts|tsx|js|cjs|ps1)\b)", re.I)
-LINE_OR_SNIPPET = re.compile(r"(?:\b(?:linha|line|linhas|lines)\s*[:#]?\s*\d+\b|\bL\d+(?:-L?\d+)?\b|\btrecho\s*:\s*|\bsnippet\s*:\s*)", re.I)
-SHA_OR_COMMIT = re.compile(r"\b(?:sha|commit)\s*[:=]\s*(?:[0-9a-f]{7,40}|unknown|indisponível|não\s+disponível|unavailable)\b", re.I)
-SEARCH_SCOPE = re.compile(r"\b(?:busca|procurei|pesquisa|escopo|consulta|search)\s*[:=]", re.I)
-ZERO_RESULT = re.compile(r"\b(?:zero|nenhum|nenhuma|0)\s+(?:resultado|resultados|ocorrência|ocorrências|matches)\b|\bresultado\s*[:=]\s*0\b|\bdeu\s+zero\b", re.I)
+ABSENCE_CLAIM = re.compile(r"\b(?:não\s+(?:achei|encontrei|localizei|consta|há\s+evidência)|nenhum\s+resultado|zero\s+resultados|não\s+localizado|not\s+found|no\s+results|não\s+existe\b)", re.IGNORECASE)
+PRESENCE_CLAIM = re.compile(r"\b(?:achei|encontrei|localizei|foi\s+encontrado|foi\s+localizado|está\s+presente|(?<!não )existe\b|implementado\s+em|confirmed\s+in|found\s+in)\b", re.IGNORECASE)
+REPOSITORY = re.compile(r"(?:\b[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\b|\brepositório\s*:\s*\S+)", re.IGNORECASE)
+BRANCH = re.compile(r"\b(?:branch|ramo)\s*[:=]?\s*['\"]?[A-Za-z0-9._/-]+", re.IGNORECASE)
+FILE_PATH = re.compile(r"(?:\b(?:[A-Za-z0-9_.-]+/)+[A-Za-z0-9_.-]+\b|\b[A-Za-z0-9_.-]+\.(?:py|md|yml|yaml|json|ts|tsx|js|cjs|ps1)\b)", re.IGNORECASE)
+LINE_OR_SNIPPET = re.compile(r"(?:\b(?:linha|line|linhas|lines)\s*[:#]?\s*\d+\b|\bL\d+(?:-L?\d+)?\b|\btrecho\s*:\s*|\bsnippet\s*:\s*)", re.IGNORECASE)
+SHA_OR_COMMIT = re.compile(r"\b(?:sha|commit)\s*[:=]\s*(?:[0-9a-f]{7,40}|unknown|indisponível|não\s+disponível|unavailable)\b", re.IGNORECASE)
+SEARCH_SCOPE = re.compile(r"\b(?:busca|procurei|pesquisa|escopo|consulta|search)\s*[:=]", re.IGNORECASE)
+ZERO_RESULT = re.compile(r"\b(?:zero|nenhum|nenhuma|0)\s+(?:resultado|resultados|ocorrência|ocorrências|matches)\b|\bresultado\s*[:=]\s*0\b|\bdeu\s+zero\b", re.IGNORECASE)
 
 
 def load_text(arg: str) -> str:
@@ -71,11 +71,11 @@ def has_absence_scope(text: str) -> bool:
     for claim in ABSENCE_CLAIM.finditer(text):
         tail = text[claim.end():]
         claim_line = tail.split("\n", 1)[0]
-        claim_line = re.split(r"\b(?:repositório|repo|branch|ramo)\s*[:=]", claim_line, maxsplit=1, flags=re.I)[0]
+        claim_line = re.split(r"\b(?:repositório|repo|branch|ramo)\s*[:=]", claim_line, maxsplit=1, flags=re.IGNORECASE)[0]
         if FILE_PATH.search(claim_line):
             return True
         for line in tail.splitlines()[1:]:
-            field = re.match(r"^[ \t]*(?:[-*][ \t]+)?(?:arquivo|caminho)(?:[ \t]+(?:pesquisado|consultado|verificado))?[ \t]*[:=][ \t]*(.+)$", line, re.I)
+            field = re.match(r"^[ \t]*(?:[-*][ \t]+)?(?:arquivo|caminho)(?:[ \t]+(?:pesquisado|consultado|verificado))?[ \t]*[:=][ \t]*(.+)$", line, re.IGNORECASE)
             if field and FILE_PATH.search(field.group(1)):
                 return True
     return False

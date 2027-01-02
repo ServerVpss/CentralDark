@@ -1,42 +1,6 @@
 {
   "http": {
-    "routers": {
-      "cd-hermes-gateway-health": {
-        "entryPoints": [
-          "cdapi"
-        ],
-        "rule": "Host(`gateway.centralldark.com`) && Path(`/health`) && (Method(`GET`) || Method(`HEAD`))",
-        "middlewares": [
-          "cd-hermes-gateway-health-path"
-        ],
-        "service": "cd-hermes-gateway"
-      },
-      "cd-hermes-gateway-models": {
-        "entryPoints": [
-          "cdapi"
-        ],
-        "rule": "Host(`gateway.centralldark.com`) && Path(`/v1/models`) && (Method(`GET`) || Method(`HEAD`))",
-        "service": "cd-hermes-gateway"
-      },
-      "cd-hermes-gateway-inference": {
-        "entryPoints": [
-          "cdapi"
-        ],
-        "rule": "Host(`gateway.centralldark.com`) && (Path(`/v1/chat/completions`) || Path(`/v1/responses`)) && Method(`POST`)",
-        "service": "cd-hermes-gateway"
-      },
-      "cd-hermes-native-desktop": {
-        "entryPoints": [
-          "cdapi"
-        ],
-        "rule": "Host(`gateway.centralldark.com`) && !PathPrefix(`/v1/`)",
-        "priority": 1,
-        "middlewares": [
-          "cd-hermes-desktop-proto"
-        ],
-        "service": "cd-hermes-native-desktop"
-      }
-    },
+    "routers": {},
     "middlewares": {
       "cd-hermes-gateway-health-path": {
         "replacePath": {
@@ -57,7 +21,7 @@
         "loadBalancer": {
           "servers": [
             {
-              "url": "http://centraldark-hermes-active:8643"
+              "url": "http://172.18.0.1:8643"
             }
           ]
         }
@@ -66,11 +30,19 @@
         "loadBalancer": {
           "servers": [
             {
-              "url": "http://centraldark-hermes-active:9119"
+              "url": "http://172.18.0.1:9119"
             }
           ]
         }
       }
     }
+  },
+  "tls": {
+    "certificates": [
+      {
+        "certFile": "/data/centraldark-gateway.crt",
+        "keyFile": "/data/centraldark-gateway.key"
+      }
+    ]
   }
 }

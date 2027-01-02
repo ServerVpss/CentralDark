@@ -248,6 +248,7 @@ spec:
           memory: 128Mi
       volumeMounts:
         - name: tmp
+          # no-tmp: ok - container mount target path
           mountPath: /tmp
   volumes:
     - name: tmp

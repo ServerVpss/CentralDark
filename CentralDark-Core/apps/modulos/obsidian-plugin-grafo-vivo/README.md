@@ -191,3 +191,7 @@ Campos:
 ## 🔒 Área protegida
 
 Este plugin faz parte do **cérebro visual** do Pivete. Não modificar sem autorização — ver `CLAUDE.md §9`.
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Plugin Obsidian CentralDark abre https://admin.centralldark.com/ na aba propria, com webview isolada e sessao persistente. Verifica /api/status (gateway_running true); preserva Estacao DOT offline quando indisponivel. Source e bundle compilado no BRAIN, SHA256 c1df2a12ebb6b4998d2f228bea6017b29f53054213dcfbfc70d7c2887cbf89fe. Vite Casa encerrado; Gateway local 9120 preservado. Grafo separado ainda usa https://grafo.centralldark.com/api/graph?mode=vivo e ?mode=full, 525; integracao pendente.

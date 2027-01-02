@@ -53,13 +53,6 @@ jobs:
           - cell: update-concurrency
             specs: e2e/update/update-concurrency.spec.ts
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.commit }}
@@ -78,7 +71,7 @@ jobs:
 
       - name: Prepare locked toolchain and test environment
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
@@ -86,7 +79,7 @@ jobs:
 
       # The Playwright runner and its Electron driver. The install under test
       # runs its own dependency install inside the sandbox.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 

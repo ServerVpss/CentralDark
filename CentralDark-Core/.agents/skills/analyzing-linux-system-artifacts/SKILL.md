@@ -209,6 +209,7 @@ suspicious_commands = [
     'iptables -F', 'ufw disable', 'history -c', 'rm -rf /', 'dd if=',
     'crontab', 'at ', 'systemctl enable', 'ssh-keygen', 'scp ', 'rsync',
     'tar czf', 'zip -r', 'openssl enc', 'gpg --encrypt', 'shred',
+    # no-tmp: ok - artifact detection pattern
     'chattr', 'setfacl', 'awk', '/tmp/', '/dev/shm/'
 ]
 
@@ -248,6 +249,7 @@ find /mnt/evidence/usr/bin/ /mnt/evidence/usr/sbin/ /mnt/evidence/bin/ /mnt/evid
 find /mnt/evidence/ -perm -4000 -type f 2>/dev/null > /cases/case-2024-001/linux/analysis/suid_files.txt
 find /mnt/evidence/ -perm -2000 -type f 2>/dev/null > /cases/case-2024-001/linux/analysis/sgid_files.txt
 
+# no-tmp: ok - actual Linux directory inspected
 # Check for suspicious files in /tmp and /dev/shm
 find /mnt/evidence/tmp/ /mnt/evidence/dev/shm/ -type f 2>/dev/null \
    -exec file {} \; > /cases/case-2024-001/linux/analysis/tmp_files.txt
@@ -297,12 +299,15 @@ diff /mnt/evidence/etc/pam.d/ /cases/baseline/pam.d/ 2>/dev/null \
 Analyze auth.log for failed SSH attempts followed by success, identify the attacking IP, check .bash_history for post-compromise commands, examine authorized_keys for added backdoor keys, check crontab for persistence, review network connections.
 
 **Scenario 2: Web Server Compromise via Application Vulnerability**
+<!-- no-tmp: ok - actual Linux directory inspected -->
 Examine web server access and error logs for exploitation attempts, check /tmp and /dev/shm for webshells, analyze the web server user's activity (www-data), check for privilege escalation via SUID binaries or kernel exploits, review outbound connections.
 
 **Scenario 3: Insider Threat on Database Server**
+<!-- no-tmp: ok - actual Linux directory inspected -->
 Analyze the suspect user's bash_history for database dump commands, check for large tar/zip files in home directory or /tmp, examine scp/rsync commands for data transfer, review cron jobs for automated exfiltration, check USB device logs.
 
 **Scenario 4: Crypto-Miner on Cloud Instance**
+<!-- no-tmp: ok - actual Linux directory inspected -->
 Check for high-CPU processes in /proc (live) or systemd service files, examine crontab entries for miner restart scripts, check /tmp for mining binaries, analyze network connections for mining pool communications, review authorized_keys for attacker access.
 
 ## Output Format
@@ -331,6 +336,7 @@ Linux Forensics Summary:
 
   Suspicious Activity:
     - bash_history contains wget to pastebin URL
+    # no-tmp: ok - sample forensic finding
     - SUID binary /tmp/.hidden/escalate found
     - /dev/shm/ contains compiled ELF binary
     - LD_PRELOAD in /etc/ld.so.preload pointing to /lib/.hidden.so

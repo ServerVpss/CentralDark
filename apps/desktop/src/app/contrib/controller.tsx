@@ -2,7 +2,7 @@ import '../redesign/portal-stylesheets'
 
 import { useStore } from '@nanostores/react'
 import { atom, computed } from 'nanostores'
-import type { CSSProperties, ReactElement, PointerEvent as ReactPointerEvent } from 'react'
+import { type CSSProperties, lazy, type ReactElement, type PointerEvent as ReactPointerEvent, Suspense } from 'react'
 
 import { SessionDraftTitle } from '@/app/chat/session-draft-title'
 import { SessionStatusDot } from '@/app/chat/session-status-dot'
@@ -11,8 +11,7 @@ import { PALETTE_AREA, type PaletteContribution, paletteToggle } from '@/app/com
 import { closeFilesPane } from '@/app/contrib/close-files-pane'
 import { bindChatToolPanels, bindChatToolRouteCollapse } from '@/app/redesign/chat-tool-panel'
 import { developerToolSizing, installDeveloperToolPanelWidth } from '@/app/redesign/developer-tool-panel'
-import { portalOverviewCopy } from '@/app/redesign/overview-copy'
-import { OverviewPane, OverviewTabTitle } from '@/app/redesign/overview-pane'
+import { OverviewPane } from '@/app/redesign/overview-pane'
 import { usePortalZoneHeader } from '@/app/redesign/portal-conversation-header'
 import { type StatusbarItem } from '@/app/shell/statusbar-controls'
 import { InlinePreviewDirective } from '@/components/assistant-ui/inline-preview-directive'
@@ -33,6 +32,7 @@ import {
   paneRootSide,
   registerLayoutResetHandler,
   registerPaneCloser,
+  registerPaneIntent,
   registerPaneOpener,
   removeTreePane,
   resetLayoutTree,
@@ -42,7 +42,7 @@ import {
   togglePaneVisible,
   toggleTargetZoneTabStrip
 } from '@/components/pane-shell/tree/store'
-import { $workspaceOwnerLabels, workspaceOwnerTitle } from '@/components/pane-shell/workspace-scope'
+import { $workspaceOwnerChats, $workspaceOwnerLabels, workspaceOwnerTitle } from '@/components/pane-shell/workspace-scope'
 import { AppPromptOverlays } from '@/components/prompt-overlays'
 import { Codicon } from '@/components/ui/codicon'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -51,7 +51,6 @@ import { Slot } from '@/contrib/react/slot'
 import { registry } from '@/contrib/registry'
 import { discoverRuntimePlugins } from '@/contrib/runtime-loader'
 import { LocalizedTabTitle, translateNow } from '@/i18n'
-import { getRuntimeI18nLocale } from '@/i18n/runtime'
 import { NEW_SESSION_TITLE, sessionTitle as storedSessionTitle } from '@/lib/chat-runtime'
 import {
   Download,
@@ -65,7 +64,7 @@ import {
 } from '@/lib/icons'
 import { type KeybindContribution, KEYBINDS_AREA } from '@/lib/keybinds/actions'
 import { TRANSCRIPT_DIRECTIVE_AREA, type TranscriptDirectiveContribution } from '@/lib/transcript-directives'
-import { setYoloEnabled } from '@/lib/yolo-session'
+import { frontChatYolo, setYoloEnabled } from '@/lib/yolo-session'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { watchDeadSessionPrune } from '@/store/dead-session-prune'
 import { watchInbox } from '@/store/inbox'
@@ -82,6 +81,7 @@ import {
   SIDEBAR_MAX_WIDTH,
   sidebarSide
 } from '@/store/layout'
+import { watchOpenChatRead } from '@/store/open-chat-read'
 import { $overviewOpen, closeOverviewPane, openOverviewPane, OVERVIEW_PANE_ID } from '@/store/overview-pane'
 import { $portalStatusBarOpen, setPortalStatusBarOpen } from '@/store/portal-status-bar'
 import { $profiles } from '@/store/profile'
@@ -94,7 +94,6 @@ import {
   $messagingSessions,
   $selectedStoredSessionId,
   $sessions,
-  $yoloActive,
   ownerLookupSessionRows,
   sessionMatchesStoredId
 } from '@/store/session'
@@ -106,7 +105,7 @@ import { isAuxiliaryWindow, isBrowserWindow, isHudWindow, isMainWindow } from '@
 
 import { BrowserPopoutShell } from '../chat/browser-popout-shell'
 import type { SessionDragPayload } from '../chat/composer/inline-refs'
-import { watchPreviewTiles } from '../chat/preview-tile'
+import { PreviewDiscardConfirm, watchPreviewTiles } from '../chat/preview-tile'
 import { watchRouteTiles } from '../chat/route-tile'
 import { startSessionDrag } from '../chat/session-drag'
 import {
@@ -138,6 +137,11 @@ import { ContribShellFrame } from './shell-frame'
 import { ContribWiring, WiredPane } from './wiring'
 import { WorkspaceFrame } from './workspace-frame'
 import { WorkspacePageHeaderHostContext } from './workspace-page-header'
+
+// Lazy: it brings the Settings field renderer, which a chat without a setting row never needs.
+const SettingDirective = lazy(async () => ({
+  default: (await import('@/components/assistant-ui/setting-directive')).SettingDirective
+}))
 
 /**
  * Stripped-down app root (bb/contrib-areas) on the layout TREE model, mounting
@@ -278,7 +282,7 @@ const toolPanes = (portal: boolean) => [
   {
     id: OVERVIEW_PANE_ID,
     area: 'panes',
-    title: portalOverviewCopy(getRuntimeI18nLocale()).title,
+    title: 'Overview',
     // Pinned leftmost tab of the consolidated right side panel (Figma M0–M6): uncloseable,
     // non-draggable, and hidden in classic shell.
     data: {
@@ -291,8 +295,8 @@ const toolPanes = (portal: boolean) => [
         : { width: FILE_BROWSER_DEFAULT_WIDTH, minWidth: FILE_BROWSER_MIN_WIDTH, maxWidth: FILE_BROWSER_MAX_WIDTH }),
       ...toolFoldChrome(closeOverviewPane),
       tabLead: portal ? () => <Codicon name="dashboard" size="0.8125rem" /> : undefined,
-      tabTitle: () => <OverviewTabTitle />,
-      tabTitleText: () => portalOverviewCopy(getRuntimeI18nLocale()).title
+      tabTitle: () => 'Overview',
+      tabTitleText: () => 'Overview'
     },
     render: renderOverviewPane
   },
@@ -420,6 +424,19 @@ registry.registerMany([
       render: ({ attrs, streaming }) => <InlinePreviewDirective attrs={attrs} streaming={streaming} />
     } satisfies TranscriptDirectiveContribution
   },
+  // `::setting{key="…"}`: the Settings row for one key, live in the reply (setting-directive.tsx).
+  {
+    id: 'transcript.setting',
+    area: TRANSCRIPT_DIRECTIVE_AREA,
+    data: {
+      name: 'setting',
+      render: ({ attrs }) => (
+        <Suspense fallback={null}>
+          <SettingDirective attrs={attrs} />
+        </Suspense>
+      )
+    } satisfies TranscriptDirectiveContribution
+  },
   {
     id: 'layout.reset',
     area: PALETTE_AREA,
@@ -543,6 +560,9 @@ if (!isBrowserWindow() && !isHudWindow()) {
 // never hides a pinned chat (and pre-existing pins migrate transparently).
 watchSessionPins()
 
+// The user's other devices see a reply read here as read.
+watchOpenChatRead()
+
 // Scheduled-job results (sidebar Inbox row + new-result alerts). Session
 // windows/HUD/Browser render no sidebar; only the main window raises alerts.
 if (!isAuxiliaryWindow()) {
@@ -578,7 +598,8 @@ const syncWorkspaceTitle = () => {
     // the same name, which told two open bots apart by nothing (#99152).
     title: workspaceOwnerTitle(
       stored ? storedSessionTitle(stored) : NEW_SESSION_TITLE,
-      selected ? $botChatScopes.get()[selected] : undefined
+      selected ? $botChatScopes.get()[selected] : undefined,
+      selected
     ),
     data: {
       // Per Figma 00 · Global: Portal chat tabs stay quiet unless the chat has
@@ -642,10 +663,9 @@ $botChatScopes.listen(syncWorkspaceTitle)
 // puts the bot's face in the tab. A runtime shell flip must re-register now.
 $portalShell.listen(syncWorkspaceTitle)
 $workspaceOwnerLabels.listen(syncWorkspaceTitle)
+$workspaceOwnerChats.listen(syncWorkspaceTitle)
 $workspaceIsPage.listen(syncWorkspaceTitle)
 registry.subscribeArea(WORKSPACE_PAGE_HEADER_AREA, syncWorkspaceTitle)
-// The first registered workspace pane also needs its live draft title before any store changes.
-syncWorkspaceTitle()
 
 // Layout reset collapses every session tile into main as a tab (after the
 // workspace) instead of re-scattering them — pre-placed before adoption.
@@ -706,6 +726,12 @@ bindPaneVisibility(
   closeOverviewPane,
   openOverviewPane
 )
+// Each gate above also hides its pane for reasons the user never chose (no
+// workspace yet, classic shell). A saved layout rests a pane by its toggle,
+// not that gate, or applying it closes a side the user left open.
+registerPaneIntent('files', () => $fileBrowserOpen.get())
+registerPaneIntent('review', () => $reviewOpen.get())
+registerPaneIntent(OVERVIEW_PANE_ID, () => $overviewOpen.get())
 // hide it completely. PersistentTerminal keeps the shells alive in either case.
 bindToolPaneCollapse(
   'terminal',
@@ -864,7 +890,7 @@ registry.register(
     label: 'Toggle yolo',
     icon: Zap,
     keywords: ['yolo', 'approvals', 'auto-approve', 'bypass', 'dangerous', 'commands'],
-    get: () => $yoloActive.get(),
+    get: frontChatYolo,
     set: enabled => void setYoloEnabled(enabled).catch(() => undefined)
   })
 )
@@ -942,6 +968,7 @@ export function ContribController() {
 
           {/* "Close running tab?" — the busy/input-blocked tile close gate. */}
           <SessionTileCloseConfirm />
+          <PreviewDiscardConfirm />
 
           {/* The REAL statusbar (model pill, command center, agents, …) with
               statusBar.left/right contributions merged in. Unmounted — not

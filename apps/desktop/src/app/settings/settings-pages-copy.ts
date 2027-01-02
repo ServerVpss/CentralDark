@@ -1,18 +1,11 @@
-import { type InlineCopyDictionary, useI18n } from '@/i18n'
+import { type BundledLocale, useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
 import { RU_PLURAL } from '@/i18n/ru_plural'
 import { hostHas } from '@/lib/host-capabilities'
 
-/** Copy for global Settings pages (Figma 856:*, 895:*): page descriptions, section names,
- *  row labels, and fixed labels for built-in appearance assets and completion sounds. */
+/** Copy the redesigned global Settings pages draw that classic never shows (Figma 856:*, 895:*):
+ *  page descriptions, section names and the few row labels that differ from classic. */
 export interface SettingsPagesCopy {
-  /** Presentation only; imported theme metadata and sound identities stay with their native owners. */
-  appearanceAssets: {
-    scrollBackgroundsLeft: string
-    scrollBackgroundsRight: string
-    themeDescriptions: Record<string, string>
-  }
-  completionSounds: Record<string, string>
   archive: string
   newSessions: string
   intro: { account: string; gateways: string; sessions: string; about: string }
@@ -76,55 +69,8 @@ export function forHost(wording: HostWording): string {
   return hostHas('webappCopy') ? wording.browser : wording.device
 }
 
-/**
- * #OBSERVACOES# owner: app/settings; doc_ref: docs/centraldark-settings-copy.md;
- * data_utc: 2026-12-22; scope: Appearance labels and the native sound selector.
- * English preserves the previous fallback; the bundled PT catalog and language packs
- * resolve these fields through the same settingsPages resolver as the page headings.
- */
-const SHARED_ASSET_COPY = {
-  "appearanceAssets": {
-    "scrollBackgroundsLeft": "Scroll backgrounds left",
-    "scrollBackgroundsRight": "Scroll backgrounds right",
-    "themeDescriptions": {
-      "nous": "GitHub chrome, Nous blue accent",
-      "portal": "Portal typography and the new Hermes desktop surfaces",
-      "github": "GitHub Light Default and Dark Default",
-      "catppuccin": "Soothing pastels — Latte and Mocha",
-      "everforest": "Warm, low-contrast forest greens",
-      "solarized": "Fixed-contrast light and dark",
-      "nous-alt": "Glass neutrals, cream on mission-blue",
-      "classic": "Gold on navy, the CLI's original look",
-      "midnight": "Deep blue-violet with cool accents",
-      "ember": "Warm crimson and bronze — forge vibes",
-      "mono": "Clean grayscale — minimal and focused",
-      "noir": "Pure black and graphite — a true neutral, zero tint",
-      "slate": "Cool slate blue — focused developer theme",
-      "cyberpunk": "Neon green on black — matrix terminal"
-    }
-  },
-  "completionSounds": {
-    "0": "None",
-    "1": "Two-note comfort",
-    "2": "Glass ping",
-    "3": "Soft marimba",
-    "4": "Tri-tone message",
-    "5": "Airy whoosh",
-    "6": "Discovery cluster",
-    "7": "Systems online",
-    "8": "IBM terminal",
-    "9": "Modem chirp",
-    "10": "Wind chimes",
-    "11": "Singing bowl",
-    "12": "Harp lift",
-    "13": "Sonar ping",
-    "14": "Music box"
-  }
-}
-
-const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
+const COPY: Record<BundledLocale, SettingsPagesCopy> = {
   en: {
-    ...SHARED_ASSET_COPY,
     archive: 'Archive',
     newSessions: 'New chats',
     hostIntro: {
@@ -209,7 +155,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   fr: {
-    ...SHARED_ASSET_COPY,
     archive: 'Archives',
     newSessions: 'Nouvelles discussions',
     hostIntro: {
@@ -295,7 +240,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   de: {
-    ...SHARED_ASSET_COPY,
     archive: 'Archiv',
     newSessions: 'Neue Chats',
     hostIntro: {
@@ -377,7 +321,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   es: {
-    ...SHARED_ASSET_COPY,
     archive: 'Archivo',
     newSessions: 'Chats nuevos',
     hostIntro: {
@@ -459,7 +402,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   ja: {
-    ...SHARED_ASSET_COPY,
     archive: 'アーカイブ',
     newSessions: '新しいチャット',
     hostIntro: {
@@ -537,7 +479,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   zh: {
-    ...SHARED_ASSET_COPY,
     archive: '归档',
     newSessions: '新对话',
     hostIntro: {
@@ -614,7 +555,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   'zh-hant': {
-    ...SHARED_ASSET_COPY,
     archive: '封存',
     newSessions: '新對話',
     hostIntro: {
@@ -691,7 +631,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   ru: {
-    ...SHARED_ASSET_COPY,
     archive: 'Архив',
     newSessions: 'Новые чаты',
     hostIntro: {
@@ -775,7 +714,6 @@ const COPY: InlineCopyDictionary<SettingsPagesCopy> = {
     }
   },
   ar: {
-    ...SHARED_ASSET_COPY,
     archive: 'الأرشيف',
     newSessions: 'المحادثات الجديدة',
     hostIntro: {

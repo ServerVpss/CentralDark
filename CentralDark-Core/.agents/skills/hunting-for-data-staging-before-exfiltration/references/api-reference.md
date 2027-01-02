@@ -73,13 +73,14 @@ file.path: (*\\Temp\\*.zip or *\\Temp\\*.7z or *\\ProgramData\\*.rar)
 | OS | Directories |
 |----|-------------|
 | Windows | `C:\Windows\Temp`, `C:\Users\Public`, `C:\ProgramData`, `C:\$Recycle.Bin`, `C:\PerfLogs` |
+<!-- no-tmp: ok - actual Linux target directories -->
 | Linux | `/tmp`, `/var/tmp`, `/dev/shm` |
 
 ## Atomic Red Team Test (T1074.001)
 
 ```bash
 # Simulate local data staging
-mkdir /tmp/staging
-cp /home/user/Documents/*.pdf /tmp/staging/
-tar -czf /tmp/staging/exfil.tar.gz /tmp/staging/*.pdf
+mkdir "${TMPDIR:-/tmp}"/staging
+cp /home/user/Documents/*.pdf "${TMPDIR:-/tmp}"/staging/
+tar -czf "${TMPDIR:-/tmp}"/staging/exfil.tar.gz "${TMPDIR:-/tmp}"/staging/*.pdf
 ```

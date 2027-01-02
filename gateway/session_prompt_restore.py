@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
 import time
 
 from gateway import session_prompt_ledger as ledger
@@ -45,12 +44,6 @@ from persistence.core.errors import AuthorityRefusal
 logger = logging.getLogger(__name__)
 _RESTORED_REQUEST_PREFIX = 'clarify-restored:'
 _UNAVAILABLE = object()
-_TOOL_ADMISSION_ROUTE = re.compile(r'tool_admission-owner-(run_[a-f0-9]{32})')
-
-
-def _tool_admission_run_id(route):
-    match = _TOOL_ADMISSION_ROUTE.fullmatch(route) if isinstance(route,str) else None
-    return match.group(1) if match else None
 # (session id, prompt id) -> [lock, holder + waiters] of the restored answers in flight. One owner
 # serves a store, so in-process serialisation covers every answer to its prompts.
 _restored_turns = {}
@@ -92,55 +85,34 @@ def _clarify_window(authority):
 
 def open_approval(authority, session_id, generation, route, data, *, timeout_s=None):
     """Publishes first, then records (see the module docstring for durability)."""
-    if (isinstance(route, str) and route.startswith('canary-owner-')) or 'canary_receipt' in data:
-        raise AuthorityRefusal('permission_denied', field='prompt_id', detail='retired canary route')
     from approval.gate import observe_gateway_settle
+    from gateway.session_busy_controls import dismiss_if_input_waits
+    from gateway.session_contract import SessionRef
     from gateway.session_prompt_hooks import control_opened
     live = authority.sessions[session_id]
     created_at = time.time()
     deadline_at = _deadline(created_at, timeout_s if timeout_s is not None else data.get('timeout_s'))
     shown = {}
-    tool_admission = data.get('tool_admission_receipt')
-    tool_admission_run_id = _tool_admission_run_id(route)
-    # Strict tool_admission path records the scope before publishing. A failed ledger
-    # must not expose a prompt capable of authorizing provider effects.
-    if tool_admission is not None or tool_admission_run_id is not None:
-        binding = ledger.validate_tool_admission_binding(tool_admission, session_id=session_id)
-        if (binding['run_id'] != tool_admission_run_id or binding['profile_id'] != authority.profile_id
-                or data.get('allow_session',True) is not False or data.get('allow_permanent',True) is not False):
-            raise AuthorityRefusal('invalid_params', field='tool_admission_receipt')
-        authority.check_approval_generation(session_id,generation)
-        prompt_id=data['request_id']
-        if not ledger.record_open(_state_meta(authority),session_id=session_id,kind='approval',prompt_id=prompt_id,
-                generation=generation,epoch=authority.epoch,choices=['once','deny'],created_at=created_at,
-                deadline_at=deadline_at,tool_admission_binding=binding):
-            raise AuthorityRefusal('permission_denied',field='prompt_id',detail='duplicate tool_admission prompt')
 
     def register():
         shown.update(live.controls.register(session_id, route, generation, data, timeout_s=timeout_s,
                                             created_at=created_at, deadline_at=deadline_at))
         control_opened(authority, session_id, live.controls, data['request_id'])
 
-    try:
-        authority.with_running_generation(session_id, generation, register)
-    except Exception:
-        if tool_admission_run_id is not None:
-            ledger.settle(_state_meta(authority),session_id,data['request_id'])
-        raise
+    authority.with_running_generation(session_id, generation, register)
     prompt_id = data['request_id']
-    if tool_admission_run_id is not None:
-        if shown.get('choices') != ['once','deny']:
-            ledger.settle(_state_meta(authority),session_id,prompt_id)
-            raise AuthorityRefusal('invalid_params',field='tool_admission_receipt')
-        observe_gateway_settle(route,prompt_id,lambda _reason:settle_prompt(authority,session_id,prompt_id))
-        return
 
     def write():
         ledger.record_open(_state_meta(authority), session_id=session_id, kind='approval', prompt_id=prompt_id,
                            generation=generation, epoch=authority.epoch, choices=shown.get('choices'),
                            created_at=created_at, deadline_at=deadline_at)
         observe_gateway_settle(route, prompt_id, lambda _reason: settle_prompt(authority, session_id, prompt_id))
-    _write(write)
+
+    def opened():  # in one job: a withdrawal settles the record only once it is written
+        _quietly(write)
+        if shown.get('optional'):
+            dismiss_if_input_waits(authority, SessionRef(authority.profile_id, session_id))
+    _write(opened)
 
 
 def open_clarify(authority, session_id, generation, entry, *, timeout_s=None):
@@ -253,38 +225,24 @@ def _settle_shown(authority, session_id, generation, prompt_id):
         live.controls.settle_restored(session_id, generation, prompt_id)
 
 
+def _answer_value(kind, response):
+    """The text of a well-formed answer (a clarify ``answer``, an approval ``choice``), or None. A batched
+    schedule card's approval also names the jobs it keeps (``include``); *live_answer* carries that
+    selection, and ``PendingControls.respond`` checks it against the card's rows."""
+    if not isinstance(response, dict):
+        return None
+    field = 'answer' if kind == 'clarify' else 'choice'
+    keys = set(response)
+    if kind == 'approval' and isinstance(response.get('include'), list):
+        keys.discard('include')
+    return response[field] if keys == {field} and isinstance(response[field], str) else None
+
+
 async def gate_answer(authority, actor, ref, generation, prompt_id, response, kind, live_answer):
     """``respond`` past authorization: the reply to one answer. *live_answer* is the in-memory
     waiter's path (``PendingControls.respond`` under the running generation)."""
-    live = authority.sessions[ref.session_id]
-    entry = live.controls.pending.get(prompt_id) if isinstance(prompt_id,str) else None
-    if entry is not None and isinstance(entry[0], str) and entry[0].startswith('canary-owner-'):
-        raise AuthorityRefusal('permission_denied', field='prompt_id', detail='retired canary route')
-    tool_admission_run_id = _tool_admission_run_id(entry[0]) if entry is not None else None
-    if tool_admission_run_id is not None:
-        if actor.subject == 'api' or actor.transport_id.startswith('api-'):
-            raise AuthorityRefusal('permission_denied',field='tool_admission_receipt')
-        # SessionAuthority.respond already authorizes actor, subscription and
-        # generation; live_answer repeats the subscription/generation fence.
-        if (kind != 'approval' or not isinstance(response,dict) or set(response) != {'choice'}
-                or response.get('choice') not in ('once','deny')):
-            raise AuthorityRefusal('invalid_params',field='tool_admission_receipt')
-        meta = _state_meta(authority)
-        choice = response['choice']
-        binding = await asyncio.to_thread(ledger.claim_tool_admission_live_answer,meta,ref.session_id,prompt_id,
-            generation=generation,epoch=authority.epoch,now=time.time(),principal=actor.subject,choice=choice,
-            run_id=tool_admission_run_id)
-        receipt = await live_answer()
-        if receipt.get('status') != 'resolved':
-            # No accepted response from this exact subscribed actor: the claim
-            # is inert, even if another native tap settled the waiter.
-            return receipt
-        await asyncio.to_thread(ledger.record_tool_admission_live_resolution,meta,ref.session_id,prompt_id,
-            generation=generation,epoch=authority.epoch,now=time.time(),principal=actor.subject,choice=choice,binding=binding)
-        return receipt
-    field = 'answer' if kind == 'clarify' else 'choice'
-    if (not isinstance(prompt_id, str) or not prompt_id or not isinstance(response, dict)
-            or set(response) != {field} or not isinstance(response[field], str)):
+    value = _answer_value(kind, response)
+    if not isinstance(prompt_id, str) or not prompt_id or value is None:
         return await live_answer()  # malformed: the live path owns the refusal
     if prompt_id in authority.sessions[ref.session_id].controls.pending:
         await _ledger_call(lambda: ledger.check_live_answer(
@@ -298,36 +256,7 @@ async def gate_answer(authority, actor, ref, generation, prompt_id, response, ki
     # A tracked task owns the answer, shielded: a cancelled caller frees neither the prompt's turn nor
     # its retry before a failed answer's reopen ran (``keyed_turn`` alone would let the retry commit first).
     return await asyncio.shield(track_mutation(authority, _answer_restored(
-        authority, actor, ref, generation, prompt_id, response[field], kind, live_answer)))
-
-
-async def require_tool_admission_live_receipt(authority, ref, row, prompt_id, binding):
-    """Fail-closed readback of native live once. No execution or compensation."""
-    from gateway.owner_identity import same_owner
-    binding=ledger.validate_tool_admission_binding(binding,session_id=ref.session_id)
-    generation=row['generation']
-    if (binding['profile_id']!=authority.profile_id or binding['profile_id']!=ref.profile_id
-            or binding['admission_id']!=row['admission_id'] or binding['run_id']!=row['request_id']
-            or not same_owner(row['principal_id'],binding['principal_id'])
-            or not isinstance(prompt_id,str) or not prompt_id):
-        raise AuthorityRefusal('permission_denied',field='tool_admission_receipt')
-    until=time.monotonic()+2.0
-    while True:
-        authority.check_approval_generation(ref.session_id,generation)
-        if (authority.pending_stops.get(ref.session_id)==generation
-                or authority.delivered_stops.get(ref.session_id)==generation):
-            raise AuthorityRefusal('permission_denied',field='tool_admission_receipt')
-        receipt=await asyncio.to_thread(ledger.tool_admission_live_receipt,_state_meta(authority),ref.session_id,prompt_id,
-            generation=generation,epoch=authority.epoch,now=time.time(),binding=binding)
-        if receipt is not None:
-            authority.check_approval_generation(ref.session_id,generation)
-            if (authority.pending_stops.get(ref.session_id)==generation
-                    or authority.delivered_stops.get(ref.session_id)==generation):
-                raise AuthorityRefusal('permission_denied',field='tool_admission_receipt')
-            return receipt
-        if time.monotonic()>=until:
-            raise AuthorityRefusal('storage_unavailable',field='tool_admission_receipt')
-        await asyncio.sleep(.02)
+        authority, actor, ref, generation, prompt_id, value, kind, live_answer)))
 
 
 async def _answer_restored(authority, actor, ref, generation, prompt_id, value, kind, live_answer):

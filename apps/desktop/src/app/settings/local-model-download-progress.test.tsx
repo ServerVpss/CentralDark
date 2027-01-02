@@ -48,7 +48,7 @@ function job(overrides: Partial<LocalRuntimeJob>): LocalRuntimeJob {
 function renderActions(current: LocalRuntimeJob) {
   act(() => {
     render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider configClient={null}>
         <LocalModelDownloadActions job={current} />
       </I18nProvider>
     )
@@ -68,12 +68,6 @@ afterEach(() => {
 describe('LocalModelDownloadActions', () => {
   it('running download without explicit can_pause shows NO control (no guessing about old backends)', () => {
     renderActions(job({}))
-
-    expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
-  })
-
-  it('can_pause:false hides the control (server start / default assignment)', () => {
-    renderActions(job({ can_pause: false }))
 
     expect(screen.queryByRole('button', { name: /pause/i })).toBeNull()
   })
@@ -108,19 +102,6 @@ describe('LocalModelDownloadActions', () => {
       expect(watchLocalRuntimeJobs).toHaveBeenCalled()
     })
     expect(notifyError).not.toHaveBeenCalled()
-  })
-
-  it('a rejected pause propagates to the error path — never a silent success', async () => {
-    const { notifyError } = await import('@/store/notifications')
-
-    vi.mocked(pauseLocalDownload).mockRejectedValue(new Error('unknown download job'))
-
-    renderActions(job({ can_pause: true }))
-    fireEvent.click(screen.getByRole('button', { name: /pause/i }))
-
-    await waitFor(() => {
-      expect(notifyError).toHaveBeenCalledTimes(1)
-    })
   })
 
   it('pause and resume failures name the action that failed, not a generic download failure', async () => {

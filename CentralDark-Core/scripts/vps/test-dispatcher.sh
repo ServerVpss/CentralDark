@@ -67,7 +67,7 @@ fi
 
 # ─── 5. Execução com --apply (falha SSH_KEY) ────────────────────────
 log "=== 5. Execução com --apply (falha SSH_KEY esperada) ==="
-NONEXISTENT_KEY="/tmp/nonexistent-deploy-key-$(date +%s)-$$"
+NONEXISTENT_KEY="${TMPDIR:-/tmp}/nonexistent-deploy-key-$(date +%s)-$$"
 # O script usa flock (não disponível neste host MSYS), então não pode
 # rodar o dispatcher diretamente aqui. Em vez disso, verificamos que
 # a lógica de guard SSH_KEY está presente no script.

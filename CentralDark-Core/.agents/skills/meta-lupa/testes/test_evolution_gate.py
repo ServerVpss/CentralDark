@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from scripts.evolution_gate import (  # noqa: E402
+from scripts.evolution_gate import (
     CROSS_META_LENSES,
     REQUIRED_META_SUBJECTS,
     manifest_sha256,

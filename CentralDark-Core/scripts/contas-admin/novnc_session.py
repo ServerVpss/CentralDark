@@ -1,4 +1,6 @@
 """Gerenciador de sessões Xvfb+Chrome+x11vnc+websockify."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 import asyncio, os, secrets, signal, pathlib, time, shutil, socket
 from dataclasses import dataclass, field
 from typing import Dict
@@ -53,6 +55,7 @@ class SessionManager:
             raise RuntimeError("limite de sessões atingido")
         display = DISPLAY_BASE + len(self.sessoes)
         # checa display livre
+        # no-tmp: ok - X11 display-lock path owned by X server
         while pathlib.Path(f"/tmp/.X{display}-lock").exists():
             display += 1
         ws_port = _porta_livre(WEBSOCKIFY_PORT_BASE)
@@ -68,7 +71,7 @@ class SessionManager:
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         await asyncio.sleep(0.6)
         # x11vnc — com senha
-        pwfile = f"/tmp/x11vnc-{sid}.pw"
+        pwfile = _cd_tmp_join(_cd_tmpdir(), f"x11vnc-{sid}.pw")
         proc = await asyncio.create_subprocess_exec("x11vnc", "-storepasswd", senha, pwfile,
             stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
         await proc.wait()
@@ -102,7 +105,7 @@ class SessionManager:
         for pid in s.pids:
             try: os.kill(pid, signal.SIGTERM)
             except Exception: pass
-        try: os.unlink(f"/tmp/x11vnc-{sid}.pw")
+        try: os.unlink(_cd_tmp_join(_cd_tmpdir(), f"x11vnc-{sid}.pw"))
         except Exception: pass
 
     def porta_da(self, sid: str):

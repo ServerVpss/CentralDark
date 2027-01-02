@@ -1,10 +1,8 @@
 import type { PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 
 import { Codicon } from '@/components/ui/codicon'
-import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-
-import { windowActionsCopy } from './window-controls-copy'
 
 interface WindowControlsProps {
   isFullscreen: boolean
@@ -32,8 +30,6 @@ const stopTitlebarDrag = (event: PointerEvent<HTMLButtonElement>) => {
 }
 
 export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProps) {
-  const { locale, t } = useI18n()
-  const copy = windowActionsCopy(locale)
   const controls = window.hermesDesktop?.windowControls
 
   if (!controls || isFullscreen) {
@@ -45,15 +41,15 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
   // nativeEvent, functions) is not cloneable, so `onClick={controls.minimize}`
   // throws "An object could not be cloned" before ipcRenderer.send ever runs
   // and the button silently does nothing.
-  return (
+  return createPortal(
     <div
-      aria-label={t.shell.windowControls}
+      aria-label="Window controls"
       className="pointer-events-auto fixed right-0 top-0 z-(--z-window-controls) flex h-[2.125rem] w-[8.625rem] items-stretch overflow-hidden bg-transparent text-[10px] select-none [-webkit-app-region:no-drag]"
       data-window-controls=""
       role="group"
     >
       <button
-        aria-label={copy.minimize}
+        aria-label="Minimize window"
         className={BUTTON_CLASS}
         onClick={() => controls.minimize()}
         onPointerDown={stopTitlebarDrag}
@@ -62,7 +58,7 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
         <Codicon name="chrome-minimize" size="0.75rem" />
       </button>
       <button
-        aria-label={isMaximized ? copy.restore : copy.maximize}
+        aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
         className={BUTTON_CLASS}
         onClick={() => controls.toggleMaximize()}
         onPointerDown={stopTitlebarDrag}
@@ -72,7 +68,7 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
         <Codicon name={isMaximized ? 'chrome-restore' : 'chrome-maximize'} size="0.625rem" />
       </button>
       <button
-        aria-label={copy.close}
+        aria-label="Close window"
         className={cn(
           BUTTON_CLASS,
           'hover:bg-[#c42b1c] hover:text-white active:bg-[#b3271a] active:text-white dark:hover:bg-[#c42b1c]'
@@ -83,6 +79,7 @@ export function WindowControls({ isFullscreen, isMaximized }: WindowControlsProp
       >
         <Codicon name="chrome-close" size="0.75rem" />
       </button>
-    </div>
+    </div>,
+    document.body
   )
 }

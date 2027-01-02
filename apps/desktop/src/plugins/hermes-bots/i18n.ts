@@ -24,8 +24,7 @@
  *    the places that RENDER the reader's own lines use `group.you` instead.
  *
  * Legacy Bot Mode copy covers `en` / `ja` / `zh` / `zh-hant`; the group locale
- * tables cover the original nine locales; PT-BR covers the full group branch.
- * Missing legacy keys still
+ * tables cover all nine registered locales. Missing legacy keys still
  * resolve through this plugin's English bundle. Nouns match core: ボット /
  * 机器人 / 機器人, プロファイル / 配置档案 / 設定檔, ゲートウェイ / 网关 / 閘道.
  */
@@ -40,7 +39,6 @@ import { GROUP_SURFACE_AR } from './group-surface-ar'
 import { GROUP_SURFACE_DE } from './group-surface-de'
 import { GROUP_SURFACE_ES } from './group-surface-es'
 import { GROUP_SURFACE_FR } from './group-surface-fr'
-import { GROUP_SURFACE_PT_BR } from './group-surface-pt-br'
 import { GROUP_SURFACE_RU } from './group-surface-ru'
 import { bind, type Bound } from './i18n-bind'
 import { type BotsMessages } from './i18n-messages'
@@ -240,6 +238,7 @@ const en: BotsMessages = {
     openChatFailedTitle: botName => `Could not open ${botName}’s chat`,
     openChatFailedMessage: 'Try again.',
     openReasonParked: name => `${name} isn’t running on this machine right now — try again in a moment.`,
+    openReasonUpdating: machine => `Hermes on ${machine} is being updated. Try again when the update finishes.`,
     openReasonUnreachable: 'Couldn’t reach the machine it runs on — check that it’s on and connected.',
     openReasonTimeout: name => `${name} took too long to answer — try again.`,
     openGateways: 'Open Gateways',
@@ -672,6 +671,7 @@ const ja: BotsMessages = {
     openChatFailedTitle: botName => `${botName} のチャットを開けませんでした`,
     openChatFailedMessage: 'もう一度お試しください。',
     openReasonParked: name => `${name} は現在このマシンで実行されていません。しばらくしてからもう一度お試しください。`,
+    openReasonUpdating: machine => `${machine} の Hermes を更新しています。更新が終わってからもう一度お試しください。`,
     openReasonUnreachable: '実行中のマシンに接続できませんでした。電源と接続を確認してください。',
     openReasonTimeout: name => `${name} の応答に時間がかかりすぎました。もう一度お試しください。`,
     openGateways: 'ゲートウェイを開く',
@@ -1097,6 +1097,7 @@ const zh: BotsMessages = {
     openChatFailedTitle: botName => `无法打开 ${botName} 的聊天`,
     openChatFailedMessage: '请重试。',
     openReasonParked: name => `${name} 目前没有在这台机器上运行——请稍后再试。`,
+    openReasonUpdating: machine => `${machine} 上的 Hermes 正在更新。请在更新完成后重试。`,
     openReasonUnreachable: '无法连接到它所在的机器——请确认机器已开机并已连接。',
     openReasonTimeout: name => `${name} 响应超时——请重试。`,
     openGateways: '打开网关',
@@ -1515,6 +1516,7 @@ const zhHant: BotsMessages = {
     openChatFailedTitle: botName => `無法開啟 ${botName} 的聊天`,
     openChatFailedMessage: '請再試一次。',
     openReasonParked: name => `${name} 目前沒有在這台機器上執行——請稍後再試。`,
+    openReasonUpdating: machine => `${machine} 上的 Hermes 正在更新。請在更新完成後再試一次。`,
     openReasonUnreachable: '無法連線到它所在的機器——請確認機器已開機並已連線。',
     openReasonTimeout: name => `${name} 回應逾時——請再試一次。`,
     openGateways: '開啟閘道',
@@ -1756,7 +1758,6 @@ export const BOTS_LOCALES: PluginLocaleBundles = {
   ja,
   zh,
   'zh-hant': zhHant,
-  'pt-br': GROUP_SURFACE_PT_BR,
   ar: { canonical: CANONICAL_GROUP_LOCALES.ar, crossGateway: CROSS_GATEWAY_GROUP_LOCALES.ar, ...GROUP_SURFACE_AR },
   ru: { canonical: CANONICAL_GROUP_LOCALES.ru, crossGateway: CROSS_GATEWAY_GROUP_LOCALES.ru, ...GROUP_SURFACE_RU },
   fr: { canonical: CANONICAL_GROUP_LOCALES.fr, crossGateway: CROSS_GATEWAY_GROUP_LOCALES.fr, ...GROUP_SURFACE_FR },

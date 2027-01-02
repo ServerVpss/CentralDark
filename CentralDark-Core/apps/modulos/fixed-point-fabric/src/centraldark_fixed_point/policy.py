@@ -1,15 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Iterable
 
 from .models import BaselineLock, FixedPointReceipt, ProbeReceipt, Snapshot, Status
 
 
 def _age_seconds(timestamp: str) -> float:
-    observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-    return (datetime.now(timezone.utc) - observed.astimezone(timezone.utc)).total_seconds()
+    observed = datetime.fromisoformat(timestamp)
+    return (datetime.now(UTC) - observed.astimezone(UTC)).total_seconds()
 
 
 @dataclass(frozen=True)

@@ -43,7 +43,7 @@ import { CONTROL_TEXT } from './constants'
 import { ListRow, SectionHeading, SettingsContent, ToggleRow } from './primitives'
 import { SettingsCard, SettingsDisclosure, SettingsGroup, SettingsOverview } from './settings-card'
 import { notificationKindSettingId, SETTING_IDS, settingElementId } from './settings-manifest'
-import { forHost, settingsPagesCopy, useSettingsPagesCopy } from './settings-pages-copy'
+import { forHost, useSettingsPagesCopy } from './settings-pages-copy'
 import { useSettingDeepLink } from './use-setting-deep-link'
 
 const CAPTION = 'text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)'
@@ -285,9 +285,7 @@ export function NotificationsSettings({ subpage }: NotificationsSettingsProps = 
               <SelectContent>
                 {COMPLETION_SOUND_VARIANTS.map(variant => (
                   <SelectItem key={variant.id} value={String(variant.id)}>
-                    {variant.name === settingsPagesCopy.english.completionSounds[String(variant.id)]
-                      ? pages.completionSounds[String(variant.id)] ?? variant.name
-                      : variant.name}
+                    {variant.name}
                   </SelectItem>
                 ))}
               </SelectContent>

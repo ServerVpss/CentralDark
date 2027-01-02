@@ -78,6 +78,7 @@ GLCore=false
 OpenGLIsUnsafe=false
 ```
 
+<!-- no-tmp: ok - exact historic backup location -->
 **Backup:** `/tmp/kwinrc.backup.orig` + SHA guardado
 
 ---
@@ -100,6 +101,7 @@ OpenGLIsUnsafe=false
 
 **Rollback se não funcionar:**
 ```bash
+# no-tmp: ok - restore refers to actual previously stored backup
 cp /tmp/kwinrc.backup.orig /home/openkylin/.config/kwinrc
 # Próximo login usa XRender novamente
 ```
@@ -120,6 +122,7 @@ cp /tmp/kwinrc.backup.orig /home/openkylin/.config/kwinrc
 **Original kwinrc:**
 ```bash
 sha256sum: b37c975642132494618c7fe7e8f8729447e5454ad206f2a47fc1bab6d6e65e13
+# no-tmp: ok - exact historic backup location
 path: /tmp/kwinrc.backup.orig (WSL openKylin)
 ```
 
@@ -138,6 +141,7 @@ delta: Backend=XRender → Backend=OpenGL (um-line-só)
 ### Rollback Exato
 ```bash
 # WSL openKylin
+# no-tmp: ok - restore refers to actual previously stored backup
 cp /tmp/kwinrc.backup.orig /home/openkylin/.config/kwinrc
 # Logoff RDP → próximo login volta ao XRender
 ```

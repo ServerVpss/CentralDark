@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { tmpdir } from "node:os";
 // Sentinela 24/7 — varre divergências e abre Issues com dedupe.
 // Read-only no repo/VPS (não toca em produção). Usa apenas HTTPS público + gh CLI.
 // Labels são consumidas do catálogo canônico; este script nunca recria aliases legados.
@@ -125,7 +126,7 @@ function ghIssueExists(titleHash) {
 function ghOpenIssue({ title, body, labels }) {
   if (DRY_RUN) return { number: 0, dry: true };
   const labelArgs = labels.map((l) => `--label "${l}"`).join(' ');
-  const tmpBody = path.join('/tmp', `sent-${Date.now()}.md`);
+  const tmpBody = path.join(tmpdir(), `sent-${Date.now()}.md`);
   writeFileSync(tmpBody, body);
   try {
     const out = execSync(

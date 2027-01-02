@@ -55,9 +55,9 @@ jobs:
           # The runner labels must match the consumers': the restore key carries
           # the runner image identity.
           - producer: desktop
-            runner: windows-latest-32-arm-core
+            runner: windows-11-arm
           - producer: payload-test
-            runner: windows-latest-8-core-arm
+            runner: windows-11-arm
     env:
       HERMES_DESKTOP_VARIANT: bundled
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
@@ -99,7 +99,7 @@ jobs:
         id: deps-cache
         timeout-minutes: 12
         continue-on-error: true
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: restore
           source: ${{ github.workspace }}
@@ -129,7 +129,7 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 10
         continue-on-error: true
-        uses: ./.github/actions/desktop-build-cache
+        uses: $/.github/actions/desktop-build-cache
         with:
           phase: save
           source: ${{ github.workspace }}

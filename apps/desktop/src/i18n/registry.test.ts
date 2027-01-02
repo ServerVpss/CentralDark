@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import { TRANSLATIONS } from './catalog'
 import {
-  DEFAULT_LOCALE,
   isLocale,
   isSupportedLocaleValue,
   languageOptions,
@@ -19,7 +18,7 @@ import {
   resolveTranslations,
   unregisterAppLocaleSource
 } from './registry'
-import { getRuntimeI18nLocale, setRuntimeI18nLocale, translateNow } from './runtime'
+import { translateNow } from './runtime'
 
 afterEach(() => {
   resetAppLocaleRegistry()
@@ -158,16 +157,15 @@ describe('registerAppLocale', () => {
 
 describe('languages + registry', () => {
   it('accepts a registered id as a locale and its config value, still mapping aliases first', () => {
-    expect(DEFAULT_LOCALE).toBe('pt-br')
     expect(isLocale('pl')).toBe(false)
-    expect(normalizeLocale('pl')).toBe(DEFAULT_LOCALE)
-    expect(localeConfigValue('pl')).toBe(DEFAULT_LOCALE)
+    expect(normalizeLocale('pl')).toBe('en')
+    expect(localeConfigValue('pl')).toBe('en')
 
     registerAppLocale('pl', { endonym: 'Polski' })
 
     expect(isLocale('pl')).toBe(true)
     expect(isSupportedLocaleValue('PL')).toBe(true)
-    expect(normalizeLocale('pl_PL')).toBe(DEFAULT_LOCALE)
+    expect(normalizeLocale('pl_PL')).toBe('en')
     expect(normalizeLocale('PL')).toBe('pl')
     expect(localeConfigValue('pl')).toBe('pl')
     expect(normalizeLocale('zh-TW')).toBe('zh-hant')
@@ -180,11 +178,8 @@ describe('languages + registry', () => {
     const options = languageOptions()
     const ids = options.map(option => option.id)
 
-    const bundledIds = Object.keys(TRANSLATIONS)
-
-    expect(bundledIds).toContain('pt-br')
-    expect(ids.slice(0, bundledIds.length)).toEqual(bundledIds)
-    expect(ids.slice(bundledIds.length)).toEqual(['he', 'pl'])
+    expect(ids.slice(0, 9)).toEqual(Object.keys(TRANSLATIONS))
+    expect(ids.slice(9)).toEqual(['he', 'pl'])
     expect(options.find(option => option.id === 'pl')).toMatchObject({
       endonym: 'Polski',
       englishName: 'Polish',
@@ -199,18 +194,11 @@ describe('languages + registry', () => {
 
 describe('translateNow', () => {
   it('reads registered packs for the runtime locale', () => {
-    const previous = getRuntimeI18nLocale()
-    setRuntimeI18nLocale('en')
+    registerAppLocale('en', { translations: { common: { save: 'Keep' } } }, 'backend')
 
-    try {
-      registerAppLocale('en', { translations: { common: { save: 'Keep' } } }, 'backend')
-
-      expect(translateNow('common.save')).toBe('Keep')
-      expect(translateNow('connectorsPage.searchPlaceholder', 2)).toBe(
-        TRANSLATIONS.en.connectorsPage.searchPlaceholder(2)
-      )
-    } finally {
-      setRuntimeI18nLocale(previous)
-    }
+    expect(translateNow('common.save')).toBe('Keep')
+    expect(translateNow('connectorsPage.searchPlaceholder', 2)).toBe(
+      TRANSLATIONS.en.connectorsPage.searchPlaceholder(2)
+    )
   })
 })

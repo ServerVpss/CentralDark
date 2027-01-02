@@ -101,6 +101,7 @@ Continua pedindo confirmação antes (e quebrando em passos manuais) pra:
 - Docker (subir/parar container, mudar compose)
 - WuzAPI / WhatsApp (sessão pode cair)
 - Banco real (migração destrutiva, drop, alter)
+<!-- no-tmp: ok - explicit security boundary, not scratch allocation -->
 - `rm -rf` em qualquer pasta fora de `/tmp`
 - Secrets / credenciais (rotacionar token, gravar `.env` novo)
 - Mudança de domínio público / DNS

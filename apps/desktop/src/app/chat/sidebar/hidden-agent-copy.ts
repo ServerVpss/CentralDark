@@ -1,6 +1,6 @@
 import { useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
-import type { InlineCopyDictionary } from '@/i18n/types'
+import type { BundledLocale } from '@/i18n/types'
 
 const en = {
   hiddenAgents: 'Hidden agents',
@@ -187,7 +187,7 @@ const copy = {
     running: 'قيد التشغيل',
     unread: 'غير مقروء'
   }
-} satisfies InlineCopyDictionary<HiddenAgentCopy>
+} satisfies Record<BundledLocale, HiddenAgentCopy>
 
 export const hiddenAgentCopy = redesignCopy('hiddenAgent', copy)
 

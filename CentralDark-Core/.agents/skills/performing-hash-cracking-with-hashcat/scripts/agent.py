@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Agent for performing hash cracking with hashcat — hash identification, attack management, and result analysis."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import argparse
@@ -52,7 +54,7 @@ def identify_hashes_file(hash_file):
 
 def run_hashcat(hash_file, mode, attack="dictionary", wordlist=None, rules=None, mask=None):
     """Execute hashcat with specified attack mode."""
-    cmd = ["hashcat", "-m", str(mode), "--quiet", "--potfile-disable", "-o", "/tmp/hashcat_out.txt"]
+    cmd = ["hashcat", "-m", str(mode), "--quiet", "--potfile-disable", "-o", _cd_tmp_join(_cd_tmpdir(), 'hashcat_out.txt')]
     if attack == "dictionary":
         if not wordlist:
             return {"error": "wordlist required for dictionary attack"}
@@ -74,7 +76,7 @@ def run_hashcat(hash_file, mode, attack="dictionary", wordlist=None, rules=None,
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
         cracked = []
-        out_file = Path("/tmp/hashcat_out.txt")
+        out_file = Path(_cd_tmp_join(_cd_tmpdir(), 'hashcat_out.txt'))
         if out_file.exists():
             for line in out_file.read_text().strip().splitlines():
                 parts = line.split(":", 1)

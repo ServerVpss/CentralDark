@@ -25,7 +25,7 @@ precisar clonar nada — só `curl` (o bootstrap instala se faltar).
 
 ## O que o bootstrap faz
 
-1. Cria `/tmp/centraldark-XXX`.
+1. Cria um diretório temporário privado com prefixo `centraldark-XXX`.
 2. Garante `curl` instalado (apt/dnf/apk).
 3. Baixa `https://install.centralldark.com/installer.tar.gz`.
 4. Extrai e roda `./install.sh "$@"` — argumentos passados via `bash -s --` chegam intactos.

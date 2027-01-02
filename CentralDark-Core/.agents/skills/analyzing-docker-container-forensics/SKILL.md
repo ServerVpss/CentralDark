@@ -72,6 +72,7 @@ docker exec $CONTAINER_ID netstat -tlnp 2>/dev/null > /cases/case-2024-001/docke
 
 # Copy specific files from the container
 docker cp $CONTAINER_ID:/var/log/ /cases/case-2024-001/docker/container_var_log/
+# no-tmp: ok - container filesystem being collected
 docker cp $CONTAINER_ID:/tmp/ /cases/case-2024-001/docker/container_tmp/
 docker cp $CONTAINER_ID:/etc/passwd /cases/case-2024-001/docker/container_passwd
 
@@ -225,6 +226,7 @@ print(f"Files Deleted: {len(deleted)}")
 
 # Flag suspicious additions
 suspicious = [f for f in added if any(s in f for s in
+    # no-tmp: ok - forensic path indicator
     ['/tmp/', '/dev/shm/', '/root/', '.sh', '.py', '.elf', 'reverse', 'shell', 'backdoor'])]
 if suspicious:
     print(f"\nSuspicious Added Files:")
@@ -331,6 +333,7 @@ Docker Container Forensics Summary:
     Deleted: 0 files
 
   Suspicious Findings:
+    # no-tmp: ok - sample forensic output
     /tmp/reverse.sh - Reverse shell script (Added)
     /var/www/html/.hidden/shell.php - PHP webshell (Added)
     /etc/crontab - Modified (persistence cron entry added)

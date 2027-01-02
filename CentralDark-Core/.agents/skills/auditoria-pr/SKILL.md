@@ -100,10 +100,10 @@ Resolver a raiz do módulo primeiro. Só então concatenar.
 Suíte verde no HEAD não é evidência da mudança. Prova nada se já era verde antes.
 
 ```bash
-git archive <BASE_REF> <caminho-do-modulo> | tar -x -C /tmp/base
-git archive <HEAD_REF> <caminho-do-modulo> | tar -x -C /tmp/head
-cd /tmp/base/<modulo> && <comando de teste>   # anotar contagem e identidade
-cd /tmp/head/<modulo> && <comando de teste>   # comparar
+git archive <BASE_REF> <caminho-do-modulo> | tar -x -C "${TMPDIR:-/tmp}"/base
+git archive <HEAD_REF> <caminho-do-modulo> | tar -x -C "${TMPDIR:-/tmp}"/head
+cd "${TMPDIR:-/tmp}"/base/<modulo> && <comando de teste>   # anotar contagem e identidade
+cd "${TMPDIR:-/tmp}"/head/<modulo> && <comando de teste>   # comparar
 ```
 
 Classificar:

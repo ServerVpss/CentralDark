@@ -15,8 +15,7 @@ class GrokBuildAdapterTest(unittest.TestCase):
             ["node", str(ADAPTER), "--self-test"],
             cwd=ROOT,
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=20,
             check=False,
         )

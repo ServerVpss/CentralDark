@@ -132,6 +132,7 @@ def detect_suspicious_binaries(events: list[dict]) -> list[dict]:
         "/usr/bin/nmap", "/usr/bin/python", "/usr/bin/python3",
         "/usr/bin/perl", "/usr/bin/ruby", "/usr/bin/gcc",
         "/usr/bin/cc", "/usr/bin/make", "/usr/bin/xmrig",
+        # no-tmp: ok - observed executable indicator, not scratch
         "/tmp/xmrig", "/usr/bin/minerd",
         "/usr/bin/sudo", "/bin/su", "/usr/bin/passwd",
         "/usr/bin/nsenter", "/usr/bin/unshare"

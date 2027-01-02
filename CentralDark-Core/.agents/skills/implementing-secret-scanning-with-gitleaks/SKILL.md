@@ -254,12 +254,12 @@ When a secret is detected, follow the rotation and history cleanup procedure.
 pip install git-filter-repo
 
 # Create expressions file for secrets to remove
-cat > /tmp/expressions.txt << 'EOF'
+cat > "${TMPDIR:-/tmp}"/expressions.txt << 'EOF'
 regex:AKIA[0-9A-Z]{16}==>REDACTED_AWS_KEY
 regex:(?i)password\s*=\s*"[^"]*"==>password="REDACTED"
 EOF
 
-git filter-repo --replace-text /tmp/expressions.txt --force
+git filter-repo --replace-text "${TMPDIR:-/tmp}"/expressions.txt --force
 
 # 3. Force-push the cleaned history (coordinate with team)
 # git push --force --all  # WARNING: Requires team coordination

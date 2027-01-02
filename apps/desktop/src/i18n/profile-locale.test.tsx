@@ -235,15 +235,16 @@ it('keeps a pack-rendered saved language when the OS-language probe resolves aft
   expect(screen.getByTestId('locale').textContent).toBe('ko')
 })
 
-// The CentralDark default is shown until the saved pack is available.
-it('promotes a saved pack language that arrives after the default locale is shown', async () => {
+// The other order: the OS guess applies first, then the pack promotes the
+// saved language.
+it('promotes a saved pack language that arrives after the OS-language probe', async () => {
   const resolveProbe = savedKoWithDeferredProbe()
 
   mountWithOpenSocket()
   await waitFor(() => expect(window.hermesDesktop.getMachineProfile).toHaveBeenCalled())
 
   await resolveProbe('en-US')
-  expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+  expect(screen.getByTestId('locale').textContent).toBe('en')
 
   act(() => $gateway.set({ request: koPackRequest() } as never))
   await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('ko'))

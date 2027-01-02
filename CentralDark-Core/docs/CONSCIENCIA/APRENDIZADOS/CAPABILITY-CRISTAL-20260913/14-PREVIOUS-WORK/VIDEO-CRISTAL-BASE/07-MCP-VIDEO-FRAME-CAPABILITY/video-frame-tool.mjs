@@ -1,3 +1,4 @@
+import { tmpdir } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fs from "node:fs/promises";
@@ -7,7 +8,7 @@ import crypto from "node:crypto";
 const execFileAsync = promisify(execFile);
 
 const DEFAULT_WORKDIR =
-  process.env.CENTRALDARK_VIDEO_WORKDIR || "/tmp/centraldark-video";
+  process.env.CENTRALDARK_VIDEO_WORKDIR || path.join(tmpdir(), "centraldark-video");
 
 function sha256Buffer(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");

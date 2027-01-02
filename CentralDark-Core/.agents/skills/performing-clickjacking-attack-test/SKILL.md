@@ -119,7 +119,7 @@ Attempt to embed the target page in an iframe to confirm vulnerability.
 
 ```bash
 # Host the test page
-cd /tmp
+cd "${TMPDIR:-/tmp}"
 cat > frame-test.html << 'EOF'
 <html>
 <body>
@@ -343,7 +343,7 @@ Confirm that the clickjacking leads to meaningful impact.
 
 ```bash
 # Host the PoC and test the attack flow
-cd /tmp
+cd "${TMPDIR:-/tmp}"
 python3 -m http.server 8888
 
 # Testing steps:

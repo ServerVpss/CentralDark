@@ -9,7 +9,7 @@
 set -euo pipefail
 
 REPO_PRIV_DIR="/root/Multizap/apps/clone-deck"
-PUB_DIR="/tmp/centraldark-install-sync"
+PUB_DIR="${TMPDIR:-/tmp}/centraldark-install-sync"
 PUB_REPO="https://github.com/segredounlock/centraldark-install.git"
 BOOTSTRAP_REL="bootstrap.sh"
 

@@ -107,6 +107,7 @@ Add rules that target common intrusion indicators. Place these in `/etc/audit/ru
 -a always,exit -F arch=b64 -S ptrace -F a0=0x6 -k process_injection
 
 # Monitor execution of programs from unusual directories
+# no-tmp: ok - audit rule detects execution in actual Linux directory
 -a always,exit -F arch=b64 -S execve -F exe=/tmp -k exec_from_tmp
 -a always,exit -F arch=b64 -S execve -F exe=/dev/shm -k exec_from_shm
 
@@ -156,6 +157,7 @@ ausearch -m USER_CMD -ts today
 # Search for kernel module loading events
 ausearch -k kernel_module_load -ts this-month
 
+# no-tmp: ok - fixed attack staging indicator
 # Search for processes executed from /tmp (common attack staging)
 ausearch -k exec_from_tmp -ts this-week
 

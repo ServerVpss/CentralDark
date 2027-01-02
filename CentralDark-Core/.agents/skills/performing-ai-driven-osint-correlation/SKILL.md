@@ -49,6 +49,9 @@ mitre_attack:
 - T1595
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Performing AI-Driven OSINT Correlation
 
 ## When to Use
@@ -82,19 +85,19 @@ mitre_attack:
 0. **Create the working directory for all OSINT outputs:**
 
    ```bash
-   mkdir -p /tmp/osint
+   mkdir -p <scratch-dir>/osint
    ```
 
 1. **Enumerate usernames across platforms with Sherlock:**
 
    ```bash
-   sherlock "targetusername" --output /tmp/osint/sherlock-results.txt --csv
+   sherlock "targetusername" --output <scratch-dir>/osint/sherlock-results.txt --csv
    ```
 
 2. **Harvest emails, subdomains, and hosts with theHarvester:**
 
    ```bash
-   theHarvester -d targetdomain.com -b all -f /tmp/osint/harvester-results.json
+   theHarvester -d targetdomain.com -b all -f <scratch-dir>/osint/harvester-results.json
    ```
 
 3. **Run a SpiderFoot passive scan via REST API:**
@@ -110,7 +113,7 @@ mitre_attack:
    ```bash
    SCAN_ID="<scanid_from_step_3>"
    curl -s "http://localhost:5001/api/scan/${SCAN_ID}/results?type=all" \
-     -o /tmp/osint/spiderfoot-results.json
+     -o <scratch-dir>/osint/spiderfoot-results.json
    ```
 
 5. **Query breach databases for email exposure (example with HIBP API):**
@@ -119,7 +122,7 @@ mitre_attack:
    curl -s -H "hibp-api-key: ${HIBP_KEY}" \
      -H "User-Agent: OSINT-Correlation-Skill" \
      "https://haveibeenpwned.com/api/v3/breachedaccount/target@example.com" \
-     -o /tmp/osint/breach-results.json
+     -o <scratch-dir>/osint/breach-results.json
    ```
 
 ### Phase 2 — Data Normalization
@@ -127,14 +130,14 @@ mitre_attack:
 6. **Normalize all collected data into a common schema.** Create a unified JSON structure that tags each finding with its source, timestamp, and data type:
 
    ```bash
-   cat > /tmp/osint/normalize.py << 'EOF'
+   cat > <scratch-dir>/osint/normalize.py << 'EOF'
    import json, csv, sys, os
    from datetime import datetime
 
    findings = []
 
    # Normalize Sherlock CSV results
-   sherlock_path = "/tmp/osint/sherlock-results.txt"
+   sherlock_path = "<scratch-dir>/osint/sherlock-results.txt"
    if os.path.exists(sherlock_path):
        with open(sherlock_path) as f:
            for row in csv.DictReader(f):
@@ -149,7 +152,7 @@ mitre_attack:
                })
 
    # Normalize theHarvester JSON results
-   harvester_path = "/tmp/osint/harvester-results.json"
+   harvester_path = "<scratch-dir>/osint/harvester-results.json"
    if os.path.exists(harvester_path):
        with open(harvester_path) as f:
            data = json.load(f)
@@ -169,7 +172,7 @@ mitre_attack:
                })
 
    # Normalize SpiderFoot results
-   sf_path = "/tmp/osint/spiderfoot-results.json"
+   sf_path = "<scratch-dir>/osint/spiderfoot-results.json"
    if os.path.exists(sf_path):
        with open(sf_path) as f:
            for item in json.load(f):
@@ -181,12 +184,12 @@ mitre_attack:
                    "collected_at": datetime.utcnow().isoformat()
                })
 
-   with open("/tmp/osint/normalized-findings.json", "w") as f:
+   with open("<scratch-dir>/osint/normalized-findings.json", "w") as f:
        json.dump(findings, f, indent=2)
 
    print(f"Normalized {len(findings)} findings from {len(set(f['source'] for f in findings))} sources")
    EOF
-   python3 /tmp/osint/normalize.py
+   python3 <scratch-dir>/osint/normalize.py
    ```
 
 ### Phase 3 — AI-Driven Correlation
@@ -194,13 +197,13 @@ mitre_attack:
 7. **Send normalized findings to an LLM for cross-source correlation analysis:**
 
    ```bash
-   cat > /tmp/osint/correlate.py << 'PYEOF'
+   cat > <scratch-dir>/osint/correlate.py << 'PYEOF'
    import json, os
    from openai import OpenAI  # or anthropic, ollama, etc.
 
    client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
 
-   with open("/tmp/osint/normalized-findings.json") as f:
+   with open("<scratch-dir>/osint/normalized-findings.json") as f:
        findings = json.load(f)
 
    correlation_prompt = f"""You are an OSINT analyst. Analyze these findings collected
@@ -234,21 +237,21 @@ mitre_attack:
 
    report = json.loads(response.choices[0].message.content)
 
-   with open("/tmp/osint/correlation-report.json", "w") as f:
+   with open("<scratch-dir>/osint/correlation-report.json", "w") as f:
        json.dump(report, f, indent=2)
 
    print(json.dumps(report, indent=2))
    PYEOF
-   python3 /tmp/osint/correlate.py
+   python3 <scratch-dir>/osint/correlate.py
    ```
 
 8. **Perform entity resolution — deduplicate and merge related identities:**
 
    ```bash
-   cat > /tmp/osint/resolve.py << 'PYEOF'
+   cat > <scratch-dir>/osint/resolve.py << 'PYEOF'
    import json
 
-   with open("/tmp/osint/correlation-report.json") as f:
+   with open("<scratch-dir>/osint/correlation-report.json") as f:
        report = json.load(f)
 
    # Extract entities and build a link graph
@@ -261,7 +264,7 @@ mitre_attack:
        risk = entity.get("risk_level", "unknown")
        print(f"  [{confidence:.0%}] {name} — {len(links)} linked accounts — risk: {risk}")
    PYEOF
-   python3 /tmp/osint/resolve.py
+   python3 <scratch-dir>/osint/resolve.py
    ```
 
 ### Phase 4 — Reporting and Visualization
@@ -269,11 +272,11 @@ mitre_attack:
 9. **Generate a final intelligence profile in Markdown:**
 
    ```bash
-   cat > /tmp/osint/report.py << 'PYEOF'
+   cat > <scratch-dir>/osint/report.py << 'PYEOF'
    import json
    from datetime import datetime
 
-   with open("/tmp/osint/correlation-report.json") as f:
+   with open("<scratch-dir>/osint/correlation-report.json") as f:
        report = json.load(f)
 
    md = f"# OSINT Correlation Report\n\n"
@@ -292,25 +295,25 @@ mitre_attack:
            md += f"- ⚠️ {flag}\n"
        md += "\n"
 
-   with open("/tmp/osint/intelligence-profile.md", "w") as f:
+   with open("<scratch-dir>/osint/intelligence-profile.md", "w") as f:
        f.write(md)
 
-   print("Report written to /tmp/osint/intelligence-profile.md")
+   print("Report written to <scratch-dir>/osint/intelligence-profile.md")
    PYEOF
-   python3 /tmp/osint/report.py
+   python3 <scratch-dir>/osint/report.py
    ```
 
 10. **Optional — Import correlation graph into Maltego for visualization:**
 
     ```bash
     # Export entities as Maltego-compatible CSV for manual import
-    cat > /tmp/osint/maltego_export.py << 'PYEOF'
+    cat > <scratch-dir>/osint/maltego_export.py << 'PYEOF'
     import json, csv
 
-    with open("/tmp/osint/correlation-report.json") as f:
+    with open("<scratch-dir>/osint/correlation-report.json") as f:
         report = json.load(f)
 
-    with open("/tmp/osint/maltego-import.csv", "w", newline="") as f:
+    with open("<scratch-dir>/osint/maltego-import.csv", "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["Entity Type", "Value", "Linked To", "Link Label", "Confidence"])
         for entity in report.get("entities", []):
@@ -323,9 +326,9 @@ mitre_attack:
                     link.get("confidence", "")
                 ])
 
-    print("Maltego CSV exported to /tmp/osint/maltego-import.csv")
+    print("Maltego CSV exported to <scratch-dir>/osint/maltego-import.csv")
     PYEOF
-    python3 /tmp/osint/maltego_export.py
+    python3 <scratch-dir>/osint/maltego_export.py
     ```
 
 ## Key Concepts

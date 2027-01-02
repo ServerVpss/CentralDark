@@ -7,7 +7,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REVIEW_ROOT="${CD_REVIEW_ROOT:-/root/Multizap/revisoes}"
 OUT="${REVIEW_ROOT}/${STAMP}/rebuild-inventory"
 if ! mkdir -p "$OUT" 2>/dev/null; then
-  OUT="/tmp/centraldark-${STAMP}-rebuild-inventory"
+  OUT="${TMPDIR:-/tmp}/centraldark-${STAMP}-rebuild-inventory"
   mkdir -p "$OUT"
 fi
 chmod 700 "$OUT" 2>/dev/null || true

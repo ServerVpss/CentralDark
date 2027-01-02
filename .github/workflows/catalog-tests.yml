@@ -31,13 +31,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
@@ -45,7 +38,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up locked Python and test dependencies
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           extras: '[]'
           test-environment: 'true'
@@ -63,4 +56,4 @@ jobs:
           scripts/run_tests.sh "${FILES[@]}"
 
       - name: Check the checkout is clean
-        uses: ./.github/actions/check-clean-worktree
+        uses: $/.github/actions/check-clean-worktree

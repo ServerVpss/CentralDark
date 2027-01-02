@@ -38,7 +38,7 @@ jobs:
         with:
           ref: main  # Rerunning an old push must not put an old build back in production.
 
-      - uses: ./.github/actions/setup-pm
+      - uses: $/.github/actions/setup-pm
         with:
           toolchain: node
           node-package-manager: npm

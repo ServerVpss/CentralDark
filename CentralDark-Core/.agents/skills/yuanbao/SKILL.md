@@ -9,6 +9,9 @@ metadata:
     related_skills: []
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Yuanbao Group Interaction
 
 ## CRITICAL: How Messaging Works
@@ -76,7 +79,7 @@ yb_send_dm({
   "group_code": "535168412",
   "name": "用户aea3",
   "message": "Here is the image",
-  "media_files": [{"path": "/tmp/photo.jpg"}]
+  "media_files": [{"path": "<scratch-dir>/photo.jpg"}]
 })
 ```
 

@@ -1,6 +1,6 @@
 import { useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
-import type { InlineCopyDictionary } from '@/i18n/types'
+import type { BundledLocale } from '@/i18n/types'
 
 interface StatusBarCopy {
   collapse: string
@@ -73,7 +73,7 @@ const copy = {
     reorderInstructions:
       'لنقل هذا العنصر، اضغط على مسافة أو Enter. استخدم مفاتيح الأسهم لنقله، ومسافة أو Enter لإفلاته، أو Escape للإلغاء.'
   }
-} satisfies InlineCopyDictionary<StatusBarCopy>
+} satisfies Record<BundledLocale, StatusBarCopy>
 
 export const portalStatusBarCopy = redesignCopy('portalStatusBar', copy)
 

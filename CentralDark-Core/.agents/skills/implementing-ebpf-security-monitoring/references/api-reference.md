@@ -1,5 +1,8 @@
 # API Reference: Implementing eBPF Security Monitoring with Tetragon
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Tetragon Installation (Helm)
 
 ```bash
@@ -138,7 +141,7 @@ service FineGuidanceSensors {
       "uid": 1000,
       "binary": "/usr/bin/curl",
       "arguments": "-O https://example.com/file",
-      "cwd": "/tmp",
+      "cwd": "<scratch-dir>",
       "start_time": "2026-01-15T10:30:00Z",
       "pod": {"namespace": "default", "name": "webapp-xxx"},
       "parent": {"binary": "/bin/bash", "pid": 1200}

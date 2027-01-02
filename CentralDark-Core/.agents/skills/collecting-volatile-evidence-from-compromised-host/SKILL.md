@@ -50,8 +50,8 @@ nist_csf:
 ```bash
 # Mount forensic USB toolkit (do NOT install tools on compromised system)
 # Verify toolkit integrity
-sha256sum /mnt/forensic_usb/tools/* > /tmp/toolkit_hashes.txt
-diff /mnt/forensic_usb/tools/known_good_hashes.txt /tmp/toolkit_hashes.txt
+sha256sum /mnt/forensic_usb/tools/* > "${TMPDIR:-/tmp}"/toolkit_hashes.txt
+diff /mnt/forensic_usb/tools/known_good_hashes.txt "${TMPDIR:-/tmp}"/toolkit_hashes.txt
 
 # Create evidence output directory with timestamps
 EVIDENCE_DIR="/mnt/evidence/$(hostname)_$(date +%Y%m%d_%H%M%S)"

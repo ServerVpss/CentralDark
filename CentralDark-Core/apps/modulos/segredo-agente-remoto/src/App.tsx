@@ -27,17 +27,13 @@ function AgentWindowChrome() {
     const syncMaximized = () => {
       void observeDiagnostic("window-status", nativeWindow.isMaximized()).then((value) => {
         if (mounted) setMaximized(value);
-      }).catch(() => {
-        if (mounted) setWindowError("Não foi possível consultar o estado da janela.");
-      });
+      }).catch(() => {});
     };
     syncMaximized();
     void observeDiagnostic("window-listener", nativeWindow.onResized(syncMaximized)).then((stop) => {
       if (mounted) unlisten = stop;
       else stop();
-    }).catch(() => {
-      if (mounted) setWindowError("Não foi possível acompanhar o estado da janela.");
-    });
+    }).catch(() => {});
     return () => {
       mounted = false;
       unlisten?.();

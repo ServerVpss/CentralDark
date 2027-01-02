@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { tmpdir } from "node:os";
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -348,7 +349,7 @@ export function selfTest() {
 
   const audit = buildGrokInvocation({
     mode: 'READ_ONLY_AUDIT',
-    workdir: '/tmp/project',
+    workdir: path.join(tmpdir(), 'project'),
     prompt: 'review only',
   });
   assert(audit.argv.includes('--no-auto-update'), 'AUDIT_NO_AUTO_UPDATE');
@@ -360,7 +361,7 @@ export function selfTest() {
   try {
     buildGrokInvocation({
       mode: 'HEADLESS',
-      workdir: '/tmp/project',
+      workdir: path.join(tmpdir(), 'project'),
       prompt: 'change file',
       mutation_intent: true,
       always_approve: true,
@@ -372,7 +373,7 @@ export function selfTest() {
 
   const write = buildGrokInvocation({
     mode: 'HEADLESS',
-    workdir: '/tmp/project',
+    workdir: path.join(tmpdir(), 'project'),
     prompt: 'change file',
     mutation_intent: true,
     always_approve: true,
@@ -385,7 +386,7 @@ export function selfTest() {
 
   const resume = buildGrokInvocation({
     mode: 'HEADLESS',
-    workdir: '/tmp/project',
+    workdir: path.join(tmpdir(), 'project'),
     prompt: 'continue',
     session: { mode: 'resume', id: '00000000-0000-4000-8000-000000000001' },
   });
@@ -394,7 +395,7 @@ export function selfTest() {
 
   const continuedFork = buildGrokInvocation({
     mode: 'HEADLESS',
-    workdir: '/tmp/project',
+    workdir: path.join(tmpdir(), 'project'),
     prompt: 'fork',
     session: { mode: 'continue', fork: true },
   });
@@ -403,7 +404,7 @@ export function selfTest() {
 
   const profiled = buildGrokInvocation({
     mode: 'HEADLESS',
-    workdir: '/tmp/project',
+    workdir: path.join(tmpdir(), 'project'),
     prompt: 'inspect',
     agent_profile: 'general-purpose',
     permission_mode: 'default',
@@ -426,7 +427,7 @@ export function selfTest() {
   try {
     buildGrokInvocation({
       mode: 'HEADLESS',
-      workdir: '/tmp/project',
+      workdir: path.join(tmpdir(), 'project'),
       prompt: 'unsafe',
       permission_mode: 'auto',
     });
@@ -443,7 +444,7 @@ export function selfTest() {
   assert(acp.argv[0] === 'grok' && acp.argv[1] === 'agent' && acp.argv.at(-1) === 'stdio', 'ACP_STDIO_SHAPE');
   assert(acp.argv.includes('--model') && acp.argv.includes('grok-4.6'), 'ACP_MODEL_BOUND');
 
-  const inspect = buildGrokInvocation({ mode: 'INSPECT', workdir: '/tmp/project' });
+  const inspect = buildGrokInvocation({ mode: 'INSPECT', workdir: path.join(tmpdir(), 'project') });
   assert(JSON.stringify(inspect.argv) === JSON.stringify(['grok', 'inspect']), 'INSPECT_SHAPE');
 
   const catalog = getGrokControlCatalog();

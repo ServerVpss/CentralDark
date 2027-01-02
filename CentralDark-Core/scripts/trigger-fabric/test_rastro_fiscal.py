@@ -438,7 +438,7 @@ class McccFiscalTests(unittest.TestCase):
         record.update(MISSION_ID="M1", CHECKPOINT_ID="C1", DELTA_ID="D1", FINDING_ID="F1",
                       DATA_ISO="2026-12-17T22:24:23Z", REPO=REPO, BRANCH="main",
                       HEAD_SHA=FULL, MAIN_SHA=FULL, ARQUIVO=PATH,
-                      BLOB_SHA=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
+                      BLOB_SHA=hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest(),
                       EVIDENCIA_SHA256=hashlib.sha256(raw).hexdigest(),
                       RECIBO=f"https://github.com/{REPO}/blob/{FULL}/{PATH}#L1",
                       STATUS="PENDENTE", FIXED_POINT="PENDENTE")
@@ -559,21 +559,21 @@ class McccFiscalTests(unittest.TestCase):
         return p,b,block,message,path,sha
 
     def test_commit_mccc_same_record_and_exact_sha(self):
-        p,b,block,msg,path,sha=self.commit_fixture()
+        _p,b,_block,_msg,path,sha=self.commit_fixture()
         r=M.verify_published_commit(sha,path,REPO,b,[("M1","C1","D1","F1")])
         self.assertEqual(("PASS","PASS","PASS"),(r["verdict"],r["structure_verdict"],r["commit_checkpoint_verdict"]))
         self.assertEqual("NOT_EVALUATED",r["mission_fixed_point"])
         self.assertEqual(sha,r["commit_sha"])
 
     def test_commit_mccc_all_29_omissions_and_wrong_marker_fail(self):
-        p,b,block,msg,path,sha=self.commit_fixture()
+        p,b,block,msg,_path,_sha=self.commit_fixture()
         for key in self.fields:
             with self.subTest(key=key):
                 q=p.copy();del q[key]
                 r=M.verify_commit_message("fix\n\n#OBSERVACOES#\n"+self.render(q),block,REPO,b)
                 self.assertEqual("FAIL",r["verdict"])
-        for msg in ("fix", "fix\n"+block, msg+ "\n#OBSERVACOES#\n", block+"\n#OBSERVACOES#"):
-            self.assertEqual("FAIL",M.verify_commit_message(msg,block,REPO,b)["verdict"])
+        for invalid_msg in ("fix", "fix\n"+block, msg+ "\n#OBSERVACOES#\n", block+"\n#OBSERVACOES#"):
+            self.assertEqual("FAIL",M.verify_commit_message(invalid_msg,block,REPO,b)["verdict"])
 
     def test_commit_mccc_mismatch_missing_duplicate_and_wrong_identity_fail(self):
         p,b,block,msg,path,sha=self.commit_fixture()
@@ -586,7 +586,7 @@ class McccFiscalTests(unittest.TestCase):
         self.assertEqual("FAIL",M.verify_published_commit(sha,"../checkpoint.md",REPO,b)["verdict"])
 
     def test_commit_mccc_unknown_does_not_become_pass(self):
-        p,b,block,msg,path,sha=self.commit_fixture()
+        p,b,block,_msg,path,sha=self.commit_fixture()
         p["EVIDENCIA_SHA256"]="UNKNOWN: ainda não medido"
         block=self.render(p)
         r=M.verify_commit_message("#OBSERVACOES#\n"+block,block,REPO,b)
@@ -595,7 +595,7 @@ class McccFiscalTests(unittest.TestCase):
         self.assertEqual("UNKNOWN",M.verify_published_commit(sha,path,REPO,b)["verdict"])
 
     def test_commit_mccc_old_incomplete_message_detected(self):
-        p,b,block,msg,path,sha=self.commit_fixture()
+        _p,b,_block,_msg,path,sha=self.commit_fixture()
         b.commit=lambda value: {"sha":sha,"commit":{"message":"fix: legado"}} if value==sha else {"sha":value}
         r=M.verify_published_commit(sha,path,REPO,b)
         self.assertEqual("FAIL",r["verdict"])
@@ -605,7 +605,7 @@ class McccFiscalTests(unittest.TestCase):
         import contextlib
         import io
         from unittest.mock import patch
-        p,b,block,msg,path,sha=self.commit_fixture()
+        _p,b,block,msg,path,sha=self.commit_fixture()
         with tempfile.TemporaryDirectory() as tmp:
             m=pathlib.Path(tmp)/"message.txt";m.write_text(msg,encoding="utf-8")
             c=m.with_name("checkpoint.md");c.write_text(block,encoding="utf-8")

@@ -9,7 +9,7 @@ STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REVIEW_ROOT="${CD_REVIEW_ROOT:-/root/Multizap/revisoes}"
 OUT="${REVIEW_ROOT}/${STAMP}/security-gate"
 if ! mkdir -p "$OUT" 2>/dev/null; then
-  OUT="/tmp/centraldark-${STAMP}-security-gate"
+  OUT="${TMPDIR:-/tmp}/centraldark-${STAMP}-security-gate"
   mkdir -p "$OUT"
 fi
 chmod 700 "$OUT" 2>/dev/null || true

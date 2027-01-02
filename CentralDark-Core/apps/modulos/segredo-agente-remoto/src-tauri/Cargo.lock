@@ -507,25 +507,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "centraldark-halo-lite"
-version = "0.1.8"
-dependencies = [
- "dirs 6.0.0",
- "env_logger",
- "log",
- "notify",
- "reqwest",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-notification",
- "tauri-plugin-single-instance",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "cesu8"
 version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3577,6 +3558,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "segredo-agente-remoto"
+version = "0.1.8"
+dependencies = [
+ "base64 0.22.1",
+ "dirs 6.0.0",
+ "env_logger",
+ "log",
+ "notify",
+ "notify-rust",
+ "png 0.17.16",
+ "reqwest",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-notification",
+ "tauri-plugin-single-instance",
+ "windows",
+ "windows-sys 0.61.2",
+ "winreg 0.55.0",
+]
+
+[[package]]
 name = "selectors"
 version = "0.36.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4031,8 +4038,6 @@ dependencies = [
 [[package]]
 name = "tao"
 version = "0.35.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d1c93047acf68669466a34690ac58cca7010bd1b201e1ec86f1fd0a75d3dd4a9"
 dependencies = [
  "bitflags 2.13.1",
  "block2",

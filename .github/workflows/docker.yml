@@ -89,6 +89,7 @@ jobs:
       phase: ${{ steps.resolve.outputs.phase }}
       release: ${{ steps.resolve.outputs.release }}
       build: ${{ steps.gate.outputs.build }}
+      apt-refresh: ${{ steps.resolve.outputs.apt-refresh }}
     steps:
       - id: resolve
         env:
@@ -102,6 +103,8 @@ jobs:
                   echo "phase=$PHASE"      >> "$GITHUB_OUTPUT"; echo "release=true"  >> "$GITHUB_OUTPUT" ;;
             *)    echo "::error::Invalid release-phase input: $PHASE"; exit 1 ;;
           esac
+          # The runtime image's apt layers are rebuilt when this changes (weekly).
+          echo "apt-refresh=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         if: steps.resolve.outputs.release != 'true'
@@ -111,7 +114,7 @@ jobs:
       - name: Detect affected areas
         id: classify
         if: steps.resolve.outputs.release != 'true'
-        uses: ./.github/actions/detect-changes
+        uses: $/.github/actions/detect-changes
         with:
           github-token: ${{ github.token }}
 
@@ -146,11 +149,7 @@ jobs:
     needs: [mode]
     if: >-
       !cancelled() && needs.mode.result == 'success' &&
-      ((needs.mode.outputs.release != 'true' && needs.mode.outputs.build == 'true' &&
-        (github.repository == 'NousResearch/hermes-agent' ||
-         (github.repository == 'ServerVpss/CentralDark' && github.event_name == 'pull_request' &&
-          github.event.pull_request.head.repo.full_name == github.repository))) ||
-       needs.mode.outputs.phase == 'test')
+      ((needs.mode.outputs.release != 'true' && github.repository == 'NousResearch/hermes-agent' && needs.mode.outputs.build == 'true') || needs.mode.outputs.phase == 'test')
     strategy:
       fail-fast: false
       matrix:
@@ -176,13 +175,6 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
@@ -222,6 +214,9 @@ jobs:
           fi
           python3 scripts/write_install_stamp.py --output install-stamp.json \
             --distribution docker --update-mechanism external --source ci "${identity[@]}"
+          # The packaged pyproject version is a 0.0.0 placeholder, so scanners
+          # reading image metadata need the real version as an OCI label.
+          echo "IMAGE_VERSION=$display" >> "$GITHUB_ENV"
       - name: Reject profile exports in the build context
         run: python3 scripts/ci/check_profile_archive_boundary.py
 
@@ -250,8 +245,12 @@ jobs:
           load: true
           platforms: ${{ matrix.platform }}
           tags: ${{ env.IMAGE_NAME }}:test
+          labels: |
+            org.opencontainers.image.version=${{ env.IMAGE_VERSION }}
+            org.opencontainers.image.revision=${{ env.CANDIDATE_COMMIT }}
           build-args: |
             HERMES_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
+            APT_REFRESH=${{ needs.mode.outputs.apt-refresh }}
           # Slim owns the scope; desktop adds the gated apt layer, so it reads
           # and writes nothing — a mode=max scope could exceed the cache cap.
           cache-from: type=gha,scope=docker-${{ matrix.arch }}
@@ -269,7 +268,7 @@ jobs:
 
       - name: Set up locked Python and test dependencies
         if: inputs.skip-tests != true
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           extras: '[]'
           test-environment: 'true'
@@ -293,6 +292,13 @@ jobs:
           # the limit and not the processor. This pins the runner's worker
           # count to the core count.
           HERMES_TEST_WORKERS=$(nproc) scripts/run_tests.sh tests/docker/
+
+      - name: Verify image version label matches the install stamp
+        run: |
+          label="$(docker image inspect "${IMAGE_NAME}:test" \
+            --format '{{ index .Config.Labels "org.opencontainers.image.version" }}')"
+          echo "org.opencontainers.image.version=$label"
+          test "$label" = "$IMAGE_VERSION"
 
       - name: Verify release image identity
         if: needs.mode.outputs.phase == 'test'
@@ -402,6 +408,9 @@ jobs:
           fi
           python3 scripts/write_install_stamp.py --output install-stamp.json \
             --distribution docker --update-mechanism external --source ci "${identity[@]}"
+          # The packaged pyproject version is a 0.0.0 placeholder, so scanners
+          # reading image metadata need the real version as an OCI label.
+          echo "IMAGE_VERSION=$display" >> "$GITHUB_ENV"
       - name: Reject profile exports in the build context
         run: python3 scripts/ci/check_profile_archive_boundary.py
 
@@ -433,7 +442,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           build-args: |
             HERMES_BOT_DESKTOP=${{ matrix.variant == 'desktop' && '1' || '0' }}
+            APT_REFRESH=${{ needs.mode.outputs.apt-refresh }}
           labels: |
+            org.opencontainers.image.version=${{ env.IMAGE_VERSION }}
             org.opencontainers.image.revision=${{ env.CANDIDATE_COMMIT }}
           outputs: type=image,name=${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
           cache-from: type=gha,scope=docker-${{ matrix.arch }}

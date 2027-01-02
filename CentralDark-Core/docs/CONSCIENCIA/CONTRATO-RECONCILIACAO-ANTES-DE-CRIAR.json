@@ -2075,15 +2075,14 @@
     "principle": "TEMPORARY_VERSION_SUFFIXES_ARE_EXECUTION_COORDINATION_ONLY_NOT_ARCHITECTURE",
     "temporary_suffixes_allowed": true,
     "examples_allowed": [
-      "/tmp/*-v1",
-      "/tmp/*-v2",
-      "/tmp/*-v3",
+      "<process_private_temp>/*-v1",
+      "<process_private_temp>/*-v2",
+      "<process_private_temp>/*-v3",
       "*-last.json",
       "*-candidate-*",
       "isolated-worktree-*"
     ],
     "allowed_locations": [
-      "/tmp",
       "ephemeral_worktree",
       "process_private_temp",
       "ci_temp_directory"

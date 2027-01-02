@@ -115,13 +115,6 @@ jobs:
     steps:
       # The leg's own timers (--budget) must fire before the job timeout, and setup runs on the
       # job's clock first: the leg gets what is left, less 3 min for the evidence upload.
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Start the leg's job clock
         shell: bash
         run: echo "LEG_JOB_DEADLINE=$(( $(date +%s) + ${{ inputs.timeout-minutes }} * 60 - 180 ))" >> "$GITHUB_ENV"
@@ -139,7 +132,7 @@ jobs:
       # timeout with it.
       - name: Set up driver tools only
         id: tools
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         timeout-minutes: 8
         continue-on-error: true
         with:
@@ -151,7 +144,7 @@ jobs:
 
       - name: Set up driver tools only (second try)
         if: steps.tools.outcome == 'failure'
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         timeout-minutes: 8
         with:
           toolchain: all
@@ -190,7 +183,7 @@ jobs:
           path: ${{ runner.temp }}/pm-fetch
 
       - name: Start screen recording
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: start
           output: ${{ runner.temp }}/e2e-logs/recording.mkv
@@ -254,7 +247,7 @@ jobs:
 
       - name: Stop screen recording
         if: always()
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: stop
           output: ${{ runner.temp }}/e2e-logs/recording.mkv

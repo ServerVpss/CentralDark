@@ -4,7 +4,7 @@ umask 077
 
 : "${TARGET_SHA:?TARGET_SHA ausente}"
 : "${REPO_DIR:=/root/CentralDark}"
-: "${RUNNER_TEMP:=/tmp}"
+: "${RUNNER_TEMP:=${TMPDIR:-/tmp}}"
 : "${GITHUB_OUTPUT:=/dev/null}"
 : "${BACKUP_ROOT:=/root/CentralDark-Recovery/operational-guards}"
 
@@ -60,6 +60,7 @@ chmod 700 -- "$BACKUP_ROOT_REAL"
   exit 86
 }
 
+# no-tmp: ok - existing shared VPS lock identity; not process scratch
 exec 8>/tmp/centraldark-operational-guards-deploy.lock
 flock -w 90 8 || { echo "GUARDS_DEPLOY_LOCK_TIMEOUT"; exit 63; }
 

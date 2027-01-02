@@ -42,7 +42,7 @@ echo ""
 
 # 2. Fazer backup do estado atual
 echo -e "${YELLOW}[2/5] Criando backup...${NC}"
-BACKUP_DIR="/tmp/migrations_backup_$(date +%s)"
+BACKUP_DIR="${TMPDIR:-/tmp}/migrations_backup_$(date +%s)"
 mkdir -p "$BACKUP_DIR"
 
 # Backup: estado atual do Supabase
@@ -69,7 +69,7 @@ echo ""
 
 # 4. Aplicar migrations (admin infra)
 echo -e "${YELLOW}[4/5] Aplicando migrations...${NC}"
-PUSH_OUTPUT="/tmp/migrations_push_$(date +%s).log"
+PUSH_OUTPUT="${TMPDIR:-/tmp}/migrations_push_$(date +%s).log"
 
 if supabase db push --linked > "$PUSH_OUTPUT" 2>&1; then
   echo -e "${GREEN}✅ Push para Supabase concluído${NC}"

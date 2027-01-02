@@ -296,7 +296,7 @@ def changed_workflow_paths(root: Path) -> set[str]:
             ["git", "-C", str(root), "merge-base", candidate, "HEAD"],
             text=True,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL, check=False,
         )
         if probe.returncode == 0 and probe.stdout.strip():
             base = probe.stdout.strip()
@@ -307,7 +307,7 @@ def changed_workflow_paths(root: Path) -> set[str]:
         ["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD", "--", ".github/workflows"],
         text=True,
         stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL, check=False,
     )
     if diff.returncode != 0:
         return set()

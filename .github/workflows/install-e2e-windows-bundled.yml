@@ -69,21 +69,14 @@ jobs:
     if: inputs.install-method == 'packaged-app' && inputs.update-method == 'open-app-update'
     # GitHub-hosted on purpose: Blacksmith Windows runners can deny CreateProcess on the installed
     # MSIX exe under C:\Program Files\WindowsApps ("Access is denied.").
-    runs-on: ${{ inputs.bundle-arch == 'arm64' && 'windows-latest-32-arm-core' || 'windows-2025' }}
+    runs-on: ${{ inputs.bundle-arch == 'arm64' && 'windows-11-arm' || 'windows-2025' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: ${{ inputs.tested-commit || inputs.commit || github.sha }}
       - name: Set up driver tools only
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           packages: ffmpeg
@@ -101,7 +94,7 @@ jobs:
           powershell -NoProfile -ExecutionPolicy Bypass -File tests/install/e2e-assets/windows-bundled-processes.test.ps1
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Start recording
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: start
           output: ${{ runner.temp }}/hermes-bundled-update-recording.mkv
@@ -127,7 +120,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Stop recording
         if: always()
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: stop
           output: ${{ runner.temp }}/hermes-bundled-update-recording.mkv

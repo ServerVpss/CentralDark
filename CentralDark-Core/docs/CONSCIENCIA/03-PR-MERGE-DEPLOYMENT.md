@@ -163,7 +163,7 @@ git log main -1 --oneline
 git branch -d fix/admin-operational-flow-card-20260920
 
 # Registrar commit SHA em receipt
-echo "MERGE_SHA=$(git rev-parse main)" >> /tmp/receipt-#1605.txt
+echo "MERGE_SHA=$(git rev-parse main)" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
 ```
 
 ---
@@ -252,13 +252,13 @@ Se endpoint retornar 500 ou timeout:
 ### 8.1 Captura
 ```bash
 # Dispara contra endpoint novo
-curl -s http://mcp:9100/admin/operational-snapshot > /tmp/snapshot-$(date +%s).json
+curl -s http://mcp:9100/admin/operational-snapshot > "${TMPDIR:-/tmp}"/snapshot-$(date +%s).json
 
 # Validar JSON
-jq . /tmp/snapshot-*.json > /dev/null || echo "❌ JSON inválido"
+jq . "${TMPDIR:-/tmp}"/snapshot-*.json > /dev/null || echo "❌ JSON inválido"
 
 # Registrar SHA do snapshot
-echo "SNAPSHOT_SHA=$(jq -r .commitSha /tmp/snapshot-*.json)" >> /tmp/receipt-#1605.txt
+echo "SNAPSHOT_SHA=$(jq -r .commitSha ${TMPDIR:-/tmp}/snapshot-*.json)" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
 ```
 
 ### 8.2 Validação de Conteúdo
@@ -331,12 +331,12 @@ Quando **tudo** passou:
 **Registrar:**
 ```bash
 # Log oficial
-echo "FIXED_POINT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/receipt-#1605.txt
-echo "GATES_PASSED=true" >> /tmp/receipt-#1605.txt
-echo "MERGE_OK=true" >> /tmp/receipt-#1605.txt
-echo "VPS_SYNCED=true" >> /tmp/receipt-#1605.txt
-echo "ENDPOINTS_OK=true" >> /tmp/receipt-#1605.txt
-echo "CONTRAPROVA_OK=true" >> /tmp/receipt-#1605.txt
+echo "FIXED_POINT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
+echo "GATES_PASSED=true" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
+echo "MERGE_OK=true" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
+echo "VPS_SYNCED=true" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
+echo "ENDPOINTS_OK=true" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
+echo "CONTRAPROVA_OK=true" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
 
 # Notificar
 send_telegram "✅ FIXED_POINT #1605 declarado. Deployment seguro, gates passaram, contraprova OK."

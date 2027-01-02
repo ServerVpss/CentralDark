@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 
-from scripts.router.intent_router import rotear  # noqa: E402
-from scripts.router import intent_router as ir  # noqa: E402
+from scripts.router.intent_router import rotear
+from scripts.router import intent_router as ir
 
 
 def _cfg() -> dict:

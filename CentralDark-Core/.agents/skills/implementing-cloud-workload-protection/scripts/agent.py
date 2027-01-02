@@ -60,6 +60,7 @@ def scan_for_cryptominers(session, instance_ids):
     """Detect cryptomining processes on instances."""
     commands = [
         "ps aux | grep -iE 'xmrig|minerd|cryptonight|stratum|nicehash' | grep -v grep",
+        # no-tmp: ok - actual monitored Linux directory, not local scratch
         "find /tmp /var/tmp /dev/shm -name '*.sh' -o -name 'config.json' 2>/dev/null | head -20",
     ]
     results = run_ssm_command(session, instance_ids, commands)

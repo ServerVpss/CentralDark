@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import {rollingCounts,agentPhase,historicalLinks,visibleLinks} from './source/jarvis-canvas-activity.ts'
+let d={id:'1',from:'sol',to:'ian',at:400,state:'working',active:true},old={...d,id:'2',at:100}, r={id:'1',at:401,state:'settled',reply:true,sender:'sol'}, allowed=new Set(['sol','ian'])
+assert.deepEqual(rollingCounts([d,d,old],[r,r],1000),{sent:1,returned:1})
+assert.deepEqual(rollingCounts([d],[r],1002),{sent:0,returned:0})
+assert.deepEqual(rollingCounts([d],[{...r,state:'failed'}],1000),{sent:1,returned:0})
+assert.equal(agentPhase('ian',true,[d],true),'executing')
+assert.equal(agentPhase('sol',true,[d],true),'delegating')
+assert.equal(agentPhase('ian',true,[{...d,state:'waiting_on_you'}],true),'waiting')
+assert.equal(agentPhase('ian',true,[],true),'available')
+assert.equal(agentPhase('ian',true,[],false),'unknown')
+assert.equal(agentPhase('ian',false,[],true),'disconnected')
+assert.equal(agentPhase('ian',true,[{...d,state:'failed'}],true),'failed')
+let h=historicalLinks([d,old,{...d,to:'unknown'}],allowed); assert.equal(h.length,1);assert.equal(h[0].state,'historical');assert.equal(h[0].pulse,'')
+let live={...h[0],state:'returned',pulse:'return:1',at:401000};assert.equal(visibleLinks(h,[live],new Set(),allowed,1100000)[0].state,'historical')
+assert.equal(visibleLinks(h,[live],new Set(),allowed,500000)[0].state,'returned')
+assert.equal(visibleLinks(h,[{...live,state:'working'}],new Set(['ian:sol']),allowed,1100000)[0].state,'working')
+console.log('ACTIVITY 16/16 PASS')

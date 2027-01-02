@@ -101,5 +101,6 @@ ObjC.choose(ObjC.classes.ClassName, {
 | `/Documents` | User-generated data |
 | `/Library/Caches` | Cached data |
 | `/Library/Preferences` | Plist settings |
+<!-- no-tmp: ok - actual target OS directory -->
 | `/tmp` | Temporary files |
 | `/Library/Cookies` | Cookie storage |

@@ -17,6 +17,7 @@ container.image.tags    # ['app:v1.0']
 
 # Filesystem diff (vs original image)
 diff = container.diff()
+# no-tmp: ok - sample reported container diff
 # Returns: [{"Path": "/tmp/new_file", "Kind": 1}]
 # Kind: 0=Modified, 1=Added, 2=Deleted
 

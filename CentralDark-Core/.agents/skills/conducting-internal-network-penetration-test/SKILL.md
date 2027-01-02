@@ -259,7 +259,7 @@ SQL> SELECT name FROM sys.databases;
 SQL> SELECT TOP 10 * FROM customers;
 
 # Extract proof of access (DO NOT exfiltrate real data)
-echo "PENTEST-PROOF-INTERNAL-$(date +%Y%m%d)" > /tmp/proof.txt
+echo "PENTEST-PROOF-INTERNAL-$(date +%Y%m%d)" > "${TMPDIR:-/tmp}"/proof.txt
 
 # Document access chain
 # Initial Access -> Responder -> NTLMv2 crack -> Lateral to WS01

@@ -43,7 +43,7 @@ Daily scheduled job (cron or CI/CD pipeline).
 
 1. **Refresh CISA KEV Catalog**
    ```bash
-   curl -s -o /tmp/kev_catalog.json \
+   curl -s -o "${TMPDIR:-/tmp}"/kev_catalog.json \
      "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
    ```
 

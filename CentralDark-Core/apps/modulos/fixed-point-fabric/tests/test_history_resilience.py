@@ -64,7 +64,7 @@ def validate_history(text: str, root: Path) -> list[str]:
     matrix_match = re.search(
         r"## Matriz de prova narrativa\n(?P<body>.*?)(?:\n---\n|\n## )",
         text,
-        flags=re.S,
+        flags=re.DOTALL,
     )
     if not matrix_match:
         errors.append("proof matrix missing")

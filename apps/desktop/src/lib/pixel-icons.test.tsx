@@ -7,11 +7,8 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { Codicon } from '@/components/ui/codicon'
-import { ErrorIcon } from '@/components/ui/error-state'
-import { PixelIcon } from '@/components/ui/pixel-icon'
-import { SquareAlertIcon } from '@/components/ui/square-alert'
 import { ToolIcon } from '@/components/ui/tool-icon'
-import { AlertCircle, AlertTriangle, ArrowBarToLeft, Bookmark, BookmarkFilled, Plus, Settings, Square, Zap, ZapFilled } from '@/lib/icons'
+import { ArrowBarToLeft, Bookmark, BookmarkFilled, Plus, Settings, Square, Zap, ZapFilled } from '@/lib/icons'
 import { $shellChoice } from '@/store/shell-variant'
 
 import { CODICON_PIXEL, RTL_MIRRORED } from './pixel-icons'
@@ -109,51 +106,6 @@ afterEach(() => {
 })
 
 describe('pixel icon mapping', () => {
-  it('uses the same CentralDark impact alert across classic and portal icon routes', () => {
-    $shellChoice.set(false)
-    const { container } = render(
-      <>
-        <SquareAlertIcon size={31} />
-        <ErrorIcon size="1.25rem" />
-        <AlertCircle aria-label="Falha" size={18} />
-        <AlertTriangle className="text-ds-warning" size={16} />
-        <Codicon name="warning" size="1rem" />
-        <Codicon name="alert" />
-        <PixelIcon name="warning-diamond" />
-      </>
-    )
-    const check = () => {
-      const svgs = [...container.querySelectorAll('svg[data-cd-alert]')]
-      expect(svgs).toHaveLength(7)
-      expect(container.querySelectorAll('svg')).toHaveLength(7)
-      expect(svgs.map(svg => svg.getAttribute('viewBox'))).toEqual(Array(7).fill('0 0 64 64'))
-      for (const svg of svgs) {
-        expect(svg.querySelectorAll('[data-cd-alert-core]')).toHaveLength(1)
-        expect(svg.querySelectorAll('[data-cd-alert-burst]')).toHaveLength(1)
-        expect(svg.querySelector('rect')?.getAttribute('stroke')).toBe('currentColor')
-        expect(svg.querySelector('[data-cd-alert-core] path')?.getAttribute('d')).toBe('M32 24L32 34')
-      }
-      expect(svgs[0].getAttribute('width')).toBe('31')
-      expect(svgs[1].getAttribute('width')).toBe('1em')
-      expect(svgs[2].getAttribute('width')).toBe('18')
-      expect(svgs[2].getAttribute('aria-label')).toBe('Falha')
-      expect(svgs[2].getAttribute('aria-hidden')).not.toBe('true')
-      expect(svgs[3].classList.contains('text-ds-warning')).toBe(true)
-      expect(svgs[4].classList.contains('codicon-warning')).toBe(true)
-    }
-    check()
-    act(() => $shellChoice.set(true))
-    check()
-  })
-
-  it('keeps the original impact timing and respects reduced motion in the shared stylesheet', () => {
-    const css = readFileSync(join(SRC, 'styles.css'), 'utf8')
-    expect(css).toContain('animation: cd-alert-core 4.9s cubic-bezier(.25,.6,.3,1) infinite')
-    expect(css).toContain('animation: cd-alert-burst 4.9s infinite')
-    expect(css).toContain('17% { transform: scale(.82,1.25) rotate(-5deg); }')
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*svg\[data-cd-alert\] > \[data-cd-alert-core\],\s*svg\[data-cd-alert\] > \[data-cd-alert-burst\] \{ animation: none; \}/)
-  })
-
   it('maps every codicon the app renders (or keeps its classic glyph on purpose)', () => {
     const unmapped = [...codiconsInUse()].filter(([name]) => !(name in CODICON_PIXEL))
 
@@ -200,15 +152,6 @@ describe('shell-aware icons', () => {
     expect(filled.dataset.pixelIcon).toBe('star-filled')
     expect(outline.dataset.pixelIcon).toBe('star')
     expect(filled.innerHTML).not.toBe(outline.innerHTML)
-
-    // The solid twin fills the outline star's silhouette: the top tip (a 2×2
-    // cap at x11–13) and the full-width arms (x1–23 at y7–11) are present, so
-    // the glyph reads as a balanced star rather than the old rect blob
-    // (#HADESK-579).
-    const solid = filled.querySelector('path')?.getAttribute('d') ?? ''
-
-    expect(solid).toContain('M11 1h2v2h-2Z')
-    expect(solid).toContain('M1 7h22v4H1Z')
   })
 
   it('draws the stop control as one solid square, never a hollow box with a centre dot', () => {

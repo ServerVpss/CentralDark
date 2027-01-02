@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { tmpdir } from "node:os";
 /**
  * Varredura eventual da promoção autônoma.
  *
@@ -367,7 +368,7 @@ function config() {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
-  const sweepDir = process.env.BOT_SWEEP_DIR || join(process.env.RUNNER_TEMP || "/tmp", "centraldark-autonomia");
+  const sweepDir = process.env.BOT_SWEEP_DIR || join(process.env.RUNNER_TEMP || tmpdir(), "centraldark-autonomia");
   if (!repository.includes("/")) throw new Error("GITHUB_REPOSITORY_INVALID");
   return { repository, trustedAuthors, sweepDir };
 }

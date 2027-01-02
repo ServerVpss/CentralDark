@@ -1,22 +1,8 @@
 import { useI18n } from '@/i18n'
 import { redesignCopy } from '@/i18n/redesign-copy'
-import type { InlineCopyDictionary } from '@/i18n/types'
-
-// Preserve the shared row's existing English fallback; the normal locale layer translates it.
-const SHARED_EN = {
-  yourAgents: 'Your agents',
-  allAgents: 'All agents',
-  sharedAccountsTitle: 'AI accounts & keys',
-  sharedAccountsDescription: 'Shared by all your agents. Managed in Settings.',
-  openInSettings: 'Open in Settings'
-}
+import type { BundledLocale } from '@/i18n/types'
 
 interface AgentDirectoryCopy {
-  yourAgents: string
-  allAgents: string
-  sharedAccountsTitle: string
-  sharedAccountsDescription: string
-  openInSettings: string
   addSection: string
   createAgent: string
   importAgent: string
@@ -28,9 +14,8 @@ interface AgentDirectoryCopy {
   }
 }
 
-const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
+const COPY: Record<BundledLocale, AgentDirectoryCopy> = {
   en: {
-    ...SHARED_EN,
     addSection: 'Add section',
     importAgent: 'Import agent from file…',
     createAgent: 'Create agent',
@@ -43,7 +28,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   fr: {
-    ...SHARED_EN,
     addSection: 'Ajouter une section',
     importAgent: 'Importer un agent depuis un fichier…',
     createAgent: 'Créer un agent',
@@ -56,7 +40,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   de: {
-    ...SHARED_EN,
     addSection: 'Abschnitt hinzufügen',
     importAgent: 'Agent aus Datei importieren…',
     createAgent: 'Agent erstellen',
@@ -69,7 +52,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   es: {
-    ...SHARED_EN,
     addSection: 'Añadir sección',
     importAgent: 'Importar agente desde archivo…',
     createAgent: 'Crear agente',
@@ -82,7 +64,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   ja: {
-    ...SHARED_EN,
     addSection: 'セクションを追加',
     importAgent: 'ファイルからエージェントを読み込む…',
     createAgent: 'エージェントを作成',
@@ -95,7 +76,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   zh: {
-    ...SHARED_EN,
     addSection: '添加分区',
     importAgent: '从文件导入智能体…',
     createAgent: '创建智能体',
@@ -107,7 +87,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   'zh-hant': {
-    ...SHARED_EN,
     addSection: '新增分區',
     importAgent: '從檔案匯入智慧體…',
     createAgent: '建立智慧體',
@@ -119,7 +98,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   ru: {
-    ...SHARED_EN,
     addSection: 'Добавить раздел',
     importAgent: 'Импортировать агента из файла…',
     createAgent: 'Создать агента',
@@ -132,7 +110,6 @@ const COPY: InlineCopyDictionary<AgentDirectoryCopy> = {
     }
   },
   ar: {
-    ...SHARED_EN,
     addSection: 'إضافة قسم',
     importAgent: 'استيراد وكيل من ملف…',
     createAgent: 'إنشاء وكيل',

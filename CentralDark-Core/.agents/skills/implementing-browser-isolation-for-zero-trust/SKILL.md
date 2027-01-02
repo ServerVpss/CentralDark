@@ -66,6 +66,9 @@ mitre_f3:
     source: f3
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Implementing Browser Isolation for Zero Trust
 
 ## When to Use
@@ -218,7 +221,7 @@ and reconstructing clean versions that preserve usability.
 ```python
 # Process a file through CDR
 cdr_result = engine.process_file_cdr(
-    file_path="/tmp/downloads/quarterly_report.docx",
+    file_path="<scratch-dir>/downloads/quarterly_report.docx",
     source_url="https://partner-portal.example.com/reports/q4.docx",
     cdr_profile="strict",
 )
@@ -382,10 +385,10 @@ engine = BrowserIsolationPolicyEngine()
 
 # Scan a batch of downloaded files through CDR
 files = [
-    "/tmp/downloads/invoice.pdf",
-    "/tmp/downloads/contract.docx",
-    "/tmp/downloads/data_export.xlsx",
-    "/tmp/downloads/presentation.pptx",
+    "<scratch-dir>/downloads/invoice.pdf",
+    "<scratch-dir>/downloads/contract.docx",
+    "<scratch-dir>/downloads/data_export.xlsx",
+    "<scratch-dir>/downloads/presentation.pptx",
 ]
 
 batch_result = engine.batch_cdr_process(

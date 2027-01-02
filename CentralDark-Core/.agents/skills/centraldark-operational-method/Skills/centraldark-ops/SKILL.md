@@ -461,6 +461,7 @@ Never implement blanket `Accept Both` as green. `ACCEPT_BOTH_EVERYTHING != PASS`
 Owner is `dependabot-auto-merge.yml` + `scripts/dependabot/resolve-conflicts.sh` (+ `semantic-all-resolver.mjs` after the resolver lands on main). Historical cron on VPS (not an installation instruction). The script path below is absent from the checked MAIN; recover the current workflow owner and actual runtime binding before any schedule change. Do not recreate this cron or infer a replacement path:
 
 ```text
+# no-tmp: ok - existing cron shared lock contract
 */5 * * * * flock -n /tmp/centraldark-hermes-pr-reconcile.lock /root/CentralDark/scripts/vps/hermes-pr-reconcile-cron.sh
 ```
 

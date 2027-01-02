@@ -36,6 +36,9 @@ mitre_attack:
 - T1083
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Testing for Sensitive Data Exposure
 
 ## When to Use
@@ -225,13 +228,13 @@ curl -s "https://target.example.com/.git/HEAD"
 
 # If .git is exposed, use git-dumper to download
 # pip install git-dumper
-git-dumper https://target.example.com/.git /tmp/target-repo
+git-dumper https://target.example.com/.git "${TMPDIR:-/tmp}"/target-repo
 
 # Scan downloaded repository with trufflehog
-trufflehog filesystem /tmp/target-repo
+trufflehog filesystem "${TMPDIR:-/tmp}"/target-repo
 
 # Scan with gitleaks
-gitleaks detect --source /tmp/target-repo -v
+gitleaks detect --source "${TMPDIR:-/tmp}"/target-repo -v
 
 # If GitHub/GitLab repository is available (authorized scope)
 trufflehog github --org target-organization --token $GITHUB_TOKEN
@@ -247,7 +250,7 @@ gitleaks detect --source https://github.com/org/repo -v
 # - SMTP credentials
 
 # Search for secrets in Docker images
-# docker save target-image:latest | tar x -C /tmp/docker-layers
+# docker save target-image:latest | tar x -C <scratch-dir>/docker-layers
 # Search each layer for credentials
 ```
 

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Gera ZIP reprodutível do pacote nivel-7. Determinístico: paths ordenados, mtime fixo."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 import hashlib, pathlib, sys, zipfile
 
 PKG = pathlib.Path(__file__).resolve().parents[1]
-DST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("/tmp/nivel7.zip")
+DST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(_cd_tmp_join(_cd_tmpdir(), 'nivel7.zip'))
 
 def files():
     for f in sorted(PKG.rglob("*")):

@@ -1,5 +1,8 @@
 # CentralDark · Hermes — checkpoint comprovado e continuidade de missão
 
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
+
 Status: **executado na VPS CENTRALDARK-OS em 2026-10-18**.
 Owner existente: \`scripts/hermes/\`. Binário instalado: \`/root/.hermes/centraldark/bin/verified-checkpoint.py\`.
 Script canônico: [verified-checkpoint.py](./verified-checkpoint.py).
@@ -49,11 +52,11 @@ Exige saída do processo igual ao critério e exit 0. Mais forte: **contraprova 
 \`\`\`bash
 python3 "$H" run --mission forja-arquivo --step criar-marca \
   --next ler-marca \
-  --verify-command "test -f /tmp/centraldark-marca-de-teste" \
-  -- python3 -c "from pathlib import Path; Path('/tmp/centraldark-marca-de-teste').write_text('ok')"
+  --verify-command "test -f <scratch-dir>/centraldark-marca-de-teste" \
+  -- python3 -c "from pathlib import Path; Path('<scratch-dir>/centraldark-marca-de-teste').write_text('ok')"
 \`\`\`
 
-Em tarefas reais, o verificador precisa testar o efeito desejado (conteúdo, resultado do serviço, teste funcional), não apenas a saída textual. O exemplo cria \`/tmp/centraldark-marca-de-teste\` sob escopo da própria experiência.
+Em tarefas reais, o verificador precisa testar o efeito desejado (conteúdo, resultado do serviço, teste funcional), não apenas a saída textual. O exemplo cria \`<scratch-dir>/centraldark-marca-de-teste\` sob escopo da própria experiência.
 
 ## 3.1. Quem autorizou, quem executou, commit e PR
 

@@ -183,3 +183,8 @@ Este bloco é mantido pelo script canônico. Datas vêm do sistema de arquivos; 
 ## META-RSI 40/40 integrado por metodo
 
 Consultar [META-RSI](Skills/meta-rsi/SKILL.md), [matriz 40/40](catalogo/META-RSI-40.md), [Kimetsu](Skills/kimetsu-brainstorm/SKILL.md). Todos os 40 recebem APPLIED ou NOOP_JUSTIFIED por rodada. O Hermes e o executor unico; as skills nao sao 40 processos. Os META preservam owners externos e entradas legadas ate teste de loader. RUNTIME_40_OF_40=UNKNOWN.
+
+
+## CUA local — recuperação de acesso (30/12/2026)
+
+**Gatilhos:** `cua-driver`, cursor virtual, `Access denied`, `os error 5`, `named pipe`, `\\.\pipe\cua-driver`, sessão e integridade do Windows. [Receita e prova no owner Hermes Visual Computer Use](../Skills/centraldark-hermes-visual-computer-use/SKILL.md#recuperacao-do-cua-local-quando-o-canal-retorna-erro-5-2026-12-30) + [Segredo Agente Remoto](../Skills/segredo-agente-remoto/SKILL.md). Acesso local autorizado antes da dependência de transporte remoto; preservar aprovação pontual, um input e readback. Clique comprovado; movimento visual ainda não comprovado nesta ocorrência.

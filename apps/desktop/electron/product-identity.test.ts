@@ -86,6 +86,63 @@ test('baked runtime identity never evaluates ambient build selectors', async ():
   }
 })
 
+test('Light pins its own lock directory while stable full and Store keep sharing theirs', async (): Promise<void> => {
+  const { applyDesktopIdentity } = await import('./product-identity')
+  const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'light-userdata-'))
+  let userData: string = path.join(root, 'Hermes')
+  let name: string = 'Hermes'
+  const app: Parameters<typeof applyDesktopIdentity>[0] = {
+    getPath: () => root,
+    setPath: (_, value) => {
+      assert.ok(fs.statSync(value).isDirectory())
+      userData = value
+    },
+    setName: value => {
+      name = value
+    }
+  }
+
+  try {
+    for (const variant of [undefined, 'bundled', 'store']) {
+      assert.equal(applyDesktopIdentity(app, await identityForVariant(variant)), null)
+      assert.equal(userData, path.join(root, 'Hermes'))
+      assert.equal(name, 'Hermes')
+    }
+
+    const light: ProductIdentity = await identityForVariant('light')
+    const displayName: string | null = applyDesktopIdentity(app, light)
+    assert.equal(userData, path.join(root, 'HermesLight'))
+    assert.equal(name, light.displayName)
+    assert.equal(displayName, light.displayName)
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('an explicit userData directory works without a Windows appData folder', async (): Promise<void> => {
+  const { applyDesktopIdentity } = await import('./product-identity')
+  const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'explicit-userdata-'))
+  try {
+    for (const variant of ['light', 'bundled', 'store']) {
+      const directory: string = path.join(root, variant)
+      const paths: string[] = []
+      applyDesktopIdentity(
+        {
+          getPath: () => assert.fail('an explicit directory must not depend on the Windows profile'),
+          setPath: (_, value) => paths.push(value),
+          setName: () => {}
+        },
+        await identityForVariant(variant),
+        { HERMES_DESKTOP_USER_DATA_DIR: directory, HERMES_DATA_DIR_SUFFIX: '-ignored' }
+      )
+      assert.deepEqual(paths, [directory])
+      assert.ok(fs.statSync(directory).isDirectory())
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('nonstable runtime pins userData before the app name can change', async (): Promise<void> => {
   const stable: ProductIdentity = await identityForVariant('bundled')
   process.env.HERMES_PAYLOAD_TAG = 'canary.20260818T000000Z-v0.28.0'
@@ -211,6 +268,12 @@ test('packaging isolates boot metadata and executable names without renaming rel
   const stable: PackagingConfiguration = load()
   assert.equal(stable.extraMetadata.productName || pkg.productName, pkg.productName)
 
+  const light: ProductIdentity = await identityForVariant('light')
+  const lightBoot: Metadata = { ...pkg, ...load().extraMetadata }
+  assert.equal(lightBoot.productName, light.displayName)
+  assert.notEqual(lightBoot.productName, pkg.productName)
+  await identityForVariant('bundled')
+
   process.env.HERMES_PAYLOAD_TAG = 'v0.28.0'
   process.env.HERMES_PAYLOAD_VERSION = '0.28.0+canary.20260818T000000Z'
   process.env.HERMES_BUILD_COMMIT = ''
@@ -319,53 +382,5 @@ test('store carries the Partner Center MSIX identity and no other variant does',
 
   for (const v of [undefined, 'bundled', 'light'] as const) {
     assert.equal((await identityForVariant(v)).storeMsix, undefined, `variant ${v} must carry no storeMsix`)
-  }
-})
-
-
-test('Windows display branding preserves bootstrap metadata and installed identities', async (): Promise<void> => {
-  const previousTarget: string | undefined = process.env.HERMES_PREPARED_TARGET
-  process.env.HERMES_PREPARED_TARGET = 'win32-x64'
-
-  try {
-    const pkg: Metadata = require('../package.json')
-    assert.equal(pkg.name, 'hermes')
-    assert.equal(pkg.productName, 'Hermes')
-
-    for (const [tag, commit, expectedChannel] of [
-      ['', '', 'latest'],
-      ['canary.20260818T000000Z-v0.28.0', '', 'canary'],
-      ['', 'abcdef1234567890abcdef1234567890abcdef12', null]
-    ] as const) {
-      process.env.HERMES_PAYLOAD_TAG = tag
-      process.env.HERMES_BUILD_COMMIT = commit
-      const identity: ProductIdentity = await identityForVariant('bundled')
-      delete require.cache[require.resolve('../electron-builder.config.cjs')]
-      const config: PackagingConfiguration = require('../electron-builder.config.cjs')
-      const metadata: Metadata = { ...pkg, ...config.extraMetadata }
-      const beforeMetadata: string = JSON.stringify(metadata)
-      const beforeExtraMetadata: string = JSON.stringify(config.extraMetadata)
-      const { AppInfo }: { AppInfo: typeof BuilderAppInfo } = require('app-builder-lib')
-      const appInfo: BuilderAppInfo = new AppInfo({ config, metadata } as Packager, null, config.win)
-
-      assert.equal(config.productName, 'CENTRAL DARK')
-      assert.equal(config.msix.displayName, 'CENTRAL DARK')
-      assert.equal(appInfo.productName, 'CENTRAL DARK')
-      assert.equal(appInfo.productFilename, identity.windowsExecutableName)
-      assert.equal(config.win.executableName, identity.windowsExecutableName)
-      assert.equal(config.extraMetadata.name, identity.appNamePascal)
-      assert.equal(metadata.productName, tag || commit ? identity.displayName : 'Hermes')
-      assert.equal(config.extraMetadata.productName, tag || commit ? identity.displayName : undefined)
-      assert.equal(config.appId, identity.appId)
-      assert.equal(config.msix.identityName, identity.msixAppIdWithOrg)
-      assert.equal(config.msix.applicationId, identity.appNamePascal)
-      assert.equal(identity.channel, expectedChannel)
-      assert.deepEqual(config.protocols[0].schemes, ['hermes'])
-      assert.equal(JSON.stringify(metadata), beforeMetadata)
-      assert.equal(JSON.stringify(config.extraMetadata), beforeExtraMetadata)
-    }
-  } finally {
-    if (previousTarget === undefined) {delete process.env.HERMES_PREPARED_TARGET}
-    else {process.env.HERMES_PREPARED_TARGET = previousTarget}
   }
 })

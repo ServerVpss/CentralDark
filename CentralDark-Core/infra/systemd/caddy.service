@@ -1,0 +1,22 @@
+[Unit]
+Description=CentralDark Caddy reverse proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+DynamicUser=yes
+StateDirectory=caddy
+Environment=HOME=/var/lib/caddy
+LoadCredential=centraldark-admin.crt:/etc/easypanel/traefik/centraldark-admin.crt
+LoadCredential=centraldark-admin.key:/etc/easypanel/traefik/centraldark-admin.key
+ExecStart=/usr/local/bin/caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+ExecReload=/usr/local/bin/caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

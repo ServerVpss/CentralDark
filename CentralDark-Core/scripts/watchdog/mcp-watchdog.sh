@@ -94,7 +94,7 @@ EOF
 
 # ── Ping ────────────────────────────────────────────────────────
 start_ns=$(date +%s%N)
-http_code=$(curl -s -o /tmp/mcp-health-body -w "%{http_code}" --max-time 10 "$MCP_URL" || echo "000")
+http_code=$(curl -s -o "${TMPDIR:-/tmp}/mcp-health-body" -w "%{http_code}" --max-time 10 "$MCP_URL" || echo "000")
 end_ns=$(date +%s%N)
 latency_ms=$(( (end_ns - start_ns) / 1000000 ))
 

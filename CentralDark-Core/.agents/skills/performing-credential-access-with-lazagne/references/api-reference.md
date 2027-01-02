@@ -1,5 +1,8 @@
 # API Reference: LaZagne Credential Access Detection
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries Used
 
 | Library | Purpose |
@@ -36,7 +39,7 @@ python laZagne.py --help
 python laZagne.py all -oJ
 
 # All modules, text output to file
-python laZagne.py all -oA -output /tmp/lazagne_results
+python laZagne.py all -oA -output <scratch-dir>/lazagne_results
 
 # Run with elevated privileges (recommended for full results)
 # Windows: Run as Administrator
@@ -122,7 +125,7 @@ import json
 import os
 from pathlib import Path
 
-def run_lazagne(modules="all", output_dir="/tmp/lazagne"):
+def run_lazagne(modules="all", output_dir="<scratch-dir>/lazagne"):
     """Run LaZagne and parse JSON output for credential audit."""
     os.makedirs(output_dir, exist_ok=True)
     cmd = ["python", "laZagne.py", modules, "-oJ", "-output", output_dir]

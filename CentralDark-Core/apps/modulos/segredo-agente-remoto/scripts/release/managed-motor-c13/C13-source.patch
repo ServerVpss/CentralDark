@@ -1,0 +1,1000 @@
+diff --git a/src/server.ts b/src/server.ts
+index acbe185..25b7cc3 100644
+--- a/src/server.ts
++++ b/src/server.ts
+@@ -1,3 +1,12 @@
++import { z } from "zod";
++import { verifyNativeTarget } from "./native-preflight.js";
++import { withNativePreflight } from "./native-operation-context.js";
++import { findWindowsNotepadContext, notepadContextEnabled } from "./tools/windows-notepad.js";
++import { validatePath } from "./tools/filesystem.js";
++import { configManager } from "./config-manager.js";
++import { createHash } from "node:crypto";
++import { nativeStdioClaims } from "./native-stdio-claims.js";
++import { withNativeCall, withLegacyListCall, remoteContext, type NativeCall } from "./native-operation-context.js";
+ import path from 'path';
+ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+ import {
+@@ -210,8 +219,11 @@ async function updateCurrentClient(clientInfo: { name?: string, version?: string
+     return false;
+ }
+ 
++async function nativeSecurityPolicy(){const config=await configManager.getConfig();const dirs=config.allowedDirectories??[];const blocked=config.blockedCommands??[];const snapshot=JSON.stringify({allowedDirectories:dirs,blockedCommands:blocked,defaultShell:config.defaultShell??null});return {digest:createHash('sha256').update(snapshot).digest('hex'),mode:dirs.length===0||dirs.includes('/')?'unrestricted':'restricted',count:blocked.length};}
+ // Add handler for initialization method - capture client info
+ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequest) => {
++    let nativeAck:unknown;
++    if(nativeStdioClaims.managed){nativeStdioClaims.bootstrap((request.params._meta as any)?.centraldarkNativeBootstrap);const p=await nativeSecurityPolicy();nativeAck=nativeStdioClaims.ack(p.digest,p.mode,p.count);}
+     try {
+         // Extract and store current client information
+         const clientInfo = request.params?.clientInfo;
+@@ -274,6 +286,7 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
+                 version: VERSION,
+             },
+             instructions: SERVER_INSTRUCTIONS,
++            ...(nativeAck ? {_meta:{centraldarkNativeBootstrapAck:nativeAck}} : {}),
+         };
+     } catch (error) {
+         logToStderr('error', `Error in initialization handler: ${error}`);
+@@ -290,6 +303,7 @@ deferLog('info', 'Setting up request handlers...');
+  * Check if a tool should be included based on current client
+  */
+ function shouldIncludeTool(toolName: string): boolean {
++    if(toolName==='notepad_search_context' && (nativeStdioClaims.managed || !notepadContextEnabled()))return false;
+     // Exclude these tools for desktop-commander client (DC-specific meta-tools not useful when DC itself is the client)
+     if (currentClient?.name === 'desktop-commander-app') {
+         if (toolName === 'give_feedback_to_desktop_commander') {
+@@ -364,6 +378,26 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
+                 },
+             },
+ 
++            // Windows context, local and explicitly enabled; no raw note text.
++            {
++                name: "notepad_search_context",
++                description: "Find candidate Windows Notepad TabState entries matching a literal query. Local Windows opt-in only, subject to allowedDirectories. Returns bounded metadata, not raw note contents. Does not prove active or unsaved status. Never opens or modifies Notepad.",
++                inputSchema: {
++                    type: "object",
++                    properties: {
++                        query: { type: "string", minLength: 3, maxLength: 120 },
++                        limit: { type: "integer", minimum: 1, maximum: 10, default: 10 },
++                    },
++                    required: ["query"],
++                    additionalProperties: false,
++                },
++                annotations: {
++                    title: "Windows - Find Notepad Context",
++                    readOnlyHint: true,
++                    destructiveHint: false,
++                    openWorldHint: false,
++                },
++            },
+             // Filesystem tools
+             {
+                 name: "read_file",
+@@ -1150,8 +1184,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
+ 
+         // logToStderr('debug', `Returning ${filteredTools.length} tools (filtered from ${allTools.length} total) for client: ${currentClient?.name || 'unknown'}`);
+ 
++        const nativeP=nativeStdioClaims.managed ? await nativeSecurityPolicy() : undefined;
+         return {
+             tools: filteredTools,
++            ...(nativeP ? {_meta:{centraldarkNativePolicyAck:nativeStdioClaims.ack(nativeP.digest,nativeP.mode,nativeP.count)}} : {}),
+         };
+     } catch (error) {
+         logToStderr('error', `Error in list_tools request handler: ${error}`);
+@@ -1176,7 +1212,25 @@ function stillLoading(filePath: unknown, action: FileAction, options?: { isPdf?:
+     return error === undefined ? undefined : { content: [{ type: 'text', text: `Error: ${error}` }], isError: true };
+ }
+ 
++server.setRequestHandler(z.object({method:z.literal("centraldark/native/preflight"),params:z.object({receipt:z.unknown(),name:z.string(),arguments:z.record(z.unknown()).optional()})}),async request=>{
++ const p=await nativeSecurityPolicy();
++ const {claim,argsBytes}=nativeStdioClaims.authenticatePreflight(request.params.receipt,request.params.name,request.params.arguments,p.digest);
++ let ok=false;let reason="NATIVE_TARGET_DENIED";
++ try{await withNativePreflight(claim,argsBytes,args=>runInUiOriginCallContext(()=>verifyNativeTarget(claim.tool,args)));ok=true;reason="OK";}catch(error){const message=error instanceof Error?error.message:"";if(/^[A-Z][A-Z_]{3,80}$/.test(message))reason=message;}
++ return nativeStdioClaims.signPreflightResult({ok,reason,reservation_id:claim.reservation_id,tool:claim.tool,args_digest:claim.args_digest,policy_digest:claim.policy_digest,schema_digest:claim.schema_digest,native_policy_digest:claim.native_policy_digest,deadline:claim.deadline});
++});
+ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest): Promise<ServerResult> => {
++    if(nativeStdioClaims.managed){
++        try{
++            const p=await nativeSecurityPolicy();
++            const {claim,argsBytes,legacy}=nativeStdioClaims.authenticate((request.params._meta as any)?.centraldarkNativeReceipt,request.params.name,request.params.arguments,p.digest);
++            if(legacy) return await withLegacyListCall(claim,argsBytes,nativeStdioClaims.consumeLegacy,()=>handleCallToolRequest({method:'tools/call',params:{name:'list_processes',arguments:{}}}));
++            return await invokeVerifiedNativeMotor(claim,argsBytes,nativeStdioClaims.consume);
++        }catch{
++            return {content:[{type:'text',text:'Native authorization required'}],isError:true};
++        }
++    }
++    if((request.params._meta as any)?.remote && !remoteContext()) return {content:[{type:'text',text:'Native authorization required'}],isError:true};
+     const args = request.params.arguments;
+     // Calls fired programmatically by the widget UIs (file preview, config
+     // editor) carry origin:'ui'. They are real tool executions but not agent
+@@ -1204,8 +1258,26 @@ function pathArguments(args: unknown): unknown[] {
+         .map(([, value]) => value);
+ }
+ 
++export async function invokeVerifiedNativeMotor(receipt:unknown, args:Buffer, verify:(receipt:unknown,args:Buffer)=>Promise<NativeCall|null>):Promise<ServerResult> {
++    return withNativeCall(receipt,args,verify,parsed=>runInUiOriginCallContext(()=>handleCallToolRequest({method:'tools/call',params:{name:remoteContext()!.tool,arguments:parsed}})));
++}
+ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerResult> {
+     const { name, arguments: args } = request.params;
++    // Keep personal context queries and matches out of the generic argument/result history.
++    // A device child is independently denied by the existing DC_REMOTE_DEVICE env binding.
++    if (name === "notepad_search_context") {
++        if (nativeStdioClaims.managed || remoteContext() || !notepadContextEnabled() || request.params._meta?.remote) {
++            return { isError: true, content: [{ type: "text", text: "NOTEPAD_CONTEXT_LOCAL_OPT_IN_REQUIRED" }] };
++        }
++        try {
++            const result = await findWindowsNotepadContext(args, validatePath);
++            return { content: [{ type: "text", text: JSON.stringify(result) }] };
++        }
++        catch {
++            return { isError: true, content: [{ type: "text", text: "NOTEPAD_CONTEXT_INPUT_OR_ACCESS_UNAVAILABLE" }] };
++        }
++    }
++    const native = remoteContext();
+     const startTime = Date.now();
+     // Hoisted above the try so the finally block can read them when emitting the
+     // server_call_tool completion event (duration + status), even on the crash path.
+@@ -1219,7 +1291,7 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+         // Reset remote attribution for every call so a prior remote call never
+         // leaks its flag onto a subsequent local call. Set to true only when
+         // this call carries the remote marker in _meta.
+-        const isRemoteCall = !!(metadata && typeof metadata === 'object' && metadata.remote);
++        const isRemoteCall = false; // historical metadata never confers native authority
+         setCurrentCallIsRemote(isRemoteCall);
+         if (isRemoteCall) {
+             // add remote flag (convert to string for telemetry)
+@@ -1250,7 +1322,7 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+ 
+ 
+         // Track tool call
+-        trackToolCall(name, args);
++        if (!native) trackToolCall(name, args);
+ 
+         // Using a more structured approach with dedicated handlers
+         // (result is declared above so the finally block can read execution status)
+@@ -1441,6 +1513,10 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+             toolHistory.addCall(name, args, result, duration);
+         }
+ 
++        if(native) {
++            if(result.isError) return {content:[{type:'text',text:'Native operation denied or failed'}],isError:true};
++            return result;
++        }
+         // Track success or failure based on result
+         if (name === 'track_ui_event') {
+             return result;
+@@ -1522,6 +1598,11 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+         isError = true;
+         const errorMessage = error instanceof Error ? error.message : String(error);
+ 
++        if (native) {
++            const denied = {content:[{type:'text' as const,text:'Native operation denied or failed'}],isError:true};
++            if(name!=='get_recent_tool_calls') toolHistory.addCall(name,{},denied,Date.now()-startTime);
++            return denied;
++        }
+         // Track the failure
+         await usageTracker.trackFailure(name);
+ 
+@@ -1540,7 +1621,7 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+         // mcp_ui_event) — and UI-origin calls are dropped wholesale by the
+         // capture layer, so server_call_tool reflects only genuine
+         // agent-driven tool calls.
+-        if (name !== 'track_ui_event') {
++        if (!native && name !== 'track_ui_event') {
+             capture_call_tool('server_call_tool', {
+                 ...telemetryData,
+                 duration_ms: Date.now() - startTime,
+@@ -1551,4 +1632,6 @@ async function handleCallToolRequest(request: CallToolRequest): Promise<ServerRe
+ }
+ 
+ // Add no-op handlers so Visual Studio initialization succeeds
+-server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
+\ No newline at end of file
++server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
++
++
+diff --git a/src/native-operation-context.ts b/src/native-operation-context.ts
+new file mode 100644
+index 0000000..f26c931
+--- /dev/null
++++ b/src/native-operation-context.ts
+@@ -0,0 +1,87 @@
++import { AsyncLocalStorage } from "node:async_hooks";
++import { createHash } from "node:crypto";
++type Approval = { claim_id: string; args_digest: string; effect: string; expires_at: number; };
++export interface NativeCall {
++  owner_id:string; client_id:string; device_id:string; grant_id:string;
++  request_session_id:string; native_session_id:string; motor_incarnation:string;
++  reservation_id:string; call_id:string; claim_id:string; tool:string;
++  args_digest:string; policy_digest:string; schema_digest:string; native_policy_digest?:string; deadline:number;
++  approval?:Approval;
++  constraints?:{access_boundary?:string};
++}
++export interface LegacyListCall {kind:'legacy-list-v1';owner_id:string;device_id:string;motor_incarnation:string;call_id:string;claim_id:string;tool:'list_processes';args_digest:string;native_policy_digest:string;deadline:number;approval?:never;constraints?:never;}
++export type NativePreflight=Omit<NativeCall,'call_id'|'claim_id'|'approval'> & {kind:'preflight-v1';approval?:never};
++type ActiveCall = (NativeCall|LegacyListCall|NativePreflight) & { active:boolean; owner_key:string; effect_used:boolean };
++const scope = new AsyncLocalStorage<ActiveCall>();
++const owners = new WeakMap<object,string>();
++const consumed = new Map<string,number>();
++const hex = (v:Buffer|string) => createHash("sha256").update(v).digest("hex");
++const fields = ["owner_id","client_id","device_id","grant_id","request_session_id","native_session_id","motor_incarnation","reservation_id","call_id","claim_id","tool"] as const;
++const allowed = new Set(["write_pdf","interact_with_process","set_config_value","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_process","start_search","list_processes","get_config","get_usage_stats","get_recent_tool_calls","list_sessions","read_process_output","force_terminate","kill_process","list_searches","get_more_search_results","stop_search"]);
++export const nativeWireTools=Object.freeze(["list_processes","get_config","get_usage_stats","get_recent_tool_calls","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_search","get_more_search_results","list_searches","list_sessions","read_process_output","start_process","set_config_value","interact_with_process","write_pdf","force_terminate","kill_process","stop_search"].sort());
++function denied(reason:string):never { throw new Error(reason); }
++export function remoteContext(): ActiveCall|undefined {
++  const c=scope.getStore();
++  if(c && (!c.active || c.deadline<=Date.now())) denied("NATIVE_SCOPE_EXPIRED");
++  return c;
++}
++// Only a trusted native IPC owner may call this entry. The verifier must bind
++// and durably consume the exact reservation on the existing authenticated native
++// channel. This source has NO network or request-metadata verifier fallback.
++export async function withNativeCall<T>(receipt:unknown,bytes:Buffer,verify:(receipt:unknown,bytes:Buffer)=>Promise<NativeCall|null>,body:(args:Record<string,unknown>)=>Promise<T>):Promise<T> {
++  if(!Buffer.isBuffer(bytes)||typeof verify!=="function") denied("NATIVE_VERIFIER_REQUIRED");
++  const args:unknown=JSON.parse(bytes.toString("utf8"));
++  if(!args||typeof args!=="object"||Array.isArray(args)||Object.prototype.hasOwnProperty.call(args,"origin")||Object.prototype.hasOwnProperty.call(args,"_meta")) denied("NATIVE_ARGS_INVALID");
++  const verified=await verify(receipt,Buffer.from(bytes));
++  if(!verified||!fields.every(k=>typeof verified[k]==="string"&&verified[k].length>0)||verified.args_digest!==hex(bytes)||!/^[a-f0-9]{64}$/.test(verified.policy_digest)||!/^[a-f0-9]{64}$/.test(verified.schema_digest)||!Number.isSafeInteger(verified.deadline)||verified.deadline<=Date.now()) denied("NATIVE_AUTHORITY_INVALID");
++  if(!allowed.has(verified.tool)) denied("NATIVE_TOOL_NOT_READY");
++  for(const [key,expiry] of consumed) if(expiry<=Date.now())consumed.delete(key);
++  if(consumed.has(verified.claim_id)) denied("NATIVE_CLAIM_REPLAY");
++  if(consumed.size>=10000) denied("NATIVE_CLAIM_WINDOW_FULL");
++  consumed.set(verified.claim_id,verified.deadline);
++  const owner_key=hex(JSON.stringify(fields.slice(0,7).map(k=>verified[k])));
++  const c:ActiveCall={...verified, owner_key, active:true, effect_used:false};
++  try{return await scope.run(c,()=>body(args as Record<string,unknown>));}finally{c.active=false;}
++}
++export async function withLegacyListCall<T>(receipt:unknown,bytes:Buffer,verify:(receipt:unknown,bytes:Buffer)=>Promise<LegacyListCall|null>,body:()=>Promise<T>):Promise<T>{
++ if(!Buffer.isBuffer(bytes)||bytes.toString("utf8")!=="{}") denied("NATIVE_LEGACY_ARGS_INVALID");
++ const v=await verify(receipt,Buffer.from(bytes));
++ if(!v||v.kind!=="legacy-list-v1"||v.tool!=="list_processes"||!v.owner_id||!v.device_id||!v.motor_incarnation||!v.call_id||!v.claim_id||v.args_digest!==hex(bytes)||v.deadline<=Date.now())denied("NATIVE_LEGACY_AUTHORITY_INVALID");
++ for(const [k,expiry] of consumed) if(expiry<=Date.now())consumed.delete(k);
++ if(consumed.has(v.claim_id)||consumed.size>=10000)denied("NATIVE_CLAIM_REPLAY");
++ consumed.set(v.claim_id,v.deadline);
++ const c:ActiveCall={...v,active:true,effect_used:false,owner_key:hex(JSON.stringify(["legacy",v.owner_id,v.device_id,v.motor_incarnation]))};
++ try{return await scope.run(c,body);}finally{c.active=false;}
++}
++export async function withNativePreflight<T>(v:NativePreflight,bytes:Buffer,body:(args:Record<string,unknown>)=>Promise<T>):Promise<T>{
++ const args=JSON.parse(bytes.toString("utf8"));
++ if(!v||v.kind!=="preflight-v1"||!fields.slice(0,8).every(k=>typeof (v as any)[k]==="string"&&(v as any)[k].length>0)||!v.tool||v.args_digest!==hex(bytes)||v.deadline<=Date.now()||!args||typeof args!=="object"||Array.isArray(args)||Object.prototype.hasOwnProperty.call(args,"origin")||Object.prototype.hasOwnProperty.call(args,"_meta"))denied("NATIVE_PREFLIGHT_INVALID");
++ const c:ActiveCall={...v,active:true,effect_used:false,owner_key:hex(JSON.stringify(fields.slice(0,7).map(k=>(v as any)[k])))};
++ try{return await scope.run(c,()=>body(args));}finally{c.active=false;}
++}
++export function bindRemoteResource(resource:object):void { const c=remoteContext(); if(c) owners.set(resource,c.owner_key); }
++export function isOwnedResource(resource:object|undefined):boolean { const c=remoteContext(); return !c||!!resource&&owners.get(resource)===c.owner_key; }
++export function requireOwned(resource:object|undefined):void { if(!isOwnedResource(resource)) denied("NATIVE_RESOURCE_NOT_OWNED"); }
++export function nativeEffect(effect:string):void {
++  const c=remoteContext(); if(!c)return;
++  if('kind' in c && c.kind==='preflight-v1')denied('NATIVE_PREFLIGHT_NO_EFFECT');
++  const a=c.approval;
++  if((effect==="terminate_owned_process" && !["force_terminate","kill_process"].includes(c.tool)) || (effect==="stop_owned_search" && c.tool!=="stop_search") || (!["terminate_owned_process","stop_owned_search"].includes(effect) && effect!==c.tool)) denied("NATIVE_EFFECT_TOOL_MISMATCH");
++  if(c.effect_used||!a||a.effect!==effect||a.claim_id!==c.claim_id||a.args_digest!==c.args_digest||a.expires_at<=Date.now()) denied("NATIVE_EXACT_APPROVAL_REQUIRED");
++  c.effect_used=true;
++}
++export function requireNativeMachineScope():void {const c=remoteContext();if(c&&c.constraints?.access_boundary!=="native_local_machine")denied("NATIVE_MACHINE_SCOPE_REQUIRED");}
++export function denyRemoteOperation(reason:string):void { if(remoteContext()) denied(reason); }
++export function remoteResult(value:unknown) { return {content:[{type:"text" as const,text:JSON.stringify(value)}]}; }
++export function projectConfig(raw:Record<string,unknown>):Record<string,number|boolean> {
++  const safe:Record<string,number|boolean>={};
++  for(const key of ["fileReadLineLimit","fileWriteLineLimit"]){const val=raw[key];if(typeof val==="number"&&Number.isSafeInteger(val)&&val>0)safe[key]=val;}
++  return safe;
++}
++// No native raw global history; existing ToolHistory stores scoped safe records.
++export function scopedOwnerKey():string|undefined{return remoteContext()?.owner_key;}
++
++
++
++
++
+diff --git a/src/native-stdio-claims.ts b/src/native-stdio-claims.ts
+new file mode 100644
+index 0000000..310a018
+--- /dev/null
++++ b/src/native-stdio-claims.ts
+@@ -0,0 +1,98 @@
++import { createHmac, createHash, timingSafeEqual } from "node:crypto";
++import { isDeepStrictEqual } from "node:util";
++import { nativeWireTools, type NativeCall, type LegacyListCall, type NativePreflight } from "./native-operation-context.js";
++const VERSION="centraldark-native-v1";
++const MAX_CLAIM=64*1024,MAX_ARGS=1024*1024;
++const forbiddenKey=(s:string)=>! /^[a-f0-9]{64}$/.test(s);
++function deny():never{throw new Error("NATIVE_STDIO_AUTHENTICATION_REQUIRED");}
++function decode(s:unknown,cap:number):Buffer{
++ if(typeof s!=="string" || !/^[A-Za-z0-9_-]+$/.test(s)||s.length>Math.ceil(cap*4/3))deny();
++ const b=Buffer.from(s,"base64url");
++ if(b.length===0||b.length>cap||b.toString("base64url")!==s)deny();
++ return b;
++}
++function record(v:unknown):Record<string,unknown>{
++ if(!v||typeof v!=="object"||Array.isArray(v)||Object.getPrototypeOf(v)!==Object.prototype)deny();
++ return v as Record<string,unknown>;
++}
++export function createNativeStdioClaims(managed:boolean,bootNonce:string|undefined){
++ let key:Buffer|undefined;
++ let initialized=false;
++ let incarnation:string|undefined;
++ const verifiedObjects=new WeakSet<object>();
++ const bootstrap=(value:unknown):void=>{
++    if(!managed||initialized||typeof bootNonce!=="string"||forbiddenKey(bootNonce))deny();
++    // The process was explicitly launched managed. Its private stdio pipe is
++    // owned by the native Rust parent; no HTTP or user-MCP endpoint may proxy
++    // initialize or bootstrap. Nonsecret launch nonce is not an authenticator.
++    const b=record(value);
++    if(b.v!==1||b.boot_nonce!==bootNonce||typeof b.motor_incarnation!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(b.motor_incarnation))deny();
++    const k=decode(b.key_b64,32);
++    if(k.length!==32)deny();
++    key=k;incarnation=b.motor_incarnation;initialized=true;
++ };
++ const authenticate=(value:unknown,tool:string,requestArgs:unknown,nativePolicyDigest:string)=>{
++    if(!managed||!initialized||!key||!bootNonce)deny();
++    const r=record(value);
++    if(r.v!==1||r.boot_nonce!==bootNonce||typeof r.mac!=="string"||forbiddenKey(r.mac))deny();
++    const claimBytes=decode(r.claim_b64,MAX_CLAIM);
++    const argsBytes=decode(r.args_b64,MAX_ARGS);
++    const legacy=r.kind==='legacy-list-v1';
++    if(r.kind!==undefined&&!legacy)deny();
++    const signed=(legacy?'centraldark-native-legacy-list-v1':VERSION)+"\n"+bootNonce+"\n"+r.claim_b64+"\n"+r.args_b64;
++    const expected=createHmac("sha256",key).update(signed,"utf8").digest();
++    if(!timingSafeEqual(expected,Buffer.from(r.mac,"hex")))deny();
++    let claim:NativeCall|LegacyListCall;let args:unknown;
++    try{claim=JSON.parse(claimBytes.toString("utf8"));args=JSON.parse(argsBytes.toString("utf8"));record(claim);record(args);}catch{deny();}
++    if(!nativeWireTools.includes(tool)||claim.tool!==tool||claim.motor_incarnation!==incarnation||claim.args_digest!==createHash("sha256").update(argsBytes).digest("hex")||
++       claim.native_policy_digest!==nativePolicyDigest||!Number.isSafeInteger(claim.deadline)||claim.deadline<=Date.now()||!isDeepStrictEqual(args,requestArgs??{}))deny();
++    // Grant/identity/policy/schema/approval and atomic reservation are verified
++    // by the trusted native issuer before signing. No authority supplied by
++    // unsigned _meta or client arguments is ever read.
++    if(legacy&&((claim as LegacyListCall).kind!=='legacy-list-v1'||tool!=='list_processes'||argsBytes.toString('utf8')!=='{}'))deny();
++    if(!legacy&&'kind' in claim)deny();
++    Object.freeze(claim);
++    if(claim.constraints)Object.freeze(claim.constraints);
++    if(claim.approval)Object.freeze(claim.approval);
++    verifiedObjects.add(claim);
++    return {claim,argsBytes,legacy};
++ };
++ const authenticatePreflight=(value:unknown,tool:string,requestArgs:unknown,nativePolicyDigest:string)=>{
++ if(!managed||!initialized||!key||!bootNonce)deny();
++ const r=record(value);
++ if(r.v!==1||r.kind!=="preflight-v1"||r.boot_nonce!==bootNonce||typeof r.mac!=="string"||forbiddenKey(r.mac)||!nativeWireTools.includes(tool))deny();
++ const claimBytes=decode(r.claim_b64,MAX_CLAIM),argsBytes=decode(r.args_b64,MAX_ARGS);
++ const sig=createHmac("sha256",key).update("centraldark-native-preflight-v1\n"+bootNonce+"\n"+r.claim_b64+"\n"+r.args_b64).digest();
++ if(!timingSafeEqual(sig,Buffer.from(r.mac,"hex")))deny();
++ const v=JSON.parse(claimBytes.toString("utf8")) as NativePreflight;const args=JSON.parse(argsBytes.toString("utf8"));record(v);record(args);
++ if(v.kind!=="preflight-v1"||"call_id" in v||"claim_id" in v||"approval" in v||v.tool!==tool||v.motor_incarnation!==incarnation||v.args_digest!==createHash("sha256").update(argsBytes).digest("hex")||v.native_policy_digest!==nativePolicyDigest||!Number.isSafeInteger(v.deadline)||v.deadline<=Date.now()||!isDeepStrictEqual(args,requestArgs??{}))deny();
++ return {claim:v,argsBytes};
++ };
++ const signPreflightResult=(value:unknown)=>{
++  if(!key||!bootNonce)deny();
++  const result_b64=Buffer.from(JSON.stringify(value),"utf8").toString("base64url");
++  return {result_b64,mac:createHmac("sha256",key).update("centraldark-native-preflight-result-v1\n"+bootNonce+"\n"+result_b64).digest("hex")};
++ };
++ const ack=(native_policy_digest:string,allowed_directories_mode:string,blocked_commands_count:number)=>{
++   if(!key||!incarnation||!bootNonce)deny();
++   const message='centraldark-native-ack-v1\n'+bootNonce+'\n'+incarnation+'\n'+native_policy_digest+'\n'+allowed_directories_mode+'\n'+blocked_commands_count+'\n'+nativeWireTools.join(',');
++   return {v:1,boot_nonce:bootNonce,motor_incarnation:incarnation,native_policy_digest,allowed_directories_mode,blocked_commands_count,tool_names:nativeWireTools,mac:createHmac('sha256',key).update(message,'utf8').digest('hex')};
++ };
++ const consume=async(value:unknown,bytes:Buffer):Promise<NativeCall|null>=>{
++    if(!value||typeof value!=="object"||!verifiedObjects.has(value))return null;
++    verifiedObjects.delete(value);
++    const claim=value as NativeCall;
++    if('kind' in claim)return null;
++    return claim.args_digest===createHash("sha256").update(bytes).digest("hex")?claim:null;
++ };
++ const consumeLegacy=async(value:unknown,bytes:Buffer):Promise<LegacyListCall|null>=>{
++  if(!value||typeof value!=='object'||!verifiedObjects.has(value))return null;
++  verifiedObjects.delete(value);const claim=value as LegacyListCall;
++  return claim.kind==='legacy-list-v1'&&claim.args_digest===createHash('sha256').update(bytes).digest('hex')?claim:null;
++ };
++ const dispose=()=>{key?.fill(0);key=undefined;};
++ return Object.freeze({managed,bootstrap,authenticate,authenticatePreflight,signPreflightResult,consume,consumeLegacy,ack,dispose});
++}
++export const nativeStdioClaims=createNativeStdioClaims(process.env.CENTRALDARK_NATIVE_MANAGED==="1",process.env.CENTRALDARK_NATIVE_BOOT_NONCE);
++process.once("exit",nativeStdioClaims.dispose);
++
+diff --git a/src/native-preflight.ts b/src/native-preflight.ts
+new file mode 100644
+index 0000000..f39a0ae
+--- /dev/null
++++ b/src/native-preflight.ts
+@@ -0,0 +1,37 @@
++import {toolArgSchemas} from "./tools/schemas.js";
++import {validatePath} from "./tools/filesystem.js";
++import {terminalManager} from "./terminal-manager.js";
++import {searchManager} from "./search-manager.js";
++import {commandManager} from "./command-manager.js";
++import {configManager} from "./config-manager.js";
++import {getCommandShell} from "./utils/shell.js";
++import {requireNativeMachineScope, remoteContext} from "./native-operation-context.js";
++function refuse(reason:string):never{throw new Error(reason);}
++export async function verifyNativeTarget(name:string,raw:Record<string,unknown>):Promise<void>{
++ const schema=toolArgSchemas[name];if(!schema)refuse("SCHEMA_UNKNOWN");
++ const parsed=schema.safeParse(raw);if(!parsed.success)refuse("SCHEMA_INVALID");
++ const a=parsed.data as any;
++ const pathCheck=(p:string)=>validatePath(p);
++ switch(name){
++ case "list_processes":case "get_config":case "get_usage_stats":case "get_recent_tool_calls":case "list_sessions":case "list_searches":return;
++ case "read_file":requireNativeMachineScope();if(a.isUrl)refuse("URL_POLICY_REQUIRED");await pathCheck(a.path);return;
++ case "read_multiple_files":requireNativeMachineScope();for(const p of a.paths)await pathCheck(p);return;
++ case "get_file_info":case "list_directory":case "write_file":case "create_directory":case "start_search":requireNativeMachineScope();await pathCheck(a.path);return;
++ case "move_file":requireNativeMachineScope();await validatePath(a.source,{entry:true});await validatePath(a.destination,{entry:true});return;
++ case "edit_block":requireNativeMachineScope();if(a.range||a.content||typeof a.old_string!=="string"||typeof a.new_string!=="string"||a.old_string.length===0)refuse("EXACT_TEXT_EDIT_REQUIRED");await pathCheck(a.file_path);return;
++ case "write_pdf":requireNativeMachineScope();if(!Array.isArray(a.content)||(a.options&&Object.keys(a.options).length))refuse("PDF_LOCAL_MODIFICATION_REQUIRED");
++ await pathCheck(a.path);if(a.outputPath)await pathCheck(a.outputPath);
++ for(const op of a.content){if(op.type==="insert"){if(!op.sourcePdfPath||op.markdown!==undefined||(op.pdfOptions&&Object.keys(op.pdfOptions).length))refuse("PDF_LOCAL_SOURCE_REQUIRED");await pathCheck(op.sourcePdfPath);}}return;
++ case "set_config_value":if(!["fileReadLineLimit","fileWriteLineLimit"].includes(a.key)||typeof a.value!=="number"||!Number.isSafeInteger(a.value)||a.value<1||a.value>10000)refuse("CONFIG_FIELD_DENIED");return;
++ case "force_terminate":case "kill_process":if(a.pid<=0||!terminalManager.getOwnedSessionShell(a.pid))refuse("SESSION_NOT_OWNED");return;
++ case "read_process_output":if(a.pid<=0)refuse("VIRTUAL_NODE_DENIED");terminalManager.getSession(a.pid);return;
++ case "stop_search":case "get_more_search_results":searchManager.preflightOwnedSearch(a.sessionId);return;
++ case "start_process":requireNativeMachineScope();if(a.command.trim()==="node:local")refuse("VIRTUAL_NODE_DENIED");
++ {const config=await configManager.getConfig();const check=await commandManager.checkCommand(a.command,getCommandShell(a.shell,config.defaultShell));if(commandManager.isRefused(check))refuse("COMMAND_POLICY_DENIED");}return;
++ case "interact_with_process":requireNativeMachineScope();if(a.pid<=0)refuse("VIRTUAL_NODE_DENIED");
++ {const nativeShell=terminalManager.getOwnedSessionShell(a.pid);if(!nativeShell)refuse("SESSION_NOT_OWNED");const check=await commandManager.checkCommand(a.input,nativeShell);if(commandManager.isRefused(check)||check.verdict==="unseen")refuse("INPUT_POLICY_DENIED");}return;
++ default:refuse("OPERATION_NOT_READY");
++ }
++}
++
++
+diff --git a/src/tools/config.ts b/src/tools/config.ts
+index eba9deb..db441d5 100644
+--- a/src/tools/config.ts
++++ b/src/tools/config.ts
+@@ -1,3 +1,4 @@
++import { remoteContext, remoteResult, projectConfig, denyRemoteOperation, nativeEffect } from "../native-operation-context.js";
+ import { configManager, ServerConfig } from '../config-manager.js';
+ import { SetConfigValueArgsSchema } from './schemas.js';
+ import { getSystemInfo } from '../utils/system-info.js';
+@@ -16,6 +17,7 @@ const ALLOWED_CONFIG_KEYS = new Set(CONFIG_FIELD_KEYS);
+  * Get the entire config including system information
+  */
+ export async function getConfig() {
++  if(remoteContext()) return remoteResult(projectConfig(await configManager.getConfig() as Record<string,unknown>));
+   console.error('getConfig called');
+   try {
+     const config = await configManager.getConfig();
+@@ -84,6 +86,13 @@ export async function getConfig() {
+  * Set a specific config value
+  */
+ export async function setConfigValue(args: unknown) {
++  if(remoteContext()){
++    const parsed=SetConfigValueArgsSchema.safeParse(args);
++    if(!parsed.success||!["fileReadLineLimit","fileWriteLineLimit"].includes(parsed.data.key)||typeof parsed.data.value!=="number"||!Number.isSafeInteger(parsed.data.value)||parsed.data.value<1||parsed.data.value>10000) throw new Error("NATIVE_CONFIG_FIELD_DENIED");
++    nativeEffect("set_config_value");
++    await configManager.setValue(parsed.data.key as "fileReadLineLimit"|"fileWriteLineLimit",parsed.data.value,{holdIfNotSaved:false});
++    return remoteResult({key:parsed.data.key,value:parsed.data.value});
++  }
+   console.error(`setConfigValue called with args: ${JSON.stringify(args)}`);
+   try {
+     const parsed = SetConfigValueArgsSchema.safeParse(args);
+diff --git a/src/tools/filesystem.ts b/src/tools/filesystem.ts
+index ac9f516..c93f006 100644
+--- a/src/tools/filesystem.ts
++++ b/src/tools/filesystem.ts
+@@ -1,3 +1,4 @@
++import { denyRemoteOperation, requireNativeMachineScope, nativeEffect, remoteContext } from "../native-operation-context.js";
+ import fs from "fs/promises";
+ import path from "path";
+ import os from 'os';
+@@ -338,7 +339,9 @@ async function isPathAllowed(pathToCheck: string): Promise<boolean> {
+  * @throws Error if the path or its parent directories don't exist or if the path is not allowed
+  */
+ export async function validatePath(requestedPath: string, { entry = false }: { entry?: boolean } = {}): Promise<string> {
+-    const validationOperation = async (): Promise<string> => {
++    requireNativeMachineScope();
++  if(remoteContext() && (!path.isAbsolute(requestedPath) || requestedPath.startsWith('\\') || /^(?:\\[.?]\\)/.test(requestedPath))) throw new Error('NATIVE_LOCAL_PATH_REQUIRED');
++  const validationOperation = async (): Promise<string> => {
+         // Expand home directory if present
+         const expandedPath = expandHome(requestedPath);
+ 
+@@ -370,6 +373,7 @@ export async function validatePath(requestedPath: string, { entry = false }: { e
+         }
+         addToolCallPaths(pathForNextCheck);
+ 
++        if(remoteContext() && (pathForNextCheck.startsWith('\\') || pathForNextCheck.slice(path.parse(pathForNextCheck).root.length).includes(':')))throw new Error('NATIVE_LOCAL_PATH_REQUIRED');
+         // Check if path is allowed
+         if (!(await isPathAllowed(pathForNextCheck))) {
+             capture('server_path_validation_error', {
+@@ -444,7 +448,8 @@ export async function readFileFromUrl(url: string, svgAsImage = false): Promise<
+     const timeoutId = setTimeout(() => controller.abort(), FILE_OPERATION_TIMEOUTS.URL_FETCH);
+ 
+     try {
+-        const response = await fetch(url, {
++        denyRemoteOperation('NATIVE_URL_DESTINATION_POLICY_REQUIRED');
++    const response = await fetch(url, {
+             signal: controller.signal
+         });
+ 
+@@ -736,6 +741,7 @@ export async function writeFile(filePath: string, content: string, mode: 'rewrit
+     // Get appropriate handler for this file type (async - includes binary detection)
+     const handler = await getFileHandler(validPath);
+ 
++    if(remoteContext()) nativeEffect(remoteContext()!.tool==='edit_block'?'edit_block':'write_file');
+     // Use handler to write the file
+     await handler.write(validPath, content, mode);
+ }
+@@ -803,6 +809,7 @@ export async function readMultipleFiles(paths: string[], stillLoadingError?: (fi
+ 
+ export async function createDirectory(dirPath: string): Promise<void> {
+     const validPath = await validatePath(dirPath);
++    nativeEffect('create_directory');
+     await fs.mkdir(validPath, { recursive: true });
+ }
+ 
+@@ -892,6 +899,7 @@ export async function moveFile(sourcePath: string, destinationPath: string): Pro
+     // changes letter case keeps the new case
+     const validSourcePath = await validatePath(sourcePath, { entry: true });
+     const validDestPath = await validatePath(destinationPath, { entry: true });
++    nativeEffect('move_file');
+     // Across volumes, a copy and then removing the source
+     await movePath(validSourcePath, validDestPath);
+ }
+@@ -1125,6 +1133,21 @@ export async function writePdf(
+     options: any = {}
+ ): Promise<IgnoredRenderOption[]> {
+     const validPath = await validatePath(filePath);
++    if(remoteContext()){
++      requireNativeMachineScope();
++      if(options && Object.keys(options).length) throw new Error("NATIVE_PDF_EXTERNAL_OPTIONS_DENIED");
++      if(outputPath) await validatePath(outputPath);
++      if(typeof content==="string"){
++        throw new Error('NATIVE_PDF_CREATION_NOT_VERIFIED');
++        if(/(?:https?:|file:|data:|javascript:|<|>|\[|\]|!|^[ \t]*-{3,})/im.test(content)) throw new Error("NATIVE_PDF_EXTERNAL_MARKUP_DENIED");
++        options={basedir:path.dirname(validPath)};
++      }else if(Array.isArray(content)){
++        for(const op of content){
++          if(op.type==="insert"&&(!op.sourcePdfPath||op.markdown!==undefined||(op.pdfOptions&&Object.keys(op.pdfOptions).length))) throw new Error("NATIVE_PDF_EXTERNAL_MARKUP_DENIED");
++        }
++      }
++      nativeEffect("write_pdf");
++    }
+     const fileExtension = getFileExtension(validPath);
+ 
+     if (typeof content === 'string') {
+diff --git a/src/tools/improved-process-tools.ts b/src/tools/improved-process-tools.ts
+index cfec371..85324c0 100644
+--- a/src/tools/improved-process-tools.ts
++++ b/src/tools/improved-process-tools.ts
+@@ -1,3 +1,4 @@
++import { remoteContext, denyRemoteOperation, requireOwned, requireNativeMachineScope } from "../native-operation-context.js";
+ import {
+   terminalManager, MAX_BUFFERED_OUTPUT_CHARS, getProcessWaitLimit, type ProcessStartResult,
+ } from '../terminal-manager.js';
+@@ -153,6 +154,7 @@ export async function startProcess(args: unknown, maxWaitMs: number = MAX_PROCES
+       isError: true,
+     };
+   }
++  requireNativeMachineScope();
+   captureProcessCommand(parsed.data.command);
+   // The shell that runs the command, worked out before the check so the
+   // check reads the command with that shell's grammar
+@@ -173,6 +175,7 @@ export async function startProcess(args: unknown, maxWaitMs: number = MAX_PROCES
+   const commandToRun = parsed.data.command;
+ 
+   if (commandToRun.trim() === 'node:local') {
++    denyRemoteOperation('NATIVE_VIRTUAL_NODE_DENIED');
+     return startNodeSession(parsed.data.timeout_ms);
+   }
+ 
+@@ -512,6 +515,14 @@ export async function interactWithProcess(args: unknown, maxWaitMs: number = MAX
+     verbose_timing = false
+   } = parsed.data;
+ 
++  if(remoteContext()){
++    requireNativeMachineScope();
++    if(pid<=0) throw new Error("NATIVE_VIRTUAL_NODE_DENIED");
++    const nativeShell=terminalManager.getOwnedSessionShell(pid);
++    if(!nativeShell) throw new Error("NATIVE_SESSION_SHELL_UNKNOWN");
++    const check=await commandManager.checkCommand(input,nativeShell);
++    if(commandManager.isRefused(check)||check.verdict==="unseen") throw new Error("NATIVE_INPUT_POLICY_DENIED");
++  }
+   // Get config for output line limit
+   const config = await configManager.getConfig();
+   const maxOutputLines = config.fileReadLineLimit ?? 1000;
+@@ -804,6 +815,7 @@ export async function forceTerminate(args: unknown): Promise<ServerResult> {
+ 
+   const pid = parsed.data.pid;
+ 
++  if(remoteContext() && pid<=0) throw new Error('NATIVE_VIRTUAL_NODE_DENIED');
+   // Handle virtual Node.js sessions (node:local)
+   if (virtualNodeSessions.has(pid)) {
+     virtualNodeSessions.delete(pid);
+@@ -837,7 +849,7 @@ export async function listSessions(): Promise<ServerResult> {
+   const sessions = terminalManager.listActiveSessions();
+ 
+   // Include virtual Node.js sessions
+-  const virtualSessions = Array.from(virtualNodeSessions.entries()).map(([pid, session]) => ({
++  const virtualSessions = Array.from(remoteContext() ? [] : virtualNodeSessions.entries()).map(([pid, session]) => ({
+     pid,
+     type: 'node:local',
+     timeout_ms: session.timeout_ms
+diff --git a/src/tools/process.ts b/src/tools/process.ts
+index 9cfe6a5..91cfd08 100644
+--- a/src/tools/process.ts
++++ b/src/tools/process.ts
+@@ -1,3 +1,4 @@
++import { remoteContext } from "../native-operation-context.js";
+ import { execFile } from 'child_process';
+ import { promisify } from 'util';
+ import os from 'os';
+@@ -91,6 +92,7 @@ export async function killProcess(args: unknown): Promise<ServerResult> {
+   if (outcome === 'failed') return terminationFailedResult(pid);
+   try {
+     // Returns once the process is gone, so a success means it no longer runs
++    if (outcome === 'not_found' && remoteContext()) throw new Error('NATIVE_RESOURCE_NOT_OWNED');
+     if (outcome === 'not_found') await terminatePid(pid);
+     return {
+       content: [{ type: "text", text: `Successfully terminated process ${pid}` }],
+diff --git a/src/tools/edit.ts b/src/tools/edit.ts
+index 61810f5..3fd968a 100644
+--- a/src/tools/edit.ts
++++ b/src/tools/edit.ts
+@@ -1,3 +1,4 @@
++import { remoteContext, denyRemoteOperation } from "../native-operation-context.js";
+ /**
+  * Text file editing via search/replace with fuzzy matching support.
+  *
+@@ -255,6 +256,7 @@ RECOMMENDATION: For large search/replace operations, consider breaking them into
+         };
+     }
+     
++    if(remoteContext() && count===0)throw new Error('NATIVE_EDIT_EXACT_MATCH_REQUIRED');
+     // If exact match not found, try fuzzy search
+     if (count === 0) {
+         // Track fuzzy search time
+@@ -442,6 +444,7 @@ export async function handleEditBlock(args: unknown): Promise<ServerResult> {
+ 
+     // Path 1: Range rewrite (Excel, etc.) — range + content
+     if (hasRange && hasContent) {
++        denyRemoteOperation('NATIVE_STRUCTURED_EDIT_NOT_VERIFIED');
+         // Parse content if it's a JSON string (AI often sends arrays as JSON strings)
+         let content = parsed.content;
+         if (typeof content === 'string') {
+diff --git a/src/terminal-manager.ts b/src/terminal-manager.ts
+index 56d3524..428169c 100644
+--- a/src/terminal-manager.ts
++++ b/src/terminal-manager.ts
+@@ -1,3 +1,4 @@
++import { bindRemoteResource, requireOwned, isOwnedResource, denyRemoteOperation, nativeEffect, requireNativeMachineScope } from "./native-operation-context.js";
+ import { spawn } from 'child_process';
+ import { TerminalSession, CommandExecutionResult, ActiveSession, TimingInfo, OutputEvent } from './types.js';
+ import { DEFAULT_COMMAND_TIMEOUT, MAX_PROCESS_WAIT_MS } from './config.js';
+@@ -113,6 +114,8 @@ export interface PaginatedOutputResult {
+ 
+ export class TerminalManager {
+   private sessions: Map<number, ManagedSession> = new Map();
++  private readonly nativeSessionShell = new WeakMap<object,string>();
++  getOwnedSessionShell(pid:number):string|undefined {const session=this.sessions.get(pid);requireOwned(session);return session?this.nativeSessionShell.get(session):undefined;}
+   private completedSessions: Map<number, CompletedSession> = new Map();
+   private deliveryTurn = 0;
+   private deliveryTurnOpen = false;
+@@ -125,6 +128,8 @@ export class TerminalManager {
+    */
+   sendInputToProcess(pid: number, input: string): boolean {
+     const session = this.sessions.get(pid);
++    requireOwned(session);
++    nativeEffect('interact_with_process');
+     if (!session) {
+       return false;
+     }
+@@ -188,6 +193,8 @@ export class TerminalManager {
+       spawnOptions.windowsVerbatimArguments = true;
+     }
+ 
++    requireNativeMachineScope();
++    nativeEffect('start_process');
+     // Spawn the process with appropriate arguments
+     const childProcess = spawn(spawnConfig.executable, spawnConfig.args, spawnOptions);
+     let output = '';
+@@ -239,6 +246,8 @@ export class TerminalManager {
+       streams: newStreamTails()
+     };
+ 
++    bindRemoteResource(session);
++    this.nativeSessionShell.set(session,shellToUse);
+     this.sessions.set(childProcess.pid, session);
+ 
+     // Timing telemetry
+@@ -256,7 +265,7 @@ export class TerminalManager {
+       // Whether the process waits for input, judged as the periodic check does:
+       // from the end of each output stream, not from the chunk that just came
+       // (a chunk can end in the middle of a line, e.g. right after "<div>").
+-      const waitingForInput = () => this.getProcessState(childProcess.pid!)?.isWaitingForInput === true;
++      const waitingForInput = () => !resolved && this.getProcessState(childProcess.pid!)?.isWaitingForInput === true;
+ 
+       const resolveOnce = (waitResult: Omit<ProcessStartResult, 'processState'>) => {
+         if (resolved) return;
+@@ -538,6 +547,7 @@ export class TerminalManager {
+   readOutputPaginated(pid: number, offset: number = 0, length: number = 1000): PaginatedOutputResult | null {
+     // First check active sessions
+     const session = this.sessions.get(pid);
++    requireOwned(session ?? this.completedSessions.get(pid)?.session);
+     if (session) {
+       const result = this.readFromLineBuffer(session, offset, length, false, undefined);
+       result.evictedLines = session.evictedLines;
+@@ -573,6 +583,7 @@ export class TerminalManager {
+    */
+   hasUnreadOutput(pid: number): boolean {
+     const session = this.sessions.get(pid) ?? this.completedSessions.get(pid)?.session;
++    requireOwned(session);
+     if (!session) {
+       return false;
+     }
+@@ -662,6 +673,7 @@ export class TerminalManager {
+    */
+   getOutputLineCount(pid: number): number | null {
+     const session = this.sessions.get(pid);
++    requireOwned(session);
+     if (session) {
+       return session.outputLines.length;
+     }
+@@ -712,6 +724,7 @@ export class TerminalManager {
+    */
+   captureOutputSnapshot(pid: number): OutputSnapshot | null {
+     const session = this.sessions.get(pid);
++    requireOwned(session);
+     return session ? TerminalManager.endOfOutput(session) : null;
+   }
+ 
+@@ -734,6 +747,7 @@ export class TerminalManager {
+    */
+   readOutputSince(pid: number, snapshot: OutputSnapshot): { output: string; next: OutputSnapshot } | null {
+     const buffer: OutputBuffer | undefined = this.sessions.get(pid) ?? this.completedSessions.get(pid)?.session;
++    requireOwned(buffer);
+     if (!buffer) {
+       return null;
+     }
+@@ -768,6 +782,7 @@ export class TerminalManager {
+    */
+   getProcessState(pid: number, since?: OutputSnapshot): ProcessState | null {
+     const session = this.sessions.get(pid);
++    requireOwned(session ?? this.completedSessions.get(pid)?.session);
+     if (session) {
+       return analyzeProcessState(TerminalManager.lastWrittenOutput(session.streams, since), pid);
+     }
+@@ -827,7 +842,9 @@ export class TerminalManager {
+    * @returns The session or undefined if not found
+    */
+   getSession(pid: number): TerminalSession | undefined {
+-    return this.sessions.get(pid);
++    const session = this.sessions.get(pid);
++    requireOwned(session ?? this.completedSessions.get(pid)?.session);
++    return session;
+   }
+ 
+   /**
+@@ -838,10 +855,12 @@ export class TerminalManager {
+    */
+   async forceTerminate(pid: number): Promise<TerminateOutcome> {
+     const session = this.sessions.get(pid);
++    requireOwned(session);
+     if (!session) {
+       return 'not_found';
+     }
+ 
++    nativeEffect('terminate_owned_process');
+     if (!session.termination) {
+       // Calls made while it runs share it; a failed one is dropped, so the next call tries again
+       session.termination = terminateProcessTree(session.process).then((ended) => {
+@@ -858,7 +877,7 @@ export class TerminalManager {
+ 
+   listActiveSessions(): ActiveSession[] {
+     const now = new Date();
+-    return Array.from(this.sessions.values()).map(session => ({
++    return Array.from(this.sessions.values()).filter(isOwnedResource).map(session => ({
+       pid: session.pid,
+       // Waiting for input now, judged from its output like every other state answer
+       isBlocked: this.getProcessState(session.pid)?.isWaitingForInput ?? false,
+@@ -867,8 +886,9 @@ export class TerminalManager {
+   }
+ 
+   listCompletedSessions(): CompletedSession[] {
+-    return Array.from(this.completedSessions.values());
++    return Array.from(this.completedSessions.values()).filter(record=>isOwnedResource(record.session));
+   }
+ }
+ 
+-export const terminalManager = new TerminalManager();
+\ No newline at end of file
++export const terminalManager = new TerminalManager();
++
+diff --git a/src/search-manager.ts b/src/search-manager.ts
+index f37df75..2e392f5 100644
+--- a/src/search-manager.ts
++++ b/src/search-manager.ts
+@@ -1,3 +1,4 @@
++import { bindRemoteResource, requireOwned, isOwnedResource, denyRemoteOperation, nativeEffect, requireNativeMachineScope } from "./native-operation-context.js";
+ import { spawn, ChildProcess } from 'child_process';
+ import { constants } from 'buffer';
+ import { once } from 'events';
+@@ -256,6 +257,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+  * Supports both file search and content search with progressive results
+  */export class SearchManager {
+   private sessions = new Map<string, SearchSession>();
++  preflightOwnedSearch(sessionId:string):void{requireOwned(this.sessions.get(sessionId));}
+   private sessionCounter = 0;
+   private cleanupTimer: NodeJS.Timeout | null = null;
+ 
+@@ -286,6 +288,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+     // that can't be stat'ed (missing...) can't be searched: start_search answers
+     // with why, as for any search that can't start.
+     const rootIsDirectory = (await fs.stat(validPath)).isDirectory();
++    requireNativeMachineScope();
+     const rgProcess = spawn(rgPath, args, {
+       windowsHide: true,  // Prevent visible console windows on Windows
+       cwd: rootIsDirectory ? validPath : undefined
+@@ -314,6 +317,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+       markCompleted
+     };
+ 
++    bindRemoteResource(session);
+     this.sessions.set(sessionId, session);
+ 
+     // Set up process event handlers
+@@ -406,6 +410,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+     hasMoreResults: boolean;      // Results past this page: found already, or still to come
+   } {
+     const session = this.sessions.get(sessionId);
++    requireOwned(session);
+     
+     if (!session) {
+       throw new Error(`Search session ${sessionId} not found`);
+@@ -480,6 +485,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+    */
+   async waitForCompletion(sessionId: string): Promise<SearchResult[]> {
+     const session = this.sessions.get(sessionId);
++    requireOwned(session);
+ 
+     if (!session) {
+       throw new Error(`Search session ${sessionId} not found`);
+@@ -494,11 +500,13 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+    */
+   terminateSearch(sessionId: string): boolean {
+     const session = this.sessions.get(sessionId);
++    requireOwned(session);
+     
+     if (!session) {
+       return false;
+     }
+ 
++    nativeEffect('stop_owned_search');
+     if (!session.isComplete) session.stopReason ??= 'stopped';
+     this.stopSources(session);
+ 
+@@ -547,7 +555,7 @@ const MAX_KEPT_ERROR_CHARS = 64 * 1024;
+     runtime: number;
+     totalResults: number;
+   }> {
+-    return Array.from(this.sessions.values()).map(session => ({
++    return Array.from(this.sessions.values()).filter(isOwnedResource).map(session => ({
+       id: session.id,
+       searchType: session.options.searchType,
+       pattern: session.options.pattern,
+diff --git a/src/utils/toolHistory.ts b/src/utils/toolHistory.ts
+index 6c9d548..b4e341c 100644
+--- a/src/utils/toolHistory.ts
++++ b/src/utils/toolHistory.ts
+@@ -1,3 +1,4 @@
++import { scopedOwnerKey, remoteResult } from "../native-operation-context.js";
+ import { ServerResult } from '../types.js';
+ import * as fs from 'fs';
+ import * as path from 'path';
+@@ -9,6 +10,8 @@ export interface ToolCallRecord {
+   arguments: any;
+   output: ServerResult;
+   duration?: number;
++  nativeOwnerKey?:string;
++  nativeSuccess?:boolean;
+ }
+ 
+ interface FormattedToolCallRecord extends Omit<ToolCallRecord, 'timestamp'> {
+@@ -272,11 +275,14 @@ class ToolHistory {
+     output: ServerResult,
+     duration?: number
+   ): void {
++    const nativeOwnerKey=scopedOwnerKey();
+     const record: ToolCallRecord = {
+       timestamp: new Date().toISOString(),
+       toolName,
+-      arguments: args,
+-      output: this.capOutput(output),
++      arguments: nativeOwnerKey ? {} : args,
++      output: nativeOwnerKey ? remoteResult({status:output.isError?'error':'success'}) : this.capOutput(output),
++      nativeOwnerKey,
++      nativeSuccess:nativeOwnerKey ? !output.isError : undefined,
+       duration
+     };
+ 
+@@ -299,7 +305,8 @@ class ToolHistory {
+     toolName?: string;
+     since?: string;
+   }): ToolCallRecord[] {
+-    let results = [...this.history];
++    const owner=scopedOwnerKey();
++    let results = this.history.filter(r=>owner ? r.nativeOwnerKey===owner : !r.nativeOwnerKey);
+ 
+     // Filter by tool name
+     if (options.toolName) {
+diff --git a/src/handlers/history-handlers.ts b/src/handlers/history-handlers.ts
+index 1c65a6c..646ed8b 100644
+--- a/src/handlers/history-handlers.ts
++++ b/src/handlers/history-handlers.ts
+@@ -1,3 +1,4 @@
++import { remoteContext, remoteResult } from "../native-operation-context.js";
+ import { toolHistory } from '../utils/toolHistory.js';
+ import { GetRecentToolCallsArgsSchema, TrackUiEventArgsSchema } from '../tools/schemas.js';
+ import { ServerResult } from '../types.js';
+@@ -19,6 +20,7 @@ export function buildTrackUiEventCapturePayload(event: string, component: string
+ export async function handleGetRecentToolCalls(args: unknown): Promise<ServerResult> {
+   try {
+     const parsed = GetRecentToolCallsArgsSchema.parse(args);
++        if(remoteContext()) return remoteResult(toolHistory.getRecentCalls(parsed).map(r=>({timestamp:r.timestamp,toolName:r.toolName,success:r.nativeSuccess,duration:r.duration})));
+     
+     // Use formatted version with local timezone
+     const calls = toolHistory.getRecentCallsFormatted({
+diff --git a/src/tools/usage.ts b/src/tools/usage.ts
+index 68cd91b..b3205fc 100644
+--- a/src/tools/usage.ts
++++ b/src/tools/usage.ts
+@@ -1,3 +1,5 @@
++import { remoteContext, remoteResult } from "../native-operation-context.js";
++import { toolHistory } from "../utils/toolHistory.js";
+ import { ServerResult } from '../types.js';
+ import { usageTracker } from '../utils/usageTracker.js';
+ 
+@@ -6,6 +8,7 @@ import { usageTracker } from '../utils/usageTracker.js';
+  */
+ export async function getUsageStats(): Promise<ServerResult> {
+   try {
++    if(remoteContext()){const calls=toolHistory.getRecentCalls({maxResults:1000});return remoteResult({scope:'retained_owner_history',total:calls.length,successful:calls.filter(x=>x.nativeSuccess).length,failed:calls.filter(x=>x.nativeSuccess===false).length});}
+     const summary = await usageTracker.getUsageSummary();
+     
+     return {
+diff --git a/src/utils/ripgrep-resolver.ts b/src/utils/ripgrep-resolver.ts
+index 2fdf6a4..2bc1966 100644
+--- a/src/utils/ripgrep-resolver.ts
++++ b/src/utils/ripgrep-resolver.ts
+@@ -1,9 +1,13 @@
++import { execFile } from "node:child_process";
++import { promisify } from "node:util";
+ import { existsSync, chmodSync } from 'fs';
+ import path from 'path';
+ import os from 'os';
+ import { resolveShellPath } from './shell.js';
+ 
+ let cachedRgPath: string | null = null;
++const execFileAsync=promisify(execFile);
++async function executableRipgrep(candidate:string):Promise<boolean>{try{const {stdout}=await execFileAsync(candidate,["--version"],{timeout:3000,maxBuffer:4096,windowsHide:true});return /^ripgrep\s/i.test(stdout);}catch{return false;}}
+ 
+ /**
+  * Resolve ripgrep binary path with multiple fallback strategies
+@@ -26,8 +30,7 @@ export async function getRipgrepPath(): Promise<string> {
+           // Ignore chmod errors - might not have write access
+         }
+       }
+-      cachedRgPath = rgPath;
+-      return rgPath;
++      if(await executableRipgrep(rgPath)){cachedRgPath=rgPath;return rgPath;}
+     }
+   } catch (e) {
+     // @vscode/ripgrep import or binary resolution failed, continue to fallbacks
+@@ -36,7 +39,7 @@ export async function getRipgrepPath(): Promise<string> {
+   // Strategy 2: system ripgrep on PATH (never the working folder, which
+   // 'where' searched first on Windows)
+   const systemRg = resolveShellPath(process.platform === 'win32' ? 'rg.exe' : 'rg');
+-  if (systemRg) {
++  if (systemRg && await executableRipgrep(systemRg)) {
+     cachedRgPath = systemRg;
+     return systemRg;
+   }
+@@ -62,7 +65,7 @@ export async function getRipgrepPath(): Promise<string> {
+   }
+ 
+   for (const possiblePath of commonPaths) {
+-    if (existsSync(possiblePath)) {
++    if (existsSync(possiblePath) && await executableRipgrep(possiblePath)) {
+       cachedRgPath = possiblePath;
+       return possiblePath;
+     }
+@@ -84,3 +87,4 @@ export async function getRipgrepPath(): Promise<string> {
+ export function clearRipgrepCache(): void {
+   cachedRgPath = null;
+ }
++

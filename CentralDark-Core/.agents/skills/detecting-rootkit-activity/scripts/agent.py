@@ -151,6 +151,7 @@ def run_chkrootkit():
 def check_hidden_files_linux():
     """Check for hidden files and directories that may indicate a rootkit."""
     suspicious = []
+    # no-tmp: ok - actual fixed directories inspected on Linux
     check_dirs = ["/tmp", "/dev/shm", "/var/tmp"]
     for d in check_dirs:
         if not os.path.exists(d):

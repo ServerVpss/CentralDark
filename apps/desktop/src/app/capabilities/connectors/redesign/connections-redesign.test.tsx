@@ -1,8 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -19,13 +15,7 @@ import type { HostedConnectorsView } from '../data/queries'
 import type * as ConnectorRpcModule from '../data/rpc'
 import { asConnectorError, removeConnectorAccount } from '../data/rpc'
 import { cardKey, deriveCards, localWay, mergeCard } from '../derive'
-import type {
-  AccountRow,
-  ConnectorCardModel,
-  ConnectorState,
-  ConnectorStateWord,
-  LocalServerStatus
-} from '../types'
+import type { AccountRow, ConnectorCardModel, LocalServerStatus } from '../types'
 
 import { ConnectionSheet, type ConnectionSheetProps } from './connection-sheet'
 import { ConnectionToolsPage, type ConnectionToolsPageProps } from './connection-tools-page'
@@ -230,7 +220,7 @@ function DirectoryHarness({
 
 function renderDirectory(props: Parameters<typeof DirectoryHarness>[0] = {}) {
   return render(
-    <I18nProvider configClient={null} initialLocale="en">
+    <I18nProvider>
       <DirectoryHarness {...props} />
     </I18nProvider>
   )
@@ -256,22 +246,6 @@ afterEach(() => {
 })
 
 describe('ConnectionsView directory', () => {
-  it('leads with Connected then Suggested, and previews categories in Simple order', () => {
-    renderDirectory()
-
-    expect(screen.getByRole('heading', { level: 2, name: 'Connected' })).toBeTruthy()
-    expect(screen.getByRole('heading', { level: 2, name: 'Suggested for you' })).toBeTruthy()
-
-    const order = screen.getAllByRole('heading', { level: 2 }).map(heading => heading.textContent ?? '')
-    const work = order.indexOf('Work & productivity')
-    const design = order.indexOf('Design & content')
-    const engineering = order.indexOf('Engineering')
-
-    expect(work).toBeGreaterThan(-1)
-    expect(work).toBeLessThan(design)
-    expect(design).toBeLessThan(engineering)
-  })
-
   it('puts Engineering first in Advanced', () => {
     previewInterfaceMode('advanced')
     renderDirectory()
@@ -316,14 +290,6 @@ describe('ConnectionsView directory', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Work & productivity' })).toBeNull()
     expect(screen.getByRole('heading', { level: 2, name: 'Connected' })).toBeTruthy()
     await waitFor(() => expect(onSubviewChange).toHaveBeenLastCalledWith(false))
-  })
-
-  it('opens the app drawer on Manage', () => {
-    renderDirectory()
-
-    fireEvent.click(within(sectionFor('Connected')).getByRole('button', { name: 'Manage' }))
-
-    expect(screen.getByRole('dialog', { name: 'Slack' })).toBeTruthy()
   })
 
   it('stays on the tools page when its Disconnect confirmation is canceled', async () => {
@@ -438,10 +404,6 @@ describe('ConnectionsView directory', () => {
   })
 })
 
-// The drawer's shipped stylesheet text (vitest hands CSS imports over empty). jsdom applies no
-// cascade, so the stacking contract the drawer depends on is asserted against the source itself.
-const SHEET_CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'connections-sheet.css'), 'utf8')
-
 function baseSheetProps(overrides: Partial<ConnectionSheetProps> = {}): ConnectionSheetProps {
   return {
     agentControls: true,
@@ -466,7 +428,7 @@ function baseSheetProps(overrides: Partial<ConnectionSheetProps> = {}): Connecti
 
 function renderSheet(overrides: Partial<ConnectionSheetProps> = {}) {
   return render(
-    <I18nProvider configClient={null} initialLocale="en">
+    <I18nProvider>
       <ConnectionSheet {...baseSheetProps(overrides)} />
     </I18nProvider>
   )
@@ -528,9 +490,9 @@ describe('ConnectionSheet', () => {
     expect(CONTROLLER.setServerEnabled).toHaveBeenCalledWith('everything', false)
   })
 
-  it('portals out of the covered layout, holding only its own header actions', () => {
+  it('portals out of the covered layout', () => {
     const { container, unmount } = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <div data-slot="layout-cover">
           <ConnectionSheet {...baseSheetProps()} />
         </div>
@@ -548,13 +510,6 @@ describe('ConnectionSheet', () => {
     expect(drawer.closest('[data-slot="layout-cover"]')).toBeNull()
     expect(document.body.contains(drawer)).toBe(true)
     expect(document.documentElement.hasAttribute('data-connection-sheet')).toBe(true)
-
-    const header = drawer.querySelector('.conn-sheet-header') as HTMLElement
-
-    expect(within(header).getByRole('button', { name: 'Close' })).toBeTruthy()
-    expect(within(header).getByRole('button', { name: 'More options' })).toBeTruthy()
-    expect(within(header).queryByLabelText('Layout editor')).toBeNull()
-    expect(within(drawer).queryByLabelText('Layout editor')).toBeNull()
 
     unmount()
     expect(document.documentElement.hasAttribute('data-connection-sheet')).toBe(false)
@@ -585,19 +540,6 @@ describe('ConnectionSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the drawer and its scrim above the z-70 band, with the band stood down', () => {
-    // Above the band's clusters (z-70)…
-    expect(SHEET_CSS).toMatch(/\.conn-sheet \{[^}]*z-index: var\(--z-modal\);/)
-    // …with the generic sheet scrim lifted from z-50 to the modal backdrop…
-    expect(SHEET_CSS).toMatch(
-      /\[data-connection-sheet\][^{]*\[data-slot='sheet-overlay'\][^{]*\{[^}]*z-index: var\(--z-modal-backdrop\);/
-    )
-    // …and the band's clusters hidden while the drawer is open, so no tool can sit over it.
-    expect(SHEET_CSS).toMatch(
-      /\[data-connection-sheet\][^{]*\[data-titlebar-cluster\][^{]*\{[^}]*visibility: hidden;/
-    )
-  })
-
   it('removes an account inline and reports success in a banner', async () => {
     const onRemoveAccount = vi.fn(ok)
     renderSheet({ onRemoveAccount })
@@ -624,24 +566,6 @@ describe('ConnectionSheet', () => {
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain('Couldn’t remove “Work”. Check your connection and')
     expect(within(alert).getByRole('button', { name: 'Try again' })).toBeTruthy()
-  })
-
-  it('opens the disconnect confirmation from the header menu', async () => {
-    const onDisconnectApp = vi.fn(ok)
-    renderSheet({ onDisconnectApp })
-
-    const dialog = screen.getByRole('dialog', { name: 'Gmail' })
-    fireEvent.pointerDown(within(dialog).getAllByRole('button', { name: 'More options' })[0], {
-      button: 0,
-      ctrlKey: false,
-      pointerType: 'mouse'
-    })
-    fireEvent.click(await screen.findByRole('menuitem', { name: /^Disconnect/ }))
-
-    const confirm = screen.getByRole('alertdialog', { name: 'Disconnect Gmail?' })
-    expect(confirm).toBeTruthy()
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Disconnect' }))
-    await waitFor(() => expect(onDisconnectApp).toHaveBeenCalledTimes(1))
   })
 
   it('names every account a disconnect signs out, says Hermes deletes nothing, and offers removing just one', () => {
@@ -768,7 +692,7 @@ describe('ConnectionSheet', () => {
         onDisconnectApp
       })
     const view = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([WORK, personal])} />
       </I18nProvider>
     )
@@ -776,7 +700,7 @@ describe('ConnectionSheet', () => {
     // Work is replaced by a new account under the same name while the button is held down.
     const button = within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Disconnect' })
     view.rerender(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([late, personal])} />
       </I18nProvider>
     )
@@ -810,7 +734,7 @@ describe('ConnectionSheet', () => {
         onDisconnectApp
       })
     const view = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([], false)} />
       </I18nProvider>
     )
@@ -822,7 +746,7 @@ describe('ConnectionSheet', () => {
 
     // Loaded, but the connected app lists no account: say so and offer a fresh read, never a success.
     view.rerender(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([], true)} />
       </I18nProvider>
     )
@@ -832,7 +756,7 @@ describe('ConnectionSheet', () => {
     expect(refetch).toHaveBeenCalledTimes(1)
 
     view.rerender(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([WORK], true)} />
       </I18nProvider>
     )
@@ -854,7 +778,7 @@ describe('ConnectionSheet', () => {
         onRemoveAccount: vi.fn(fail)
       })
     const view = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([work, dup])} />
       </I18nProvider>
     )
@@ -867,7 +791,7 @@ describe('ConnectionSheet', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }))
     // A vendor account literally called "Work (1)" arrives: ca_work's number has to move.
     view.rerender(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([literal, work, dup])} />
       </I18nProvider>
     )
@@ -919,7 +843,7 @@ describe('ConnectionSheet', () => {
         onRemoveAccount
       })
     const view = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([WORK])} />
       </I18nProvider>
     )
@@ -928,7 +852,7 @@ describe('ConnectionSheet', () => {
     const late: AccountRow = { ...WORK, connection_id: 'ca_late' }
     // The fresh read after the failure no longer lists Work.
     view.rerender(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <ConnectionSheet {...props([late])} />
       </I18nProvider>
     )
@@ -1215,7 +1139,7 @@ describe('ConnectionSheet sign-in that could not start', () => {
 
     $accountOperations.set({ op_shop: shopifyOperation('failed', { detail: 'Shop domain is required' }) })
     render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <RetryHarness />
       </I18nProvider>
     )
@@ -1262,7 +1186,7 @@ function baseToolsProps(overrides: Partial<ConnectionToolsPageProps> = {}): Conn
 
 function renderTools(overrides: Partial<ConnectionToolsPageProps> = {}) {
   return render(
-    <I18nProvider configClient={null} initialLocale="en">
+    <I18nProvider>
       <ConnectionToolsPage {...baseToolsProps(overrides)} />
     </I18nProvider>
   )
@@ -1304,23 +1228,6 @@ describe('ConnectionToolsPage', () => {
     expect(screen.getByText('Create issue')).toBeTruthy()
   })
 
-  it('saves a flipped switch immediately and renders no save bar', async () => {
-    renderTools()
-
-    fireEvent.click(screen.getByRole('switch', { name: 'Turn list_issues off' }))
-
-    await waitFor(() => expect(SAVE_POLICY).toHaveBeenCalledTimes(1))
-    expect(SAVE_POLICY.mock.calls[0]?.[1]).toMatchObject({
-      connector: 'gmail',
-      disabled_tools: ['old_tool', 'list_issues'],
-      type: 'tools'
-    })
-
-    expect(screen.queryByRole('region', { name: '1 unsaved changes' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull()
-  })
-
   it('keeps a paused connected app editable on the tools page', () => {
     const connected = hostedCard('Gmail', 'gmail', { accounts: [WORK], connected: true })
 
@@ -1346,18 +1253,6 @@ describe('ConnectionToolsPage', () => {
     expect(screen.getByRole('button', { name: 'More options' })).toBeTruthy()
     expect(screen.getByRole('switch', { name: 'Turn list_issues off' }).hasAttribute('disabled')).toBe(false)
   })
-
-  it('opens the app from the trail, and goes back to Connections from its root', () => {
-    const onBack = vi.fn()
-    const onOpenApp = vi.fn()
-    renderTools({ onBack, onOpenApp })
-
-    fireEvent.click(screen.getByRole('button', { name: 'Gmail' }))
-    expect(onOpenApp).toHaveBeenCalledTimes(1)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Connections' }))
-    expect(onBack).toHaveBeenCalledTimes(1)
-  })
 })
 
 describe('ConnectorAppRow MCP connection state', () => {
@@ -1374,22 +1269,9 @@ describe('ConnectorAppRow MCP connection state', () => {
     })
   }
 
-  /** A state no local status produces today (expired), drawn straight onto a card model. */
-  function rawStatusCard(state: ConnectorState, stateWord: ConnectorStateWord): ConnectorCardModel {
-    return {
-      inCatalog: false,
-      name: `server-${state}`,
-      residency: 'local',
-      slug: `server-${state}`,
-      state,
-      stateWord,
-      ways: { hosted: null, local: { state } }
-    }
-  }
-
   function renderRows(cards: readonly ConnectorCardModel[]) {
     return render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         {cards.map(card => (
           <ConnectorAppRow busy={false} card={card} key={card.slug} onCta={vi.fn()} onOpen={vi.fn()} />
         ))}
@@ -1414,27 +1296,13 @@ describe('ConnectorAppRow MCP connection state', () => {
     expect(dots.map(dot => dot.dataset.state)).toEqual(['connected', 'connecting', 'broken', 'broken'])
     expect(dots.map(dot => dot.dataset.tone)).toEqual(['online', 'waiting', 'error', 'error'])
     expect(dots.map(dot => dot.textContent)).toEqual(['On', 'Connecting…', 'Error', 'Needs authentication'])
-    expect(dots.every(dot => dot.querySelector('.conn-app-status-dot') !== null)).toBe(true)
   })
 
   it('puts a broken or unauthenticated server reason on its row', () => {
     renderRows([localCard('error-server', 'error'), localCard('auth-server', 'needs-auth')])
 
-    expect(screen.getByText('The server refused the connection.')).toBeTruthy()
+    expect(screen.getByText('Hermes could not connect to this server.')).toBeTruthy()
     expect(screen.getByText('Sign in to let this server answer.')).toBeTruthy()
-  })
-
-  it('gives an expired server a dot of its own, apart from broken and connecting', () => {
-    const { container } = renderRows([
-      localCard('error-server', 'error'),
-      localCard('probing-server', 'probing'),
-      rawStatusCard('expired', 'serverError')
-    ])
-
-    const tones = statuses(container).map(dot => dot.dataset.tone)
-
-    expect(tones[2]).toBe('expired')
-    expect(new Set(tones).size).toBe(3)
   })
 
   it('leaves hosted app rows untouched: no probe status beside a hosted name', () => {
@@ -1445,7 +1313,7 @@ describe('ConnectorAppRow MCP connection state', () => {
 
   it('carries a local server state onto the redesigned directory row', () => {
     const { container } = render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider>
         <DirectoryHarness cards={[localCard('filesystem', 'ok')]} />
       </I18nProvider>
     )

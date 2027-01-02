@@ -59,13 +59,6 @@ jobs:
     runs-on: ${{ vars.MACOS_E2E_RUNNER || 'macos-15' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - name: Reject an unsupported bundle architecture
         shell: bash
         env:
@@ -86,7 +79,7 @@ jobs:
         id: setup
         continue-on-error: true
         timeout-minutes: 8
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with: &driver-tools
           toolchain: all
           packages: ffmpeg
@@ -97,7 +90,7 @@ jobs:
       - name: Retry driver tool setup
         if: steps.setup.outcome == 'failure'
         timeout-minutes: 8
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with: *driver-tools
 
       # Two bounded steps, like the tool setup above: a hung first install is stopped at its
@@ -116,7 +109,7 @@ jobs:
         run: just js-install-tests
 
       - name: Start screen recording
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: start
           output: ${{ runner.temp }}/e2e-logs/recording.mkv
@@ -145,7 +138,7 @@ jobs:
 
       - name: Stop screen recording
         if: always()
-        uses: ./.github/actions/e2e-screen-record
+        uses: $/.github/actions/e2e-screen-record
         with:
           mode: stop
           output: ${{ runner.temp }}/e2e-logs/recording.mkv

@@ -30,7 +30,7 @@ afterEach(() => {
 describe('CustomAccentSwatch', () => {
   it('keeps the saved accent when a valid preview is shortened and the picker closes', async () => {
     render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider configClient={null}>
         <CustomAccentSwatch />
       </I18nProvider>
     )

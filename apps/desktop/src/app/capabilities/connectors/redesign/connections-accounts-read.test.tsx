@@ -103,13 +103,7 @@ function mountPage() {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <I18nProvider
-          configClient={{
-            getConfig: async () => ({ display: { language: 'en' } }),
-            saveConfig: async () => ({ ok: true })
-          }}
-          initialLocale="en"
-        >
+        <I18nProvider>
           <ConnectorsTab gateway={null} profile="default" redesignLayout />
         </I18nProvider>
       </MemoryRouter>

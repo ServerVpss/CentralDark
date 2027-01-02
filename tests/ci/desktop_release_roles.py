@@ -22,7 +22,7 @@ from scripts.releases.job_groups import JOB_GROUPS
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "desktop-bundled-release.yml"
 SMOKE_WORKFLOW = "./.github/workflows/desktop-bundle-smoke.yml"
-BUILD_CACHE_ACTION = "./.github/actions/desktop-build-cache"
+BUILD_CACHE_ACTION = "$/.github/actions/desktop-build-cache"
 SHA = "a" * 40
 CANARY_TAG = "canary.20260818T101010Z-v0.28.0"
 # Native build targets per platform, from the one release-side definition.

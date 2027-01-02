@@ -41,6 +41,7 @@ resp = cw.get_metric_statistics(
 | Cryptominer | `ps aux \| grep -iE 'xmrig\|minerd'` |
 | Reverse shell | `ss -tlnp \| grep ESTAB` |
 | File integrity | `rpm -Va \| grep '^..5'` |
+<!-- no-tmp: ok - finds binaries in actual monitored directory -->
 | Unauthorized binaries | `find /tmp -executable -type f` |
 | Cron persistence | `crontab -l; ls /etc/cron.d/` |
 

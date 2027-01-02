@@ -3,14 +3,12 @@
 // `+` / ⋮ cluster, which opens the same content at the cursor. Both come from
 // one shared items function, and both carry the LIVE keybind hints (⌘\ and
 // ⌘⇧\ — or whatever the user remapped them to).
-import { cleanup, fireEvent, render as renderUi, screen } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $developerToolShown } from '@/app/redesign/developer-tool-panel'
 import {
-  PortalPanelAddToolMenu,
   PortalPanelMoreContextMenu,
   PortalPanelMoreMenu,
   usePortalPanelMoreItems
@@ -20,23 +18,11 @@ import { TreeGroup } from '@/components/pane-shell/tree/renderer/tree-group'
 import { provideZoneHeader } from '@/components/pane-shell/tree/renderer/zone-header-provider'
 import { $hiddenTreePanes, $layoutTree } from '@/components/pane-shell/tree/store'
 import { registry } from '@/contrib/registry'
-import { I18nProvider } from '@/i18n'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { $bindings } from '@/store/keybinds'
 import { OVERVIEW_PANE_ID } from '@/store/overview-pane'
 import { $shellChoice } from '@/store/shell-variant'
 import { stubMenuDomApis, stubResizeObserver } from '@/test/jsdom'
-
-// Behavioral fixtures keep English explicit; localized cases select their own locale.
-function render(ui: ReactNode, locale: 'en' | 'pt-br' = 'en') {
-  return renderUi(ui, {
-    wrapper: ({ children }) => (
-      <I18nProvider configClient={null} initialLocale={locale}>
-        {children}
-      </I18nProvider>
-    )
-  })
-}
 
 let disposePanes: (() => void) | null = null
 
@@ -238,58 +224,5 @@ describe('the side panel header\u2019s empty areas', () => {
     // The tab's menu, not the panel's: the shared rows are absent.
     expect(rows.some(row => /Hide right sidebar/.test(row.label))).toBe(false)
     expect(rows.some(row => /Close/.test(row.label))).toBe(true)
-  })
-})
-
-describe('the side panel menus in Brazilian Portuguese', () => {
-  it('keeps the dropdown and context menu aligned, with translated rows and live hints', async () => {
-    mountPanelTree()
-
-    const { unmount } = render(
-      <MemoryRouter>
-        <PortalPanelMoreMenu shownPanes={[OVERVIEW_PANE_ID, 'files', 'review']} />
-      </MemoryRouter>,
-      'pt-br'
-    )
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Mais ações do painel' }), {
-      button: 0,
-      pointerType: 'mouse'
-    })
-    await screen.findAllByRole('menuitem')
-
-    const dropdownRows = rowsOf()
-    expect(dropdownRows.some(row => row.label.includes('Fechar abas de ferramentas'))).toBe(true)
-    expect(dropdownRows.some(row => row.label.includes(formatCombo('mod+\\')))).toBe(true)
-    expect(dropdownRows.some(row => row.label.includes(formatCombo('mod+shift+\\')))).toBe(true)
-    unmount()
-
-    render(
-      <MemoryRouter>
-        <PortalPanelMoreContextMenu shownPanes={[OVERVIEW_PANE_ID, 'files', 'review']}>
-          <div data-slot="portal-panel-tools">ferramentas</div>
-        </PortalPanelMoreContextMenu>
-      </MemoryRouter>,
-      'pt-br'
-    )
-    fireEvent.contextMenu(screen.getByText('ferramentas'), { button: 2 })
-
-    expect(rowsOf()).toEqual(dropdownRows)
-  })
-
-  it('names the add-tool action and its Browser item in Portuguese', async () => {
-    mountPanelTree()
-
-    render(
-      <MemoryRouter>
-        <PortalPanelAddToolMenu groupId="grp-tools" shownPanes={['files', 'review', 'terminal']} />
-      </MemoryRouter>,
-      'pt-br'
-    )
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Abrir neste painel' }), {
-      button: 0,
-      pointerType: 'mouse'
-    })
-
-    expect(await screen.findByRole('menuitem', { name: 'Navegador' })).toBeTruthy()
   })
 })

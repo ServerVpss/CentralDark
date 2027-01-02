@@ -11,6 +11,7 @@
 - Blob GitHub exato após correção: `791ab168e67fc21a6232046d4aa1b34fc0be18e3` no owner `apps/modulos/mcp/src/intent-cycle-adapter.js`. Hash dos bytes instalados no MCP vivo = `791ab168e67fc21a6232046d4aa1b34fc0be18e3` (readback).
 
 ## Execução e provas
+<!-- no-tmp: ok - historic isolated test receipt -->
 - Código da `main` recuperado pela conexão GitHub autorizada, copiado a `/tmp` com `git hash-object` igual ao blob exato e testado isoladamente na VPS. **`node --test` → 10/10 PASS**, inclusive fila original Hermes, idempotência, recibo Critic, falsa prova, estado vencido e divergência de SHA. Não usar a saída do compilador como substituto do runtime.
 - Target único: arquivo `intent-cycle-adapter.js` da cópia `dist/` realmente carregada pelo `centraldark-native-mcp-http.service`. Backup do arquivo antigo (blob `b7dd94a089a2a6570f38c7d273c4a7b5e69c753b`) preservado sob `/root/.centraldark/backups/intent-adapter-647be27-*`. Os arquivos `dist/admin.js`, `dist/index.js`, o HUD dirty e o checkout `/root/CentralDark` **não foram sobrescritos**.
 - Reinício controlado do **serviço MCP existente**, sem criar outro serviço. O job launcher foi encerrado durante o próprio reinício do serviço; portanto seu status local `DEPLOY=START` isoladamente **não é prova**. Foi executado readback independente a partir do novo processo, sem depender do launcher.

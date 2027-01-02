@@ -98,13 +98,7 @@ function renderApp(loggedIn: boolean, onVerb = vi.fn(), agentControls = true) {
   const row = codexRow(loggedIn)
   render(
     <MemoryRouter>
-      <I18nProvider
-        configClient={{
-          getConfig: async () => ({ display: { language: 'en' } }),
-          saveConfig: async () => ({ ok: true })
-        }}
-        initialLocale="en"
-      >
+      <I18nProvider>
         <Harness agentControls={agentControls} card={providerAppCard(CHATGPT, row)} onVerb={onVerb} row={row} />
         <LocationProbe />
       </I18nProvider>

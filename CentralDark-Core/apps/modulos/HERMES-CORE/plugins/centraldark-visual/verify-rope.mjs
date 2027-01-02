@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict'
+import {cordRest,sampleCord,createCord,stepCord,cordPath} from './source/jarvis-canvas-rope.ts'
+let path='M 10,20 C 40,20 80,20 120,20',slack=cordRest(path,true)
+assert.notEqual(slack,path);assert.equal(cordRest(path,false),path)
+const a=sampleCord(slack);assert.equal(a.length,17);assert.deepEqual(a[0],{x:10,y:20});assert.deepEqual(a[16],{x:120,y:20});assert(a[8].y>20)
+assert.equal(sampleCord('M a b'),undefined)
+let c=createCord(a);const idle=stepCord(c,a);assert(idle.error<1e-8&&idle.speed<1e-8)
+const b=sampleCord('M 10,20 C 40,30 150,100 210,140');let first=stepCord(c,b)
+assert.deepEqual(c.points[0],b[0]);assert.deepEqual(c.points[16],b[16]);assert(first.error>1)
+assert(c.points.every((v,i)=>Math.hypot(v.x-b[i].x,v.y-b[i].y)<=38.001))
+for(let i=0;i<65;i++)stepCord(c,b)
+assert(Math.max(...c.points.map((v,i)=>Math.hypot(v.x-b[i].x,v.y-b[i].y)))<.35)
+assert(cordPath(c.points).startsWith('M 10,20'));assert(cordPath(c.points).endsWith('210,140'))
+console.log('ROPE 14/14 PASS')
+
+const {cordFinish}=await import('./source/jarvis-canvas-rope.ts')
+const straight='M 0,0 C 100,0 200,0 300,0'
+for(const z of [.08,.12,.25,1,1.8]){
+ const fin=cordFinish(straight,z),live=cordFinish(straight,z,true)
+ assert(fin.width*z>=4.2-1e-8);assert(live.width*z>=5.2-1e-8);assert(fin.outline>fin.width)
+ assert(fin.count>0&&fin.count<=160);assert(fin.dark.startsWith('M '));assert(fin.light!==fin.dark)
+}
+const moving=cordFinish(cordPath([{x:0,y:0},{x:40,y:15},{x:120,y:40},{x:300,y:0}]),1)
+assert(moving.count>0);assert(!moving.dark.includes('NaN'));assert.equal(cordFinish('bad',1).count,0)
+console.log('CORD FINISH 33/33 PASS')
+
+const {relaxedCordRest,cordSlackLimit}=await import('./source/jarvis-canvas-rope.ts')
+const long='M 0,0 C 300,0 700,0 1000,0',hanging=sampleCord(relaxedCordRest(long))
+assert(hanging[8].y>100);assert.deepEqual(hanging[0],{x:0,y:0});assert.deepEqual(hanging[16],{x:1000,y:0})
+assert.equal(relaxedCordRest(long,true),long)
+const down=sampleCord(relaxedCordRest('M 0,0 C 0,250 500,250 500,500'))
+assert(down[8].y>250);assert.deepEqual(down[16],{x:500,y:500})
+const vertical=sampleCord(relaxedCordRest('M 0,0 C 0,200 0,500 0,700'));assert(vertical[8].x>15)
+const moved=sampleCord(relaxedCordRest('M 0,0 C 400,0 900,350 1300,350'))
+const stiff=createCord(hanging),soft=createCord(hanging)
+const before=stepCord(stiff,moved),after=stepCord(soft,moved,1,true)
+assert(after.error>before.error*1.5);assert(after.error<=cordSlackLimit(moved)+1e-5)
+assert.deepEqual(soft.points[0],moved[0]);assert.deepEqual(soft.points[16],moved[16])
+for(let i=0;i<150;i++)stepCord(soft,moved,1,true)
+const err=Math.max(...soft.points.map((v,i)=>Math.hypot(v.x-moved[i].x,v.y-moved[i].y)))
+assert(err<.35);assert.equal(cordFinish(cordPath(soft.points),.14).count>0,true)
+console.log('RELAXED ROPE 13/13 PASS; initial lag',before.error.toFixed(1),after.error.toFixed(1),'settled',err.toFixed(4))

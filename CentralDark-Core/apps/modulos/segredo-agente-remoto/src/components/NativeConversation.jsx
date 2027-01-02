@@ -57,7 +57,7 @@ export default function NativeConversation({ openDesktop, compact = false, jarvi
       const saved = window.localStorage.getItem("centraldark.hermes.typedMode");
       if (saved === "true") preferred = true;
       if (saved === "false") preferred = false;
-    } catch (_error) { /* fallback to backend state */ }
+    } catch { /* fallback to backend state */ }
     invoke("hermes_typed_mode", { enabled: preferred })
       .then(active => { if (mounted) setTypedMode(active === true); })
       .catch(() => { if (mounted) setTypedMode(null); });
@@ -84,10 +84,7 @@ export default function NativeConversation({ openDesktop, compact = false, jarvi
 
   // Pending mirrors the real Hermes IPC call, not simulated reasoning.
   useEffect(() => {
-    if (!sending) {
-      setWaitSeconds(0);
-      return undefined;
-    }
+    if (!sending) return undefined;
     const timer = window.setInterval(() => setWaitSeconds(seconds => seconds + 1), 1000);
     return () => window.clearInterval(timer);
   }, [sending]);
@@ -112,12 +109,12 @@ export default function NativeConversation({ openDesktop, compact = false, jarvi
       const actual = await invoke("hermes_typed_mode", { enabled: next });
       if (actual !== next) throw new Error("HERMES_TYPED_MODE_MISMATCH");
       setTypedMode(actual);
-      try { window.localStorage.setItem("centraldark.hermes.typedMode", String(actual)); } catch (_error) { /* nonessential */ }
+      try { window.localStorage.setItem("centraldark.hermes.typedMode", String(actual)); } catch { /* nonessential */ }
       setHint(actual
         ? "Hermes Tipado ativo · comandos determinísticos; conversa livre segue para a IA."
         : "Hermes Normal ativo · respostas pelo modelo configurado no Hermes.");
       setMenu(null);
-    } catch (_error) {
+    } catch {
       setHint("Não foi possível mudar o modo do Hermes. Estado anterior preservado.");
     } finally {
       setTypedSwitching(false);
@@ -141,6 +138,7 @@ export default function NativeConversation({ openDesktop, compact = false, jarvi
       setHint("Prévia web: mensagem local, sem envio ao Hermes.");
       return;
     }
+    setWaitSeconds(0);
     setSending(true);
     setHint("Consultando o Hermes em modo somente conversa…");
     try {
@@ -158,8 +156,8 @@ export default function NativeConversation({ openDesktop, compact = false, jarvi
         try {
           const current = await invoke("hermes_typed_mode", { enabled: null });
           setTypedMode(current === true);
-          try { window.localStorage.setItem("centraldark.hermes.typedMode", String(current === true)); } catch (_error) { /* nonessential */ }
-        } catch (_error) {
+          try { window.localStorage.setItem("centraldark.hermes.typedMode", String(current === true)); } catch { /* nonessential */ }
+        } catch {
           setTypedMode(null);
         }
       }

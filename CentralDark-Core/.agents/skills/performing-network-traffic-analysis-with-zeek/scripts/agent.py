@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Agent for performing network traffic analysis with Zeek (Bro) log files."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import argparse
@@ -107,7 +109,7 @@ def analyze_notice_log(notice_log):
     }
 
 
-def run_zeek_on_pcap(pcap_file, output_dir="/tmp/zeek_output"):
+def run_zeek_on_pcap(pcap_file, output_dir=_cd_tmp_join(_cd_tmpdir(), 'zeek_output')):
     """Run Zeek on a PCAP file to generate logs."""
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     cmd = ["zeek", "-r", pcap_file, f"Log::default_logdir={output_dir}"]
@@ -139,7 +141,7 @@ def main():
     n.add_argument("--log", required=True)
     r = sub.add_parser("run", help="Run Zeek on PCAP")
     r.add_argument("--pcap", required=True)
-    r.add_argument("--output-dir", default="/tmp/zeek_output")
+    r.add_argument("--output-dir", default=_cd_tmp_join(_cd_tmpdir(), 'zeek_output'))
     args = parser.parse_args()
     if args.command == "conn":
         result = analyze_conn_log(args.log)

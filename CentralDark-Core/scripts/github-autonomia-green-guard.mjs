@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { tmpdir } from "node:os";
 /**
  * Green-first guard para a promoção canônica.
  *
@@ -114,7 +115,7 @@ export async function runsForPullHead(token, repository, headSha, prNumber, requ
 export async function main(env = process.env) {
   const repository = env.GITHUB_REPOSITORY || "";
   const token = env.PROMOTER_TOKEN || env.PROMOTION_TOKEN || env.GITHUB_TOKEN || "";
-  const sweepDir = env.BOT_SWEEP_DIR || join(env.RUNNER_TEMP || "/tmp", "centraldark-autonomia");
+  const sweepDir = env.BOT_SWEEP_DIR || join(env.RUNNER_TEMP || tmpdir(), "centraldark-autonomia");
   const required = parseCsv(env.BOT_REQUIRED_WORKFLOWS, DEFAULT_REQUIRED_WORKFLOWS);
   if (!repository.includes("/")) throw new Error("GITHUB_REPOSITORY_INVALID");
   if (!token) throw new Error("GREEN_GUARD_TOKEN_MISSING");

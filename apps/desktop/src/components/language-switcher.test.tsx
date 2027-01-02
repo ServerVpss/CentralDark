@@ -92,7 +92,7 @@ describe('LanguageSwitcher', () => {
 
   it('re-lists when a language pack lands after first paint', async () => {
     render(
-      <I18nProvider configClient={null} initialLocale="en">
+      <I18nProvider configClient={null}>
         <LanguageSwitcher />
       </I18nProvider>
     )

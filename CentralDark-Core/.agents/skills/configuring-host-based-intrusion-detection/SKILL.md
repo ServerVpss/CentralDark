@@ -148,6 +148,7 @@ Edit agent configuration (`/var/ossec/etc/ossec.conf` or `C:\Program Files (x86)
   <!-- Alert on new executable in temp directories -->
   <rule id="100002" level="10">
     <if_sid>554</if_sid>
+    <!-- no-tmp: ok - monitoring match targets actual filesystem -->
     <match>/tmp/|/var/tmp/</match>
     <description>New file created in temp directory: $(file)</description>
     <group>syscheck,malware,</group>

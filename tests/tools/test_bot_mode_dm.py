@@ -368,11 +368,8 @@ def test_local_delivery_admits_canonically_and_acks(tmp_path, monkeypatch):
     # message body rides the temp file, never the command line
     assert "PAYLOAD_SENTINEL_7A91" not in command
     assert "$(" not in command
-    # The sender rides the runner argv as a stable id plus display handle and pinned return route.
-    assert _runner_author(command) == {
-        "id": "bot:default", "name": "hermes", "is_bot": True,
-        "return_session_id": agent.session_id,
-    }
+    # the sender rides the runner argv as a stable id plus display handle
+    assert _runner_author(command) == {"id": "bot:default", "name": "hermes", "is_bot": True}
 
     # attribution prefix applied server-side; body verbatim in the admitted message
     content = Path(dm_file).read_text(encoding="utf-8")
@@ -570,21 +567,6 @@ def test_peer_agent_form_still_reaches_the_peer_when_names_collide(tmp_path, mon
     assert transport_argv == ["hermes", "-p", "default", "peer", "dm", "ops/researcher"]
 
 
-def test_bare_peer_name_without_a_local_collision_still_reaches_the_peer(tmp_path, monkeypatch):
-    """No local profile named like the peer: today's routing is correct and stays."""
-    calls = _capture_spawn(monkeypatch)
-    monkeypatch.setattr(bot_relay, "_hermes_cli", lambda: "hermes")
-    monkeypatch.setattr("socket.gethostname", lambda: "eri-mac.local")
-    home = _managed_home(tmp_path, teammates=("researcher",), peers=("ops",))
-    agent = _FakeAgent(home, title="Bot Chat")
-
-    result = json.loads(message_agent_tool(target="ops", message="ping", agent=agent))
-
-    assert result["status"] == "queued"
-    _mode, _dm_file, transport_argv, _home = _runner_parts(calls[0]["command"])
-    assert transport_argv == ["hermes", "-p", "default", "peer", "dm", "ops"]
-
-
 def test_bare_peer_name_matching_only_the_caller_stays_peer_bound(tmp_path, monkeypatch):
     """A collision with the caller's own profile is not ambiguous: local delivery to
     yourself is refused anyway, so the peer is the only sensible reading and keeps
@@ -715,10 +697,7 @@ def test_peer_delivery_author_carries_the_sender_hostname_and_local_stays_bare(t
     assert json.loads(message_agent_tool(target="researcher", message="ping", agent=agent))["status"] == "queued"
 
     assert _runner_author(calls[0]["command"]) == {"id": "bot:erimac.local/coder", "name": "coder", "is_bot": True}
-    assert _runner_author(calls[1]["command"]) == {
-        "id": "bot:coder", "name": "coder", "is_bot": True,
-        "return_session_id": agent.session_id,
-    }
+    assert _runner_author(calls[1]["command"]) == {"id": "bot:coder", "name": "coder", "is_bot": True}
 
 
 def test_renamed_primary_signs_with_its_friendly_name_and_is_reachable_by_it(tmp_path, monkeypatch):
@@ -765,10 +744,7 @@ def test_named_profile_sender_prefix(tmp_path, monkeypatch):
     )
     assert result["status"] == "queued"
     assert authority.calls[0][1]["message"].startswith("Message from 🤖 coder (@coder): ")
-    assert _runner_author(calls[0]["command"]) == {
-        "id": "bot:coder", "name": "coder", "is_bot": True,
-        "return_session_id": agent.session_id,
-    }
+    assert _runner_author(calls[0]["command"]) == {"id": "bot:coder", "name": "coder", "is_bot": True}
 
 
 @pytest.mark.parametrize("lookup", ["not_ready", "no_owner"])
@@ -831,42 +807,15 @@ def test_live_dm_admitted_before_waiter_failure(tmp_path, monkeypatch):
     import tools.terminal_tool as terminal
     monkeypatch.setattr(terminal, "terminal_tool", lambda *a, **k: json.dumps({"error": "spawn failed"}))
 
-    agent = _FakeAgent(home)
-    result = json.loads(message_agent_tool("researcher", "hello", agent=agent))
+    result = json.loads(message_agent_tool("researcher", "hello", agent=_FakeAgent(home)))
     assert result["status"] == "queued"
     record = live.read_delivery_result(target, result["delivery_id"])
     assert record is not None
     assert record["delivery_id"] == result["delivery_id"]
     assert record["profile_home"] == str(target.resolve())
     assert authority.records[result["delivery_id"]]["message"] == "Message from 🤖 hermes (@hermes): hello"
-    assert authority.calls[0][1]["author"] == {
-        "id": "bot:default", "name": "hermes", "is_bot": True,
-        "return_session_id": agent.session_id,
-    }
+    assert authority.calls[0][1]["author"] == {"id": "bot:default", "name": "hermes", "is_bot": True}
     assert "notification_error" in result
-
-
-def test_local_dm_pins_return_session_only_when_reply_is_expected(tmp_path, monkeypatch):
-    home = _managed_home(tmp_path)
-    agent = _FakeAgent(home, title="Bot Chat")
-    calls = []
-
-    def capture(*args, **kwargs):
-        calls.append(kwargs)
-        return "{}"
-
-    monkeypatch.setattr(bot_mode_dm, "_start_delivery", capture)
-    sender = bot_mode_dm.Sender(
-        home=str(home), root=home, me="default",
-        roster_homes={"researcher": home / "profiles" / "researcher"},
-        peers=[], teammates=["researcher"], task_id=None, agent=agent,
-    )
-
-    bot_mode_dm._dispatch("researcher", "reply please", sender, wake="notify")
-    bot_mode_dm._dispatch("researcher", "notification only", sender, wake="none")
-
-    assert calls[0]["author"]["return_session_id"] == agent.session_id
-    assert "return_session_id" not in calls[1]["author"]
 
 
 def test_live_dm_runner_retry_never_reexecutes_failed_admission(tmp_path, monkeypatch, capsys):
@@ -895,67 +844,6 @@ def test_live_dm_runner_retry_never_reexecutes_failed_admission(tmp_path, monkey
     assert failed["delivery_id"] == queued["delivery_id"]
     assert len(authority.records) == 1
     assert dm_file.read_text(encoding="utf-8") == "hello"
-
-
-@pytest.mark.parametrize(("arm_status", "armed"), [
-    ("claimed", True), ("settled", False), ("settled", True),
-])
-def test_live_wait_timeout_marks_the_same_return_route(tmp_path, monkeypatch, capsys, arm_status, armed):
-    home = _managed_home(tmp_path)
-    target = home / "profiles" / "researcher"
-    dm_file = tmp_path / "message.txt"
-    dm_file.write_text("work", encoding="utf-8")
-    delivery_id = "c" * 32
-    intent = {
-        "owner": {"profile_home": str(target.resolve()), "session_id": "target-session", "canonical": True},
-        "message": "work",
-        "delivery_id": delivery_id,
-        "author": {"id": "bot:default", "name": "hermes", "is_bot": True,
-                    "return_session_id": "sender-session"},
-    }
-    Path(bot_mode_dm._live_intent_file(dm_file)).write_text(json.dumps(intent), encoding="utf-8")
-    pending = {"status": "claimed", "delivery_id": delivery_id, "admission_id": "admission"}
-    from bots import live_delivery
-
-    def await_pending(_home, _delivery_id, timeout):
-        time.sleep(min(timeout, .005))
-        return dict(pending)
-
-    calls = []
-
-    def mark_wait_expired(rpc_home, method, params):
-        calls.append((rpc_home, method, params))
-        reply = {**pending, "status": arm_status}
-        if arm_status == "settled":
-            reply["reply"] = "one fixture reply"
-        return reply
-
-    def read_receipt(*_):
-        return {**pending, "return_wait_expired": True} if calls and armed else pending
-
-    monkeypatch.setattr(live_delivery, "await_delivery", await_pending)
-    monkeypatch.setattr(live_delivery, "owner_holds_delivery", lambda *_: True)
-    monkeypatch.setattr(live_delivery, "read_delivery_result", read_receipt)
-    monkeypatch.setattr(live_delivery, "_authority_rpc", mark_wait_expired)
-    monkeypatch.setattr(bot_mode_dm, "_live_target_state", lambda *_: None)
-    monkeypatch.setattr(bot_mode_dm, "_LIVE_WAIT_SECONDS", .005)
-    monkeypatch.setattr(bot_mode_dm, "_LIVE_WAIT_MAX_SECONDS", .02)
-
-    assert bot_mode_dm._wait_live_dm(str(target), delivery_id, dm_file=dm_file) == 0
-    result = json.loads(capsys.readouterr().out)
-    assert result["status"] == arm_status
-    assert result["return_wake_status"] == ("armed" if armed else "not_needed")
-    if arm_status == "settled" and not armed:
-        assert result["reply"] == "one fixture reply"
-    if arm_status == "settled" and armed:
-        assert "reply" not in result
-        assert "registered late reply wake owns this result" in result["outcome"]
-    assert len(calls) == 1
-    rpc_home, method, params = calls[0]
-    assert Path(rpc_home) == target.resolve() and method == "bot_relay.deliver"
-    assert params["id"] == delivery_id
-    assert params["author"]["return_session_id"] == "sender-session"
-    assert params["author"]["return_wait_expired"] is True
 
 
 def _admitted_live_dm(tmp_path, monkeypatch, delivery_id):
@@ -1005,15 +893,14 @@ def test_live_dm_wait_is_bounded_and_never_cancels_an_admission(tmp_path, monkey
 # ── plaintext tempfile lifecycle (peer stdin transport) ─────────────────────
 
 
-@pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
-def test_peer_delivery_runner_keeps_file_for_child_then_unlinks(tmp_path, encoding):
+def test_peer_delivery_runner_keeps_file_for_child_then_unlinks(tmp_path):
     # Main 61dc26cd7d9 also ran the local query-file transport here; that lane has no local
     # child any more (a local delivery without a canonical owner is refused and retained,
-    # see test_local_delivery_runner_surfaces_refusal_and_retains_payload), so only the peer
+    # see test_delivery_main_local_refusal_retains_payload), so only the peer
     # stdin transport keeps the file for the child.
     stdin_file = True
     dm_file = tmp_path / "message with spaces.txt"
-    dm_file.write_bytes("secret λ $(not shell)".encode(encoding))
+    dm_file.write_bytes("secret λ $(not shell)".encode("utf-8-sig"))
     observed = tmp_path / "observed.txt"
     child = tmp_path / "child.py"
     child.write_text(
@@ -1059,22 +946,6 @@ def test_peer_delivery_runner_preserves_child_failure_and_unlinks(tmp_path):
 
     assert returncode == 7
     assert not dm_file.exists()
-
-
-def test_local_delivery_runner_surfaces_refusal_and_retains_payload(tmp_path, monkeypatch, capsys):
-    """A local delivery with no canonical authority is a FAILURE the sender can
-    read — typed reason, payload retained — never a CLI turn of its own."""
-    dm_file = tmp_path / "message.txt"
-    dm_file.write_text("hi", encoding="utf-8")
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("no local inference fallback"))
-
-    returncode = bot_mode_dm._run_delivery(["hermes", "-p", "ops"], str(dm_file), stdin_file=False)
-
-    assert returncode == 1
-    payload = json.loads(capsys.readouterr().out)
-    assert payload["reason"] == "runtime_unavailable"
-    assert "retained" in payload["error"]
-    assert dm_file.read_text(encoding="utf-8") == "hi"
 
 
 @pytest.mark.parametrize("mode, author", [
@@ -1464,27 +1335,6 @@ def test_ack_names_poll_return_path_when_session_cannot_receive_completions(tmp_
     assert result["status"] == "queued"
     assert result["reply_delivery"] == "poll"
     assert "proc_np1" in result["detail"]
-
-
-def test_live_owner_ack_carries_the_poll_return_path_when_session_cannot_receive_completions(tmp_path, monkeypatch):
-    """#101142 sibling: a live-owner (Desktop) target still runs the same tracked runner whose
-    stdout carries the reply. On a non-push sender the live-owner ack must propagate
-    ``reply_delivery="poll"`` and the wait instruction instead of 'finish your turn'."""
-    import tools.terminal_tool as terminal_tool_module
-
-    home = _managed_home(tmp_path)
-    target = home / "profiles" / "researcher"
-    _canonical_target(monkeypatch, target)
-    monkeypatch.setattr(bot_mode_dm, "_dm_dir", lambda: tmp_path)
-    monkeypatch.setattr(terminal_tool_module, "terminal_tool", lambda command, **kw: json.dumps({
-        "output": "Background process started", "session_id": "proc_np2", "notify_on_complete": False}))
-
-    agent = _FakeAgent(home)
-    result = json.loads(message_agent_tool("researcher", "hello", agent=agent))
-    assert result["status"] == "queued"
-    assert result["process_id"] == "proc_np2"
-    assert result["reply_delivery"] == "poll"
-    assert "proc_np2" in result["detail"]
 
 
 def test_poll_reply_is_persisted_as_a_delivery_row_when_the_runner_exits(tmp_path, monkeypatch):

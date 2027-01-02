@@ -1,5 +1,8 @@
 # Git Skill Audit — `gh api` (não `git -C`)
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 Técnica da sessão 28/07 para comparar skills locais do profile com o repo
 `ServerVpss/CentralDark` **sem sobrescrever nada** (R0, read-only).
 
@@ -40,7 +43,7 @@ p=r"C:\Users\danda\AppData\Local\hermes\profiles\pivete\skills\meta-lupa\SKILL.m
 h=hashlib.sha256(open(p,'rb').read()).hexdigest()
 print("LOCAL_META_LUPA_SHA=",h)   # 5e1d3689... (18412b / 297 lin)
 PY
-# diff local vs /tmp/remote_ml.md (baixado no passo 5) mostra estrutura diferente
+# diff local vs <scratch-dir>/remote_ml.md (baixado no passo 5) mostra estrutura diferente
 ```
 
 ## Regras de ouro (REGRA 11 / REGRA 20)

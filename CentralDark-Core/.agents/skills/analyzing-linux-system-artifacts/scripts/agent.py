@@ -84,6 +84,7 @@ def analyze_bash_history(history_path, username="unknown"):
         "nmap", "masscan", "hydra", "john", "hashcat", "passwd", "useradd",
         "iptables -F", "ufw disable", "history -c", "rm -rf", "dd if=",
         "crontab", "systemctl enable", "ssh-keygen", "scp ", "rsync",
+        # no-tmp: ok - Linux artifact signature
         "/tmp/", "/dev/shm/", "mkfifo", "socat",
     ]
     findings = []
@@ -119,6 +120,7 @@ def check_cron_persistence(evidence_root):
                     if line and not line.startswith("#"):
                         suspicious = any(
                             p in line.lower()
+                            # no-tmp: ok - Linux artifact signature
                             for p in ["wget", "curl", "/tmp/", "/dev/shm/", "base64",
                                       "python", "bash -i", "reverse", "nc ", "ncat"]
                         )
@@ -167,6 +169,7 @@ def check_systemd_persistence(evidence_root):
                 content = f.read()
             suspicious = any(
                 p in content.lower()
+                # no-tmp: ok - Linux artifact signature
                 for p in ["/tmp/", "/dev/shm/", "wget", "curl", "reverse",
                           "bash -i", "nc ", "python", "base64"]
             )

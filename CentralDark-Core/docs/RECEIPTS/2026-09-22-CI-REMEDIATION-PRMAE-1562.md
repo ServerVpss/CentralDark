@@ -56,6 +56,7 @@ Sem credencial configurada, o `git fetch --prune origin main` falha.
 
 - Lock name mudado de `centraldark-mcp-deploy.lock` para `centraldark-repo-deploy.lock` (lock compartilhado entre jobs)
 - WebhookDeploy deixou de ser parado/removido — agora verificado como listener persistente
+<!-- no-tmp: ok - historic shared lock contract -->
 - 3 jobs adicionaram `exec 9>/tmp/centraldark-repo-deploy.lock` + `flock -w 90 9`
 
 ### 2. Absorção de skills locais (PR #1641, commit `5dd755282`)

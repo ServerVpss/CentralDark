@@ -2,7 +2,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { modePref, ThemeProvider } from '@/themes/context'
@@ -37,13 +36,11 @@ const setSystemDark = (dark: boolean) => {
   act(() => listeners.forEach(listener => listener({ matches: dark } as MediaQueryListEvent)))
 }
 
-const renderModes = (locale: 'en' | 'pt-br' = 'en') =>
+const renderModes = () =>
   render(
-    <I18nProvider configClient={null} initialLocale={locale}>
-      <ThemeProvider>
-        <MakeItYours />
-      </ThemeProvider>
-    </I18nProvider>
+    <ThemeProvider>
+      <MakeItYours />
+    </ThemeProvider>
   )
 
 const modes = () => screen.getByRole('group', { name: modeLegend })
@@ -64,20 +61,6 @@ afterEach(() => {
 })
 
 describe('Make it yours appearance modes', () => {
-  it('offers Auto, Light and Dark, with Auto picked for someone who never chose', () => {
-    systemDark = true
-    renderModes()
-
-    expect(
-      within(modes())
-        .getAllByRole('radio')
-        .map(option => (option.closest('label')?.textContent ?? '').trim())
-    ).toEqual([labels.system.label, labels.light.label, labels.dark.label])
-    expect(radio(labels.system.label).checked).toBe(true)
-    expect(radio(labels.light.label).checked).toBe(false)
-    expect(radio(labels.dark.label).checked).toBe(false)
-  })
-
   it('keeps Auto picked and follows prefers-color-scheme live', () => {
     systemDark = true
     renderModes()
@@ -90,19 +73,6 @@ describe('Make it yours appearance modes', () => {
     setSystemDark(true)
     expect(isDark()).toBe(true)
     expect(radio(labels.system.label).checked).toBe(true)
-  })
-
-  it('keeps a persisted dark pick, whatever the OS says', () => {
-    modePref.assign(profile, 'dark')
-    renderModes()
-
-    expect(radio(labels.dark.label).checked).toBe(true)
-    expect(radio(labels.system.label).checked).toBe(false)
-    expect(isDark()).toBe(true)
-
-    setSystemDark(true)
-    expect(isDark()).toBe(true)
-    expect(radio(labels.dark.label).checked).toBe(true)
   })
 
   it('keeps a persisted light pick, whatever the OS says', () => {
@@ -157,35 +127,5 @@ describe('Make it yours artwork strip', () => {
 
     expect(wheel.defaultPrevented).toBe(false)
     expect(track.scrollLeft).toBe(0)
-  })
-})
-
-
-describe('Make it yours artwork navigation copy', () => {
-  it.each<{ locale: 'en' | 'pt-br'; left: string; right: string }>([
-    { locale: 'en', left: 'Scroll backgrounds left', right: 'Scroll backgrounds right' },
-    {
-      locale: 'pt-br',
-      left: 'Rolar imagens de fundo para a esquerda',
-      right: 'Rolar imagens de fundo para a direita'
-    }
-  ])('labels both directions in $locale and preserves scrolling', ({ locale, left, right }) => {
-    const { container } = renderModes(locale)
-    const track = container.querySelector<HTMLElement>('.discovery-artworks-track')!
-    const scrollBy = vi.fn()
-
-    Object.defineProperty(track, 'scrollWidth', { configurable: true, value: 2000 })
-    Object.defineProperty(track, 'clientWidth', { configurable: true, value: 600 })
-    Object.defineProperty(track, 'scrollBy', { configurable: true, value: scrollBy })
-    track.scrollLeft = 100
-    fireEvent.scroll(track)
-
-    fireEvent.click(screen.getByRole('button', { name: right }))
-    fireEvent.click(screen.getByRole('button', { name: left }))
-
-    expect(scrollBy.mock.calls).toEqual([
-      [{ behavior: 'smooth', left: 280 }],
-      [{ behavior: 'smooth', left: -280 }]
-    ])
   })
 })

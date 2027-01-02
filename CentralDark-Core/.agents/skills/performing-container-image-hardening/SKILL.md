@@ -119,6 +119,7 @@ RUN apt-get update && \
     apt-get purge -y --auto-remove apt dpkg && \
     rm -rf /var/lib/apt/lists/* \
            /var/cache/apt/* \
+           # no-tmp: ok - container build filesystem cleanup target
            /tmp/* \
            /var/tmp/* \
            /usr/share/doc/* \
@@ -160,6 +161,7 @@ spec:
               drop: ["ALL"]
           volumeMounts:
             - name: tmp
+              # no-tmp: ok - container volume mount target
               mountPath: /tmp
             - name: cache
               mountPath: /app/cache
@@ -256,6 +258,7 @@ SECURITY CHECKS:
   [PASS] Package manager removed
   [PASS] Base image pinned by digest
   [PASS] No shell access (/bin/sh removed)
+  # no-tmp: ok - sample reported mount status
   [WARN] /tmp writable (emptyDir mounted)
 
 VULNERABILITY COMPARISON:

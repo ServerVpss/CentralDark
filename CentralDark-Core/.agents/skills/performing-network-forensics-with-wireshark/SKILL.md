@@ -111,7 +111,7 @@ tshark -r /cases/case-2024-001/network/capture.pcap \
 tshark -r /cases/case-2024-001/network/capture.pcap \
    -Y "ip.dst == 185.0.0.1" \
    -T fields -e frame.time_epoch \
-   > /tmp/beacon_times.txt
+   > "${TMPDIR:-/tmp}"/beacon_times.txt
 ```
 
 ### Step 3: Extract Files and Objects from Traffic

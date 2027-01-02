@@ -5,6 +5,7 @@ tags: ["consciencia"]
 updated: 2026-08-27
 ---
 
+<!-- no-tmp: ok - exact historical anchor consumed by rebuild_learning_lineage.py -->
 {{FILE:/tmp/pr316/aprendizados.md}}
 
 <!-- NEUROLINK_GLOBAL_BEGIN -->
@@ -17,6 +18,14 @@ updated: 2026-08-27
 - **Regra:** `GLOBAL_EDGE_IS_CONTINUITY_NOT_CAUSAL_PROOF=true`.
 
 <!-- NEUROLINK_GLOBAL_END -->
+
+<!-- CD-ADMIN-CADDY-20261230 -->
+## Aprendizado — migrar proxy sem duplicar motor (30/12/2026)
+
+CHEFE decidiu: Admin único para Hermes, Caddy isolado no domínio Admin e Traefik preservado nos demais. Prova: trocar os dois domínios via proxy, mudar public_url do Hermes e reiniciar uma vez; depois Caddy com certificado existente e portas reais, reproduzir autenticação (401), validar local e público (status/health 200), mudar somente a regra Cloudflare Admin para 2087 restrita à Cloudflare e retirar os cinco routers antigos mantendo services compartilhados. 418 na raiz não prova ausência de consumidores. Sempre atualizar README/configuração/checkpoint/aprendizados/lembranças no mesmo commit e confirmar runtime; não extrapolar health para login ou efeito MCP. [Infra CURRENT](../../infra/README.md) · [Caddy](../../infra/caddy/README.md) · [checkpoint](../../apps/modulos/checkpoint/HERMES-CORE.md).
+<!-- /CD-ADMIN-CADDY-20261230 -->
+
+
 
 <!-- CENTRALDARK_DISTRIBUTION_PLATFORM_SCOPE_20261214 -->
 ## Aprendizado — distinguir runtime Linux, Desktop e mobile (14/12/2026)
@@ -680,6 +689,7 @@ A seção `L171C` conserva o conteúdo legado da lição de mesmo título adjace
 - **NeuroLink Global:** `GLOBAL_LINEAGE_UID=L045`; `PREV_GLOBAL_UID=L044`; `NEXT_GLOBAL_UID=L046`; `LEGACY_LEARNING_NUMBER=45`; `RELATION_TYPE=CANONICAL_DOCUMENT_CONTINUITY`; `LINEAGE_MANIFEST=docs/CONSCIENCIA/APRENDIZADOS-NEUROLINK-LINEAGE.json`.
 - **Categoria:** regra
 - **Data:** 2026-09-11
+<!-- no-tmp: ok - historical runtime location -->
 - **Contexto:** WebUI em `/tmp/hermes-webui/` rodando em `127.0.0.1:8787` (PID 286195, launcher `ctl.sh` de nesquena/webui) converteu-se em painel administrativo central da CentralDark.
 - **Aprendizado:** O painel admin (`admin.centralldark.com` ou local `8787`) é a casca única administrativa. Toda capacidade aparece como nó na árvore do admin, não como painel separado. Botão não abre outro painel — abre a árvore daquela capacidade dentro do próprio Admin. Grafana, Cloudflare, Screenpipe etc. são apresentados dentro do admin, mesmo que por trás sejam serviços reais.
 
@@ -4105,3 +4115,46 @@ Estado desta missão (2026-10-21): PR #1880, HEAD 2da1c6e7e847c1290382b8809abdd6
   - Preservação: `centraldark-mcp-reserve-route` inalterado, Gateway/MCP/DNS/Tunnels intactos ✓
 - **Registro de Avaliação:** Branch `hermes/eicpf-formalizacao-20261122`, commit SHA pendente, documento `.agents/skills/centraldark-operational-method/references/ENGENHARIA-POR-INVARIANTES-CONTRAPROVA-E-PONTO-FIXO-HERMES.md`.
 - **Próximo Cursor:** Comparação A/B com versão SOL (quando existir) usando 7 critérios ponderados (100 pts); integrar superior na versão canônica.
+
+## CD-ADMIN-HMR-20261230 - Admin em desenvolvimento ao vivo (08h30 Bahia)
+
+Tela vazia em Vite remoto nao significa falha de Gateway: testar MIME e origem do modulo; Electron compartilhado precisa da rota autenticada. Separar headers Upgrade da subconsulta de autenticacao, sem desabilitar login. Node gerenciado, nao Node 18 do sistema. Prova browser [vite] connected e hot updated /src/styles.css; arquivo igual e Gateway ativo. Reutilizar receita da infra/caddy/README.md.
+
+## CD-ADMIN-HMR-BOOT100-20261230 - Webapp aberta, modal eliminado
+
+Causa confirmada: useFirstRunOnboarding pula o check local de primeiro uso no browser e marca a decisao, mas DesktopOnboardingOverlay continuava montando Preparing com configured=null, mesmo com Gateway aberto e progresso 100%. Ajuste no mesmo componente: somente browser host, enabled, configured=null, fluxo idle e sem manual/requested/freeTierReady; retornar null. Preserva onboarding Desktop, seletor manual, solicitacao real de provedor, free-tier, login e API. Prova na sessao autenticada do Obsidian: [vite] hot updated /src/components/onboarding/index.tsx as 12:37:03 CET; a barra de progresso desapareceu e interface Conversas visivel com JARVIS/SOL/HERMES, dispositivo conectado. CHEFE confirmou em voz. Nenhum reinicio, compilacao ou alteracao de credencial. O alerta Nous Portal expirado permaneceu visivel; nao foi mascarado. Grafo separado 525 continua pendente.
+
+## CD-ADMIN-DREAM-VISUAL-20261230 — Revisão Noturna
+
+CHEFE aprovou o ajuste visual aplicado diretamente à VPS por HMR. Revisão Noturna mantém seus nomes, contadores e etapas; marca CENTRALDARK · REVISÃO NOTURNA em roxo #a78bfa, 12 px, emoji 😴 e lua. Retirado o bloco externo duplicado (título grande e descrição) e o rótulo de prévia somente na rota dream-reviewer. Dados e integrações não foram alterados, nem se afirma serem telemetria atual. O rosto cochila e três Z sobem com CSS transform/opacity e ease-in-out. Reutilizado useNativeVisualRest do olho oficial (apps/desktop/src/plugins/centraldark-visual/eye.tsx) e prefers-reduced-motion; sem dependência nova ou temporizadores React para a animação. Referências: https://web.dev/articles/animations-guide e https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion. Prova no Obsidian autenticado: screenshot do cabeçalho, três Z e rosto com quatro animações running; data-resting=false; título/aviso removidos. Gateway não reiniciado; demais rotas preservadas pelo condicional.
+
+## CD-CASCA-PLUGIN-20261230 - base oficial limpa e plugin independente (vigente)
+
+**Estado comprovado em 30/12/2026, apos aceite explicito do CHEFE (13h07 Bahia).** O Admin usa a base oficial NousResearch/hermes-agent `4596b6bd3a1c8cf4a8da0d7a66d4fb112394d178` (arvore `53a1c74ffba214d3875ac4b033175143bc4332b1`), fixada e validada na bancada; nenhum arquivo rastreado do motor ou interface oficial foi modificado. O novo checkout preserva o Core como area propria e o plugin independente em `CentralDark-Core/apps/modulos/HERMES-CORE/plugins/centraldark-visual/`.
+
+- Admin: Cloudflare -> Caddy TLS :2087 -> Webapp oficial :9119; Gateway :8642; MCP administrativo :9102. Dominios, dados, credenciais e portas preservados. HERMES_HOME permanece `/var/lib/hermes-native/data`. Caddy e hermes-native ativos; hermes-native habilitado no boot.
+- A instalacao efetiva esta em `/var/lib/hermes-native/upstream-candidate.f373H4K3`, acessivel pelo caminho estavel `/var/lib/hermes-native/hermes-agent`; o nome historico da pasta nao significa ambiente de teste. O drop-in `CentralDark-Core/infra/systemd/hermes-native.service.d/92-official-release.conf` aponta para o executavel e o bundle oficiais. O antigo HMR Vite :5174 foi desligado, desabilitado e a unidade/destino foram retirados. O arquivo `CentralDark-Core/infra/caddy/admin.Caddyfile` confere byte a byte com o runtime.
+- Plugin nativo instalado em `/var/lib/hermes-native/data/plugins/centraldark-visual`, metade visual materializada pelo mecanismo oficial em `desktop-plugins/centraldark-visual`; SHA256 do bundle `7833f2cb2e478b230989d6b9d71dd9511471e52b2b4d256f43f922f3b478fbbd`. O interruptor do Hermes Market desliga a Casca e restaura a barra oficial, preservando Kanban, mascote e motor nativos. Grupos agora abrem paginas de navegacao do SDK (aceite do CHEFE), nao flyouts antigos.
+- Edicao: compilar somente o plugin e utilizar a paleta nativa **Reload desktop plugins**. O teste alterou temporariamente o titulo no bundle isolado, confirmou a recarga manual sem restart do motor e restaurou o arquivo original; recarga automatica em 12 s nao ocorreu. O fluxo nao depende de Vite customizado.
+- Prova: 17/17 testes focais; ensaio OFF/ON/restart; producao /health, /api/status e /login 200; /api/auth/me, /api/sessions e /v1/models anonimos 401. Obsidian real com sessao persistente: client e backend vgit.4596b6b, seis grupos, cursor Ragnarok, Sala CPU/RAM/disco reais, Revisao Noturna com cabecalho aprovado e conversa existente aberta. Market ON -> OFF (somente barra oficial e Kanban) -> ON (seis grupos/cursor retornam). Config comparada antes/depois: somente plugins mudou; Webapp identica.
+- Recuperacao: copia privada offline dos bancos/config e checkout anterior preservados em `/var/lib/hermes-native/rollback-casca-20261230-final`, fora da base ativa; nao restaurar bancos automaticamente. Nenhuma dependencia visual do codigo antigo em execucao.
+- Atualizacao: rotina existente `.github/workflows/centraldark-hermes-upstream.yml` foi mantida com script/testes proprios em `CentralDark-Core/scripts/auto-sync/` (limites originais; 6 testes deterministas verificados). A MAIN oficial e movel: o snapshot testado e publicado fica fixado; novos commits oficiais exigem nova validacao, nao alteracao do motor para acomodar a Casca. Nao prometer recarga automatica nem merge de toda atualizacao sem teste.
+- Escopo: credencial Nous Portal ja revogada antes da troca e aviso do Grafo Vivo 525 preexistente, nao alterados. Nenhuma inferencia real de modelo foi executada nesta missao. Grafo e MCP comercial nao foram migrados ou reiniciados.
+
+Recibos históricos (nomes dos arquivos temporários): `cd-upstream-native-reload-proof.log` SHA256 6f83af05ccc6fe4af14474d2d8dc34f77c48d28af3c385d4c71c72cfc5a2c4b0; `cd-official-cutover-final-proof.log` SHA256 cdab4fac9aef6e9a38186bcef7be35ef12facc125fa6099972eadc7018c296f7; Caddy SHA256 4a108a8fc66e36e589fe957cc98f06db17c52d8836cab319c16f858cb050d2d8; systemd drop-in SHA256 72294b7c0a91da43fb8acf7817ec6af2edca203ecbed2aa256bf93400a652eb1. Rastro: `CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md`.
+
+As secoes CD-ADMIN-HMR anteriores registram historico e nao sao a configuracao atual.
+
+**CI do fork (30/12/2026):** GitHub exige `.github/workflows/actions.lock`, mesmo que a MAIN oficial do Hermes nao traga esse arquivo. O CI 52791635545 nao iniciou nenhum job. Usar `gh actions-lock --migrate-local-actions`, reconciliar referencias locais transitivas, conferir `--verify-local` e preservar os gates. A migracao alterou 159 referencias de action local em 51 YAML, sem alterar seus alvos, comandos, runners, permissoes ou codigo do motor. Lockfile validado localmente; novo CI remoto pendente. Nao desabilitar a protecao do repositorio.
+
+### Runner de CI do fork após atualização oficial (30/12/2026)
+
+Se os primeiros jobs permanecerem queued, conferir labels e runner_id via Actions API, inventário de runners e Apps da organização. Na revisão ba5fb43a os seis jobs iniciais exigiam Blacksmith, não instalado; os mesmos jobs anteriores executaram ubuntu-24.04. Reusar runners GitHub nativos por OS/arquitetura e os pins nativos já provados; manter todos os gates, isolamento e comandos. Cache-key exclusivo de Blacksmith não pertence ao Buildx oficial. Regenerar e verificar o lockfile, comparar os 66 workflows estruturalmente e validar a saída da fila no novo commit. Não tocar no Hermes ou plugin nem interpretar fila como teste falho. Rastro: CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md, CASCA-CI-NATIVE-RUNNERS.
+
+**CI — link simbólico órfão:** depois de restabelecer os runners GitHub, o download do arquivo da ação local fixada pelo lockfile expôs erro de cópia em CentralDark-Core/docs/CLAUDE.md. Resolver os destinos de todos os links na árvore Git exata: apenas esse dos dez apontava para arquivo inexistente; os nove restantes tinham destino. Remover somente o atalho legado autorizado pelo CHEFE. Não desabilitar lockfile, nem recriar o alvo abandonado, nem modificar as instruções AGENTS. Validar a próxima preparação dos jobs; rastro CASCA-CI-ORPHAN-LINK.
+
+**CI — contratos dos testes após atualização oficial:** ao fixar ações locais no lockfile, os testes que identificam o alvo pela referência antiga precisam reconhecer o mesmo alvo fixado. Mudar apenas 11 referências em 9 arquivos; além disso, reutilizar o teste nativo de escopos GHA do fork anterior, incluindo os negativos de escrita em pull requests, sem eliminar asserts. Contraprova 356 testes em Linux (293 + 13 + 13 + 37), patch SHA256 cfaa1dc1f58d5fe075e7d3895d26686e466ca0c7213901830b4a13b612fbe944. Não alterar motor, Casca, workflows, lockfile nem gates. Passivos do guard de caminhos temporários, Ruff e runtime devem ser investigados separadamente. Rastro CASCA-CI-TEST-CONTRACT-PARITY em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md.
+
+**CI — capacidade real dos runners e trabalhadores:** para forks sem runners maiores provisionados, usar o Windows ARM64 padrão `windows-11-arm`, já aprovado em execução anterior. Verificar o runner_id e a disponibilidade na organização antes de concluir que a fila está travada. Limitar a quatro os trabalhadores do CI para a capacidade disponível e conservar todas as matrizes e testes. Comparação estrutural de 66 workflows, 151 testes focais PASS e patch SHA256 8f0ce18dfee02820668697d5b4a8e8807fb736fb1d4063af57fa684d316ea9dc. Resultado remoto pendente; contenção é hipótese para falhas de tempo, não explicação de todos os erros. Nenhum ajuste no motor, plugin, gates ou lockfile. Rastro CASCA-CI-ARM64-NATIVE-WORKERS em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md.
+
+**CI — caminhos temporários portáveis do Core (30/12/2026):** comparar primeiro o blob do guard com o upstream; não remover proteção oficial quando a causa está no fork. GH CLI Casa identificou 504 ocorrências em 223 arquivos exclusivamente próprios. Reproduzir o inventário inteiro na bancada fixada; adaptar produtores e consumidores com o mesmo resolvedor de scratch (TMPDIR, tempfile, os.tmpdir), preservar travas, mounts, IPC, indicadores e recibos históricos com justificativa específica, nunca exceção em massa. Em documentação de exemplos não executáveis, explicitar a substituição pelo caminho autorizado antes de executar. Guard original b640ee1355e0b02673c1fbf045c0d23c73753907: zero ocorrências na bancada; 63 testes focais aprovados, dois POSIX não aplicáveis na Casa. Patch funcional e7b2944c2feb5f566616d09eb69fbce7ef285471ba5cd29b8fbe9cfe8dd3bb11; rastro CASCA-CI-PORTABLE-SCRATCH em CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md. Não inferir resultado remoto antes de CI.

@@ -6,7 +6,7 @@ Timestamp técnico: UTC/RFC3339.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 TIME_ZONE = "America/Sao_Paulo"
@@ -16,7 +16,7 @@ BRASILIA = ZoneInfo(TIME_ZONE)
 
 def _as_datetime(value: datetime | None = None) -> datetime:
     if value is None:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
     if value.tzinfo is None:
         raise ValueError("naive_datetime_forbidden")
     return value
@@ -31,8 +31,8 @@ def brasilia_now() -> datetime:
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def utc_iso(value: datetime | None = None) -> str:
-    return _as_datetime(value).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return _as_datetime(value).astimezone(UTC).isoformat().replace("+00:00", "Z")

@@ -1,5 +1,10 @@
 # EasyPanel — Contabo
 
+## CURRENT — 30/12/2026: Admin migrado ao Caddy
+
+O Admin deixou o Traefik: Cloudflare HTTPS 2087 → Caddy → Hermes 9119/8642 e MCP administrativo 9102. Os cinco routers Admin foram retirados, mantendo os services compartilhados. Gateway antigo continua no Traefik 2053 → Instinto Superior. [Configurações atuais](../caddy/README.md), [mapa da infraestrutura](../README.md), [checkpoint](../../apps/modulos/checkpoint/HERMES-CORE.md). Não alterar EasyPanel/Commander por esta migração. Status e health HTTP200; login/MCP autenticados pendentes.
+
+
 ## Descoberta portável de cofres — observação real de 09/12/2026
 
 **Decisão do CHEFE:** localizar primeiro os cofres já observados, sem eleger automaticamente uma raiz definitiva nem copiar credenciais. O owner de inventário `scripts/vps/centraldark-vault-bootstrap-inventory.sh` oferece `--locate --status` (somente leitura), apoiado pelo helper reutilizável `scripts/vps/resolve-vault-paths.py`. `scripts/mcp-restart-with-env.sh --locate-only` e `scripts/vps/hydrate-provider-secrets.sh --locate-only` usam o mesmo resolvedor. Localização não reinicia PM2/Docker nem hidrata variáveis.

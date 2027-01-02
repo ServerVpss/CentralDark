@@ -40,6 +40,7 @@ Pivete pediu:
 - Patch em `vps-lazy.js` e `vps-run-once.js` chamando `auditLog()` em cada exit point.
 - 3 rotas novas em `elite_http_gateway.py`: `/hermes/audit/dias`, `/hermes/audit`, `/hermes/audit/stats`.
 - Overhaul de `hermes-panel.js` + `.css` com aba "Auditoria", cards de sumário, tabela filtrável, refresh 10s.
+<!-- no-tmp: ok - historic deployed watcher path -->
 - Deploy: `git stash` na VPS + watcher `/tmp/auto-deploy-audit.sh` reiniciando PM2 33 (MCP) e 60 (Gateway).
 - Aprendizado #281 registrado.
 
@@ -53,6 +54,7 @@ Pivete pediu:
 
 **Ação:** apresentado **plano** (aguardando aprovação) de:
 - `DENY_ETERNO` (rm -rf /, mkfs, shutdown, iptables -F, curl|sh, etc)
+<!-- no-tmp: ok - historic security boundary -->
 - `DENY_FORA_CENTRALDARK` (rm/chmod/chown/mv/> fora de `/root/CentralDark/` e `/tmp/`)
 - Checagem SHA-256 do `guard.js` no startup
 - Sandbox `resolvePath`

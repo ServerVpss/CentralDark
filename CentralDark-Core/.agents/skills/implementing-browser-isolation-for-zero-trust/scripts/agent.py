@@ -6,6 +6,8 @@ content disarming and reconstruction (CDR), DLP controls, and integration
 with Secure Web Gateway and ZTNA platforms. Based on Cloudflare Browser
 Isolation, Menlo Security, and Zscaler RBI approaches.
 """
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import os
 import json
@@ -1027,11 +1029,11 @@ def main():
         # CDR processing
         print("--- CDR Processing ---")
         test_files = [
-            "/tmp/downloads/report.docx",
-            "/tmp/downloads/data.xlsx",
-            "/tmp/downloads/presentation.pptx",
-            "/tmp/downloads/invoice.pdf",
-            "/tmp/downloads/malware.exe",
+            _cd_tmp_join(_cd_tmpdir(), 'downloads/report.docx'),
+            _cd_tmp_join(_cd_tmpdir(), 'downloads/data.xlsx'),
+            _cd_tmp_join(_cd_tmpdir(), 'downloads/presentation.pptx'),
+            _cd_tmp_join(_cd_tmpdir(), 'downloads/invoice.pdf'),
+            _cd_tmp_join(_cd_tmpdir(), 'downloads/malware.exe'),
         ]
         batch = engine.batch_cdr_process(test_files, cdr_profile="strict", quarantine_on_threat=True)
         print(f"  Processed: {batch['total_processed']}")

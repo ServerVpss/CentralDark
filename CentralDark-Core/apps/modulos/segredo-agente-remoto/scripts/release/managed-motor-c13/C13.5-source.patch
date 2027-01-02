@@ -1,0 +1,24 @@
+diff --git a/src/terminal-manager.ts b/src/terminal-manager.ts
+index 428169c..4704d50 100644
+--- a/src/terminal-manager.ts
++++ b/src/terminal-manager.ts
+@@ -321,8 +321,7 @@ export class TerminalManager {
+         forwardProcessError(pendingProcessError);
+       }
+ 
+-      childProcess.stdout.on('data', (data: any) => {
+-        const text = data.toString();
++      childProcess.stdout.setEncoding('utf8').on('data', (text: string) => {
+         const now = Date.now();
+ 
+         if (!firstOutputTime) firstOutputTime = now;
+@@ -365,8 +364,7 @@ export class TerminalManager {
+         }
+       });
+ 
+-      childProcess.stderr.on('data', (data: any) => {
+-        const text = data.toString();
++      childProcess.stderr.setEncoding('utf8').on('data', (text: string) => {
+         const now = Date.now();
+ 
+         if (!firstOutputTime) firstOutputTime = now;

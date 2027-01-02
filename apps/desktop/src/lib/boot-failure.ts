@@ -67,7 +67,6 @@ function brandWing(): HTMLElement {
     isolation: 'isolate',
     margin: '0 0 24px',
     position: 'relative',
-    pointerEvents: 'none',
     width: 'min(48rem, 100%, 80vh)'
   })
 
@@ -119,20 +118,7 @@ export function showBootFailure(
   // inherits the page's colours.
   const palette = readBootPalette()
   const notice = document.createElement('main')
-  // Inline by design: this notice must work when the app/i18n graph failed.
-  const portuguese = document.documentElement.lang.toLowerCase().startsWith('pt')
-  const copy = portuguese ? {
-    title: 'O Hermes não conseguiu abrir',
-    message: 'Uma parte do aplicativo não carregou. Recarregue para tentar novamente.',
-    reload: 'Recarregar',
-    classic: 'Abrir no modo clássico'
-  } : {
-    title: 'Hermes couldn’t load',
-    message: 'Part of the app didn’t load; reloading usually fixes it.',
-    reload: 'Reload',
-    classic: 'Start in classic'
-  }
-  notice.lang = portuguese ? 'pt-br' : 'en'
+  notice.lang = 'en'
   Object.assign(notice.style, {
     ...(palette && {
       background: palette.background,
@@ -153,13 +139,13 @@ export function showBootFailure(
     textAlign: 'center'
   })
 
-  // The four inline messages do not import the failed app graph.
+  // English is intentional: i18n lives in the app graph that failed to load.
   const heading = document.createElement('h1')
-  heading.textContent = copy.title
+  heading.textContent = 'Hermes couldn’t load'
   heading.style.cssText = 'color: inherit; font-size: 1.125rem; font-weight: 600; margin: 0'
 
   const message = document.createElement('p')
-  message.textContent = copy.message
+  message.textContent = 'Part of the app didn’t load; reloading usually fixes it.'
   message.style.cssText = 'font-size: 0.875rem; opacity: 0.7; margin: 16px 0; max-width: 36em'
 
   const buttonChrome = (filled: boolean) => ({
@@ -174,7 +160,7 @@ export function showBootFailure(
 
   const button = document.createElement('button')
   button.type = 'button'
-  button.textContent = copy.reload
+  button.textContent = 'Reload'
   Object.assign(button.style, buttonChrome(true))
   button.addEventListener('click', () => reload())
 
@@ -189,10 +175,10 @@ export function showBootFailure(
 
   if (PORTAL_SHELL_RELEASE_ENABLED) {
     // The escape hatch for a crash before React can show its own boundary: remember classic and
-    // reload into it. The inline copy remains independent of the failed app graph.
+    // reload into it. English is intentional here too — i18n lives in the graph that failed.
     const classicButton = document.createElement('button')
     classicButton.type = 'button'
-    classicButton.textContent = copy.classic
+    classicButton.textContent = 'Start in classic'
     Object.assign(classicButton.style, buttonChrome(false))
     classicButton.addEventListener('click', () => {
       // The IPC write is already queued to main; the forced query covers the reload itself.

@@ -11,8 +11,9 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, memo, type ReactNode, Suspense, useMemo, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 
-import { ContribBoundary } from '@/contrib/react/boundary'
+import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
 import { useContributions } from '@/contrib/react/use-contributions'
+import { $hermesStarting } from '@/store/boot'
 import { $activeConnectionId } from '@/store/connections'
 import { $gateway } from '@/store/gateway'
 import { $chatOnboardingSolo } from '@/store/onboarding-intro'
@@ -55,27 +56,10 @@ import { ReasoningMenuPanel } from '../shell/reasoning-menu-panel'
 import { type SetStatusbarItemGroup, StatusbarControls } from '../shell/statusbar-controls'
 
 import { latestChatActions, latestSidebarActions } from './latest-actions'
-import { LocalStatsRoute } from './local-stats-route'
-import { useNativeCaptionHost } from './native-caption'
 import { setStatusbarItemGroup, useStatusbarContributions } from './panes'
 import { useStatusRequester } from './status-requester'
 import type { SidebarActions, WiringActions } from './types'
 
-
-
-/** Keep the native plugin frame, its boundary and its renderer identity unchanged. */
-function PluginPageFrame({ routeKey, path, render }: { routeKey: string; path: string; render: () => ReactNode }) {
-  const captionRef = useNativeCaptionHost(routeKey.startsWith('plugin:centraldark-visual:'))
-  return (
-    <div className="flex h-full min-h-0 w-full flex-col" data-plugin-page="" ref={captionRef}>
-      <div className="relative flex min-h-0 w-full flex-1 flex-col">
-        <ContribBoundary id={routeKey}>
-          <LocalStatsRoute path={path} render={render} routeKey={routeKey} />
-        </ContribBoundary>
-      </div>
-    </div>
-  )
-}
 
 export function LegacySessionRedirect() {
   const { sessionId } = useParams()
@@ -189,6 +173,7 @@ export const StatusbarSurface = memo(function StatusbarSurface({
   const activeConnectionId = useStore($activeConnectionId)
   const activeGatewayProfile = useStore($activeGatewayProfile)
   const gatewayState = useStore($gatewayState)
+  const starting = useStore($hermesStarting)
   const setupGuide = useStore($setupGuideOnboarding)
   // The classic first run's demo layout hides the bar: behaviour, so it follows the preference.
   const demoLayout = useStore($chatOnboardingSolo) && !setupGuide
@@ -209,7 +194,8 @@ export const StatusbarSurface = memo(function StatusbarSurface({
     extraLeftItems,
     extraRightItems,
     freshDraftReady,
-    gatewayState,
+    // Not dialled yet, and not offline either.
+    gatewayState: starting && gatewayState === 'idle' ? 'connecting' : gatewayState,
     inferenceStatus,
     openAgents: actions.openAgents,
     openCommandCenterSection: actions.openCommandCenterSection,
@@ -353,7 +339,13 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
       {routeContributions.map(route => (
         <Route
           element={page(
-            <PluginPageFrame path={route.path} render={route.render} routeKey={route.key} />
+            <div className="flex h-full min-h-0 w-full flex-col" data-plugin-page="">
+              <div className="relative flex min-h-0 w-full flex-1 flex-col">
+                <ContribBoundary id={route.key}>
+                  <ContribRender render={route.render} />
+                </ContribBoundary>
+              </div>
+            </div>
           )}
           key={route.key}
           path={route.path.slice(1)}

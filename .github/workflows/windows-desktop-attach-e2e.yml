@@ -28,25 +28,18 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 60
     steps:
-      # Register exact workspace-local cache dependency; never execute.
-      - name: Register pinned PM cache dependency (never runs)
-        if: ${{ false }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ${{ runner.temp }}/lockfile-registration-only
-          key: lockfile-registration-only
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
 
       - name: Prepare locked Desktop build and test toolchain
         id: pm
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           extras: '[]'
           test-environment: 'true'
 
       # Full install (not --ignore-scripts): native addons need their lifecycle scripts.
-      - uses: ./.github/actions/retry
+      - uses: $/.github/actions/retry
         with:
           command: just js-install
 

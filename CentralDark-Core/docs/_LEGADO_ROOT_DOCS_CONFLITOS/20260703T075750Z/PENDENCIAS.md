@@ -1,5 +1,8 @@
 # 📌 PENDÊNCIAS — MultiZap / clone-deck
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 > **Setor único de pendências do projeto.** Sempre que algo ficar pra depois, registra aqui. Quando o usuário pedir "olha as pendências", esse é o arquivo. A IA também mantém uma cópia resumida em `mem://pendencias`.
 
 **Última atualização:** 2026-06-16 BRT (✅ Builder Bolt público ativo em builder.centralldark.com)
@@ -468,7 +471,7 @@ PRÓXIMO PASSO: corrigir import do bot Telegram, sincronizar apps/bot-telegram n
 
 ### 10. Workflow `atualiza-memoria-consciencia.yml` quebrando por SSH — ✅ CONCLUÍDO em 2026-06-04
 - **Sintoma:** todas as execuções do workflow falhando (ver Actions: 4 ❌ seguidas). Causa: o passo "Configurar chave SSH" usava `echo "$VPS_SSH_KEY_LOVABLE" > id_vps`, que falha 100% das vezes (chave chega em linha única, OpenSSH rejeita com `error in libcrypto`).
-- **Fix:** workflow reescrito pra usar o **mesmo reconstrutor Python** do `scripts/lovable-agent/setup-vps-ssh.sh` (detecta PEM achatada / base64 / multi-linha), salva em `/tmp/vps_key`, valida com `ssh-keygen -y` antes de tentar SSH.
+- **Fix:** workflow reescrito pra usar o **mesmo reconstrutor Python** do `scripts/lovable-agent/setup-vps-ssh.sh` (detecta PEM achatada / base64 / multi-linha), salva em `<historical-scratch-dir>/vps_key`, valida com `ssh-keygen -y` antes de tentar SSH.
 - **Regra nova:** adicionada na CONSCIENCIA seção 3 — qualquer workflow novo que precise SSH DEVE embutir o reconstrutor Python, NUNCA `echo` direto. Referência viva: `.github/workflows/atualiza-memoria-consciencia.yml`.
 
 ### 11. Ciclo de consciência universal (Lovable ↔ Repo ↔ MCP ↔ ChatGPT) — ✅ CONCLUÍDO em 2026-06-04
@@ -486,7 +489,7 @@ PRÓXIMO PASSO: corrigir import do bot Telegram, sincronizar apps/bot-telegram n
 ### 12. Deploy redundante em 3 camadas — ✅ CONCLUÍDO em 2026-06-04
 - **Status:** Fechado. A "pendência" antiga de "Caddy 9002 vs serviço 9000" era **falso positivo** — o webhook do clone-deck SEMPRE rodou em `hook.multizap.dev/webhook` → `127.0.0.1:9003` (`webhook-bot`), o 9002 é de outro repo (`MultiZap-GitHub-Webhook` do `atendimentoo`).
 - **Camada 1 (instantâneo, ~5s):** webhook GitHub→VPS já funcionava. GitHub `last_response=active`, listener responde `200` em `/health`.
-- **Camada 2 (fallback ~40s):** `.github/workflows/deploy-fallback.yml` — em todo push na `main`, espera 30s e roda `clone-deck-gh-pull-with-deploy.sh` via SSH idempotente. Em 04/06 o workflow foi corrigido pra voltar ao padrão seguro do projeto: reconstrução de `VPS_SSH_KEY_LOVABLE` em `/tmp/vps_key` + validação com `ssh-keygen`, sem depender de `ssh-agent` nem de secret paralelo `VPS_SSH_KEY`.
+- **Camada 2 (fallback ~40s):** `.github/workflows/deploy-fallback.yml` — em todo push na `main`, espera 30s e roda `clone-deck-gh-pull-with-deploy.sh` via SSH idempotente. Em 04/06 o workflow foi corrigido pra voltar ao padrão seguro do projeto: reconstrução de `VPS_SSH_KEY_LOVABLE` em `<historical-scratch-dir>/vps_key` + validação com `ssh-keygen`, sem depender de `ssh-agent` nem de secret paralelo `VPS_SSH_KEY`.
 - **Camada 3 (rede de segurança, 1min):** novo cron `* * * * *` na VPS rodando `clone-deck-gh-pull-with-deploy.sh` (já tem lock via `flock`, idempotente). NÃO mexi no `gh-pull` antigo (`*/5`) que cuida do `whatsapp-server`.
 - **Como cair tudo:** se camada 1 cair, Actions cobre em 40s; se Actions cair, cron cobre em 60s. Pra ficar offline, as 3 precisariam falhar juntas.
 

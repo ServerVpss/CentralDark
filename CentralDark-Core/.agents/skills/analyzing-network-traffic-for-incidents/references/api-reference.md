@@ -33,8 +33,8 @@ tshark -r capture.pcap -q -z dns,tree      # DNS query tree
 
 ### Object Export
 ```bash
-tshark -r capture.pcap --export-objects "http,/tmp/http_objects"
-tshark -r capture.pcap --export-objects "smb,/tmp/smb_objects"
+tshark -r capture.pcap --export-objects "http,${TMPDIR:-/tmp}/http_objects"
+tshark -r capture.pcap --export-objects "smb,${TMPDIR:-/tmp}/smb_objects"
 ```
 
 ## Zeek - Network Security Monitor
@@ -66,8 +66,8 @@ cat http.log | zeek-cut host uri method user_agent
 
 ### PCAP Analysis
 ```bash
-suricata -r capture.pcap -l /tmp/output -k none
-suricata -r capture.pcap -S custom.rules -l /tmp/output
+suricata -r capture.pcap -l "${TMPDIR:-/tmp}"/output -k none
+suricata -r capture.pcap -S custom.rules -l "${TMPDIR:-/tmp}"/output
 ```
 
 ### Output Files
@@ -103,6 +103,6 @@ for pkt in packets:
 
 ### Syntax
 ```bash
-NetworkMiner --inputfile capture.pcap --outputdir /tmp/artifacts
+NetworkMiner --inputfile capture.pcap --outputdir "${TMPDIR:-/tmp}"/artifacts
 ```
 Extracts: files, images, credentials, sessions, DNS, parameters

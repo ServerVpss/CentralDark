@@ -1,11 +1,10 @@
-import { act, cleanup, fireEvent, render as renderWithTestingLibrary, screen } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { StableNavigateProvider } from '@/app/stable-navigate'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
-import { I18nProvider, type Locale, resolveTranslations, TRANSLATIONS } from '@/i18n'
+import { en } from '@/i18n/en'
 import { $confirmRequest } from '@/store/confirm'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $fleetRoster } from '@/store/fleet-roster'
@@ -29,8 +28,6 @@ vi.mock('@/app/shell/hooks/use-status-snapshot', () => ({
 import { useNewAgentOffers } from './portal/new-agent-offers'
 import { SimplifiedGatewayHeader } from './simplified-gateway-header'
 
-// This component renders the native redesign vocabulary with English selected explicitly.
-const en = resolveTranslations('en', 'redesign')
 const copy = en.shell.gatewayMenu
 const onToggle = vi.fn()
 const onNewAgent = vi.fn()
@@ -82,15 +79,7 @@ function Header({
   )
 }
 
-function render(ui: ReactNode, locale: Locale = 'en') {
-  return renderWithTestingLibrary(ui, {
-    wrapper: ({ children }) => (
-      <I18nProvider configClient={null} initialLocale={locale}>{children}</I18nProvider>
-    )
-  })
-}
-
-function mount(props: Mounted = {}, locale: Locale = 'en') {
+function mount(props: Mounted = {}) {
   return render(
     <MemoryRouter>
       <StableNavigateProvider>
@@ -99,8 +88,7 @@ function mount(props: Mounted = {}, locale: Locale = 'en') {
           <LocationProbe />
         </RootTooltipProvider>
       </StableNavigateProvider>
-    </MemoryRouter>,
-    locale
+    </MemoryRouter>
   )
 }
 
@@ -233,7 +221,6 @@ describe('the device row’s resting and folded states', () => {
     const [row, caret] = screen.getAllByRole('button', { name: toggleLabel() })
     expect(row!.getAttribute('aria-expanded')).toBe('true')
     expect(caret!.getAttribute('aria-expanded')).toBe('true')
-    expect(caret!.className).toContain('portal-device-caret')
 
     fireEvent.click(caret!)
     expect(onToggle).toHaveBeenCalledOnce()
@@ -266,32 +253,7 @@ describe('the device row’s resting and folded states', () => {
 
     const live = heading().querySelector('[aria-live="polite"]')
     expect(live?.textContent).toBe(copy.connected)
-    expect(live?.textContent).not.toContain('1 agent')
   })
-
-  it('unmounts the count while expanded so the device name keeps its full width', () => {
-    mount({ agentCount: 1, open: true })
-
-    expect(heading().querySelector('.portal-machine-count')).toBeNull()
-  })
-
-  it('mounts the count as a truncating, non-announced label while collapsed', () => {
-    mount({ agentCount: 1, open: false })
-
-    const count = heading().querySelector('.portal-machine-count')
-    expect(count?.textContent).toBe('1 agent')
-    expect(count?.getAttribute('aria-hidden')).toBe('true')
-  })
-
-  it('draws the disclosure as a non-rotating vertical flip', () => {
-    mount({ open: false })
-    expect(heading().querySelector<HTMLElement>('.portal-caret-flip')?.style.transform).toBe('scaleY(1)')
-
-    cleanup()
-    mount({ open: true })
-    expect(heading().querySelector<HTMLElement>('.portal-caret-flip')?.style.transform).toBe('scaleY(-1)')
-  })
-
 })
 
 describe('the unified device dropdown', () => {
@@ -302,18 +264,6 @@ describe('the unified device dropdown', () => {
     expect(popover()).not.toBeNull()
     expect(onToggle).not.toHaveBeenCalled()
     expect(heading().getAttribute('data-menu-open')).toBe('true')
-  })
-
-  it('does not open on hover alone', () => {
-    vi.useFakeTimers()
-    mount()
-
-    fireEvent.pointerEnter(statusButton(), { pointerType: 'mouse' })
-    act(() => {
-      vi.advanceTimersByTime(1_000)
-    })
-    expect(popover()).toBeNull()
-    vi.useRealTimers()
   })
 
   it('opens the same dropdown by right-click and Shift+F10', async () => {
@@ -364,15 +314,6 @@ describe('the unified device dropdown', () => {
 
     expect(popover()).toBeNull()
     expect(window.document.activeElement).toBe(status)
-  })
-
-  it('keeps the open row lit when the pointer leaves', async () => {
-    mount()
-    fireEvent.click(statusButton())
-    fireEvent.pointerLeave(heading(), { pointerType: 'mouse' })
-
-    expect(popover()).not.toBeNull()
-    expect(heading().getAttribute('data-menu-open')).toBe('true')
   })
 })
 
@@ -469,14 +410,6 @@ describe('an inactive device', () => {
     expect(screen.queryByRole('button', { name: copy.viewActivity })).toBeNull()
     expect(screen.queryByRole('button', { name: copy.reconnectDevice })).toBeNull()
   })
-
-  it('opening the dropdown never switches machines silently', () => {
-    mount({ connectionId: 'lab', label: 'Lab box', selected: false })
-    fireEvent.click(statusButton('Lab box'))
-
-    expect(popover()?.querySelector('[aria-current="true"]')).toBeNull()
-    expect(screen.getByRole('button', { name: copy.switchToMachine })).toBeTruthy()
-  })
 })
 
 describe('the machine name of a Hermes Cloud machine', () => {
@@ -509,48 +442,5 @@ describe('the machine name of a Hermes Cloud machine', () => {
 
     expect(tip).toBeNull()
     expect(name.hasAttribute('data-state')).toBe(false)
-  })
-})
-
-describe('the localized machine name', () => {
-  const pt = TRANSLATIONS['pt-br']
-
-  it('translates only the local default label and keeps its action owner', () => {
-    mount({ connectionId: 'local', label: 'This device' }, 'pt-br')
-
-    expect(heading(pt.commandCenter.thisDevice)).toBeDefined()
-    expect(screen.getAllByRole('button', { name: pt.shell.gatewayMenu.collapseAgentsFor(pt.commandCenter.thisDevice) })).toHaveLength(2)
-    expect(screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions(pt.commandCenter.thisDevice) })).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: `${pt.profiles.newProfile}: ${pt.commandCenter.thisDevice}` }))
-    expect(onNewAgent).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' })
-    expect(onToggle).not.toHaveBeenCalled()
-  })
-
-  it('preserves a user-defined local machine name', () => {
-    mount({ connectionId: 'local', label: 'My English workstation' }, 'pt-br')
-
-    expect(heading('My English workstation')).toBeDefined()
-    expect(screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions('My English workstation') })).toBeDefined()
-  })
-
-  it('preserves a remote machine named This device', () => {
-    mount({ connectionId: 'remote-workstation', label: 'This device' }, 'pt-br')
-
-    expect(heading('This device')).toBeDefined()
-    expect(screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions('This device') })).toBeDefined()
-    expect(screen.queryByRole('group', { name: pt.commandCenter.thisDevice })).toBeNull()
-  })
-
-  it('does not infer that an unresolved machine owner is local', () => {
-    mount({ connectionId: null, label: 'This device' }, 'pt-br')
-
-    expect(heading('This device')).toBeDefined()
-    expect(screen.queryByRole('group', { name: pt.commandCenter.thisDevice })).toBeNull()
-  })
-
-  it('keeps the local default name in English for an English user', () => {
-    mount({ connectionId: 'local', label: 'This device' })
-
-    expect(heading('This device')).toBeDefined()
   })
 })

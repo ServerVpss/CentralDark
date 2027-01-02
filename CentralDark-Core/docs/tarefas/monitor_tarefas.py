@@ -2,6 +2,8 @@
 from pathlib import Path
 from datetime import datetime
 import subprocess, time, shutil, re, os, json, select
+from tempfile import gettempdir
+from shlex import quote
 
 PAUSA = int(os.environ.get("MONITOR_TAREFAS_PAUSA", "10"))
 TIMEOUT_GROK = int(os.environ.get("MONITOR_TAREFAS_GROK_TIMEOUT", "180"))
@@ -87,13 +89,14 @@ def executar_grok(prompt):
         log("grok: CLI nao encontrado no PATH")
         return False, "Grok CLI não encontrado no PATH da VPS.", diagnostico
 
-    prompt_path = Path("/tmp/monitor_tarefas_prompt.md")
+    prompt_path = Path(gettempdir()) / "monitor_tarefas_prompt.md"
+    prompt_arg = quote(str(prompt_path))
     prompt_path.write_text(prompt, encoding="utf-8")
 
     comandos = [
         ("stdin", f"timeout {TIMEOUT_GROK}s grok", True),
-        ("prompt-file", f'timeout {TIMEOUT_GROK}s grok -p "$(cat /tmp/monitor_tarefas_prompt.md)"', False),
-        ("chat-stdin", f"timeout {TIMEOUT_GROK}s grok chat < /tmp/monitor_tarefas_prompt.md", False),
+        ("prompt-file", f'timeout {TIMEOUT_GROK}s grok -p "$(cat {prompt_arg})"', False),
+        ("chat-stdin", f"timeout {TIMEOUT_GROK}s grok chat < {prompt_arg}", False),
     ]
 
     log("grok: preparando execucao ao vivo")

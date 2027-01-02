@@ -268,6 +268,7 @@ Comentários de #1562/#1757 não são superfície operacional nem store primári
 - Worktrees localizados (24):
   - K:
   - C:/root/CentralDark-main-8081
+  <!-- no-tmp: ok - historical Windows worktree path -->
   - C:/tmp/wt-base
   - F:/_worktrees/centraldark-builder-ledger-20261025
   - F:/_worktrees/centraldark-pr1880-20261021-072853
@@ -289,6 +290,7 @@ Comentários de #1562/#1757 não são superfície operacional nem store primári
   - K:/_worktrees/reconcile-w-skills
   - K:/_worktrees/sol-aprendizado-220-20261022
   - K:/centraldark-sync-casa-20261018
+  <!-- no-tmp: ok - historical Windows worktree path -->
   - K:/tmp/lineage-pr1837
 - CLEANUP: worktrees com commits ?nicos, altera??es, arquivos n?o rastreados ou estado UNKNOWN permanecem at? prova de descarte seguro; remover somente duplicatas comprovadamente inativas.
 - Testes do escopo: RASTRO 19 PASS; diagram-route-gate 19 PASS; Excalidraw UNCHANGED. Prova GitHub depende de SHA real p?s-push.
@@ -315,6 +317,7 @@ Comentários de #1562/#1757 não são superfície operacional nem store primári
 - Escopo: CentralDark worktrees anexas ao reposit?rio K:/.git. GitHub/main no in?cio: 83244972375f6136f9cfbc31e21965e1d312161f.
 - Antes desta passada: 21 worktrees; ap?s: 9. Total removidas: 12.
 - REMOVIDAS via git worktree remove com readback f?sico da aus?ncia. S? ap?s provar SHA, status, branch/remote quando aplic?vel, n?o perder commits exclusivos, n?o haver trabalho novo ou depend?ncia compartilhada:
+  <!-- no-tmp: ok - historical Windows worktree path -->
   - C:/tmp/wt-base
   - F:/_worktrees/sol-centraldark-usina-20261026
   - F:/_worktrees/centraldark-ssh-learning-20261025
@@ -339,6 +342,7 @@ Comentários de #1562/#1757 não são superfície operacional nem store primári
   - F:/TEMP/CentralDark/cd-wt-015
   - K:/_worktrees/fixed-point-pr1839
   - K:/_worktrees/reconcile-w-skills
+  <!-- no-tmp: ok - historical Windows worktree path -->
   - K:/tmp/lineage-pr1837
 - Nessas oito, foram observados: mudan?as Cockpit, variantes da extens?o VS Code e VSIX de compila??o, arquivo .agents/skills/detecting-fileless-malware-techniques/SKILL.md ausente em duas branches, checkout detached PR1837 com artefatos, e .env.local IGNORADO em c?pias com node_modules. Estado = PROTECTED_WIP; n?o fundir ? main e n?o eliminar at? contraprova por owner.
 - CLONES INDEPENDENTES EM F: n?o contam como worktrees: F:/_worktrees/bolt-ai-fix-20261025 (build-logs), F:/_worktrees/Nova pasta/centraldark-mcp-weekly-validation-20261016 (ObservabilidadeCentralDark.tsx), F:/_WORKER/LAB-DESKTOP/_STAGE_ZENDRIVE_VPN (backup e outros). T?m material n?o rastreado; preservados.

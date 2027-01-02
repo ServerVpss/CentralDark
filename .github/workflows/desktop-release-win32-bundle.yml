@@ -149,7 +149,7 @@ jobs:
           fetch-tags: true
 
       - name: Set up the locked build toolchain
-        uses: ./.github/actions/setup-pm
+        uses: $/.github/actions/setup-pm
         with:
           toolchain: all
           archive-inputs: true
@@ -170,7 +170,7 @@ jobs:
           key: win32-assembly-v1-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}
 
       - name: Install the locked Windows bundle tooling
-        uses: ./.github/actions/retry
+        uses: $/.github/actions/retry
         env:
           # The store restored above. A step env, because setup-pm's
           # GITHUB_ENV export would override a job-level one.

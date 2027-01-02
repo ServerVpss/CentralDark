@@ -37,6 +37,7 @@
 |------------|---------------|--------|
 | `kylin-bot` | 0.7.5-ok1.8 `/usr/bin/kylin-bot` | INSTALADO; unit `kylin-bot.service` **não existe** |
 | `kylin-ai-runtime` | 1.1.0.1-ok0.21 | inactive |
+<!-- no-tmp: ok - actual socket observed -->
 | `kylin-ai-vector-engine` | 1.2.0.1-ok0.11 PID 1929 | PROCESSO_ATIVO; sock `/tmp/kylin-ai-vector-engine-0.sock` |
 | `kylin-ai-document-qa-service` | PID 1926 | PROCESSO_ATIVO; unix abstract Knowledgebase |
 | `kylin-ai-knowledge-base-service` | PID 1928 | PROCESSO_ATIVO |
@@ -118,7 +119,9 @@
 | 80 / 443 | caddy | * |
 | 22 | sshd | * |
 | AnyDesk 7070 | anydesk | 0.0.0.0 |
+<!-- no-tmp: ok - actual socket observed -->
 | `/tmp/kylin-ai-vector-engine-0.sock` | kylin-ai-vector | unix |
+<!-- no-tmp: ok - actual abstract socket observed -->
 | `@/tmp/.kylin-ai-business-unix/0/*.sock` | kylin-ai-* | unix abstract |
 
 ---

@@ -220,7 +220,7 @@ Cache the Trivy vulnerability database in CI/CD to reduce scan times and enable 
 - name: Cache Trivy DB
   uses: actions/cache@v4
   with:
-    path: /tmp/trivy-db
+    path: ${{ runner.temp }}/trivy-db
     key: trivy-db-${{ hashFiles('.github/workflows/container-security.yml') }}
     restore-keys: trivy-db-
 
@@ -228,7 +228,7 @@ Cache the Trivy vulnerability database in CI/CD to reduce scan times and enable 
   uses: aquasecurity/trivy-action@0.28.0
   with:
     image-ref: 'app:${{ github.sha }}'
-    cache-dir: /tmp/trivy-db
+    cache-dir: ${{ runner.temp }}/trivy-db
     format: 'json'
     output: 'trivy-results.json'
     severity: 'CRITICAL,HIGH'

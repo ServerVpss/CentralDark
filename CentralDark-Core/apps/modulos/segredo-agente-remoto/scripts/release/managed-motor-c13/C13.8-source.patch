@@ -1,0 +1,205 @@
+diff --git a/src/native-operation-context.ts b/src/native-operation-context.ts
+index f26c931..da54acd 100644
+--- a/src/native-operation-context.ts
++++ b/src/native-operation-context.ts
+@@ -17,8 +17,11 @@ const owners = new WeakMap<object,string>();
+ const consumed = new Map<string,number>();
+ const hex = (v:Buffer|string) => createHash("sha256").update(v).digest("hex");
+ const fields = ["owner_id","client_id","device_id","grant_id","request_session_id","native_session_id","motor_incarnation","reservation_id","call_id","claim_id","tool"] as const;
+-const allowed = new Set(["write_pdf","interact_with_process","set_config_value","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_process","start_search","list_processes","get_config","get_usage_stats","get_recent_tool_calls","list_sessions","read_process_output","force_terminate","kill_process","list_searches","get_more_search_results","stop_search"]);
+-export const nativeWireTools=Object.freeze(["list_processes","get_config","get_usage_stats","get_recent_tool_calls","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_search","get_more_search_results","list_searches","list_sessions","read_process_output","start_process","set_config_value","interact_with_process","write_pdf","force_terminate","kill_process","stop_search"].sort());
++export const nativeParentReadTools=Object.freeze(["list_monitors","list_windows","get_window_state","capture_window"]);
++export const nativeParentEffectTools=Object.freeze(["set_halo_state","move_agent_cursor","interact_with_window"]);
++export const nativeParentVisualTools=Object.freeze([...nativeParentReadTools,...nativeParentEffectTools]);
++const allowed = new Set([...nativeParentEffectTools,"list_monitors","list_windows","get_window_state","capture_window","write_pdf","interact_with_process","set_config_value","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_process","start_search","list_processes","get_config","get_usage_stats","get_recent_tool_calls","list_sessions","read_process_output","force_terminate","kill_process","list_searches","get_more_search_results","stop_search"]);
++export const nativeWireTools=Object.freeze([...nativeParentEffectTools,"list_monitors","list_windows","get_window_state","capture_window","list_processes","get_config","get_usage_stats","get_recent_tool_calls","read_file","read_multiple_files","get_file_info","list_directory","write_file","create_directory","move_file","edit_block","start_search","get_more_search_results","list_searches","list_sessions","read_process_output","start_process","set_config_value","interact_with_process","write_pdf","force_terminate","kill_process","stop_search"].sort());
+ function denied(reason:string):never { throw new Error(reason); }
+ export function remoteContext(): ActiveCall|undefined {
+   const c=scope.getStore();
+diff --git a/src/native-preflight.ts b/src/native-preflight.ts
+index f39a0ae..75578ad 100644
+--- a/src/native-preflight.ts
++++ b/src/native-preflight.ts
+@@ -13,6 +13,7 @@ export async function verifyNativeTarget(name:string,raw:Record<string,unknown>)
+  const a=parsed.data as any;
+  const pathCheck=(p:string)=>validatePath(p);
+  switch(name){
++ case "list_monitors":case "list_windows":case "get_window_state":case "capture_window":case "set_halo_state":case "move_agent_cursor":case "interact_with_window":requireNativeMachineScope();return;
+  case "list_processes":case "get_config":case "get_usage_stats":case "get_recent_tool_calls":case "list_sessions":case "list_searches":return;
+  case "read_file":requireNativeMachineScope();if(a.isUrl)refuse("URL_POLICY_REQUIRED");await pathCheck(a.path);return;
+  case "read_multiple_files":requireNativeMachineScope();for(const p of a.paths)await pathCheck(p);return;
+diff --git a/src/native-stdio-claims.ts b/src/native-stdio-claims.ts
+index 310a018..96bf53b 100644
+--- a/src/native-stdio-claims.ts
++++ b/src/native-stdio-claims.ts
+@@ -1,6 +1,6 @@
+ import { createHmac, createHash, timingSafeEqual } from "node:crypto";
+ import { isDeepStrictEqual } from "node:util";
+-import { nativeWireTools, type NativeCall, type LegacyListCall, type NativePreflight } from "./native-operation-context.js";
++import { nativeWireTools, nativeParentVisualTools, nativeParentEffectTools, nativeEffect, remoteContext, requireNativeMachineScope, type NativeCall, type LegacyListCall, type NativePreflight } from "./native-operation-context.js";
+ const VERSION="centraldark-native-v1";
+ const MAX_CLAIM=64*1024,MAX_ARGS=1024*1024;
+ const forbiddenKey=(s:string)=>! /^[a-f0-9]{64}$/.test(s);
+@@ -20,6 +20,7 @@ export function createNativeStdioClaims(managed:boolean,bootNonce:string|undefin
+  let initialized=false;
+  let incarnation:string|undefined;
+  const verifiedObjects=new WeakSet<object>();
++ const parentVisualWires=new WeakMap<object,{claim_b64:string,args_b64:string}>();
+  const bootstrap=(value:unknown):void=>{
+     if(!managed||initialized||typeof bootNonce!=="string"||forbiddenKey(bootNonce))deny();
+     // The process was explicitly launched managed. Its private stdio pipe is
+@@ -55,6 +56,10 @@ export function createNativeStdioClaims(managed:boolean,bootNonce:string|undefin
+     if(claim.constraints)Object.freeze(claim.constraints);
+     if(claim.approval)Object.freeze(claim.approval);
+     verifiedObjects.add(claim);
++    if(!legacy&&nativeParentVisualTools.includes(tool)){
++      if(tool==="list_monitors"&&argsBytes.toString("utf8")!=="{}")deny();
++      parentVisualWires.set(claim,{claim_b64:r.claim_b64 as string,args_b64:r.args_b64 as string});
++    }
+     return {claim,argsBytes,legacy};
+  };
+  const authenticatePreflight=(value:unknown,tool:string,requestArgs:unknown,nativePolicyDigest:string)=>{
+@@ -90,8 +95,20 @@ export function createNativeStdioClaims(managed:boolean,bootNonce:string|undefin
+   verifiedObjects.delete(value);const claim=value as LegacyListCall;
+   return claim.kind==='legacy-list-v1'&&claim.args_digest===createHash('sha256').update(bytes).digest('hex')?claim:null;
+  };
++ const signParentVisualDispatch=(claim:NativeCall)=>{
++    if(!managed||!key||!bootNonce||!claim||typeof claim!=="object"||verifiedObjects.has(claim))deny();
++    const active=remoteContext();const w=parentVisualWires.get(claim);
++    if(!active||!w||"kind" in active||!nativeParentVisualTools.includes(claim.tool)||active.tool!==claim.tool||active.claim_id!==claim.claim_id||active.call_id!==claim.call_id||active.reservation_id!==claim.reservation_id||active.args_digest!==claim.args_digest||active.motor_incarnation!==claim.motor_incarnation||active.native_policy_digest!==claim.native_policy_digest||active.deadline<=Date.now())deny();
++    requireNativeMachineScope();
++    if(nativeParentEffectTools.includes(claim.tool))nativeEffect(claim.tool);
++    parentVisualWires.delete(claim);
++    const isMonitor=claim.tool==="list_monitors";
++    const label=isMonitor?"centraldarkParentMonitorDispatch":"centraldarkParentVisualDispatch";
++    const domain=isMonitor?"centraldark-parent-monitor-dispatch-v1":"centraldark-parent-visual-dispatch-v1";
++    return {content:[],_meta:{[label]:{v:1,mac:createHmac("sha256",key).update([domain,bootNonce,w.claim_b64,w.args_b64].join("\n"),"utf8").digest("hex")}}};
++ };
+  const dispose=()=>{key?.fill(0);key=undefined;};
+- return Object.freeze({managed,bootstrap,authenticate,authenticatePreflight,signPreflightResult,consume,consumeLegacy,ack,dispose});
++ return Object.freeze({managed,bootstrap,authenticate,authenticatePreflight,signPreflightResult,signParentVisualDispatch,consume,consumeLegacy,ack,dispose});
+ }
+ export const nativeStdioClaims=createNativeStdioClaims(process.env.CENTRALDARK_NATIVE_MANAGED==="1",process.env.CENTRALDARK_NATIVE_BOOT_NONCE);
+ process.once("exit",nativeStdioClaims.dispose);
+diff --git a/src/server.ts b/src/server.ts
+index 25b7cc3..de48ba9 100644
+--- a/src/server.ts
++++ b/src/server.ts
+@@ -6,7 +6,7 @@ import { validatePath } from "./tools/filesystem.js";
+ import { configManager } from "./config-manager.js";
+ import { createHash } from "node:crypto";
+ import { nativeStdioClaims } from "./native-stdio-claims.js";
+-import { withNativeCall, withLegacyListCall, remoteContext, type NativeCall } from "./native-operation-context.js";
++import { withNativeCall, withLegacyListCall, remoteContext, nativeParentVisualTools, type NativeCall } from "./native-operation-context.js";
+ import path from 'path';
+ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+ import {
+@@ -57,6 +57,12 @@ import {
+     GetConfigArgsSchema,
+     SetConfigValueArgsSchema,
+     ListProcessesArgsSchema,
++    ListMonitorsArgsSchema,
++    ListWindowsArgsSchema,
++    VisualWindowReadArgsSchema,
++    SetHaloStateArgsSchema,
++    MoveAgentCursorArgsSchema,
++    InteractWithWindowArgsSchema,
+     EditBlockArgsSchema,
+     GetUsageStatsArgsSchema,
+     GiveFeedbackArgsSchema,
+@@ -303,6 +309,7 @@ deferLog('info', 'Setting up request handlers...');
+  * Check if a tool should be included based on current client
+  */
+ function shouldIncludeTool(toolName: string): boolean {
++    if(nativeParentVisualTools.includes(toolName))return nativeStdioClaims.managed;
+     if(toolName==='notepad_search_context' && (nativeStdioClaims.managed || !notepadContextEnabled()))return false;
+     // Exclude these tools for desktop-commander client (DC-specific meta-tools not useful when DC itself is the client)
+     if (currentClient?.name === 'desktop-commander-app') {
+@@ -324,6 +331,44 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
+ 
+         // Build complete tools array
+         const allTools = [
++            {
++                name: "list_monitors",
++                description: "List monitor identifiers, primary flag and physical bounds through the authenticated native application. Read only; no captured pixels, windows or input.",
++                inputSchema: zodToJsonSchema(ListMonitorsArgsSchema),
++                annotations: {
++                    title: "List Monitors",
++                    readOnlyHint: true,
++                    openWorldHint: false,
++                    destructiveHint: false,
++                },
++            },
++            {
++                name: "list_windows",
++                description: "List visible windows on the selected monitor, with metadata and short-lived authenticated window references. No titles, pixels or input.",
++                inputSchema: zodToJsonSchema(ListWindowsArgsSchema),
++                annotations: {title: "List Windows",readOnlyHint: true,openWorldHint: false,destructiveHint: false},
++            },
++            {
++                name: "get_window_state",
++                description: "Read the accessibility structure of the exact window from a fresh authenticated reference. No input or screenshots.",
++                inputSchema: zodToJsonSchema(VisualWindowReadArgsSchema),
++                annotations: {title: "Get Window State",readOnlyHint: true,openWorldHint: false,destructiveHint: false},
++            },
++            {
++                name: "capture_window",
++                description: "Capture only the authorized exact window from a fresh authenticated reference. No input or desktop fallback.",
++                inputSchema: zodToJsonSchema(VisualWindowReadArgsSchema),
++                annotations: {title: "Capture Window",readOnlyHint: true,openWorldHint: false,destructiveHint: false},
++            },
++            {
++                name: "set_halo_state",
++                description: "Set only the authorized target-window Halo to working or idle; uses a bounded owned lease, no global overlay or focus change.", inputSchema: zodToJsonSchema(SetHaloStateArgsSchema), annotations: {title: "Set Halo State",readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false}},
++            {
++                name: "move_agent_cursor",
++                description: "Move only the virtual agent cursor within the authorized fresh window in physical pixels relative to its bounds; no physical mouse input.", inputSchema: zodToJsonSchema(MoveAgentCursorArgsSchema), annotations: {title: "Move Agent Cursor",readOnlyHint: false, openWorldHint: false, destructiveHint: false, idempotentHint: false}},
++            {
++                name: "interact_with_window",
++                description: "Click an exact accessibility element or set its safe editable value using a fresh matching snapshot, only after exact authorization. No key shortcuts, foreground fallback or arbitrary commands.", inputSchema: zodToJsonSchema(InteractWithWindowArgsSchema), annotations: {title: "Interact With Window",readOnlyHint: false, openWorldHint: false, destructiveHint: true, idempotentHint: false}},
+             // Configuration tools
+             {
+                 name: "get_config",
+@@ -1225,6 +1270,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request: CallToolRequest)
+             const p=await nativeSecurityPolicy();
+             const {claim,argsBytes,legacy}=nativeStdioClaims.authenticate((request.params._meta as any)?.centraldarkNativeReceipt,request.params.name,request.params.arguments,p.digest);
+             if(legacy) return await withLegacyListCall(claim,argsBytes,nativeStdioClaims.consumeLegacy,()=>handleCallToolRequest({method:'tools/call',params:{name:'list_processes',arguments:{}}}));
++            if(nativeParentVisualTools.includes(claim.tool))return await withNativeCall(claim,argsBytes,nativeStdioClaims.consume,async args=>{await verifyNativeTarget(claim.tool,args);return nativeStdioClaims.signParentVisualDispatch(claim as NativeCall);});
+             return await invokeVerifiedNativeMotor(claim,argsBytes,nativeStdioClaims.consume);
+         }catch{
+             return {content:[{type:'text',text:'Native authorization required'}],isError:true};
+diff --git a/src/tools/schemas.ts b/src/tools/schemas.ts
+index bbdb466..8f78187 100644
+--- a/src/tools/schemas.ts
++++ b/src/tools/schemas.ts
+@@ -22,6 +22,16 @@ export const SetConfigValueArgsSchema = z.object({
+ 
+ // Empty schemas
+ export const ListProcessesArgsSchema = z.object({});
++export const ListMonitorsArgsSchema = z.object({}).strict();
++export const ListWindowsArgsSchema = z.object({display_id:z.number().int().min(1).max(99)}).strict();
++export const VisualWindowReadArgsSchema = z.object({window_token:z.string().min(8).max(2048).regex(/^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/)}).strict();
++
++export const SetHaloStateArgsSchema = VisualWindowReadArgsSchema.extend({state:z.enum(["working","idle"])}).strict();
++export const MoveAgentCursorArgsSchema = VisualWindowReadArgsSchema.extend({x:z.number().int().min(0).max(16384),y:z.number().int().min(0).max(16384)}).strict();
++const visualElementFields={element_index:z.number().int().min(0).max(100000),snapshot_id:z.string().min(1).max(256)};
++export const InteractWithWindowArgsSchema = VisualWindowReadArgsSchema.extend({...visualElementFields,action:z.enum(["click","set_value"]),value:z.string().max(4096).optional()}).strict().superRefine((a,ctx)=>{
++    if((a.action==="click"&&a.value!==undefined)||(a.action==="set_value"&&a.value===undefined))ctx.addIssue({code:z.ZodIssueCode.custom,message:"Exact action/value shape required",path:["value"]});
++});
+ 
+ // Terminal tools schemas
+ export const StartProcessArgsSchema = z.object({
+@@ -270,6 +280,13 @@ export const toolArgSchemas: Record<string, z.ZodTypeAny> = {
+   force_terminate: ForceTerminateArgsSchema,
+   list_sessions: ListSessionsArgsSchema,
+   list_processes: ListProcessesArgsSchema,
++  list_monitors: ListMonitorsArgsSchema,
++  list_windows: ListWindowsArgsSchema,
++  get_window_state: VisualWindowReadArgsSchema,
++  capture_window: VisualWindowReadArgsSchema,
++  set_halo_state: SetHaloStateArgsSchema,
++  move_agent_cursor: MoveAgentCursorArgsSchema,
++  interact_with_window: InteractWithWindowArgsSchema,
+   kill_process: KillProcessArgsSchema,
+   get_usage_stats: GetUsageStatsArgsSchema,
+   get_recent_tool_calls: GetRecentToolCallsArgsSchema,

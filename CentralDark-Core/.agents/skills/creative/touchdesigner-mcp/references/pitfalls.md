@@ -1,5 +1,8 @@
 # TouchDesigner MCP — Pitfalls & Lessons Learned
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 Hard-won knowledge from real TD sessions. Read this before building anything.
 
 ## Parameter Names
@@ -116,10 +119,10 @@ TD uses GLSL 4.60 (Vulkan backend). GLSL 3.30 and earlier removed.
 
 GLSL code with special characters can corrupt JSON payloads. Write the shader to a temp file and load it in TD:
 ```python
-# Agent side: write shader to /tmp/shader.glsl via write_file
+# Agent side: write shader to <scratch-dir>/shader.glsl via write_file
 # TD side:
 sd = root.create(textDAT, 'shader_code')
-with open('/tmp/shader.glsl', 'r') as f:
+with open('<scratch-dir>/shader.glsl', 'r') as f:
     sd.text = f.read()
 ```
 
@@ -212,7 +215,7 @@ rec.par.record = False  # stop recording
 
 When setting file path and starting recording in the same script, use delayFrames:
 ```python
-rec.par.file = '/tmp/new_output.mov'
+rec.par.file = '<scratch-dir>/new_output.mov'
 run("op('/project1/recorder').par.record = True", delayFrames=2)
 ```
 
@@ -237,7 +240,7 @@ audio.par.cuepoint = 0      # may need cuepointunit=0 too
 # Verify: audio.par.cue.eval() should be True
 
 # Step 3: Set output file path
-rec.par.file = '/tmp/output.mov'
+rec.par.file = '<scratch-dir>/output.mov'
 
 # Step 4: Release cue + start playing + start recording (with frame delay)
 audio.par.cue = False
@@ -509,7 +512,7 @@ Screenshots don't complete instantly. The tool returns `{"status": "pending", "r
 **Do NOT rely on `td_get_screenshot` for frame capture.** For reliable frame capture, use MovieFileOut recording + ffmpeg frame extraction:
 ```bash
 # Record in TD first, then extract frames:
-ffmpeg -y -i /tmp/td_output.mov -t 25 -vf 'fps=24' /tmp/td_frames/frame_%06d.png
+ffmpeg -y -i <scratch-dir>/td_output.mov -t 25 -vf 'fps=24' <scratch-dir>/td_frames/frame_%06d.png
 ```
 
 If you need a quick visual check, `td_get_screenshot` is worth trying (it sometimes works), but always have the recording fallback. There is no callback or completion notification — if the file doesn't appear after 5-10 seconds, it's not coming.
@@ -519,7 +522,7 @@ If you need a quick visual check, `td_get_screenshot` is worth trying (it someti
 A raymarched GLSL shader may only cook at 8-15fps even though MovieFileOut records at 60fps. The recording still works (TD writes the last-cooked frame each time), but the resulting file has many duplicate frames. When extracting frames for post-processing, use a lower fps filter to avoid redundant frames:
 ```bash
 # Extract at 24fps from a 60fps recording of an 8fps shader:
-ffmpeg -y -i /tmp/td_output.mov -t 25 -vf 'fps=24' /tmp/td_frames/frame_%06d.png
+ffmpeg -y -i <scratch-dir>/td_output.mov -t 25 -vf 'fps=24' <scratch-dir>/td_frames/frame_%06d.png
 ```
 Check actual cook FPS with `td_get_perf` before committing to a long recording. If FPS < 15, the output will be a slideshow regardless of the recording codec.
 
@@ -558,7 +561,7 @@ Even with `resolutionw=1280, resolutionh=720` on the GLSL TOP, Non-Commercial TD
 
 ```bash
 # Center-crop from 1280x1280 to 1280x720:
-ffmpeg -y -i /tmp/td_output.mov -t 25 -r 24 -vf "crop=1280:720:0:280" /tmp/frames/frame_%06d.png
+ffmpeg -y -i <scratch-dir>/td_output.mov -t 25 -r 24 -vf "crop=1280:720:0:280" <scratch-dir>/frames/frame_%06d.png
 ```
 
 Large ProRes files (1-2GB) at 1280x1280 decode at ~3fps, so 25s of footage takes ~3 minutes to extract.
@@ -589,8 +592,8 @@ Setting `moviefileoutTOP.par.input` programmatically does NOT work. All forms fa
 out = op('/project1/out')
 for i in range(300):
     delay = i * 5
-    run(f"op('/project1/out').save('/tmp/frames/f_{i:04d}.png')", delayFrames=delay)
-# Then: ffmpeg -y -framerate 30 -i /tmp/frames/f_%04d.png -c:v prores -pix_fmt yuv420p /tmp/output.mov
+    run(f"op('/project1/out').save('<scratch-dir>/frames/f_{i:04d}.png')", delayFrames=delay)
+# Then: ffmpeg -y -framerate 30 -i <scratch-dir>/frames/f_%04d.png -c:v prores -pix_fmt yuv420p <scratch-dir>/output.mov
 ```
 
 ### 53. Batch frame capture — use `me.fetch`/`me.store` for state across calls
@@ -599,7 +602,7 @@ for i in range(300):
 start = me.fetch('cap_frame', 0)
 for i in range(60):
     frame = start + i
-    op('/project1/out').save(f'/tmp/frames/frame_{str(frame).zfill(4)}.png')
+    op('/project1/out').save(f'<scratch-dir>/frames/frame_{str(frame).zfill(4)}.png')
 me.store('cap_frame', start + 60)
 ```
 Call 5 times for 300 frames. Each picks up where the last left off.

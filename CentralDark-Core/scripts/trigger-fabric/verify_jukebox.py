@@ -18,10 +18,10 @@ from pathlib import Path
 PATH = "docs/CONSCIENCIA/RECEIPTS/2026-10-21-JUKEBOX-CENTRALDARK-A-Z-001-N.md"
 BASELINE_COUNT = 301
 BASELINE_FNV64 = "83f1dfa563d66705"  # Identidade+titulo J001..J301, jamais estado vivo
-HEADINGS = re.compile(r'^### <a id="j(\d{3,})"></a>J(\d{3,}) · (.+)$', re.M)
+HEADINGS = re.compile(r'^### <a id="j(\d{3,})"></a>J(\d{3,}) · (.+)$', re.MULTILINE)
 ROW = re.compile(
     r'^\| ([A-Z#]) \| (.*?) \| \[(\d{3,})\]\(#j(\d{3,})\) \| ([^|]+) \| \x60([^\x60]+)\x60 \|$',
-    re.M,
+    re.MULTILINE,
 )
 
 

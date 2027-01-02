@@ -58,13 +58,13 @@ Set up the capture interface and filters to target relevant traffic:
 tshark -D
 
 # Start capture on eth0 with a capture filter to limit scope
-tshark -i eth0 -f "host 10.10.5.23 and (port 80 or port 443 or port 445)" -w /tmp/capture.pcapng
+tshark -i eth0 -f "host 10.10.5.23 and (port 80 or port 443 or port 445)" -w "${TMPDIR:-/tmp}"/capture.pcapng
 
 # Capture with ring buffer to manage disk usage (10 files, 100MB each)
-tshark -i eth0 -b filesize:102400 -b files:10 -w /tmp/rolling_capture.pcapng
+tshark -i eth0 -b filesize:102400 -b files:10 -w "${TMPDIR:-/tmp}"/rolling_capture.pcapng
 
 # Capture on multiple interfaces simultaneously
-tshark -i eth0 -i eth1 -w /tmp/multi_interface.pcapng
+tshark -i eth0 -i eth1 -w "${TMPDIR:-/tmp}"/multi_interface.pcapng
 ```
 
 For Wireshark GUI, set capture filter in the Capture Options dialog before starting.
@@ -114,10 +114,10 @@ tshark -r capture.pcapng -Y "smb2" -T fields -e frame.time -e ip.src -e ip.dst -
 
 ```bash
 # Export HTTP objects (files transferred over HTTP)
-tshark -r capture.pcapng --export-objects http,/tmp/http_objects/
+tshark -r capture.pcapng --export-objects http,"${TMPDIR:-/tmp}"/http_objects/
 
 # Export SMB objects (files transferred over SMB)
-tshark -r capture.pcapng --export-objects smb,/tmp/smb_objects/
+tshark -r capture.pcapng --export-objects smb,"${TMPDIR:-/tmp}"/smb_objects/
 
 # Extract all unique destination IPs for threat intelligence lookup
 tshark -r capture.pcapng -T fields -e ip.dst | sort -u > unique_dest_ips.txt
@@ -129,7 +129,7 @@ tshark -r capture.pcapng -Y "tls.handshake.type == 11" -T fields -e x509sat.uTF8
 tshark -r capture.pcapng -Y "http.request" -T fields -e http.host -e http.request.uri | sort -u > urls.txt
 
 # Hash extracted files for IOC matching
-find /tmp/http_objects/ -type f -exec sha256sum {} \; > extracted_file_hashes.txt
+find "${TMPDIR:-/tmp}"/http_objects/ -type f -exec sha256sum {} \; > extracted_file_hashes.txt
 ```
 
 ### Step 5: Statistical Analysis and Anomaly Detection

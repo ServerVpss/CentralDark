@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { tmpdir } from "node:os";
 /**
  * Materializa a etiqueta derivada `✅ PR CONFIRMADO` somente depois que o
  * motor canônico já concluiu a promoção e deixou âncoras observáveis no PR.
@@ -165,7 +166,7 @@ async function removeFalseGreen(token, repository, number) {
 async function reconcile() {
   const repository = process.env.GITHUB_REPOSITORY || "";
   const token = process.env.PROMOTER_TOKEN || process.env.PROMOTION_TOKEN || process.env.GITHUB_TOKEN || "";
-  const sweepDir = process.env.BOT_SWEEP_DIR || join(process.env.RUNNER_TEMP || "/tmp", "centraldark-autonomia");
+  const sweepDir = process.env.BOT_SWEEP_DIR || join(process.env.RUNNER_TEMP || tmpdir(), "centraldark-autonomia");
   if (!repository.includes("/")) throw new Error("GITHUB_REPOSITORY_INVALID");
   if (!token) throw new Error("GITHUB_TOKEN_MISSING");
 

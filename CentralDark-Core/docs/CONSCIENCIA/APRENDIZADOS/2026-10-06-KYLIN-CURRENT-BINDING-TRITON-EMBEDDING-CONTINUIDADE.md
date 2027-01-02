@@ -41,6 +41,7 @@ Pesos locais físicos de embedding/ASR/visão foram observados no disco. Isso pr
 
 Kylin runtime/SDK:
 - kylin-ai-runtime=RUNNING
+<!-- no-tmp: ok - observed runtime socket -->
 - genai-nlp.sock=/tmp/.kylin-ai-runtime-unix/0/genai-nlp.sock
 - libkysdk-genai-nlp.so.1=PRESENT
 - libqwen-nlp-engine.so=PRESENT

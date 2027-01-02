@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Agent for performing mobile app certificate pinning bypass testing — authorized testing only."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import argparse
@@ -36,7 +38,7 @@ Java.perform(function() {
 
 def detect_pinning_implementation(apk_path):
     """Detect certificate pinning implementation in an APK."""
-    cmd = ["apktool", "d", apk_path, "-o", "/tmp/apk_decompile", "-f"]
+    cmd = ["apktool", "d", apk_path, "-o", _cd_tmp_join(_cd_tmpdir(), 'apk_decompile'), "-f"]
     try:
         subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     except FileNotFoundError:
@@ -50,7 +52,7 @@ def detect_pinning_implementation(apk_path):
         "certificate_transparency": "CertificateTransparency",
     }
     findings = {}
-    smali_dir = Path("/tmp/apk_decompile")
+    smali_dir = Path(_cd_tmp_join(_cd_tmpdir(), 'apk_decompile'))
     for smali_file in smali_dir.rglob("*.smali"):
         content = smali_file.read_text(encoding="utf-8", errors="replace")
         for indicator_name, pattern in pinning_indicators.items():
@@ -71,7 +73,7 @@ def detect_pinning_implementation(apk_path):
 
 def run_frida_bypass(package_name, device_id=None):
     """Launch Frida SSL pinning bypass against a running app."""
-    script_path = Path("/tmp/frida_ssl_bypass.js")
+    script_path = Path(_cd_tmp_join(_cd_tmpdir(), 'frida_ssl_bypass.js'))
     script_path.write_text(FRIDA_SSL_BYPASS_SCRIPT)
     cmd = ["frida", "-U", "-l", str(script_path), "-f", package_name, "--no-pause"]
     if device_id:

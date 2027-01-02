@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Steganography detection agent using Pillow, numpy, and subprocess tools."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import os
 import sys
@@ -123,7 +125,7 @@ def run_steghide_extract(filepath, passwords=None):
     results = []
     for pwd in passwords:
         try:
-            out_file = f"/tmp/steghide_{pwd or 'empty'}.bin"
+            out_file = _cd_tmp_join(_cd_tmpdir(), f"steghide_{pwd or 'empty'}.bin")
             result = subprocess.run(
                 ["steghide", "extract", "-sf", filepath, "-p", pwd,
                  "-xf", out_file, "-f"],

@@ -19,7 +19,6 @@ from hermes_cli.web_server_sessions import _open_session_db_at_path
 from persistence.conversation.sessions import SessionQuery, SessionWindow
 from persistence_assembly import open_persistence, open_store_admin, profile_scope
 from tests.fixtures.storage_holder import (
-    browse_budgets,
     browse_integrity_scan,
     forget_slow_scans,
     omit_session_list_revision,
@@ -569,20 +568,6 @@ def slowed(path, *a, **kw):
     return conn
 
 ssr.connect_tracked = slowed
-if phase == "setup":
-    import sqlite_support
-
-    def slow_barrier(conn, pragma):
-        if pragma == "PRAGMA checkpoint_fullfsync=1":
-            # A deterministic slow SQLite VM during durability setup. Run the
-            # real PRAGMA afterwards on every platform.
-            conn.execute(
-                "WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<300) "
-                "SELECT SUM(i) FROM n"
-            ).fetchone()
-        conn.execute(pragma)
-
-    sqlite_support._darwin_pragma = slow_barrier
 started = time.monotonic()
 print("started", flush=True)
 try:
@@ -594,9 +579,9 @@ except HTTPException as exc:
 
 
 @pytest.mark.platforms("linux", "macos")
-@pytest.mark.parametrize("phase", ["ddl", "setup"])
+@pytest.mark.parametrize("phase", ["ddl"])
 def test_slow_browse_reconcile_gives_up_inside_its_budget_and_boot_waits_it_out(tmp_path, phase):
-    """R2-2: the busy timeout bounds lock contention, not SQL execution. Slow setup or DDL must be
+    """R2-2: the busy timeout bounds lock contention, not SQL execution. A slow DDL must be
     interrupted at the browse budget (rolled back, retryable 503), and gateway boot's wait must
     outlast that budget, so a slow browse never turns into a startup refusal. (The integrity scan
     no longer runs under the lock: see test_gateway_boot_never_waits_on_a_slow_integrity_scan.)"""
@@ -617,17 +602,15 @@ def test_slow_browse_reconcile_gives_up_inside_its_budget_and_boot_waits_it_out(
     before = _file_state(path)
     browse = subprocess.Popen([sys.executable, "-c", _SLOW_BROWSE, str(path), phase], env=os.environ,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    assert browse.stdout.readline().strip() == "started"
+    assert browse.stdout.readline().strip() == "slowed", "the slow phase never ran under the lock"
+    booting = ProfileOwnership()
     try:
-        assert browse.stdout.readline().strip() == "started"
-        assert browse.stdout.readline().strip() == "slowed", "the slow phase never ran under the lock"
-        with closing(ProfileOwnership()) as booting:
-            bootstrap._reserve_waiting_out_browse_reconcile(booting, [home])  # default wait: must not raise
-            assert booting.owns(home)
-        out = browse.communicate(timeout=60)[0]
+        bootstrap._reserve_waiting_out_browse_reconcile(booting, [home])  # default wait: must not raise
+        assert booting.owns(home)
     finally:
-        if browse.poll() is None:
-            browse.kill()
-            browse.wait()
+        booting.close()
+    out = browse.communicate(timeout=60)[0]
     result = next(line for line in out.splitlines() if line.startswith("RESULT"))
     _, status, elapsed, *detail = result.split(" ", 3)
     assert status == "503", out

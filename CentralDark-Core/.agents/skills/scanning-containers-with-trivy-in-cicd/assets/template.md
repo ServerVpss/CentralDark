@@ -42,7 +42,7 @@ jobs:
       - name: Cache Trivy DB
         uses: actions/cache@v4
         with:
-          path: /tmp/trivy
+          path: ${{ runner.temp }}/trivy
           key: trivy-db-${{ github.run_id }}
           restore-keys: trivy-db-
 
@@ -55,7 +55,7 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: '1'
           ignore-unfixed: true
-          cache-dir: /tmp/trivy
+          cache-dir: ${{ runner.temp }}/trivy
 
       - name: Upload vulnerability SARIF
         if: always()

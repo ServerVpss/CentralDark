@@ -13,10 +13,10 @@ import { $gateway, activeGatewayConnectionId } from '@/store/gateway'
 import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { notePromptSuggestionFrame } from '@/store/prompt-suggestion'
 import { replayPendingApproval } from '@/store/prompts'
-import { setSessionProviderWait } from '@/store/provider-wait'
+import { clearSessionProviderWait } from '@/store/provider-wait'
 import { isSessionGone } from '@/store/session-gone-latch'
 import { noteSessionEvent } from '@/store/session-states'
-import { setSessionDraftingTool } from '@/store/tool-drafting'
+import { closeSessionDraftingTool, setSessionDraftingTool } from '@/store/tool-drafting'
 
 import { handleDeferredPickEvent } from './deferred-pick'
 import { handleDesktopBridgeEvent } from './desktop-bridge'
@@ -53,8 +53,27 @@ const DRAFT_SUPERSEDING_EVENT_TYPES = new Set([
   'reasoning.delta',
   'thinking.delta',
   'tool.complete',
-  'tool.start'
+  'tool.start',
+  'turn.finishing'
 ])
+
+/** Two frames close a reply without adding to it: an empty `thinking.delta` clears the spinner, and a `message.delta`
+ * with null text ends the text above the call. The call just written has yet to start, so its label holds a moment
+ * longer instead of flashing "Continuing" before `tool.start`. Nothing says when a call is thrown away instead (cut
+ * off, rejected, retried), so the wait for that start is bounded: `DRAFT_START_GRACE_MS`. */
+function closesReply(event: GatewayEvent, payload: GatewayEventPayload | undefined): boolean {
+  return (
+    (event.type === 'thinking.delta' && !payload?.text) || (event.type === 'message.delta' && payload?.text === null)
+  )
+}
+
+function retireDraft(sessionId: string, event: GatewayEvent, payload: GatewayEventPayload | undefined): void {
+  if (closesReply(event, payload)) {
+    closeSessionDraftingTool(sessionId)
+  } else if (DRAFT_SUPERSEDING_EVENT_TYPES.has(event.type)) {
+    setSessionDraftingTool(sessionId, '')
+  }
+}
 
 const COMPACTION_RESUME_EVENT_TYPES = new Set([
   'message.delta',
@@ -62,6 +81,7 @@ const COMPACTION_RESUME_EVENT_TYPES = new Set([
   'thinking.delta',
   'reasoning.delta',
   'reasoning.available',
+  'reasoning.started',
   'moa.reference',
   'moa.aggregating',
   'moa.progress',
@@ -79,9 +99,11 @@ const PROVIDER_WAIT_SUPERSEDING_EVENT_TYPES = new Set([
   'message.start',
   'reasoning.available',
   'reasoning.delta',
+  'reasoning.started',
   'tool.complete',
   'tool.generating',
-  'tool.start'
+  'tool.start',
+  'turn.finishing'
 ])
 
 // Ordered family handlers; each consumes its own event types and reports
@@ -115,7 +137,7 @@ function gatewayEventOccurredAt(payload: GatewayEventPayload | undefined): numbe
 /** Fence the event against the session's claimed execution. Returns false
  *  when a stamped late frame must be dropped; an accepted newer owner
  *  start/snapshot retires the previous execution's interrupted latch. */
-export function admitExecutionEvent(
+function admitExecutionEvent(
   authorities: ExecutionAuthorities,
   event: GatewayEvent,
   sessionId: null | string,
@@ -130,46 +152,6 @@ export function admitExecutionEvent(
   }
 
   const authority = authorities.get(authorityKey)
-
-  const epochValue = event.authority_epoch
-  const generation = event.execution_generation
-  const admissionId = event.admission_id
-  if (
-    sessionId &&
-    authority &&
-    typeof epochValue === 'number' &&
-    Number.isSafeInteger(epochValue) &&
-    String(epochValue) === authority.epoch &&
-    typeof generation === 'number' &&
-    Number.isSafeInteger(generation) &&
-    generation === authority.generation &&
-    typeof admissionId === 'string' &&
-    admissionId.length > 0 &&
-    typeof event.profile === 'string' &&
-    event.profile.trim().length > 0 &&
-    event.replayed !== true &&
-    typeof event.seq === 'number' &&
-    Number.isSafeInteger(event.seq) &&
-    event.seq >= 0
-  ) {
-    const connectionId = event.connectionId ?? null
-    const profile = event.profile.trim()
-    try {
-      deps.onAcceptedExecutionObservation?.({
-        event,
-        runtimeId: sessionId,
-        connectionId,
-        profile,
-        scopeKey: registryBackendScopeKey(connectionId, profile),
-        epoch: authority.epoch,
-        generation: authority.generation,
-        admissionId,
-        seq: event.seq
-      })
-    } catch {
-      console.warn('[gateway-event] accepted UI observer failed')
-    }
-  }
 
   if (
     sessionId &&
@@ -325,12 +307,12 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
         reconcileSessionCompacting(sessionId, 'resumed')
       }
 
-      if (sessionId && DRAFT_SUPERSEDING_EVENT_TYPES.has(event.type)) {
-        setSessionDraftingTool(sessionId, '')
+      if (sessionId) {
+        retireDraft(sessionId, event, payload)
       }
 
       if (sessionId && PROVIDER_WAIT_SUPERSEDING_EVENT_TYPES.has(event.type)) {
-        setSessionProviderWait(sessionId, '')
+        clearSessionProviderWait(sessionId)
       }
 
       // Before the family handlers: message.start/complete are consumed there, and the suggestion
@@ -384,7 +366,6 @@ export function useGatewayEventHandler(deps: GatewayEventDeps) {
       deps.hydrateFromStoredSession,
       deps.lastCwdInfoSessionRef,
       deps.nativeSubagentSessionsRef,
-      deps.onAcceptedExecutionObservation,
       deps.queryClient,
       scheduleConfigRefresh,
       deps.scheduleSessionsRefresh,

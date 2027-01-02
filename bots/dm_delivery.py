@@ -32,9 +32,9 @@ from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-# Message body cap — generous for real work, small enough that a runaway paste can't
-# turn one DM into a context bomb on the recipient.
-MESSAGE_MAX_CHARS = 16000
+# Message body cap: what one tool result may put into a context (tools.results.DEFAULT_RESULT_SIZE_CHARS,
+# spelled out because this module is stdlib-only at import). A longer message is refused, never cut.
+MESSAGE_MAX_CHARS = 100_000
 # The delivery process's completion notification IS the reply: size it like a message, plus the
 # runner's header and failure prose, instead of the 2000-char tail a build log gets.
 REPLY_COMPLETION_CHARS = MESSAGE_MAX_CHARS + 2000
@@ -204,12 +204,8 @@ def _dispatch(raw_target: str, content: str, sender: Sender, *, wake: Any) -> st
                     "to them: put your reply in it instead of messaging them. Do not retry.")
     # Local teammates are admitted through the profile authority; the argv only names the
     # profile for the runner's home lookup and is never executed.
-    local_author = author
-    return_session_id = getattr(sender.agent, "session_id", None)
-    if wake == "notify" and isinstance(return_session_id, str) and return_session_id:
-        local_author = {**author, "return_session_id": return_session_id}
     return _start_delivery([_hermes_cli(), "-p", resolved], content, f"@{_handle(resolved, roster)}",
-                           stdin_file=False, profile_home=roster_homes[resolved], author=local_author, **delivery)
+                           stdin_file=False, profile_home=roster_homes[resolved], author=author, **delivery)
 
 
 def _try_relay_delivery(root: Path, raw_target: str, content: str, me: str, *,
@@ -437,8 +433,7 @@ def _held_disposition(record: dict | None) -> bool:
     return bool(record) and record.get("refused") is True and record.get("reason") == HELD_NOT_SENT
 
 
-def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dict] = None, *,
-                   return_wait_expired: bool = False) -> dict | None:
+def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dict] = None) -> dict | None:
     """Pin intent before admission; retries may inspect, never change transport."""
     from bots.live_delivery import (PreDialError, deliver_to_live_owner, find_canonical_live_owner,
                                          read_delivery_result)
@@ -478,33 +473,13 @@ def _admit_live_dm(profile_home: Path | None, dm_file: str, author: Optional[dic
     if record is None or intent["owner"].get("canonical"):
         from hermes_cli.gateway_client import GatewayRPCError
         from bots.failure_reasons import HELD_NOT_SENT
-        from bots.live_delivery import authority_delivery, settle_held_delivery
+        from bots.live_delivery import settle_held_delivery
 
         identity = dict(delivery_id=intent["delivery_id"], author=intent.get("author"))
         try:
-            if return_wait_expired:
-                if not (intent.get("author") or {}).get("return_session_id"):
-                    return record
-                params = dict(
-                    id=intent["delivery_id"],
-                    profile=Path(home).name if Path(home).parent.name == "profiles" else "default",
-                    message=intent["message"],
-                    author={**intent["author"], "return_wait_expired": True},
-                )
-                if intent["owner"].get("session_id"):
-                    params["session_id"] = intent["owner"]["session_id"]
-                # The owner, not the waiter's timer, decides if the reply
-                # was still pending when the late-wake handoff arrived.
-                record = authority_delivery(home, params)
-                # Wire format remains unchanged; the local receipt is the
-                # authoritative durable proof that the handoff was armed.
-                receipt = read_delivery_result(home, intent["delivery_id"])
-                if receipt and receipt.get("return_wait_expired") is True:
-                    record = {**record, "return_wait_expired": True}
-            else:
-                record = deliver_to_live_owner(home, intent["owner"], intent["message"], **identity)
+            record = deliver_to_live_owner(home, intent["owner"], intent["message"], **identity)
         except GatewayRPCError as exc:
-            if return_wait_expired or str(exc) != HELD_NOT_SENT or exc.data.get("admitted") is not False:
+            if str(exc) != HELD_NOT_SENT or exc.data.get("admitted") is not False:
                 raise
             refusal = exc.data
             # Nothing was admitted while that refusal held the owner's lock, but a same-id attempt
@@ -557,35 +532,9 @@ def _wait_live_dm(home: str, delivery_id: str, *, dm_file: str | os.PathLike | N
         missed += 1
         if missed > 1:
             break
-    return_wake_status = None
-    if (record and record.get("status") in ("queued", "claimed") and dm_file is not None
-            and os.path.isfile(_live_intent_file(dm_file))):
-        try:
-            intent = json.loads(Path(_live_intent_file(dm_file)).read_text(encoding="utf-8-sig"))
-            if (intent.get("author") or {}).get("return_session_id"):
-                record = _admit_live_dm(None, os.fspath(dm_file), return_wait_expired=True) or record
-                return_wake_status = (
-                    "armed" if record.get("return_wait_expired")
-                    else "not_needed" if record["status"] not in ("queued", "claimed", "ambiguous")
-                    else "unknown"
-                )
-        except Exception:
-            logger.debug("Could not register the late Bot Chat reply wake", exc_info=True)
-            return_wake_status = "unknown"
     status = record["status"] if record else "ambiguous"
-    # An already-armed handoff can settle just before a retry or a lost
-    # RPC acknowledgement is recovered. Preserve its actual status, but let
-    # the native late wake carry the substantive outcome only once.
-    terminal_handoff = bool(record and record.get("return_wait_expired")
-                            and status not in ("queued", "claimed", "ambiguous"))
-    payload = {} if terminal_handoff else {
-        key: record[key] for key in ("reply", "error", "reason") if record and record.get(key)
-    }
-    if terminal_handoff:
-        return_wake_status = "armed"
+    payload = {key: record[key] for key in ("reply", "error", "reason") if record and record.get(key)}
     payload.update(status=status, delivery_id=delivery_id)
-    if return_wake_status is not None:
-        payload["return_wake_status"] = return_wake_status
     if status in ("queued", "claimed", "ambiguous"):
         payload["detail"] = "Delivery remains pending or its outcome is unknown. Do not resend; receipt is retained."
         state = _live_target_state(dm_file) or ("unreachable" if unreachable else None)
@@ -601,9 +550,7 @@ def _wait_live_dm(home: str, delivery_id: str, *, dm_file: str | os.PathLike | N
     from bots.dm_outcome import outcome_line
 
     who = f"@{Path(home).name}" if Path(home).parent.name == "profiles" else "Your teammate"
-    outcome = ("The registered late reply wake owns this result; do not resend."
-               if terminal_handoff else outcome_line(who, payload))
-    print(json.dumps({"outcome": outcome, **payload}))
+    print(json.dumps({"outcome": outcome_line(who, payload), **payload}))
     return 0 if status in ("settled", "queued", "claimed") else 1
 
 

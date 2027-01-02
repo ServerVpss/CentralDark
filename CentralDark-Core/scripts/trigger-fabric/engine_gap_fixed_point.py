@@ -11,7 +11,7 @@ import argparse
 import json
 import time
 from dataclasses import dataclass, asdict
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Optional
 
 import engine_gap_probe
 
@@ -27,9 +27,9 @@ class FixedPointReceipt:
     round: int
     fixed_point: bool
     selected_engine: Optional[str]
-    unknowns: List[str]
-    failures: List[str]
-    conditions: Dict[str, bool]
+    unknowns: list[str]
+    failures: list[str]
+    conditions: dict[str, bool]
     next_cursor: str
     observed_head: Optional[str]
     observed_branch: Optional[str]
@@ -40,7 +40,7 @@ def verdict(value: Any) -> str:
     return raw if raw in {PASS, FAIL, UNKNOWN, BLOCKED} else UNKNOWN
 
 
-def choose_engine(cards: Dict[str, Any]) -> Optional[str]:
+def choose_engine(cards: dict[str, Any]) -> Optional[str]:
     """Choose only from locally observed configured cards; no hidden fallback."""
     order = ("claude-code", "openai", "hermes")
     for name in order:
@@ -55,7 +55,7 @@ def choose_engine(cards: Dict[str, Any]) -> Optional[str]:
 
 
 def evaluate(
-    report: Dict[str, Any],
+    report: dict[str, Any],
     *,
     writer: str,
     ci_verdict: str,
@@ -101,8 +101,8 @@ def evaluate(
         "NO_MATERIAL_UNKNOWN_FOR_VERDICT": no_material_unknown,
     }
 
-    unknowns: List[str] = []
-    failures: List[str] = []
+    unknowns: list[str] = []
+    failures: list[str] = []
 
     if not writer_resolved:
         unknowns.append("WRITER_UNKNOWN")
@@ -152,7 +152,7 @@ def evaluate(
     )
 
 
-def signature(receipt: FixedPointReceipt) -> Tuple[Any, ...]:
+def signature(receipt: FixedPointReceipt) -> tuple[Any, ...]:
     return (
         receipt.state,
         receipt.selected_engine,
@@ -174,9 +174,9 @@ def run_loop(
     ci_verdict: str,
     counterproof: str,
     provider_invocation: str,
-) -> Dict[str, Any]:
-    history: List[Dict[str, Any]] = []
-    previous: Optional[Tuple[Any, ...]] = None
+) -> dict[str, Any]:
+    history: list[dict[str, Any]] = []
+    previous: Optional[tuple[Any, ...]] = None
 
     for round_no in range(1, max_rounds + 1):
         report = engine_gap_probe.build_report(health_url, timeout)

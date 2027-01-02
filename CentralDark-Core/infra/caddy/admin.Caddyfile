@@ -1,25 +1,39 @@
-# Casca administrativa única — mesmo organismo do MCP (9100).
-# /contas → ContasAdmin (uvicorn). Sem subdomínio hub.
-admin.centralldark.com {
-	encode zstd gzip
-
-	@root path /
-	redir @root /admin 302
-
-	@contasRoot path /contas /contas/
-	redir @contasRoot /contas/ai-review.html 302
-
-	# OAuth Cloudflare no mesmo host administrativo; broker existente na porta 8098.
-	handle /oauth/cloudflare/* {
-		reverse_proxy 127.0.0.1:8098
-	}
-
-	handle_path /contas* {
-		reverse_proxy 127.0.0.1:9400
-	}
-
-	reverse_proxy 127.0.0.1:9100 {
-		header_up Host {host}
-		header_up X-Real-IP {remote_host}
-	}
+https://admin.centralldark.com:2087 {
+    bind 127.0.0.1 144.91.114.42
+    tls {$CREDENTIALS_DIRECTORY}/centraldark-admin.crt {$CREDENTIALS_DIRECTORY}/centraldark-admin.key
+    encode zstd gzip
+    @admin_mcp path /mcp /api/mcp /authorize /token /register /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/mcp /.well-known/oauth-protected-resource/admin/mcp /.well-known/oauth-protected-resource/admin /.well-known/oauth-authorization-server /.well-known/oauth-authorization-server/mcp /.well-known/oauth-authorization-server/admin
+    handle @admin_mcp {
+        reverse_proxy 127.0.0.1:9102
+    }
+    @health {
+        path /health
+        method GET HEAD
+    }
+    handle @health {
+        reverse_proxy 127.0.0.1:8642
+    }
+    @models {
+        path /v1/models
+        method GET HEAD
+    }
+    handle @models {
+        reverse_proxy 127.0.0.1:8642
+    }
+    @inference {
+        path /v1/chat/completions /v1/responses
+        method POST
+    }
+    handle @inference {
+        reverse_proxy 127.0.0.1:8642
+    }
+    @unmapped_api path /v1/*
+    handle @unmapped_api {
+        respond 404
+    }
+    handle {
+        reverse_proxy 127.0.0.1:9119 {
+            header_up -X-Forwarded-Prefix
+        }
+    }
 }

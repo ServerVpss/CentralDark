@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Threat actor profiling agent using MITRE ATT&CK STIX data and STIX2 library."""
+from tempfile import gettempdir as _cd_tmpdir
+from os.path import join as _cd_tmp_join
 
 import json
 import sys
@@ -15,7 +17,7 @@ except ImportError:
 ATTACK_STIX_URL = "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
 
 
-def load_attack_data(cache_path="/tmp/enterprise-attack.json"):
+def load_attack_data(cache_path=_cd_tmp_join(_cd_tmpdir(), 'enterprise-attack.json')):
     """Load MITRE ATT&CK STIX data from cache or download."""
     if os.path.exists(cache_path):
         with open(cache_path, "r") as f:

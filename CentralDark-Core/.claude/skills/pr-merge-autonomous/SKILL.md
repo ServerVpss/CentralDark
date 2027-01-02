@@ -5,6 +5,9 @@ trigger: user_asked
 applies_to: ["github", "deployment", "ci_cd"]
 ---
 
+> Nos exemplos, substitua `<scratch-dir>` pelo caminho absoluto de um diretório temporário autorizado do ambiente ativo antes de executar comandos ou salvar configurações. Use `TMPDIR` no shell ou `tempfile.gettempdir()` no Python. O marcador não é um caminho literal.
+
+
 # 🚀 PR-Merge Autônomo (SKILL)
 
 **Contexto:** Quando um PR crítico está aberto e aguardando gates SAME_HEAD, execute este fluxo de forma determinística até FIXED_POINT.
@@ -97,14 +100,14 @@ curl -I http://mcp:9100/admin | grep -q "200"
 ### 7. Snapshot + Registro
 ```bash
 # Gerar snapshot operacional
-snapshot_file="/tmp/snapshot-$(date +%s).json"
+snapshot_file="${TMPDIR:-/tmp}/snapshot-$(date +%s).json"
 curl -s http://mcp:9100/admin/operational-snapshot > "$snapshot_file"
 
 # Validar JSON
 jq . "$snapshot_file" > /dev/null || exit 1
 
 # Registrar na receipt
-echo "SNAPSHOT=$snapshot_file" >> /tmp/receipt-#1605.txt
+echo "SNAPSHOT=$snapshot_file" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
 ```
 
 ### 8. Contraprova (SAME_HEAD Revalidação)
@@ -121,7 +124,7 @@ sleep 30
 ### 9. FIXED_POINT Declaration
 Se tudo ✅:
 ```bash
-echo "FIXED_POINT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/receipt-#1605.txt
+echo "FIXED_POINT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${TMPDIR:-/tmp}"/receipt-#1605.txt
 echo "✅ DEPLOYMENT SEGURO — GATES PASSARAM, CONTRAPROVA OK"
 ```
 
@@ -152,7 +155,7 @@ echo "✅ DEPLOYMENT SEGURO — GATES PASSARAM, CONTRAPROVA OK"
 
 ## Output Esperado
 
-Arquivo de receipt em `/tmp/receipt-#XXXX.txt` com:
+Arquivo de receipt em `<scratch-dir>/receipt-#XXXX.txt` com:
 ```
 START_TIME=2026-09-20T21:17:00Z
 PR_NUMBER=1605
@@ -161,7 +164,7 @@ MERGE_COMMIT=e7ca38e0bc2e474...
 VPS_SHA=53d4d772bb9b1b03...
 PM2_STATUS=online
 ENDPOINTS_OK=true
-SNAPSHOT_FILE=/tmp/snapshot-1695314400.json
+SNAPSHOT_FILE=<scratch-dir>/snapshot-1695314400.json
 CONTRAPROVA_OK=true
 FIXED_POINT=2026-09-20T21:35:00Z
 STATUS=SUCCESS

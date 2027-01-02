@@ -47,26 +47,6 @@
     padding-block-start: var(--portal-chat-bar-height);
   }
 
-  /* CentralDark Sala already owns a title row with 156px of caption clearance.
-     Reuse that row at desktop widths instead of reserving a second 48px band.
-     All other plugin workspaces and compact layouts retain the native inset. */
-  @media (min-width: 930px) {
-    :root[data-shell='portal'][data-window-controls-end]
-      :is(
-        [data-pane-host][data-window-end]:not([data-zone-header]),
-        [data-tree-group][data-zone-page][data-window-top][data-window-end]:not([data-zone-header])
-      )
-      [data-plugin-page]:has(> div > main.cdos-agent-bridge) {
-      padding-block-start: 0;
-    }
-
-    /* Native CentralDark pages use the original caption height (34px), not
-       the 48px Hermes chat bar. Keep the existing WindowControls handlers. */
-    :root[data-shell='portal'][data-window-controls-end][data-cd-native-caption] [data-window-controls] {
-      height: var(--window-native-top, 2.125rem);
-    }
-  }
-
   /* Later in document order than the strip, so these win wherever they cross it. An embedded
      document (a plugin page's SandboxedFrame, a preview) cannot carve its own controls out of
      the host's drag region, so the frame as a whole takes its clicks. */

@@ -139,6 +139,7 @@ contar_sujos_todos() {
 }
 
 # ─── Lock única por dispatcher (não conflita com os locks dos scripts) ─
+# no-tmp: ok - existing shared VPS lock identity; not process scratch
 exec 9>/tmp/centraldark-dispatcher.lock
 flock -w 90 9 || die "outro dispatcher segurando a trava" 63
 
@@ -198,7 +199,7 @@ info "deploy auth: ephemeral_git=$HAS_EPHEMERAL_GIT_AUTH ssh_key=$([[ -f "$SSH_K
 
 # ─── TLC23 / Universal Method: validar o SHA alvo antes de mutação ──────
 log "=== TLC23 / UNIVERSAL PRE-FLIGHT ==="
-GATE_ROOT="$(mktemp -d /tmp/centraldark-tlc23-deploy.XXXXXX)"
+GATE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/centraldark-tlc23-deploy.XXXXXX")"
 GATE_TMP="$GATE_ROOT/worktree"
 CONTRACT_RECEIPT="$GATE_ROOT/repo-contract.txt"
 cleanup_gate_tmp() {

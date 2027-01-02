@@ -1,5 +1,8 @@
 # API Reference — Performing Network Traffic Analysis with Zeek
 
+> Scratch paths in examples: before executing or saving a configuration, replace `<scratch-dir>` with an existing, authorized absolute temporary directory resolved by the running environment. In shell use its configured `TMPDIR`; in Python use `tempfile.gettempdir()`. For an external application, resolve one path visible to both processes. The placeholder is not a literal directory.
+
+
 ## Libraries Used
 - **pathlib**: Read Zeek TSV log files
 - **subprocess**: Execute Zeek on PCAP files
@@ -11,7 +14,7 @@ python agent.py conn --log conn.log
 python agent.py dns --log dns.log
 python agent.py http --log http.log
 python agent.py notice --log notice.log
-python agent.py run --pcap capture.pcap [--output-dir /tmp/zeek_output]
+python agent.py run --pcap capture.pcap [--output-dir <scratch-dir>/zeek_output]
 ```
 
 ## Core Functions

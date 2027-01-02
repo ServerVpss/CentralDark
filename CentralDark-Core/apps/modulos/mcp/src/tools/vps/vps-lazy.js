@@ -77,6 +77,7 @@ function roots() {
     return {
         project: path.resolve(config.vps.repoPath),
         mcp: path.resolve(config.vps.corePath, "apps/modulos/mcp"),
+        // no-tmp: ok - named VPS target root, not local scratch allocation
         tmp: "/tmp",
     };
 }

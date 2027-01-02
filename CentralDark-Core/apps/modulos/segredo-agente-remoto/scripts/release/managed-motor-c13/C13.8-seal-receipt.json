@@ -1,0 +1,41 @@
+{
+  "baselineManifestSha256": "bd500c9619d2a0bd032981dbcac2b6efbfb744d177dd75d7edc9fa3dc3e81e2f",
+  "manifestSha256": "90c10d20bcd14f98ca6bd7c934773b890f0e4e335bbe6d81bc72bd404475953e",
+  "motorFiles": 21257,
+  "verifiedFiles": 21258,
+  "totalFiles": 21259,
+  "sourcePatchSha256": "92939a8679554804b136e76bbaa1c1f762a08072cd54d3aa980fb1d30f1692b3",
+  "outputReceiptSha256": "bccc821c2459f20cff3a346783f04cb5da60cddae1d10fae63e922e819efdacc",
+  "delta": [
+    {
+      "path": "dist/native-operation-context.js",
+      "bytes": 7688,
+      "oldSha256": "7cbd779b202b3d20eff47f775009797df18fa022f3fa1036b35cb869a9ccc50e",
+      "newSha256": "d437e0eaab8a48edac5554c777a073889f52a795a1f2658bb52e57c75b25c83b"
+    },
+    {
+      "path": "dist/native-preflight.js",
+      "bytes": 5144,
+      "oldSha256": "19451fd4807737553fc6dcb576d919141f66554906e35d094a71be657ae9357c",
+      "newSha256": "0de46b72e23c52a5dc3e3f65c4c419edadc5eaee31d19e9466e164afcc4c0889"
+    },
+    {
+      "path": "dist/native-stdio-claims.js",
+      "bytes": 9418,
+      "oldSha256": "9987798f63ee987f01679611ab09d28d8296365e05b113c50f93ae30e44a8b8e",
+      "newSha256": "7761f148a08e502c588ad866bde23030ea737c9f2d855130798e1cbb8f8d26a7"
+    },
+    {
+      "path": "dist/server.js",
+      "bytes": 85782,
+      "oldSha256": "20f041beea211c25018b5d1d8d06782a1ef23ef4312887b675599eab6b9c387c",
+      "newSha256": "b6751d5480a7c77872f56d802a1235b3aac85659477db4e43bb6acaac17007bd"
+    },
+    {
+      "path": "dist/tools/schemas.js",
+      "bytes": 12286,
+      "oldSha256": "7d4c62e2099d757d8fba68011cfe25d3088426f56c0b77d5b8fa3edb4ec49c2c",
+      "newSha256": "b64909340cfb48f13746a377c8810ccea6afff1a70c7e5e575961458994be110"
+    }
+  ]
+}

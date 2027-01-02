@@ -1,5 +1,8 @@
 # 🧾 RECEIPT — Standing Goal + /goal cristalizado no mesmo runtime
 
+> Registro histórico: `<historical-scratch-dir>` identifica o diretório temporário registrado à época, sem ser uma instrução atual. A versão original completa permanece no histórico Git.
+
+
 ```text
 DATE=2026-09-18
 AUTHORITY=SEGREDO/CHEFE
@@ -85,7 +88,7 @@ EXECUTE_WITH_JUDGMENT
 ## Campo transitório não promovido
 
 Valores específicos de uma execução, como `MISSION_ID` concreto, arquivo alvo temporário,
-`CANDIDATE_REF`, `CANDIDATE_SHA256`, contadores `10/20`, plano em `/tmp` ou descrição
+`CANDIDATE_REF`, `CANDIDATE_SHA256`, contadores `10/20`, plano em `<historical-scratch-dir>` ou descrição
 de uma tarefa pontual, permanecem provenance/runtime state. Não viraram owner nem contrato
 canônico.
 

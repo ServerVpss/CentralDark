@@ -25,7 +25,6 @@ export const FullEdgeEffect: React.FC<FullEdgeEffectProps> = ({ theme, state }) 
           <span className="halo-edge-light" />
         </div>
       ))}
-      <div className="halo-hero-window" aria-hidden="true" />
       <svg className="halo-hero-mark" viewBox="0 0 128 128" aria-hidden="true">
         <circle className="halo-hero-ring" cx="64" cy="64" r="44" />
         <path className="halo-hero-code" d="m42 51 15 13-15 13M66 77h25" />

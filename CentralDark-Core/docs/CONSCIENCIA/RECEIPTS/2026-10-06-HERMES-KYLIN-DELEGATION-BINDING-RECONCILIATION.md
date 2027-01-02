@@ -75,6 +75,7 @@ ERROR_10_SEMANTICS=UNKNOWN
 
 Prova anterior desta sessão em chat novo:
 - terminal tool invocation=PASS
+<!-- no-tmp: ok - historic test effect receipt -->
 - create/read /tmp/hermes-local-agentic-test.txt=PASS
 - TOOL_CALL=PASS
 - STDOUT=PASS

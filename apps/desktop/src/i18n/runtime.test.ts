@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fieldCopyForSchemaKey } from '@/app/settings/field-copy'
 
 import { TRANSLATIONS } from './catalog'
-import { setRuntimeI18nLocale, translateFrom, translateNow } from './runtime'
+import { setRuntimeI18nLocale, translateNow } from './runtime'
 import { zh } from './zh'
 
 describe('desktop i18n runtime translator', () => {
@@ -49,28 +49,6 @@ describe('desktop i18n runtime translator', () => {
     } finally {
       boot.ready = originalReady
     }
-  })
-
-  it('uses English for a plugin without the default Portuguese bundle', () => {
-    const english = {
-      group: {
-        newTitle: 'New group chat',
-        replyCount: (count: number) => String(count) + ' replies'
-      }
-    }
-    const source = (locale: string) => locale === 'en' ? english : undefined
-
-    expect(translateFrom(source, 'pt-br', 'group.newTitle', [])).toBe('New group chat')
-    expect(translateFrom(source, 'pt-br', 'group.replyCount', [2])).toBe('2 replies')
-    expect(translateFrom(source, 'pt-br', 'missing.path', [])).toBe('missing.path')
-  })
-
-  it('keeps active Portuguese plugin copy ahead of its English fallback', () => {
-    const source = (locale: string) => ({
-      group: { newTitle: locale === 'pt-br' ? 'Novo grupo de conversa' : 'New group chat' }
-    })
-
-    expect(translateFrom(source, 'pt-br', 'group.newTitle', [])).toBe('Novo grupo de conversa')
   })
 
   it('returns the key when no locale can resolve a path', () => {
