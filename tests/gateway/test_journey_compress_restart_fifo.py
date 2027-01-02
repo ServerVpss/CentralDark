@@ -1,11 +1,11 @@
 # #OBSERVACOES#
 # @owner: hermes-core / gateway (test fixture)
 # @doc_ref: CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md
-# @last_updated: 2027-01-02T12:48:54Z
+# @last_updated: 2027-01-02T13:21:23Z
 # @escopo: Fixture de compactacao e retomada FIFO apos reinicio, sem alteracao runtime.
-# @implementado: Calibra dados artificiais para preservar janela recente e compactar meio real.
+# @implementado: Calibra a janela artificial e informa uso proporcional ao conteudo, incluindo streaming.
 # @pendente: Jornada real graceful/crash no CI; socket AF_UNIX bloqueado na bancada.
-# @estado: 41/41 cenarios de janela e montagem; tail 5/5; 29 asserts intactos.
+# @estado: 123/123 cenarios SDK (comum, streaming com e sem usage); 29 asserts intactos.
 # @next_cursor: PR #2356; CI do HEAD final, sem merge antes de passar.
 """Journey: queued followers -> automatic compression -> gateway restart before drain.
 
@@ -66,13 +66,21 @@ class CompactingModel(BaseHTTPRequestHandler):
         reply = 'SUMMARY_RETAINED_FACTS' if body.get('model') == 'summary' else (
             'ACK_' + str(text)[:40] + (' ' + 'historical detail ' * repeats if str(text).startswith('PRESSURE_') else ''))
         message = {'role': 'assistant', 'content': reply}
+        # The test provider reports growing usage just as a real provider would.
+        # Constant usage anchors only the newest delta and hides accumulated pressure.
+        prompt_tokens = max(1, (len(wire) + 3) // 4)
+        completion_tokens = max(1, (len(reply) + 3) // 4)
+        usage = {'prompt_tokens': prompt_tokens, 'completion_tokens': completion_tokens,
+                 'total_tokens': prompt_tokens + completion_tokens}
         payload = json.dumps({'id': 'local', 'model': body.get('model'), 'choices': [
-            {'index': 0, 'message': message, 'finish_reason': 'stop'}],
-            'usage': {'prompt_tokens': 10, 'completion_tokens': 5, 'total_tokens': 15}}).encode()
+            {'index': 0, 'message': message, 'finish_reason': 'stop'}], 'usage': usage}).encode()
         kind = 'application/json'
         if body.get('stream'):
-            payload = ('data: ' + json.dumps({'id': 'local', 'choices': [
-                {'index': 0, 'delta': message, 'finish_reason': 'stop'}]}) + '\n\ndata: [DONE]\n\n').encode()
+            chunks = [{'id': 'local', 'model': body.get('model'), 'choices': [
+                {'index': 0, 'delta': message, 'finish_reason': 'stop'}]}]
+            if (body.get('stream_options') or {}).get('include_usage'):
+                chunks.append({'id': 'local', 'model': body.get('model'), 'choices': [], 'usage': usage})
+            payload = (''.join('data: ' + json.dumps(chunk) + '\n\n' for chunk in chunks) + 'data: [DONE]\n\n').encode()
             kind = 'text/event-stream'
         self._send(200, payload, kind)
 
