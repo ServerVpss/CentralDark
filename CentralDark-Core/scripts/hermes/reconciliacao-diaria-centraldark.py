@@ -232,11 +232,36 @@ class GitHub:
         except ValueError:
             raise Blocked("GH_INVALID_JSON") from None
 
+    def paginated_arrays(self, path):
+        # gh 2.45 supports --paginate but not --slurp. The native CLI emits
+        # consecutive complete JSON arrays; never treat invalid/missing pages
+        # as an empty PR list or a partially observed source.
+        result = self.run([self.gh, "api", path, "--paginate"])
+        if result["code"] != 0 or result.get("timeout"):
+            raise Blocked("GH_READ_FAILED")
+        source = result["out"]
+        decoder, pages, pos = json.JSONDecoder(), [], 0
+        while pos < len(source):
+            while pos < len(source) and source[pos] in " \t\r\n":
+                pos += 1
+            if pos == len(source):
+                break
+            try:
+                page, pos = decoder.raw_decode(source, pos)
+            except ValueError:
+                raise Blocked("GH_INVALID_JSON") from None
+            if not isinstance(page, list) or any(not isinstance(item, dict) for item in page):
+                raise Blocked("PR_LIST_UNPROVEN")
+            pages.append(page)
+        if not pages:
+            raise Blocked("PR_LIST_UNPROVEN")
+        return pages
+
     def snapshot(self):
         main = self.api(f"repos/{REPO}/commits/main").get("sha")
         if not valid_sha(main):
             raise Blocked("MAIN_SHA_UNPROVEN")
-        pages = self.api(f"repos/{REPO}/pulls?state=open&per_page=100", "--paginate", "--slurp")
+        pages = self.paginated_arrays(f"repos/{REPO}/pulls?state=open&per_page=100")
         if not isinstance(pages, list) or any(not isinstance(page, list) for page in pages):
             raise Blocked("PR_LIST_UNPROVEN")
         sources = []

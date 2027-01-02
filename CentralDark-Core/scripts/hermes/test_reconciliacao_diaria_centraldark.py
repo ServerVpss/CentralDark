@@ -294,6 +294,71 @@ class AdapterTests(unittest.TestCase):
             m.parse_receipt(receipt(protected=[{}]))
 
 
+class PaginationCompatibilityTests(unittest.TestCase):
+    def test_native_gh_paginate_single_multiple_and_explicit_empty_pages(self):
+        for output, expected in (
+            ("[]", [[]]),
+            ('[{"number":1}]', [[{"number": 1}]]),
+            ('[{"number":1}][{"number":2}]\n []\r\n', [[{"number": 1}], [{"number": 2}], []]),
+        ):
+            with self.subTest(output=output):
+                calls = []
+                def runner(argv, **kwargs):
+                    calls.append(argv)
+                    return {"code": 0, "timeout": False, "out": output, "err": ""}
+                self.assertEqual(m.GitHub(runner).paginated_arrays("pulls"), expected)
+                self.assertEqual(calls, [["gh", "api", "pulls", "--paginate"]])
+
+    def test_native_gh_paginate_rejects_absent_partial_nonarray_and_invalid_items(self):
+        for output, reason in (
+            ("", "PR_LIST_UNPROVEN"),
+            (" \r\n", "PR_LIST_UNPROVEN"),
+            ('[{"number":1}][', "GH_INVALID_JSON"),
+            ('[{"number":1}]unexpected', "GH_INVALID_JSON"),
+            ('[{"number":1}]{"message":"error"}', "PR_LIST_UNPROVEN"),
+            ("[1]", "PR_LIST_UNPROVEN"),
+        ):
+            with self.subTest(output=output):
+                def runner(argv, **kwargs):
+                    return {"code": 0, "timeout": False, "out": output, "err": ""}
+                with self.assertRaisesRegex(m.Blocked, reason):
+                    m.GitHub(runner).paginated_arrays("pulls")
+
+    def test_native_gh_paginate_failure_or_timeout_cannot_use_partial_output(self):
+        for code, timeout in ((1, False), (None, True), (0, True)):
+            with self.subTest(code=code, timeout=timeout):
+                def runner(argv, **kwargs):
+                    return {"code": code, "timeout": timeout, "out": '[{"number":1}]', "err": ""}
+                with self.assertRaisesRegex(m.Blocked, "GH_READ_FAILED"):
+                    m.GitHub(runner).paginated_arrays("pulls")
+
+    def test_snapshot_uses_native_paginate_and_retains_eligibility_and_main_reread(self):
+        calls = []
+        def pr(number, draft=False):
+            return {"number": number, "state": "open", "draft": draft,
+                    "head": {"ref": "branch", "sha": HEAD, "repo": {"full_name": m.REPO}},
+                    "base": {"ref": "main"}, "user": {"login": "segredounlock"},
+                    "mergeable": False, "mergeable_state": "dirty"}
+        def runner(argv, **kwargs):
+            calls.append(argv)
+            path = argv[2]
+            if path.endswith("/commits/main"):
+                output = json.dumps({"sha": MAIN})
+            elif "/pulls?" in path:
+                self.assertEqual(argv[3:], ["--paginate"])
+                output = json.dumps([pr(1001, draft=True)]) + "\n" + json.dumps([pr(1002)])
+            elif path.endswith("/pulls/1002"):
+                output = json.dumps(pr(1002))
+            else:
+                self.fail("unexpected or ineligible API call: " + path)
+            return {"code": 0, "timeout": False, "out": output, "err": ""}
+        observation = m.GitHub(runner).snapshot()
+        self.assertEqual(observation["main"], MAIN)
+        self.assertEqual([item["pr"] for item in observation["prs"]], [1002])
+        self.assertEqual(sum(call[2].endswith("/commits/main") for call in calls), 2)
+        self.assertEqual(len(calls), 4)
+
+
 class BoundaryTests(unittest.TestCase):
     def test_output_overrides_legacy_pipe_encoding_in_this_process(self):
         stdout_bytes, stderr_bytes = io.BytesIO(), io.BytesIO()
