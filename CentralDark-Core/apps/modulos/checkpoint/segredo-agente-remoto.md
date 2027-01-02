@@ -56,6 +56,15 @@ O candidato atual é a referência única desta missão e será mantido integral
 - Referência oficial: [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/src/remote-device/device.ts#L298-L315). Reusar builder existente, cache e verificador Tauri/NSIS. Sem substituir instalação atual; sem promoção definitiva antes do aceite humano.
 - Os recibos 65/54/5 e 59/59 do delta documental anterior permanecem como baseline histórico, não como hashes atuais dos arquivos funcionalmente modificados.
 
+### Resultado do empacotamento — 02/01/2027, 06h39 (Bahia)
+
+<!-- CD-SEGREDO-PACKAGE-20270102-1724057f -->
+- Processo RDC 6012: exit 0, PACKAGE_DONE. TypeScript, Vite, build Rust/Tauri, NSIS, identidade do executável (3 contraprovas do marcador), interface e animações do instalador, conteúdo incorporado e cópia final aprovados. 61 arquivos selados antes e conferidos depois do build, sem divergências no cone selado. Motor preservado com 2.710 arquivos verificados de 2.711 totais.
+- Entrega única: `F:/.tmp/segredo-installer-unified-20270102/dist/Segredo Agente Remoto_0.1.8_x64-setup.exe`, 43.241.472 bytes, SHA-256 `1724057fe45f143b7f2a9a227cae6b344ffac7090201db512cc8547903f0d162`. Recibo adjacente `.exe.receipt.json`, verificado em 2027-01-02T09:39:08.6038693Z. Estado INSTALLER_HOST_AND_NATIVE_PAYLOAD_VERIFIED_NOT_INSTALLED. Hash final reconferido diretamente.
+- Aplicativo interno: `SegredoAgenteRemoto.exe`, SHA-256 empacotado `65d8eb656ef0099587752de25b6d2814ce99c608db6d47e0b7bf317c52e9a940`. Nome oficial preservado, sem sufixos de teste. Motor com manifesto `8fa1acdbe03268749937a2bff39fc7c3004ad48ac7515fdfb8193d0a5b0eba35`.
+- Pacote anterior `237d693a...` preservado no rollback interno. Prévia Chrome PID 33112 permanece aberta. Solicitação de abertura da pasta enviada ao Explorer; leitura de volta da janela não confirmada. Nenhuma instalação ou substituição do aplicativo em uso.
+- Limites: instalador sem assinatura digital; instalação, funcionamento nativo e pareamento real aguardam os testes e aceite do CHEFE. Sem publicação do código candidato como produto definitivo. Não repetir o build deste artefato se suas dependências não mudarem.
+
 ### Roadmap ativo / checklist cumulativo
 
 | Etapa | Estado |
@@ -63,13 +72,13 @@ O candidato atual é a referência única desta missão e será mantido integral
 | Documentação, inventário, rastreabilidade e testes focais | APROVADO_LOCAL — 65/54/5; zero erros; 59/59 hashes reconferidos |
 | Revisão visual e testes do CHEFE | EM_ANDAMENTO / decisão final pendente |
 | Reconciliar arquivos de compilação ausentes e preservar funcionalidades anteriores | PENDENTE |
-| Empacotar o candidato atualizado pela receita existente | PENDENTE |
+| Empacotar o candidato atualizado pela receita existente | CONCLUIDO — recibo e SHA-256 final conferidos |
 | Instalar/testar no outro computador, vínculo e contraprova | PENDENTE |
 | Aceite final do CHEFE; consolidar candidato no owner, publicar e reler MAIN | PENDENTE |
 | Faxina dos temporários autorizados, só depois de preservação e aceite | PENDENTE |
 
-LAST_PASS: documentação e hashes conferidos; instalador anterior intacto.
-NEXT_CURSOR: preservar a bancada e seus recibos, continuar validação do CHEFE, sem substituir a instalação funcional nem promover candidato ainda não aceito.
+LAST_PASS: instalador atualizado empacotado, copiado e conferido; prévia e rollback preservados.
+NEXT_CURSOR: testar o instalador atualizado em outro computador, confirmar instalação, pareamento e execução autorizada; aguardar decisão do CHEFE.
 FIXED_POINT: PENDENTE (produto). Este checkpoint não declara integração, instalação, release novo ou aceitação humana.
 
 ### Histórico preservado
