@@ -16,7 +16,12 @@ export function BrandMark({ className, ...props }: React.ComponentProps<'span'>)
             <circle cx="16" cy="16" r="11.8" />
             <path d="M16 1.8V6M16 26V30.2M1.8 16H6M26 16H30.2" strokeLinecap="round" />
           </g>
-          <path className="centraldark-rov-lid" d="M5.2 16c5.7-7 15.9-7 21.6 0-5.7 7-15.9 7-21.6 0Z" stroke="currentColor" strokeWidth={1.35} />
+          <path
+            className="centraldark-rov-lid"
+            d="M5.2 16c5.7-7 15.9-7 21.6 0-5.7 7-15.9 7-21.6 0Z"
+            stroke="currentColor"
+            strokeWidth={1.35}
+          />
           <g className="centraldark-rov-gaze">
             <circle cx="16" cy="16" r="4.1" stroke="currentColor" strokeWidth={1.35} />
             <circle cx="16" cy="16" fill="currentColor" r="1.65" />

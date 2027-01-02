@@ -40,9 +40,12 @@ export const GROUP_SURFACE_PT_BR = {
     mentionBot: 'Bot nesta conversa em grupo',
     mentionEveryone: 'Todos na conversa em grupo',
     mentionUser: 'Você — a conversa em grupo está aguardando uma pessoa',
-    createDesc: max => `Escolha de 2 a ${max} bots. A participação local é sincronizada pelo perfil de cada bot; para bots de outros computadores, ela é salva apenas nesta conversa em grupo.`,
-    manageMembersDesc: (max, group) => `Escolha de 2 a ${max} bots para “${group}”. A conversa em grupo, seu histórico e as sessões dos membros são mantidos.`,
-    deleteDesc: group => `Isso remove “${group}” dos seus bots e limpa o histórico compartilhado da conversa em grupo. Os bots e suas conversas individuais são mantidos.`,
+    createDesc: max =>
+      `Escolha de 2 a ${max} bots. A participação local é sincronizada pelo perfil de cada bot; para bots de outros computadores, ela é salva apenas nesta conversa em grupo.`,
+    manageMembersDesc: (max, group) =>
+      `Escolha de 2 a ${max} bots para “${group}”. A conversa em grupo, seu histórico e as sessões dos membros são mantidos.`,
+    deleteDesc: group =>
+      `Isso remove “${group}” dos seus bots e limpa o histórico compartilhado da conversa em grupo. Os bots e suas conversas individuais são mantidos.`,
     memberSizeError: max => `Uma conversa em grupo precisa de 2 a ${max} bots`,
     manageMembers: 'Gerenciar membros',
     remoteMemberLocked: 'Em outro gateway · mantido nesta conversa em grupo',
@@ -59,7 +62,8 @@ export const GROUP_SURFACE_PT_BR = {
     noSeatableBots: 'Nenhum dos seus bots pode entrar em uma conversa em grupo aqui ainda:',
     cannotJoinHere: 'Estes bots não podem entrar em uma conversa em grupo aqui:',
     nonePicked: 'Nenhum bot escolhido ainda',
-    unseatableHere: 'este gateway não o inclui em conversas em grupo — ele não é atendido aqui ou está sendo desativado',
+    unseatableHere:
+      'este gateway não o inclui em conversas em grupo — ele não é atendido aqui ou está sendo desativado',
     startInComposer: () => 'Novas conversas em grupo começam no campo de mensagem do grupo.',
     memberAdded: (bot, group) => `${bot} adicionado a “${group}”`,
     memberRemoved: (bot, group) => `${bot} removido de “${group}”`,
@@ -68,30 +72,37 @@ export const GROUP_SURFACE_PT_BR = {
     created: (group, count) => `“${group}” criado com ${count} bot${count === 1 ? '' : 's'}`,
     memberGroups: groups => `em ${groups}`,
     createAction: 'Criar grupo',
-    browserCommentsAdded: (count, group) => `${count} comentário${count === 1 ? '' : 's'} do navegador ${count === 1 ? 'adicionado' : 'adicionados'} a ${group}. Revise o rascunho do novo tópico antes de enviar.`,
+    browserCommentsAdded: (count, group) =>
+      `${count} comentário${count === 1 ? '' : 's'} do navegador ${count === 1 ? 'adicionado' : 'adicionados'} a ${group}. Revise o rascunho do novo tópico antes de enviar.`,
     memberCount: count => `${count} bot${count === 1 ? '' : 's'}`,
-    allHeldStatus: count => count === 1 ? 'O bot está pausado' : `Todos os ${count} bots estão pausados`,
+    allHeldStatus: count => (count === 1 ? 'O bot está pausado' : `Todos os ${count} bots estão pausados`),
     availableCount: (available, total) => `${available} de ${total} disponíveis`,
     disbandDescPrefix: 'Isso remove o grupo ',
-    disbandDescSuffix: count => ` de seus ${count} bot${count === 1 ? '' : 's'} e limpa o histórico compartilhado da conversa em grupo. ${count === 1 ? 'O bot e suas sessões por grupo são mantidos.' : 'Os bots e suas sessões por grupo são mantidos.'}`,
+    disbandDescSuffix: count =>
+      ` de seus ${count} bot${count === 1 ? '' : 's'} e limpa o histórico compartilhado da conversa em grupo. ${count === 1 ? 'O bot e suas sessões por grupo são mantidos.' : 'Os bots e suas sessões por grupo são mantidos.'}`,
     pinGroup: 'Fixar no topo',
     unpinGroup: 'Desafixar',
     groupPinned: group => `${group} fixado no topo`,
     groupUnpinned: group => `${group} desafixado`,
     newTitle: 'Novo grupo de conversa',
-    manageDesc: 'Um bot pode participar de várias conversas em grupo. As participações são sincronizadas em todas as máquinas.',
+    manageDesc:
+      'Um bot pode participar de várias conversas em grupo. As participações são sincronizadas em todas as máquinas.',
     manageTitle: 'Gerenciar grupos',
     settingsTitle: 'Configurações do grupo',
     settingsDesc: 'Renomeie o grupo ou defina uma imagem para ele. Os membros e o histórico são mantidos.',
     nameLabel: 'Nome do grupo',
     holdDetection: 'Detectar pedidos de parada',
-    holdDetectionHint: 'Permitir que mensagens da conversa em grupo pausem os membros mencionados até que sejam mencionados novamente.',
+    holdDetectionHint:
+      'Permitir que mensagens da conversa em grupo pausem os membros mencionados até que sejam mencionados novamente.',
     compressHistory: 'Compactar histórico',
-    compressHistoryHint: member => `Compactar o histórico oculto de ${member} na conversa em grupo para evitar falhas com respostas vazias`,
+    compressHistoryHint: member =>
+      `Compactar o histórico oculto de ${member} na conversa em grupo para evitar falhas com respostas vazias`,
     compressing: member => `Compactando o histórico de ${member} na conversa em grupo…`,
-    compressDone: (member, compressed, detail) => `${compressed} ${compressed === 1 ? 'sessão de conversa em grupo compactada' : 'sessões de conversa em grupo compactadas'} para ${member}${detail ? ` — ${detail}` : ''}`,
+    compressDone: (member, compressed, detail) =>
+      `${compressed} ${compressed === 1 ? 'sessão de conversa em grupo compactada' : 'sessões de conversa em grupo compactadas'} para ${member}${detail ? ` — ${detail}` : ''}`,
     compressNothing: member => `Nada para compactar para ${member} — ainda não há sessão de conversa em grupo`,
-    compressFailed: (member, error) => `Não foi possível compactar o histórico de ${member} na conversa em grupo: ${error}`,
+    compressFailed: (member, error) =>
+      `Não foi possível compactar o histórico de ${member} na conversa em grupo: ${error}`,
     searchToAdd: 'Buscar bots para adicionar',
     searchToAddPlaceholder: 'Buscar bots para adicionar…',
     removeFromSelection: 'Remover da seleção',
@@ -99,7 +110,8 @@ export const GROUP_SURFACE_PT_BR = {
     deleteTitle: 'Excluir a conversa em grupo?',
     deleteAction: 'Excluir',
     composerPlaceholder: 'Escreva uma mensagem — todos os bots desta conversa em grupo a veem.',
-    slashCommandsUnsupported: 'Comandos com barra não são aceitos em conversas em grupo. Abra uma conversa individual com um bot para usá-los.',
+    slashCommandsUnsupported:
+      'Comandos com barra não são aceitos em conversas em grupo. Abra uma conversa individual com um bot para usá-los.',
     attachHint: 'Anexar arquivos — todos os bots que responderem os veem',
     newThread: 'Novo tópico',
     reply: 'Responder',
@@ -117,7 +129,8 @@ export const GROUP_SURFACE_PT_BR = {
     heldMembersStatus: members => `Pausados: ${members}`,
     holdReleaseHint: 'Mencione um bot pausado ou envie @all resume para retomá-lo.',
     needsYourInput: 'Um bot desta conversa em grupo precisa da sua resposta',
-    noMembersToSend: group => `${group} não tem membros para receber mensagens — adicione um bot ou reabra a conversa em grupo se os membros ainda estiverem carregando.`,
+    noMembersToSend: group =>
+      `${group} não tem membros para receber mensagens — adicione um bot ou reabra a conversa em grupo se os membros ainda estiverem carregando.`,
     pictureGenerationFailed: 'Falha ao gerar a imagem do grupo',
     nameTaken: name => `Já existe um grupo chamado “${name}”.`,
     you: 'Você',

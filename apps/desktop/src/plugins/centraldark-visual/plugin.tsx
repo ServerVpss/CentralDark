@@ -6,7 +6,6 @@ import {
   bundledPtBrMessages,
   type HermesPlugin,
   host,
-
   type RouteContribution,
   ROUTES_AREA,
   SIDEBAR_NAV_AREA,
@@ -50,29 +49,111 @@ const plugin: HermesPlugin = {
       }
     })
     ctx.registerMany([
-      { id: 'jarvis-page', area: ROUTES_AREA, title: 'SEGREDO AGENTE/JARVIS', data: { path: '/centraldark-jarvis' } satisfies RouteContribution, render: () => <JarvisPage /> },
-      { id: 'jarvis-nav', area: SIDEBAR_NAV_AREA, order: 19, data: { codicon: 'comment-discussion', label: 'SEGREDO AGENTE/JARVIS', path: '/centraldark-jarvis' } satisfies SidebarNavContribution },
-      ...sectorDestinations.flatMap(({id,title},index)=>{
-        const path='/centraldark-preview/'+id
+      {
+        id: 'jarvis-page',
+        area: ROUTES_AREA,
+        title: 'SEGREDO AGENTE/JARVIS',
+        data: { path: '/centraldark-jarvis' } satisfies RouteContribution,
+        render: () => <JarvisPage />
+      },
+      {
+        id: 'jarvis-nav',
+        area: SIDEBAR_NAV_AREA,
+        order: 19,
+        data: {
+          codicon: 'comment-discussion',
+          label: 'SEGREDO AGENTE/JARVIS',
+          path: '/centraldark-jarvis'
+        } satisfies SidebarNavContribution
+      },
+      ...sectorDestinations.flatMap(({ id, title }, index) => {
+        const path = '/centraldark-preview/' + id
         return [
-          { id:'sector-'+id, area:ROUTES_AREA, title, data:{path} satisfies RouteContribution,render:()=> <ReferenceSectorPage id={id}/> },
-          { id:'sector-nav-'+id, area:SIDEBAR_NAV_AREA, order:100+index, data:{codicon:"eye",label:title,path} satisfies SidebarNavContribution }
+          {
+            id: 'sector-' + id,
+            area: ROUTES_AREA,
+            title,
+            data: { path } satisfies RouteContribution,
+            render: () => <ReferenceSectorPage id={id} />
+          },
+          {
+            id: 'sector-nav-' + id,
+            area: SIDEBAR_NAV_AREA,
+            order: 100 + index,
+            data: { codicon: 'eye', label: title, path } satisfies SidebarNavContribution
+          }
         ]
       }),
-      ...([
-        ['overview','Visão geral','/centraldark-visao-geral'],
-        ['compare','Comparar','/centraldark-comparar'],
-        ['register','Registros','/centraldark-historico'],
-        ['queue','O que falta','/centraldark-o-que-falta']
-      ] as const).flatMap(([page,title,path], index) => [
-        { id: 'followup-' + page, area: ROUTES_AREA, title, data: { path } satisfies RouteContribution, render: () => <FollowupReferencePage page={page} /> },
-        { id: 'followup-nav-' + page, area: SIDEBAR_NAV_AREA, order: 22 + index, data: { codicon: "history", label: title, path } satisfies SidebarNavContribution }
+      ...(
+        [
+          ['overview', 'Visão geral', '/centraldark-visao-geral'],
+          ['compare', 'Comparar', '/centraldark-comparar'],
+          ['register', 'Registros', '/centraldark-historico'],
+          ['queue', 'O que falta', '/centraldark-o-que-falta']
+        ] as const
+      ).flatMap(([page, title, path], index) => [
+        {
+          id: 'followup-' + page,
+          area: ROUTES_AREA,
+          title,
+          data: { path } satisfies RouteContribution,
+          render: () => <FollowupReferencePage page={page} />
+        },
+        {
+          id: 'followup-nav-' + page,
+          area: SIDEBAR_NAV_AREA,
+          order: 22 + index,
+          data: { codicon: 'history', label: title, path } satisfies SidebarNavContribution
+        }
       ]),
-      { id: 'page', area: ROUTES_AREA, title: 'Sala de Controle', data: { path: '/sala-de-controle' } satisfies RouteContribution, render: () => <BridgePage onOpenLibrary={() => host.navigate('/artifacts?tab=rov')} onOpenOs={() => host.navigate('/')} onOpenRecords={() => host.navigate('/centraldark-registros')} onOpenSupport={() => host.navigate('/centraldark-atendimento')} /> },
-      { id: 'support', area: ROUTES_AREA, title: 'Dispositivos e atendimento', data: { path: '/centraldark-atendimento' } satisfies RouteContribution, render: () => <SupportPage /> },
-      { id: 'records', area: ROUTES_AREA, title: 'Missões e registros', data: { path: '/centraldark-registros' } satisfies RouteContribution, render: () => <HistoricalRecordsPage /> },
-      { id: 'nav', area: SIDEBAR_NAV_AREA, order: 20, data: { codicon: 'eye', label: 'CENTRALDARK AGENTE', path: '/sala-de-controle' } satisfies SidebarNavContribution },
-      { id: 'records-nav', area: SIDEBAR_NAV_AREA, order: 21, data: { codicon: 'history', label: 'Registros', path: '/centraldark-registros' } satisfies SidebarNavContribution }
+      {
+        id: 'page',
+        area: ROUTES_AREA,
+        title: 'Sala de Controle',
+        data: { path: '/sala-de-controle' } satisfies RouteContribution,
+        render: () => (
+          <BridgePage
+            onOpenLibrary={() => host.navigate('/artifacts?tab=rov')}
+            onOpenOs={() => host.navigate('/')}
+            onOpenRecords={() => host.navigate('/centraldark-registros')}
+            onOpenSupport={() => host.navigate('/centraldark-atendimento')}
+          />
+        )
+      },
+      {
+        id: 'support',
+        area: ROUTES_AREA,
+        title: 'Dispositivos e atendimento',
+        data: { path: '/centraldark-atendimento' } satisfies RouteContribution,
+        render: () => <SupportPage />
+      },
+      {
+        id: 'records',
+        area: ROUTES_AREA,
+        title: 'Missões e registros',
+        data: { path: '/centraldark-registros' } satisfies RouteContribution,
+        render: () => <HistoricalRecordsPage />
+      },
+      {
+        id: 'nav',
+        area: SIDEBAR_NAV_AREA,
+        order: 20,
+        data: {
+          codicon: 'eye',
+          label: 'CENTRALDARK AGENTE',
+          path: '/sala-de-controle'
+        } satisfies SidebarNavContribution
+      },
+      {
+        id: 'records-nav',
+        area: SIDEBAR_NAV_AREA,
+        order: 21,
+        data: {
+          codicon: 'history',
+          label: 'Registros',
+          path: '/centraldark-registros'
+        } satisfies SidebarNavContribution
+      }
     ])
   }
 }

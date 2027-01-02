@@ -11,7 +11,18 @@ import { ErrorIcon } from '@/components/ui/error-state'
 import { PixelIcon } from '@/components/ui/pixel-icon'
 import { SquareAlertIcon } from '@/components/ui/square-alert'
 import { ToolIcon } from '@/components/ui/tool-icon'
-import { AlertCircle, AlertTriangle, ArrowBarToLeft, Bookmark, BookmarkFilled, Plus, Settings, Square, Zap, ZapFilled } from '@/lib/icons'
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowBarToLeft,
+  Bookmark,
+  BookmarkFilled,
+  Plus,
+  Settings,
+  Square,
+  Zap,
+  ZapFilled
+} from '@/lib/icons'
 import { $shellChoice } from '@/store/shell-variant'
 
 import { CODICON_PIXEL, RTL_MIRRORED } from './pixel-icons'
@@ -151,7 +162,9 @@ describe('pixel icon mapping', () => {
     expect(css).toContain('animation: cd-alert-core 4.9s cubic-bezier(.25,.6,.3,1) infinite')
     expect(css).toContain('animation: cd-alert-burst 4.9s infinite')
     expect(css).toContain('17% { transform: scale(.82,1.25) rotate(-5deg); }')
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*svg\[data-cd-alert\] > \[data-cd-alert-core\],\s*svg\[data-cd-alert\] > \[data-cd-alert-burst\] \{ animation: none; \}/)
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*\{\s*svg\[data-cd-alert\] > \[data-cd-alert-core\],\s*svg\[data-cd-alert\] > \[data-cd-alert-burst\] \{ animation: none; \}/
+    )
   })
 
   it('maps every codicon the app renders (or keeps its classic glyph on purpose)', () => {

@@ -5,25 +5,42 @@ import { BridgePage } from './bridge-page'
 import { parseSystemStats, systemStatsRows } from './system-stats'
 
 beforeAll(() => {
-  Object.defineProperty(window, 'matchMedia', { configurable: true, value: () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }) })
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: () => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })
+  })
 })
 
 describe('local system stats presentation', () => {
   it('keeps zero and partial fields without inventing disks or GPU', () => {
     expect(systemStatsRows(parseSystemStats({ cpu_percent: 0, memory: { percent: 0 }, uptime_seconds: 0 }))).toEqual([
-      ['CPU', '0%', 0], ['Memória RAM', '0%', 0], ['Sistema · tempo ligado', '0 h']
+      ['CPU', '0%', 0],
+      ['Memória RAM', '0%', 0],
+      ['Sistema · tempo ligado', '0 h']
     ])
     expect(systemStatsRows(parseSystemStats({}))).toEqual([])
     expect(() => parseSystemStats(null)).toThrow()
-    expect(systemStatsRows(parseSystemStats({ memory: { used: 2 ** 30 }, disk: { total: 2 ** 30, percent: 300 } }))).toEqual([
-      ['Memória RAM', '1 GiB usados', undefined], ['Disco HERMES_HOME', '1 GiB total', undefined]
+    expect(
+      systemStatsRows(parseSystemStats({ memory: { used: 2 ** 30 }, disk: { total: 2 ** 30, percent: 300 } }))
+    ).toEqual([
+      ['Memória RAM', '1 GiB usados', undefined],
+      ['Disco HERMES_HOME', '1 GiB total', undefined]
     ])
-    expect(systemStatsRows(parseSystemStats({ memory: { used: 1.5 * 2 ** 30 } }))).toEqual([['Memória RAM', '1,5 GiB usados', undefined]])
-    expect(parseSystemStats({ hostname: { fake: true }, platform: ['fake'], os: 7, os_release: false })).toMatchObject({ hostname: undefined, platform: undefined, os: undefined, os_release: undefined })
+    expect(systemStatsRows(parseSystemStats({ memory: { used: 1.5 * 2 ** 30 } }))).toEqual([
+      ['Memória RAM', '1,5 GiB usados', undefined]
+    ])
+    expect(parseSystemStats({ hostname: { fake: true }, platform: ['fake'], os: 7, os_release: false })).toMatchObject({
+      hostname: undefined,
+      platform: undefined,
+      os: undefined,
+      os_release: undefined
+    })
   })
 
   it('renders invalid identity fields without crashing the card', async () => {
-    render(<BridgePage readStats={() => Promise.resolve({ hostname: { fake: true }, platform: ['fake'], cpu_percent: 0 })} />)
+    render(
+      <BridgePage readStats={() => Promise.resolve({ hostname: { fake: true }, platform: ['fake'], cpu_percent: 0 })} />
+    )
     expect(await screen.findByText('0%')).toBeTruthy()
     expect(screen.getByText('Identidade não verificada')).toBeTruthy()
   })
@@ -39,7 +56,12 @@ describe('local system stats presentation', () => {
 
   it('ignores a response from an unmounted page', async () => {
     let resolve!: (value: unknown) => void
-    const readStats = vi.fn(() => new Promise<unknown>(done => { resolve = done }))
+    const readStats = vi.fn(
+      () =>
+        new Promise<unknown>(done => {
+          resolve = done
+        })
+    )
     const first = render(<BridgePage readStats={readStats} />)
     await waitFor(() => expect(readStats).toHaveBeenCalledTimes(1))
     first.unmount()
@@ -51,7 +73,9 @@ describe('local system stats presentation', () => {
   })
 
   it('opens only explicitly bound native destinations and preserves authorization gates', () => {
-    const onOpenOs = vi.fn(), onOpenLibrary = vi.fn(), onOpenRecords = vi.fn()
+    const onOpenOs = vi.fn(),
+      onOpenLibrary = vi.fn(),
+      onOpenRecords = vi.fn()
     render(<BridgePage onOpenLibrary={onOpenLibrary} onOpenOs={onOpenOs} onOpenRecords={onOpenRecords} />)
     fireEvent.click(screen.getByRole('button', { name: /Abrir CENTRALDARK/ }))
     fireEvent.click(screen.getByRole('button', { name: /Catálogo e receitas/ }))
@@ -74,5 +98,4 @@ describe('local system stats presentation', () => {
     fireEvent.click(gpu)
     expect(gpu.getAttribute('aria-expanded')).toBe('false')
   })
-
 })

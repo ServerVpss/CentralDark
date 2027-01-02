@@ -5,7 +5,12 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n'
 import { getAudioContext } from '@/lib/audio-context'
-import { COMPLETION_SOUND_VARIANTS, completionSoundMasterGain, playCompletionSound, previewCompletionSound } from '@/lib/completion-sound'
+import {
+  COMPLETION_SOUND_VARIANTS,
+  completionSoundMasterGain,
+  playCompletionSound,
+  previewCompletionSound
+} from '@/lib/completion-sound'
 import { startThinkingSound, stopThinkingSound } from '@/lib/thinking-sound'
 import { playWakeSound } from '@/lib/wake-sound'
 import {
@@ -180,10 +185,47 @@ it('previews the volume only for keys that actually moved the slider', () => {
   expect(audio).not.toHaveBeenCalled()
 })
 
-
 it.each<{ locale: 'en' | 'pt-br'; names: string[] }>([
-  { locale: 'en', names: ["None", "Two-note comfort", "Glass ping", "Soft marimba", "Tri-tone message", "Airy whoosh", "Discovery cluster", "Systems online", "IBM terminal", "Modem chirp", "Wind chimes", "Singing bowl", "Harp lift", "Sonar ping", "Music box"] },
-  { locale: 'pt-br', names: ["Sem som", "Conforto em duas notas", "Toque de vidro", "Marimba suave", "Mensagem de três tons", "Sopro suave", "Acorde de descoberta", "Sistemas conectados", "Terminal IBM", "Sinal de modem", "Sinos de vento", "Tigela sonora", "Harpa ascendente", "Sinal de sonar", "Caixa de música"] }
+  {
+    locale: 'en',
+    names: [
+      'None',
+      'Two-note comfort',
+      'Glass ping',
+      'Soft marimba',
+      'Tri-tone message',
+      'Airy whoosh',
+      'Discovery cluster',
+      'Systems online',
+      'IBM terminal',
+      'Modem chirp',
+      'Wind chimes',
+      'Singing bowl',
+      'Harp lift',
+      'Sonar ping',
+      'Music box'
+    ]
+  },
+  {
+    locale: 'pt-br',
+    names: [
+      'Sem som',
+      'Conforto em duas notas',
+      'Toque de vidro',
+      'Marimba suave',
+      'Mensagem de três tons',
+      'Sopro suave',
+      'Acorde de descoberta',
+      'Sistemas conectados',
+      'Terminal IBM',
+      'Sinal de modem',
+      'Sinos de vento',
+      'Tigela sonora',
+      'Harpa ascendente',
+      'Sinal de sonar',
+      'Caixa de música'
+    ]
+  }
 ])('shows every native sound label in $locale while preserving its identity and audio owner', ({ locale, names }) => {
   const before = COMPLETION_SOUND_VARIANTS.map(({ id, name, play }) => ({ id, name, play }))
   renderSounds(locale)

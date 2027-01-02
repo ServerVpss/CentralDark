@@ -359,7 +359,7 @@ export function completeMcpOAuth(options: CompleteOptions): Promise<McpOAuthFlow
   const scope = capabilityScoped(options.profile)
   // For remote gateways (non-local connection), use the gateway-hosted flow with public callback URL
   // which works with providers that don't accept loopback redirect URIs. Local connection uses native bridge.
-  return (isBrowserHostedDesktop() || scope.connectionId !== 'local')
+  return isBrowserHostedDesktop() || scope.connectionId !== 'local'
     ? completeMcpBrowserOAuth(options)
     : completeMcpDesktopOAuth(options)
 }

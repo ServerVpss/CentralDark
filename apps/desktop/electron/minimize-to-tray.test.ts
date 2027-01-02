@@ -290,8 +290,9 @@ test('opt-in minimize and primary Close preserve windows while explicit Quit sti
   main.restore()
   await native.ipc.get('hermes:minimize-to-tray:set')!(null, true)
   expect(native.trays[0].tooltip).toBe('CENTRAL DARK')
-  expect(native.trays[0].menu.filter((item: { label?: string }) => item.label).map((item: { label: string }) => item.label))
-    .toEqual(['Abrir CENTRAL DARK', 'Sair do CENTRAL DARK'])
+  expect(
+    native.trays[0].menu.filter((item: { label?: string }) => item.label).map((item: { label: string }) => item.label)
+  ).toEqual(['Abrir CENTRAL DARK', 'Sair do CENTRAL DARK'])
   expect(native.ipc.get('hermes:minimize-to-tray:get')!()).toEqual({ enabled: true, available: true })
   main.minimize()
   await flushDeferredHide()

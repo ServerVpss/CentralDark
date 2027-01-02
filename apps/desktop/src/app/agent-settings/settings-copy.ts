@@ -671,8 +671,9 @@ const editorCopy = (locale: keyof typeof copy) => ({
 
 export const agentSettingsEditorCopy = redesignCopy(
   'agentSettingsEditor',
-  Object.fromEntries((Object.keys(copy) as (keyof typeof copy)[]).map(locale => [locale, editorCopy(locale)])) as InlineCopyDictionary<ReturnType<typeof editorCopy>
-  >
+  Object.fromEntries(
+    (Object.keys(copy) as (keyof typeof copy)[]).map(locale => [locale, editorCopy(locale)])
+  ) as InlineCopyDictionary<ReturnType<typeof editorCopy>>
 )
 
 export function useAgentSettingsEditorCopy() {

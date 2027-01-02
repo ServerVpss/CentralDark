@@ -12,7 +12,12 @@ import { LOCAL_MACHINE_LABEL } from '@/lib/machine-label'
 import { $backendUpdateWait } from '@/store/backend-update-wait'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { type MachineState, useMachineState } from '@/store/machine-status'
-import { $machineVersions, isCloudMachineRow, machineVersionFrom, refreshMachineVersions } from '@/store/machine-versions'
+import {
+  $machineVersions,
+  isCloudMachineRow,
+  machineVersionFrom,
+  refreshMachineVersions
+} from '@/store/machine-versions'
 import {
   $backendUpdateStatus,
   $backendUpdateStatusScope,

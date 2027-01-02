@@ -7,7 +7,7 @@ export const RELEASE_SOURCES = [
   { name: 'OpenBot oficial', repo: 'nightly-labs/openbot', kind: 'upstream' }
 ] as const
 
-export type ReleaseSource = typeof RELEASE_SOURCES[number]
+export type ReleaseSource = (typeof RELEASE_SOURCES)[number]
 export interface ReleaseItem {
   tag: string
   prerelease: boolean
@@ -20,21 +20,34 @@ export interface ReleaseResult {
   releases: ReleaseItem[]
 }
 export function parseReleases(value: unknown): ReleaseItem[] {
-  if (!Array.isArray(value)) {throw new Error('Invalid release list')}
+  if (!Array.isArray(value)) {
+    throw new Error('Invalid release list')
+  }
   return value.flatMap((entry: unknown): ReleaseItem[] => {
-    if (!entry || typeof entry !== 'object') {throw new Error('Invalid release')}
+    if (!entry || typeof entry !== 'object') {
+      throw new Error('Invalid release')
+    }
     const row = entry as Record<string, unknown>
-    if (row['draft'] === true) {return []}
-    if (row['draft'] !== false || typeof row['tag_name'] !== 'string' || !row['tag_name'].trim()
-      || typeof row['prerelease'] !== 'boolean' || !Array.isArray(row['assets'])) {
+    if (row['draft'] === true) {
+      return []
+    }
+    if (
+      row['draft'] !== false ||
+      typeof row['tag_name'] !== 'string' ||
+      !row['tag_name'].trim() ||
+      typeof row['prerelease'] !== 'boolean' ||
+      !Array.isArray(row['assets'])
+    ) {
       throw new Error('Invalid release metadata')
     }
-    return [{
-      tag: row['tag_name'],
-      prerelease: row['prerelease'],
-      publishedAt: typeof row['published_at'] === 'string' ? row['published_at'] : null,
-      assets: row['assets'].length
-    }]
+    return [
+      {
+        tag: row['tag_name'],
+        prerelease: row['prerelease'],
+        publishedAt: typeof row['published_at'] === 'string' ? row['published_at'] : null,
+        assets: row['assets'].length
+      }
+    ]
   })
 }
 /** One recent publication per source, stable when present. Own releases lead;
@@ -44,13 +57,19 @@ export function selectLauncherNews(rows: readonly ReleaseResult[]) {
     const value = Date.parse(item.publishedAt ?? '')
     return Number.isFinite(value) ? value : 0
   }
-  return rows.flatMap(row => {
-    if (row.status !== 'available') {return []}
-    const sorted = [...row.releases].sort((a, b) => time(b) - time(a))
-    const item = sorted.find(release => !release.prerelease) ?? sorted[0]
-    return item ? [{ source: row.source, item }] : []
-  }).sort((a, b) => Number(a.source.kind === 'upstream') - Number(b.source.kind === 'upstream')
-    || time(b.item) - time(a.item))
+  return rows
+    .flatMap(row => {
+      if (row.status !== 'available') {
+        return []
+      }
+      const sorted = [...row.releases].sort((a, b) => time(b) - time(a))
+      const item = sorted.find(release => !release.prerelease) ?? sorted[0]
+      return item ? [{ source: row.source, item }] : []
+    })
+    .sort(
+      (a, b) =>
+        Number(a.source.kind === 'upstream') - Number(b.source.kind === 'upstream') || time(b.item) - time(a.item)
+    )
 }
 
 /** Detect newly published stable releases after a first successful observation.
@@ -60,14 +79,20 @@ export function observeReleaseNews(rows: readonly ReleaseResult[], previous: Rel
   const baseline = new Map(previous)
   const news: ReturnType<typeof selectLauncherNews> = []
   for (const entry of selectLauncherNews(rows)) {
-    if (entry.item.prerelease) {continue}
+    if (entry.item.prerelease) {
+      continue
+    }
     const publishedAt = Date.parse(entry.item.publishedAt ?? '')
-    if (!Number.isFinite(publishedAt)) {continue}
+    if (!Number.isFinite(publishedAt)) {
+      continue
+    }
     const key = entry.source.repo
     const old = baseline.get(key)
     if (!old || publishedAt > old.publishedAt) {
       baseline.set(key, { tag: entry.item.tag, publishedAt })
-      if (old && old.tag !== entry.item.tag) {news.push(entry)}
+      if (old && old.tag !== entry.item.tag) {
+        news.push(entry)
+      }
     }
   }
   return { baseline, news }
@@ -85,17 +110,33 @@ export interface InstalledComponent {
 }
 
 /** Numeric stable version relation only. Never equates version strings with commits or approval. */
-export function comparePublishedVersion(installed: string | null, published: string): 'newer' | 'same' | 'older' | 'unknown' {
+export function comparePublishedVersion(
+  installed: string | null,
+  published: string
+): 'newer' | 'same' | 'older' | 'unknown' {
   const parse = (value: string | null) => {
-    if (!value || value.length > 128 || !/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {return null}
-    return value.replace(/^v/, '').split('.').map(part => BigInt(part))
+    if (!value || value.length > 128 || !/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value)) {
+      return null
+    }
+    return value
+      .replace(/^v/, '')
+      .split('.')
+      .map(part => BigInt(part))
   }
-  const local = parse(installed), remote = parse(published)
-  if (!local || !remote) {return 'unknown'}
+  const local = parse(installed),
+    remote = parse(published)
+  if (!local || !remote) {
+    return 'unknown'
+  }
   for (let i = 0; i < 3; i++) {
-    const a = local[i], b = remote[i]
-    if (a === undefined || b === undefined) {return 'unknown'}
-    if (a !== b) {return b > a ? 'newer' : 'older'}
+    const a = local[i],
+      b = remote[i]
+    if (a === undefined || b === undefined) {
+      return 'unknown'
+    }
+    if (a !== b) {
+      return b > a ? 'newer' : 'older'
+    }
   }
   return 'same'
 }
@@ -104,11 +145,24 @@ export function comparePublishedVersion(installed: string | null, published: str
  * The Bot fork has issues disabled, so all review drafts use the OS issue ledger.
  * A subsequent PR belongs in the target fork, not in the upstream repository. */
 export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
-  if (source.kind !== 'upstream') {return null}
-  const destination = source.repo === 'NousResearch/hermes-agent' ? 'ServerVpss/CentralDark'
-    : source.repo === 'nightly-labs/openbot' ? 'ServerVpss/Centraldark-OS-Bot' : null
-  if (!destination || item.tag.length > 128 || !/^[A-Za-z0-9][A-Za-z0-9._+/-]*$/.test(item.tag)
-    || item.tag.includes('..') || item.tag.endsWith('/')) {return null}
+  if (source.kind !== 'upstream') {
+    return null
+  }
+  const destination =
+    source.repo === 'NousResearch/hermes-agent'
+      ? 'ServerVpss/CentralDark'
+      : source.repo === 'nightly-labs/openbot'
+        ? 'ServerVpss/Centraldark-OS-Bot'
+        : null
+  if (
+    !destination ||
+    item.tag.length > 128 ||
+    !/^[A-Za-z0-9][A-Za-z0-9._+/-]*$/.test(item.tag) ||
+    item.tag.includes('..') ||
+    item.tag.endsWith('/')
+  ) {
+    return null
+  }
   const ledger = 'https://github.com/ServerVpss/CentralDark/issues'
   const sourceRelease = 'https://github.com/' + source.repo + '/releases/tag/' + encodeURIComponent(item.tag)
   const title = '[Upstream] ' + source.repo + ' @ ' + item.tag
@@ -127,7 +181,7 @@ export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
     '- Reutilizar owner e PR existente quando aplicável.',
     '- Identificar dependências e impacto nas personalizações CentralDark.',
     '- Provar os testes, contraprova e readback antes de promover.',
-    '- Registrar PR do fork e SHA aprovados. Nenhum update automático.',
+    '- Registrar PR do fork e SHA aprovados. Nenhum update automático.'
   ].join('\n')
   const issueQuery = new URLSearchParams({ q: 'is:issue in:title "' + title + '"' })
   const prQuery = new URLSearchParams({ q: 'is:pr "' + item.tag + '"' })
@@ -136,6 +190,6 @@ export function upstreamReviewLinks(source: ReleaseSource, item: ReleaseItem) {
     releaseUrl: sourceRelease,
     existingIssuesUrl: ledger + '?' + issueQuery.toString(),
     existingPrsUrl: 'https://github.com/' + destination + '/pulls?' + prQuery.toString(),
-    draftIssueUrl: ledger + '/new?' + new URLSearchParams({ title, body }).toString(),
+    draftIssueUrl: ledger + '/new?' + new URLSearchParams({ title, body }).toString()
   }
 }

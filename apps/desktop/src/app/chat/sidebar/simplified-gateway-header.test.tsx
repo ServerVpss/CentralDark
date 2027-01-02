@@ -85,7 +85,9 @@ function Header({
 function render(ui: ReactNode, locale: Locale = 'en') {
   return renderWithTestingLibrary(ui, {
     wrapper: ({ children }) => (
-      <I18nProvider configClient={null} initialLocale={locale}>{children}</I18nProvider>
+      <I18nProvider configClient={null} initialLocale={locale}>
+        {children}
+      </I18nProvider>
     )
   })
 }
@@ -291,7 +293,6 @@ describe('the device row’s resting and folded states', () => {
     mount({ open: true })
     expect(heading().querySelector<HTMLElement>('.portal-caret-flip')?.style.transform).toBe('scaleY(-1)')
   })
-
 })
 
 describe('the unified device dropdown', () => {
@@ -483,7 +484,14 @@ describe('the machine name of a Hermes Cloud machine', () => {
   // Every shape the canonical Cloud predicate accepts: a synced row, and a hand-saved remote the sync
   // adopted (kind stays `remote`, the Cloud link is what marks it). A plain remote is the control.
   const synced = { cloudAccountId: 'acct', cloudMachineId: 'm1', id: 'owl', kind: 'cloud', label: 'Night owl' }
-  const adopted = { cloudAccountId: 'acct', cloudMachineId: 'm2', id: 'lark', kind: 'remote', label: 'Lark', url: 'https://lark.example' }
+  const adopted = {
+    cloudAccountId: 'acct',
+    cloudMachineId: 'm2',
+    id: 'lark',
+    kind: 'remote',
+    label: 'Lark',
+    url: 'https://lark.example'
+  }
   const plain = { id: 'lab', kind: 'remote', label: 'Lab box', url: 'https://lab.example' }
 
   async function hoverName(row: { id: string; label: string }) {
@@ -519,8 +527,12 @@ describe('the localized machine name', () => {
     mount({ connectionId: 'local', label: 'This device' }, 'pt-br')
 
     expect(heading(pt.commandCenter.thisDevice)).toBeDefined()
-    expect(screen.getAllByRole('button', { name: pt.shell.gatewayMenu.collapseAgentsFor(pt.commandCenter.thisDevice) })).toHaveLength(2)
-    expect(screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions(pt.commandCenter.thisDevice) })).toBeDefined()
+    expect(
+      screen.getAllByRole('button', { name: pt.shell.gatewayMenu.collapseAgentsFor(pt.commandCenter.thisDevice) })
+    ).toHaveLength(2)
+    expect(
+      screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions(pt.commandCenter.thisDevice) })
+    ).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: `${pt.profiles.newProfile}: ${pt.commandCenter.thisDevice}` }))
     expect(onNewAgent).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' })
     expect(onToggle).not.toHaveBeenCalled()
@@ -530,7 +542,9 @@ describe('the localized machine name', () => {
     mount({ connectionId: 'local', label: 'My English workstation' }, 'pt-br')
 
     expect(heading('My English workstation')).toBeDefined()
-    expect(screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions('My English workstation') })).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: pt.shell.gatewayMenu.deviceActions('My English workstation') })
+    ).toBeDefined()
   })
 
   it('preserves a remote machine named This device', () => {

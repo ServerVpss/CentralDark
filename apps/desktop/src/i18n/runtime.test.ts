@@ -58,7 +58,7 @@ describe('desktop i18n runtime translator', () => {
         replyCount: (count: number) => String(count) + ' replies'
       }
     }
-    const source = (locale: string) => locale === 'en' ? english : undefined
+    const source = (locale: string) => (locale === 'en' ? english : undefined)
 
     expect(translateFrom(source, 'pt-br', 'group.newTitle', [])).toBe('New group chat')
     expect(translateFrom(source, 'pt-br', 'group.replyCount', [2])).toBe('2 replies')

@@ -7,5 +7,9 @@ const AppNotificationBell = lazy(async () => ({
 }))
 
 export function NotificationBell() {
-  return <Suspense fallback={null}><AppNotificationBell /></Suspense>
+  return (
+    <Suspense fallback={null}>
+      <AppNotificationBell />
+    </Suspense>
+  )
 }

@@ -35,7 +35,9 @@ function windowFixture() {
 
       webContents.emit('page-title-updated', event, value)
       events.emit('page-title-updated', event, value, true)
-      if (!event.defaultPrevented) {title = value}
+      if (!event.defaultPrevented) {
+        title = value
+      }
       return event
     }
   }
@@ -44,7 +46,9 @@ function windowFixture() {
 test('the Windows caption stays CENTRAL DARK across renderer title changes', () => {
   const window = windowFixture()
   let observed = 0
-  window.on('page-title-updated', () => { observed += 1 })
+  window.on('page-title-updated', () => {
+    observed += 1
+  })
   keepWindowsAppTitle(window)
 
   assert.equal(window.getTitle(), 'CENTRAL DARK')

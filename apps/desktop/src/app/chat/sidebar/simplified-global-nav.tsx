@@ -1,5 +1,38 @@
 import { useStore } from '@nanostores/react'
-import { Activity, BookOpen, BookText, Bot, Boxes, Cable, ChevronRight, Circle, ClipboardList, Clock3, Code2, Columns2, Compass, FileText, FolderKanban, Grid2X2, Layers3, LayoutGrid, ListChecks, MessageCircle, Monitor, PanelLeftClose, PanelLeftOpen, PenSquare, Radar, ScrollText, Search, Settings, ShieldCheck, Sparkles, Target, Wrench } from 'lucide-react'
+import {
+  Activity,
+  BookOpen,
+  BookText,
+  Bot,
+  Boxes,
+  Cable,
+  ChevronRight,
+  Circle,
+  ClipboardList,
+  Clock3,
+  Code2,
+  Columns2,
+  Compass,
+  FileText,
+  FolderKanban,
+  Grid2X2,
+  Layers3,
+  LayoutGrid,
+  ListChecks,
+  MessageCircle,
+  Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PenSquare,
+  Radar,
+  ScrollText,
+  Search,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Wrench
+} from 'lucide-react'
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -92,21 +125,56 @@ interface SimplifiedGlobalNavProps {
 
 // Original NativeShell visual glyph map. Destinations stay with the Hermes router.
 const CDOS_ICONS = {
-  overview: LayoutGrid, compare: Columns2, register: ScrollText, queue: ListChecks,
-  geral: Grid2X2, visao: LayoutGrid, jornada: Compass, portal: Monitor,
-  sistema: Activity, admin: Settings, sync: Layers3, recibos: ClipboardList, raioxvivo: Radar,
-  'builder-bolt': Boxes, centraldarkbot: Bot, design: Sparkles, arquitetura: FolderKanban,
-  'agent-mode': Bot, 'html-consolidation': FileText, forja: Wrench,
-  'forja-regras': ShieldCheck, 'forja-inventario': ClipboardList, 'gram-permissions': ShieldCheck,
-  hermes: CentralDarkEye, goals: Target, 'dream-reviewer': Clock3, genesis: Sparkles, obsidian: BookText,
-  pr1873: Code2, gram: MessageCircle, unigram: MessageCircle, downloads: FileText,
-  'centraldark-halo': CentralDarkEye, evidencias: ClipboardList
+  overview: LayoutGrid,
+  compare: Columns2,
+  register: ScrollText,
+  queue: ListChecks,
+  geral: Grid2X2,
+  visao: LayoutGrid,
+  jornada: Compass,
+  portal: Monitor,
+  sistema: Activity,
+  admin: Settings,
+  sync: Layers3,
+  recibos: ClipboardList,
+  raioxvivo: Radar,
+  'builder-bolt': Boxes,
+  centraldarkbot: Bot,
+  design: Sparkles,
+  arquitetura: FolderKanban,
+  'agent-mode': Bot,
+  'html-consolidation': FileText,
+  forja: Wrench,
+  'forja-regras': ShieldCheck,
+  'forja-inventario': ClipboardList,
+  'gram-permissions': ShieldCheck,
+  hermes: CentralDarkEye,
+  goals: Target,
+  'dream-reviewer': Clock3,
+  genesis: Sparkles,
+  obsidian: BookText,
+  pr1873: Code2,
+  gram: MessageCircle,
+  unigram: MessageCircle,
+  downloads: FileText,
+  'centraldark-halo': CentralDarkEye,
+  evidencias: ClipboardList
 } as const
 const CDOS_GROUP_ICONS = {
-  'Começar aqui': Compass, Acompanhar: Target, 'Criar e montar': Grid2X2,
-  'Forja (ferramentas)': Wrench, 'Assistentes e ideias': Bot, 'Mensagens e arquivos': MessageCircle
+  'Começar aqui': Compass,
+  Acompanhar: Target,
+  'Criar e montar': Grid2X2,
+  'Forja (ferramentas)': Wrench,
+  'Assistentes e ideias': Bot,
+  'Mensagens e arquivos': MessageCircle
 } as const
-const HOSTED_NAV_ICONS = { chat: MessageCircle, profiles: Bot, connections: Cable, capabilities: Boxes, cron: Clock3 } as const
+const HOSTED_NAV_ICONS = {
+  chat: MessageCircle,
+  profiles: Bot,
+  connections: Cable,
+  capabilities: Boxes,
+  cron: Clock3
+} as const
 
 /** Only Chats keeps a list panel beside the stage (HADESK-265 §6). */
 const PANEL_AREAS = new Set(['chat'])
@@ -223,12 +291,25 @@ function RailButton({
       type="button"
     >
       <span aria-hidden className="cdos-native-nav-glyph">
-        {hostedLibrary ? <BookOpen aria-hidden size={19} /> : NativeIcon ? <NativeIcon aria-hidden size={19} strokeWidth={1.75} /> : area === 'plugin' && label === 'CENTRALDARK AGENTE' ? <CentralDarkEye animated size={19} /> : children}
+        {hostedLibrary ? (
+          <BookOpen aria-hidden size={19} />
+        ) : NativeIcon ? (
+          <NativeIcon aria-hidden size={19} strokeWidth={1.75} />
+        ) : area === 'plugin' && label === 'CENTRALDARK AGENTE' ? (
+          <CentralDarkEye animated size={19} />
+        ) : (
+          children
+        )}
         {alert && <span aria-hidden className="portal-nav-row-dot" data-slot="rail-alert" />}
         {unreadCount > 0 && <span aria-hidden data-slot="rail-alert" data-tone="news" />}
       </span>
       <span className="cdos-nav-label">{label}</span>
-      {hostedLibrary && <><Circle aria-hidden className="cdos-library-pulse" fill="currentColor" size={6} strokeWidth={0} /><ChevronRight aria-hidden className="cdos-chevron" size={17} /></>}
+      {hostedLibrary && (
+        <>
+          <Circle aria-hidden className="cdos-library-pulse" fill="currentColor" size={6} strokeWidth={0} />
+          <ChevronRight aria-hidden className="cdos-chevron" size={17} />
+        </>
+      )}
       {unreadCount > 0 && (
         <span aria-hidden className="portal-nav-row-count">
           {unreadCount}
@@ -263,9 +344,7 @@ function GlobalNavWingBadge({
   onToggle: () => void
 }) {
   const { t } = useI18n()
-  const glyph = (
-    <CentralDarkTopBrand className="cdos-top-mark" />
-  )
+  const glyph = <CentralDarkTopBrand className="cdos-top-mark" />
 
   if (compact) {
     return (
@@ -348,7 +427,13 @@ function RailCollapseToggle({
 }
 
 function describeNavWidth(collapsed: boolean, width: number, ptBr: boolean): string {
-  return ptBr ? (collapsed ? 'Recolhido' : `Expandido, ${Math.round(width)} pixels de largura`) : (collapsed ? 'Collapsed' : `Expanded, ${Math.round(width)} pixels wide`)
+  return ptBr
+    ? collapsed
+      ? 'Recolhido'
+      : `Expandido, ${Math.round(width)} pixels de largura`
+    : collapsed
+      ? 'Collapsed'
+      : `Expanded, ${Math.round(width)} pixels wide`
 }
 
 type NavDirection = 'collapsing' | 'expanding'
@@ -420,7 +505,9 @@ function useGlobalNavResize() {
   const [suppressHover, setSuppressHover] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const [ariaValueText, setAriaValueText] = useState(() => describeNavWidth(collapsed, effectiveWidth, ptBr))
-  useEffect(() => { setAriaValueText(describeNavWidth(collapsed, effectiveWidth, ptBr)) }, [collapsed, effectiveWidth, ptBr])
+  useEffect(() => {
+    setAriaValueText(describeNavWidth(collapsed, effectiveWidth, ptBr))
+  }, [collapsed, effectiveWidth, ptBr])
   const dragRef = useRef<{ moved: boolean; startX: number; startWidth: number } | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
   const cleanupDragRef = useRef<(() => void) | null>(null)
@@ -494,27 +581,38 @@ function useGlobalNavResize() {
    *  width: a per-frame width change relaid out the workspace, the transcript and the terminal
    *  (with every ResizeObserver they own) 15–30 times for a motion the user reads in two. The
    *  rail's own label/count fades ride the compositor (portal-shell.css) instead. */
-  const settle = useCallback((nextCollapsed: boolean, width: number) => {
-    const start = $globalNavEffectiveWidth.get()
-    const target = nextCollapsed ? GLOBAL_NAV_COLLAPSED_WIDTH : clampGlobalNavWidth(width)
+  const settle = useCallback(
+    (nextCollapsed: boolean, width: number) => {
+      const start = $globalNavEffectiveWidth.get()
+      const target = nextCollapsed ? GLOBAL_NAV_COLLAPSED_WIDTH : clampGlobalNavWidth(width)
 
-    setDirection(target < start ? 'collapsing' : 'expanding')
-    setAriaValueText(describeNavWidth(nextCollapsed, target, ptBr))
+      setDirection(target < start ? 'collapsing' : 'expanding')
+      setAriaValueText(describeNavWidth(nextCollapsed, target, ptBr))
 
-    if (nextCollapsed !== $globalNavCollapsed.get()) {
-      setAnnouncement(ptBr ? (nextCollapsed ? 'Menu recolhido' : 'Menu expandido') : (nextCollapsed ? 'Sidebar collapsed' : 'Sidebar expanded'))
-    }
+      if (nextCollapsed !== $globalNavCollapsed.get()) {
+        setAnnouncement(
+          ptBr
+            ? nextCollapsed
+              ? 'Menu recolhido'
+              : 'Menu expandido'
+            : nextCollapsed
+              ? 'Sidebar collapsed'
+              : 'Sidebar expanded'
+        )
+      }
 
-    setGlobalNavCollapsed(nextCollapsed)
+      setGlobalNavCollapsed(nextCollapsed)
 
-    if (!nextCollapsed) {
-      setGlobalNavWidth(width)
-    }
+      if (!nextCollapsed) {
+        setGlobalNavWidth(width)
+      }
 
-    // Clear LAST: while it is set the painted width is already the target, so neither the old
-    // expanded width nor the collapsed strip can flash between the store writes.
-    $globalNavDragWidth.set(null)
-  }, [ptBr])
+      // Clear LAST: while it is set the painted width is already the target, so neither the old
+      // expanded width nor the collapsed strip can flash between the store writes.
+      $globalNavDragWidth.set(null)
+    },
+    [ptBr]
+  )
 
   const toggleNav = useCallback(() => {
     // Compact lays the rail out at its icon width; there is no remembered width to open here, and
@@ -571,7 +669,9 @@ function useGlobalNavResize() {
       }
 
       if (
-        document.querySelector('[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [aria-modal="true"]') !== null
+        document.querySelector(
+          '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"], [aria-modal="true"]'
+        ) !== null
       ) {
         return
       }
@@ -815,7 +915,13 @@ function useGlobalNavResize() {
   }
 
   const collapsingPreview = !collapsed && dragging && dragWidth !== null && dragWidth < GLOBAL_NAV_COLLAPSE_SNAP_PX
-  const resizeHint = ptBr ? (collapsed ? 'Arraste para redimensionar · clique para expandir' : 'Arraste para redimensionar · clique para recolher') : (collapsed ? 'Drag to resize · click to expand' : 'Drag to resize · click to collapse')
+  const resizeHint = ptBr
+    ? collapsed
+      ? 'Arraste para redimensionar · clique para expandir'
+      : 'Arraste para redimensionar · clique para recolher'
+    : collapsed
+      ? 'Drag to resize · click to expand'
+      : 'Drag to resize · click to collapse'
 
   return {
     announcement,
@@ -860,15 +966,21 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
   const { setMode, setTheme } = useTheme()
   useEffect(() => {
     const key = 'centraldark-visual-initial-appearance-v1'
-    if (window.localStorage.getItem(key)) {return}
+    if (window.localStorage.getItem(key)) {
+      return
+    }
     setTheme('noir')
     setMode('dark')
     window.localStorage.setItem(key, '1')
   }, [setMode, setTheme])
   useEffect(() => {
     // The offline visual host has no config persistence; default this mount only.
-    if (typeof window.hermesDesktop?.api === 'function' || isLoadingConfig || configLoadError) {return}
-    if (locale !== 'en' || requestedLocale !== null || !isRegisteredLocale('pt-br')) {return}
+    if (typeof window.hermesDesktop?.api === 'function' || isLoadingConfig || configLoadError) {
+      return
+    }
+    if (locale !== 'en' || requestedLocale !== null || !isRegisteredLocale('pt-br')) {
+      return
+    }
     void setLocale('pt-br').catch(() => undefined)
   }, [configLoadError, isLoadingConfig, locale, localeVersion, requestedLocale, setLocale])
   const { pathname, search } = useLocation()
@@ -1040,9 +1152,20 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
   const jarvisItem = items.find(item => item.area === 'plugin' && item.route === '/centraldark-jarvis')
   const visualItem = pluginItems.find(item => item.route === '/sala-de-controle')
   const recordItem = pluginItems.find(item => item.route === '/centraldark-registros')
-  const followupRoutes = { overview: '/centraldark-visao-geral', compare: '/centraldark-comparar', register: '/centraldark-historico', queue: '/centraldark-o-que-falta' } as const
+  const followupRoutes = {
+    overview: '/centraldark-visao-geral',
+    compare: '/centraldark-comparar',
+    register: '/centraldark-historico',
+    queue: '/centraldark-o-que-falta'
+  } as const
   const followupPaths: readonly string[] = Object.values(followupRoutes)
-  const remainingPluginItems = pluginItems.filter(item => item !== jarvisItem && item !== visualItem && item !== recordItem && (!item.route || (!followupPaths.includes(item.route) && !item.route.startsWith('/centraldark-preview/'))))
+  const remainingPluginItems = pluginItems.filter(
+    item =>
+      item !== jarvisItem &&
+      item !== visualItem &&
+      item !== recordItem &&
+      (!item.route || (!followupPaths.includes(item.route) && !item.route.startsWith('/centraldark-preview/')))
+  )
   const libraryItem = primaryItems.find(item => item.id === 'artifacts')
   const mainItems = primaryItems.filter(item => item.id !== 'artifacts' && item !== jarvisItem)
 
@@ -1067,39 +1190,76 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
     </RailButton>
   )
 
-  const cancelFlyoutClose = () => { if (closeTimer.current !== null) { window.clearTimeout(closeTimer.current); closeTimer.current = null } }
-  const dismissFlyout = () => { cancelFlyoutClose(); setFlyout(null) }
-  const hoverGroup = (key: string, event: ReactPointerEvent) => {
-    if (event.pointerType !== 'mouse') {return}
+  const cancelFlyoutClose = () => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current)
+      closeTimer.current = null
+    }
+  }
+  const dismissFlyout = () => {
     cancelFlyoutClose()
-    setFlyout(previous => previous?.key === key ? previous : { key, pinned: false })
+    setFlyout(null)
+  }
+  const hoverGroup = (key: string, event: ReactPointerEvent) => {
+    if (event.pointerType !== 'mouse') {
+      return
+    }
+    cancelFlyoutClose()
+    setFlyout(previous => (previous?.key === key ? previous : { key, pinned: false }))
   }
   const leaveGroup = (event: ReactPointerEvent) => {
-    if (event.pointerType !== 'mouse' || flyout?.pinned) {return}
+    if (event.pointerType !== 'mouse' || flyout?.pinned) {
+      return
+    }
     cancelFlyoutClose()
-    closeTimer.current = window.setTimeout(() => { setFlyout(previous => previous?.pinned ? previous : null); closeTimer.current = null }, 240)
+    closeTimer.current = window.setTimeout(() => {
+      setFlyout(previous => (previous?.pinned ? previous : null))
+      closeTimer.current = null
+    }, 240)
   }
   const clickGroup = (key: string) => {
     cancelFlyoutClose()
-    setFlyout(previous => previous?.key === key && previous.pinned ? null : { key, pinned: true })
+    setFlyout(previous => (previous?.key === key && previous.pinned ? null : { key, pinned: true }))
   }
-  const flyoutItems = flyout ? centraldarkData.sections.find(section => section.label === flyout.key)?.items.filter(([id]) => id !== 'biblioteca' && id !== 'pendencias') ?? [] : []
-  if (flyout?.key === 'Acompanhar') {flyoutItems.push(['evidencias', 'Evidências'])}
+  const flyoutItems = flyout
+    ? (centraldarkData.sections
+        .find(section => section.label === flyout.key)
+        ?.items.filter(([id]) => id !== 'biblioteca' && id !== 'pendencias') ?? [])
+    : []
+  if (flyout?.key === 'Acompanhar') {
+    flyoutItems.push(['evidencias', 'Evidências'])
+  }
   const flyoutKey = flyout?.key
   useLayoutEffect(() => {
-    if (!flyoutKey) {return}
+    if (!flyoutKey) {
+      return
+    }
     const panel = flyoutRef.current
     const sidebar = navRef.current
-    if (!panel || !sidebar) {return}
+    if (!panel || !sidebar) {
+      return
+    }
     const reposition = () => {
       const trigger = triggerRefs.current.get(flyoutKey)
-      if (!trigger) {return}
+      if (!trigger) {
+        return
+      }
       const triggerRect = trigger.getBoundingClientRect()
       const rightEdge = sidebar.getBoundingClientRect().right + 6
       const fitsRight = rightEdge + panel.offsetWidth <= window.innerWidth - 8
-      const left = Math.max(8, fitsRight ? rightEdge : Math.min(triggerRect.left, window.innerWidth - panel.offsetWidth - 8))
-      const top = Math.max(8, Math.min(fitsRight ? triggerRect.top : triggerRect.bottom + 6, window.innerHeight - panel.offsetHeight - 8))
-      setFlyoutPosition(previous => previous?.key === flyoutKey && previous.left === left && previous.top === top ? previous : { key: flyoutKey, left, top })
+      const left = Math.max(
+        8,
+        fitsRight ? rightEdge : Math.min(triggerRect.left, window.innerWidth - panel.offsetWidth - 8)
+      )
+      const top = Math.max(
+        8,
+        Math.min(fitsRight ? triggerRect.top : triggerRect.bottom + 6, window.innerHeight - panel.offsetHeight - 8)
+      )
+      setFlyoutPosition(previous =>
+        previous?.key === flyoutKey && previous.left === left && previous.top === top
+          ? previous
+          : { key: flyoutKey, left, top }
+      )
     }
     const raf = window.requestAnimationFrame(reposition)
     const observer = new ResizeObserver(reposition)
@@ -1107,21 +1267,44 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
     observer.observe(panel)
     window.addEventListener('resize', reposition)
     window.addEventListener('scroll', reposition, true)
-    return () => { window.cancelAnimationFrame(raf); observer.disconnect(); window.removeEventListener('resize', reposition); window.removeEventListener('scroll', reposition, true) }
+    return () => {
+      window.cancelAnimationFrame(raf)
+      observer.disconnect()
+      window.removeEventListener('resize', reposition)
+      window.removeEventListener('scroll', reposition, true)
+    }
   }, [flyoutKey, effectiveWidth, collapsed])
   useEffect(() => {
-    if (!flyout) {return}
-    const closeOutside = (event: PointerEvent) => { if (!flyoutRef.current?.contains(event.target as Node) && !(event.target as Element).closest?.('[data-cdos-flyout-trigger]')) {dismissFlyout()} }
-    const handleEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); dismissFlyout(); triggerRefs.current.get(flyout.key)?.focus() } }
+    if (!flyout) {
+      return
+    }
+    const closeOutside = (event: PointerEvent) => {
+      if (
+        !flyoutRef.current?.contains(event.target as Node) &&
+        !(event.target as Element).closest?.('[data-cdos-flyout-trigger]')
+      ) {
+        dismissFlyout()
+      }
+    }
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        dismissFlyout()
+        triggerRefs.current.get(flyout.key)?.focus()
+      }
+    }
     document.addEventListener('pointerdown', closeOutside)
     document.addEventListener('keydown', handleEscape)
-    return () => { document.removeEventListener('pointerdown', closeOutside); document.removeEventListener('keydown', handleEscape) }
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', handleEscape)
+    }
   }, [flyout])
 
   return (
     <nav
       aria-label={t.updates.appName}
-       className={cn('portal-rail portal-global-nav cdos-sidebar shrink-0', collapsed && 'cdos-collapsed')}
+      className={cn('portal-rail portal-global-nav cdos-sidebar shrink-0', collapsed && 'cdos-collapsed')}
       data-collapsed={collapsed ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : undefined}
       data-expanded={progress === 1 ? 'true' : undefined}
@@ -1133,7 +1316,13 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
       style={{ ...navProgressStyle(effectiveWidth, direction), width: `${effectiveWidth}px` }}
     >
       <div className="cdos-sidebar-header" data-slot="global-nav-header" data-window-drag="">
-        <div className="cdos-brand"><CentralDarkTopBrand className="cdos-brand-box" /><span className="cdos-brand-text"><strong>CentralDark</strong><small>HARNES · OS</small></span></div>
+        <div className="cdos-brand">
+          <CentralDarkTopBrand className="cdos-brand-box" />
+          <span className="cdos-brand-text">
+            <strong>CentralDark</strong>
+            <small>HARNES · OS</small>
+          </span>
+        </div>
         <RailCollapseToggle collapsed={collapsed} compact={compact} navId={navId} onToggle={toggleNav} />
       </div>
       <div
@@ -1143,36 +1332,100 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
         )}
         data-slot="rail-core"
       >
-        <button aria-current={jarvisItem?.active ? 'page' : undefined} className={cn('cdos-nav-entry cdos-prominent', jarvisItem?.active && 'cdos-active')} disabled={!jarvisItem} onClick={jarvisItem ? () => onNavigate(jarvisItem) : undefined} type="button"><PenSquare aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">SEGREDO AGENTE/JARVIS</span></button>
+        <button
+          aria-current={jarvisItem?.active ? 'page' : undefined}
+          className={cn('cdos-nav-entry cdos-prominent', jarvisItem?.active && 'cdos-active')}
+          disabled={!jarvisItem}
+          onClick={jarvisItem ? () => onNavigate(jarvisItem) : undefined}
+          type="button"
+        >
+          <PenSquare aria-hidden="true" size={19} strokeWidth={1.75} />
+          <span className="cdos-nav-label">SEGREDO AGENTE/JARVIS</span>
+        </button>
         {visualItem && renderRailItem(visualItem)}
         <div className="cdos-hermes-navigation">{mainItems.map(renderRailItem)}</div>
         <div className="cdos-heading">ACOMPANHAMENTO</div>
         <div className="cdos-navigation">
-          {([['overview', 'Visão geral'], ['compare', 'Comparar'], ['register', 'Registros'], ['queue', 'O que falta']] as const).map(([id, label]) => {
+          {(
+            [
+              ['overview', 'Visão geral'],
+              ['compare', 'Comparar'],
+              ['register', 'Registros'],
+              ['queue', 'O que falta']
+            ] as const
+          ).map(([id, label]) => {
             const Icon = CDOS_ICONS[id]
-            const destination = items.find(item => item.route === followupRoutes[id]) ?? (id === 'register' ? recordItem : undefined)
-            return <button aria-current={destination?.active ? 'page' : undefined}
-              aria-label={destination ? label : label + ' · integração pendente'}
-              className={cn('cdos-nav-entry', destination?.active && 'cdos-active')}
-              disabled={!destination} key={id}
-              onClick={destination ? () => onNavigate(destination) : undefined}
-              type="button">
-              <Icon aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">{label}</span>
-            </button>
+            const destination =
+              items.find(item => item.route === followupRoutes[id]) ?? (id === 'register' ? recordItem : undefined)
+            return (
+              <button
+                aria-current={destination?.active ? 'page' : undefined}
+                aria-label={destination ? label : label + ' · integração pendente'}
+                className={cn('cdos-nav-entry', destination?.active && 'cdos-active')}
+                disabled={!destination}
+                key={id}
+                onClick={destination ? () => onNavigate(destination) : undefined}
+                type="button"
+              >
+                <Icon aria-hidden="true" size={19} strokeWidth={1.75} />
+                <span className="cdos-nav-label">{label}</span>
+              </button>
+            )
           })}
         </div>
         {libraryItem && <div className="cdos-section">{renderRailItem(libraryItem)}</div>}
         <div className="cdos-sidebar-divider" />
         {centraldarkData.sections.map(section => {
-            const Icon = CDOS_GROUP_ICONS[section.label as keyof typeof CDOS_GROUP_ICONS] ?? Compass
-            const entries = section.items.filter(([id]) => id !== 'biblioteca' && id !== 'pendencias')
-            if (section.label === 'Acompanhar') {entries.push(['evidencias', 'Evidências'])}
-            if (!entries.length) {return null}
-            const displayLabel = section.label
-            return <div className="cdos-section cdos-flyout-anchor" key={section.label} onPointerEnter={event => hoverGroup(section.label, event)} onPointerLeave={leaveGroup}><button aria-controls="cdos-flyout-menu" aria-expanded={flyout?.key === section.label} aria-haspopup="menu" aria-label={displayLabel} className="cdos-section-trigger" data-cdos-flyout-trigger={section.label} onClick={() => clickGroup(section.label)} ref={node => { if (node) {triggerRefs.current.set(section.label, node);} else {triggerRefs.current.delete(section.label)} }} type="button"><Icon aria-hidden="true" size={19} /><span className="cdos-nav-label">{displayLabel}</span><ChevronRight aria-hidden="true" className="cdos-chevron" size={17} /></button></div>
+          const Icon = CDOS_GROUP_ICONS[section.label as keyof typeof CDOS_GROUP_ICONS] ?? Compass
+          const entries = section.items.filter(([id]) => id !== 'biblioteca' && id !== 'pendencias')
+          if (section.label === 'Acompanhar') {
+            entries.push(['evidencias', 'Evidências'])
+          }
+          if (!entries.length) {
+            return null
+          }
+          const displayLabel = section.label
+          return (
+            <div
+              className="cdos-section cdos-flyout-anchor"
+              key={section.label}
+              onPointerEnter={event => hoverGroup(section.label, event)}
+              onPointerLeave={leaveGroup}
+            >
+              <button
+                aria-controls="cdos-flyout-menu"
+                aria-expanded={flyout?.key === section.label}
+                aria-haspopup="menu"
+                aria-label={displayLabel}
+                className="cdos-section-trigger"
+                data-cdos-flyout-trigger={section.label}
+                onClick={() => clickGroup(section.label)}
+                ref={node => {
+                  if (node) {
+                    triggerRefs.current.set(section.label, node)
+                  } else {
+                    triggerRefs.current.delete(section.label)
+                  }
+                }}
+                type="button"
+              >
+                <Icon aria-hidden="true" size={19} />
+                <span className="cdos-nav-label">{displayLabel}</span>
+                <ChevronRight aria-hidden="true" className="cdos-chevron" size={17} />
+              </button>
+            </div>
+          )
         })}
         <div className="cdos-hermes-tools">
-          <button aria-label={t.titlebar.search} className="cdos-nav-entry" onClick={() => openCommandPalette()} type="button"><Search aria-hidden="true" size={19} strokeWidth={1.75} /><span className="cdos-nav-label">{t.titlebar.search}</span></button>
+          <button
+            aria-label={t.titlebar.search}
+            className="cdos-nav-entry"
+            onClick={() => openCommandPalette()}
+            type="button"
+          >
+            <Search aria-hidden="true" size={19} strokeWidth={1.75} />
+            <span className="cdos-nav-label">{t.titlebar.search}</span>
+          </button>
         </div>
       </div>
       {remainingPluginItems.length > 0 && (
@@ -1184,10 +1437,29 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
         </>
       )}
       <div className="portal-rail-group portal-rail-foot">
-        <div className="cdos-sidebar-settings cdos-native-chrome"><span className="cdos-brand-box"><CentralDarkEye size={25} /></span><span className="cdos-brand-text"><strong>CentralDark</strong><small>HARNES · OS</small></span><div className="cdos-native-chrome-actions">{footerBell}<PortalSettingsMenu active={view === 'settings'} /></div></div>
+        <div className="cdos-sidebar-settings cdos-native-chrome">
+          <span className="cdos-brand-box">
+            <CentralDarkEye size={25} />
+          </span>
+          <span className="cdos-brand-text">
+            <strong>CentralDark</strong>
+            <small>HARNES · OS</small>
+          </span>
+          <div className="cdos-native-chrome-actions">
+            {footerBell}
+            <PortalSettingsMenu active={view === 'settings'} />
+          </div>
+        </div>
         {footer}
         <PortalUpdateRow />
-        <div className="cdos-sidebar-footer" data-slot="cdos-sidebar-version"><span aria-hidden="true">#</span><span>{desktopVersion?.appVersion && desktopVersion.appVersion !== 'unknown' ? `v${desktopVersion.appVersion}` : 'Versão indisponível'}</span></div>
+        <div className="cdos-sidebar-footer" data-slot="cdos-sidebar-version">
+          <span aria-hidden="true">#</span>
+          <span>
+            {desktopVersion?.appVersion && desktopVersion.appVersion !== 'unknown'
+              ? `v${desktopVersion.appVersion}`
+              : 'Versão indisponível'}
+          </span>
+        </div>
       </div>
       {collapsingPreview && (
         <>
@@ -1204,7 +1476,10 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
           aria-orientation="vertical"
           aria-valuemax={GLOBAL_NAV_MAX_WIDTH}
           aria-valuemin={GLOBAL_NAV_COLLAPSED_WIDTH}
-          aria-valuenow={Math.min(GLOBAL_NAV_MAX_WIDTH, Math.max(GLOBAL_NAV_COLLAPSED_WIDTH, Math.round(effectiveWidth)))}
+          aria-valuenow={Math.min(
+            GLOBAL_NAV_MAX_WIDTH,
+            Math.max(GLOBAL_NAV_COLLAPSED_WIDTH, Math.round(effectiveWidth))
+          )}
           aria-valuetext={ariaValueText}
           className="portal-nav-resize-handle"
           data-slot="global-nav-resize-handle"
@@ -1221,7 +1496,60 @@ export function SimplifiedGlobalNav({ onNavigate, footer, footerBell }: Simplifi
       <span aria-live="polite" className="sr-only" data-slot="global-nav-live">
         {announcement}
       </span>
-      {flyout && createPortal(<div aria-label={flyout.key} className="cdos-flyout" id="cdos-flyout-menu" onPointerEnter={event => { if (event.pointerType === 'mouse') {cancelFlyoutClose()} }} onPointerLeave={leaveGroup} ref={flyoutRef} role="menu" style={{ left: flyoutPosition?.key === flyout.key ? flyoutPosition.left : -9999, top: flyoutPosition?.key === flyout.key ? flyoutPosition.top : 0, visibility: flyoutPosition?.key === flyout.key ? 'visible' : 'hidden' }}>{flyoutItems.map(([id, label]) => { const Icon = CDOS_ICONS[id as keyof typeof CDOS_ICONS] ?? Grid2X2; const destination = id === 'hermes' ? coreItem(anchored[0]) : items.find(item => item.route === '/centraldark-preview/' + id); return <button aria-label={destination ? label : label + ' · integração pendente'} disabled={!destination} key={id} onClick={destination ? () => { dismissFlyout(); onNavigate(destination) } : undefined} role="menuitem" type="button">{Icon === CentralDarkEye ? <CentralDarkEye size={18} /> : <Icon aria-hidden="true" size={18} strokeWidth={1.75} />}<span>{label}</span></button> })}</div>, document.body)}
+      {flyout &&
+        createPortal(
+          <div
+            aria-label={flyout.key}
+            className="cdos-flyout"
+            id="cdos-flyout-menu"
+            onPointerEnter={event => {
+              if (event.pointerType === 'mouse') {
+                cancelFlyoutClose()
+              }
+            }}
+            onPointerLeave={leaveGroup}
+            ref={flyoutRef}
+            role="menu"
+            style={{
+              left: flyoutPosition?.key === flyout.key ? flyoutPosition.left : -9999,
+              top: flyoutPosition?.key === flyout.key ? flyoutPosition.top : 0,
+              visibility: flyoutPosition?.key === flyout.key ? 'visible' : 'hidden'
+            }}
+          >
+            {flyoutItems.map(([id, label]) => {
+              const Icon = CDOS_ICONS[id as keyof typeof CDOS_ICONS] ?? Grid2X2
+              const destination =
+                id === 'hermes'
+                  ? coreItem(anchored[0])
+                  : items.find(item => item.route === '/centraldark-preview/' + id)
+              return (
+                <button
+                  aria-label={destination ? label : label + ' · integração pendente'}
+                  disabled={!destination}
+                  key={id}
+                  onClick={
+                    destination
+                      ? () => {
+                          dismissFlyout()
+                          onNavigate(destination)
+                        }
+                      : undefined
+                  }
+                  role="menuitem"
+                  type="button"
+                >
+                  {Icon === CentralDarkEye ? (
+                    <CentralDarkEye size={18} />
+                  ) : (
+                    <Icon aria-hidden="true" size={18} strokeWidth={1.75} />
+                  )}
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>,
+          document.body
+        )}
     </nav>
   )
 }

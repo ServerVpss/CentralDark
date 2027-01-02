@@ -116,7 +116,11 @@ function readPresence(): PresenceReadout {
   return age ? { kind: 'watching', ...age } : { kind: 'unsupported' }
 }
 
-function presenceDescription(readout: PresenceReadout, copy: NotificationSettingsTranslations['phonePresence'], locale: string) {
+function presenceDescription(
+  readout: PresenceReadout,
+  copy: NotificationSettingsTranslations['phonePresence'],
+  locale: string
+) {
   if (readout.kind !== 'watching') {
     return readout.kind === 'disconnected' ? copy.disconnected : copy.unsupported
   }
@@ -126,7 +130,9 @@ function presenceDescription(readout: PresenceReadout, copy: NotificationSetting
     return copy.watchingWindowNoInput
   }
 
-  return (readout.basis === 'system' ? copy.watchingComputer : copy.watchingWindow)(formatElapsed(readout.idleSeconds, locale))
+  return (readout.basis === 'system' ? copy.watchingComputer : copy.watchingWindow)(
+    formatElapsed(readout.idleSeconds, locale)
+  )
 }
 
 /** Read-only: what this window tells Hermes while a conversation is open in it, with the evidence it
@@ -286,7 +292,7 @@ export function NotificationsSettings({ subpage }: NotificationsSettingsProps = 
                 {COMPLETION_SOUND_VARIANTS.map(variant => (
                   <SelectItem key={variant.id} value={String(variant.id)}>
                     {variant.name === settingsPagesCopy.english.completionSounds[String(variant.id)]
-                      ? pages.completionSounds[String(variant.id)] ?? variant.name
+                      ? (pages.completionSounds[String(variant.id)] ?? variant.name)
                       : variant.name}
                   </SelectItem>
                 ))}

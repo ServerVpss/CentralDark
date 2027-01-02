@@ -487,7 +487,7 @@ function AppearanceThemeSettings({
       // Localize only unchanged built-in metadata; user and Marketplace descriptions stay intact.
       const displayDescription =
         !isUserTheme(theme.name) && builtin?.label === theme.label && builtin.description === theme.description
-          ? descriptions[theme.name] ?? theme.description
+          ? (descriptions[theme.name] ?? theme.description)
           : theme.description
 
       return { ...theme, displayDescription }
@@ -1529,10 +1529,7 @@ function AppearanceSettingsDetail({ search, subpage }: AppearanceSettingsDetailP
   )
 
   const petRow = show('pet') && (
-    <div
-      className={cn(subpage === undefined ? 'mt-6' : 'global-settings-card-body')}
-      id={settingElementId(ids.pet)}
-    >
+    <div className={cn(subpage === undefined ? 'mt-6' : 'global-settings-card-body')} id={settingElementId(ids.pet)}>
       <PetSettings />
     </div>
   )
@@ -1568,9 +1565,7 @@ function AppearanceSettingsDetail({ search, subpage }: AppearanceSettingsDetailP
           </>
         )}
 
-        <div className={subpage === undefined ? 'mt-2' : undefined}>
-          {bodyRows}
-        </div>
+        <div className={subpage === undefined ? 'mt-2' : undefined}>{bodyRows}</div>
       </div>
 
       {petRow}

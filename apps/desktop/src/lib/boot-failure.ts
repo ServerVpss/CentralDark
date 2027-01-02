@@ -121,17 +121,19 @@ export function showBootFailure(
   const notice = document.createElement('main')
   // Inline by design: this notice must work when the app/i18n graph failed.
   const portuguese = document.documentElement.lang.toLowerCase().startsWith('pt')
-  const copy = portuguese ? {
-    title: 'O Hermes não conseguiu abrir',
-    message: 'Uma parte do aplicativo não carregou. Recarregue para tentar novamente.',
-    reload: 'Recarregar',
-    classic: 'Abrir no modo clássico'
-  } : {
-    title: 'Hermes couldn’t load',
-    message: 'Part of the app didn’t load; reloading usually fixes it.',
-    reload: 'Reload',
-    classic: 'Start in classic'
-  }
+  const copy = portuguese
+    ? {
+        title: 'O Hermes não conseguiu abrir',
+        message: 'Uma parte do aplicativo não carregou. Recarregue para tentar novamente.',
+        reload: 'Recarregar',
+        classic: 'Abrir no modo clássico'
+      }
+    : {
+        title: 'Hermes couldn’t load',
+        message: 'Part of the app didn’t load; reloading usually fixes it.',
+        reload: 'Reload',
+        classic: 'Start in classic'
+      }
   notice.lang = portuguese ? 'pt-br' : 'en'
   Object.assign(notice.style, {
     ...(palette && {
@@ -164,8 +166,8 @@ export function showBootFailure(
 
   const buttonChrome = (filled: boolean) => ({
     font: '500 0.875rem/1.25rem system-ui, sans-serif',
-    color: filled ? palette?.accentForeground ?? 'inherit' : 'inherit',
-    background: filled ? palette?.accent ?? 'transparent' : 'transparent',
+    color: filled ? (palette?.accentForeground ?? 'inherit') : 'inherit',
+    background: filled ? (palette?.accent ?? 'transparent') : 'transparent',
     border: filled && palette ? 'none' : '1px solid currentColor',
     borderRadius: '2.5px',
     padding: '8px 20px',

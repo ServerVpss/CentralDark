@@ -1,5 +1,13 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, type RenderOptions, render as renderUi, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  type RenderOptions,
+  render as renderUi,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -748,7 +756,6 @@ it('creates no section when Add section is cancelled', async () => {
   botMode = false
 })
 
-
 describe('Portuguese Agents directory copy and machine presentation', () => {
   beforeEach(() => {
     narrow = false
@@ -760,20 +767,34 @@ describe('Portuguese Agents directory copy and machine presentation', () => {
     roster.agents = [
       { id: 'by-id', label: 'Por ID', profile: 'by-id', connectionId: 'local', gateway: 'This device' },
       {
-        id: 'by-kind', label: 'Por tipo', profile: 'by-kind',
-        connectionId: 'local-kind-connection', connectionKind: 'local', gateway: 'This device'
+        id: 'by-kind',
+        label: 'Por tipo',
+        profile: 'by-kind',
+        connectionId: 'local-kind-connection',
+        connectionKind: 'local',
+        gateway: 'This device'
       },
       {
-        id: 'by-registry', label: 'Por registro', profile: 'by-registry',
-        connectionId: 'registered-local', gateway: 'This device'
+        id: 'by-registry',
+        label: 'Por registro',
+        profile: 'by-registry',
+        connectionId: 'registered-local',
+        gateway: 'This device'
       },
       {
-        id: 'custom', label: 'Personalizado', profile: 'custom',
-        connectionId: 'local', gateway: 'Notebook do chefe'
+        id: 'custom',
+        label: 'Personalizado',
+        profile: 'custom',
+        connectionId: 'local',
+        gateway: 'Notebook do chefe'
       },
       {
-        id: 'remote', label: 'Remoto', profile: 'remote',
-        connectionId: 'remote', connectionKind: 'remote', gateway: 'This device'
+        id: 'remote',
+        label: 'Remoto',
+        profile: 'remote',
+        connectionId: 'remote',
+        connectionKind: 'remote',
+        gateway: 'This device'
       },
       { id: 'unknown', label: 'Sem origem', profile: 'unknown', connectionId: null, gateway: 'This device' },
       { id: 'named', label: 'This device', profile: 'named', connectionId: 'local', gateway: 'This device' }
@@ -836,8 +857,13 @@ describe('Portuguese Agents directory copy and machine presentation', () => {
         'This device · Este dispositivo'
       ]
       const machineNames = [
-        'Este dispositivo', 'Este dispositivo', 'Este dispositivo',
-        'Notebook do chefe', 'This device', 'This device', 'Este dispositivo'
+        'Este dispositivo',
+        'Este dispositivo',
+        'Este dispositivo',
+        'Notebook do chefe',
+        'This device',
+        'This device',
+        'Este dispositivo'
       ]
 
       for (const [index, agent] of before.entries()) {
@@ -864,8 +890,12 @@ describe('Portuguese Agents directory copy and machine presentation', () => {
     roster.agents = [
       ...initial,
       ...Array.from({ length: 2 }, (_, index) => ({
-        id: `spare-${index}`, label: `Spare ${index}`, profile: `spare-${index}`,
-        connectionId: 'remote', connectionKind: 'remote' as const, gateway: 'Studio'
+        id: `spare-${index}`,
+        label: `Spare ${index}`,
+        profile: `spare-${index}`,
+        connectionId: 'remote',
+        connectionKind: 'remote' as const,
+        gateway: 'Studio'
       }))
     ]
     const before = structuredClone(roster.agents)
