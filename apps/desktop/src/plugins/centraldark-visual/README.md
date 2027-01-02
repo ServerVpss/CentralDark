@@ -360,3 +360,16 @@ A tabela gerada de `apps/desktop/DESIGN.md` foi sincronizada com o verificador o
 - @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-native-voice.test.tsx
 - @code_ref: apps/desktop/src/plugins/hermes-bots/cron-load.test.ts
 - @code_ref: apps/desktop/src/plugins/hermes-bots/cron-rpc-error.test.ts
+ - @code_ref: apps/desktop/src/sdk/native-session-voice.tsx
+- 08h02 Bahia: reproduzido erro Hermes Bots Create group esperado, group.createAction literal observado. A causa foi import estático do strip de voz durante inicialização do SDK, via metadata Bots que depende do SDK. Menor ajuste: lazy do PortalVoiceStrip só na chamada ativa, fallback encerra chamada imediatamente, sem alterações no motor, traduções ou expectativas. Stage C5D6AD81567D13ABBC5EFC66F1B2039221F0BD352DAE98937700828F575E0574, integrado com rastro atualizado SHA256 9589C51FA8B82149F6B717E5E9151F7BB0CC634DD10BF889BDF36ABF2D3A6CD3. Caso focal 1/1 após falha, 9/9 voz nativa, 82 regras lint 0/0. Revalidar apenas suites afetadas da UI e aceitação visual da transição quando cabível.
+
+### 02/01/2027 08h11 Bahia - retestes focais UI e CI reconciliado
+- UI: dos 34 arquivos afetados/sem resultado, 28 passaram em reteste; 6 arquivos com 9 falhas residuais corrigidas nos contratos de fixture sem reduzir assertivas. Composição 1776 da rodada original + 28 do reteste + 6 com provas focais = 1810/1810 arquivos com evidência acumulada por cone, não uma nova execução integral. Focal locale/radio 42/42, sidebar/probe 5/5, OAuth 2/2. CI oficial necessário no HEAD final. 4 todo preexistentes preservados.
+- CHEFE autorizou correção do CI no rascunho #2356. 49 YAML + actions.lock, 149 conflitos introduzidos no merge ea132e4456; dois pais limpos. Remoção somente de blocos de conflito, preservada versão com pins SHA e as duas mudanças de runner fora dos blocos. 67/67 parser YAML, zero erros de parse Actionlint, 69 diagnósticos de schema/runner no actionlint 1.7.7 não confundidos com prova global. Manifest SHA256 24c36f18bde7b8fb23f3b8c21b6e43968fb71a9b598d1d09efa04c90a6af02c5. Commit CI local 7e5784b1490e8dc6ba86621a7619552b91d7a981; root tree 37e9731fea4b41eb024d138428437726753d091d. Native PR trigger sem caminho de publicação; EasyPanel hook anterior da branch retornou 404, sem aceitação comprovada. Não editar MAIN/deploy.
+- @code_ref: apps/desktop/src/sdk/index.test.ts SHA256 6DC47FFA66DE5C692EE20217AFCE5E611850CB854E1FFBE29DD27CD234B0A8D0
+- @code_ref: apps/desktop/src/components/assistant-ui/linear-issue-link.test.tsx SHA256 29D247226150D2153810276AEAC413AFF98C508D3CD0934A3E39E1B48468BDBF
+- @code_ref: apps/desktop/src/plugins/hermes-bots/cron-detail.test.tsx SHA256 3123ACDB0772C6395FEB7D52DCFA6BD3413A50D07BAD0094182155A922D2C16B
+- @code_ref: apps/desktop/src/contrib/radio-plugin.test.ts SHA256 3CC1B4E34CC4007A82641D0D06CD97C70EE0DE841B38801E08C8E4F478CE3F65
+- @code_ref: apps/desktop/src/app/chat/sidebar/simplified-plugin-pages.test.tsx SHA256 5CA55B54CBFFE8F8E7AD49C7E70C4B75DE777DAD18AB585DE50BFB6C580A448A
+- @code_ref: apps/desktop/src/contrib/contract-probe.integration.test.tsx SHA256 97FACE7F3287A5EB78B19897A0F7DF961FA6AD5FAC7C1CB676E030FDB1906402
+- @code_ref: apps/desktop/scripts/msix-uap13-autoupdate.test.mjs SHA256 187DBC4DF54275336A45E4DB921A514A4569FC3064A93425684BC14E4BEA23C0

@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Probe genérico valida data-slot nativo e ausência de casca privada em OFF.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 5/5 no lote sidebar/probe.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 // @vitest-environment jsdom
 /**
  * The plugin contract, end to end, for every shell × interface mode: the contract probe
@@ -232,8 +242,9 @@ describe.each([
         )
 
         const core = screen.getByRole('navigation').querySelector('[data-slot="rail-core"]') as HTMLElement
-        const nativeRail = core.querySelector('.cdos-hermes-navigation') as HTMLElement
-        const labels = within(nativeRail)
+        expect(core).toBeTruthy()
+        expect(core.querySelector('.cdos-hermes-navigation')).toBeNull()
+        const labels = within(core)
           .getAllByRole('button')
           .map(button => button.getAttribute('aria-label'))
 

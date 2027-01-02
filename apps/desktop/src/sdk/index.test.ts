@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Fixture OAuth local respeita contrato do bridge; remoto intacto.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 2/2 OAuth local/remoto.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -52,20 +62,21 @@ describe('host.warmProfile routing contract', () => {
 
 describe('host.completeMcpOAuth', () => {
   it('ignores a catalog preset instead of adding the server from the retired MCP catalog', async () => {
+    // The native bridge is valid only for the local connection; remote uses the REST flow.
     warmMocks.completeMcpDesktopOAuth.mockClear()
     warmMocks.requestGatewayForAgent.mockClear()
 
     await expect(
       host.completeMcpOAuth({
         catalogPreset: 'linear',
-        profile: { connectionId: 'studio', profile: 'p' },
+        profile: { connectionId: 'local', profile: 'p' },
         serverName: 'linear'
       })
     ).resolves.toEqual({ ok: true, tools: [] })
 
     expect(warmMocks.completeMcpDesktopOAuth).toHaveBeenCalledWith(
       expect.objectContaining({
-        profile: expect.objectContaining({ connectionId: 'studio', profile: 'p' }),
+        profile: expect.objectContaining({ connectionId: 'local', profile: 'p' }),
         serverName: 'linear'
       })
     )

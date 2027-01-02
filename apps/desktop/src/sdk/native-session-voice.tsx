@@ -1,23 +1,22 @@
 /* #OBSERVACOES#
  * @owner: hermes-native-voice
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:13:03.746Z
+ * @last_updated: 2027-01-02T11:03:08.060Z
  * @escopo: Conversa, legendas e leitura falada no chat
- * @implementado: Reutiliza áudio, voz e player nativos por sessão autorizada.
- * @pendente: Amplitude do orbe e ditado, sem mudança funcional neste lote.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: Voz nativa por sessão autorizada; strip carregado sob demanda para eliminar ciclo SDK/Bots e preservar i18n.
+ * @pendente: Contraprova integral do cone Bots e aceite visual da transição.
+ * @estado: Caso de tradução antes falho 1/1, voz nativa 9/9, lint 0/0; CI global pendente.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 /** Same native Composer Voice engine in a plugin-owned presentation. A call
  * is armed only by a user gesture; it never opens or changes the main chat. */
 import { useStore } from '@nanostores/react'
 import { atom, computed } from 'nanostores'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useComposerVoice } from '@/app/chat/composer/hooks/use-composer-voice'
 import { type ConversationStatus } from '@/app/chat/composer/hooks/use-voice-conversation'
 import { PortalLiveWords } from '@/app/chat/composer/portal/portal-mic-waveform'
-import { PortalVoiceStrip } from '@/app/chat/composer/portal/portal-voice-strip'
 import { type ComposerScope, ComposerScopeProvider } from '@/app/chat/composer/scope'
 import { transcribeVoiceClip } from '@/app/chat/composer/transcribe-voice-clip'
 import { useSessionTileActions } from '@/app/chat/session-tile-actions'
@@ -37,6 +36,10 @@ import { $voiceOwner } from '@/store/voice-owner'
 import { $voicePlayback } from '@/store/voice-playback'
 
 import { type PluginProfileRoute, pluginRouteStillRegistered } from './profile-request'
+
+// The native strip reads Bot Mode metadata. Load its view only during a call,
+// not during SDK initialization, so bundled Bot Mode can bind its own i18n.
+const PortalVoiceStrip = lazy(async()=>({default:(await import('@/app/chat/composer/portal/portal-voice-strip')).PortalVoiceStrip}))
 
 export interface NativeSessionVoiceTarget { route:PluginProfileRoute; stored:string; runtime:string; bindingKey:string }
 export interface NativeSessionVoiceActivity { active:boolean; status:ConversationStatus | 'connecting'; readOutputLevel?:()=>number|null }
@@ -162,7 +165,9 @@ function BoundCall({target,view,scope,onParkText,focusInput,onActivityChange,onE
   const conversation={...voice.conversation,active:true,onEnd:close,onStart:voice.startConversation,onStopTurn:voice.conversation.stopTurn,onToggleMute:voice.conversation.toggleMute}
   return <div className="portal-composer-body" data-slot="native-session-voice" data-voice-active style={{width:'100%'}}>
     <PortalLiveWords wordsStore={conversation.wordsStore}/>
-    <PortalVoiceStrip connectionId={target.route.connectionId} conversation={conversation} disabled={false} profile={target.route.profile}/>
+    <Suspense fallback={<button aria-label="Encerrar conversa de voz" className={className} onClick={close} type="button"><Square className={iconSize.sm}/></button>}>
+      <PortalVoiceStrip connectionId={target.route.connectionId} conversation={conversation} disabled={false} profile={target.route.profile}/>
+    </Suspense>
   </div>
 }
 function CallHost(props:Props&{target:NativeSessionVoiceTarget;onEnd:()=>void}){

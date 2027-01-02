@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-native-chat
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Fixture de copy inglês fixa locale da própria transformação.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 42/42 no lote locale/radio.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest'
 
@@ -489,7 +499,7 @@ describe('LinearIssueCardBody', () => {
   const now = Date.parse('2026-12-07T08:00:44Z')
 
   it('leads the footer with priority and up to two labels, then assignee and age', () => {
-    const { container } = render(<LinearIssueCardBody copy={copy} data={preview('HADESK-455')} now={now} />)
+    const { container } = render(<LinearIssueCardBody copy={copy} data={preview('HADESK-455')} locale="en" now={now} />)
 
     expect(screen.getByRole('img', { name: 'Priority' })).toBeTruthy()
     expect(container.querySelector('.linear-issue-card-priority')?.textContent).toBe('Urgent')

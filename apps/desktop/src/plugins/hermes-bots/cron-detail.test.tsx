@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-bots
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Mock de copy inglês usa formatter SDK real em locale inglês.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 42/42 no lote locale/radio.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 /**
  * Bot Mode's cronjob rows were inert: the only interactive controls were the
  * enable switch and the hover-only delete button, so clicking a job to see
@@ -26,7 +36,13 @@ const { request } = vi.hoisted(() => ({ request: vi.fn(async () => ({})) }))
 vi.mock('@hermes/plugin-sdk', async importOriginal => {
   const sdk = await importOriginal<typeof HermesSdk>()
 
-  return { ...sdk, usePluginI18n: () => translateBots, host: { ...sdk.host, request } }
+  return {
+    ...sdk,
+    usePluginI18n: () => translateBots,
+    // The fixture's copy is English; use the real formatter in that same locale.
+    relativeTime: (targetMs: number, nowMs?: number, locale?: string) => sdk.relativeTime(targetMs, nowMs, locale ?? 'en'),
+    host: { ...sdk.host, request }
+  }
 })
 
 const { RoutineDetailDialog, RoutineRow, routineDetailIssue, routineDetailRows } = await import('./cron')

@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-release
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Fixture rejeição XML inline compatível LF/CRLF; parser original intacto.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 1/1 CRLF, 6/6 dependências MSIX/canal.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -179,7 +189,7 @@ test('uap13:AutoUpdate lands before the closing </Properties> at any indentation
     /<uap13:AutoUpdate>\s*<uap13:AppInstaller File="app\\resources\\Update\.appinstaller" \/>\s*<\/uap13:AutoUpdate>\s*<\/Properties>/
   )
   // A closing tag that does not start its line has no place to insert: refuse rather than drop the element.
-  const inline = template.replace(/\n[ \t]*<\/Properties>/, '</Properties>')
+  const inline = template.replace(/\r?\n[ \t]*<\/Properties>/, '</Properties>')
   expect(inline).not.toBe(template)
   expect(() => embedAutoUpdateManifest(inline)).toThrow('</Properties>')
 })
