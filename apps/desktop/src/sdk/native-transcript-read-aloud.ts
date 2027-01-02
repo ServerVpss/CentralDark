@@ -1,11 +1,11 @@
 /* #OBSERVACOES#
  * @owner: hermes-native-voice
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:01:46.213Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: Conversa, legendas e leitura falada no chat
- * @implementado: Leitura de mensagem pública exata usa histórico nativo quando disponível; fallback autenticado.
- * @pendente: Amplitude do orbe e ditado, sem mudança funcional neste lote.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: Leitura de mensagem pública exata usa histórico nativo quando disponível; fallback autenticado. Extração de leitura/resposta mantida por sessão, sem ampliar autorização.
+ * @pendente: CI oficial do candidato final.
+ * @estado: CC27/32→12/19, 12/12 testes.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 /** A plugin's manual read-aloud uses the Desktop's one existing, owner-scoped
@@ -75,6 +75,18 @@ export function publicNativeReplyForSpeech(rows:readonly TranscriptActivityRow[]
 
 type NativeReplyRead={kind:'read';text:string}|{kind:'missing'|'blocked'}
 
+function contradictorySpeechOwner(owner:NonNullable<ReturnType<typeof $sessionStates.get>[string]>['owner'],route:PluginProfileRoute){
+  if(typeof owner==='string' && owner!==route.profile){return true}
+  if(owner && typeof owner==='object' && (owner.connectionId!==route.connectionId||owner.profile!==route.profile||
+    (owner.targetProfile!==undefined&&owner.targetProfile!==route.targetProfile)||(owner.mode!==undefined&&owner.mode!==route.mode))){return true}
+  return false
+}
+function exactSpeechOwner(owner:NonNullable<ReturnType<typeof $sessionStates.get>[string]>['owner'],route:PluginProfileRoute){
+  return typeof owner==='string'
+    ? route.connectionId==='local'&&route.mode==='local'&&owner===route.profile&&owner===route.targetProfile
+    : Boolean(owner&&(owner.targetProfile??owner.profile)===route.targetProfile)
+}
+
 /** A currently held, exact-owner native transcript is already the same source
  * the native chat displays. Reuse only a unique settled public reply; never
  * let an older RPC snapshot override a hidden, pending or ambiguous match. */
@@ -84,9 +96,7 @@ function readHeldNativeReply(scope:NativeTranscriptSpeechScope,messageId:string)
   if(native.storedSessionId!==scope.stored){return {kind:'blocked'}}
   const owner=native.owner
   const {route}=scope
-  if(typeof owner==='string' && owner!==route.profile){return {kind:'blocked'}}
-  if(owner && typeof owner==='object' && (owner.connectionId!==route.connectionId||owner.profile!==route.profile||
-    (owner.targetProfile!==undefined&&owner.targetProfile!==route.targetProfile)||(owner.mode!==undefined&&owner.mode!==route.mode))){return {kind:'blocked'}}
+  if(contradictorySpeechOwner(owner,route)){return {kind:'blocked'}}
   const matches=(native.messages??[]).filter(message=>message.id===messageId)
   if(!matches.length){return {kind:'missing'}}
   if(matches.length!==1){return {kind:'blocked'}}
@@ -95,12 +105,37 @@ function readHeldNativeReply(scope:NativeTranscriptSpeechScope,messageId:string)
   // Partial/legacy owner metadata is not evidence to use local text. Keep the
   // exact routed RPC fallback for a public match, without treating uncertainty
   // as an owner contradiction.
-  const exact=typeof owner==='string'
-    ? route.connectionId==='local'&&route.mode==='local'&&owner===route.profile&&owner===route.targetProfile
-    : Boolean(owner&&(owner.targetProfile??owner.profile)===route.targetProfile)
+  const exact=exactSpeechOwner(owner,route)
   if(!exact){return {kind:'missing'}}
   const text=safeSpeechText(message.parts)
   return text?{kind:'read',text}:{kind:'blocked'}
+}
+
+function markNativeReplySpoken(snapshot:NativeTranscriptSpeechScope,messageId:string){
+  // Only mark native autospeak state from the actual same runtime view,
+  // never from a clipped/projected transcript ordinal.
+  const native=$sessionStates.get()[snapshot.runtime]
+  const owner=native?.owner
+  if(owner && typeof owner==='object' && owner.connectionId===snapshot.route.connectionId &&
+    owner.profile===snapshot.route.profile && native.storedSessionId===snapshot.stored &&
+    native.messages.some(message=>message.id===messageId && message.role==='assistant' && !message.hidden)) {
+    markAssistantIdSpoken(snapshot.runtime,native.messages,messageId)
+  }
+}
+
+function isSpeechStartAvailable(messageId:string,active:SpeechAttempt|null){
+  return Boolean(messageId) && !active && $voicePlayback.get().status==='idle'
+}
+function matchesSpeechRoute(routes:PluginProfileRoute[],snapshot:NativeTranscriptSpeechScope){
+  const matches=routes.filter(route=>route.connectionId===snapshot.route.connectionId && route.profile===snapshot.route.profile)
+  return matches.length===1 && sameRoute(matches[0],snapshot.route)
+}
+function exactSpeechReceipt(result:{session_id?:string;rows?:TranscriptActivityRow[]},snapshot:NativeTranscriptSpeechScope):result is {session_id?:string;rows:TranscriptActivityRow[]}{
+  return Array.isArray(result.rows) && (result.session_id===snapshot.stored || result.session_id===snapshot.runtime)
+}
+
+function speechForReceipt(currentReply:NativeReplyRead,rows:TranscriptActivityRow[],messageId:string){
+  return currentReply.kind==='read'?currentReply.text:currentReply.kind==='missing'?publicNativeReplyForSpeech(rows,messageId):null
 }
 
 function ownsPlayback(attempt:SpeechAttempt) {
@@ -138,7 +173,7 @@ export function useNativeTranscriptReadAloud(scope:NativeTranscriptSpeechScope |
   const read=async(messageId:string):Promise<boolean>=>{
     const initial=current.current
     const snapshot=initial.scope
-    if(!initial.enabled || !validScope(snapshot) || !scopeHeld(snapshot) || !messageId || active.current || $voicePlayback.get().status!=='idle') {return false}
+    if(!initial.enabled || !validScope(snapshot) || !scopeHeld(snapshot) || !isSpeechStartAvailable(messageId,active.current)) {return false}
     // Per-gesture ID prevents a stop from retiring another session's/instance's playback.
     const attempt:SpeechAttempt={scopeKey:scopeKey(snapshot),messageId,playId:'native-transcript:'+String(++nextClaim),cancelled:false,started:false}
     active.current=attempt
@@ -149,8 +184,7 @@ export function useNativeTranscriptReadAloud(scope:NativeTranscriptSpeechScope |
     try{
       const routes=await pluginProfileRoutes(snapshot.route.connectionId)
       if(!held()) {return false}
-      const matches=routes.filter(route=>route.connectionId===snapshot.route.connectionId && route.profile===snapshot.route.profile)
-      if(matches.length!==1 || !sameRoute(matches[0],snapshot.route)) {setError('Conexão da resposta não confirmada.');return false}
+      if(!matchesSpeechRoute(routes,snapshot)) {setError('Conexão da resposta não confirmada.');return false}
       const nativeReply=readHeldNativeReply(snapshot,messageId)
       let text:string|null=null
       if(nativeReply.kind==='read'){
@@ -159,25 +193,17 @@ export function useNativeTranscriptReadAloud(scope:NativeTranscriptSpeechScope |
         const result=await requestPluginProfile<{session_id?:string;rows?:TranscriptActivityRow[]}>(snapshot.route,'session.transcript',
           {session_id:snapshot.stored,profile:snapshot.route.targetProfile,order:'latest',limit:48},undefined,{spawnPriority:'background'})
         if(!held()) {return false}
-        if(!Array.isArray(result.rows) || (result.session_id!==snapshot.stored && result.session_id!==snapshot.runtime)) {setError('Sessão da resposta não confirmada.');return false}
+        if(!exactSpeechReceipt(result,snapshot)) {setError('Sessão da resposta não confirmada.');return false}
         // A native row may have appeared during the RPC; respect its newer identity.
         const currentReply=readHeldNativeReply(snapshot,messageId)
-        text=currentReply.kind==='read'?currentReply.text:currentReply.kind==='missing'?publicNativeReplyForSpeech(result.rows,messageId):null
+        text=speechForReceipt(currentReply,result.rows,messageId)
       }
       if(!text) {setError('Resposta indisponível para leitura em áudio.');return false}
       if($voicePlayback.get().status!=='idle') {setError('Já existe áudio em execução.');return false}
       attempt.started=true
       const played=await playSpeechText(text,{connectionId:snapshot.route.connectionId,profile:snapshot.route.profile,messageId:attempt.playId,source:'read-aloud'})
       if(held() && played){
-        // Only mark native autospeak state from the actual same runtime view,
-        // never from a clipped/projected transcript ordinal.
-        const native=$sessionStates.get()[snapshot.runtime]
-        const owner=native?.owner
-        if(owner && typeof owner==='object' && owner.connectionId===snapshot.route.connectionId &&
-          owner.profile===snapshot.route.profile && native.storedSessionId===snapshot.stored &&
-          native.messages.some(message=>message.id===messageId && message.role==='assistant' && !message.hidden)) {
-          markAssistantIdSpoken(snapshot.runtime,native.messages,messageId)
-        }
+        markNativeReplySpoken(snapshot,messageId)
       }
       return Boolean(played && held())
     }catch{

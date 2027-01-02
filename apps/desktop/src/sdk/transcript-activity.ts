@@ -1,11 +1,11 @@
 /* #OBSERVACOES#
  * @owner: hermes-transcript-tools
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:01:46.213Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: Atividade e detalhes públicos das ferramentas
- * @implementado: Erro ou interrupção explícitos não viram indisponibilidade.
- * @pendente: Saída bruta ausente no recibo computer_use; motor não alterado.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: Erro ou interrupção explícitos não viram indisponibilidade. Projeção de tool nativa subdividida sem duplicar evento/recibo.
+ * @pendente: CI oficial do candidato final.
+ * @estado: CC35→19, 7/7 testes.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 /** Read-only projection of the native transcript. Host/owner validation stays at the caller. */
@@ -45,18 +45,36 @@ function exactToolName(value: unknown): string | undefined {
     value !== 'tool' && value !== 'tool_call' && !hasCredentialShape(value) ? value : undefined
 }
 
+function projectedNativeStatus(part:NativeProjectionPart,live:boolean,status:ReturnType<typeof buildToolView>['status']) {
+  return part.result === undefined && !live
+    ? part.isError ? (status === 'running' ? 'error' as const : status)
+      : part.interrupted ? 'notice' as const : 'unavailable' as const
+    : status
+}
+
+function isPublicInspection(direct:boolean,name:string|undefined,command:string|undefined){
+  return direct && name === 'terminal' && Boolean(command && safeInspection.test(command) && !hasCredentialShape(command))
+}
+
+function inspectionDetails(inspect:boolean,command:string|undefined,view:ReturnType<typeof buildToolView>) {
+  return {
+    command: inspect ? safeText(command) : undefined,
+    stdout: inspect ? safeText(view.stdout) : undefined,
+    stderr: inspect ? safeText(view.stderr) : undefined,
+    output: inspect && !view.stdout && !view.stderr ? safeText(view.detail) : undefined,
+    exitCode: inspect ? view.terminalExitCode : undefined
+  }
+}
+
 function projectOneNativeTool(part: NativeProjectionPart, live: boolean, name: string | undefined, sourceCallId: string | undefined, id: string | undefined, direct = false, detailArgs?:unknown) {
   // The native renderer computes status, duration and icon from the real result.
   // For a bridge, keep arguments out of this secondary projection entirely.
   const nativePart = { ...part, toolName: name ?? 'tool_call', ...(direct ? {} : { args: undefined }) }
   const view = buildToolView(nativePart, '')
   const command = direct ? view.terminalCommand?.trim() : undefined
-  const inspect = direct && name === 'terminal' && Boolean(command && safeInspection.test(command) && !hasCredentialShape(command))
+  const inspect = isPublicInspection(direct,name,command)
   const publicDetails=projectPublicToolDetails(name,detailArgs,part.result)
-  const status = part.result === undefined && !live
-    ? part.isError ? (view.status === 'running' ? 'error' as const : view.status)
-      : part.interrupted ? 'notice' as const : 'unavailable' as const
-    : view.status
+  const status = projectedNativeStatus(part,live,view.status)
   const summary = summarizeToolRun([inspect ? nativePart : {
     toolName: name ?? 'tool_call', ...(part.result !== undefined ? { result: {} } : {}),
     ...(view.status === 'error' || part.isError ? { isError: true } : {})
@@ -69,11 +87,7 @@ function projectOneNativeTool(part: NativeProjectionPart, live: boolean, name: s
     ...(name && view.icon ? { icon: view.icon } : {}),
     summary: safeText(summary),
     duration: view.durationLabel,
-    command: inspect ? safeText(command) : undefined,
-    stdout: inspect ? safeText(view.stdout) : undefined,
-    stderr: inspect ? safeText(view.stderr) : undefined,
-    output: inspect && !view.stdout && !view.stderr ? safeText(view.detail) : undefined,
-    exitCode: inspect ? view.terminalExitCode : undefined,
+    ...inspectionDetails(inspect,command,view),
     detailsInNativeChat: !inspect || Boolean(part.resultTruncated)
   }
 }

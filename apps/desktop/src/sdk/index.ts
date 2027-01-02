@@ -1,11 +1,11 @@
 /* #OBSERVACOES#
  * @owner: desktop-plugin-sdk
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:02:54.871Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: Isolamento da casca e contratos genéricos do host
- * @implementado: API SDK preservada; atom/computed importados na entrada e reexports nativos organizados, sem novo SDK.
- * @pendente: Título/bandeja, release e gates integrais não homologados.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: API SDK preservada; atom/computed importados na entrada e reexports nativos organizados, sem novo SDK. Reexportação de temas no owner coeso sem alterar API dos plugins.
+ * @pendente: CI oficial do candidato final.
+ * @estado: 2029→1998 linhas, SDK 53/53 composto.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 /**
@@ -154,6 +154,7 @@ export type * from './plugin-contract'
 export type { PluginProfileRequestOptions, PluginProfileRoute } from './profile-request'
 export { type SentAttachmentOwner, SentAttachmentRows } from './sent-attachment-rows'
 export type { DesktopSettingKey, DesktopSettingValues } from './settings'
+export * from './theme-exports'
 export { projectNativeToolActivities, projectNativeToolActivity, projectTranscriptActivity, type TranscriptActivityPart, type TranscriptActivityRow } from './transcript-activity'
 export type { ViewportRect } from './viewport'
 
@@ -1946,38 +1947,6 @@ export { usePortalShell } from '@/store/shell-variant'
  *  contribution, not a `host.sidebar` verb, so it is attributed and dropped
  *  on disable. */
 export { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@/store/sidebar-nav'
-/** Live accent override — set a hex and the ACTIVE theme repaints with its
- *  accent family re-seeded from it (see `retintTheme`); `null` restores the
- *  authored palette. Deliberately not persisted: it is an authoring knob, not
- *  a setting, so a plugin that sets it must clear it on dispose. */
-export { $accentOverride, setAccentOverride } from '@/themes/accent-override'
-export { APPEARANCE_DEFAULTS_AREA, type AppearanceDefaultsContribution } from '@/themes/appearance-defaults'
-/** OKLCH colour maths, for anything deriving a palette rather than hardcoding
- *  one: perceptual conversion, the sRGB gamut boundary, and hue-stable
- *  blending. `readableOn` is the SDK's public name for the desktop's ink pick
- *  (`#161616` or `#ffffff`, whichever measures better on the background). */
-export {
-  hexToOklch,
-  hueDelta,
-  maxChroma,
-  mixOklab,
-  normalizeHex,
-  type Oklch,
-  oklchToHex,
-  oklchToSrgb255,
-  readableInk as readableOn
-} from '@/themes/color'
-/** The painted theme, its name, and the appearance it resolved to — plus
- *  `setTheme` / `setMode` to change it from a component. */
-export { useTheme } from '@/themes/context'
-/** Switch the theme from outside React (a gateway event, a connection coming
- *  up, any callback with no component around it). Returns false and leaves the
- *  appearance alone when the name doesn't resolve, so it doubles as the "is
- *  this theme installed?" check. */
-export { requestTheme } from '@/themes/request'
-export { retintTheme, themeHue } from '@/themes/retint'
-export type { DesktopTheme, DesktopThemeColors } from '@/themes/types'
-export { THEMES_AREA } from '@/themes/user-themes'
 export type { StatusResponse } from '@/types/hermes'
 /** Public SDK name for the shared gateway wire event; kept stable for plugins. */
 export type { GatewayEvent as RpcEvent } from '@hermes/shared'

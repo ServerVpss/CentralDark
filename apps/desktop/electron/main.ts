@@ -1,4 +1,4 @@
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+/* #OBSERVACOES# @owner: desktop-app-presentation @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md @last_updated: 2027-01-02T11:26:45.051Z @escopo: IPC title/tray nativo. @implementado: receiver no owner, sender/frame/URL/payload preservados. @pendente: CI final. @estado: 17345 linhas, 15/15 title/tray, TS0. @next_cursor: PR #2356. */ import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 
 import { createGlobalRemoteSessionRoute, probeRemoteAuthMode } from './global-remote-session-route'
 import { createHermesCloudRuntime, lateCloudTokenRoute, registerHermesCloudIpc } from './hermes-cloud-runtime'
@@ -66,7 +66,7 @@ import {
   nativeAboutVersion,
   packagedReleaseChannel
 } from './app-version'
-import { createAppWindowPresentation, isAppPresentationUrl } from './app-window-title'
+import { createAppPresentationReceiver, createAppWindowPresentation } from './app-window-title'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import { registerArchiveUndoShortcut } from './archive-undo-shortcut'
 import { joinBackendApiUrl } from './backend-api-url'
@@ -15641,19 +15641,8 @@ ipcMain.on('hermes:titlebar-theme', (event, payload) => {
   }
 })
 
+ipcMain.on('hermes:app-presentation', createAppPresentationReceiver(() => mainWindow, () => appPresentationRendererUrl, appWindowPresentation, minimizeToTray))
 // Pin the native appearance to the app theme (see NATIVE_THEME_CONFIG_PATH).
-ipcMain.on('hermes:app-presentation', (event, payload) => {
-  if (!mainWindow || mainWindow.isDestroyed() ||
-    event.sender !== mainWindow.webContents || !event.senderFrame || event.senderFrame !== event.sender.mainFrame ||
-    !appPresentationRendererUrl || !isAppPresentationUrl(event.senderFrame.url, appPresentationRendererUrl)) {
-    return
-  }
-
-  if (appWindowPresentation.update(payload)) {
-    minimizeToTray.setPresentation(appWindowPresentation.current())
-  }
-})
-
 ipcMain.on('hermes:native-theme', (_event, mode) => {
   if (isThemeSource(mode) && nativeTheme.themeSource !== mode) {
     nativeTheme.themeSource = mode

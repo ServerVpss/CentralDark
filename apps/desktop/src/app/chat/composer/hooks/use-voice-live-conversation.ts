@@ -1,7 +1,7 @@
 /* #OBSERVACOES#
  * @owner: hermes-native-voice
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:33:07.985Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: correcao focal do gate Desktop, sem ampliar recursos ou autorizacoes.
  */
 import { atom, type WritableAtom } from 'nanostores'
@@ -179,6 +179,13 @@ export function liveEndedMessage(
 }
 
 
+/** Lazily retain one level atom per call; no allocation on subsequent renders. */
+function useVoiceLevelStore(): WritableAtom<number> {
+  const levelStoreRef = useRef<WritableAtom<number> | null>(null)
+  levelStoreRef.current ??= atom(0)
+  return levelStoreRef.current
+}
+
 /** A stop phrase with nothing after it (or nothing at all). */
 const isBareStop = (prompt: string) => !prompt || isVoiceStopCommand(prompt)
 
@@ -225,12 +232,7 @@ export function useVoiceLiveConversation({
   const [muted, setMuted] = useState(false)
   // Level is a coarse speaking/quiet signal here, but it shares the composer's
   // level-store contract so the meter never lands in ChatBar's render path.
-  // Lazily initialized inside the ref: useRef(atom(0)) would allocate and
-  // discard an atom on every render of the composer.
-  const levelStoreRef = useRef<WritableAtom<number> | null>(null)
-  levelStoreRef.current ??= atom(0)
-
-  const levelStore = levelStoreRef.current
+  const levelStore = useVoiceLevelStore()
   const [outputLevelStore] = useState(()=>atom<number|null>(null))
   // The call's live mic words + loudness, display only (the call strip's live line and waveform).
   const micFeedRef = useRef<LiveMicFeed | null>(null)

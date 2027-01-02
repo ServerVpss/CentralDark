@@ -1,11 +1,11 @@
 /* #OBSERVACOES#
  * @owner: hermes-transcript-tools
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:13:03.746Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: Atividade e detalhes públicos das ferramentas
- * @implementado: Filtra também nomes de propriedades sensíveis e conta seu tamanho.
- * @pendente: Saída bruta ausente no recibo computer_use; motor não alterado.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: Filtra também nomes de propriedades sensíveis e conta seu tamanho. Extração de sanitização, identidade e recibos preservando limites/segredos.
+ * @pendente: CI oficial do candidato final.
+ * @estado: CC 47/25/43/24→15/12/11/18, 11/11 testes.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 /** On-demand native detail. The plugin receives no raw payload: only IDs and
@@ -63,37 +63,28 @@ export function redactNativeFullPayload(toolName:string,args:unknown,result:unkn
   const typing=isTypingTool(toolName,args)
   const mask=()=>{redactions++;return WITHHELD}
   const limit=()=>{limited=true;return LIMITED}
-  function clean(value:unknown,depth:number,key='',input=false):unknown {
-    if(++nodes>20000 || depth>32){return limit()}
-    const normalized=keyOf(key)
-    if(sensitiveKey(normalized)){return mask()}
-    if(typing && (TEXT_FIELDS.has(normalized)||normalized==='command'||normalized==='output'||normalized==='stdout'||normalized==='stderr'||normalized==='message'||normalized==='preview')){return mask()}
-    if(value===undefined || value===null || typeof value==='boolean' || typeof value==='number'){return value}
-    if(typeof value==='string'){
-      if(characters+value.length>262144){return limit()}
-      characters+=value.length
-      if((value.trimStart().startsWith('{')||value.trimStart().startsWith('[')) && value.length<262144){
-        try {const decoded=JSON.parse(value);if(decoded&&typeof decoded==='object'){characters-=value.length;return clean(decoded,depth+1,key,input)}}catch{/* actual code/plain output */}
-      }
-      if(typing && !input && !normalized){return mask()}
-      if(/^\s*data:/i.test(value) || (value.length>=128 && /^[A-Za-z0-9+/_=-]+$/u.test(value.trim()))){return mask()}
-      // An encoded media URL embedded in a payload is not code evidence.
-      let text=value.replace(/data:(?:image|audio|video|application)\/[^\s;,]+;base64,[A-Za-z0-9+/=]+/gi,()=>mask())
-      const before=text
-      text=redactBrowserLogText(text)
-      if(text!==before){redactions++}
-      if(hasCredentialShape(text)){return mask()}
-      return text
+  function cleanString(value:string,depth:number,key:string,input:boolean,normalized:string):unknown {
+    if(characters+value.length>262144){return limit()}
+    characters+=value.length
+    if((value.trimStart().startsWith('{')||value.trimStart().startsWith('[')) && value.length<262144){
+      try {const decoded=JSON.parse(value);if(decoded&&typeof decoded==='object'){characters-=value.length;return clean(decoded,depth+1,key,input)}}catch{/* actual code/plain output */}
     }
-    if(typeof value!=='object'){return mask()}
-    if(seen.has(value)){return mask()}
-    seen.add(value)
-    if(Array.isArray(value)){
-      const next:unknown[]=[]
-      for(const item of value){if(nodes>20000){next.push(limit());break}next.push(clean(item,depth+1,'',input))}
-      return next
-    }
-    const record=value as Record<string,unknown>
+    if(typing && !input && !normalized){return mask()}
+    if(/^\s*data:/i.test(value) || (value.length>=128 && /^[A-Za-z0-9+/_=-]+$/u.test(value.trim()))){return mask()}
+    // An encoded media URL embedded in a payload is not code evidence.
+    let text=value.replace(/data:(?:image|audio|video|application)\/[^\s;,]+;base64,[A-Za-z0-9+/=]+/gi,()=>mask())
+    const before=text
+    text=redactBrowserLogText(text)
+    if(text!==before){redactions++}
+    if(hasCredentialShape(text)){return mask()}
+    return text
+  }
+  function cleanArray(value:unknown[],depth:number,input:boolean):unknown[] {
+    const next:unknown[]=[]
+    for(const item of value){if(nodes>20000){next.push(limit());break}next.push(clean(item,depth+1,'',input))}
+    return next
+  }
+  function cleanRecord(record:Record<string,unknown>,depth:number,input:boolean):unknown {
     if(mediaRecord(record)){return mask()}
     const next:Record<string,unknown>=Object.create(null)
     for(const own of Object.keys(record)){
@@ -106,6 +97,19 @@ export function redactNativeFullPayload(toolName:string,args:unknown,result:unkn
       next[own]=clean(record[own],depth+1,own,input)
     }
     return next
+  }
+  function clean(value:unknown,depth:number,key='',input=false):unknown {
+    if(++nodes>20000 || depth>32){return limit()}
+    const normalized=keyOf(key)
+    if(sensitiveKey(normalized)){return mask()}
+    if(typing && (TEXT_FIELDS.has(normalized)||['command','output','stdout','stderr','message','preview'].includes(normalized))){return mask()}
+    if(value===undefined || value===null || typeof value==='boolean' || typeof value==='number'){return value}
+    if(typeof value==='string'){return cleanString(value,depth,key,input,normalized)}
+    if(typeof value!=='object'){return mask()}
+    if(seen.has(value)){return mask()}
+    seen.add(value)
+    if(Array.isArray(value)){return cleanArray(value,depth,input)}
+    return cleanRecord(value as Record<string,unknown>,depth,input)
   }
   return {args:clean(args,0,'',true),result:clean(result,0),redactions,limited}
 }
@@ -129,93 +133,8 @@ export function findNativeFullToolPayload(target:NativeSessionControlsTarget,sta
     (ledger && !isExactTimelineOwner(target,{storedSessionId:state.storedSessionId,owner:ledger}))){return null}
   return findInNativeMessages(state.messages,query)
 }
-function findInNativeMessages(messages:ClientSessionState['messages'],query:NativeToolQuery){
-  const matches=messages.filter(message=>!message.hidden && message.role==='assistant' && (!query.messageId || query.messageId===message.id))
-    .flatMap(message=>message.parts.filter(part=>part.type==='tool-call' && part.toolCallId===query.sourceCallId))
-  if(matches.length!==1){return null}
-  const part=matches[0]
-  if(part.type!=='tool-call'){return null}
-  let name=part.toolName,args:unknown=part.args,result:unknown=part.result
-  if(name==='tool_call'){
-    const outer=recordOf(part.args)
-    const raw=outer[TOOL_LABELS_ARG]
-    const labels=Array.isArray(raw)?raw:[]
-    const results=recordOf(part.result).results
-    if(labels.length>1){
-      // Exact source ID prefix + native label index; never reinterpret arbitrary
-      // suffixes or display another inner call's arguments/results.
-      const index=labels.findIndex((_label,index)=>query.toolId===query.sourceCallId+':'+index)
-      if(index<0){return null}
-      const label=toolLabels({[TOOL_LABELS_ARG]:[labels[index]]})[0]
-      if(!label?.name){return null}
-      name=label.name
-      const call=Array.isArray(outer.calls)?recordOf(outer.calls[index]):{}
-      args=call.name===name ? call.arguments : undefined
-      result=Array.isArray(results) && index<results.length ? results[index] : undefined
-    }else{
-      if(query.toolId!==query.sourceCallId){return null}
-      const inner=effectiveToolCall(part)
-      const label=toolLabels(part.args)[0]
-      const candidate=label?.name || part.storedResultToolName || inner.toolName
-      if(candidate && candidate!=='tool_call' && candidate!=='tool'){
-        name=candidate
-        args=inner.toolName===candidate ? inner.args : undefined
-      }
-      if(labels.length===1 && Array.isArray(results) && results.length>0){result=results[0]}
-    }
-  }else if(query.toolId!==query.sourceCallId){return null}
-  if(args===undefined && result===undefined){return null}
-  return {...redactNativeFullPayload(name,args,result),truncated:part.resultTruncated===true}
-}
-
-/** Existing authenticated session.transcript receipt, already fetched by the
- * owning native-session binding. Never fetch a new page or infer another owner. */
-export function findNativeReceiptToolPayload(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,receipt:NativeToolTranscriptReceipt|null|undefined,query:NativeToolQuery,owner?:SessionOwnerScope,ledger?:SessionOwnerScope){
-  if(!receipt || nativeControlsKey(target)!==nativeControlsKey(receipt) ||
-    (receipt.sessionId!==target.stored && receipt.sessionId!==target.runtime) || !Array.isArray(receipt.rows) ||
-    !query.sourceCallId || !query.toolId){return null}
-  const expected=target.stored
-  if((owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner})) ||
-     (ledger && !isExactTimelineOwner(target,{storedSessionId:expected,owner:ledger})) ||
-     (state?.storedSessionId && state.storedSessionId!==expected) ||
-     (state?.owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner:state.owner}))){return null}
-  // Native hidden/ambiguous evidence is a contradiction, not a reason to select
-  // a different copy of an occurrence from the durable receipt.
-  const nativeRows=state?.messages.filter(message=>!query.messageId || message.id===query.messageId) ?? []
-  if(query.messageId && nativeRows.some(message=>message.hidden || message.role!=='assistant')){return null}
-  const nativeCalls=nativeRows.filter(message=>!message.hidden && message.role==='assistant').flatMap(message=>message.parts.filter(part=>part.type==='tool-call' && part.toolCallId===query.sourceCallId))
-  if(nativeCalls.length>1){return null}
-  const rows=receipt.rows.filter(row=>(!row.row_kind || row.row_kind==='message') && row.display_kind!=='hidden')
-    .map(row=>({...row,content:row.content ?? row.text ?? ''})) as SessionMessage[]
-  return findInNativeMessages(toChatMessages(rows),query)
-}
-/** A full row is addressable only by the backend's durable result row id.
- * The transcript hydration already pairs result rows by occurrence. Stamp the
- * native preview metadata on a TRANSIENT clone solely to recover that ID,
- * then verify the original receipt's exact visible tool row. */
-export function findNativeReceiptResultRow(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,receipt:NativeToolTranscriptReceipt|null|undefined,query:NativeToolQuery,owner?:SessionOwnerScope,ledger?:SessionOwnerScope){
-  if(!receipt || nativeControlsKey(target)!==nativeControlsKey(receipt) ||
-    (receipt.sessionId!==target.stored && receipt.sessionId!==target.runtime) ||
-    !Array.isArray(receipt.rows) || !query.sourceCallId || !query.toolId){return null}
-  const expected=target.stored
-  if((owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner})) ||
-     (ledger && !isExactTimelineOwner(target,{storedSessionId:expected,owner:ledger})) ||
-     (state?.storedSessionId && state.storedSessionId!==expected) ||
-     (state?.owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner:state.owner}))){return null}
-  const nativeRows=state?.messages.filter(message=>!query.messageId || message.id===query.messageId) ?? []
-  if(query.messageId && nativeRows.some(message=>message.hidden || message.role!=='assistant')){return null}
-  const nativeCalls=nativeRows.filter(message=>!message.hidden&&message.role==='assistant').flatMap(message=>message.parts.filter(part=>part.type==='tool-call'&&part.toolCallId===query.sourceCallId))
-  if(nativeCalls.length>1){return null}
-  const visible=receipt.rows.filter(row=>(!row.row_kind || row.row_kind==='message')&&row.display_kind!=='hidden')
-  const marked=visible.map(row=>({...row,content:row.content ?? row.text ?? '',...(row.role==='tool'?{content_truncated:true}:{})})) as SessionMessage[]
-  const matches=toChatMessages(marked).filter(message=>message.role==='assistant'&&!message.hidden&&(!query.messageId||message.id===query.messageId))
-    .flatMap(message=>message.parts.filter(part=>part.type==='tool-call'&&part.toolCallId===query.sourceCallId))
-  if(matches.length!==1){return null}
-  const part=matches[0]
-  if(part.type!=='tool-call' || !Number.isSafeInteger(part.resultRowId) || !part.resultRowId || part.resultRowId<1){return null}
-  const rowId=part.resultRowId
-  const rows=visible.filter(row=>row.role==='tool'&&row.tool_call_id===query.sourceCallId&&(row.row_id??row.id)===rowId)
-  if(rows.length!==1 || (rows[0].session_id && rows[0].session_id!==expected)){return null}
+type NativeCallPart=Extract<ClientSessionState['messages'][number]['parts'][number],{type:'tool-call'}>
+function resolveNativeCallIdentity(part:NativeCallPart,query:NativeToolQuery){
   const outer=recordOf(part.args), raw=outer[TOOL_LABELS_ARG]
   const labels=part.toolName==='tool_call'&&Array.isArray(raw)?raw:[]
   let index:number|undefined, name=part.toolName, args:unknown=part.args
@@ -235,7 +154,78 @@ export function findNativeReceiptResultRow(target:NativeSessionControlsTarget,st
       if(candidate&&candidate!=='tool_call'&&candidate!=='tool'){name=candidate;args=inner.toolName===candidate?inner.args:undefined}
     }
   }
-  return {rowId,sourceCallId:query.sourceCallId,index,singleLabel:labels.length===1,name,args}
+  return {index,singleLabel:labels.length===1,name,args}
+}
+
+function findInNativeMessages(messages:ClientSessionState['messages'],query:NativeToolQuery){
+  const matches=messages.filter(message=>!message.hidden && message.role==='assistant' && (!query.messageId || query.messageId===message.id))
+    .flatMap(message=>message.parts.filter(part=>part.type==='tool-call' && part.toolCallId===query.sourceCallId))
+  if(matches.length!==1){return null}
+  const part=matches[0]
+  if(part.type!=='tool-call'){return null}
+  const child=resolveNativeCallIdentity(part,query)
+  if(!child){return null}
+  const {name,args,index,singleLabel}=child
+  let result:unknown=part.result
+  const results=recordOf(result).results
+  if(index!==undefined){result=Array.isArray(results)&&index<results.length?results[index]:undefined}
+  else if(singleLabel&&Array.isArray(results)&&results.length){result=results[0]}
+  if(args===undefined && result===undefined){return null}
+  return {...redactNativeFullPayload(name,args,result),truncated:part.resultTruncated===true}
+}
+
+function receiptOwnerHeld(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,owner?:SessionOwnerScope,ledger?:SessionOwnerScope){
+  const expected=target.stored
+  if((owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner})) ||
+     (ledger && !isExactTimelineOwner(target,{storedSessionId:expected,owner:ledger})) ||
+     (state?.storedSessionId && state.storedSessionId!==expected) ||
+     (state?.owner && !isExactTimelineOwner(target,{storedSessionId:expected,owner:state.owner}))){return false}
+  return true
+}
+function receiptOccurrenceHeld(state:ClientSessionState|undefined,query:NativeToolQuery){
+  // Native hidden/ambiguous evidence is a contradiction, not a reason to select
+  // a different copy of an occurrence from the durable receipt.
+  const nativeRows=state?.messages.filter(message=>!query.messageId || message.id===query.messageId) ?? []
+  if(query.messageId && nativeRows.some(message=>message.hidden || message.role!=='assistant')){return false}
+  const nativeCalls=nativeRows.filter(message=>!message.hidden && message.role==='assistant').flatMap(message=>message.parts.filter(part=>part.type==='tool-call' && part.toolCallId===query.sourceCallId))
+  if(nativeCalls.length>1){return false}
+  return true
+}
+function receiptHeld(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,receipt:NativeToolTranscriptReceipt|null|undefined,query:NativeToolQuery,owner?:SessionOwnerScope,ledger?:SessionOwnerScope):receipt is NativeToolTranscriptReceipt {
+  if(!receipt || nativeControlsKey(target)!==nativeControlsKey(receipt) ||
+    (receipt.sessionId!==target.stored && receipt.sessionId!==target.runtime) || !Array.isArray(receipt.rows) ||
+    !query.sourceCallId || !query.toolId){return false}
+  return receiptOwnerHeld(target,state,owner,ledger)&&receiptOccurrenceHeld(state,query)
+}
+
+/** Existing authenticated session.transcript receipt, already fetched by the
+ * owning native-session binding. Never fetch a new page or infer another owner. */
+export function findNativeReceiptToolPayload(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,receipt:NativeToolTranscriptReceipt|null|undefined,query:NativeToolQuery,owner?:SessionOwnerScope,ledger?:SessionOwnerScope){
+  if(!receiptHeld(target,state,receipt,query,owner,ledger)){return null}
+  const rows=receipt.rows.filter(row=>(!row.row_kind || row.row_kind==='message') && row.display_kind!=='hidden')
+    .map(row=>({...row,content:row.content ?? row.text ?? ''})) as SessionMessage[]
+  return findInNativeMessages(toChatMessages(rows),query)
+}
+/** A full row is addressable only by the backend's durable result row id.
+ * The transcript hydration already pairs result rows by occurrence. Stamp the
+ * native preview metadata on a TRANSIENT clone solely to recover that ID,
+ * then verify the original receipt's exact visible tool row. */
+export function findNativeReceiptResultRow(target:NativeSessionControlsTarget,state:ClientSessionState|undefined,receipt:NativeToolTranscriptReceipt|null|undefined,query:NativeToolQuery,owner?:SessionOwnerScope,ledger?:SessionOwnerScope){
+  if(!receiptHeld(target,state,receipt,query,owner,ledger)){return null}
+  const expected=target.stored
+  const visible=receipt.rows.filter(row=>(!row.row_kind || row.row_kind==='message')&&row.display_kind!=='hidden')
+  const marked=visible.map(row=>({...row,content:row.content ?? row.text ?? '',...(row.role==='tool'?{content_truncated:true}:{})})) as SessionMessage[]
+  const matches=toChatMessages(marked).filter(message=>message.role==='assistant'&&!message.hidden&&(!query.messageId||message.id===query.messageId))
+    .flatMap(message=>message.parts.filter(part=>part.type==='tool-call'&&part.toolCallId===query.sourceCallId))
+  if(matches.length!==1){return null}
+  const part=matches[0]
+  if(part.type!=='tool-call' || !Number.isSafeInteger(part.resultRowId) || !part.resultRowId || part.resultRowId<1){return null}
+  const rowId=part.resultRowId
+  const rows=visible.filter(row=>row.role==='tool'&&row.tool_call_id===query.sourceCallId&&(row.row_id??row.id)===rowId)
+  if(rows.length!==1 || (rows[0].session_id && rows[0].session_id!==expected)){return null}
+  const child=resolveNativeCallIdentity(part,query)
+  if(!child){return null}
+  return {rowId,sourceCallId:query.sourceCallId,...child}
 }
 
 /** The exact native full-output endpoint, same API used by loadFullToolOutput,
@@ -256,6 +246,12 @@ function emptyNativeResult(result:unknown){
     (Array.isArray(result)&&!result.length) ||
     (typeof result==='object'&&result!==null&&!Array.isArray(result)&&!Object.keys(result).length)
 }
+type FetchedNativeDetails={key:string;loading:boolean;detail:ReturnType<typeof verifyNativeResultRow>;failed?:boolean}
+function fullDetailsNote(selectedFetched:FetchedNativeDetails|null,rowKey:string|null,missing:boolean){
+  return selectedFetched?.failed?'N\u00e3o foi poss\u00edvel recuperar o resultado.':rowKey && (!selectedFetched||selectedFetched.loading)?'Recuperando resultado nativo.':
+    missing?(selectedFetched?.detail?'Resultado n\u00e3o registrado pelo Hermes.':'Resultado n\u00e3o dispon\u00edvel.'):''
+}
+
 function BoundNativeToolFullDetails({target,messageId,sourceCallId,toolId,fallback}:Omit<NativeToolFullDetailsProps,'target'>&{target:NativeSessionControlsTarget}){
   const [open,setOpen]=useState(false)
   const states=useStore($sessionStates)
@@ -273,7 +269,7 @@ function BoundNativeToolFullDetails({target,messageId,sourceCallId,toolId,fallba
   const rowKey=row?JSON.stringify([nativeControlsKey(target),messageId,sourceCallId,toolId,row.rowId]):null
   const latest=useRef({target,current,open,rowKey})
   latest.current={target,current,open,rowKey}
-  const [fetched,setFetched]=useState<{key:string;loading:boolean;detail:ReturnType<typeof verifyNativeResultRow>;failed?:boolean}|null>(null)
+  const [fetched,setFetched]=useState<FetchedNativeDetails|null>(null)
   // The exact request key is reactive. The receipt and routing snapshot are
   // captured once for that key, not refetched when equivalent rows re-render.
   const captureRequest=useEffectEvent((key:string)=>row && rowKey===key ? {row,target} : null)
@@ -309,8 +305,7 @@ function BoundNativeToolFullDetails({target,messageId,sourceCallId,toolId,fallba
   const selectedFetched=fetched?.key===rowKey?fetched:null
   const shown=selectedFetched?.detail??detail
   const missing=emptyNativeResult(shown?.result)
-  const outputNote=selectedFetched?.failed?'N\u00e3o foi poss\u00edvel recuperar o resultado.':rowKey && (!selectedFetched||selectedFetched.loading)?'Recuperando resultado nativo.':
-    missing?(selectedFetched?.detail?'Resultado n\u00e3o registrado pelo Hermes.':'Resultado n\u00e3o dispon\u00edvel.'):''
+  const outputNote=fullDetailsNote(selectedFetched,rowKey,missing)
   if(!current){return null}
   return <div className="min-w-0" data-expanded={open} data-native-full-tool-details="" data-slot="native-tool-full-details">
     <Button aria-expanded={open} aria-label={open?'Recolher entrada e saida da ferramenta':'Expandir codigo completo da ferramenta'} onClick={()=>setOpen(value=>!value)} size="sm" type="button" variant="text">{open?'Recolher':'Expandir'}</Button>

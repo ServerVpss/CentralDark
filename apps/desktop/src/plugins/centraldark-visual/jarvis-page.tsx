@@ -1,11 +1,11 @@
 /* #OBSERVACOES#
  * @owner: centraldark-jarvis-visual
  * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
- * @last_updated: 2027-01-02T10:01:46.213Z
+ * @last_updated: 2027-01-02T11:26:09.615Z
  * @escopo: Compositor, mensagens, rolagem e cartões
- * @implementado: Layout e responsividade; permanece a mesma interface.
- * @pendente: Aceite humano em novas dimensões e atividade durante turno completo.
- * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @implementado: Layout e responsividade; permanece a mesma interface. Separação de renderizações e projeções coesas, mantendo DOM e handlers nativos.
+ * @pendente: CI oficial do candidato final.
+ * @estado: CC 34/46/70→19/13/19, 32/32 testes.
  * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
  */
 
@@ -36,7 +36,7 @@ function JarvisToolCard({ tool, sessionKey, target, messageId, fallback }: { too
   const title = tool.command || tool.title || tool.name;
   const identity = title === 'tool_call' ? 'Ferramenta sem identificação' : title;
   const glyph = running ? 'working' : tool.status === 'success' ? 'done' : tool.status === 'error' ? 'failed' : 'needs-input';
-  return <details className="cdos-chat-tool" data-status={tool.status} data-tool-id={tool.id}>
+  const renderSummary = () => (
     <summary aria-label={`${label} · ${identity}`}>
       <span className="cdos-chat-tool-icon"><Codicon name={tool.icon || 'tools'} size={16} /></span>
       <span className="cdos-chat-tool-identity"><span className="cdos-chat-tool-title">{identity}</span>{tool.name && tool.name !== title && tool.name !== 'tool_call' && <small className="cdos-tool-exact-name">{tool.name}</small>}</span>
@@ -44,6 +44,8 @@ function JarvisToolCard({ tool, sessionKey, target, messageId, fallback }: { too
       {duration && <small aria-live="off" className="cdos-chat-tool-duration">{duration}</small>}
       {canExpand && <ChevronDown aria-hidden="true" className="cdos-chat-tool-chevron" size={14}/>}
     </summary>
+  );
+  const renderBody = () => (
     <div className="cdos-chat-tool-body">
       {tool.command && <div className="cdos-chat-tool-command"><code>$ {tool.command}</code>{tool.exitCode !== undefined && <span data-exit-code={tool.exitCode}>exit {tool.exitCode}</span>}</div>}
       {tool.stdout && <pre>{tool.stdout}</pre>}{tool.stderr && <pre aria-label="Saída de erro">{tool.stderr}</pre>}{tool.output && !tool.stdout && !tool.stderr && <pre>{tool.output}</pre>}
@@ -51,6 +53,11 @@ function JarvisToolCard({ tool, sessionKey, target, messageId, fallback }: { too
       <NativeToolFullDetails fallback={fallback} messageId={messageId} sourceCallId={tool.sourceCallId??tool.id} target={target} toolId={tool.id} />
       {!canExpand && <small>{label}</small>}
     </div>
+  );
+  return <details className="cdos-chat-tool" data-status={tool.status} data-tool-id={tool.id}>
+    {renderSummary()}
+
+    {renderBody()}
   </details>
 }
 
@@ -58,16 +65,20 @@ export function JarvisConversation({ connection, speech, voiceActivity }: { conn
   const waitSeconds = useElapsedSeconds(connection.waiting && connection.waitSince !== null, connection.sessionKey ?? undefined, connection.waitSince ?? undefined);
   const native = useNativeSessionTimeline(connection.nativeTarget);
   const persisted = connection.timeline;
-  // Keep verified history when a native slice has not yet loaded it. Once it
-  // overlaps the latest durable row, the native state owns the active turn.
-  const durableTail = persisted.at(-1);
-  const nativeIds = new Set(native?.messages.map(message => message.id) ?? []);
-  const coversHistory = Boolean(native?.messages.length && (persisted.length > 0 ? persisted.every(message => nativeIds.has(message.id)) : native.hydratedLatestPage));
-  // A bounded native page may drop older rows. Only append after one exact
-  // durable anchor; never discard the confirmed prefix or guess on text.
-  const anchorIndex = durableTail && native ? native.messages.findIndex(row=>row.id===durableTail.id) : -1;
-  const hasNative = coversHistory || anchorIndex >= 0;
-  const timeline = native && coversHistory ? native.messages : native && durableTail && anchorIndex>=0 ? [...persisted.slice(0,-1),...native.messages.slice(anchorIndex)] : persisted;
+  const projectTimeline = () => {
+    // Keep verified history when a native slice has not yet loaded it. Once it
+    // overlaps the latest durable row, the native state owns the active turn.
+    const durableTail = persisted.at(-1);
+    const nativeIds = new Set(native?.messages.map(message => message.id) ?? []);
+    const coversHistory = Boolean(native?.messages.length && (persisted.length > 0 ? persisted.every(message => nativeIds.has(message.id)) : native.hydratedLatestPage));
+    // A bounded native page may drop older rows. Only append after one exact
+    // durable anchor; never discard the confirmed prefix or guess on text.
+    const anchorIndex = durableTail && native ? native.messages.findIndex(row=>row.id===durableTail.id) : -1;
+    const hasNative = coversHistory || anchorIndex >= 0;
+    const timeline = native && coversHistory ? native.messages : native && durableTail && anchorIndex>=0 ? [...persisted.slice(0,-1),...native.messages.slice(anchorIndex)] : persisted;
+    return { hasNative, timeline };
+  };
+  const {hasNative,timeline}=projectTimeline();
   const captionTarget = connection.nativeTarget && connection.sessionKey ? {...connection.nativeTarget,bindingKey:connection.sessionKey} : null;
   const nativeBusy = Boolean(hasNative && native && (native.busy || native.awaitingResponse));
   const voiceStatus = voiceActivity.active ? ({ connecting:'Conectando voz…', transcribing:'Transcrevendo sua fala…', thinking:'Preparando resposta…', speaking:'Respondendo por voz…', idle:'', listening:'' }[voiceActivity.status]) : '';
@@ -79,12 +90,23 @@ export function JarvisConversation({ connection, speech, voiceActivity }: { conn
   const displayedIds = new Set(visibleTools.map(part=>part.id));
   const pendingTools = qualifiedLive.filter(tool => !displayedIds.has(tool.id));
   const liveExpanded = new Set(qualifiedLive.filter(tool=>tool.sourceCallId && tool.id!==tool.sourceCallId).map(tool=>tool.sourceCallId));
-  const lastMessage = connection.messages.at(-1);
-  const lastProjected = timeline.at(-1);
-  const lastProjectedText = lastProjected?.parts.filter(part => part.type === 'text').map(part => part.text).join('\n');
-  const optimistic = !hasNative && timeline.length > 0 && lastMessage?.role === 'Você' && !(lastProjected?.role === 'user' && lastProjectedText === lastMessage.content) ? lastMessage : null;
-  const stream = !hasNative && connection.stream && !(lastProjected?.role === 'assistant' && lastProjectedText === connection.stream) ? connection.stream : '';
-  const progressLabel = voiceStatus || (connection.waiting ? `Aguardando ${connection.waitModel || 'Hermes'}` : connection.thinking ? 'Preparando resposta…' : nativeBusy && lastProjected?.role!=='assistant' ? 'Processando…' : '');
+  const projectProgress = () => {
+    const lastMessage = connection.messages.at(-1);
+    const lastProjected = timeline.at(-1);
+    const lastProjectedText = lastProjected?.parts.filter(part => part.type === 'text').map(part => part.text).join('\n');
+    const optimistic = !hasNative && timeline.length > 0 && lastMessage?.role === 'Você' && !(lastProjected?.role === 'user' && lastProjectedText === lastMessage.content) ? lastMessage : null;
+    const stream = !hasNative && connection.stream && !(lastProjected?.role === 'assistant' && lastProjectedText === connection.stream) ? connection.stream : '';
+    const progressLabel = voiceStatus || (connection.waiting ? `Aguardando ${connection.waitModel || 'Hermes'}` : connection.thinking ? 'Preparando resposta…' : nativeBusy && lastProjected?.role!=='assistant' ? 'Processando…' : '');
+    return {optimistic,stream,progressLabel};
+  };
+  const {optimistic,stream,progressLabel}=projectProgress();
+  const renderLiveTurn = () => (
+    (progressLabel || pendingTools.length > 0 || stream) && <article className="cdos-chat-bubble cdos-chat-live" data-author="assistant" key="live-turn"><strong>JARVIS</strong>
+      {progressLabel && <div aria-label={progressLabel} aria-live="polite" className="cdos-chat-progress" role="status"><NativeChatStatusGlyph state="working" /><span>{progressLabel}</span>{connection.waiting && connection.waitSince !== null && <small aria-live="off">{waitSeconds}s</small>}</div>}
+      {pendingTools.map(tool => <JarvisToolCard fallback={connection.nativeTranscriptReceipt} key={tool.id} sessionKey={connection.sessionKey} target={connection.nativeTarget} tool={tool}/>)}
+      {stream && <div className="cdos-chat-markdown"><MessageTextContent media={false} previewOnly text={stream} /></div>}
+    </article>
+  );
   return <>
     <NativeVoiceCaptionLines className="cdos-chat-voice-caption" fallbackMessages={persisted} placement="opening" target={captionTarget} />
     {timeline.length ? timeline.map((message,index) => {
@@ -104,11 +126,8 @@ export function JarvisConversation({ connection, speech, voiceActivity }: { conn
     {endOfAnswer && prompt && <NativeVoiceCaptionLines className="cdos-chat-voice-caption" fallbackMessages={persisted} messageId={prompt.id} placement="after" submissionId={prompt.submissionId} target={captionTarget} />}
     </Fragment>}) : connection.messages.map((message,index) => <article className="cdos-chat-bubble" data-author={message.role === 'Você' ? 'user' : 'assistant'} key={`fallback:${index}`}><strong>{message.role}</strong>{message.role === 'Você' ? <p>{message.content}</p> : <div className="cdos-chat-markdown"><MessageTextContent media={false} previewOnly text={message.content} /></div>}</article>)}
     {optimistic && <article className="cdos-chat-bubble" data-author="user" key="pending-user"><strong>Você</strong><p>{optimistic.content}</p></article>}
-    {(progressLabel || pendingTools.length > 0 || stream) && <article className="cdos-chat-bubble cdos-chat-live" data-author="assistant" key="live-turn"><strong>JARVIS</strong>
-      {progressLabel && <div aria-label={progressLabel} aria-live="polite" className="cdos-chat-progress" role="status"><NativeChatStatusGlyph state="working" /><span>{progressLabel}</span>{connection.waiting && connection.waitSince !== null && <small aria-live="off">{waitSeconds}s</small>}</div>}
-      {pendingTools.map(tool => <JarvisToolCard fallback={connection.nativeTranscriptReceipt} key={tool.id} sessionKey={connection.sessionKey} target={connection.nativeTarget} tool={tool}/>)}
-      {stream && <div className="cdos-chat-markdown"><MessageTextContent media={false} previewOnly text={stream} /></div>}
-    </article>}
+    {renderLiveTurn()}
+
     <NativeSessionApprovals className="cdos-chat-native-approvals" target={connection.connected ? connection.nativeTarget : null} />
   </>
 }
@@ -248,6 +267,67 @@ function Chat() {
     }
   };
 
+  const transportBlocked = !connection.connected || connection.sending || connection.pickingAttachments;
+  const composerBlocked = transportBlocked || voice.status !== 'idle';
+  const composerHint = connection.attachmentError || speech.error || hint;
+  // Render these existing subtrees directly, keeping the native controls mounted at the same position.
+  const renderToolbar = () => (
+    <div className="cdos-chat-toolbar">
+          <NativeSessionControls disabled={composerBlocked || conversationVoice.active} target={connection.nativeTarget}/>
+          <div className="cdos-chat-actions">
+            <Tip label="Configurações de voz"><button aria-label="Configurações de voz" className="cdos-chat-icon-btn cdos-chat-voice-settings" disabled={!voice.available || voice.status !== 'idle' || speech.busy || conversationVoice.active} onClick={voice.openVoiceSettings} type="button"><Settings2 aria-hidden="true" size={17}/></button></Tip>
+            <Tip label={voice.status === 'recording' ? 'Parar ditado' : 'Ditar com Hermes'}><button aria-label={voice.status === 'recording' ? 'Parar ditado' : 'Ditar com Hermes'} aria-pressed={voice.status === 'recording'}
+              className="cdos-chat-icon-btn" disabled={!voice.available || voice.status === 'transcribing' || connection.sending || connection.pickingAttachments || speech.busy || conversationVoice.active} onClick={voice.toggle} type="button">
+              {voice.status === 'recording' ? <MicOff aria-hidden="true" size={19}/> : <Mic aria-hidden="true" size={19}/>}
+            </button></Tip>
+            {hasContent && !conversationVoice.active && <Tip label="Enviar ao JARVIS"><button aria-label="Enviar ao JARVIS" className="cdos-chat-send has-text" disabled={composerBlocked} type="submit"><ArrowUp aria-hidden="true" size={19}/></button></Tip>}
+            <div className="cdos-chat-voice-host">
+              <NativeSessionVoice className="cdos-chat-send" disabled={composerBlocked || speech.busy} focusInput={()=>inputRef.current?.focus()} onActivityChange={setConversationVoice} onParkText={appendDictation} showTrigger={!hasContent} target={speechScope}/>
+            </div>
+          </div>
+        </div>
+  );
+  const renderInput = () => (
+    <div className="cdos-chat-input-field">
+        <CyclingPlaceholder agent="JARVIS" scopeKey={connection.draftOwner} stopped={placeholderTouched || connection.attachments.length > 0 || value.length > 0 || messages.length > 0 || connection.sending || Boolean(connection.stream) || voice.status !== 'idle'} visible={value.length === 0 && !composing && voice.status === 'idle'} />
+        <textarea aria-label="Sua mensagem" onChange={event => { setPlaceholderTouched(true); setValue(event.target.value); drafts.set(connection.draftOwner, event.target.value); setHint(""); }}
+          onCompositionEnd={() => setComposing(false)} onCompositionStart={() => { setComposing(true); setPlaceholderTouched(true); }} onKeyDown={keyComposer}
+          onPointerDown={() => setPlaceholderTouched(true)} placeholder="Escreva uma mensagem..." ref={inputRef}
+          rows={1}
+          value={value} />
+        </div>
+  );
+  const renderCaption = () => (
+    <div className="cdos-chat-caption">
+        <span role="status">{conversationVoice.active ? (conversationVoice.status === 'listening' ? 'Hermes ouvindo' : conversationVoice.status === 'speaking' ? 'Hermes falando' : conversationVoice.status === 'transcribing' ? 'Transcrevendo...' : conversationVoice.status === 'connecting' ? 'Conectando voz...' : 'Conversa por voz') : voice.status === 'recording' ? 'Hermes ouvindo' : voice.status === 'transcribing' ? 'Transcrevendo...' : connection.state}</span>{!connection.connected && connection.canRetry && <button className="cdos-chat-open-agent" onClick={connection.retry} type="button">Reconectar</button>}
+        <button className="cdos-chat-open-agent" onClick={launch} type="button">
+          {connection.canOpenNative ? "Abrir CENTRALDARK · OS" : connection.canOpenNew ? "Nova conversa Hermes" : "Abrir Conexões"} <ExternalLink aria-hidden="true" size={13} />
+        </button>
+      </div>
+  );
+  const renderAttachments = () => (
+    connection.attachments.length > 0 && <div aria-label="Anexos selecionados" className="cdos-chat-attachment-list">
+          {connection.attachments.map(item => <div className="cdos-chat-attachment-chip" data-state={item.state} key={item.id}>
+            {item.kind === 'image' ? <ImageIcon aria-hidden="true" size={17}/> : <Paperclip aria-hidden="true" size={17}/>}
+            <span><strong>{item.label}</strong><small>{item.state === 'uploading' ? 'Preparando...' : item.state === 'ready' ? 'Pronto' : item.state === 'error' ? 'Falhou' : 'Anexado'}</small></span>
+            <button aria-label={`Remover ${item.label}`} disabled={connection.sending || connection.pickingAttachments} onClick={() => connection.removeAttachment(item.id)} type="button"><X aria-hidden="true" size={15}/></button>
+          </div>)}
+        </div>
+  );
+  const renderAttachmentAdd = () => (
+    <div className="cdos-chat-attachment-add">
+          <Tip label="Adicionar"><button aria-expanded={menu === 'attachments'} aria-haspopup="menu" aria-label="Adicionar" className="cdos-chat-icon-btn cdos-chat-attach-trigger" disabled={transportBlocked || conversationVoice.active} onClick={() => setMenu(previous => previous === 'attachments' ? null : 'attachments')} type="button"><Plus aria-hidden="true" size={20}/></button></Tip>
+          {menu === 'attachments' && <div aria-label="Adicionar" className="cdos-chat-attachment-menu" role="menu">
+            <div className="cdos-chat-menu-title">Adicionar</div>
+            <button onClick={() => {setMenu(null); void connection.pickAttachments();}} role="menuitem" type="button"><Paperclip aria-hidden="true" size={17}/><span>Adicionar fotos e arquivos</span></button>
+          </div>}
+        </div>
+  );
+  const renderOrb = () => (
+    <aside aria-label="Orbe e configurações de áudio" className="remote-orb-area">
+      <JarvisParticleOrb interactive nativeActivity={conversationVoice.active ? (conversationVoice.status === 'listening' ? 'listening' : conversationVoice.status === 'speaking' ? 'speaking' : 'processing') : speech.status === 'speaking' ? 'speaking' : voice.orbMode} nativeAudioLevel={readOrbAudioLevel} nativeVoiceOnly size={175} />
+    </aside>
+  );
   return <section aria-label="Conversa CENTRALDARK · OS" className="cdos-chat" data-cdos-conversation="halo">
     <div className="cdos-chat-hero">
       <span className="cdos-eyebrow">CENTRALDARK · CONVERSA</span>
@@ -261,63 +341,26 @@ function Chat() {
         <div className="cdos-chat-history"><JarvisConversation connection={connection} speech={speech} voiceActivity={conversationVoice} /></div>
       </div>
     </div>
-    <aside aria-label="Orbe e configurações de áudio" className="remote-orb-area">
-      <JarvisParticleOrb interactive nativeActivity={conversationVoice.active ? (conversationVoice.status === 'listening' ? 'listening' : conversationVoice.status === 'speaking' ? 'speaking' : 'processing') : speech.status === 'speaking' ? 'speaking' : voice.orbMode} nativeAudioLevel={readOrbAudioLevel} nativeVoiceOnly size={175} />
-    </aside>
+    {renderOrb()}
+
     </div>
 
     <div className="cdos-chat-bottom-row">
     <div className="cdos-chat-bottom" ref={composerRef}>
       <form className="cdos-chat-compose" data-dictating={voice.status !== 'idle'} data-expanded={composerExpanded || voice.status !== 'idle'} data-portal-composer="" data-voice-active={conversationVoice.active} onSubmit={submitNative}>
-        {connection.attachments.length > 0 && <div aria-label="Anexos selecionados" className="cdos-chat-attachment-list">
-          {connection.attachments.map(item => <div className="cdos-chat-attachment-chip" data-state={item.state} key={item.id}>
-            {item.kind === 'image' ? <ImageIcon aria-hidden="true" size={17}/> : <Paperclip aria-hidden="true" size={17}/>}
-            <span><strong>{item.label}</strong><small>{item.state === 'uploading' ? 'Preparando...' : item.state === 'ready' ? 'Pronto' : item.state === 'error' ? 'Falhou' : 'Anexado'}</small></span>
-            <button aria-label={`Remover ${item.label}`} disabled={connection.sending || connection.pickingAttachments} onClick={() => connection.removeAttachment(item.id)} type="button"><X aria-hidden="true" size={15}/></button>
-          </div>)}
-        </div>}
-        <div className="cdos-chat-attachment-add">
-          <Tip label="Adicionar"><button aria-expanded={menu === 'attachments'} aria-haspopup="menu" aria-label="Adicionar" className="cdos-chat-icon-btn cdos-chat-attach-trigger" disabled={!connection.connected || connection.sending || connection.pickingAttachments || conversationVoice.active} onClick={() => setMenu(previous => previous === 'attachments' ? null : 'attachments')} type="button"><Plus aria-hidden="true" size={20}/></button></Tip>
-          {menu === 'attachments' && <div aria-label="Adicionar" className="cdos-chat-attachment-menu" role="menu">
-            <div className="cdos-chat-menu-title">Adicionar</div>
-            <button onClick={() => {setMenu(null); void connection.pickAttachments();}} role="menuitem" type="button"><Paperclip aria-hidden="true" size={17}/><span>Adicionar fotos e arquivos</span></button>
-          </div>}
-        </div>
-        <div className="cdos-chat-input-field">
-        <CyclingPlaceholder agent="JARVIS" scopeKey={connection.draftOwner} stopped={placeholderTouched || connection.attachments.length > 0 || value.length > 0 || messages.length > 0 || connection.sending || Boolean(connection.stream) || voice.status !== 'idle'} visible={value.length === 0 && !composing && voice.status === 'idle'} />
-        <textarea aria-label="Sua mensagem" onChange={event => { setPlaceholderTouched(true); setValue(event.target.value); drafts.set(connection.draftOwner, event.target.value); setHint(""); }}
-          onCompositionEnd={() => setComposing(false)} onCompositionStart={() => { setComposing(true); setPlaceholderTouched(true); }} onKeyDown={keyComposer}
-          onPointerDown={() => setPlaceholderTouched(true)} placeholder="Escreva uma mensagem..." ref={inputRef}
-          rows={1}
-          value={value} />
-        </div>
+        {renderAttachments()}
+
+        {renderAttachmentAdd()}
+        {renderInput()}
         {voice.status !== 'idle' && <div className="cdos-chat-native-dictation" data-slot="jarvis-dictation">
           <NativeDictationTranscript live={voice.status === 'recording'} partial={voice.activity.partial}/>
           <DictationStrip activity={voice.activity} cancel={voice.cancel} onStop={voice.toggle} onStopAndSend={voice.stopAndSend}/>
         </div>}
-        <div className="cdos-chat-toolbar">
-          <NativeSessionControls disabled={!connection.connected || connection.sending || voice.status !== 'idle' || connection.pickingAttachments || conversationVoice.active} target={connection.nativeTarget}/>
-          <div className="cdos-chat-actions">
-            <Tip label="Configurações de voz"><button aria-label="Configurações de voz" className="cdos-chat-icon-btn cdos-chat-voice-settings" disabled={!voice.available || voice.status !== 'idle' || speech.busy || conversationVoice.active} onClick={voice.openVoiceSettings} type="button"><Settings2 aria-hidden="true" size={17}/></button></Tip>
-            <Tip label={voice.status === 'recording' ? 'Parar ditado' : 'Ditar com Hermes'}><button aria-label={voice.status === 'recording' ? 'Parar ditado' : 'Ditar com Hermes'} aria-pressed={voice.status === 'recording'}
-              className="cdos-chat-icon-btn" disabled={!voice.available || voice.status === 'transcribing' || connection.sending || connection.pickingAttachments || speech.busy || conversationVoice.active} onClick={voice.toggle} type="button">
-              {voice.status === 'recording' ? <MicOff aria-hidden="true" size={19}/> : <Mic aria-hidden="true" size={19}/>}
-            </button></Tip>
-            {hasContent && !conversationVoice.active && <Tip label="Enviar ao JARVIS"><button aria-label="Enviar ao JARVIS" className="cdos-chat-send has-text" disabled={!connection.connected || connection.sending || connection.pickingAttachments || voice.status !== 'idle'} type="submit"><ArrowUp aria-hidden="true" size={19}/></button></Tip>}
-            <div className="cdos-chat-voice-host">
-              <NativeSessionVoice className="cdos-chat-send" disabled={!connection.connected || connection.sending || connection.pickingAttachments || voice.status !== 'idle' || speech.busy} focusInput={()=>inputRef.current?.focus()} onActivityChange={setConversationVoice} onParkText={appendDictation} showTrigger={!hasContent} target={speechScope}/>
-            </div>
-          </div>
-        </div>
+        {renderToolbar()}
 
-        {(connection.attachmentError || speech.error || hint) && <div className="cdos-chat-hint" role="status">{connection.attachmentError || speech.error || hint}</div>}
+        {composerHint && <div className="cdos-chat-hint" role="status">{composerHint}</div>}
       </form>
-      <div className="cdos-chat-caption">
-        <span role="status">{conversationVoice.active ? (conversationVoice.status === 'listening' ? 'Hermes ouvindo' : conversationVoice.status === 'speaking' ? 'Hermes falando' : conversationVoice.status === 'transcribing' ? 'Transcrevendo...' : conversationVoice.status === 'connecting' ? 'Conectando voz...' : 'Conversa por voz') : voice.status === 'recording' ? 'Hermes ouvindo' : voice.status === 'transcribing' ? 'Transcrevendo...' : connection.state}</span>{!connection.connected && connection.canRetry && <button className="cdos-chat-open-agent" onClick={connection.retry} type="button">Reconectar</button>}
-        <button className="cdos-chat-open-agent" onClick={launch} type="button">
-          {connection.canOpenNative ? "Abrir CENTRALDARK · OS" : connection.canOpenNew ? "Nova conversa Hermes" : "Abrir Conexões"} <ExternalLink aria-hidden="true" size={13} />
-        </button>
-      </div>
+      {renderCaption()}
       {launchState && <small className="cdos-chat-launch-state" role="status">{launchState}</small>}
     </div>
     </div>

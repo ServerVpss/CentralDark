@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-app-presentation
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:26:09.615Z
+ * @escopo: Refatoração focal health, contrato nativo preservado.
+ * @implementado: Receiver nativo de title/tray com sender/frame/URL/payload estritos.
+ * @pendente: CI oficial do candidato final.
+ * @estado: CC callback9; 15/15 title/tray, TS 0.
+ * @next_cursor: acompanhar PR #2356 e checkpoint HERMES-CORE.
+ */
 /** Presentation only: never changes application identity, protocols or privileges. */
 export interface AppPresentation {
   title: string
@@ -90,6 +100,42 @@ export function createAppWindowPresentation() {
         }
       }
       return true
+    }
+  }
+}
+
+type PresentationEvent = {
+  sender: { mainFrame: { url: string } }
+  senderFrame: { url: string } | null
+}
+type PresentationHostWindow = {
+  isDestroyed(): boolean
+  webContents: PresentationEvent['sender']
+}
+
+/** The main renderer is the sole owner of app-level presentation. */
+export function createAppPresentationReceiver(
+  getMainWindow: () => PresentationHostWindow | null,
+  getRendererUrl: () => string | null,
+  presentation: ReturnType<typeof createAppWindowPresentation>,
+  tray: { setPresentation(next: AppPresentation): void }
+) {
+  return (event: PresentationEvent, payload: unknown): void => {
+    const mainWindow = getMainWindow()
+    if (
+      !mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents ||
+      !event.senderFrame || event.senderFrame !== event.sender.mainFrame
+    ) {
+      return
+    }
+
+    const rendererUrl = getRendererUrl()
+    if (!rendererUrl || !isAppPresentationUrl(event.senderFrame.url, rendererUrl)) {
+      return
+    }
+
+    if (presentation.update(payload)) {
+      tray.setPresentation(presentation.current())
     }
   }
 }

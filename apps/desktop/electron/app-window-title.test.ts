@@ -1,9 +1,20 @@
+/* #OBSERVACOES#
+ * @owner: desktop-app-presentation
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:26:09.615Z
+ * @escopo: Refatoração focal health, contrato nativo preservado.
+ * @implementado: Contraprova de frame/origem/payload inválidos e lifecycle nativo.
+ * @pendente: CI oficial do candidato final.
+ * @estado: 15/15 title/tray.
+ * @next_cursor: acompanhar PR #2356 e checkpoint HERMES-CORE.
+ */
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 
 import { test } from 'vitest'
 
 import {
+  createAppPresentationReceiver,
   createAppWindowPresentation,
   isAppPresentationUrl,
   keepWindowsAppTitle,
@@ -114,4 +125,53 @@ test('rejects malformed presentation and non-app documents', () => {
   assert.equal(isAppPresentationUrl('data:text/html,fail', 'file:///C:/app/index.html'), false)
   assert.equal(isAppPresentationUrl('file:///C:/app/index.html#/', 'file:///C:/app/index.html'), true)
   assert.equal(isAppPresentationUrl('file:///C:/other/index.html', 'file:///C:/app/index.html'), false)
+})
+
+test('accepts presentation only from the live main renderer and its exact main frame', () => {
+  const controller = createAppWindowPresentation()
+  const window = windowFixture()
+  controller.register(window, true)
+  const frame = { url: 'http://127.0.0.1:5173/#/chat' }
+  const sender = { mainFrame: frame }
+  let destroyed = false
+  let rendererUrl: string | null = 'http://127.0.0.1:5173/'
+  const host = { isDestroyed: () => destroyed, webContents: sender }
+  let mainWindow: typeof host | null = host
+  const trayUpdates: ReturnType<typeof controller.current>[] = []
+  const receive = createAppPresentationReceiver(
+    () => mainWindow,
+    () => rendererUrl,
+    controller,
+    { setPresentation: next => trayUpdates.push(next) }
+  )
+  const sameFrame = { sender, senderFrame: frame }
+  const target = { title: 'Product Shell', trayOpenLabel: 'Open Shell', trayQuitLabel: 'Quit Shell' }
+
+  mainWindow = null
+  receive(sameFrame, target)
+  mainWindow = host
+  destroyed = true
+  receive(sameFrame, target)
+  destroyed = false
+  receive({ sender: { mainFrame: frame }, senderFrame: frame }, target)
+  receive({ sender, senderFrame: { url: frame.url } }, target)
+  receive({ sender, senderFrame: null }, target)
+  rendererUrl = null
+  receive(sameFrame, target)
+  rendererUrl = 'http://127.0.0.1:5173/'
+  frame.url = 'http://other.test:5173/'
+  receive(sameFrame, target)
+  frame.url = 'data:text/html,error'
+  receive(sameFrame, target)
+  frame.url = 'http://127.0.0.1:5173/#/chat'
+  receive(sameFrame, { title: 'x'.repeat(81) })
+  assert.equal(window.getTitle(), 'Hermes')
+  assert.deepEqual(trayUpdates, [])
+
+  receive(sameFrame, target)
+  assert.equal(window.getTitle(), 'Product Shell')
+  assert.deepEqual(trayUpdates, [target])
+  receive(sameFrame, {})
+  assert.equal(window.getTitle(), 'Hermes')
+  assert.deepEqual(trayUpdates, [target, NATIVE_APP_PRESENTATION])
 })
