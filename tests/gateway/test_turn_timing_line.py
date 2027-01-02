@@ -1,3 +1,12 @@
+# #OBSERVACOES#
+# @owner: hermes-core / gateway (test fixture)
+# @doc_ref: CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md
+# @last_updated: 2027-01-02T12:48:54Z
+# @escopo: Fixture de admissao finalizada cedo, sem alteracao runtime.
+# @implementado: Inclui payload vazio exigido pelo contrato de admissao.
+# @pendente: CI oficial do novo HEAD.
+# @estado: Reproduziu KeyError; pytest original em Linux 2/2 PASS.
+# @next_cursor: PR #2356; CI do HEAD final, sem merge antes de passar.
 """A gateway turn logs one ``Turn timing:`` line at its first streamed delta: every hop it reached,
 in pipeline order, as milliseconds since the input was received.
 
@@ -79,7 +88,7 @@ async def test_an_admission_ending_early_leaves_no_trace_in_the_drain_task(monke
     monkeypatch.setattr(session_completion_notes, "note_if_unviewed", noted)
     parked = TurnTrace(session_id="sid").mark("admitted")
     park_turn_trace("adm-early", parked)
-    row = {"admission_id": "adm-early"}
+    row = {"admission_id": "adm-early", "payload": {}}
     # The drain task's own trace before the row: an explicit one, so the check is restoration
     # (not "nothing was ever set"), and a trace an earlier test left on this context can't decide it.
     outer = TurnTrace(session_id="drain")

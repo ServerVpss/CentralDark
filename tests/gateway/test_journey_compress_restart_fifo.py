@@ -1,3 +1,12 @@
+# #OBSERVACOES#
+# @owner: hermes-core / gateway (test fixture)
+# @doc_ref: CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md
+# @last_updated: 2027-01-02T12:48:54Z
+# @escopo: Fixture de compactacao e retomada FIFO apos reinicio, sem alteracao runtime.
+# @implementado: Calibra dados artificiais para preservar janela recente e compactar meio real.
+# @pendente: Jornada real graceful/crash no CI; socket AF_UNIX bloqueado na bancada.
+# @estado: 41/41 cenarios de janela e montagem; tail 5/5; 29 asserts intactos.
+# @next_cursor: PR #2356; CI do HEAD final, sem merge antes de passar.
 """Journey: queued followers -> automatic compression -> gateway restart before drain.
 
 One ordinary daemon (real authority, real SQLite, in-process agent loop, loopback model). A turn's
@@ -40,7 +49,9 @@ class CompactingModel(BaseHTTPRequestHandler):
         text = next((m.get('content', '') for m in reversed(messages) if m['role'] == 'user'), '')
         if messages:
             self.server.requests.append({'model': body.get('model'), 'text': str(text), 'wire': wire})
-        if body.get('model') == 'original' and len(wire) > 50000:
+        # Leave room for the configured preflight to compact a genuine middle. An artificial
+        # 50K-character limit could force an early compaction while PRESSURE_1 is still recent.
+        if body.get('model') == 'original' and len(wire) > 200000:
             payload = json.dumps({'error': {'message': "This model's maximum context length is 64000 tokens. "
                                                        'However, your messages resulted in 70000 tokens.',
                                             'type': 'invalid_request_error', 'code': 'context_length_exceeded'}}).encode()
@@ -48,9 +59,12 @@ class CompactingModel(BaseHTTPRequestHandler):
         if body.get('model') == 'original' and 'SUMMARY_RETAINED_FACTS' in wire and not self.server.blocked.is_set():
             self.server.blocked.set()
             self.server.release.wait(60)
-        # Only the pressure turns are large: the followers must not trigger a second compaction.
+        # Seed an actual older middle before applying pressure. Small early replies keep the
+        # current lean recency window from legitimately retaining PRESSURE_1 when compaction begins.
+        # Only pressure turns grow: the followers must not trigger a second compaction.
+        repeats = 100 if str(text).startswith(('PRESSURE_0 ', 'PRESSURE_1 ', 'PRESSURE_2 ')) else 1500
         reply = 'SUMMARY_RETAINED_FACTS' if body.get('model') == 'summary' else (
-            'ACK_' + str(text)[:40] + (' ' + 'historical detail ' * 700 if str(text).startswith('PRESSURE_') else ''))
+            'ACK_' + str(text)[:40] + (' ' + 'historical detail ' * repeats if str(text).startswith('PRESSURE_') else ''))
         message = {'role': 'assistant', 'content': reply}
         payload = json.dumps({'id': 'local', 'model': body.get('model'), 'choices': [
             {'index': 0, 'message': message, 'finish_reason': 'stop'}],
@@ -91,7 +105,7 @@ def test_followers_survive_compression_and_restart_in_order_exactly_once(tmp_pat
         'model': {'provider': 'custom', 'default': 'original', 'base_url': url, 'context_length': 64000},
         'auxiliary': {'title_generation': {'enabled': False},
                       'compression': {'provider': 'custom', 'model': 'summary', 'base_url': url}},
-        'compression': {'protect_first_n': 1, 'protect_last_n': 2, 'threshold_tokens': 12000,
+        'compression': {'protect_first_n': 1, 'protect_last_n': 2, 'threshold_tokens': 30000,
                         'threshold': 0.5, 'in_place': False},
         'platform_toolsets': {'cli': []}}))
     (home / 'models_dev_cache.json').write_text(json.dumps({'custom': {'id': 'custom', 'models': {
