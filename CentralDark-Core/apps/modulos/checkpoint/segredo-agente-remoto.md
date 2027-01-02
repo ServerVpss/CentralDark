@@ -45,6 +45,17 @@ O candidato atual é a referência única desta missão e será mantido integral
 - Instalador anterior preservado, não confundir com build novo: `dist/Segredo Agente Remoto_0.1.8_x64-setup.exe`, 43.248.128 bytes, SHA-256 `237d693ab1b2074e10f66cb75f63dfc3ed3e7cb0d1185fb39ec42d015a0b88cb` conferido diretamente. Recibo correspondente `.exe.receipt.json`: INSTALLER_HOST_AND_NATIVE_PAYLOAD_VERIFIED_NOT_INSTALLED, NotSigned; instalação, runtime e pareamento desse pacote não comprovados. As alterações visuais posteriores não estão nesse pacote.
 - Receita existente `app/scripts/release/package-windows.ps1` e `verify-tauri-bundle-identity.mjs`: retomar artefato válido com prova da transformação NSIS do marcador Tauri, sem exigir igualdade indevida de hashes cru/empacotado nem repetir compilação sem alteração causal. A presença dos scripts não prova novo pacote.
 
+### Delta — pareamento local antes do código (02/01/2027)
+
+<!-- CD-SEGREDO-PAIRING-MOTOR-FIRST-20270102 -->
+- Decisão do CHEFE: cristalizar a interface já aberta no monitor principal (BridgePanel e estilos reais compartilhados com a prévia); manter nome oficial Segredo Agente Remoto, sem rótulo de teste/candidato no produto ou no nome de entrega. A prévia usa adapter ilustrativo; o release usa cofre e motor nativos.
+- Ordem implementada: vínculo explícito -> conta/token validados -> motor STDIO existente e logs -> prontidão local comprovada -> solicitação do código -> confirmação explícita -> execução somente autorizada. Falha de motor impede novo código.
+- Arquivos alterados exclusivamente no cone de pareamento: `app/src-tauri/src/session_vault.rs`, SHA-256 `54b89c266f1f797a7750fedc35677094dcd8aa318772ee883aa86d1da71ff788`; `app/tests/pairing-collection.regression.mjs`, SHA-256 `9ee9df0155c20653de2f9ab8d0404dd0079dee277d9e686074cefa3c30d6b8fc`. README local atualizado, blob `6806819458eda0d2b18e5829d5a71d000a4c437f`.
+- Regressão real da lógica Rust extraída com fixture: processo RDC 40504, exit 0. Motor pronto antes de /pair/start, zero pedidos na falha, uma solicitação após recuperação, conta/janela recusadas, consentimento e persistência preservados. Não é prova de pareamento real.
+- Prévia existente preservada: Chrome PID 33112, título Segredo Agente Remoto. Motor e BridgePanel preservados nos hashes anteriores; 61 arquivos selados no preflight. TypeScript e Vite de produção passaram; build nativo/empacotamento em curso no processo RDC 6012. Aguardam-se recibos finais e leitura da pasta de entrega.
+- Referência oficial: [Desktop Commander](https://github.com/wonderwhy-er/DesktopCommanderMCP/blob/main/src/remote-device/device.ts#L298-L315). Reusar builder existente, cache e verificador Tauri/NSIS. Sem substituir instalação atual; sem promoção definitiva antes do aceite humano.
+- Os recibos 65/54/5 e 59/59 do delta documental anterior permanecem como baseline histórico, não como hashes atuais dos arquivos funcionalmente modificados.
+
 ### Roadmap ativo / checklist cumulativo
 
 | Etapa | Estado |
