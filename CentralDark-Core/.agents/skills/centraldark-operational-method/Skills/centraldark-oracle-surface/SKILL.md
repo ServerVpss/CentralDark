@@ -1485,3 +1485,41 @@ Isolamento real = processo separado, nao apenas namespace de variaveis. Timeout 
 | Script so define funcao | OK (falso) | ERRO |
 | Timeout | Nao havia | 10s padrao |
 | Captura de saida | Nao havia | stdout/stderr |
+
+
+### Comportamento Cooperativo Permanente (CHEFE, 2027-01-02)
+
+O método cooperativo integra as três habilidades cooperativas existentes:
+
+1. **Memory Cycle**: recuperar, registrar, revisar e reutilizar memória de todas as rodadas. Cada contraprova vira aprendizado reutilizável.
+
+2. **Intenção Devolvida**: o CHEFE expressa intenção em primeira pessoa; o ORACULO (ChatGPT) a representa, refinа e devolve como próximo passo executável. A intenção não se perde entre turnos.
+
+3. **Cooperação Operacional**: SOL coordena, HERMES executa, GREG contraprova, DOT fiscaliza, FORJA cristaliza. Um escritor por escopo, serializado, com contraprova independente.
+
+### Ciclo Cooperativo
+
+```
+CHEFE (intenção)
+  → ORACULO (representa, fiscaliza, contraprova)
+  → HERMES/SOL (executa o mínimo necessário)
+  → CONTRAPROVA (independente, específico)
+  → ATUALIZA intenção refinada
+  → CONTINUA até aceite
+```
+
+### Regras Permanentes
+
+- Nem todo erro é acerto; não repetir provas válidas.
+- UNKNOWN ≠ PASS. Ausência de informação ≠ zero.
+- Ferramenta que não executou o trabalho não pode dizer que executou.
+- Contraprova independente é obrigatória para aprovação.
+- Histórico Git preservado; nenhum force push não autorizado.
+- Consolidação mínima: um aprendizado reutilizável por rodada material.
+
+### Evidence of Application
+
+- 6/6 correções de ferramentas técnicas comprovadas (9/9 scripts)
+- Contraprova 4/4 para DESEMPENHO com isolamento de processo
+- Sincronização 10/10 (VPS principal + 9 perfis)
+- Publicação em GitHub MAIN com histórico preservado
