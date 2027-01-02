@@ -804,7 +804,6 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-spectrum-red` | `#aa1515` | ″ | The composer's spectrum edge (906:19872). |
 | `--portal-raw-spectrum-yellow` | `#ddd61c` | ″ |  |
 | `--portal-raw-gray` | `#797979` | ″ | The neutral of a hovered sidebar row's gradient (1089:8351): the selected row's brand ramp in grayscale. |
-| `--portal-raw-cdos-resize-grip` | `#c4c8cf` | ″ | Original CentralDark persistent resize grip, both themes. |
 | `--portal-raw-navy-channels` | `11 11 36` | ″ | The HUD's transcript sheet: the dark canvas navy as channels, laid at the HUD's own alphas (styles.css). Always dark, in both modes: its ink is white over someone else's window. |
 | `--portal-raw-shadow-4` | `rgb(0 0 0 / 0.04)` | ″ | Shadow inks. |
 | `--portal-raw-shadow-8` | `rgb(0 0 0 / 0.08)` | ″ |  |
@@ -1032,9 +1031,6 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-font-signal` | `var(--dt-font-chosen, var(--dt-font-mono)), var(--dt-font-mono)` | ″ | Signal text drawn in the mono face (Figma's Nous/Uppercase and Nous/Metadata: tags, statuses, eyebrows, keycaps, captions, status-bar chips, an agent's own words). It is read, not parsed, so a chosen font leads it too; without one it is the mono face Figma draws. |
 | `--portal-type-loading-headline-size` | `clamp(30px, 3.2vw, 34px)` | ″ | The loading screen's headline (HADESK-464): Oswald Regular, 34px at a wide window, down to 30 at a narrow one, on the display tracking step. |
 | `--portal-tracking-loading-headline` | `-1px` | ″ |  |
-| `--portal-type-cdos-jarvis-hero-size` | `clamp(28px, 3.4vw, 38px)` | ″ | CentralDark Jarvis hero: exact original responsive typography. |
-| `--portal-type-cdos-jarvis-hero-compact-size` | `27px` | ″ |  |
-| `--portal-tracking-cdos-jarvis-hero` | `-.035em` | ″ |  |
 | `--portal-type-display-xl-size` | `2.5rem` | ″ | Page H1, agent name (1036:7378). |
 | `--portal-type-display-lg-size` | `1.875rem` | ″ | Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). |
 | `--portal-type-display-md-size` | `2.25rem` | ″ | Messaging platform drawer title (HADESK-411, Figma 2937:10668: Oswald Light 36/44). |
@@ -1229,18 +1225,12 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-motion-type-in` | `260ms` | ″ |  |
 | `--portal-motion-title-reveal` | `650ms` | ″ |  |
 | `--portal-motion-dictation-bar` | `260ms` | ″ | The simplified composer (HADESK-378): its 50px row, the dictation strip's 120ms bar cadence and 260ms bar settle, the 3.2s placeholder hold with its 300ms exit, 45ms word stagger and 260ms first-word delay, and the Talk to Hermes avatar's breathing (5.5s listening, 2.6s talking). |
-| `--portal-motion-placeholder-exit` | `300ms` | ″ |  |
-| `--portal-motion-placeholder-in` | `300ms` | ″ |  |
-| `--portal-motion-placeholder-stagger` | `45ms` | ″ |  |
-| `--portal-motion-placeholder-delay` | `260ms` | ″ |  |
 | `--portal-motion-breath` | `5.5s` | ″ |  |
 | `--portal-motion-breath-talking` | `2.6s` | ″ |  |
 | `--portal-motion-morph` | `9s` | ″ | The avatar's organic border-radius morph (rest / while it talks) and the artwork's drift. |
 | `--portal-motion-morph-talking` | `6s` | ″ |  |
 | `--portal-motion-drift` | `14s` | ″ |  |
 | `--portal-ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | ″ |  |
-| `--portal-ease-type-in` | `cubic-bezier(0.2, 0.7, 0.2, 1)` | ″ |  |
-| `--portal-ease-type-fade` | `cubic-bezier(0.3, 0.6, 0.4, 1)` | ″ |  |
 | `--portal-ease-reveal` | `cubic-bezier(0.25, 0.8, 0.25, 1)` | ″ |  |
 
 #### Layers (`layers.css`)

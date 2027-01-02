@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:38:55.464Z
+ * @escopo: Gate integral sem regressão.
+ * @implementado: Teste nativo do cron: isolar cache de módulo para que o mock RPC real do teste seja aplicado; assertivas preservadas.
+ * @pendente: Contraprova no gate completo.
+ * @estado: Correção focal local.
+ * @next_cursor: Retestar apenas suites afetadas.
+ */
 import { openExternalLink } from '@hermes/plugin-sdk'
 import { useNativeVisualRest } from "@hermes/plugin-sdk";
 import { Mic, MicOff, RefreshCw } from "lucide-react";
@@ -16,6 +26,13 @@ const Button = ({ children, size, variant, ...props }: any) => <button {...props
 export type JarvisOrbMode = "idle" | "listening" | "speaking" | "processing";
 export type JarvisOrbAudioDetail = { mode: JarvisOrbMode; stream?: MediaStream | null };
 export const JARVIS_ORB_AUDIO_EVENT = "centraldark:jarvis:audio";
+export function readOrbNativeAudioLevel(mode: JarvisOrbMode, read?: () => number): number {
+  // The composer waveform owns the user microphone; the blue sphere owns assistant output.
+  if (!read || mode !== "speaking") {return 0;}
+  let level = 0;
+  try {level = read();} catch {return 0;}
+  return Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
+}
 
 type Dot = { x: number; y: number; z: number; phase: number; weight: number };
 type AudioLink = {
@@ -50,6 +67,9 @@ export function JarvisParticleOrb({
   showSettings = false,
   controlRef,
   onMicStateChange,
+  nativeVoiceOnly = false,
+  nativeActivity = "idle",
+  nativeAudioLevel,
 }: {
   size?: number;
   interactive?: boolean;
@@ -57,15 +77,26 @@ export function JarvisParticleOrb({
   showSettings?: boolean;
   controlRef?: Ref<JarvisMicControl>;
   onMicStateChange?: (state: JarvisMicState) => void;
+  /** Native Hermes owns the recorder; the orb only projects its real state. */
+  nativeVoiceOnly?: boolean;
+  nativeActivity?: JarvisOrbMode;
+  /** Read only the native owner-bound meter. No extra capture or audio graph here. */
+  nativeAudioLevel?: () => number;
 }) {
   const paused = useNativeVisualRest();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<AudioLink | null>(null);
   const ownedMicRef = useRef<MediaStream | null>(null);
   const micRequestRef = useRef(false);
+  const externalModeRef = useRef(nativeVoiceOnly);
+  externalModeRef.current = nativeVoiceOnly;
+  const nativeLevelRef = useRef(nativeAudioLevel);
+  nativeLevelRef.current = nativeAudioLevel;
   const mountedRef = useRef(true);
-  const modeRef = useRef<JarvisOrbMode>("idle");
-  const [mode, setMode] = useState<JarvisOrbMode>("idle");
+  const nativeActivityRef = useRef(nativeActivity);
+  nativeActivityRef.current = nativeActivity;
+  const [legacyMode, setMode] = useState<JarvisOrbMode>("idle");
+  const mode = nativeVoiceOnly ? nativeActivity : legacyMode;
   const [micOn, setMicOn] = useState(false);
   const [micBusy, setMicBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,20 +127,19 @@ export function JarvisParticleOrb({
   }
 
   useEffect(() => {
-    if (!interactive || !navigator.mediaDevices?.enumerateDevices) {return;}
+    if (!interactive || nativeVoiceOnly || !navigator.mediaDevices?.enumerateDevices) {return;}
     void refreshInputs();
     const onDeviceChange = () => {
       void refreshInputs();
     };
     navigator.mediaDevices.addEventListener?.("devicechange", onDeviceChange);
     return () => navigator.mediaDevices.removeEventListener?.("devicechange", onDeviceChange);
-  }, [interactive]);
+  }, [interactive, nativeVoiceOnly]);
   const dots = useMemo(() => pointsOnSphere(size < 150 ? 620 : 1350), [size]);
 
   // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- audio resource ownership and event payloads, not mirrored reactive values
   useEffect(() => {
     const setActivity = (next: JarvisOrbMode) => {
-      modeRef.current = next;
       setMode(next);
     };
     const releaseAudio = () => {
@@ -125,6 +155,7 @@ export function JarvisParticleOrb({
       }
     };
     const onAudio = (event: Event) => {
+      if (nativeVoiceOnly) {return;}
       const { mode: next, stream } = (event as CustomEvent<JarvisOrbAudioDetail>).detail ?? {
         mode: "idle" as const,
       };
@@ -153,7 +184,18 @@ export function JarvisParticleOrb({
       window.removeEventListener(JARVIS_ORB_AUDIO_EVENT, onAudio);
       releaseAudio();
     };
-  }, []);
+  }, [nativeVoiceOnly]);
+
+  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- microphone resource release on native mode entry; not an atom mirror
+  useEffect(() => {
+    if (!nativeVoiceOnly) {return;}
+    if (ownedMicRef.current) {
+      ownedMicRef.current.getTracks().forEach(track => track.stop());
+      ownedMicRef.current = null;
+      setMicOn(false);
+      setActiveInput("");
+    }
+  }, [nativeVoiceOnly]);
 
   useEffect(() => {
     if (paused) {return;}
@@ -192,7 +234,14 @@ export function JarvisParticleOrb({
       const energyBlend = 1 - Math.pow(0.85, elapsed / 32);
       const live = runtimeRef.current;
       let target = 0;
-      if (live?.context.state === "running") {
+      if (externalModeRef.current) {
+        target = Math.sqrt(readOrbNativeAudioLevel(nativeActivityRef.current, nativeLevelRef.current));
+        // Native Hermes meters supply amplitude, not frequency bins. Spread
+        // the measured level across the shell without inventing a spectrum.
+        for (let i = 0; i < bands.length; i++) {
+          bands[i] = bands[i]! + (target * 0.72 - bands[i]!) * bandBlend;
+        }
+      } else if (live?.context.state === "running") {
         const data = new Uint8Array(live.analyser.frequencyBinCount);
         live.analyser.getByteFrequencyData(data);
         const region = Math.max(1, Math.floor(data.length / bands.length));
@@ -315,7 +364,7 @@ export function JarvisParticleOrb({
   );
 
   async function toggleMicrophone() {
-    if (micRequestRef.current) {return;}
+    if (nativeVoiceOnly || micRequestRef.current) {return;}
     if (ownedMicRef.current) {
       setError("");
       ownedMicRef.current.getTracks().forEach((track) => track.stop());
@@ -341,7 +390,7 @@ export function JarvisParticleOrb({
           noiseSuppression: true,
         },
       });
-      if (!mountedRef.current) {
+      if (!mountedRef.current || externalModeRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -409,7 +458,7 @@ export function JarvisParticleOrb({
           {interactive ? `${label} · ${stateName[mode]}` : ""}
         </span>
       </div>
-      {interactive ? (
+      {interactive && !nativeVoiceOnly ? (
         <div className="remote-audio-settings" hidden={!showSettings}>
           <div className="w-full rounded-md border border-sky-500/20 p-2 text-xs">
             <label className="mb-1 block text-sky-200" htmlFor="jarvis-audio-input">

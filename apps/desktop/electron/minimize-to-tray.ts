@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, Tray } from 'electron'
 
+import { type AppPresentation, NATIVE_APP_PRESENTATION } from './app-window-title'
 import { sendToEveryWindow } from './presence'
 
 export interface MinimizeToTrayStatus {
@@ -23,6 +24,7 @@ export function createMinimizeToTray(options: Options) {
   let enabled = false
   let quitting = false
   let tray: Tray | null = null
+  let presentation = NATIVE_APP_PRESENTATION
   let stopWatchingHost: (() => void) | undefined
   let dockHidden = false
   let hostGeneration = 0
@@ -106,6 +108,26 @@ export function createMinimizeToTray(options: Options) {
     options.restoreMainWindow()
   }
 
+  const refreshPresentation = () => {
+    if (!tray || tray.isDestroyed()) {
+      return
+    }
+    tray.setToolTip(presentation.title)
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: presentation.trayOpenLabel, click: restore },
+        { type: 'separator' },
+        // Do not bypass the ordinary active-work confirmation or teardown.
+        { label: presentation.trayQuitLabel, click: () => app.quit() }
+      ])
+    )
+  }
+
+  const setPresentation = (next: AppPresentation) => {
+    presentation = next
+    refreshPresentation()
+  }
+
   const destroyTray = (force = false) => {
     stopWatchingHost?.()
     stopWatchingHost = undefined
@@ -181,15 +203,7 @@ export function createMinimizeToTray(options: Options) {
             height: process.platform === 'darwin' ? 18 : 24
           })
         )
-        tray.setToolTip('CENTRAL DARK')
-        tray.setContextMenu(
-          Menu.buildFromTemplate([
-            { label: 'Abrir CENTRAL DARK', click: restore },
-            { type: 'separator' },
-            // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Sair do CENTRAL DARK', click: () => app.quit() }
-          ])
-        )
+        refreshPresentation()
 
         // macOS single-click opens the native menu, not the window behind it.
         if (process.platform !== 'darwin') {
@@ -343,6 +357,7 @@ export function createMinimizeToTray(options: Options) {
     start,
     status,
     setEnabled,
+    setPresentation,
     registerWindow,
     restore,
     // Call only AFTER the active-work guard accepts the quit. Cancelling the

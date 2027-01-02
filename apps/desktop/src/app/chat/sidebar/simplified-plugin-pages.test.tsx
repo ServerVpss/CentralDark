@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:11:55.731Z
+ * @escopo: Contraprova do candidato Hermes Desktop sem modificar runtime.
+ * @implementado: Testa contribuição CentralDark real ON e retorno ao rail nativo OFF.
+ * @pendente: CI oficial do HEAD final e validação aplicável.
+ * @estado: 5/5 no lote sidebar/probe.
+ * @next_cursor: acompanhar PR de validação #2356 e checkpoint HERMES-CORE.
+ */
 import { act, cleanup, createEvent, fireEvent, render as renderReact, screen, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -7,8 +17,10 @@ import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
 import { registry } from '@/contrib/registry'
+import { SIDEBAR_NAV_LAYOUT_AREA } from '@/contrib/sidebar-layout'
 import { I18nProvider } from '@/i18n'
 import { en } from '@/i18n/en'
+import { centralDarkSidebarLayout } from '@/plugins/centraldark-visual/sidebar-layout'
 import { $interfaceMode, setInterfaceMode } from '@/store/interface-mode'
 import { SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
 
@@ -151,11 +163,14 @@ it('right-clicking a rail destination opens no menu, not even the app-wide one',
   }
 })
 
+const registerVisualLayout = () => registry.register({ id: 'test-visual-layout', area: SIDEBAR_NAV_LAYOUT_AREA, data: centralDarkSidebarLayout })
+
 const coreRailLabels = () =>
   [...screen.getByRole('navigation').querySelectorAll('.cdos-hermes-navigation button')]
     .map(button => button.getAttribute('aria-label'))
 
 it('applies nav preferences within the CentralDark rail, preserving its dedicated Library placement', () => {
+  const disposeVisualLayout = registerVisualLayout()
   const dispose = registry.registerMany([
     { area: SIDEBAR_NAV_AREA, id: 'mgr:board', source: 'plugin:mgr', data: { label: 'Board', path: '/board' } },
     {
@@ -183,9 +198,14 @@ it('applies nav preferences within the CentralDark rail, preserving its dedicate
     act(dispose)
     expect(coreRailLabels()).toEqual([en.simplifiedAgents.chats, 'Agents', 'Connections', 'Hermes Market', 'Routines'])
     expect(screen.getAllByRole('button', { name: en.simplifiedAgents.library })).toHaveLength(1)
+    act(disposeVisualLayout)
+    expect(screen.getByRole('button', { name: en.simplifiedAgents.library }).closest('.cdos-section')).toBeNull()
+    expect(screen.getByRole('navigation').querySelector('.cdos-hermes-navigation')).toBeNull()
+    expect(screen.getByRole('button', { name: en.simplifiedAgents.library }).closest('[data-slot=rail-core]')).toBeTruthy()
   } finally {
     cleanup()
     dispose()
+    disposeVisualLayout()
   }
 })
 
@@ -260,6 +280,7 @@ it('separates plugin destinations behind a horizontal divider and scrollable plu
 
 
 it('places the registered records destination in the existing CentralDark quick navigation only once', () => {
+  const disposeVisualLayout = registerVisualLayout()
   const previousMode = $interfaceMode.get()
   setInterfaceMode('simple')
   const dispose = registry.registerMany([
@@ -278,6 +299,7 @@ it('places the registered records destination in the existing CentralDark quick 
   } finally {
     cleanup()
     dispose()
+    disposeVisualLayout()
     setInterfaceMode(previousMode)
   }
 })
@@ -300,10 +322,13 @@ it('keeps the dedicated Jarvis button distinct from Hermes Chats', () => {
 })
 
 it('keeps the localized Library button on the native artifacts route', () => {
-  const onNavigate = vi.fn()
-  renderReact(<I18nProvider configClient={null} initialLocale="pt-br"><MemoryRouter initialEntries={['/']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter></I18nProvider>)
-  const library = screen.getByRole('button', { name: /^Biblioteca$/ })
-  expect(library.closest('.cdos-section')).toBeTruthy()
-  fireEvent.click(library)
-  expect(onNavigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ route: '/artifacts', area: 'artifacts' }))
+  const disposeVisualLayout = registerVisualLayout()
+  try {
+    const onNavigate = vi.fn()
+    renderReact(<I18nProvider configClient={null} initialLocale="pt-br"><MemoryRouter initialEntries={['/']}><RootTooltipProvider><SimplifiedGlobalNav onNavigate={onNavigate} /></RootTooltipProvider></MemoryRouter></I18nProvider>)
+    const library = screen.getByRole('button', { name: /^Biblioteca$/ })
+    expect(library.closest('.cdos-section')).toBeTruthy()
+    fireEvent.click(library)
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ route: '/artifacts', area: 'artifacts' }))
+  } finally { cleanup(); disposeVisualLayout() }
 })

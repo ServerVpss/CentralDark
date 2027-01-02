@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-jarvis
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Chat, histórico, anexos e controles nativos
+ * @implementado: Sessão exata, resposta, anexo e imagem comprovados; projeção pública única.
+ * @pendente: Mudança real de modelo e decisão de aprovação ainda não homologadas.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
@@ -9,17 +19,23 @@ import { downloadGatewayMediaFile, isRemoteGateway, mediaExternalUrl, mediaName 
 
 /** Open a transcript file the way the OS would: locally through the system
  *  handler, on a remote gateway by downloading it over the authenticated API. */
-export function useOpenMediaFile(path: string) {
+export interface ScopedMediaFileOrigin {
+  mode: 'local' | 'remote'
+  owner: { connectionId: string; profile: string }
+  sessionId: string
+}
+
+export function useOpenMediaFile(path: string, scope?: ScopedMediaFileOrigin) {
   const view = useSessionView()
   const storedId = useStore(view.$storedId)
   const runtimeId = useStore(view.$runtimeId)
-  const sessionId = storedId || runtimeId || ''
+  const sessionId = scope?.sessionId || storedId || runtimeId || ''
   const [openFailed, setOpenFailed] = useState(false)
 
   const open = () => {
-    if (window.hermesDesktop && isRemoteGateway()) {
+    if (window.hermesDesktop && (scope ? scope.mode === 'remote' : isRemoteGateway())) {
       setOpenFailed(false)
-      void downloadGatewayMediaFile(path, sessionId ? { sessionId } : undefined).catch(() => setOpenFailed(true))
+      void downloadGatewayMediaFile(path, scope ? { sessionId:scope.sessionId, owner:scope.owner } : sessionId ? { sessionId } : undefined).catch(() => setOpenFailed(true))
     } else {
       // Bare UNC paths (`\\server\share\...`) must reach Electron's local-path
       // opener verbatim; prepending `file://` produces an invalid empty-host URL.

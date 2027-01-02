@@ -1,12 +1,25 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:13:03.746Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
+import { createPluginContext } from '@/contrib/plugin'
 import { I18nProvider } from '@/i18n'
+import { rovLibraryContribution } from '@/plugins/centraldark-visual/rov-library'
 import { _resetItemIndexForTests } from '@/store/item-index'
 import { $removedSessionIds } from '@/store/session-removal'
 import { $shellChoice } from '@/store/shell-variant'
 
+import { LIBRARY_TABS_AREA, resolveLibraryTabs } from './library-contrib'
 import { LibraryPage } from './library-page'
 
 const listAllProfileSessions = vi.hoisted(() => vi.fn())
@@ -150,7 +163,7 @@ it('steps through an image preview with the arrows, enlarges it, and Escape clos
 
   fireEvent.keyDown(dialog, { key: 'Escape' })
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-  await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open full size' })))
+  await waitFor(() => expect(enlarge.ownerDocument.activeElement).toBe(screen.getByRole('button', { name: 'Open full size' })))
 
   fireEvent.keyDown(screen.getByRole('button', { name: 'Open full size' }), { key: 'Escape' })
   expect(screen.queryByText(/of 30$/)).toBeNull()
@@ -272,6 +285,7 @@ it('restores the original ROV gallery inside native Library, with local-only fil
   const scrollIntoView = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
+  const dispose = createPluginContext('centraldark-visual').register(rovLibraryContribution)
   try {
     const { container } = mount('/artifacts?tab=rov')
     const tabs = screen.getByRole('tablist')
@@ -288,8 +302,8 @@ it('restores the original ROV gallery inside native Library, with local-only fil
     expect(cards()).toHaveLength(4)
     fireEvent.click(within(categories).getByRole('button', { name: /Todos/ }))
     const search = screen.getByRole('searchbox', { name: 'Buscar receitas' })
-    fireEvent.keyDown(document, { key: '/' })
-    expect(document.activeElement).toBe(search)
+    fireEvent.keyDown(search.ownerDocument, { key: '/' })
+    expect(search.ownerDocument.activeElement).toBe(search)
     fireEvent.change(search, { target: { value: 'zz-no-such-recipe-zz' } })
     expect(cards()).toHaveLength(0)
     fireEvent.click(screen.getByRole('button', { name: 'Limpar filtros' }))
@@ -304,7 +318,7 @@ it('restores the original ROV gallery inside native Library, with local-only fil
     expect(content).toBeTruthy()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Copiar template' }))
     await waitFor(() => expect(writeText).toHaveBeenCalledExactlyOnceWith(content))
-    fireEvent.keyDown(document, { key: 'Escape' })
+    fireEvent.keyDown(dialog.ownerDocument, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(cards()).toHaveLength(1)
     fireEvent.click(within(tabs).getByRole('tab', { name: /Links/i }))
@@ -313,9 +327,54 @@ it('restores the original ROV gallery inside native Library, with local-only fil
     fireEvent.click(screen.getByRole('tab', { name: 'ROV Livraria' }))
     expect(cards()).toHaveLength(20)
   } finally {
+    act(() => dispose())
     if (previous) {Object.defineProperty(navigator, 'clipboard', previous)}
     else {Reflect.deleteProperty(navigator, 'clipboard')}
     if (scrollIntoView) {Object.defineProperty(Element.prototype, 'scrollIntoView', scrollIntoView)}
     else {Reflect.deleteProperty(Element.prototype, 'scrollIntoView')}
   }
+})
+
+it('uses native Library when the optional tab is disabled and restores it when registered again', async () => {
+  const previous = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView')
+  Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
+  let dispose = createPluginContext('centraldark-visual').register(rovLibraryContribution)
+
+  try {
+    const { container } = mount('/artifacts?tab=rov')
+    expect(screen.getByRole('tab', { name: 'ROV Livraria' }).getAttribute('aria-selected')).toBe('true')
+    expect(container.querySelectorAll('.cdos-rov-card')).toHaveLength(20)
+    fireEvent.click(screen.getAllByRole('button', { name: /Abrir e copiar/ })[0])
+    expect(screen.getByRole('dialog')).toBeTruthy()
+
+    act(() => dispose())
+    expect(screen.queryByRole('tab', { name: 'ROV Livraria' })).toBeNull()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(container.querySelector('.cdos-rov')).toBeNull()
+    expect(screen.getAllByRole('tab').map(tab => tab.getAttribute('data-tab-id'))).toEqual(['all', 'image', 'file', 'link'])
+    await waitFor(() => expect(listAllProfileSessions).toHaveBeenCalled())
+
+    act(() => { dispose = createPluginContext('centraldark-visual').register(rovLibraryContribution) })
+    expect(screen.getByRole('tab', { name: 'ROV Livraria' }).getAttribute('aria-selected')).toBe('true')
+    expect(container.querySelectorAll('.cdos-rov-card')).toHaveLength(20)
+    expect(screen.queryByRole('dialog')).toBeNull()
+  } finally {
+    act(() => dispose())
+    if (previous) {Object.defineProperty(Element.prototype, 'scrollIntoView', previous)}
+    else {Reflect.deleteProperty(Element.prototype, 'scrollIntoView')}
+  }
+})
+
+it('does not allow a Library extension to shadow native tabs or duplicate URL values', () => {
+  const render = () => null
+  const tab = (id: string, tabId: string, label: string) => ({ id, area: LIBRARY_TABS_AREA, data: { tabId, label }, render })
+  expect(resolveLibraryTabs([
+    tab('native', 'all', 'Not All'),
+    tab('invalid', 'bad&query', 'Invalid'),
+    tab('first', 'recipe', 'Recipes'),
+    tab('duplicate', 'recipe', 'Duplicate'),
+    tab('blank', 'other', '  ')
+  ], ['all', 'image', 'file', 'link'])).toEqual([
+    { id: 'recipe', label: 'Recipes', contributionId: 'first', render }
+  ])
 })

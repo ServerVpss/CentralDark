@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { atom, onMount } from 'nanostores'
 import type { ReactNode } from 'react'
 
@@ -107,10 +117,21 @@ const RESERVED_PATHS: ReadonlySet<string> = new Set(APP_ROUTES.map(route => rout
 
 export const ROUTES_AREA = 'routes'
 
+/** Optional page geometry; transport, handlers and pane placement stay host-owned. */
+export interface RouteChromeContribution {
+  /** This page's registered root owns the native compact caption. */
+  nativeCaption?: true
+  /** This page already reserves the end-caption clearance in its own layout. */
+  ownsCaptionClearance?: true
+}
+
 /** Payload of a `routes` contribution's `data`. */
 export interface RouteContribution {
   /** Absolute path, e.g. `/kanban`. One segment; no params. */
   path: string
+  chrome?: RouteChromeContribution
+  /** Request the fixed local-system-stats injection on a capable bundled page. */
+  localStats?: true
 }
 
 /** Bumps whenever the `routes` area mutates. For non-React consumers that
@@ -125,14 +146,37 @@ onMount($routesVersion, () => registry.subscribeArea(ROUTES_AREA, () => $routesV
 // can stay memoized across a late registration the subscription DID deliver.
 export function contributedRoutes(
   contributions: readonly Contribution[] = registry.getArea(ROUTES_AREA)
-): Array<{ key: string; path: string; title?: string; render: () => ReactNode }> {
+): Array<{
+  key: string
+  path: string
+  title?: string
+  render: () => ReactNode
+  chrome?: RouteChromeContribution
+  localStats?: true
+  source?: string
+}> {
   return contributions
-    .map(c => ({
-      key: `${c.source ?? 'core'}:${c.id}`,
-      path: (c.data as RouteContribution | undefined)?.path ?? '',
-      title: c.title,
-      render: c.render!
-    }))
+    .map(c => {
+      const data = c.data as RouteContribution | undefined
+      const nativeCaption = data?.chrome?.nativeCaption === true
+      const ownsCaptionClearance = nativeCaption && data?.chrome?.ownsCaptionClearance === true
+
+      return {
+        key: `${c.source ?? 'core'}:${c.id}`,
+        path: data?.path ?? '',
+        title: c.title,
+        render: c.render!,
+        ...(nativeCaption
+          ? {
+              chrome: {
+                nativeCaption: true as const,
+                ...(ownsCaptionClearance ? { ownsCaptionClearance: true as const } : {})
+              }
+            }
+          : {}),
+        ...(data?.localStats === true ? { localStats: true as const, source: c.source ?? 'core' } : {})
+      }
+    })
     .filter(route => Boolean(route.path.startsWith('/') && route.render) && !RESERVED_PATHS.has(route.path))
 }
 

@@ -53,11 +53,7 @@ jobs:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           # The stable caller dispatches on the candidate tag; github.sha is
           # the exact candidate commit there and the head SHA everywhere else.

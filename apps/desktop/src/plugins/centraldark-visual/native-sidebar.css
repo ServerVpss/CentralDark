@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Original Cockpit compiled default skin, scoped to the native hosted rail. */
 .cdos-sidebar {
   --radius: .75rem;
@@ -18,6 +28,7 @@
   --cdos-muted:var(--muted-foreground); --cdos-gold:var(--gold); --cdos-goldbg:var(--surface-2);
   --portal-focus-ring-color:var(--cdos-gold);
   --cdos-sidebar-motion:180ms ease;
+  --portal-raw-cdos-resize-grip: #c4c8cf;
   font:14px/1.5 system-ui,"Segoe UI",sans-serif;
 }
 .cdos-sidebar {

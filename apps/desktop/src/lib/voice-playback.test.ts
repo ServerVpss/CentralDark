@@ -1,4 +1,10 @@
 // @vitest-environment jsdom
+/* #OBSERVACOES#
+ * @owner: hermes-native-voice
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:07.985Z
+ * @escopo: correcao focal do gate Desktop, sem ampliar recursos ou autorizacoes.
+ */
 // Teardown contract for voice-playback (#91991): a barge-in (stopVoicePlayback)
 // must drain EVERY live playback — streaming sessions (WebSocket + AudioContext)
 // and data-URL audio elements — and a settled session must never resume or
@@ -15,6 +21,7 @@ import {
   isVoicePlaybackSounding,
   isVoiceReplyAudible,
   playSpeechText,
+  readNativeSpeechOutputLevel,
   silenceVoicePlayback,
   startSpeechStream,
   stopVoicePlayback
@@ -118,7 +125,9 @@ class FakeAudioContext {
     duration: length / rate,
     getChannelData: () => new Float32Array(length)
   }))
-  createGain = vi.fn(() => ({ connect: vi.fn(), gain: { value: 1 } }))
+  createGain = vi.fn(() => ({ connect: vi.fn(), disconnect:vi.fn(), gain: { value: 1 } }))
+  meterSample=160
+  createAnalyser=vi.fn(()=>({fftSize:512,disconnect:vi.fn(),getByteTimeDomainData:(buffer:Uint8Array)=>buffer.fill(this.meterSample)}))
   createBufferSource = vi.fn(() => ({
     buffer: null as unknown,
     connect: vi.fn(),
@@ -235,6 +244,25 @@ describe('voice-playback teardown (#91991)', () => {
     expect(ws.sent.length).toBe(sentBefore)
   })
 
+  it('measures the existing PCM gain only for the exact native playback and respects mute',async()=>{
+    const session=await liveSession()
+    const ws=FakeSocket.instances[0]
+    ws.serverOpen();ws.serverFrame({type:'start',sample_rate:24000});ws.serverPcm(64)
+    const current=$voicePlayback.get()
+    expect(readNativeSpeechOutputLevel(current)).toBe(0.25)
+    expect(FakeAudioContext.instances[0].createAnalyser).toHaveBeenCalledTimes(1)
+    FakeAudioContext.instances[0].meterSample=192
+    expect(readNativeSpeechOutputLevel(current)).toBe(0.5)
+    expect(FakeAudioContext.instances[0].createAnalyser).toHaveBeenCalledTimes(1)
+    expect(readNativeSpeechOutputLevel({...current,messageId:'foreign'})).toBeNull()
+    silenceVoicePlayback(true)
+    expect(readNativeSpeechOutputLevel(current)).toBe(0)
+    silenceVoicePlayback(false)
+    stopVoicePlayback()
+    expect(readNativeSpeechOutputLevel(current)).toBeNull()
+    await expect(session.done).resolves.toBe('done')
+  })
+
   it('a barge-in during the drain window settles the session and the late drain is a no-op', async () => {
     const session = await liveSession()
     const ws = FakeSocket.instances[0]
@@ -265,6 +293,7 @@ describe('voice-playback teardown (#91991)', () => {
 
     expect($voicePlayback.get().status).toBe('speaking')
     expect(FakeAudio.instances).toHaveLength(1)
+    expect(readNativeSpeechOutputLevel($voicePlayback.get())).toBeNull()
 
     stopVoicePlayback()
 

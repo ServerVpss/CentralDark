@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Voz nativa existente: ajuste de EOF sem alterar lógica; provas funcionais prévias preservadas.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 import { resolveGatewayWsUrl } from '@hermes/shared'
 
 import { openGatewaySocket } from '@/api/canonical-protocol'
@@ -37,6 +47,8 @@ let sequence = 0
 // starts muted; the monitor that set it clears it (a cough, the barge-in, its teardown).
 let silenced = false
 const outputs = new Map<AudioContext, GainNode>()
+const outputSequences = new Map<AudioContext, number>()
+const outputMeters = new Map<AudioContext,{ analyser:AnalyserNode; samples:Uint8Array<ArrayBuffer> }>()
 // When each playback context's last scheduled speech ends (its own clock, seconds). The playback
 // status stays 'speaking' for a whole session, through a tool run's silence; this is when audio
 // actually comes out of the speakers.
@@ -174,10 +186,13 @@ function playSpeechBuffer(buffer: AudioBuffer, speakableText: string, options: V
 }
 
 /** Where a playback context's speech goes: one gain per context, muted while silenced. */
-function speechOutput(context: AudioContext): AudioNode {
+function speechOutput(context: AudioContext, outputSequence=sequence): AudioNode {
+  outputSequences.set(context,outputSequence)
   for (const known of outputs.keys()) {
     if (known.state === 'closed') {
       outputs.delete(known)
+      outputSequences.delete(known)
+      outputMeters.delete(known)
     }
   }
 
@@ -191,6 +206,39 @@ function speechOutput(context: AudioContext): AudioNode {
   }
 
   return output
+}
+
+/** Measure only the requested native speech playback. The analyser taps the
+ * existing gain (after talk-over mute), has no destination of its own and
+ * never opens an AudioContext, microphone, audio element, or player.
+ * null means no measurable native PCM path (including HTMLAudio fallback). */
+export function readNativeSpeechOutputLevel(expected:Pick<VoicePlaybackState,'sequence'|'source'|'messageId'>):number|null {
+  const state=$voicePlayback.get()
+  if(state.sequence!==expected.sequence||state.source!==expected.source||state.messageId!==expected.messageId||!state.source){return null}
+  if(state.status!=='speaking'||silenced){return 0}
+  if(state.audioElement){return null}
+  let measured=false, peak=0
+  for(const [context,output] of outputs){
+    if(context.state==='closed'){outputMeters.delete(context);outputSequences.delete(context);continue}
+    if(outputSequences.get(context)!==state.sequence){continue}
+    try{
+      let meter=outputMeters.get(context)
+      if(!meter){
+        const analyser=context.createAnalyser();analyser.fftSize=512
+        output.connect(analyser)
+        meter={analyser,samples:new Uint8Array(analyser.fftSize)}
+        outputMeters.set(context,meter)
+      }
+      // Do not use queued/future buffers or a paused context as audible energy.
+      if(context.state!=='running'||context.currentTime>=(soundingUntil.get(context)??0)){measured=true;continue}
+      meter.analyser.getByteTimeDomainData(meter.samples)
+      measured=true
+      for(const sample of meter.samples){peak=Math.max(peak,Math.abs(sample-128)/128)}
+    }catch{
+      // Missing analyser API must not affect the native player.
+    }
+  }
+  return measured?Math.min(1,peak):null
 }
 
 /** Mute (or unmute) every live reply without stopping it: the user may be talking over it. */
@@ -240,6 +288,8 @@ export function stopVoicePlayback() {
 
   liveStops.clear()
   soundingUntil.clear()
+  for(const [context,meter] of outputMeters){try{outputs.get(context)?.disconnect(meter.analyser);meter.analyser.disconnect()}catch{/* context already gone */}}
+  outputMeters.clear();outputSequences.clear()
   endAudibleSpeech()
 
   if (currentAudio) {
@@ -369,9 +419,10 @@ export interface SpeechStreamSession {
 // with the profile's own TTS provider, pipelined and streaming where the wire
 // allows. Barge-in reaches it through the same liveStops drain.
 function openDirectSession(tts: DirectTtsConfig, options: VoicePlaybackOptions): SpeechStreamSession {
+  const outputSequence=sequence
   return openClientDirectSpeechSession(tts, {
     onFailure: reportVoiceSpeechFailure,
-    output: speechOutput,
+    output: context=>speechOutput(context,outputSequence),
     sounding: markSounding,
     onFirstAudio: () => {
       setVoicePlaybackState(currentState('speaking', options))
@@ -392,6 +443,7 @@ function openDirectSession(tts: DirectTtsConfig, options: VoicePlaybackOptions):
  * stream (ChatGPT-style) with no per-sentence connection or synthesis gaps.
  */
 function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechStreamSession {
+  const outputSequence=sequence
   const ws = openGatewaySocket(wsUrl)
   ws.binaryType = 'arraybuffer'
 
@@ -501,7 +553,7 @@ function openSpeechStream(wsUrl: string, options: VoicePlaybackOptions): SpeechS
 
     const source = context.createBufferSource()
     source.buffer = buffer
-    source.connect(speechOutput(context))
+    source.connect(speechOutput(context,outputSequence))
 
     const startAt = Math.max(context.currentTime + 0.05, nextStartAt)
     source.start(startAt)

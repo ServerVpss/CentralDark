@@ -1300,7 +1300,24 @@
   right: 8px;
 }
 
-:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase {
+/* SDK surface: caller supplies a positioned field and can set these insets. */
+[data-native-cycling-placeholder] {
+  position: absolute;
+  inset-block-start: var(--cycling-placeholder-top, 0px);
+  inset-inline: var(--cycling-placeholder-inline, 0px);
+  display: flex;
+  height: var(--cycling-placeholder-line, 1.5em);
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--cycling-placeholder-ink, currentColor);
+  font: inherit;
+  line-height: var(--cycling-placeholder-line, 1.5em);
+  white-space: nowrap;
+}
+
+:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase,
+[data-native-cycling-placeholder] .portal-composer-placeholder-phrase {
   position: absolute;
   inset-inline-start: 0;
   display: inline-flex;
@@ -1308,7 +1325,8 @@
   white-space: pre;
 }
 
-:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-word {
+:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-word,
+[data-native-cycling-placeholder] .portal-composer-placeholder-word {
   white-space: pre;
   opacity: 1;
 }
@@ -1318,7 +1336,8 @@
 :root[data-shell='portal']
   [data-portal-composer]
   .portal-composer-placeholder[data-animated]
-  .portal-composer-placeholder-word {
+  .portal-composer-placeholder-word,
+[data-native-cycling-placeholder][data-animated] .portal-composer-placeholder-word {
   opacity: 0;
   animation: portal-composer-placeholder-in var(--portal-motion-placeholder-in) var(--portal-ease-type-in) both;
   animation-delay: calc(
@@ -1326,7 +1345,8 @@
   );
 }
 
-:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase.is-leaving {
+:root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase.is-leaving,
+[data-native-cycling-placeholder] .portal-composer-placeholder-phrase.is-leaving {
   animation: portal-composer-placeholder-out var(--portal-motion-placeholder-exit) var(--portal-ease-type-fade) forwards;
 }
 
@@ -1842,7 +1862,8 @@
     [data-portal-composer]
     .portal-composer-placeholder[data-animated]
     .portal-composer-placeholder-word,
-  :root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase.is-leaving {
+  :root[data-shell='portal'] [data-portal-composer] .portal-composer-placeholder-phrase.is-leaving,
+[data-native-cycling-placeholder] .portal-composer-placeholder-phrase.is-leaving {
     animation: none;
     opacity: 1;
     transform: none;
@@ -1914,4 +1935,21 @@
   [data-portal-composer]
   [data-slot='composer-surface'] {
   --composer-input-max-height: var(--composer-input-max-height-tight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-native-cycling-placeholder] .portal-composer-placeholder-word {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+  [data-native-cycling-placeholder] .portal-composer-placeholder-phrase.is-leaving {
+    display: none;
+  }
+}
+:root[data-renderer-animations-paused] [data-native-cycling-placeholder] .portal-composer-placeholder-word {
+  animation: none !important;
+  opacity: 1 !important;
+}
+:root[data-renderer-animations-paused] [data-native-cycling-placeholder] .portal-composer-placeholder-phrase.is-leaving {
+  display: none;
 }

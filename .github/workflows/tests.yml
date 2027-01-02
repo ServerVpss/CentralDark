@@ -45,22 +45,14 @@ jobs:
     # on the split without a planning job.
     name: Run tests (${{ matrix.slice }}/6)
     runs-on: ubuntu-24.04
-<<<<<<< HEAD
     timeout-minutes: 60
-=======
-    timeout-minutes: 30
->>>>>>> origin/main
     strategy:
       fail-fast: false
       matrix:
         slice: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 
@@ -169,11 +161,7 @@ jobs:
         slice: [1, 2, 3, 4, 5]
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 
@@ -309,11 +297,7 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
           # The clean-worktree step below loads its action from the checkout.
@@ -361,11 +345,7 @@ jobs:
         shard: ${{ fromJSON(needs.e2e-upgrade-plan.outputs.shards) }}
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
           # The upgrade start version is the newest release behind HEAD (tests/e2e/core/upgrade/_install_helpers.upgrade_base).

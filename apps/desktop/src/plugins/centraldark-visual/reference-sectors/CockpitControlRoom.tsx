@@ -1,5 +1,4 @@
 // @ts-nocheck
-import "./cockpit-control-room.css";
 
 import { openOrganogramDraft, useHermesOrganogram, useNativeVisualRest } from "@hermes/plugin-sdk";
 import {Activity,ArrowRight,ArrowUpRight,Bell,Bot,Check,ChevronRight,Clock,Cloud,Code,Cpu,Database,FileText,GitBranch,Hammer,KeyRound,Layers,LayoutDashboard,Link2,Lock,MemoryStick,Monitor,Network,Pause,Play,Plus,Search,Server,ShieldCheck,Sparkles,Target,Terminal,Users,Wallet,X} from "lucide-react";

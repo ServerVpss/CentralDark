@@ -1,4 +1,3 @@
-import "../followup-reference.css"
 
 import { host } from "@hermes/plugin-sdk"
 import { Sparkles } from "lucide-react"

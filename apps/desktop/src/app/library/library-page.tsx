@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import './library.css'
 
 import { type ComponentProps, type ReactNode, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
@@ -9,6 +19,8 @@ import { PixelIcon } from '@/components/ui/pixel-icon'
 import { SearchField } from '@/components/ui/search-field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tip } from '@/components/ui/tooltip'
+import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
+import { useContributions } from '@/contrib/react/use-contributions'
 import { useI18n } from '@/i18n'
 import { isMarkdownDocumentPath } from '@/lib/media'
 import { normalize } from '@/lib/text'
@@ -22,10 +34,10 @@ import { PageCard, PageSection, PageSectionHeader } from '../redesign/page-secti
 
 import { chatOfItem, downloadItem, openFileItem, openItemChat } from './library-actions'
 import { ImageGrid, ItemTable, Pager } from './library-collections'
+import { LIBRARY_TABS_AREA, type RegisteredLibraryTab, resolveLibraryTabs } from './library-contrib'
 import { useLibraryCopy } from './library-copy'
 import { ImageLightbox, ImagePreview } from './library-image-view'
 import { MarkdownPreviewView } from './library-markdown-view'
-import { RovLibraryPage } from './rov-library-page'
 import { useItemIndex } from './use-item-index'
 
 const IMAGE_PAGE = 24
@@ -224,12 +236,68 @@ function LibraryState({ body, error, loading, noMatches, onRetry, shown }: Libra
  *  from the shared item index (store/item-index.ts), so a revisit shows the last list at once. */
 export function LibraryPage(props: ComponentProps<'section'>) {
   const { search } = useLocation()
-  return new URLSearchParams(search).get('tab') === 'rov'
-    ? <RovLibraryPage {...props} />
-    : <LibraryItemsPage {...props} />
+  const contributions = useContributions(LIBRARY_TABS_AREA)
+  const customTabs = useMemo(() => resolveLibraryTabs(contributions, ARTIFACT_FILTERS), [contributions])
+  const requestedTab = new URLSearchParams(search).get('tab')
+  const activeTab = customTabs.find(tab => tab.id === requestedTab)
+  return activeTab
+    ? <LibraryContributionPage activeTab={activeTab} customTabs={customTabs} key={activeTab.contributionId} sectionProps={props} />
+    : <LibraryItemsPage customTabs={customTabs} sectionProps={props} />
 }
 
-function LibraryItemsPage(props: ComponentProps<'section'>) {
+interface LibraryItemsPageProps {
+  customTabs: readonly RegisteredLibraryTab[]
+  sectionProps: ComponentProps<'section'>
+}
+
+/** Library extensions own only their content. The host owns navigation, the native
+ *  counts and the shared header, even when a plugin is toggled at runtime. */
+function LibraryContributionPage({ activeTab, customTabs, sectionProps }: LibraryItemsPageProps & {
+  activeTab: RegisteredLibraryTab
+}) {
+  const { t } = useI18n()
+  const copy = useLibraryCopy()
+  const navigate = useNavigate()
+  const { items, checkedAt } = useItemIndex({ autoRefresh: false })
+  const [scrollNode, setScrollNode] = useState<HTMLDivElement | null>(null)
+  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null)
+  const stickyPinned = usePageStickyTitle(scrollNode, sentinelNode)
+  const tabs = [
+    ...ARTIFACT_FILTERS.map(id => ({
+      id,
+      label: copy.tabs[id],
+      meta: checkedAt === null ? null : id === 'all' ? items.length : items.filter(item => item.kind === id).length
+    })),
+    ...customTabs.map(({ id, label }) => ({ id, label, meta: null }))
+  ]
+  return (
+    <section {...sectionProps} aria-label={t.simplifiedAgents.library} className="library-page" data-page-surface="">
+      <div className="library-stage page-stage" data-scrolls="" ref={setScrollNode}>
+        <PageHeader description={t.pageDescriptions.library} title={t.simplifiedAgents.library} />
+        <PageHeaderSentinel ref={setSentinelNode} />
+        <PageStickyBar
+          showTitle={stickyPinned}
+          tabs={
+            <PageTabs
+              label={t.simplifiedAgents.library}
+              onChange={id => {
+                if (id !== activeTab.id) { void navigate('/artifacts?tab=' + encodeURIComponent(id)) }
+              }}
+              tabs={tabs}
+              value={activeTab.id}
+            />
+          }
+          title={t.simplifiedAgents.library}
+        />
+        <ContribBoundary id={activeTab.contributionId}>
+          <ContribRender render={activeTab.render} />
+        </ContribBoundary>
+      </div>
+    </section>
+  )
+}
+
+function LibraryItemsPage({ customTabs, sectionProps }: LibraryItemsPageProps) {
   const { t } = useI18n()
   const copy = useLibraryCopy()
   const navigate = useNavigate()
@@ -401,7 +469,7 @@ function LibraryItemsPage(props: ComponentProps<'section'>) {
   )
 
   return (
-    <section {...props} aria-label={t.simplifiedAgents.library} className="library-page" data-page-surface="">
+    <section {...sectionProps} aria-label={t.simplifiedAgents.library} className="library-page" data-page-surface="">
       <div className="library-stage page-stage" data-scrolls="" ref={setScrollNode}>
         {viewImage ? (
           <ImagePreview
@@ -432,8 +500,11 @@ function LibraryItemsPage(props: ComponentProps<'section'>) {
               tabs={
                 <PageTabs
                   label={t.simplifiedAgents.library}
-                  onChange={id => id === 'rov' ? navigate('/artifacts?tab=rov') : selectTab(id as ArtifactFilter)}
-                  tabs={[...tabItems, { id: 'rov', label: 'ROV Livraria', meta: null }]}
+                  onChange={id => {
+                    if (customTabs.some(tab => tab.id === id)) { void navigate('/artifacts?tab=' + encodeURIComponent(id)) }
+                    else { selectTab(id as ArtifactFilter) }
+                  }}
+                  tabs={[...tabItems, ...customTabs.map(({ id, label }) => ({ id, label, meta: null }))]}
                   value={tab}
                 />
               }

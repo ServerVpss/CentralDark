@@ -12,11 +12,7 @@ name: OS-specific tests
 # is where those markers actually execute:
 #
 #   macos    → ``-m platforms``    on macos-latest
-<<<<<<< HEAD
 #   windows  → ``-m platforms``    on windows-2025 and windows-11-arm
-=======
-#   windows  → ``-m platforms``    on windows-2025 and windows-latest-16-core-arm
->>>>>>> origin/main
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
 # foreign-OS ``platforms(...)`` markers on each host, so one shared ``-m
@@ -155,11 +151,7 @@ jobs:
           rm -rf "$seed"
 
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 
@@ -367,11 +359,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 
@@ -481,11 +469,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 

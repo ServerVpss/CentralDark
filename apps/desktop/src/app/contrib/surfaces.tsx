@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /**
  * Wiring surfaces — each pane is its own memoized component. Every surface
  * reads the reactive state it renders from at the leaf (its own atom
@@ -44,6 +54,7 @@ import {
   isOverlayView,
   MESSAGING_ROUTE,
   NEW_CHAT_ROUTE,
+  type RouteChromeContribution,
   ROUTES_AREA,
   sessionRoute
 } from '../routes'
@@ -61,16 +72,31 @@ import { setStatusbarItemGroup, useStatusbarContributions } from './panes'
 import { useStatusRequester } from './status-requester'
 import type { SidebarActions, WiringActions } from './types'
 
-
-
 /** Keep the native plugin frame, its boundary and its renderer identity unchanged. */
-function PluginPageFrame({ routeKey, path, render }: { routeKey: string; path: string; render: () => ReactNode }) {
-  const captionRef = useNativeCaptionHost(routeKey.startsWith('plugin:centraldark-visual:'))
+function PluginPageFrame({
+  routeKey,
+  render,
+  chrome,
+  localStats,
+  source
+}: {
+  routeKey: string
+  render: () => ReactNode
+  chrome?: RouteChromeContribution
+  localStats?: true
+  source?: string
+}) {
+  const captionRef = useNativeCaptionHost(chrome?.nativeCaption === true)
   return (
-    <div className="flex h-full min-h-0 w-full flex-col" data-plugin-page="" ref={captionRef}>
+    <div
+      className="flex h-full min-h-0 w-full flex-col"
+      data-plugin-own-caption-clearance={chrome?.ownsCaptionClearance === true ? '' : undefined}
+      data-plugin-page=""
+      ref={captionRef}
+    >
       <div className="relative flex min-h-0 w-full flex-1 flex-col">
         <ContribBoundary id={routeKey}>
-          <LocalStatsRoute path={path} render={render} routeKey={routeKey} />
+          <LocalStatsRoute localStats={localStats} render={render} source={source} />
         </ContribBoundary>
       </div>
     </div>
@@ -353,7 +379,13 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({ actions }: { 
       {routeContributions.map(route => (
         <Route
           element={page(
-            <PluginPageFrame path={route.path} render={route.render} routeKey={route.key} />
+            <PluginPageFrame
+              chrome={route.chrome}
+              localStats={route.localStats}
+              render={route.render}
+              routeKey={route.key}
+              source={route.source}
+            />
           )}
           key={route.key}
           path={route.path.slice(1)}

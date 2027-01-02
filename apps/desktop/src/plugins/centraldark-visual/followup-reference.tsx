@@ -1,4 +1,3 @@
-import './followup-reference.css'
 
 import { host, openExternalLink } from '@hermes/plugin-sdk'
 import { ArrowRight, Bell, Clock3, Columns2, ExternalLink, FileText, Filter, Image, Info, ListChecks, Palette, Search } from 'lucide-react'
@@ -287,7 +286,7 @@ export function ReferenceTopTools({onNavigate=referenceNavigate,accent="default"
 
 export function FollowupReferencePage({page}:{page:'overview'|'compare'|'register'|'queue'}){
  const onNavigate:Navigate=referenceNavigate;const [accent,setAccent]=useState("default")
- return <section aria-label={labelsByPage[page]} className="cdos-followup-preview" data-page-surface="">
+ return <section aria-label={labelsByPage[page]} className="cdos-followup-preview" data-page-surface="" data-plugin-native-caption="">
   <main className="cdos-page" data-pele-cockpit={accent}>
    <header className="cdos-breadcrumb"><span>CENTRALDARK</span><b>/</b><strong>{labelsByPage[page]}</strong><ReferenceTopTools accent={accent} onAccent={setAccent} onNavigate={onNavigate}/></header>
    <div className="cdos-page-body">

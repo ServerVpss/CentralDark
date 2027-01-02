@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { posix } from 'node:path'
 
 // Custom Oxlint JS plugin for apps/desktop:
@@ -312,6 +322,54 @@ const noPluginRelativeEscape = {
   }
 }
 
+// Host code must not import the implementation of an isolated bundled plugin.
+// The generic loader discovers plugin entries with import.meta.glob, not a
+// direct import. Existing upstream integrations are preserved by configuration.
+const noHostPluginImport = {
+  meta: {
+    type: 'problem',
+    messages: { crossing: 'Host import crosses an isolated plugin boundary. Use the generic SDK contribution registry.' },
+    schema: [{ type: 'object', properties: {
+      protectedPlugins: { type: 'array', items: { type: 'string' } }
+    }, required: ['protectedPlugins'], additionalProperties: false }]
+  },
+  create(context) {
+    const filename = (context.filename ?? context.getFilename()).replaceAll('\\', '/')
+    const relative = filename.match(/(?:^|\/)src\/(.+)$/)?.[1]
+    if (!relative || relative.startsWith('plugins/')) {
+      return {}
+    }
+    const protectedPlugins = new Set(context.options?.[0]?.protectedPlugins ?? [])
+
+    const checkSource = source => {
+      if (typeof source?.value !== 'string') {
+        return
+      }
+      const specifier = source.value.replaceAll('\\', '/').split('?')[0]
+      const target = specifier.startsWith('@/')
+        ? posix.normalize(specifier.slice(2))
+        : specifier.startsWith('./') || specifier.startsWith('../')
+          ? posix.normalize(posix.join(posix.dirname(relative), specifier))
+          : specifier.startsWith('src/') ? posix.normalize(specifier.slice(4)) : ''
+      const plugin = target.match(/^plugins\/([^/]+)(?:\/|$)/)?.[1]
+      if (plugin && protectedPlugins.has(plugin)) {
+        context.report({ node: source, messageId: 'crossing' })
+      }
+    }
+    const check = ({ source }) => checkSource(source)
+    return {
+      ImportDeclaration: check,
+      ExportNamedDeclaration: check,
+      ExportAllDeclaration: check,
+      ImportExpression: check,
+      CallExpression: node => {
+        if (node.callee?.type === 'Identifier' && node.callee.name === 'require') {
+          checkSource(node.arguments?.[0])
+        }
+      }
+    }
+  }
+}
 export default {
   meta: { name: 'hermes-desktop' },
   rules: {
@@ -319,6 +377,7 @@ export default {
     'no-atom-mirrored-ref': noAtomMirroredRef,
     'no-inline-render': noInlineRender,
     'no-bare-target-blank': noBareTargetBlank,
-    'no-plugin-relative-escape': noPluginRelativeEscape
+    'no-plugin-relative-escape': noPluginRelativeEscape,
+    'no-host-plugin-import': noHostPluginImport
   }
 }

@@ -1,4 +1,3 @@
-import "./reference-flow-visual.css"
 
 import { Bot, Clock, Code, Hammer, Maximize, Minus, Plus, ShieldCheck, Sparkles, Target } from "lucide-react"
 // Structural roles and positions from the reference. No runtime observation or execution.

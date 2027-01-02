@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* CD_ROV_MICHELIN_NATIVE_RESTORE_20261123
    Faithful React port of the original ROV gallery (not an iframe).
    Uses real 20 templates and metadata from CENTRALDARK-OS.html. */
@@ -128,7 +138,7 @@
   text-transform: uppercase;
 }
 .cdos-rov-eyebrow svg { color: var(--rov-cyan); }
-.cdos-page .cdos-rov .cdos-rov-hero h1 {
+.cdos-rov.cdos-rov .cdos-rov-hero h1 {
   max-width: 850px;
   margin: 23px 0 16px;
   font-size: clamp(40px,5.5vw,80px);
@@ -143,7 +153,7 @@
   font-style: normal;
   text-shadow: 0 0 30px rgba(192,144,43,.25);
 }
-.cdos-page .cdos-rov .cdos-rov-hero p {
+.cdos-rov.cdos-rov .cdos-rov-hero p {
   max-width: 690px;
   margin: 0;
   color: var(--rov-muted);
@@ -174,7 +184,7 @@
   gap: 14px;
   margin-bottom: 18px;
 }
-.cdos-page .cdos-rov label.cdos-rov-search-wrap {
+.cdos-rov.cdos-rov label.cdos-rov-search-wrap {
   position: relative;
   flex: 1 1 auto;
   display: flex;
@@ -190,7 +200,7 @@
   color: var(--rov-gold-hi);
 }
 .cdos-rov-search-wrap svg { flex: 0 0 auto; margin-left: 13px; }
-.cdos-page .cdos-rov .cdos-rov-search-wrap input {
+.cdos-rov.cdos-rov .cdos-rov-search-wrap input {
   display: block;
   flex: 1 1 auto;
   width: auto;
@@ -208,7 +218,7 @@
   border-color: var(--rov-gold);
   box-shadow: 0 0 0 3px rgba(192,144,43,.13);
 }
-.cdos-page .cdos-rov .cdos-rov-search-wrap input::placeholder { color: #b9aa91; opacity: 1; }
+.cdos-rov.cdos-rov .cdos-rov-search-wrap input::placeholder { color: #b9aa91; opacity: 1; }
 .cdos-rov-search-wrap kbd {
   margin-right: 11px;
   padding: 3px 7px;
@@ -300,7 +310,7 @@
   white-space: nowrap;
   overflow: hidden;
 }
-.cdos-page .cdos-rov .cdos-rov-card h2 {
+.cdos-rov.cdos-rov .cdos-rov-card h2 {
   position: relative;
   z-index: 1;
   margin: 27px 0 10px;
@@ -309,7 +319,7 @@
   line-height: 1.12;
   letter-spacing: -.035em;
 }
-.cdos-page .cdos-rov .cdos-rov-card p {
+.cdos-rov.cdos-rov .cdos-rov-card p {
   position: relative;
   z-index: 1;
   margin: 0;
@@ -416,7 +426,7 @@
   letter-spacing: .1em;
   overflow-wrap: anywhere;
 }
-.cdos-page .cdos-rov .cdos-rov-dialog h2 {
+.cdos-rov.cdos-rov .cdos-rov-dialog h2 {
   margin: 0;
   color: var(--rov-ink);
   font-size: clamp(23px,3vw,32px);
@@ -485,7 +495,7 @@
 @container (max-width: 595px) {
   .cdos-rov-grid { grid-template-columns: minmax(0,1fr); }
   .cdos-rov-hero { margin-bottom: 25px; }
-  .cdos-page .cdos-rov .cdos-rov-hero h1 { font-size: clamp(35px,9cqi,53px); }
+  .cdos-rov.cdos-rov .cdos-rov-hero h1 { font-size: clamp(35px,9cqi,53px); }
   .cdos-rov-toolbar { flex-wrap: wrap; }
   .cdos-rov-result { width: 100%; }
   .cdos-rov-dialog-header { flex-wrap: wrap; }

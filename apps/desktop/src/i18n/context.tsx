@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:13:03.746Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { applyDocumentLocale, isRecord } from '@hermes/shared/i18n'
 import {
   createContext,
@@ -11,8 +21,10 @@ import {
   useState
 } from 'react'
 
+import { useContributions } from '@/contrib/react/use-contributions'
 import { getHermesConfigRecord, type HermesConfigRecord, retainConfigReadOrigin, saveHermesConfig } from '@/hermes'
 import { usePortalPresentation } from '@/store/shell-presentation'
+import { APPEARANCE_DEFAULTS_AREA } from '@/themes/appearance-defaults'
 
 import { TRANSLATIONS } from './catalog'
 import {
@@ -135,7 +147,9 @@ export function I18nProvider({
   initialLocale,
   scopeKey
 }: I18nProviderProps) {
-  const [locale, setLocaleState] = useState<Locale>(() => normalizeLocale(initialLocale))
+  const [locale, setLocaleState] = useState<Locale>(() =>
+    resolveInitialLocale(typeof initialLocale === 'string' ? initialLocale : null, null)
+  )
   const [isLoadingConfig, setIsLoadingConfig] = useState(false)
   const [isSavingLocale, setIsSavingLocale] = useState(false)
   const [configLoadError, setConfigLoadError] = useState<Error | null>(null)
@@ -143,6 +157,10 @@ export function I18nProvider({
   const localeRef = useRef(locale)
   // An explicit pick beats a late read in its own scope, not in other profiles.
   const userLocaleRef = useRef(false)
+  // Keep explicit and promoted saved picks independent of the plugin fallback.
+  const explicitLocaleRef = useRef(isSupportedLocaleValue(initialLocale))
+  const osLocaleRef = useRef<string | null>(null)
+  const appearanceContributions = useContributions(APPEARANCE_DEFAULTS_AREA)
   const scopeGenerationRef = useRef(0)
   // Registered languages (plugin packs, backend `.desktop.yaml`) change the
   // catalog without a locale change; the version keys re-resolution.
@@ -165,29 +183,34 @@ export function I18nProvider({
   // before its pack arrived) is parked in $requestedLocale; the moment a
   // registration makes it renderable, promote it — unless the user has since
   // picked something else in this scope.
+  // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- scope-local explicit choice latch, not an atom mirror
   useEffect(() => {
     const requested = requestedRef.current
 
-    if (!requested || userLocaleRef.current || !isSupportedLocaleValue(requested)) {
+    if (userLocaleRef.current) {
       return
     }
 
-    const next = normalizeLocale(requested)
-
-    if (next !== localeRef.current) {
-      setLocaleState(next)
+    if (requested && isSupportedLocaleValue(requested)) {
+      explicitLocaleRef.current = true
+      setLocaleState(normalizeLocale(requested))
+    } else if (!explicitLocaleRef.current) {
+      setLocaleState(resolveInitialLocale(null, osLocaleRef.current))
     }
-  }, [registryVersion])
+  }, [registryVersion, appearanceContributions])
 
   // eslint-disable-next-line hermes-desktop/no-atom-mirrored-ref -- scope-local request generation and user intent, not an atom mirror
   useEffect(() => {
     scopeGenerationRef.current += 1
     userLocaleRef.current = false
+    explicitLocaleRef.current = isSupportedLocaleValue(initialLocale)
+    osLocaleRef.current = null
     requestedRef.current = null
     setSaveError(null)
     setIsSavingLocale(false)
 
     if (!configClient) {
+      setLocaleState(resolveInitialLocale(typeof initialLocale === 'string' ? initialLocale : null, null))
       return
     }
 
@@ -198,7 +221,7 @@ export function I18nProvider({
     // The desktop races its own backend at startup: the renderer mounts before
     // the backend is ready, so the first /api/config call can time out. We keep
     // the established permanent-failure contract — a rejected config load
-    // settles on English so the UI stays usable — but bounded retries recover
+    // settles on the inferred language so the UI stays usable — but bounded retries recover
     // transient startup failures, applying the persisted display.language once
     // the backend comes up.
     const MAX_LOCALE_RETRIES = 10
@@ -224,6 +247,7 @@ export function I18nProvider({
 
           // A saved choice needs no machine probe and always takes precedence.
           if (isSupportedLocaleValue(saved)) {
+            explicitLocaleRef.current = true
             setLocaleState(normalizeLocale(saved))
 
             return
@@ -235,7 +259,13 @@ export function I18nProvider({
           const machineProfile = await window.hermesDesktop?.getMachineProfile?.().catch(() => null)
 
           if (!cancelled && !userLocaleRef.current) {
-            setLocaleState(resolveInitialLocale(requestedRef.current, machineProfile?.locale))
+            osLocaleRef.current = machineProfile?.locale ?? null
+            if (isSupportedLocaleValue(requestedRef.current)) {
+              explicitLocaleRef.current = true
+              setLocaleState(normalizeLocale(requestedRef.current))
+            } else if (!explicitLocaleRef.current) {
+              setLocaleState(resolveInitialLocale(null, osLocaleRef.current))
+            }
           }
         })
         .catch(error => {
@@ -244,12 +274,14 @@ export function I18nProvider({
           }
 
           setConfigLoadError(toError(error))
-          setLocaleState(DEFAULT_LOCALE)
+          if (!explicitLocaleRef.current) {
+            setLocaleState(resolveInitialLocale(null, osLocaleRef.current))
+          }
 
           if (retryCount < MAX_LOCALE_RETRIES) {
             retryCount += 1
             retryTimer = setTimeout(() => {
-              loadLocale()
+              void loadLocale()
             }, LOCALE_RETRY_DELAY_MS)
           }
         })
@@ -260,7 +292,7 @@ export function I18nProvider({
         })
     }
 
-    loadLocale()
+    void loadLocale()
 
     return () => {
       cancelled = true

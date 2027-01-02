@@ -34,11 +34,7 @@ jobs:
       # "Can't find 'action.yml' ... under .github/actions/get-app-token"
       # every time the probe is non-ok — i.e. exactly when the watchdog is
       # supposed to file its issue.
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
 
       - name: Probe live index
         id: probe
@@ -93,11 +89,7 @@ jobs:
     timeout-minutes: 5
     environment: trusted-automation
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
 
       - name: Fetch the plugin catalog the way Desktop does
         id: probe

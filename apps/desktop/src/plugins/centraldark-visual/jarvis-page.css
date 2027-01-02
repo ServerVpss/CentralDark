@@ -1,4 +1,19 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-jarvis-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Compositor, mensagens, rolagem e cartões
+ * @implementado: Janela baixa com anexo/rascunho longo preserva orbe, área de histórico e faixa do compositor.
+ * @pendente: Aceite humano em novas dimensões e atividade durante turno completo.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Original Monitor 1 conversation CSS, scoped to its dedicated native route. */
+.cdos-jarvis-preview {
+  --portal-type-cdos-jarvis-hero-size: clamp(28px, 3.4vw, 38px);
+  --portal-type-cdos-jarvis-hero-compact-size: 27px;
+  --portal-tracking-cdos-jarvis-hero: -.035em;
+}
 .cdos-jarvis-preview textarea {font:inherit}
 .cdos-jarvis-preview :is(button,a,input,select,textarea):focus-visible{outline:2px solid var(--cdos-gold);outline-offset:2px}
 @scope (.cdos-jarvis-preview) {
@@ -37,7 +52,7 @@
 }
 .cdos-chat-messages {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
@@ -45,9 +60,16 @@
   margin: 16px 0 12px;
   padding: 0 4px;
   gap: 10px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  overflow: visible;
 }
+.cdos-chat-messages > .cdos-chat-bubble { flex-shrink: 0; }
+.cdos-chat-bubble { flex-shrink: 0; }
+.cdos-chat-messages::-webkit-scrollbar { width: 5px; }
+.cdos-chat-messages::-webkit-scrollbar-track { background: transparent; }
+.cdos-chat-messages::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.cdos-chat-messages::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--cdos-muted) 35%, var(--line)); border-radius: 999px; }
+.cdos-chat-messages:hover::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--gold) 32%, var(--cdos-muted)); }
+@media (prefers-reduced-motion: reduce) { .cdos-chat-messages { scroll-behavior: auto; } }
 .cdos-chat-bubble {
   align-self: flex-end;
   max-width: min(76%, 700px);
@@ -99,7 +121,7 @@
   opacity: 1;
 }
 .cdos-page .cdos-chat-compose textarea:focus-visible {
-  outline: 2px solid #e6bd75;
+  outline: none;
   outline-offset: 3px;
 }
 .cdos-chat-toolbar {
@@ -476,3 +498,218 @@
 .cdos-jarvis-preview .cdos-page .cdos-top-tools .command-trigger{color:var(--muted-foreground);border:1px solid var(--border);background:var(--surface);}
 .cdos-jarvis-preview .cdos-page .cdos-top-tools .cdos-top-avatar{width:32px;height:32px;border:1px solid var(--border);border-radius:50%;display:grid;place-items:center;color:var(--gold);background:var(--surface-2);font:11px var(--font-mono);}
 .cdos-jarvis-preview .cdos-page .cdos-top-tools > button{-webkit-app-region:no-drag;}
+
+/* Native Hermes cycling hint positioned inside the existing JARVIS text field. */
+.cdos-chat-input-field {
+  position: relative;
+  display: flow-root;
+  font: 14px/1.55 system-ui, "Segoe UI", sans-serif;
+  --cycling-placeholder-top: 7px;
+  --cycling-placeholder-inline: 5px;
+  --cycling-placeholder-line: 1.55em;
+  --cycling-placeholder-ink: #a9a9ad;
+}
+.cdos-chat-input-field:has([data-native-cycling-placeholder]) textarea::placeholder { color: transparent; }
+@media (min-width:1500px) and (min-height:800px) and (min-aspect-ratio:4/3) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-input-field { font-size: 15px; }
+}
+/* Conversation direction belongs to the real message role, not its content or order. */
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble[data-author="user"] {
+  align-self: flex-end;
+  max-width: min(78%, 720px);
+  background: color-mix(in oklab, var(--surface) 87%, var(--cdos-gold));
+  border-color: color-mix(in oklab, var(--line) 65%, var(--cdos-gold));
+  border-end-end-radius: 4px;
+}
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble[data-author="assistant"] {
+  align-self: flex-start;
+  max-width: min(84%, 760px);
+  background: var(--surface);
+  border-color: var(--line);
+  border-end-start-radius: 4px;
+}
+.cdos-chat-bubble[data-author="user"] strong { color: var(--cdos-gold); }
+.cdos-chat-bubble[data-author="assistant"] strong { color: var(--cdos-ink); }
+@media(max-width: 600px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble[data-author] { max-width: 90%; }
+}
+.cdos-chat-markdown { min-width:0; overflow-wrap:anywhere; font:inherit; color:inherit; }
+.cdos-chat-markdown > :first-child { margin-block-start: 4px; }
+.cdos-chat-markdown > :last-child { margin-block-end: 0; }
+.cdos-chat-tool { margin-block: 8px; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in oklab,var(--surface) 85%,var(--background)); }
+.cdos-chat-tool summary { display:flex; align-items:center; gap:8px; padding:9px 11px; cursor:pointer; list-style:none; color:var(--cdos-muted); }
+.cdos-chat-tool summary::-webkit-details-marker { display:none; }
+.cdos-chat-tool-title { flex:1; min-width:0; overflow-wrap:anywhere; }
+.cdos-chat-tool[open] summary > svg:last-child { transform:rotate(180deg); }
+.cdos-chat-tool[data-status="error"] summary { color:var(--destructive); }
+.cdos-chat-tool-body { padding:0 10px 10px; font-size:12px; }
+.cdos-chat-tool-command { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:7px; border:1px solid var(--line); border-radius:6px; }
+.cdos-chat-tool-command code { min-width:0; overflow-wrap:anywhere; }
+.cdos-chat-tool-command span[data-exit-code="0"] { color:var(--neon-green,#55c792); }
+.cdos-chat-tool-body pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:240px; overflow:auto; margin:8px 0 0; color:var(--cdos-ink); font:12px/1.5 var(--font-mono,monospace); }
+.cdos-chat-tool-body > small, .cdos-chat-thought { display:block; color:var(--cdos-muted); margin-block:5px; }
+.cdos-chat-wait { display:flex; align-items:center; gap:7px; margin-top:5px; color:var(--cdos-muted); }
+.cdos-chat-wait-dot { width:10px; height:10px; border:2px solid var(--line); border-top-color:var(--cdos-gold); border-radius:50%; animation:cdos-chat-wait-spin 1s linear infinite; }
+@keyframes cdos-chat-wait-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .cdos-chat-wait-dot { animation:none; } }
+@scope (.cdos-jarvis-preview) {
+/* Stable title and orb, with one edge-to-edge history viewport and soft scroll shadows. */
+.cdos-page-body:has(> .cdos-chat) { display:flex; overflow:hidden; padding:0; }
+.cdos-chat[data-cdos-conversation="halo"] { height:100%; min-height:0; max-width:none; padding:0; flex:1 1 auto; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-hero { flex:0 0 auto; padding-inline:clamp(12px,3.1vw,36px); }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-stage { flex:1 1 auto; min-height:0; overflow:hidden; }
+.cdos-chat-history-shell { position:relative; flex:1 1 auto; min-height:0; width:100%; overflow:hidden; isolation:isolate; }
+.cdos-chat-history-shell::before,.cdos-chat-history-shell::after { content:""; position:absolute; z-index:2; pointer-events:none; left:0; right:10px; height:min(30px,20%); opacity:0; transition:opacity 180ms ease-out; }
+.cdos-chat-history-shell::before { top:0; background:linear-gradient(to bottom,var(--cdos-bg),transparent); }
+.cdos-chat-history-shell::after { bottom:0; background:linear-gradient(to top,var(--cdos-bg),transparent); }
+.cdos-chat-history-shell[data-fade-top="true"]::before,.cdos-chat-history-shell[data-fade-bottom="true"]::after { opacity:1; }
+.cdos-chat-history-shell .cdos-chat-messages { display:block; width:100%; height:100%; margin:0; padding:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:color-mix(in oklab,var(--cdos-muted) 38%,transparent) transparent; overscroll-behavior-y:contain; scroll-behavior:smooth; }
+.cdos-chat-history-shell .cdos-chat-messages:hover { scrollbar-color:color-mix(in oklab,var(--cdos-gold) 30%,var(--cdos-muted)) transparent; }
+.cdos-chat-history { display:flex; flex-direction:column; justify-content:flex-end; gap:10px; min-height:100%; width:100%; max-width:1155px; margin:0 auto; padding:20px clamp(12px,3.1vw,36px); }
+.cdos-chat-history > .cdos-chat-bubble { flex-shrink:0; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-stage > .remote-orb-area { flex:0 0 auto; margin-block:6px 14px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom-row { position:relative; z-index:7; max-width:1155px; margin:0 auto; width:100%; padding:0 clamp(12px,3.1vw,36px) 13px; background:var(--cdos-bg); }
+@media (prefers-reduced-motion:reduce) { .cdos-chat-history-shell .cdos-chat-messages { scroll-behavior:auto; } .cdos-chat-history-shell::before,.cdos-chat-history-shell::after { transition:none; } }
+
+/* Compact composer: 52px outer / 26px editor measured reference at rest. */
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bottom { container-type:inline-size; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:end; column-gap:8px; row-gap:6px; padding:7px 9px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-input-field { min-width:0; --cycling-placeholder-top:6px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose textarea { min-height:34px; max-height:min(234px,32dvh); height:auto; field-sizing:content; margin:0; padding:6px 5px; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-toolbar { min-width:0; gap:8px; flex-wrap:nowrap; align-items:center; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-actions { flex-wrap:nowrap; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose[data-expanded="true"] { grid-template-columns:auto minmax(0,1fr); }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose[data-expanded="true"] .cdos-chat-toolbar { grid-column:1/-1; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-hint { grid-column:1/-1; }
+@container(max-width:565px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose { grid-template-columns:auto minmax(0,1fr); }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-toolbar { grid-column:1/-1; flex-wrap:wrap; }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose .cdos-chat-actions { flex-wrap:wrap; }
+}
+@media (max-height: 660px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-compose textarea { max-height: min(120px, 15dvh); }
+  .cdos-chat[data-cdos-conversation="halo"]:has(.cdos-chat-compose[data-expanded="true"]) .remote-jarvis-canvas { max-width: 82px !important; max-height: 82px; }
+}
+@media (max-height: 560px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-hero { padding-top: 6px; }
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-stage > .remote-orb-area { margin-block: 4px; }
+  .cdos-chat[data-cdos-conversation="halo"] .remote-jarvis-canvas, .cdos-chat[data-cdos-conversation="halo"]:has(.cdos-chat-compose[data-expanded="true"]) .remote-jarvis-canvas { max-width: 60px !important; max-height: 60px; }
+}
+/* Compact native attachment picker with the established composer tokens. */
+.cdos-chat-attachment-add { position:relative; align-self:end; }
+.cdos-chat-attachment-add .cdos-chat-attach-trigger { width:36px; height:36px; flex-basis:36px; border-radius:50%; color:var(--cdos-ink); }
+.cdos-chat-attachment-add .cdos-chat-attach-trigger:hover:not(:disabled) { background:var(--surface-2); color:var(--cdos-gold); }
+.cdos-chat-attachment-add .cdos-chat-attach-trigger:disabled { opacity:.45; cursor:not-allowed; }
+.cdos-chat-attachment-menu { position:absolute; bottom:calc(100% + 9px); left:0; z-index:15; padding:7px; width:min(244px,75vw); border:1px solid var(--cdos-border); border-radius:14px; background:var(--popover); box-shadow:var(--shadow-deep); }
+.cdos-chat-attachment-menu .cdos-chat-menu-title { padding:6px 8px; }
+.cdos-chat-attachment-menu button { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 8px; border:0; border-radius:8px; color:var(--cdos-ink); background:transparent; }
+.cdos-chat-attachment-menu button:hover { background:var(--surface-2); }
+.cdos-chat-attachment-list { grid-column:1/-1; display:flex; gap:7px; overflow-x:auto; padding:1px 0 4px; scrollbar-width:thin; }
+.cdos-chat-attachment-chip { display:flex; align-items:center; gap:8px; flex:0 0 auto; min-width:0; max-width:min(220px,80%); padding:7px 8px; border:1px solid var(--cdos-border); background:var(--surface); border-radius:10px; color:var(--cdos-ink); }
+.cdos-chat-attachment-chip > span { min-width:0; display:grid; }
+.cdos-chat-attachment-chip strong { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cdos-chat-attachment-chip small { font-size:10px; color:var(--cdos-muted); }
+.cdos-chat-attachment-chip[data-state="error"] { border-color:var(--destructive); }
+.cdos-chat-attachment-chip button { display:grid; place-items:center; flex:0 0 22px; padding:3px; color:var(--cdos-muted); background:transparent; border:0; border-radius:50%; }
+.cdos-chat-attachment-chip button:hover:not(:disabled) { color:var(--cdos-ink); background:var(--surface-2); }
+.cdos-chat-native-dictation { grid-column:1/-1; min-width:0; width:100%; display:flex; flex-direction:column; gap:3px; padding-block:2px; }
+.cdos-chat-native-dictation .portal-composer-strip { width:100%; grid-area:auto; }
+.cdos-chat-compose[data-dictating="true"] .cdos-chat-input-field { align-self:start; }
+.cdos-chat-native-controls { min-width:0; display:flex; align-items:center; gap:6px; }
+.cdos-chat-voice-settings { color:var(--cdos-muted); }
+.cdos-chat-bubble [data-slot="aui_user-message-attachments"] { margin:4px 0; max-width:100%; }
+.cdos-chat-message-head { display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:18px; }
+.cdos-chat-read-aloud { color:var(--cdos-muted); display:grid; place-items:center; background:transparent; border:0; border-radius:6px; padding:2px 4px; opacity:0; transition:opacity .15s ease,color .15s ease; }
+.cdos-chat-bubble:hover .cdos-chat-read-aloud,.cdos-chat-read-aloud:focus-visible,.cdos-chat-read-aloud[data-playing="true"] { opacity:1; color:var(--cdos-gold); }
+.cdos-chat-read-aloud:disabled { cursor:not-allowed; color:var(--cdos-muted); }
+@media(pointer:coarse) { .cdos-chat-read-aloud { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .cdos-chat-read-aloud { transition:none; } }
+/* A live call uses the same Hermes voice strip in the same card; the draft stays mounted. */
+.cdos-chat-voice-host { display:flex; align-items:center; min-width:0; }
+.cdos-chat-voice-host:empty { display:none; }
+.cdos-chat-compose[data-voice-active="true"] { grid-template-columns:minmax(0,1fr); }
+.cdos-chat-compose[data-voice-active="true"] > :not(.cdos-chat-toolbar):not(.cdos-chat-hint) { display:none; }
+.cdos-chat-compose[data-voice-active="true"] .cdos-chat-toolbar { grid-column:1/-1; width:100%; }
+.cdos-chat-compose[data-voice-active="true"] .cdos-chat-toolbar > :not(.cdos-chat-actions) { display:none; }
+.cdos-chat-compose[data-voice-active="true"] .cdos-chat-actions { flex:1 1 auto; width:100%; min-width:0; }
+.cdos-chat-compose[data-voice-active="true"] .cdos-chat-actions > :not(.cdos-chat-voice-host) { display:none; }
+.cdos-chat-compose[data-voice-active="true"] .cdos-chat-voice-host { flex:1 1 auto; width:100%; }
+.cdos-chat-voice-host [data-slot="native-session-voice"] { min-width:0; width:100%; }
+}
+
+/* Native spoken captions stay in the scrolling conversation, never in the input controls. */
+.cdos-chat-history > .cdos-chat-voice-caption { flex-shrink:0; align-self:stretch; max-width:100%; padding:2px 10px; overflow-wrap:anywhere; }
+
+/* Natively owned authorization cards in the same scrollable transcript. */
+.cdos-chat-history > .cdos-chat-native-approvals { flex-shrink:0; width:min(100%,640px); align-self:flex-start; min-width:0; margin-block:4px 8px; }
+
+/* Native tool activity: identity is stable, actual lifecycle drives the indicator. */
+.cdos-chat-tool { margin-block:6px; border-radius:10px; transition:border-color 180ms ease-out,background-color 180ms ease-out; }
+.cdos-chat-tool summary { gap:9px; min-height:40px; padding:7px 10px; }
+.cdos-chat-tool summary:hover { background:color-mix(in oklab,var(--surface) 86%,var(--cdos-gold) 14%); border-radius:inherit; }
+.cdos-chat-tool summary:focus-visible { outline:1px solid var(--cdos-gold); outline-offset:2px; border-radius:inherit; }
+.cdos-chat-tool-icon { display:grid; place-items:center; flex:0 0 27px; width:27px; height:27px; border-radius:7px; background:color-mix(in oklab,var(--surface) 85%,var(--cdos-gold)); color:var(--cdos-gold); }
+.cdos-chat-tool-identity { display:flex; flex:1 1 auto; min-width:0; flex-direction:column; gap:2px; }
+.cdos-chat-tool-title { color:var(--cdos-ink); font-size:12px; line-height:1.45; font-weight:500; overflow-wrap:anywhere; }
+.cdos-tool-exact-name { color:var(--cdos-muted); font:10px/1.3 var(--font-mono,monospace); overflow-wrap:anywhere; }
+.cdos-chat-tool-status { display:inline-flex; align-items:center; flex:0 0 auto; gap:5px; color:var(--cdos-muted); font-size:10.5px; white-space:nowrap; }
+.cdos-chat-tool-status[data-status="running"] { color:var(--cdos-gold); }
+.cdos-chat-tool-status[data-status="success"] { color:var(--portal-status-online,var(--neon-green,#55c792)); }
+.cdos-chat-tool-status[data-status="error"] { color:var(--portal-status-error-ink,var(--destructive,#f87171)); }
+.cdos-chat-tool-status[data-status="warning"] { color:var(--portal-sidebar-amber,var(--cdos-gold)); }
+.cdos-chat-tool[data-status="running"] { border-color:color-mix(in oklab,var(--line) 58%,var(--cdos-gold)); }
+.cdos-chat-tool-duration { color:var(--cdos-muted); font-variant-numeric:tabular-nums; font-size:10.5px; flex-shrink:0; }
+.cdos-chat-tool-chevron { flex-shrink:0; color:var(--cdos-muted); transition:transform 180ms cubic-bezier(.2,.65,.3,1); }
+.cdos-chat-tool[open] .cdos-chat-tool-chevron { transform:rotate(180deg); }
+.cdos-chat-tool[open] > .cdos-chat-tool-body { animation:cdos-chat-reveal 150ms cubic-bezier(.2,.65,.3,1) both; }
+.cdos-chat-progress { display:flex; align-items:center; gap:8px; min-height:24px; color:var(--cdos-muted); font-size:12px; }
+.cdos-chat-progress > small { margin-inline-start:auto; color:var(--cdos-muted); font-variant-numeric:tabular-nums; }
+.cdos-chat-progress .portal-indicator-glyph { color:var(--cdos-gold); width:13px; height:13px; }
+.cdos-chat-live { animation:cdos-chat-reveal 180ms cubic-bezier(.2,.65,.3,1) both; }
+@keyframes cdos-chat-reveal { from {opacity:0;transform:translateY(4px)} to {opacity:1;transform:translateY(0)} }
+/* Spoken captions are already ordered by native turn and speaker. Keep the speaker distinguishable. */
+.cdos-chat-voice-caption { gap:6px; }
+.cdos-chat-voice-caption li[data-speaker] { max-width:min(84%,760px); width:fit-content; align-self:flex-start; padding:5px 9px; border-radius:9px; background:color-mix(in oklab,var(--surface) 92%,transparent); line-height:1.45; animation:cdos-chat-reveal 150ms ease-out both; }
+.cdos-chat-voice-caption li[data-speaker="user"] { align-self:flex-end; background:color-mix(in oklab,var(--surface) 86%,var(--cdos-gold)); border-end-end-radius:3px; }
+.cdos-chat-voice-caption li[data-speaker="voice"] { border-end-start-radius:3px; }
+.cdos-chat-voice-caption li[data-speaker] > span:last-child { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:600px) { .cdos-chat-tool summary { gap:5px; flex-wrap:wrap; } .cdos-chat-tool-identity { flex-basis:130px; } .cdos-chat-tool-status { margin-inline-start:auto; } }
+@media(prefers-reduced-motion:reduce) { .cdos-chat-live,.cdos-chat-tool[open] > .cdos-chat-tool-body,.cdos-chat-voice-caption li[data-speaker] { animation:none; } .cdos-chat-tool,.cdos-chat-tool-chevron { transition:none; } }
+:root[data-renderer-animations-paused] :is(.cdos-chat-live,.cdos-chat-tool[open] > .cdos-chat-tool-body,.cdos-chat-voice-caption li[data-speaker]) { animation:none !important; }
+/* Native disclosure: a stable width, accessible hit area and two-way motion. */
+.cdos-chat-history-shell { container-type:inline-size; }
+.cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble[data-author="assistant"]:has(.cdos-chat-tool) { width:min(100%,520px); min-width:0; }
+.cdos-chat-tool { min-width:0; overflow-wrap:anywhere; }
+.cdos-chat-tool summary { min-width:0; min-height:44px; border-radius:inherit; transition:background-color 160ms ease-out,box-shadow 180ms ease-out; }
+.cdos-chat-tool summary:active { background:color-mix(in oklab,var(--surface) 78%,var(--cdos-gold)); }
+.cdos-chat-tool[open] summary { background:color-mix(in oklab,var(--surface) 94%,var(--cdos-gold)); box-shadow:inset 0 -1px 0 var(--line); }
+.cdos-chat-tool-body { min-width:0; max-width:100%; padding:8px 10px 10px; overflow-wrap:anywhere; }
+.cdos-chat-tool-body :is(pre,code) { max-width:100%; }
+.cdos-chat-tool-body :is(img,video,canvas) { max-width:100%; height:auto; }
+.cdos-chat-voice-caption li[data-speaker] > span:last-child { color:color-mix(in oklab,var(--cdos-ink) 82%,var(--cdos-muted)); opacity:1; }
+@supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+  .cdos-chat-tool { interpolate-size:allow-keywords; }
+  .cdos-chat-tool::details-content { block-size:0; opacity:0; overflow:clip; transition:block-size 200ms cubic-bezier(.2,.65,.3,1),opacity 160ms ease-out,content-visibility 200ms allow-discrete; }
+  .cdos-chat-tool[open]::details-content { block-size:auto; opacity:1; }
+  .cdos-chat-tool[open] > .cdos-chat-tool-body { animation:none; }
+}
+@container (max-width:480px) {
+  .cdos-chat[data-cdos-conversation="halo"] .cdos-chat-bubble[data-author="assistant"]:has(.cdos-chat-tool) { width:94%; max-width:94%; }
+  .cdos-chat-tool summary { display:grid; grid-template-columns:27px minmax(0,1fr) auto; column-gap:8px; row-gap:3px; }
+  .cdos-chat-tool-icon { grid-row:1/3; }
+  .cdos-chat-tool-identity { grid-area:1/2; }
+  .cdos-chat-tool-status { grid-area:2/2; margin-inline-start:0; }
+  .cdos-chat-tool-duration { grid-area:2/3; justify-self:end; }
+  .cdos-chat-tool-chevron { grid-area:1/3; justify-self:end; }
+}
+@media(prefers-reduced-motion:reduce) { .cdos-chat-tool summary,.cdos-chat-tool::details-content { transition:none; } }
+:root[data-renderer-animations-paused] :is(.cdos-chat-tool summary,.cdos-chat-tool-chevron) { transition:none !important; }
+:root[data-renderer-animations-paused] .cdos-chat-tool::details-content { transition:none !important; }
+.cdos-chat-history .cdos-chat-voice-caption[data-conversation-scaffold] { opacity:.94; }
+/* Full native receipt stays in the same transcript and expands only on request. */
+.cdos-chat-tool-body [data-slot="native-tool-full-details"] { min-width:0; width:100%; }
+.cdos-chat-tool-body [data-slot="native-tool-full-details"] button { min-height:30px; color:var(--cdos-gold); transition:color 150ms ease,background-color 150ms ease; }
+.cdos-chat-tool-body [data-slot="native-tool-full-details"] button:hover { color:var(--cdos-ink); }
+.cdos-chat-tool-body [data-slot="native-tool-full-details"][data-expanded="true"] pre { max-height:none; max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; animation:cdos-chat-reveal 180ms ease-out both; }
+@media(prefers-reduced-motion:reduce) { .cdos-chat-tool-body [data-slot="native-tool-full-details"] :is(button,pre) { animation:none; transition:none; } }
+:root[data-renderer-animations-paused] .cdos-chat-tool-body [data-slot="native-tool-full-details"] :is(button,pre) { animation:none !important; transition:none !important; }

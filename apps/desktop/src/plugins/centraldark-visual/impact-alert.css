@@ -1,0 +1,43 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
+/* CentralDark: shared impact alert, supplied by CHEFE (64-unit SVG, 4.9s).
+   The icon inherits the caller's error/warning/status ink. */
+svg[data-cd-alert] {
+  overflow: visible;
+  flex-shrink: 0;
+}
+svg[data-cd-alert] > [data-cd-alert-core] {
+  transform-origin: 32px 32px;
+  animation: cd-alert-core 4.9s cubic-bezier(.25,.6,.3,1) infinite;
+  animation-play-state: var(--play, running);
+}
+svg[data-cd-alert] > [data-cd-alert-burst] {
+  opacity: 0;
+  transform-origin: 32px 32px;
+  animation: cd-alert-burst 4.9s infinite;
+  animation-play-state: var(--play, running);
+}
+@keyframes cd-alert-core {
+  0%, 8%, 47%, 100% { transform: scale(1); }
+  12% { transform: scale(1.14,.8); }
+  17% { transform: scale(.82,1.25) rotate(-5deg); }
+  24% { transform: scale(1.06,.97) rotate(3deg); }
+  32% { transform: scale(.97,1.03); }
+}
+@keyframes cd-alert-burst {
+  0%, 12%, 42%, 100% { opacity: 0; transform: scale(.7); }
+  18% { opacity: 1; transform: scale(.95); }
+  29% { opacity: .55; transform: scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  svg[data-cd-alert] > [data-cd-alert-core],
+  svg[data-cd-alert] > [data-cd-alert-burst] { animation: none; }
+}

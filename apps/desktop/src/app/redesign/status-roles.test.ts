@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Execução sem navegador e testes nativos: guard de window, caminhos Windows ou mock do refresh, conforme arquivo.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -223,7 +233,7 @@ describe('raw status palette utilities', () => {
       const count = readFileSync(path, 'utf8').match(RAW_STATUS_PALETTE)?.length ?? 0
 
       if (count) {
-        found[relative(SRC, path)] = count
+        found[relative(SRC, path).replaceAll('\\', '/')] = count
       }
     }
 

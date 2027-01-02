@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-jarvis-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:01:46.213Z
+ * @escopo: Compositor, mensagens, rolagem e cartões
+ * @implementado: Layout e responsividade; permanece a mesma interface.
+ * @pendente: Aceite humano em novas dimensões e atividade durante turno completo.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useI18n } from '@/i18n'
@@ -45,6 +55,8 @@ export function useAnimationsDisabled(enabled = true): boolean {
 }
 
 interface CyclingPlaceholderOptions {
+  /** Generic surface override; native composer keeps Portal shell default. */
+  enabled?: boolean
   /** A new chat / another session restarts the rotation. */
   scopeKey: string
   /** The composer has been touched: settle on the first line, stop all motion. */
@@ -103,11 +115,13 @@ function portalStarterLines(configured: unknown, name: string): string[] {
  */
 export function useCyclingPlaceholder({
   agent,
+  enabled,
   scopeKey,
   stopped
 }: CyclingPlaceholderOptions): CyclingPlaceholderState {
   const { t } = useI18n()
-  const redesign = usePortalShell()
+  const portal = usePortalShell()
+  const redesign = enabled ?? portal
   const motionDisabled = useAnimationsDisabled(redesign && !stopped)
   const name = agent.trim() || DEFAULT_AGENT_DISPLAY_NAME
   const configuredPlaceholders = t.composer.portalPlaceholders as unknown
@@ -178,18 +192,20 @@ export function useCyclingPlaceholder({
 }
 
 interface PortalPlaceholderProps {
+  standalone?: boolean
   leaving: null | string
   phrase: string
   animated: boolean
 }
 
 /** Visual only. The editor keeps `aria-label="Message Hermes"` and its own aria placeholder. */
-export function PortalPlaceholder({ animated, leaving, phrase }: PortalPlaceholderProps) {
+export function PortalPlaceholder({ animated, leaving, phrase, standalone }: PortalPlaceholderProps) {
   return (
     <div
       aria-hidden="true"
       className="portal-composer-placeholder"
       data-animated={animated ? '' : undefined}
+      data-native-cycling-placeholder={standalone ? '' : undefined}
       data-slot="portal-composer-placeholder"
     >
       {leaving && <span className="portal-composer-placeholder-phrase is-leaving">{leaving}</span>}
@@ -228,4 +244,16 @@ export const PortalCyclingPlaceholder = memo(function PortalCyclingPlaceholder({
   const placeholder = useCyclingPlaceholder({ agent, scopeKey, stopped })
 
   return visible ? <PortalPlaceholder {...placeholder} /> : null
+})
+
+/** SDK visual leaf. Caller owns the input, focus, draft and IME visibility. */
+export const CyclingPlaceholder = memo(function CyclingPlaceholder({
+  agent,
+  scopeKey,
+  stopped,
+  visible
+}: Omit<PortalCyclingPlaceholderProps, 'enabled'>) {
+  const placeholder = useCyclingPlaceholder({ agent, enabled: true, scopeKey, stopped })
+
+  return visible ? <PortalPlaceholder {...placeholder} standalone /> : null
 })

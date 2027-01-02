@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:42:46.392Z
+ * @escopo: Gate integral sem regressão.
+ * @implementado: Teste nativo do cron: interceptar host.request no objeto real e restaurar após cada teste; assertivas preservadas.
+ * @pendente: Contraprova no gate completo.
+ * @estado: Correção focal local.
+ * @next_cursor: Retestar apenas suites afetadas.
+ */
 /**
  * `loadRoutines` — the pane's one read, and the two things it must survive.
  *
@@ -18,18 +28,14 @@
  * routing layer (route resolution, error coercion) runs.
  */
 
-import type * as HermesSdk from '@hermes/plugin-sdk'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { host } from '@hermes/plugin-sdk'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { RoutineJob } from './types'
 
+// Intercept the exact SDK object held by the real router, including shared worker imports.
 const request = vi.fn()
-
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof HermesSdk>()
-
-  return { ...sdk, host: { ...sdk.host, request } }
-})
+let restoreRequest: () => void
 
 const { loadRoutines } = await import('./cron')
 
@@ -53,7 +59,12 @@ function callLog() {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  expect(Object.getOwnPropertyDescriptor(host, 'request')?.configurable).toBe(true)
+  const spy = vi.spyOn(host, 'request').mockImplementation(request)
+  restoreRequest = () => spy.mockRestore()
 })
+
+afterEach(() => { restoreRequest?.() })
 
 describe('the bot\u2019s own cron store', () => {
   it('scopes the list and every inline pause to the bot profile', async () => {

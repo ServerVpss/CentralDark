@@ -1,6 +1,17 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { LOCALE_ENDONYMS, RTL_LOCALES } from '@hermes/shared/i18n'
 
 import { normalize } from '@/lib/text'
+import { appearanceDefaults } from '@/themes/appearance-defaults'
 
 import { isBundledLocale } from './catalog'
 import {
@@ -12,8 +23,7 @@ import {
 } from './registry'
 import type { BundledLocale, Locale } from './types'
 
-// CentralDark Desktop starts in Portuguese unless the user explicitly saved another language.
-export const DEFAULT_LOCALE: BundledLocale = 'pt-br'
+export const DEFAULT_LOCALE: BundledLocale = 'en'
 
 export const LOCALE_OPTIONS = [
   {
@@ -229,7 +239,7 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 /** Alias table first (`zh-TW` → `zh-hant`), then any registered id as-is
- *  (lowercased, `_` → `-`), else the CentralDark default (pt-br). */
+ *  (lowercased, `_` → `-`), else the native fallback. */
 export function normalizeLocale(value: unknown): Locale {
   if (typeof value !== 'string') {
     return DEFAULT_LOCALE
@@ -270,14 +280,18 @@ export function osPreferredLocale(tag: string | null | undefined): Locale | null
   return (base && LOCALE_ALIASES[normalize(base)]) || null
 }
 
-/** Respect an explicit choice; otherwise start in pt-br regardless of the OS locale.
- * This inferred default is not written over a user's saved preference. */
-export function resolveInitialLocale(saved: string | null | undefined, _osLocale: string | null | undefined): Locale {
+/** Saved choice wins, then a contributed default, then an OS-supported locale. */
+export function resolveInitialLocale(saved: string | null | undefined, osLocale: string | null | undefined): Locale {
   if (isSupportedLocaleValue(saved)) {
     return normalizeLocale(saved)
   }
 
-  return DEFAULT_LOCALE
+  const preferred = appearanceDefaults().locale
+  if (isSupportedLocaleValue(preferred)) {
+    return normalizeLocale(preferred)
+  }
+
+  return osPreferredLocale(osLocale) ?? DEFAULT_LOCALE
 }
 
 /** The `display.language` value for a picker choice — the bundled option's

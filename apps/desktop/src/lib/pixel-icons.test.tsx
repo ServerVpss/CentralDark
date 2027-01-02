@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -11,7 +21,10 @@ import { ErrorIcon } from '@/components/ui/error-state'
 import { PixelIcon } from '@/components/ui/pixel-icon'
 import { SquareAlertIcon } from '@/components/ui/square-alert'
 import { ToolIcon } from '@/components/ui/tool-icon'
+import { registry } from '@/contrib/registry'
+import { VISUAL_ICON_AREA, type VisualIconContribution } from '@/contrib/visual-icon'
 import { AlertCircle, AlertTriangle, ArrowBarToLeft, Bookmark, BookmarkFilled, Plus, Settings, Square, Zap, ZapFilled } from '@/lib/icons'
+import { ImpactAlertIcon } from '@/plugins/centraldark-visual/impact-alert'
 import { $shellChoice } from '@/store/shell-variant'
 
 import { CODICON_PIXEL, RTL_MIRRORED } from './pixel-icons'
@@ -103,13 +116,24 @@ function subpathBoxes(d: string): { x1: number; x2: number; y1: number; y2: numb
   return boxes
 }
 
+const disposers: (() => void)[] = []
+function registerImpactAlert() {
+  const dispose = registry.register({
+    area: VISUAL_ICON_AREA, id: 'test:impact-alert', source: 'plugin:test',
+    data: { glyphs: ['square-alert', 'warning-diamond'], component: ImpactAlertIcon } satisfies VisualIconContribution
+  })
+  disposers.push(dispose)
+  return dispose
+}
+
 afterEach(() => {
   cleanup()
+  disposers.splice(0).forEach(dispose => dispose())
   $shellChoice.set(null)
 })
 
 describe('pixel icon mapping', () => {
-  it('uses the same CentralDark impact alert across classic and portal icon routes', () => {
+  it('uses the same CentralDark impact alert only while the plugin is active across classic and portal icon routes', () => {
     $shellChoice.set(false)
     const { container } = render(
       <>
@@ -141,13 +165,32 @@ describe('pixel icon mapping', () => {
       expect(svgs[3].classList.contains('text-ds-warning')).toBe(true)
       expect(svgs[4].classList.contains('codicon-warning')).toBe(true)
     }
+    // Inactive host keeps the original square SVG, classic codicons, and pixel glyphs.
+    expect(container.querySelector('svg[data-cd-alert]')).toBeNull()
+    expect(container.querySelector('svg[viewBox="0 0 20 20"] rect[x="3.333"][y="1.667"]')).not.toBeNull()
+    expect(container.querySelector('i.codicon-warning')).not.toBeNull()
+    expect(container.querySelector('svg[data-pixel-icon="warning-diamond"]')).not.toBeNull()
+    let stop!: () => void
+    act(() => { stop = registerImpactAlert() })
     check()
     act(() => $shellChoice.set(true))
     check()
+    act(() => stop())
+    expect(container.querySelector('svg[data-cd-alert]')).toBeNull()
+    expect(container.querySelector('svg.codicon-warning')).not.toBeNull()
+    expect(container.querySelector('svg[viewBox="0 0 20 20"]')).not.toBeNull()
+    act(() => { stop = registerImpactAlert() })
+    check()
+    act(() => $shellChoice.set(false))
+    check()
+    act(() => stop())
+    expect(container.querySelector('svg[data-cd-alert]')).toBeNull()
+    expect(container.querySelector('i.codicon-warning')).not.toBeNull()
   })
 
-  it('keeps the original impact timing and respects reduced motion in the shared stylesheet', () => {
-    const css = readFileSync(join(SRC, 'styles.css'), 'utf8')
+  it('keeps the original impact timing and reduced motion in the plugin stylesheet', () => {
+    const css = readFileSync(join(SRC, 'plugins', 'centraldark-visual', 'impact-alert.css'), 'utf8')
+    expect(readFileSync(join(SRC, 'styles.css'), 'utf8')).not.toContain('data-cd-alert')
     expect(css).toContain('animation: cd-alert-core 4.9s cubic-bezier(.25,.6,.3,1) infinite')
     expect(css).toContain('animation: cd-alert-burst 4.9s infinite')
     expect(css).toContain('17% { transform: scale(.82,1.25) rotate(-5deg); }')

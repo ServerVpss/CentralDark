@@ -1,4 +1,3 @@
-import './control-room-support.css'
 
 import { host } from '@hermes/plugin-sdk'
 import { cn } from '@hermes/plugin-sdk'

@@ -1,12 +1,22 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import type { Icon } from '@tabler/icons-react'
 import type * as React from 'react'
 
+import { useVisualIcon } from '@/contrib/visual-icon'
 import { pixelForCodicon } from '@/lib/pixel-icons'
 import { cn } from '@/lib/utils'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
 import { PixelIcon } from './pixel-icon'
-import { isSquareAlertGlyph } from './square-alert'
 
 export interface CodiconProps extends React.HTMLAttributes<HTMLElement> {
   name: string
@@ -20,10 +30,11 @@ export interface CodiconProps extends React.HTMLAttributes<HTMLElement> {
 export function Codicon({ className, name, size, spinning, style, ...props }: CodiconProps) {
   const pixel = pixelForCodicon(name)
   const portal = usePortalPresentation()
+  const override = useVisualIcon(pixel)
   const classes = cn('codicon', `codicon-${name}`, spinning && 'codicon-modifier-spin', className)
   const sized = { ...(size != null && size !== '' ? { fontSize: size } : {}), ...style }
 
-  if (pixel && (portal || isSquareAlertGlyph(pixel))) {
+  if (pixel && (portal || override)) {
     return (
       <PixelIcon
         height="1em"

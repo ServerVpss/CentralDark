@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:26:09.615Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: API SDK preservada; atom/computed importados na entrada e reexports nativos organizados, sem novo SDK. Reexportação de temas no owner coeso sem alterar API dos plugins.
+ * @pendente: CI oficial do candidato final.
+ * @estado: 2029→1998 linhas, SDK 53/53 composto.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /**
  * @hermes/plugin-sdk — THE plugin language. The vscode-module model: plugin
  * authors import exactly one module and get everything — they never touch
@@ -17,7 +27,7 @@
  *    and the future seam for per-plugin capability grants.
  *  - `ui.*` — the design language, so plugin UI looks native by default.
  */
-import { computed, type ReadableAtom } from 'nanostores'
+import { atom, computed, type ReadableAtom } from 'nanostores'
 
 import { capabilityScoped, getApiRequestConnection } from '@/api/client'
 import { mutateSessionFenced } from '@/api/sessions'
@@ -124,11 +134,29 @@ import { desktopSettings } from './settings'
 import { spellcheckHost } from './spellcheck'
 import { $viewport, type ViewportRect } from './viewport'
 
+export { APP_OVERLAY_AREAS } from './app-overlays'
 /** Pane, status bar and titlebar slots; see `./areas` for the mount rules. */
 export * from './areas'
 export { type OrganogramPulse, useHermesOrganogram } from './live-work-organogram'
+export { buildNativeAttachmentPrompt, type NativeAttachmentSelection, type NativePreparedAttachment, pickNativeAttachments, prepareNativeAttachment } from './native-attachments'
+export { NativeSessionApprovals } from './native-session-approvals'
+export { NativeSessionControls, type NativeSessionControlsTarget } from './native-session-controls'
+export { useNativeSessionTimeline } from './native-session-timeline'
+export { NativeSessionVoice, type NativeSessionVoiceActivity, type NativeSessionVoiceTarget } from './native-session-voice'
+export { NativeToolDetails } from './native-tool-details'
+export { NativeToolFullDetails, type NativeToolFullDetailsProps, type NativeToolTranscriptReceipt } from './native-tool-full-details'
+export { type NativeTranscriptSpeechScope, useNativeTranscriptReadAloud } from './native-transcript-read-aloud'
 export { useNativeVisualRest } from './native-view-rest'
+export { NativeVoiceCaptionLines } from './native-voice-transcript'
 export { NotificationBell } from './notification-bell'
+/** The plugin authoring contract (`HermesPlugin`, `PluginContext`, `ctx.*` door types). */
+export type * from './plugin-contract'
+export type { PluginProfileRequestOptions, PluginProfileRoute } from './profile-request'
+export { type SentAttachmentOwner, SentAttachmentRows } from './sent-attachment-rows'
+export type { DesktopSettingKey, DesktopSettingValues } from './settings'
+export * from './theme-exports'
+export { projectNativeToolActivities, projectNativeToolActivity, projectTranscriptActivity, type TranscriptActivityPart, type TranscriptActivityRow } from './transcript-activity'
+export type { ViewportRect } from './viewport'
 
 // -- state: readonly views over the app's live atoms -------------------------
 
@@ -1443,11 +1471,6 @@ export async function openOrganogramDraft(
 
 // -- ui: the design language --------------------------------------------------
 
-/** The plugin authoring contract (`HermesPlugin`, `PluginContext`, `ctx.*` door types). */
-export type * from './plugin-contract'
-export type { PluginProfileRequestOptions, PluginProfileRoute } from './profile-request'
-export type { DesktopSettingKey, DesktopSettingValues } from './settings'
-export type { ViewportRect } from './viewport'
 /** THE whole Capabilities surface (Skills / Tools / MCP tabs, installed
  *  lists, full-skill detail pane, embedded hub picker with one-click
  *  installs). For plugin dialogs pass `embedded` (tab state stays local —
@@ -1499,6 +1522,8 @@ export {
  *  render `DictationStrip` with its `activity` while `status` is not `idle`. */
 export { type SurfaceDictation, useSurfaceDictation } from '@/app/chat/composer/hooks/use-surface-dictation'
 export { PortalDictationStrip as DictationStrip } from '@/app/chat/composer/portal/portal-dictation-strip'
+export { PortalDictationTranscript as NativeDictationTranscript } from '@/app/chat/composer/portal/portal-dictation-transcript'
+export { CyclingPlaceholder } from '@/app/chat/composer/portal/portal-placeholder'
 /** THE session status dot — the one primitive the sidebar row, the pane tabs
  *  and the session switcher render, so a session's status can never disagree
  *  between surfaces. Pass the STORED session id and it resolves the rest
@@ -1518,7 +1543,6 @@ export { SidebarRowLead } from '@/app/chat/sidebar/chrome'
  *  it, so a connection looks the same wherever it is named. */
 export { ConnectionGlyph } from '@/app/chat/sidebar/connection-glyph'
 export { SIDEBAR_ROW_LEAD, SIDEBAR_TRUNCATED_LEADING } from '@/app/chat/sidebar/row-geometry'
-
 export { PALETTE_AREA, type PaletteContribution } from '@/app/command-palette/contrib'
 /** Page-owned header control (the kanban board switcher): projected into the
  *  workspace page header when the page renders in the workspace pane, and
@@ -1531,6 +1555,8 @@ export { WorkspacePageHeaderControl } from '@/app/contrib/workspace-page-header'
  *  that prints a next run switches its label on this (`t.cron.next` →
  *  `t.cron.overdueSince`) so a dead scheduler never reads as "Next: 7 hr ago". */
 export { nextRunOverdueMs } from '@/app/cron/job-state'
+export { LIBRARY_TABS_AREA, type LibraryTabContribution } from '@/app/library/library-contrib'
+
 /** Master-detail components for pane content; the overlay-bound Panel root is deliberately private. */
 export {
   PanelAction,
@@ -1609,12 +1635,13 @@ export type { TitlebarTool } from '@/app/shell/titlebar-controls'
  * core chat. Prefer this over raw Streamdown for transcript-style messages. */
 export { MessageTextContent } from '@/components/assistant-ui/markdown-text'
 export { type ToolRecord, ToolRecordRows } from '@/components/assistant-ui/tool/record-rows'
-export { BrandMark } from '@/components/centraldark-brand-mark'
+export { useElapsedSeconds } from '@/components/chat/activity-timer'
 export { CompactMarkdown } from '@/components/chat/compact-markdown'
 export { composerInputBacking, composerSurfaceRing } from '@/components/chat/composer-dock'
 /** The oversized Collapse lettering an empty chat is titled with — core writes
  *  "HERMES AGENT" with it, a `chat.empty` contribution writes its own name. */
 export { Wordmark } from '@/components/chat/wordmark'
+
 // -- Native UI scheduling and visibility ------------------------------------
 export { usePaneVisible } from '@/components/pane-shell/pane-visibility'
 /** Pane placement roles. `'floating'` is the one NON-tiling value: the pane is
@@ -1684,6 +1711,7 @@ export { Loader, type LoaderType } from '@/components/ui/loader'
 export { LogView } from '@/components/ui/log-view'
 export { PixelIcon } from '@/components/ui/pixel-icon'
 export { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+export { PortalStatusGlyph as NativeChatStatusGlyph } from '@/components/ui/portal-status-glyph'
 /** Full-row / region click target. Imposes NO styling — the caller keeps its own
  *  layout classes — it just bakes in `type="button"` and a stable `data-slot`.
  *  Use it for rows and regions; `Button` is for ordinary compact actions. */
@@ -1694,7 +1722,6 @@ export { RowButton } from '@/components/ui/row-button'
 export { frameSandboxFor, SandboxedFrame, type SandboxedFrameProps } from '@/components/ui/sandboxed-frame'
 export { ScrollArea } from '@/components/ui/scroll-area'
 export { SearchField } from '@/components/ui/search-field'
-
 export { SegmentedControl } from '@/components/ui/segmented-control'
 export {
   Select,
@@ -1706,6 +1733,7 @@ export {
   SelectValue
 } from '@/components/ui/select'
 export { Separator } from '@/components/ui/separator'
+
 export { Skeleton } from '@/components/ui/skeleton'
 export { Switch } from '@/components/ui/switch'
 export { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -1721,14 +1749,16 @@ export type { GatewayEventListener } from '@/contrib/events'
 export { Contribute, type ContributeProps } from '@/contrib/react/contribute'
 /** Settings ▸ Plugins entries (`ctx.registerSettingsPage`); `pluginSettingsHref` deep-links one. */
 export { pluginSettingsHref, SETTINGS_PLUGINS_AREA } from '@/contrib/settings-pages'
+export { SIDEBAR_NAV_LAYOUT_AREA, type SidebarNavLayoutContribution, type SidebarNavLayoutItem, type SidebarNavLayoutProps, type SidebarNavRowPresentation } from '@/contrib/sidebar-layout'
 export type { Contribution } from '@/contrib/types'
+export { VISUAL_ICON_AREA, type VisualIconContribution, type VisualIconProps } from '@/contrib/visual-icon'
 /** The live gateway instance type — for typing the `gateway` prop `ConnectorsTab`
  *  takes; obtain the instance from `host.getGateway()`. */
 export type { HermesGateway } from '@/hermes'
-
 /** Grab-to-pan for overflow containers (boards, timelines, wide tables) —
  *  the shared scrub primitive; don't hand-roll drag-to-scroll. */
 export { type GrabScroll, useGrabScroll } from '@/hooks/use-grab-scroll'
+
 export { useViewedInterval } from '@/hooks/use-viewed-interval'
 /** Localized copy. `useI18n` reuses the app's strings; `usePluginI18n(id)` +
  *  `ctx.i18n.register` let a plugin ship its OWN locale bundles, scoped like
@@ -1804,11 +1834,11 @@ export { triggerHaptic as haptic } from '@/lib/haptics'
 export type { HermesOpenTarget } from '@/lib/hermes-open-target'
 /** The app's lucide icon set (RefreshCw, LayoutDashboard, Activity, …). */
 export * as icons from '@/lib/icons'
-
 /** IME-aware Enter: true only for a real submit Enter, never a CJK composition
  *  commit (`isComposing` or the legacy keyCode 229). Use it on every plugin
  *  text field whose bare Enter performs an action. */
 export { isImeComposing, isSubmitEnter } from '@/lib/ime'
+
 export { type KeybindContribution, KEYBINDS_AREA, PLUGIN_APP_ACTIONS } from '@/lib/keybinds/actions'
 export { formatModifierToken, isEditableTarget } from '@/lib/keybinds/combo'
 /** CSS selector matching every open overlay that owns the keyboard (dialogs,
@@ -1917,37 +1947,6 @@ export { usePortalShell } from '@/store/shell-variant'
  *  contribution, not a `host.sidebar` verb, so it is attributed and dropped
  *  on disable. */
 export { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@/store/sidebar-nav'
-/** Live accent override — set a hex and the ACTIVE theme repaints with its
- *  accent family re-seeded from it (see `retintTheme`); `null` restores the
- *  authored palette. Deliberately not persisted: it is an authoring knob, not
- *  a setting, so a plugin that sets it must clear it on dispose. */
-export { $accentOverride, setAccentOverride } from '@/themes/accent-override'
-/** OKLCH colour maths, for anything deriving a palette rather than hardcoding
- *  one: perceptual conversion, the sRGB gamut boundary, and hue-stable
- *  blending. `readableOn` is the SDK's public name for the desktop's ink pick
- *  (`#161616` or `#ffffff`, whichever measures better on the background). */
-export {
-  hexToOklch,
-  hueDelta,
-  maxChroma,
-  mixOklab,
-  normalizeHex,
-  type Oklch,
-  oklchToHex,
-  oklchToSrgb255,
-  readableInk as readableOn
-} from '@/themes/color'
-/** The painted theme, its name, and the appearance it resolved to — plus
- *  `setTheme` / `setMode` to change it from a component. */
-export { useTheme } from '@/themes/context'
-/** Switch the theme from outside React (a gateway event, a connection coming
- *  up, any callback with no component around it). Returns false and leaves the
- *  appearance alone when the name doesn't resolve, so it doubles as the "is
- *  this theme installed?" check. */
-export { requestTheme } from '@/themes/request'
-export { retintTheme, themeHue } from '@/themes/retint'
-export type { DesktopTheme, DesktopThemeColors } from '@/themes/types'
-export { THEMES_AREA } from '@/themes/user-themes'
 export type { StatusResponse } from '@/types/hermes'
 /** Public SDK name for the shared gateway wire event; kept stable for plugins. */
 export type { GatewayEvent as RpcEvent } from '@hermes/shared'
@@ -1993,7 +1992,7 @@ export { blobatar as blobatarSvg } from 'blobatar/blob'
 export { Blobatar } from 'blobatar/react'
 /** Plugin-local reactive state (share between a trigger and its panel, poll
  *  loops, cross-component signals) — the same primitive `host.state` uses. */
-export { atom, computed } from 'nanostores'
+export { atom, computed }
 /** Markdown renderer (same pipeline core chat surfaces use) so plugins render
  *  message text as a preview instead of raw Markdown source. */
 export { Streamdown } from 'streamdown'

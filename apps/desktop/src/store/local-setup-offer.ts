@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Execução sem navegador e testes nativos: guard de window, caminhos Windows ou mock do refresh, conforme arquivo.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 /**
  * Local-setup eligibility: whether this machine can run a model locally, read
  * once per backend connection from the local-models status + catalog.
@@ -177,6 +187,8 @@ declare global {
   }
 }
 
-window.__hermesTips = {
-  state: () => ({ eligibility: $localSetupEligibility.get(), localModelsEnabled: $localModelsEnabled.get() })
+if (typeof window !== 'undefined') {
+  window.__hermesTips = {
+    state: () => ({ eligibility: $localSetupEligibility.get(), localModelsEnabled: $localModelsEnabled.get() })
+  }
 }

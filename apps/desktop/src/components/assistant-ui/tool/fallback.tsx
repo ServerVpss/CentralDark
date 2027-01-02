@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-transcript-tools
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Atividade e detalhes públicos das ferramentas
+ * @implementado: Identidade, status, expansão nativa por owner e proteção de conteúdo.
+ * @pendente: Saída bruta ausente no recibo computer_use; motor não alterado.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 'use client'
 
 import { type ToolCallMessagePartProps, useAuiState } from '@assistant-ui/react'
@@ -146,16 +156,22 @@ const TOOL_PAYLOAD_PRE_CLASS = cn(TOOL_SECTION_SURFACE_CLASS, 'font-mono text-[l
  * a native `<details>`, whose marker is a browser-drawn triangle matching
  * nothing else here.
  */
-function ToolPayloadDisclosure({
+export function ToolPayloadDisclosure({
   args,
   maxChars,
-  result
+  result,
+  expanded = false
 }: {
   args: unknown
   maxChars?: number
   result: unknown
+  expanded?: boolean
 }) {
   const [open, setOpen] = useState(false)
+
+  if (expanded) {
+    return <pre className={cn(TOOL_PAYLOAD_PRE_CLASS, 'whitespace-pre-wrap wrap-anywhere')}>{technicalTrace(args,result,maxChars)}</pre>
+  }
 
   return (
     // `py-0.5` tops up the parent's `p-1.5` to an even block on both edges.

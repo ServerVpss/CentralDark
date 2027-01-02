@@ -1,3 +1,30 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: OAuth existente: restaurar imports, tipos e constante; manter callback público, guardas de host/token e cancelamento.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
+import { LOCAL_CONNECTION_ID } from '@hermes/shared'
+
+import { capabilityScoped } from '@/api/client'
+import { type McpOAuthFlow } from '@/api/mcp'
+
+import {
+  completeMcpDesktopOAuth,
+  type CompleteOptions,
+  isLoopbackCallbackUri,
+  McpOAuthCancelled,
+  pinnedCallbackOnBackendHost
+} from './mcp-dashboard-oauth'
+import { type BrowserHostGlobals, isBrowserHostedDesktop } from './platform'
+
+const defaultSleep = (milliseconds: number) => new Promise<void>(resolve => window.setTimeout(resolve, milliseconds))
+const CALLBACK_SEGMENT = '/api/mcp/oauth/callback/'
+
 /** MCP OAuth for whichever host this page runs in. */
 
 type DesktopApi = Window['hermesDesktop']['api']
@@ -359,7 +386,7 @@ export function completeMcpOAuth(options: CompleteOptions): Promise<McpOAuthFlow
   const scope = capabilityScoped(options.profile)
   // For remote gateways (non-local connection), use the gateway-hosted flow with public callback URL
   // which works with providers that don't accept loopback redirect URIs. Local connection uses native bridge.
-  return (isBrowserHostedDesktop() || scope.connectionId !== 'local')
+  return (isBrowserHostedDesktop() || scope.connectionId !== LOCAL_CONNECTION_ID)
     ? completeMcpBrowserOAuth(options)
     : completeMcpDesktopOAuth(options)
 }

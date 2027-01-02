@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Type (LANGUAGE §2). Figma sets Rules Compressed and Aeonik Fono Pro (trial-licensed); the redesign
    ships the bundled SIL OFL stand-ins: Oswald for display, Mona Sans for everything else (licence texts:
    public/licenses/fonts/, copied into dist/). Sizes are rem, so the user's text-size preference scales
@@ -38,10 +48,6 @@
      at a narrow one, on the display tracking step. */
   --portal-type-loading-headline-size: clamp(30px, 3.2vw, 34px);
   --portal-tracking-loading-headline: -1px;
-  /* CentralDark Jarvis hero: exact original responsive typography. */
-  --portal-type-cdos-jarvis-hero-size: clamp(28px, 3.4vw, 38px);
-  --portal-type-cdos-jarvis-hero-compact-size: 27px;
-  --portal-tracking-cdos-jarvis-hero: -.035em;
   /* Page H1, agent name (1036:7378). */
   --portal-type-display-xl-size: 2.5rem;
   /* Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). */

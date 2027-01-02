@@ -67,6 +67,8 @@ import { toolEntryDisclosureId } from './fallback-model/targets'
 import { isToolCallPart, summarizeToolRun } from './run-summary'
 
 type ApprovalChoice = 'once' | 'session' | 'always' | 'deny'
+type ApprovalResponseFence = (request: ApprovalRequest, choice: ApprovalChoice) => boolean
+const ApprovalResponseFenceContext = createContext<ApprovalResponseFence | undefined>(undefined)
 // A deny reason is one short line for the agent.
 const DENY_REASON_MAX = 500
 export const ApprovalPlacementContext = createContext<'inline' | 'floating'>('inline')
@@ -195,11 +197,15 @@ function ApprovalActivity({ floating, visible }: { floating: boolean; visible: b
   )
 }
 
-async function sendApproval(request: ApprovalRequest, choice: ApprovalChoice, reason?: string) {
+async function sendApproval(request: ApprovalRequest, choice: ApprovalChoice, reason?: string, canRespond?: ApprovalResponseFence) {
   const gateway = $gateway.get()
 
   if (!gateway) {
     throw new Error('Gateway disconnected')
+  }
+
+  if (canRespond && !canRespond(request, choice)) {
+    throw new Error('Approval target is no longer current')
   }
 
   if (
@@ -219,41 +225,45 @@ async function sendApproval(request: ApprovalRequest, choice: ApprovalChoice, re
 export function ApprovalQueue({
   requests,
   total,
-  floating = false
+  floating = false,
+  canRespond
 }: {
   requests: ApprovalRequest[]
   total: number
   floating?: boolean
+  canRespond?: ApprovalResponseFence
 }) {
   const { t } = useI18n()
 
   return (
-    <CardStack
-      getKey={request => request.requestId ?? 'legacy'}
-      items={requests}
-      onSwipe={(request, _side, action) => {
-        void action
-          .depart(() => sendApproval(request, 'deny'))
-          .catch(error => {
-            releaseApprovalKey()
-            notifyError(error, t.assistant.approval.sendFailed)
-          })
-      }}
-      surfaceClassName={cn(
-        'rounded-xl border bg-(--ui-chat-surface-background)',
-        floating ? 'border-(--stroke-nous) shadow-nous' : 'border-(--ui-stroke-secondary)'
-      )}
-      swipeDirections={['left']}
-    >
-      {(request, action) => (
-        <ApprovalCard
-          position={total - requests.length + requests.indexOf(request) + 1}
-          request={request}
-          stack={action}
-          total={total}
-        />
-      )}
-    </CardStack>
+    <ApprovalResponseFenceContext.Provider value={canRespond}>
+      <CardStack
+        getKey={request => request.requestId ?? 'legacy'}
+        items={requests}
+        onSwipe={(request, _side, action) => {
+          void action
+            .depart(() => sendApproval(request, 'deny', undefined, canRespond))
+            .catch(error => {
+              releaseApprovalKey()
+              notifyError(error, t.assistant.approval.sendFailed)
+            })
+        }}
+        surfaceClassName={cn(
+          'rounded-xl border bg-(--ui-chat-surface-background)',
+          floating ? 'border-(--stroke-nous) shadow-nous' : 'border-(--ui-stroke-secondary)'
+        )}
+        swipeDirections={['left']}
+      >
+        {(request, action) => (
+          <ApprovalCard
+            position={total - requests.length + requests.indexOf(request) + 1}
+            request={request}
+            stack={action}
+            total={total}
+          />
+        )}
+      </CardStack>
+    </ApprovalResponseFenceContext.Provider>
   )
 }
 
@@ -364,6 +374,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
 
 /** Focus, submit and gateway handling shared by every approval card. */
 function useApprovalResponder(request: ApprovalRequest, stack: CardStackAction) {
+  const canRespond = useContext(ApprovalResponseFenceContext)
   const { t } = useI18n()
   const copy = t.assistant.approval
   const gateway = useStore($gateway)
@@ -420,7 +431,7 @@ function useApprovalResponder(request: ApprovalRequest, stack: CardStackAction) 
       setSubmitting(choice)
 
       try {
-        await stack.depart(() => sendApproval(request, choice, reason))
+        await stack.depart(() => sendApproval(request, choice, reason, canRespond))
         restoreFocusOrigin()
       } catch (error) {
         releaseApprovalKey()
@@ -429,7 +440,7 @@ function useApprovalResponder(request: ApprovalRequest, stack: CardStackAction) 
         setSubmitting(null)
       }
     },
-    [copy.gatewayDisconnected, copy.sendFailed, gateway, request, restoreFocusOrigin, stack]
+    [canRespond, copy.gatewayDisconnected, copy.sendFailed, gateway, request, restoreFocusOrigin, stack]
   )
 
   return { cardRef, rememberFocusOrigin, respond, restoreFocusOrigin, submitting }

@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { TRANSLATIONS } from './catalog'
@@ -158,7 +168,7 @@ describe('registerAppLocale', () => {
 
 describe('languages + registry', () => {
   it('accepts a registered id as a locale and its config value, still mapping aliases first', () => {
-    expect(DEFAULT_LOCALE).toBe('pt-br')
+    expect(DEFAULT_LOCALE).toBe('en')
     expect(isLocale('pl')).toBe(false)
     expect(normalizeLocale('pl')).toBe(DEFAULT_LOCALE)
     expect(localeConfigValue('pl')).toBe(DEFAULT_LOCALE)

@@ -1,7 +1,6 @@
 // @ts-nocheck
 // #OBSERVACOES# | @owner: Cockpit CentralDark / interface local
 // @doc_ref: MAPA-E-REFERENCIAS.md | @estado: VISUAL_ONLY
-import "./cockpit-workspaces.css";
 
 import {Activity,ArrowRight,ArrowUpRight,Bell,BookOpen,Bot,Check,ChevronLeft,ChevronRight,Clock,Cloud,Code,Compass,Copy,Cpu,Database,Download,Eye,FileText,FolderOpen,Gem,GitBranch,Globe,Grid2X2,Hammer,History,KeyRound,Layers,LayoutDashboard,Lightbulb,Link2,Lock,MemoryStick,MessagesSquare,Monitor,Moon,MousePointer2,Network,Palette,PanelsTopLeft,Plus,Search,Server,Settings,ShieldCheck,SlidersHorizontal,Sparkles,Star,Table2,Target,Terminal,Users,Wallet,Wrench,X} from "lucide-react";
 import React,{useEffect,useMemo,useState} from "react";

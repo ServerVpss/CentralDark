@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -235,7 +245,7 @@ it('keeps a pack-rendered saved language when the OS-language probe resolves aft
   expect(screen.getByTestId('locale').textContent).toBe('ko')
 })
 
-// The CentralDark default is shown until the saved pack is available.
+// The native fallback is shown until the saved pack is available.
 it('promotes a saved pack language that arrives after the default locale is shown', async () => {
   const resolveProbe = savedKoWithDeferredProbe()
 
@@ -243,7 +253,7 @@ it('promotes a saved pack language that arrives after the default locale is show
   await waitFor(() => expect(window.hermesDesktop.getMachineProfile).toHaveBeenCalled())
 
   await resolveProbe('en-US')
-  expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+  expect(screen.getByTestId('locale').textContent).toBe('en')
 
   act(() => $gateway.set({ request: koPackRequest() } as never))
   await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('ko'))
