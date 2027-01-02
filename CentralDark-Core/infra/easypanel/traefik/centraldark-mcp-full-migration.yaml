@@ -1,0 +1,400 @@
+http:
+  middlewares:
+    mcp-no-store:
+      headers:
+        customResponseHeaders:
+          Cache-Control: "no-store"
+
+  routers:
+    # Well-known OAuth (GET)
+    mcp-well-known-oauth-protected-resource:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/.well-known/oauth-protected-resource`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-well-known-oauth-protected-resource-mcp:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/.well-known/oauth-protected-resource/api/mcp`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-well-known-oauth-authorization-server:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/.well-known/oauth-authorization-server`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Token / Authorize / Callback (POST, GET, OPTIONS)
+    mcp-token:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/token`) && Method(`POST`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-token-options:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/token`) && Method(`OPTIONS`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-token-revoke:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/token/revoke`) && Method(`POST`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-token-revoke-options:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/token/revoke`) && Method(`OPTIONS`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-oauth-callback-get:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/oauth/callback`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-oauth-callback-options:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/oauth/callback`) && Method(`OPTIONS`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-authorize-get:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/authorize`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-authorize-post:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/authorize`) && Method(`POST`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-authorize-options:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/authorize`) && Method(`OPTIONS`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Device Start / Poll / Revoke
+    mcp-device-start:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/start`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-poll:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/poll`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-revoke:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/revoke`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Device Pair
+    mcp-device-pair-start:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/pair/start`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-pair-status:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/pair/status`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-pair-approve:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/pair/approve`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Device Headless
+    mcp-device-headless-code:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/headless/code`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-headless-inspect:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/headless/inspect`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-headless-approve:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/headless/approve`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-headless-token:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/headless/token`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Device Heartbeat / Token Refresh / Self Revoke
+    mcp-device-heartbeat:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/heartbeat`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-token-refresh:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/token/refresh`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-self-revoke:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/devices/self/revoke`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Device Account
+    mcp-device-account-devices:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/account/devices`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-account-usage:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/account/usage`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-account-plan:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/account/plan`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-account-catalog:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/account/catalog`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-account-devices-revoke:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/account/devices/revoke`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Admin Commander
+    mcp-admin-commander-metering:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/metering`) && (Method(`GET`) || Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-calls-pending:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/calls/pending`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-toolsets-pending:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/toolsets/pending`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-calls-approvals:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/device/calls/approvals`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-admin-commander-plans:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/plans`) && (Method(`GET`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-admin-commander-plans-save:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/plans/save`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-admin-commander-assignments:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/assignments`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-admin-commander-assignments-save:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/assignments/save`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-admin-commander-history:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/admin/commander/history`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # MCP Core
+    mcp-api-mcp-info:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/api/mcp-info`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-api-mcp:
+      rule: "Host(`mcp.centralldark.com`) && Path(`/api/mcp`) && (Method(`GET`) || Method(`POST`) || Method(`DELETE`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 11000
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Dynamic UUID routes (regex patterns)
+    mcp-device-calls-uuid-result:
+      rule: "Host(`mcp.centralldark.com`) && PathRegexp(`/device/calls/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/result`) && (Method(`POST`) || Method(`OPTIONS`))"
+      entryPoints: ["https", "cdapi"]
+      priority: 10940
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-toolsets-uuid-preflight:
+      rule: "Host(`mcp.centralldark.com`) && PathRegexp(`/device/toolsets/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/preflight`) && Method(`GET`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 10940
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-toolsets-uuid-confirm:
+      rule: "Host(`mcp.centralldark.com`) && PathRegexp(`/device/toolsets/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/confirm`) && Method(`POST`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 10940
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    mcp-device-calls-uuid-action:
+      rule: "Host(`mcp.centralldark.com`) && PathRegexp(`/device/calls/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/(decide|claim|finish)`) && Method(`POST`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 10940
+      middlewares: ["mcp-no-store"]
+      service: "mcp-internal"
+      tls: {}
+
+    # Block suffixes for /api/mcp-info (Worker returns 404 for these)
+    mcp-info-block-suffix:
+      rule: "Host(`mcp.centralldark.com`) && PathPrefix(`/api/mcp-info/`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 10999
+      service: "noop@internal"
+      tls: {}
+
+    # Fallback: deny everything else on mcp.centralldark.com (Worker returns 404)
+    mcp-deny-all:
+      rule: "Host(`mcp.centralldark.com`)"
+      entryPoints: ["https", "cdapi"]
+      priority: 1
+      service: "noop@internal"
+      tls: {}
+
+  services:
+    mcp-internal:
+      loadBalancer:
+        servers:
+          - url: "http://centraldark_commandermcp:9100"
+        passHostHeader: true
