@@ -1,4 +1,14 @@
 // @vitest-environment jsdom
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T11:32:30.501Z
+ * @escopo: Fixture de roteamento de perfil, sem alteração runtime.
+ * @implementado: Completa mock explícito dos setters nativos e assert de ausência de mutação.
+ * @pendente: CI oficial HEAD final.
+ * @estado: 50/50 testes isolados, lint 0/0.
+ * @next_cursor: PR #2356.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { ProfileInfo } from '@/types/hermes'
@@ -57,6 +67,9 @@ vi.mock('@/store/session', async () => {
     sessionMatchesStoredId: (session: LineageRow, storedSessionId: string) =>
       session.id === storedSessionId || session._lineage_root_id === storedSessionId,
     sessionPinId: (session: LineageRow) => session._lineage_root_id ?? session.id,
+    setAwaitingResponse: vi.fn(),
+    setBusy: vi.fn(),
+    setMessages: vi.fn(),
     setSessionOwnerHint: vi.fn(),
     setResumeExhaustedSessionId: vi.fn()
   }
@@ -190,6 +203,9 @@ const {
   $messages,
   $selectedStoredSessionId,
   requestSessionResume,
+  setAwaitingResponse,
+  setBusy,
+  setMessages,
   setSessionOwnerHint,
   setResumeExhaustedSessionId
 } = await import('@/store/session')
@@ -207,6 +223,10 @@ const profile = (name: string): ProfileInfo => ({
 })
 
 afterEach(() => {
+  // Resolving/profile-routing requests must not mutate the main prompt submission.
+  expect(setAwaitingResponse).not.toHaveBeenCalled()
+  expect(setBusy).not.toHaveBeenCalled()
+  expect(setMessages).not.toHaveBeenCalled()
   vi.restoreAllMocks()
   vi.clearAllMocks()
   vi.mocked(ensureGatewayProfile).mockReset()
