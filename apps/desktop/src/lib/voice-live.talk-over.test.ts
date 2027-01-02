@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Voz nativa existente: ajuste de EOF sem alterar lógica; provas funcionais prévias preservadas.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -149,6 +159,27 @@ afterEach(() => {
 })
 
 describe('GPT-Live talk-over', () => {
+  it('reports actual existing WebRTC analyser amplitude, suppresses muted output and resets at hangup',async()=>{
+    const call=rig(), onOutputLevel=vi.fn()
+    const session=new VoiceLiveSession({...handlers,onOutputLevel})
+    await session.start([])
+    await vi.waitFor(()=>expect(call.processors).toHaveLength(1))
+    Object.defineProperty(session.audio,'paused',{configurable:true,get:()=>false})
+    vi.useFakeTimers()
+    call.listeners.track.forEach(listener=>listener({track:{}}))
+    call.remote.peak=32
+    call.step(0,0)
+    expect(onOutputLevel).toHaveBeenLastCalledWith(0.25)
+    call.remote.peak=96
+    call.step(0,0)
+    expect(onOutputLevel).toHaveBeenLastCalledWith(0.75)
+    session.audio.muted=true
+    call.step(0,0)
+    expect(onOutputLevel).toHaveBeenLastCalledWith(0)
+    session.close()
+    expect(onOutputLevel).toHaveBeenLastCalledWith(0)
+  })
+
   it('over headphones the reply is muted ~200 ms into talk-over and heard again after a cough', async () => {
     const { session, step } = await playingCall(0)
 

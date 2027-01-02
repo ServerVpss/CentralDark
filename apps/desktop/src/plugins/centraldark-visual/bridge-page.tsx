@@ -1,9 +1,19 @@
+/* #OBSERVACOES#
+ * @owner: desktop-local-stats
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Leitura local passiva da Sala de Controle
+ * @implementado: CPU, RAM e disco do alvo local; sem inferir telemetria remota.
+ * @pendente: Forja/Contabo e controles não ligados ao Gateway.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { Button } from '@hermes/plugin-sdk'
-import { BrandMark } from '@hermes/plugin-sdk'
 import type { LucideIcon } from 'lucide-react'
 import { Activity, BookOpen, Cable, ChevronRight, Circle, Clock3, Cloud, Database, ExternalLink, Flame, KeyRound, ListChecks, LogOut, Monitor, Play, RefreshCw, Router, Users } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
+import { BrandMark } from './brand-mark'
 import { CentralDarkEye } from './eye'
 import { parseSystemStats, type SystemStats, systemStatsRows } from './system-stats'
 
@@ -95,7 +105,7 @@ export function BridgePage({ readStats, onOpenOs, onOpenLibrary, onOpenRecords, 
   const detail = reading === 'loading' ? 'Aguardando leitura' : reading === 'error' ? 'Leitura local indisponível' : reading === 'ready' ? casa.length ? 'Resposta recebida do destino local' : 'Resposta sem métricas disponíveis' : 'Destino local não medido'
   const verificationLevel: Level = reading === 'error' ? 'fail' : reading === 'ready' && casa.length ? 'pass' : 'pending'
   const identity = stats?.hostname ? `Host informado: ${stats.hostname}` : 'Identidade não verificada'
-  return <main aria-label="CENTRALDARK AGENTE" className="cdos-agent-bridge" translate="no"><div className="bridge-dashboard">
+  return <main aria-label="CENTRALDARK AGENTE" className="cdos-agent-bridge" data-plugin-native-caption="" translate="no"><div className="bridge-dashboard">
     <header className="bridge-topbar"><div className="bridge-brand"><BrandMark className="bridge-brand-mark" /><div><span>CENTRALDARK-OS</span><strong>Centraldark Agent</strong></div></div><div className="bridge-top-actions"><button disabled type="button"><LogOut aria-hidden="true" size={16} /> Sair da conta</button><button disabled={!readStats || reading === 'loading'} onClick={refresh} type="button"><RefreshCw aria-hidden="true" className={reading === "loading" ? "bridge-spin" : undefined} size={16} /> Atualizar</button></div></header>
     <section className="bridge-hero bridge-control-hero"><div className="bridge-control-heading"><span className="bridge-eyebrow">ADMINISTRAÇÃO</span><h1>Sala de Controle</h1><p>Infraestrutura, clientes e operações em um só lugar.</p></div><div className="bridge-hero-controls"><StatusPill level="pending">VÍNCULO A CONFIRMAR</StatusPill><button className="bridge-os-entry-button bridge-action-primary" disabled={!onOpenOs} onClick={onOpenOs} type="button"><CentralDarkEye size={19} /> Abrir CENTRALDARK · OS</button></div><div aria-hidden="true" className="bridge-orbit bridge-control-eye"><span className="bridge-orbit-ring bridge-orbit-one" /><span className="bridge-orbit-ring bridge-orbit-two" /><CentralDarkEye animated centerDot className="cdos-brand-mark" size={116} /></div></section>
     <section aria-label="Controles do Bridge" className="bridge-actions"><button className="bridge-action bridge-action-primary" disabled type="button"><span className="bridge-card-icon"><KeyRound aria-hidden="true" size={20} strokeWidth={1.8} /></span><span><strong>Vincular dispositivo</strong><small>Conecte este computador à sua conta</small></span></button><button className="bridge-action" disabled type="button"><span className="bridge-card-icon"><Play aria-hidden="true" size={20} strokeWidth={1.8} /></span><span><strong>Iniciar Bridge</strong><small>Ativar serviço neste computador</small></span></button><button className="bridge-action" disabled type="button"><span className="bridge-card-icon"><ExternalLink aria-hidden="true" size={20} strokeWidth={1.8} /></span><span><strong>Abrir Cockpit</strong><small>Acesso à administração existente</small></span></button></section>

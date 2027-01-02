@@ -1,5 +1,3 @@
-import '@xyflow/react/dist/style.css'
-import './flow.css'
 
 import { useI18n } from '@hermes/plugin-sdk'
 import type { useHermesOrganogram } from '@hermes/plugin-sdk'

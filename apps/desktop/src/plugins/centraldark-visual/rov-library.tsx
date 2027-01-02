@@ -1,17 +1,18 @@
-import './rov-library.css'
-
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
+import { LIBRARY_TABS_AREA, type LibraryTabContribution, type PluginContribution } from '@hermes/plugin-sdk'
 import { Activity, ArrowRight, BookOpen, Compass, Copy, GitCompareArrows, Grid2X2, ScanSearch, Search, ShieldCheck, Sparkles, Workflow, X } from 'lucide-react'
-import { type ComponentProps, type CSSProperties, type MouseEvent as ReactMouseEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { type CSSProperties, type MouseEvent as ReactMouseEvent, useEffect, useMemo, useRef, useState } from 'react'
 
-import { useI18n } from '@/i18n'
-
-import data from '../../plugins/centraldark-visual/control-room-content.json'
-import { ARTIFACT_FILTERS } from '../artifacts/artifact-utils'
-import { PageHeader, PageHeaderSentinel, PageStickyBar, PageTabs, usePageStickyTitle } from '../redesign/page-header'
-
-import { useLibraryCopy } from './library-copy'
-import { useItemIndex } from './use-item-index'
+import data from './control-room-content.json'
 
 type Recipe = typeof data.templates[number]
 type NativeStyle = CSSProperties & Record<`--${string}`, string | number>
@@ -36,6 +37,7 @@ function RovGallery() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
   const toastTimer = useRef<number | null>(null);
+  const pendingCopies = useRef(new Set<symbol>());
 
   const recipes = data.templates;
   const filtered = useMemo(() => {
@@ -58,7 +60,9 @@ function RovGallery() {
 
   const closeRecipe = () => {
     setOpened(null);
-    window.requestAnimationFrame(() => openerRef.current?.focus());
+    window.requestAnimationFrame(() => {
+      if (openerRef.current?.isConnected) {openerRef.current.focus();}
+    });
   };
 
   useEffect(() => {
@@ -81,17 +85,24 @@ function RovGallery() {
     return () => document.removeEventListener("keydown", onKeydown);
   }, [opened]);
 
-  useEffect(() => () => {
-    if (toastTimer.current) {window.clearTimeout(toastTimer.current);}
+  useEffect(() => {
+    const pending = pendingCopies.current;
+    return () => {
+      pending.clear();
+      if (toastTimer.current !== null) {window.clearTimeout(toastTimer.current);}
+    };
   }, []);
 
   const copyRecipe = async () => {
     if (!opened?.content) {return;}
+    const action = Symbol();
+    pendingCopies.current.add(action);
     let copied = false;
     try {
       await navigator.clipboard.writeText(opened.content);
       copied = true;
     } catch {
+      if (!pendingCopies.current.has(action)) {return;}
       const area = document.createElement("textarea");
       area.value = opened.content;
       area.style.cssText = "position:fixed;opacity:0;pointer-events:none";
@@ -99,7 +110,8 @@ function RovGallery() {
       try { area.select(); copied = document.execCommand("copy"); }
       finally { area.remove(); }
     }
-    if (toastTimer.current) {window.clearTimeout(toastTimer.current);}
+    if (!pendingCopies.current.delete(action)) {return;}
+    if (toastTimer.current !== null) {window.clearTimeout(toastTimer.current);}
     setToast(copied ? "Template copiado." : "Não foi possível copiar. Selecione o texto da receita.");
     toastTimer.current = window.setTimeout(() => setToast(""), 2500);
   };
@@ -207,31 +219,10 @@ function RovGallery() {
 }
 
 
-/** The original ROV gallery lives inside the native Library, not a parallel route or engine. */
-export function RovLibraryPage(props: ComponentProps<'section'>) {
-  const { t } = useI18n()
-  const copy = useLibraryCopy()
-  const navigate = useNavigate()
-  const { items, checkedAt } = useItemIndex({ autoRefresh: false })
-  const [scrollNode, setScrollNode] = useState<HTMLDivElement | null>(null)
-  const [sentinelNode, setSentinelNode] = useState<HTMLDivElement | null>(null)
-  const stickyPinned = usePageStickyTitle(scrollNode, sentinelNode)
-  const tabs = [
-    ...ARTIFACT_FILTERS.map(id => ({
-      id,
-      label: copy.tabs[id],
-      meta: checkedAt === null ? null : id === 'all' ? items.length : items.filter(item => item.kind === id).length
-    })),
-    { id: 'rov', label: 'ROV Livraria', meta: null }
-  ]
-  return <section {...props} aria-label={t.simplifiedAgents.library} className="library-page" data-page-surface="">
-    <div className="library-stage page-stage" data-scrolls="" ref={setScrollNode}>
-      <PageHeader description={t.pageDescriptions.library} title={t.simplifiedAgents.library} />
-      <PageHeaderSentinel ref={setSentinelNode} />
-      <PageStickyBar showTitle={stickyPinned} tabs={<PageTabs label={t.simplifiedAgents.library} onChange={id => { if (id !== 'rov') { void navigate('/artifacts?tab=' + id) } }} tabs={tabs}
-          value="rov" />}
-        title={t.simplifiedAgents.library} />
-      <RovGallery />
-    </div>
-  </section>
-}
+/** The native Library provides the tab and header via its generic SDK contribution. */
+export const rovLibraryContribution = {
+  id: 'library-rov',
+  area: LIBRARY_TABS_AREA,
+  data: { tabId: 'rov', label: 'ROV Livraria' } satisfies LibraryTabContribution,
+  render: () => <RovGallery />
+} satisfies PluginContribution

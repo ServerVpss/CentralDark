@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Presentation adapters for the existing Hermes rail. Native layout and handlers stay owned by Portal. */
 .cdos-sidebar .portal-nav-brand { font: 700 17px/1.2 system-ui,"Segoe UI",sans-serif; letter-spacing:-.025em; }
 .cdos-sidebar .portal-nav-brand small { display:block; color:var(--cdos-gold); font-size:9px; font-weight:750; letter-spacing:.075em; }
@@ -26,8 +36,6 @@
 .cdos-sidebar .cdv-foot-brand small { color:var(--cdos-gold); font-size:9px; letter-spacing:.075em; }
 .cdos-sidebar .cdv-foot-eye { display:grid; place-items:center; width:38px; height:38px; border:1px solid color-mix(in oklab,var(--gold) 42%,var(--border)); border-radius:var(--radius-md); color:var(--gold); }
 .cdos-sidebar .cdv-foot-eye svg { width:29px; height:29px; }
-.cdv-mascot-preview { position:fixed; left:24px; top:42vh; z-index:20; pointer-events:none; transform:scaleX(-1); }
-@media(max-width:760px) { .cdv-mascot-preview { left:8px; } }
 .cdos-sidebar[data-collapsed='true'] .cdv-foot-brand span:last-child,.cdos-sidebar[data-collapsed='true'] .cdv-nav-section > span { display:none; }
 .cdos-sidebar[data-collapsed='true'] .cdv-jarvis-label { justify-content:center; font-size:0; margin-inline:0; }
 .cdos-sidebar[data-collapsed='true'] .cdv-nav-pending { justify-content:center; font-size:0; }
@@ -42,4 +50,42 @@
   :is(.cdos-agent-bridge, .cdos-cockpit-bridge, .cdos-support-host, .cdos-followup-preview, .centraldark-embedded-forja, .cdos-constructor) *::after,
 :root[data-renderer-animations-paused] :is([data-centraldark-eye] *, .cdos-library-pulse, .centraldark-launcher-mark *, .cdos-timeline-dot, .cdos-status > span) {
   animation-play-state: paused !important;
+}
+
+/* #OBSERVACOES#: owner /root/test_review; UTC 2026-12-22; R20Z.
+   doc_ref: src/plugins/centraldark-visual/README.md.
+   The plugin owns the flat outer edge, including native windows without a right caption reservation. Keep panel dividers, caption
+   handlers and drag regions, and the existing global-nav sizing unchanged. */
+@media (min-width: 640px) {
+  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser']) {
+    --portal-workspace-inset-top: var(--portal-workspace-native-inset);
+    --portal-workspace-inset-end: var(--portal-workspace-native-inset);
+  }
+
+  :root[data-shell='portal']:not([data-hermes-desktop-host='browser'])
+    :is([data-slot='layout-cover'], [data-slot='layout-tree']),
+  :root[data-shell='portal']:not([data-hermes-desktop-host='browser'])
+    [data-overlay-surface][data-page-surface]:not([data-in-tile]) > div > [data-glass-raised] {
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  :root[data-shell='portal']:not([data-hermes-desktop-host='browser'])
+    [data-slot='layout-cover']::before,
+  :root[data-shell='portal']:not([data-hermes-desktop-host='browser'])
+    [data-slot='layout-cover']::after,
+  :root[data-shell='portal']:not([data-hermes-desktop-host='browser'])
+    [data-overlay-surface][data-page-surface]:not([data-in-tile]) > div > [data-glass-raised]::after {
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
+    [data-window-controls] {
+    top: 0;
+    right: 0;
+    border-start-end-radius: 0;
+  }
 }

@@ -1,14 +1,27 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:13:03.746Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { connectionsCopy } from '@/app/capabilities/connectors/redesign/connections-copy'
 import { group, split } from '@/components/pane-shell/tree/model'
 import { $layoutTree, noteActiveTreeGroup } from '@/components/pane-shell/tree/store'
 import { RootTooltipProvider } from '@/components/ui/tooltip'
+import { registry } from '@/contrib/registry'
+import { SIDEBAR_NAV_LAYOUT_AREA } from '@/contrib/sidebar-layout'
 import type { CronJob } from '@/hermes'
 import { en } from '@/i18n/en'
+import { centralDarkSidebarLayout } from '@/plugins/centraldark-visual/sidebar-layout'
 import { $cronJobs } from '@/store/cron'
 import {
   $globalNavCollapsed,
@@ -46,9 +59,14 @@ const DEFAULT_WIDTH = `${GLOBAL_NAV_DEFAULT_WIDTH}px`
 const MAX_WIDTH = `${GLOBAL_NAV_MAX_WIDTH}px`
 const MAX_DRAG_WIDTH = GLOBAL_NAV_MAX_WIDTH + GLOBAL_NAV_RUBBER_MAX_PX
 
+const registerVisualLayout = () => registry.register({ id: 'test-visual-layout', area: SIDEBAR_NAV_LAYOUT_AREA, data: centralDarkSidebarLayout })
+let disposeVisualLayout: () => void
+beforeEach(() => { disposeVisualLayout = registerVisualLayout() })
+
 afterEach(() => {
+  disposeVisualLayout()
   cleanup()
-  document.documentElement.removeAttribute('data-renderer-animations-paused')
+  window.document.documentElement.removeAttribute('data-renderer-animations-paused')
   $layoutTree.set(null)
   noteActiveTreeGroup(null)
   $selectedStoredSessionId.set(null)
@@ -188,7 +206,7 @@ it('keeps the Settings rail row a plain navigation control, never a popover (HAD
 })
 
 it('collapses to its icon width and expands back to remembered width via `[` shortcut (HADESK-265)', () => {
-  document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+  window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
   mount('/')
   const nav = screen.getByRole('navigation')
   expect(nav.getAttribute('data-collapsed')).toBe('false')
@@ -311,7 +329,12 @@ it('leaves an overlay for the chat from Chats while a chat tile has focus', () =
 })
 
 describe('the open destination folds its own panel (Figma 1054:20985 / 1054:21668)', () => {
-  afterEach(() => {
+  const registerVisualLayout = () => registry.register({ id: 'test-visual-layout', area: SIDEBAR_NAV_LAYOUT_AREA, data: centralDarkSidebarLayout })
+let disposeVisualLayout: () => void
+beforeEach(() => { disposeVisualLayout = registerVisualLayout() })
+
+afterEach(() => {
+  disposeVisualLayout()
     act(() => setSidebarOpen(true))
     $widthClass.set('wide')
   })
@@ -496,7 +519,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('fades labels out earlier while collapsing than it fades them in while expanding', () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const nav = screen.getByRole('navigation')
 
@@ -536,7 +559,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     expect(globalNavRubberWidth(GLOBAL_NAV_MAX_WIDTH + 40)).toBeLessThan(MAX_DRAG_WIDTH)
     expect(globalNavRubberWidth(10_000)).toBeLessThanOrEqual(MAX_DRAG_WIDTH)
 
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     startDrag()
     moveTo(1200)
@@ -549,7 +572,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('applies the rubber band once and approaches the maximum on an endless over-drag', () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const nav = screen.getByRole('navigation')
 
@@ -581,13 +604,13 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('does not latch the hint (or focus) to the handle when a drag ends and the pointer leaves', async () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const handle = resizeHandle()
 
     // The reported jank: press inside the hover-open delay so that open fires while the drag owns
     // the pointer, then release with the cursor off the strip.
-    fireEvent.pointerDown(document.body) // pointer modality, as a real click reports
+    fireEvent.pointerDown(handle.ownerDocument.body) // pointer modality, as a real click reports
     fireEvent.pointerEnter(handle)
     fireEvent.pointerMove(handle, { pointerType: 'mouse', clientX: 200 })
 
@@ -604,7 +627,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     fireEvent.pointerUp(window)
     fireEvent.pointerLeave(handle)
     await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
-    expect(document.activeElement).not.toBe(handle)
+    expect(handle.ownerDocument.activeElement).not.toBe(handle)
 
     // A stray move inside the strip must not resurrect it: only a fresh enter may.
     fireEvent.pointerMove(handle, { pointerType: 'mouse' })
@@ -618,12 +641,12 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('keeps the hint on keyboard focus, resizes from the keys, and dismisses it on Escape or blur', async () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const nav = screen.getByRole('navigation')
     const handle = resizeHandle()
 
-    fireEvent.keyDown(document, { key: 'Tab' })
+    fireEvent.keyDown(handle.ownerDocument, { key: 'Tab' })
     act(() => handle.focus())
     expect((await screen.findByRole('tooltip')).textContent).toContain('Drag to resize · click to collapse')
 
@@ -638,7 +661,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     expect(nav.style.width).toBe(DEFAULT_WIDTH)
 
     act(() => handle.blur())
-    expect(document.activeElement).not.toBe(handle)
+    expect(handle.ownerDocument.activeElement).not.toBe(handle)
   })
 
   it('never raises the resize hint while a drag is in progress', async () => {
@@ -673,7 +696,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
     ['blur', () => fireEvent.blur(window)],
     ['lostpointercapture', () => fireEvent(resizeHandle(), new Event('lostpointercapture'))]
   ])('ends the drag on %s', (_label, release) => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     startDrag()
     moveTo(260)
@@ -683,7 +706,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('ends a drag when a pointermove arrives with no buttons held', () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     startDrag()
     moveTo(260)
@@ -705,7 +728,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('runs the splitter from the keyboard and describes the width on focus and keypress', () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const nav = screen.getByRole('navigation')
     const handle = resizeHandle()
@@ -742,7 +765,7 @@ describe('the resize splitter and its one render tree (HADESK-326)', () => {
   })
 
   it('snaps instantly under reduced motion', () => {
-    document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
+    window.document.documentElement.setAttribute('data-renderer-animations-paused', 'true')
     mount('/')
     const nav = screen.getByRole('navigation')
     const handle = startDrag()
@@ -929,4 +952,23 @@ describe('the global-nav header participates in window drag without blocking its
     expect(header.querySelector<HTMLButtonElement>('[data-slot="global-nav-badge"]')?.type).toBe('button')
     expect(within(screen.getByRole('navigation')).getByRole('button', { name: en.titlebar.search })).toBeTruthy()
   })
+})
+
+it('restores the native sidebar on disable and the visual layout on re-enable', async () => {
+  const navigate = mount('/')
+  const nav = screen.getByRole('navigation')
+  expect(nav.classList.contains('cdos-sidebar')).toBe(true)
+  expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.cdos-native-nav-glyph')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Acompanhar' }))
+  expect(await screen.findByRole('menu', { name: 'Acompanhar' })).toBeTruthy()
+  act(() => disposeVisualLayout())
+  expect(screen.queryByRole('menu', { name: 'Acompanhar', hidden: true })).toBeNull()
+  expect(nav.classList.contains('cdos-sidebar')).toBe(false)
+  expect(nav.querySelector('.cdos-hermes-navigation')).toBeNull()
+  expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.portal-nav-row-icon')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: CONNECTIONS }))
+  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ route: '/connections' }))
+  act(() => { disposeVisualLayout = registerVisualLayout() })
+  expect(nav.classList.contains('cdos-sidebar')).toBe(true)
+  expect(screen.getByRole('button', { name: CONNECTIONS }).querySelector('.cdos-native-nav-glyph')).toBeTruthy()
 })

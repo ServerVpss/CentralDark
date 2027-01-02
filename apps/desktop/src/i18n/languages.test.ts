@@ -1,7 +1,24 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { describe, expect, it } from 'vitest'
 
 import { TRANSLATIONS } from './catalog'
-import { DEFAULT_LOCALE, isLocale, isSupportedLocaleValue, LOCALE_OPTIONS, normalizeLocale } from './languages'
+import {
+  DEFAULT_LOCALE,
+  isLocale,
+  isSupportedLocaleValue,
+  LOCALE_OPTIONS,
+  normalizeLocale,
+  resolveInitialLocale
+} from './languages'
 
 describe('desktop i18n languages', () => {
   it('normalizes supported locale aliases', () => {
@@ -69,4 +86,10 @@ describe('desktop i18n languages', () => {
 
     expect(Object.keys(TRANSLATIONS).sort()).toEqual(LOCALE_OPTIONS.map(option => option.id).sort())
   })
+})
+
+it('resolves saved choice before OS locale, then native fallback', () => {
+  expect(resolveInitialLocale('pt-br', 'fr-FR')).toBe('pt-br')
+  expect(resolveInitialLocale(null, 'fr-FR')).toBe('fr')
+  expect(resolveInitialLocale(null, 'xx-XX')).toBe('en')
 })

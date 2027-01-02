@@ -1,5 +1,4 @@
 // @ts-nocheck
-import "./cockpit-connections.css";
 
 import {ExternalLink,KeyRound,Link2,ShieldCheck} from "lucide-react";
 import React from "react";

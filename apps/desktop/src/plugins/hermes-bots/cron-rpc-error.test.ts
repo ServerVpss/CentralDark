@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:42:46.392Z
+ * @escopo: Gate integral sem regressão.
+ * @implementado: Teste nativo do cron: interceptar host.request no objeto real e restaurar após cada teste; assertivas preservadas.
+ * @pendente: Contraprova no gate completo.
+ * @estado: Correção focal local.
+ * @next_cursor: Retestar apenas suites afetadas.
+ */
 /**
  * #94471: React Query stores whatever the queryFn throws, and React 19 then
  * formats it with `(error.name || '').trim()`. IPC / JSON-RPC rejections are
@@ -10,16 +20,12 @@
  * the private helper behind it.
  */
 
-import type * as HermesSdk from '@hermes/plugin-sdk'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { host } from '@hermes/plugin-sdk'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+// Intercept the exact SDK object held by the real router, including shared worker imports.
 const request = vi.fn()
-
-vi.mock('@hermes/plugin-sdk', async importOriginal => {
-  const sdk = await importOriginal<typeof HermesSdk>()
-
-  return { ...sdk, host: { ...sdk.host, request } }
-})
+let restoreRequest: () => void
 
 const { loadRoutines } = await import('./cron')
 const { requestForBot } = await import('./routing')
@@ -43,7 +49,12 @@ async function rejectionFrom(thrown: unknown) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  expect(Object.getOwnPropertyDescriptor(host, 'request')?.configurable).toBe(true)
+  const spy = vi.spyOn(host, 'request').mockImplementation(request)
+  restoreRequest = () => spy.mockRestore()
 })
+
+afterEach(() => { restoreRequest?.() })
 
 describe('a rejection always reaches React with a string name', () => {
   it('coerces a plain JSON-RPC object whose name is an error code', async () => {

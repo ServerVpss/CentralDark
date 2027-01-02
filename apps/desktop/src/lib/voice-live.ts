@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Voz nativa existente: ajuste de EOF sem alterar lógica; provas funcionais prévias preservadas.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 import {
   capabilityScoped,
   hermesApiAs,
@@ -254,6 +264,8 @@ export interface VoiceLiveHandlers {
   onTranscriptCut?: (item: string, heard: string) => void
   /** Assistant audio output level hint: the remote track is speaking. */
   onSpeakingChange?: (speaking: boolean) => void
+  /** Actual post-silence remote-track amplitude; null if no native measurement. */
+  onOutputLevel?: (level:number|null)=>void
   /** The engine's VAD heard the user start / stop talking. GPT-Live has no such event: its input
    *  transcript deltas (`onTranscript`) stand in. */
   onUserSpeaking?: (speaking: boolean) => void
@@ -834,6 +846,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
           peak = Math.max(peak, Math.abs(sample - 128))
         }
 
+        this.handlers.onOutputLevel?.(this.hangingUp || this.audio.muted || this.audio.paused || this.audio.ended ? 0 : Math.min(1,peak/128))
         const loud = peak > 6
         quietFrames = loud ? 0 : quietFrames + 1
 
@@ -853,6 +866,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
         }
       }, 100)
     } catch {
+      this.handlers.onOutputLevel?.(null)
       // No analyser → no speaking indicator; the conversation still works.
     }
   }
@@ -1113,6 +1127,7 @@ export class VoiceLiveSession implements VoiceLiveTransport {
       this.speakingProbe = null
     }
 
+    this.handlers.onOutputLevel?.(0)
     this.analyser?.disconnect()
     this.audio.muted = true
     this.audio.pause()

@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { defineConfig } from 'oxlint'
 
 import { createSharedConfig } from '../../oxlint.config.shared.mts'
@@ -7,6 +17,20 @@ export default defineConfig(
     env: { browser: true, node: true },
     jsPlugins: ['./oxlint-plugins/desktop-rules.mjs'],
     overrides: [
+      {
+        // Inverse fence: the host may consume only generic registry contracts
+        // for isolated plugins, not their internal files. Do not change upstream
+        // bundled feature imports as part of a product-specific migration.
+        files: ['src/**/*.{ts,tsx,js,jsx}'],
+        rules: {
+          'hermes-desktop/no-host-plugin-import': ['error', { protectedPlugins: ['centraldark-visual'] }]
+        }
+      },
+      {
+        // Integration tests may deliberately import a plugin fixture.
+        files: ['src/**/*.test.{ts,tsx,js,jsx}', 'src/**/*test-utils*.{ts,tsx}', 'src/test/**/*'],
+        rules: { 'hermes-desktop/no-host-plugin-import': 'off' }
+      },
       {
         // THE PLUGIN FENCE: plugins speak @hermes/plugin-sdk (+ react), never `@/…`
         // internals — enforced on bundled plugins so the SDK surface stays sufficient.

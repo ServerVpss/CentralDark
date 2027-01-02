@@ -66,7 +66,7 @@ import {
   nativeAboutVersion,
   packagedReleaseChannel
 } from './app-version'
-import { keepWindowsAppTitle, WINDOWS_APP_TITLE } from './app-window-title'
+import { createAppWindowPresentation, isAppPresentationUrl } from './app-window-title'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import { registerArchiveUndoShortcut } from './archive-undo-shortcut'
 import { joinBackendApiUrl } from './backend-api-url'
@@ -11353,6 +11353,8 @@ function installPreviewGuestPreload() {
 // builder live in session-windows.ts so they stay unit-testable.
 const sessionWindows = createSessionWindowRegistry()
 
+const appWindowPresentation = createAppWindowPresentation()
+let appPresentationRendererUrl: string | null = null
 const minimizeToTray = createMinimizeToTray({
   preferencesPath: path.join(app.getPath('userData'), 'minimize-to-tray.json'),
   getIconPath: getAppIconPath,
@@ -11408,7 +11410,7 @@ function spawnSecondaryWindow({
     height: SESSION_WINDOW_MIN_HEIGHT,
     minWidth: SESSION_WINDOW_MIN_WIDTH,
     minHeight: SESSION_WINDOW_MIN_HEIGHT,
-    title: IS_WINDOWS ? WINDOWS_APP_TITLE : 'Hermes',
+    title: appWindowPresentation.current().title,
     ...nativeWindowFrameOptions('chat'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('chat') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -11506,7 +11508,7 @@ function spawnBrowserWindow(tabId) {
     height: BROWSER_WINDOW_HEIGHT,
     minWidth: BROWSER_WINDOW_MIN_WIDTH,
     minHeight: BROWSER_WINDOW_MIN_HEIGHT,
-    title: IS_WINDOWS ? WINDOWS_APP_TITLE : 'Hermes',
+    title: appWindowPresentation.current().title,
     ...nativeWindowFrameOptions('browser'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('browser') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -11515,9 +11517,7 @@ function spawnBrowserWindow(tabId) {
     webPreferences: chatWindowWebPreferences(PRELOAD_PATH)
   })
 
-  if (IS_WINDOWS) {
-    keepWindowsAppTitle(win)
-  }
+  appWindowPresentation.register(win, IS_WINDOWS)
 
   windowChrome.track(win, 'browser')
   translucencyBackedWindows.add(win)
@@ -11618,7 +11618,7 @@ function createInstanceWindow(
     ...nextInstanceBounds(source),
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
-    title: IS_WINDOWS ? WINDOWS_APP_TITLE : 'Hermes',
+    title: appWindowPresentation.current().title,
     ...nativeWindowFrameOptions('chat'),
     trafficLightPosition: IS_MAC ? windowChrome.buttonPositionFor('chat') : undefined,
     ...chatWindowSurfaceOptions(),
@@ -12695,7 +12695,7 @@ function createWindow(bootRenderer?: { index: string; missing: string[] } | null
     ),
     minWidth: WINDOW_MIN_WIDTH,
     minHeight: WINDOW_MIN_HEIGHT,
-    title: IS_WINDOWS ? WINDOWS_APP_TITLE : 'Hermes',
+    title: appWindowPresentation.current().title,
     // macOS keeps `titleBarStyle: 'hidden'` with its traffic-light overlay. Windows keeps the
     // DWM frame (shadow, rounded corners, Aero Snap, resize borders) without a native overlay;
     // Linux/WSLg are frameless. Windows/Linux/WSLg paint min/max/close in the renderer.
@@ -15642,6 +15642,18 @@ ipcMain.on('hermes:titlebar-theme', (event, payload) => {
 })
 
 // Pin the native appearance to the app theme (see NATIVE_THEME_CONFIG_PATH).
+ipcMain.on('hermes:app-presentation', (event, payload) => {
+  if (!mainWindow || mainWindow.isDestroyed() ||
+    event.sender !== mainWindow.webContents || !event.senderFrame || event.senderFrame !== event.sender.mainFrame ||
+    !appPresentationRendererUrl || !isAppPresentationUrl(event.senderFrame.url, appPresentationRendererUrl)) {
+    return
+  }
+
+  if (appWindowPresentation.update(payload)) {
+    minimizeToTray.setPresentation(appWindowPresentation.current())
+  }
+})
+
 ipcMain.on('hermes:native-theme', (_event, mode) => {
   if (isThemeSource(mode) && nativeTheme.themeSource !== mode) {
     nativeTheme.themeSource = mode
@@ -16953,6 +16965,7 @@ app.whenReady().then(async () => {
   applyQuickEntrySettings(readQuickEntrySettings())
   const bootRenderer = DEV_SERVER ? null : resolveRendererIndexWithMissing()
   const bootRendererUrl = DEV_SERVER || pathToFileURL(bootRenderer!.index).toString()
+  appPresentationRendererUrl = bootRendererUrl
   installCommandScreenshot({ rendererUrl: bootRendererUrl })
   installHudModifierTap({
     rendererUrl: bootRendererUrl,
@@ -17153,9 +17166,7 @@ function heldQuitForActiveWork(event: Electron.Event): boolean {
 // here, on the close event itself, catches it in time; "Quit Anyway" re-enters
 // before-quit with the latch set and falls through.
 function registerChatWindow(window: BrowserWindow) {
-  if (IS_WINDOWS) {
-    keepWindowsAppTitle(window)
-  }
+  appWindowPresentation.register(window, IS_WINDOWS)
 
   chatWindows.add(window)
   window.on('close', (event: Electron.Event) => {

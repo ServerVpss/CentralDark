@@ -1,3 +1,9 @@
+/* #OBSERVACOES#
+ * @owner: hermes-native-voice
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:07.985Z
+ * @escopo: correcao focal do gate Desktop, sem ampliar recursos ou autorizacoes.
+ */
 import { atom, type WritableAtom } from 'nanostores'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -225,6 +231,7 @@ export function useVoiceLiveConversation({
   levelStoreRef.current ??= atom(0)
 
   const levelStore = levelStoreRef.current
+  const [outputLevelStore] = useState(()=>atom<number|null>(null))
   // The call's live mic words + loudness, display only (the call strip's live line and waveform).
   const micFeedRef = useRef<LiveMicFeed | null>(null)
   micFeedRef.current ??= createLiveMicFeed()
@@ -659,8 +666,9 @@ export function useVoiceLiveConversation({
     micFeed.reset()
     setMuted(false)
     levelStore.set(0)
+    outputLevelStore.set(null)
     setStatus('idle')
-  }, [finishedNote, ledger, levelStore, micFeed, setDelegation, spokenLines])
+  }, [finishedNote, ledger, levelStore, micFeed, outputLevelStore, setDelegation, spokenLines])
 
   const start = useCallback(async () => {
     if (sessionRef.current || startingRef.current) {
@@ -1215,6 +1223,7 @@ export function useVoiceLiveConversation({
           finishedNote.send()
         }
       }),
+      onOutputLevel: whileCurrent(level=>outputLevelStore.set(level)),
       onSpeakingChange: whileCurrent(speaking => {
         floor.mouthSpeakingChange(speaking, Date.now())
 
@@ -1325,6 +1334,7 @@ export function useVoiceLiveConversation({
     ledger,
     levelStore,
     micFeed,
+    outputLevelStore,
     refreshStatus,
     setDelegation,
     spokenLines,
@@ -1671,6 +1681,7 @@ export function useVoiceLiveConversation({
     end,
     levelStore,
     micLevelStore: micFeed.level,
+    outputLevelStore,
     muted,
     start,
     status,

@@ -1,7 +1,19 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:13:03.746Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { registry } from '@/contrib/registry'
 import type { HermesConfigRecord } from '@/hermes'
+import { APPEARANCE_DEFAULTS_AREA } from '@/themes/appearance-defaults'
 
 import { TRANSLATIONS } from './catalog'
 import { type I18nConfigClient, I18nProvider, useI18n, useI18nConfigStatus } from './context'
@@ -34,15 +46,73 @@ describe('I18nProvider', () => {
     vi.restoreAllMocks()
   })
 
-  it('defaults to Brazilian Portuguese without a config client', () => {
+  it('defaults to native English without a config client', () => {
     render(
       <I18nProvider configClient={null}>
         <LanguageProbe />
       </I18nProvider>
     )
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
+    expect(screen.getByTestId('label').textContent).toBe('Language')
+  })
+
+  it('tracks contributed locale activation, deactivation and reactivation without persisting', async () => {
+    const configClient = {
+      getConfig: vi.fn().mockResolvedValue({}),
+      saveConfig: vi.fn().mockResolvedValue({ ok: true })
+    }
+    render(
+      <I18nProvider configClient={configClient}>
+        <LanguageProbe />
+      </I18nProvider>
+    )
+    await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
+    expect(screen.getByTestId('locale').textContent).toBe('en')
+    const contribution = { id: 'preferred-locale-test', area: APPEARANCE_DEFAULTS_AREA, data: { locale: 'pt-br' } }
+    let dispose = () => {}
+    try {
+      act(() => {
+        dispose = registry.register(contribution)
+      })
+      expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+      act(() => dispose())
+      expect(screen.getByTestId('locale').textContent).toBe('en')
+      act(() => {
+        dispose = registry.register(contribution)
+      })
+      expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+      expect(configClient.saveConfig).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'switch' }))
+      await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('zh'))
+      act(() => dispose())
+      expect(screen.getByTestId('locale').textContent).toBe('zh')
+    } finally {
+      dispose()
+    }
+  })
+
+  it('preserves initialLocale and saved language during the contribution lifecycle', async () => {
+    const configClient = { getConfig: vi.fn().mockResolvedValue({ display: { language: 'de' } }), saveConfig: vi.fn() }
+    const contribution = { id: 'preferred-locale-test', area: APPEARANCE_DEFAULTS_AREA, data: { locale: 'pt-br' } }
+    render(
+      <I18nProvider configClient={configClient} initialLocale="es">
+        <LanguageProbe />
+      </I18nProvider>
+    )
+    expect(screen.getByTestId('locale').textContent).toBe('es')
+    let dispose = () => {}
+    try {
+      act(() => {
+        dispose = registry.register(contribution)
+      })
+      await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('de'))
+      act(() => dispose())
+      expect(screen.getByTestId('locale').textContent).toBe('de')
+      expect(configClient.saveConfig).not.toHaveBeenCalled()
+    } finally {
+      dispose()
+    }
   })
 
   it('normalizes an initial locale alias and switches translations', async () => {
@@ -105,7 +175,7 @@ describe('I18nProvider', () => {
     expect(configClient.saveConfig).not.toHaveBeenCalled()
   })
 
-  it('keeps Brazilian Portuguese usable when config loading fails', async () => {
+  it('keeps the explicit initial language usable when config loading fails', async () => {
     const configClient: I18nConfigClient = {
       getConfig: vi.fn().mockRejectedValue(new Error('config unavailable')),
       saveConfig: vi.fn()
@@ -119,8 +189,8 @@ describe('I18nProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('zh')
+    expect(screen.getByTestId('label').textContent).toBe(TRANSLATIONS.zh.language.label)
     expect(configClient.saveConfig).not.toHaveBeenCalled()
   })
 
@@ -138,8 +208,8 @@ describe('I18nProvider', () => {
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
 
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
-    expect(screen.getByTestId('label').textContent).toBe('Idioma')
+    expect(screen.getByTestId('locale').textContent).toBe('zh')
+    expect(screen.getByTestId('label').textContent).toBe(TRANSLATIONS.zh.language.label)
     expect(configClient.saveConfig).not.toHaveBeenCalled()
     // …but remembers the ask so a backend pack for it can be fetched.
     expect($requestedLocale.get()).toBe('it')
@@ -158,7 +228,7 @@ describe('I18nProvider', () => {
     )
 
     await waitFor(() => expect(screen.getByTestId('loading').textContent).toBe('false'))
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
 
     const dispose = registerAppLocale(
       'pl',
@@ -173,7 +243,7 @@ describe('I18nProvider', () => {
       expect(screen.getByTestId('save').textContent).toBe(TRANSLATIONS.en.common.save)
       // The provider writes <html lang> in a passive effect after the render
       // commits, so it can trail the rendered locale under load.
-      await waitFor(() => expect(document.documentElement.lang).toBe('pl'))
+      await waitFor(() => expect(screen.getByTestId('locale').ownerDocument.documentElement.lang).toBe('pl'))
       expect(configClient.saveConfig).not.toHaveBeenCalled()
     } finally {
       dispose()
@@ -196,7 +266,7 @@ describe('I18nProvider', () => {
       )
 
       expect(screen.getByTestId('locale').textContent).toBe('he')
-      expect(document.documentElement.dir).toBe('rtl')
+      expect(screen.getByTestId('locale').ownerDocument.documentElement.dir).toBe('rtl')
     } finally {
       dispose()
     }
@@ -242,14 +312,14 @@ describe('I18nProvider', () => {
     )
 
     expect(screen.getByTestId('locale').textContent).toBe('ar')
-    expect(document.documentElement.dir).toBe('rtl')
-    expect(document.documentElement.lang).toBe('ar')
+    expect(screen.getByTestId('locale').ownerDocument.documentElement.dir).toBe('rtl')
+    expect(screen.getByTestId('locale').ownerDocument.documentElement.lang).toBe('ar')
 
     fireEvent.click(screen.getByRole('button', { name: 'switch' }))
 
     await waitFor(() => expect(screen.getByTestId('locale').textContent).toBe('en'))
-    expect(document.documentElement.dir).toBe('ltr')
-    expect(document.documentElement.lang).toBe('en')
+    expect(screen.getByTestId('locale').ownerDocument.documentElement.dir).toBe('ltr')
+    expect(screen.getByTestId('locale').ownerDocument.documentElement.lang).toBe('en')
   })
 
   it('rolls back the visible locale when saving fails', async () => {
@@ -292,10 +362,10 @@ describe('I18nProvider', () => {
       </I18nProvider>
     )
 
-    // First attempt fails → settles on the PT-BR default (permanent-failure contract).
+    // First attempt fails → settles on the native fallback (permanent-failure contract).
     await act(async () => {})
     expect(screen.getByTestId('loading').textContent).toBe('false')
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
 
     // The bounded retry succeeds and applies the persisted language.
     await act(async () => {
@@ -322,9 +392,9 @@ describe('I18nProvider', () => {
       </I18nProvider>
     )
 
-    // Flush the initial attempt: it fails and settles on the PT-BR default.
+    // Flush the initial attempt: it fails and settles on the native fallback.
     await act(async () => {})
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+    expect(screen.getByTestId('locale').textContent).toBe('zh')
     expect(getConfig).toHaveBeenCalledTimes(1)
 
     // Budget is 10 retries at 3s each; run the whole budget to completion.
@@ -390,7 +460,7 @@ describe('I18nProvider', () => {
     )
 
     await act(async () => {})
-    expect(screen.getByTestId('locale').textContent).toBe('pt-br')
+    expect(screen.getByTestId('locale').textContent).toBe('en')
 
     // User picks Japanese while the startup retry is still pending.
     await act(async () => {

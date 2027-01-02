@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-appearance-i18n
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Aparência e idioma por contribuição nativa
+ * @implementado: Defaults reversíveis e escolhas explícitas preservadas.
+ * @pendente: Título/bandeja e regressão integral do produto.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /**
  * Desktop theme context.
  *
@@ -23,6 +33,7 @@ import { $portalShell, usePortalShell } from '@/store/shell-variant'
 import { setAppearance } from '@/store/translucency'
 
 import { $accentOverride } from './accent-override'
+import { appearanceDefaults } from './appearance-defaults'
 import {
   $backendCustomCSS,
   $backendProfileSkins,
@@ -154,7 +165,13 @@ const BOOT_PROFILE_KEY = typeof window === 'undefined' ? 'default' : (localDispl
 const fallbackSkin = (profile: string, backendSkins = $backendProfileSkins.get()): null | string =>
   backendSkins[profile] ?? null
 
-const storedSkin = (profile: string): null | string => skinPref.stored(profile) ?? fallbackSkin(profile)
+const fallbackAppearanceSkin = (portalShell = $portalShell.get()): string =>
+  normalizeSkin(appearanceDefaults().skin ?? null, portalShell)
+
+const storedSkin = (profile: string): string =>
+  skinPref.stored(profile) ?? fallbackSkin(profile) ?? fallbackAppearanceSkin()
+
+const effectiveMode = (stored: string | null): ThemeMode => normalizeMode(stored ?? appearanceDefaults().mode ?? null)
 
 /** The live profile's committed theme: what the ThemeProvider paints without a preview. */
 export const committedTheme = (): DesktopTheme =>
@@ -521,7 +538,7 @@ const syncNativeTheme = (pref: ThemeMode, rendered: 'light' | 'dark') =>
 // skin + light/dark mode.
 if (typeof window !== 'undefined') {
   const profile = BOOT_PROFILE_KEY
-  const pref = modePref.resolve(profile)
+  const pref = effectiveMode(modePref.stored(profile))
   const resolved = resolveMode(pref)
   const theme = deriveTheme(normalizeSkin(storedSkin(profile)), resolved)
   applyTheme(theme, resolved)
@@ -614,8 +631,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     typeof window === 'undefined' ? null : skinPref.stored(BOOT_PROFILE_KEY)
   )
 
-  const [mode, setModeState] = useState<ThemeMode>(() =>
-    typeof window === 'undefined' ? 'system' : modePref.resolve(BOOT_PROFILE_KEY)
+  const [storedMode, setModeState] = useState<string | null>(() =>
+    typeof window === 'undefined' ? null : modePref.stored(BOOT_PROFILE_KEY)
   )
 
   // Follow profile switches: paint the profile's assigned skin + mode and
@@ -623,7 +640,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     rememberActiveProfileKey(profileKey)
     setThemeNameState(skinPref.stored(profileKey))
-    setModeState(modePref.resolve(profileKey))
+    setModeState(modePref.stored(profileKey))
   }, [profileKey])
 
   // Appearance is per-profile localStorage, and every desktop window is another
@@ -639,7 +656,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const live = normalizeProfileKey($activeGatewayProfile.get())
 
       setThemeNameState(skinPref.stored(live))
-      setModeState(modePref.resolve(live))
+      setModeState(modePref.stored(live))
     }
 
     window.addEventListener('storage', onStorage)
@@ -647,6 +664,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage)
   }, [])
 
+  const mode = effectiveMode(storedMode)
   const systemDark = useMediaQuery('(prefers-color-scheme: dark)')
   const resolvedMode = resolveMode(mode, systemDark)
 
@@ -659,7 +677,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // backend skin that failed to resolve at boot paints once the gateway seeds it.
   // When no Desktop appearance is saved, follow a non-default backend skin
   // reported for this profile (e.g. from `gateway.ready.profile_skins`).
-  const effectiveThemeName = themeName ?? fallbackSkin(profileKey, backendProfileSkins)
+  const defaultThemeName = fallbackAppearanceSkin(portalShell)
+  const effectiveThemeName = themeName ?? fallbackSkin(profileKey, backendProfileSkins) ?? defaultThemeName
 
   const committedName = useMemo(
     () => normalizeSkin(effectiveThemeName, portalShell),
@@ -762,7 +781,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     () => ({
       theme: paintedTheme,
       themeName: committedName,
-      defaultThemeName: defaultSkinName(portalShell),
+      defaultThemeName,
       mode,
       resolvedMode,
       renderedMode,
@@ -775,7 +794,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [
       paintedTheme,
       committedName,
-      portalShell,
+      defaultThemeName,
       mode,
       resolvedMode,
       renderedMode,

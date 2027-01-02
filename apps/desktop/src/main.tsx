@@ -54,8 +54,9 @@ import { installShellAttribute } from './store/shell-variant'
 import { installSidebarSnapshotBoot } from './store/sidebar-snapshot'
 import { installVisitorAccess } from './store/visitor-access'
 import { redialAfterNousSignIn } from './store/window-machine-redial'
-import { isAuxiliaryWindow } from './store/windows'
+import { isAuxiliaryWindow, isMainWindow } from './store/windows'
 import { ThemeProvider } from './themes/context'
+import { installNativeAppPresentation } from './themes/native-app-presentation'
 
 installClipboardShim()
 // Desktop and the Webapp: a Cloud machine's refused Nous login, met by a request the user made,
@@ -102,6 +103,10 @@ if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE ===
 }
 
 const winParam = new URLSearchParams(window.location.search).get('win')
+
+if (!winParam && isMainWindow()) {
+  installNativeAppPresentation()
+}
 
 if (winParam === 'hud') {
   document.title = 'Hermes HUD'

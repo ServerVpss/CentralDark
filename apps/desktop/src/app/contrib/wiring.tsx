@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:13:03.746Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /**
  * Real-featureset wiring for the contrib (layout tree) root — the minimal
  * subset of DesktopController's hook chain that makes the REAL surfaces work:
@@ -21,7 +31,6 @@ import { GatewayConnectingOverlay } from '@/components/gateway-connecting-overla
 import { NotificationStack } from '@/components/notifications'
 import { $newSessionTabAction, registerPaneCloser } from '@/components/pane-shell/tree/store'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
-import { CentralDarkVisualPreview } from '@/components/pet/centraldark-visual-preview'
 import { FloatingPet } from '@/components/pet/floating-pet'
 import { RemoteDisplayBanner } from '@/components/remote-display-banner'
 import { SendDiagnosticsHost } from '@/components/send-diagnostics-dialog'
@@ -29,11 +38,12 @@ import { ShellModalHosts } from '@/components/shell-modal-hosts'
 import { TipHost } from '@/components/tips'
 import { UpdateHoldOverlay } from '@/components/update-hold-overlay'
 import { emitGatewayEvent } from '@/contrib/events'
+import { Slot } from '@/contrib/react/slot'
 import { getLatestSessionMessages } from '@/hermes'
 import { translateNow } from '@/i18n'
 import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
-import { RagnarokCursor } from '@/plugins/centraldark-visual/cursor/components/RagnarokCursor'
+import { APP_OVERLAY_AREAS } from '@/sdk/app-overlays'
 import { clearAgentPluginRestartsForConnectionSwitch } from '@/store/agent-plugin-restart'
 import { $billingSettingsRequest } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
@@ -229,7 +239,7 @@ function useRouteRequestNavigation(navigate: ReturnType<typeof useNavigate>): vo
     }
 
     routeRequestSeenRef.current = routeRequest.seq
-    navigate(routeRequest.path)
+    void navigate(routeRequest.path)
   }, [navigate, routeRequest])
 }
 
@@ -337,7 +347,7 @@ function useRecoveryRequestToasts(): void {
     billingSettingsSeenRef.current = billingSettingsRequest
 
     if (billingSettingsRequest > 0) {
-      navigate(`${SETTINGS_ROUTE}?tab=billing`)
+      void navigate(`${SETTINGS_ROUTE}?tab=billing`)
     }
   }, [billingSettingsRequest, navigate])
 
@@ -350,7 +360,7 @@ function useRecoveryRequestToasts(): void {
     cronReviewSeenRef.current = cronReviewRequest
 
     if (cronReviewRequest > 0) {
-      navigate(CRON_ROUTE)
+      void navigate(CRON_ROUTE)
     }
   }, [cronReviewRequest, navigate])
 }
@@ -779,7 +789,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
           throw new Error('The onboarding chat could not be opened.')
         }
 
-        navigate(sessionRoute(storedSessionId), { replace: true })
+        await navigate(sessionRoute(storedSessionId), { replace: true })
       } finally {
         window.setTimeout(() => {
           creatingSessionRef.current = false
@@ -1145,7 +1155,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
     onRetrySessions: () => refreshSessions().catch(() => undefined),
     onManageCronJob: jobId => {
       setCronFocusJobId(jobId)
-      navigate(CRON_ROUTE)
+      void navigate(CRON_ROUTE)
     },
     onNavigate: item => {
       if (item.action === 'new-session') {
@@ -1286,7 +1296,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   return (
     <StableNavigateContext value={navigate}>
       <ContribWiringContext.Provider value={api}>
-        <RagnarokCursor scope="body" />
+        <Slot area={APP_OVERLAY_AREAS.all} />
         <div
           className="contents"
           data-band-end={bandEndsAtWindow(nativeOverlayWidth) ? 'window' : undefined}
@@ -1385,7 +1395,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
             key={`${activeConnectionId}:${activeGatewayProfile}`}
             onClose={closeOverlayToPreviousRoute}
             onOpenSession={sessionId => {
-              closeOverlayToPreviousRoute()
+              void closeOverlayToPreviousRoute()
               openSession(sessionId, navigate, 'stack')
             }}
             owner={{ connectionId: activeConnectionId || 'local', profile: activeGatewayProfile }}
@@ -1452,7 +1462,6 @@ export function ContribWiring({ children }: { children: ReactNode }) {
         {/* Petdex floating mascot — renders nothing unless installed + enabled.
           Never in the HUD: that window is the chat bar and nothing else. */}
         {!isHudWindow() && !isBrowserWindow() && <FloatingPet />}
-        {!isHudWindow() && !isBrowserWindow() && <CentralDarkVisualPreview />}
 
         {/* In-app tips. Renders nothing until the app is quiet and has something
           to point at, and nothing at all once they're off or all retired. The

@@ -1,4 +1,3 @@
-import "./cockpit-bridge.css";
 
 import { openExternalLink } from '@hermes/plugin-sdk'
 import { ArrowRight, ExternalLink, Grid2X2, Star } from "lucide-react";

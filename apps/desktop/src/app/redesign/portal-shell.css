@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Redesigned shell frame (Figma 906:19396, 1089:7972): the window canvas shows through the titlebar
    band and the rails; each zone at the window top is a panel with a hairline edge whose
    leading top corner rounds at 9px (906:19804, 1089:8226), as does the row's trailing one. Tokens come from tokens/, the artwork and the panels' veils over it from portal-artwork.css. */
@@ -2128,42 +2138,4 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   letter-spacing: var(--portal-tracking-ui);
   line-height: 1.4;
   text-align: center;
-}
-
-/* #OBSERVACOES#: owner /root/test_review; UTC 2026-12-22; R20Z.
-   doc_ref: src/plugins/centraldark-visual/README.md.
-   Native window chrome owns the outer edge. Keep panel dividers, caption
-   handlers and drag regions, and the existing global-nav sizing unchanged. */
-@media (min-width: 640px) {
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser']) {
-    --portal-workspace-inset-top: var(--portal-workspace-native-inset);
-    --portal-workspace-inset-end: var(--portal-workspace-native-inset);
-  }
-
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    :is([data-slot='layout-cover'], [data-slot='layout-tree']),
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    [data-overlay-surface][data-page-surface]:not([data-in-tile]) > [data-glass-raised] {
-    border: 0;
-    outline: 0;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    [data-slot='layout-cover']::before,
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    [data-slot='layout-cover']::after,
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    [data-overlay-surface][data-page-surface]:not([data-in-tile]) > [data-glass-raised]::after {
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  :root[data-shell='portal'][data-window-controls-end]:not([data-hermes-desktop-host='browser'])
-    [data-window-controls] {
-    top: 0;
-    right: 0;
-    border-start-end-radius: 0;
-  }
 }

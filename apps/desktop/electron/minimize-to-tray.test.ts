@@ -289,9 +289,10 @@ test('opt-in minimize and primary Close preserve windows while explicit Quit sti
   expect(main.visible).toBe(true)
   main.restore()
   await native.ipc.get('hermes:minimize-to-tray:set')!(null, true)
-  expect(native.trays[0].tooltip).toBe('CENTRAL DARK')
-  expect(native.trays[0].menu.filter((item: { label?: string }) => item.label).map((item: { label: string }) => item.label))
-    .toEqual(['Abrir CENTRAL DARK', 'Sair do CENTRAL DARK'])
+  expect(native.trays[0].tooltip).toBe('Hermes')
+  expect(
+    native.trays[0].menu.filter((item: { label?: string }) => item.label).map((item: { label: string }) => item.label)
+  ).toEqual(['Open Hermes', 'Quit Hermes'])
   expect(native.ipc.get('hermes:minimize-to-tray:get')!()).toEqual({ enabled: true, available: true })
   main.minimize()
   await flushDeferredHide()
@@ -401,4 +402,26 @@ test('persistence, disabling, failed tray creation, and handoff never strand hid
   expect(await disabled.controller.start()).toEqual({ enabled: false, available: false })
   disabled.main.close()
   expect(disabled.main.destroyed).toBe(true)
+})
+
+test('refreshes the active tray presentation without replacing the tray or changing actions', async () => {
+  const { controller } = setup()
+  await controller.start()
+  await controller.setEnabled(true)
+  const tray = native.trays[0]
+  const nativePresentation = { title: 'Hermes', trayOpenLabel: 'Open Hermes', trayQuitLabel: 'Quit Hermes' }
+  expect(tray.tooltip).toBe(nativePresentation.title)
+  const shell = { title: 'Product Shell', trayOpenLabel: 'Open Shell', trayQuitLabel: 'Quit Shell' }
+  controller.setPresentation(shell)
+  expect(tray.tooltip).toBe(shell.title)
+  expect(tray.menu.map((item: { label?: string }) => item.label)).toEqual([
+    shell.trayOpenLabel,
+    undefined,
+    shell.trayQuitLabel
+  ])
+  controller.setPresentation(nativePresentation)
+  expect(tray.tooltip).toBe(nativePresentation.title)
+  expect(native.trays).toEqual([tray])
+  tray.menu[2].click()
+  expect(native.app.quit).toHaveBeenCalledTimes(1)
 })

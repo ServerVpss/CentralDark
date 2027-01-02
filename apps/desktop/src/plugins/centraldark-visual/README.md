@@ -1,4 +1,5 @@
 # CentralDark visual no Hermes
+<!-- @owner: centraldark-visual; @last_updated: 2027-01-02T10:38:01.670Z -->
 
 | Origem somente leitura em F: | Destino no candidato | Encaixe |
 | --- | --- | --- |
@@ -11,7 +12,7 @@
 | `components/brand-mark.tsx::CentralDarkEye` | `eye.tsx` e reexport em `components/centraldark-eye.tsx` | Geometria e animação copiadas no plugin; o host reutiliza a mesma folha visual sem importar módulos internos do motor. |
 | `components/ui/square-alert.tsx` e bloco de `styles.css` | `components/ui/square-alert.tsx` e `styles.css` | SVG e ciclo de 4,9 s copiados, sem mudar estados de notificações. |
 
-Atlas Gojo preservado em `public/centraldark-visual/gojo-neon-segredo.webp`: SHA-256 `96892B96552B8A28C36E4C2BEBED2C0C916B46CED3496BD0C02EE506B07B56CF` (origem e cópia). O `FloatingPet` operacional e o `PetSprite` existente seguem como donos do runtime.
+A prévia decorativa fixa e o atlas duplicado foram retirados por decisão do CHEFE. O `FloatingPet` e o `PetSprite` nativos continuam como donos únicos do mascote operacional, sem alterações. A referência histórica do atlas original permanece no Git (SHA-256 `96892B96552B8A28C36E4C2BEBED2C0C916B46CED3496BD0C02EE506B07B56CF`).
 
 ## Encaixe da sidebar no Portal
 
@@ -130,7 +131,7 @@ A publicação preserva os caminhos portáteis e a prioridade da fonte atual já
 #OBSERVACOES#: owner centraldark-visual; doc_ref apps/desktop/src/plugins/centraldark-visual/README.md; UTC 2026-12-24; escopo descanso visual e preservação de estado; teste: R53 execução visual, R54 três ciclos de consumo e recuperação dos 71 arquivos, R55 44 testes de oito suítes e typecheck nativo exit 0, contraprova da leitura portátil e do contrato de pausa; recibo: https://github.com/ServerVpss/CentralDark/pull/2328#issuecomment-8042512885. O ensaio visual combinado R55 ficou inconclusivo por falhas de localização/interação da janela interna no teste; a bancada R54 foi restaurada. Não se certifica pacote instalado, novo cold boot, deploy ou continuidade de tarefa real por esta publicação. GPU medida na máquina virtual, não isolada por renderer; RAM preserva estado e não possui promessa de redução.
 
 
-### Jarvis - conversa exclusiva (DEV)
+### Jarvis - conversa exclusiva (registro histórico de DEV)
 
 O primeiro botao abre /centraldark-jarvis; Conversas permanece na rota nativa Hermes. A pagina reutiliza integralmente o Chat e o orbe da referencia M1 (apps/desktop/src/app/native-os/NativePages.tsx, JarvisParticleOrb.tsx, native-shell.css, worktree historico 2e0157dd). Cabecalho reutiliza ReferenceTopTools; integracao usa as contribuicoes nativas de rota. Mensagens e seletores permanecem locais, sem envio ao Hermes ou alteracao real de permissoes. Microfone exige acao explicita e permissao; animacao consome a pausa visual nativa. Nenhum novo motor ou transporte.
 
@@ -161,3 +162,201 @@ O componente existente apps/desktop/src/app/library/rov-library-page.tsx reutili
 - Efeito: regras globais inalcançáveis removidas do escopo local do Cockpit; estado do conteúdo conhecido pelo componente, sem busca por descendentes da página; marcador da barra nativa com `useRootAttribute` no host existente, limitado ao plugin CentralDark e à posição/montagem da página, sem observar descendentes do chat. Valores de tipografia, resizer e insets preservados nos tokens nativos, tabelas geradas pelo script oficial. Nenhuma exceção à fronteira do SDK.
 - Prova local: `python scripts/check_desktop_design_tokens.py` exit 0, 0 findings, 0 undefined, docs current; quatro advisories preexistentes de tokens não consumidos permanecem. `PYTHONDONTWRITEBYTECODE=1 pytest -q -p no:cacheprovider tests/scripts/test_check_desktop_design_tokens.py`: 145/145 PASS. Chromium 144.0.7559.96: 116/116 cenários A/B representativos com igualdade das propriedades computadas e geometria selecionadas; observação real de montagem, movimentação, cabeçalho e desmontagem da página, sem callback em mutação de mensagem; sequência de estados true/false/true/false/true/false/true e nenhuma notificação após cleanup. TypeScript 5.8.3: transpileModule de 4 arquivos alterados, zero diagnósticos de erro. 36 blobs de referência conferidos com a revisão base. Contraprova: baseline anterior 28 achados versus candidato 0, verificador e baseline sem alteração.
 - Limite: ensaio Linux em DOM representativo com CSS fonte; não equivale a build completo, paridade de todos os pixels, testes Vitest React ou benchmark do Electron/Windows. Dependências node_modules ausentes; testes React adicionados mas não executados localmente. Próximo passo: CI e medição de latência no runtime instalado, sem alegar aceleração não medida. Evidência vinculada ao commit, hashes dos arquivos candidatos conferidos antes da publicação.
+
+## Revisão 02/01/2027 — fronteira visual pelo SDK
+
+A tabela histórica acima descreve etapas anteriores, não as permissões atuais de importação. O plugin integrado `apps/desktop/src/plugins/centraldark-visual` permanece o proprietário da experiência CentralDark, ativo por padrão; o host mantém somente contratos genéricos.
+
+- Sidebar e grupos: `sidebar-layout.tsx`, `centraldark-sections.json`, `brand-mark.tsx`.
+- Biblioteca ROV: `rov-library.tsx` e `rov-library.css`; receitas originais preservadas.
+- Ragnarok: contribuição de overlay do plugin. Mascote operacional nativo do Hermes preservado; a prévia fixa e o atlas duplicado foram retirados.
+- Alertas: `impact-alert.tsx` e `impact-alert.css`; ícone nativo de fallback no host.
+- Temas, fontes e traduções de marca: defaults declarativos e `locale-brand-overrides.json`; preferências explícitas ganham precedência.
+- CSS de todos os componentes: `styles-lifecycle.ts`, montado no registro e retirado no descarte.
+- Contratos públicos: SDK, áreas de contribuição, navegação, ícones, biblioteca, aparência e locale; guardas de importação nos dois sentidos.
+
+A desativação deve retirar contribuições, estilos e defaults, sem remover preferências explícitas. A reativação deve restaurar as contribuições. O motor, autenticação, transporte e gerenciamento nativo de agentes não integram esta alteração. Validação focal: 187 casos aprovados em testes de componentes, contratos, guardas e ciclo do carregador real. Ciclo ON/OFF/ON visual do plugin comprovado na Casa; título/bandeja e release integral ainda pendentes; não declarar FIXED_POINT global.
+
+### R20Z — moldura de página no plugin (02/01/2027)
+
+O CHEFE apontou o canto superior arredondado em Configurações. Causa: `portal-shell.css` exigia a reserva de controles à direita e selecionava `[data-glass-raised]` como filho direto, mas `OverlayView` introduz um `div` intermediário. A regra de acabamento da CentralDark foi transferida para `visual.css` do plugin, corrigindo o caminho real da moldura e seu brilho, inclusive quando não há reserva de controles; browser e painel em mosaico continuam excluídos, assim como os handlers de arraste e botões nativos. O candidato real mostrou o canto reto após HMR; teste `styles-lifecycle.test.tsx` 2/2 PASS (correspondência ao DOM, negativo browser/mosaico, desmontagem). O Hermes OFF recupera CSS original; não alterar motor. Sem instalação ou publicação. Candidato atualizado na mesma bancada, título/bandeja e gates integrais permanecem pendentes.
+
+
+## 02/01/2027 — revisão dos itens comprovados, candidato Casa
+
+Referência canônica: [RULES — rastro semântico](../../../../../CentralDark-Core/RULES.md#rastro-semântico-obrigatório--código-e-documentação-juntos). O mesmo checkpoint é `CentralDark-Core/apps/modulos/checkpoint/HERMES-CORE.md`. Revisão restrita ao checklist verde, base `bce240464688a8ba5885e0086789e7f478de7107`; manter pendências sem alteração funcional nem promoção.
+
+### Correções focais desta revisão
+
+- IDs de anexo e envio: reutiliza randomUuid do próprio Hermes em vez de crypto.randomUUID, que não está disponível em HTTP comum; import sem uso removido.
+
+- Teste do ciclo de plugin: confirma ausência da prévia fixa, sem alterar mascote operacional. Baseline geral: 197/198, falha reproduzida nesta expectativa obsoleta.
+- Locale: remove re-registro de 7.645 chaves já nativas, preserva as sete palavras de redesign, 319 overrides de marca e 16 rótulos próprios; 16.905 entradas comparadas sem diferenças padrão. Escolha de perfil não conflitante deixa de ser sobrescrita; precedência nativa de chaves deliberadas de marca não foi modificada.
+- Chat: uma projeção nativa pública por recibo autenticado, preserva anexo somente e elimina texto bruto/diretriz duplicada (25/25 testes isolados).
+- Janela baixa: editor com anexo mantém área do histórico, orbe sem corte e fade proporcional (4/4 cenários de Chrome; geometria normal preservada).
+- Ouvir resposta antiga: reutiliza texto público do histórico nativo de owner exato, sem RPC duplicado. Mensagens ocultas, pendentes, ambíguas ou de owner contraditório não tocam (12/12 testes isolados).
+- Cartões: protege chaves de propriedades sensíveis/compridas e mantém status de erro/interrupção explícitos; ausência comum continua indisponível. Não implementa recuperação bruta ausente no Hermes.
+
+A revisão não modifica motor, permissões, autenticação, transporte, perfil, orbe/ditado pendentes, React Flow ou telemetria remota. Material previamente comprovado permanece preservado; resultado integrado, SHAs e eventuais limites são registrados no mesmo checkpoint.
+
+A tabela gerada de `apps/desktop/DESIGN.md` foi sincronizada com o verificador oficial. Os dez tokens retirados da tabela global continuam no escopo correto: tipografia do JARVIS e grip da sidebar no plugin; movimento do placeholder compartilhado em `tokens/motion.css`. Nenhum valor visual foi removido nesta regeneração. O verificador retornou zero achados e zero variáveis indefinidas.
+
+
+**Resultado da revisão:** 252/252 testes em 23 suítes no lote integrado principal. A ordenação automática ampla foi rejeitada após 3 suítes falharem por inicialização/ciclo do SDK (`atom is not a function`). Restaurada a ordem anterior; mantidas somente as correções materiais e IDs nativos. Contraprova focal final 114/114 em 7 suítes, incluindo as três afetadas; `randomUuid` gera dois IDs distintos válidos mesmo sem `crypto.randomUUID`. Regra de aprendizado: não ordenar reexports do SDK indiscriminadamente, a ordem pode ser funcional. Lint não homologado: 210 erros e 82 avisos no recorte final (predominantemente ordenação/formatação; refs de ciclo de vida exigem abordagem específica, não suprimir regra). Rastro estrutural oficial: 94 arquivos, 426→0 apontamentos; não equivale ao verificador global de fluxo. `git diff --check` do recorte: exit 0. A janela original retornou conectada e preservou histórico/controles. Sem publicação.
+
+### Vínculo semântico dos arquivos materiais já revisados
+
+**Isolamento da casca e contratos genéricos do host** — Ciclo e navegação por contribuições nativas; sem dependência privada.
+
+- @code_ref: apps/desktop/oxlint-plugins/desktop-rules.mjs
+- @code_ref: apps/desktop/oxlint-plugins/desktop-rules.test.mjs
+- @code_ref: apps/desktop/oxlint.config.ts
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/plugin.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/styles-lifecycle.ts
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/styles-lifecycle.test.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/bundled-lifecycle.test.tsx
+- @code_ref: apps/desktop/src/sdk/index.ts
+- @code_ref: apps/desktop/src/sdk/app-overlays.ts
+- @code_ref: apps/desktop/src/app/contrib/wiring.tsx
+- @code_ref: apps/desktop/src/app/contrib/surfaces.tsx
+- @code_ref: apps/desktop/src/app/contrib/native-caption.ts
+- @code_ref: apps/desktop/src/app/contrib/native-caption.test.tsx
+- @code_ref: apps/desktop/src/app/routes.ts
+- @code_ref: apps/desktop/src/contrib/sidebar-layout.ts
+- @code_ref: apps/desktop/src/contrib/visual-icon.ts
+- @code_ref: apps/desktop/src/app/library/library-contrib.ts
+- @code_ref: apps/desktop/src/app/redesign/portal-page-drag.css
+- @code_ref: apps/desktop/src/app/redesign/portal-shell.css
+
+**Identidade, sidebar, ROV, cursor e mascote** — Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+
+- @code_ref: apps/desktop/src/app/chat/sidebar/simplified-global-nav.tsx
+- @code_ref: apps/desktop/src/app/chat/sidebar/simplified-global-nav.test.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/sidebar-layout.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/native-sidebar.css
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/visual.css
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/centraldark-sections.json
+- @code_ref: apps/desktop/src/app/library/library-page.tsx
+- @code_ref: apps/desktop/src/app/library/library-page.test.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/rov-library.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/rov-library.css
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/brand-mark.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/impact-alert.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/impact-alert.css
+- @code_ref: apps/desktop/src/components/ui/codicon.tsx
+- @code_ref: apps/desktop/src/components/ui/pixel-icon.tsx
+- @code_ref: apps/desktop/src/components/ui/square-alert.tsx
+- @code_ref: apps/desktop/src/lib/pixel-icons.test.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/cursor/components/RagnarokCursor.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/app-overlays.test.tsx
+
+**Leitura local passiva da Sala de Controle** — CPU, RAM e disco do alvo local; sem inferir telemetria remota.
+
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/bridge-page.tsx
+- @code_ref: apps/desktop/src/app/contrib/local-stats-route.tsx
+- @code_ref: apps/desktop/src/app/contrib/local-stats-route.test.tsx
+
+**Aparência e idioma por contribuição nativa** — Defaults reversíveis e escolhas explícitas preservadas.
+
+- @code_ref: apps/desktop/src/i18n/context.tsx
+- @code_ref: apps/desktop/src/i18n/context.test.tsx
+- @code_ref: apps/desktop/src/i18n/languages.ts
+- @code_ref: apps/desktop/src/i18n/languages.test.ts
+- @code_ref: apps/desktop/src/i18n/profile-locale.test.tsx
+- @code_ref: apps/desktop/src/i18n/registry.test.ts
+- @code_ref: apps/desktop/src/i18n/pt-br.messages.json
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/locale-brand-overrides.json
+- @code_ref: apps/desktop/src/themes/appearance-defaults.ts
+- @code_ref: apps/desktop/src/themes/appearance-defaults.test.tsx
+- @code_ref: apps/desktop/src/themes/context.tsx
+- @code_ref: apps/desktop/src/app/redesign/tokens/motion.css
+- @code_ref: apps/desktop/src/app/redesign/tokens/raw.css
+- @code_ref: apps/desktop/src/app/redesign/tokens/type.css
+- @code_ref: apps/desktop/src/styles.css
+
+**Chat, histórico, anexos e controles nativos** — Sessão exata, resposta, anexo e imagem comprovados; projeção pública única.
+
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-chat-connection.ts
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-chat-connection.test.tsx
+- @code_ref: apps/desktop/src/sdk/native-attachments.ts
+- @code_ref: apps/desktop/src/sdk/native-attachments.test.ts
+- @code_ref: apps/desktop/src/sdk/sent-attachment-rows.tsx
+- @code_ref: apps/desktop/src/sdk/sent-attachment-rows.test.ts
+- @code_ref: apps/desktop/src/sdk/native-session-controls.tsx
+- @code_ref: apps/desktop/src/components/assistant-ui/directive-content.tsx
+- @code_ref: apps/desktop/src/components/chat/media-attachment.tsx
+
+**Compositor, mensagens, rolagem e cartões** — Layout e responsividade; permanece a mesma interface.
+
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-page.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-page.css
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-activity-visual.test.tsx
+- @code_ref: apps/desktop/src/app/chat/composer/portal/portal-placeholder.tsx
+- @code_ref: apps/desktop/src/app/chat/composer/portal/portal-placeholder.test.tsx
+
+**Conversa, legendas e leitura falada no chat** — Reutiliza áudio, voz e player nativos por sessão autorizada.
+
+- @code_ref: apps/desktop/src/sdk/native-session-voice.tsx
+- @code_ref: apps/desktop/src/sdk/native-session-voice.test.tsx
+- @code_ref: apps/desktop/src/sdk/native-transcript-read-aloud.ts
+- @code_ref: apps/desktop/src/sdk/native-transcript-read-aloud.test.tsx
+- @code_ref: apps/desktop/src/sdk/native-voice-transcript.tsx
+- @code_ref: apps/desktop/src/sdk/native-voice-transcript.test.tsx
+
+**Atividade e detalhes públicos das ferramentas** — Identidade, status, expansão nativa por owner e proteção de conteúdo.
+
+- @code_ref: apps/desktop/src/sdk/transcript-activity.ts
+- @code_ref: apps/desktop/src/sdk/transcript-activity.test.ts
+- @code_ref: apps/desktop/src/sdk/native-public-tool-details.ts
+- @code_ref: apps/desktop/src/sdk/native-public-tool-details.test.ts
+- @code_ref: apps/desktop/src/sdk/native-tool-details.tsx
+- @code_ref: apps/desktop/src/sdk/native-tool-full-details.tsx
+- @code_ref: apps/desktop/src/sdk/native-tool-full-details.test.ts
+- @code_ref: apps/desktop/src/sdk/native-session-timeline.ts
+- @code_ref: apps/desktop/src/sdk/native-session-timeline.test.ts
+- @code_ref: apps/desktop/src/components/assistant-ui/tool/fallback.tsx
+
+**Retirada de código legado e prévia duplicada** — Preserva owners nativos e origem Git.
+
+- @code_ref: apps/desktop/src/app/chat/sidebar/centraldark-sections.json | @removed: true
+- @code_ref: apps/desktop/src/app/library/rov-library-page.tsx | @removed: true
+- @code_ref: apps/desktop/src/app/library/rov-library.css | @removed: true
+- @code_ref: apps/desktop/src/components/centraldark-brand-mark.tsx | @removed: true
+- @code_ref: apps/desktop/src/components/centraldark-eye.tsx | @removed: true
+- @code_ref: apps/desktop/src/components/pet/centraldark-visual-preview.tsx | @removed: true
+- @code_ref: apps/desktop/public/centraldark-visual/gojo-neon-segredo.webp | @removed: true
+### 02/01/2027 07h04 Bahia — lint do recorte, correção da causa
+- 210 erros → 0 no mesmo universo de 72 arquivos, 82 regras originais, 78 avisos (antes 82). Nenhuma configuração/gate global desativada. Seis fontes de voz e anexos/controles preservam lifecycle e segurança; sete apontamentos de referência eram flags/cancelamento/medição imperativa em vez de espelho reativo, detalhados nos comentários locais conforme precedentes oficiais. Não silenciar espelhamento de átomo real. 203 ordenações/curly corrigidas por proprietário; quatro avisos de promises nos testes de voz tratados com await.
+- SDK: a organização automática havia exposto dependência circular entre SDK, native-session-voice, portal-voice-strip e Hermes Bots (data/avatar-image inicializam atom no topo). Atom e computed agora vêm da primeira importação já existente de nanostores e são reexportados como os mesmos bindings locais. Novas exportações agrupadas alfabeticamente nos locais nativos; nenhuma alteração da API, duplicação ou executor. Prova do candidato com overlay Vite no arquivo exato: 81/81 nas três suítes que acusavam a regressão, mais 32/32 voz e 30/30 anexos nos estágios exatos. Reaproveitadas provas anteriores dos demais componentes por equivalência de AST/imports/props, sem cruzar spread.
+- Referências: [Hermes upstream 97a4ab0a](https://github.com/NousResearch/hermes-agent/commit/97a4ab0a5517dd63f6d5db9da91ba786877d4f33), [SDK upstream a343b71a](https://github.com/NousResearch/hermes-agent/commit/a343b71a4c881eb21766844eb528754a7fac9d88), [regra Perfectionist 5.14.0](https://github.com/azat-io/eslint-plugin-perfectionist/blob/v5.14.0/docs/content/rules/sort-exports.mdx), Oxlint 1.96.0, React 19.3.1, TypeScript 6.0.3. Veja checkpoint HERMES-CORE.md com os hashes e provas. Sem publicação, sem novo recurso; avisos e gate CI global não homologados.
+### 02/01/2027 07h14 Bahia — avisos do mesmo recorte: 78 → 0
+- Mesmo universo de 72 arquivos e 82 regras originais: 0 erros, 0 avisos, exit 0. Lista exata SHA-256 B60C89EDBFE3D8F818C768C5F555DE258D0EFAE24210044876182F84C4845FCE. Teste novo de owner/memo explícito em verificação separada: 1 arquivo, 82 regras, 0 avisos/erros. Não houve alteração de configuração do lint, dependências ou SDK de entrada.
+- 52 avisos DOM: testes usam container/ownerDocument para onde a UI pertence, ou window.document para efeitos deliberadamente globais de estilo/cursor; assertivas preservadas. 22 promessas: await act nos testes, navegação declarativa com descarte explícito do retorno segundo o padrão do Hermes/HashRouter; onboarding aguarda navegação, recuperação de idioma conserva catch/retry/cancelamento. 4 deps: memo de primitivos de identidade estável, voz consulta estado vigente no mount de snapshot nativo estável e detalhes capturam recibo/owner por useEffectEvent acionado apenas pela chave reativa exata. Não ampliar autorização, novo executor ou fetch.
+- Contraprova: 6/6 testes plugin, 83/83 UI nativa, 25/25 navegação/idioma, 29/29 chat/anexos/identidade, 20/20 voz/recibo e 1/1 fixture independente de busca sob demanda e resposta tardia descartada após mudança de owner. Os testes de estabilidade novos ficam versionáveis no owner, sem export adicional. Provas válidas do SDK (81/81) e dos demais cones não foram repetidas. Não somar suites como cobertura integral; avisos runtime act/Tooltip de componentes nativos são outra categoria e CI global não foi executado.
+- Consulta oficial: React [useEffectEvent](https://react.dev/reference/react/useEffectEvent), [RTL API (baseElement)](https://testing-library.com/docs/react-testing-library/api/#baseelement), React Router 8.5.3/HashRouter e padrões atuais do Hermes; Context7 e Find Skills conforme escopo, sem instalar habilidade. Aplicação local com hashes, mesmo JARVIS conectado e histórico existente. Não publicar/não reinstalar.
+- @code_ref: apps/desktop/src/sdk/native-owner-memo.test.tsx
+### 02/01/2027 07h38 Bahia — CI completo em andamento (não homologado)
+- Typecheck original integral: exit 0 após integração de OAuth (restaurar prefixo de imports/tipos informado no histórico; 32/32 foco, guardas preservados), approval TS2367 (9.180/9.180 combinações equivalentes), reconstrução exata de arquivos omitidos do checkout e links de pacotes já presentes. Sem novo motor nem alteração de autenticação.
+- ui-node inicial: 668/708 arquivos, 5841/5846 testes, 35 suites bloqueadas; corrigido guard de window no SSR com padrão local, comparação de paths POSIX/Windows no teste de status, mock incompleto de refresh e restauração dos assets HEAD; reteste de 39: 33 arquivos passaram, seis pendências (cron mocks/cache, shell PATH, relay.py omitido, dois timeouts). Sem repetir 668 verdes. Teste de título nativo terá contraprova após remoção de título redundante (aria-label mantido). UI/Electron/bundle continuam em andamento. Lint completo inicial 22 erros/7 avisos em diff; lote parcial voz/approval e whitespace integrado, orb revisado em staging ainda aguardando prova. Não declarar CI global verde.
+- Rastro semântico das fontes adicionais, escopo mínimo do gate:
+- @code_ref: apps/desktop/src/lib/mcp-oauth-host.ts
+- @code_ref: apps/desktop/src/store/local-setup-offer.ts
+- @code_ref: apps/desktop/src/app/redesign/status-roles.test.ts
+- @code_ref: apps/desktop/src/sdk/open-session-refresh-in-place.test.ts
+- @code_ref: apps/desktop/src/app/chat/composer/hooks/use-composer-voice.ts
+- @code_ref: apps/desktop/src/lib/voice-live.talk-over.test.ts
+- @code_ref: apps/desktop/src/lib/voice-live.ts
+- @code_ref: apps/desktop/src/lib/voice-playback.ts
+- @code_ref: apps/desktop/src/lib/voice-playback.test.ts
+- @code_ref: apps/desktop/src/app/chat/composer/hooks/use-voice-live-conversation.ts
+- @code_ref: apps/desktop/src/sdk/native-session-approvals.tsx
+- @code_ref: apps/desktop/src/sdk/native-session-approvals.test.ts
+
+### 02/01/2027 07h51 Bahia - validação oficial autorizada (draft)
+- Lint integral nativo exit 0, TypeScript integral e renderer final typecheck exit 0. Build isolado aprovado antes do refinamento final Orb; cron 9/9. CI global ainda pendente, executores Windows saturados; usar CI oficial sem trocar a instalação. Ver HERMES-CORE.md.
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/JarvisParticleOrb.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/JarvisParticleOrb.test.tsx
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-native-voice.ts
+- @code_ref: apps/desktop/src/plugins/centraldark-visual/jarvis-native-voice.test.tsx
+- @code_ref: apps/desktop/src/plugins/hermes-bots/cron-load.test.ts
+- @code_ref: apps/desktop/src/plugins/hermes-bots/cron-rpc-error.test.ts

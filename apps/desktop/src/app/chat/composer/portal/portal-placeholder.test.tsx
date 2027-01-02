@@ -1,4 +1,14 @@
 // @vitest-environment jsdom
+/* #OBSERVACOES#
+ * @owner: centraldark-jarvis-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Compositor, mensagens, rolagem e cartões
+ * @implementado: Layout e responsividade; permanece a mesma interface.
+ * @pendente: Aceite humano em novas dimensões e atividade durante turno completo.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import { AssistantRuntimeProvider, type ThreadMessageLike, useExternalStoreRuntime } from '@assistant-ui/react'
 import { act, cleanup, render, renderHook } from '@testing-library/react'
 import { atom, type ReadableAtom } from 'nanostores'
@@ -15,7 +25,7 @@ import { $profiles } from '@/store/profile'
 import { $shellChoice } from '@/store/shell-variant'
 
 import { PortalComposer } from './portal-composer'
-import { PortalPlaceholder, useCyclingPlaceholder } from './portal-placeholder'
+import { CyclingPlaceholder, PortalPlaceholder, useCyclingPlaceholder } from './portal-placeholder'
 import { useAgentName } from './portal-voice-strip'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -412,5 +422,37 @@ describe('PortalComposer placeholder rotation gating (HADESK-878)', () => {
 
     render(<ComposerFixture messagesEmpty={$messagesEmpty} scopeKey="session-42" />)
     expect(observe).not.toHaveBeenCalled()
+  })
+})
+
+describe('SDK CyclingPlaceholder', () => {
+  it('reuses native words and timing outside the Portal shell, then settles and disposes', () => {
+    vi.useFakeTimers()
+    $shellChoice.set(false)
+    const view = render(<CyclingPlaceholder agent="JARVIS" scopeKey="new" stopped={false} visible />, { wrapper })
+    const hint = () => view.container.querySelector('[data-native-cycling-placeholder]')
+    expect(hint()?.textContent).toBe('Ask JARVIS anything')
+    expect(hint()?.hasAttribute('data-animated')).toBe(false)
+    act(() => void vi.advanceTimersByTime(9600))
+    expect(hint()?.textContent).toContain('Give JARVIS a task')
+    expect(hint()?.querySelector('.is-leaving')?.textContent).toBe('Ask JARVIS anything')
+    act(() => void vi.advanceTimersByTime(300))
+    expect(hint()?.querySelector('.is-leaving')).toBeNull()
+    view.rerender(<CyclingPlaceholder agent="JARVIS" scopeKey="new" stopped visible />)
+    expect(hint()?.textContent).toBe('Ask JARVIS anything')
+    act(() => void vi.advanceTimersByTime(19200))
+    expect(hint()?.textContent).toBe('Ask JARVIS anything')
+    view.unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('keeps reduced-motion and the caller visibility gate', () => {
+    vi.useFakeTimers()
+    mockMotion(true)
+    const view = render(<CyclingPlaceholder agent="JARVIS" scopeKey="new" stopped={false} visible />, { wrapper })
+    act(() => void vi.advanceTimersByTime(9600))
+    expect(view.container.querySelector('[data-native-cycling-placeholder]')?.textContent).toBe('Ask JARVIS anything')
+    view.rerender(<CyclingPlaceholder agent="JARVIS" scopeKey="new" stopped={false} visible={false} />)
+    expect(view.container.querySelector('[data-native-cycling-placeholder]')).toBeNull()
   })
 })

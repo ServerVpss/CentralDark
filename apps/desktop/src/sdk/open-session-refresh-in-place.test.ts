@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: hermes-desktop
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:33:08.948Z
+ * @escopo: Validação integral do Hermes Desktop e preservação do motor.
+ * @implementado: Execução sem navegador e testes nativos: guard de window, caminhos Windows ou mock do refresh, conforme arquivo.
+ * @pendente: Gate integral em execução; não publicar nem ampliar funcionalidades.
+ * @estado: Correção focal local, evidências no HERMES-CORE.
+ * @next_cursor: Contraprova no gate original e preservar demais provas.
+ */
 /**
  * `host.openSession({ refreshInPlace })` — the BACKGROUND re-resume contract
  * (issue 121874).
@@ -74,6 +84,9 @@ vi.mock('@/store/session', async () => {
     sessionMatchesStoredId: (session: LineageRow, storedSessionId: string) =>
       session.id === storedSessionId || session._lineage_root_id === storedSessionId,
     sessionPinId: (session: LineageRow) => session._lineage_root_id ?? session.id,
+    setAwaitingResponse: vi.fn(),
+    setBusy: vi.fn(),
+    setMessages: vi.fn(),
     setSessionOwnerHint: vi.fn(),
     setResumeExhaustedSessionId: vi.fn()
   }
@@ -158,7 +171,7 @@ const { $activeGatewayProfile, setShowAllProfiles } = await import('@/store/prof
 
 const { $sessionTiles, sessionTileDelegate } = await import('@/store/session-states')
 
-const { requestSessionResume, setSessionOwnerHint, $selectedStoredSessionId } = await import('@/store/session')
+const { requestSessionResume, setAwaitingResponse, setBusy, setMessages, setSessionOwnerHint, $selectedStoredSessionId } = await import('@/store/session')
 
 const { setWorkspaceScope, $workspaceMode } = await import('@/components/pane-shell/workspace-scope')
 
@@ -175,6 +188,10 @@ const profile = (name: string): ProfileInfo => ({
 })
 
 afterEach(() => {
+  // Background refresh must not start or overwrite the main prompt submission.
+  expect(setAwaitingResponse).not.toHaveBeenCalled()
+  expect(setBusy).not.toHaveBeenCalled()
+  expect(setMessages).not.toHaveBeenCalled()
   vi.clearAllMocks()
   vi.mocked(sessionTileDelegate).mockReturnValue(null)
   setMockAtom($sessionTiles, [])

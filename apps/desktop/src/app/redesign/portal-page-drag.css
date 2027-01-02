@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: desktop-plugin-sdk
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Isolamento da casca e contratos genéricos do host
+ * @implementado: Ciclo e navegação por contribuições nativas; sem dependência privada.
+ * @pendente: Título/bandeja, release e gates integrais não homologados.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 /* Window drag on the redesign's pages (Agents, Connections, Hermes Market, Library, Routines,
    Settings, …). A chat zone's 48px band moves the window; a page has no band, so without this only
    the 6px canvas strip above the frame did. Each page that sits at the window's top edge gets the
@@ -47,22 +57,22 @@
     padding-block-start: var(--portal-chat-bar-height);
   }
 
-  /* CentralDark Sala already owns a title row with 156px of caption clearance.
-     Reuse that row at desktop widths instead of reserving a second 48px band.
-     All other plugin workspaces and compact layouts retain the native inset. */
+  /* An opted-in contributed page may already reserve end-caption clearance in its
+     own title row. Apply its declared geometry only while the actual page root
+     is mounted. Other plugin workspaces and compact layouts retain the native inset. */
   @media (min-width: 930px) {
     :root[data-shell='portal'][data-window-controls-end]
       :is(
         [data-pane-host][data-window-end]:not([data-zone-header]),
         [data-tree-group][data-zone-page][data-window-top][data-window-end]:not([data-zone-header])
       )
-      [data-plugin-page]:has(> div > main.cdos-agent-bridge) {
+      [data-plugin-page][data-plugin-own-caption-clearance]:has(> div > [data-plugin-native-caption]) {
       padding-block-start: 0;
     }
 
-    /* Native CentralDark pages use the original caption height (34px), not
-       the 48px Hermes chat bar. Keep the existing WindowControls handlers. */
-    :root[data-shell='portal'][data-window-controls-end][data-cd-native-caption] [data-window-controls] {
+    /* Contributed pages that opt into the native compact caption use the
+       34px chrome, not the 48px chat bar. Existing WindowControls own handlers. */
+    :root[data-shell='portal'][data-window-controls-end][data-native-plugin-caption] [data-window-controls] {
       height: var(--window-native-top, 2.125rem);
     }
   }

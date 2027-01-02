@@ -1,13 +1,23 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-visual
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T09:38:14.425Z
+ * @escopo: Identidade, sidebar, ROV, cursor e mascote
+ * @implementado: Marca, menus, 20 receitas e cursor preservados; preview fixo retirado.
+ * @pendente: Aceite visual integral do pacote não concluído.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 import './pixel-icon.css'
 
 import { forwardRef } from 'react'
 import type * as React from 'react'
 
+import { useVisualIcon } from '@/contrib/visual-icon'
 import { PIXEL_ICONS, type PixelIconName } from '@/lib/pixel-icon-registry'
 import { KEEP_CLASSIC, RTL_MIRRORED, TABLER_PIXEL, type TablerAlias } from '@/lib/pixel-icons'
 import { usePortalPresentation } from '@/store/shell-presentation'
 
-import { isSquareAlertGlyph, SquareAlertIcon } from './square-alert'
 
 export interface PixelIconProps extends React.SVGProps<SVGSVGElement> {
   name: PixelIconName
@@ -17,8 +27,9 @@ export interface PixelIconProps extends React.SVGProps<SVGSVGElement> {
  *  browser's default anti-aliasing, as Figma draws these at 12–20px: `crispEdges` snaps the
  *  2-unit strokes to uneven 1/2px widths at every size that is not a multiple of 24. */
 export function PixelIcon({ name, ...props }: PixelIconProps) {
-  if (isSquareAlertGlyph(name)) {
-    return <SquareAlertIcon data-icon-set="pixel" data-pixel-icon={name} {...props} />
+  const Override = useVisualIcon(name)
+  if (Override) {
+    return <Override data-icon-set="pixel" data-pixel-icon={name} {...props} />
   }
   const Glyph = PIXEL_ICONS[name]
 
@@ -58,7 +69,9 @@ export function shellIcon<P extends ClassicIconProps>(classic: ClassicIcon<P>, a
   const ShellIcon = forwardRef<SVGSVGElement, ClassicIconProps>(function ShellIcon(props, ref) {
     const portal = usePortalPresentation()
 
-    if (!portal && !isSquareAlertGlyph(mapped)) {
+    const override = useVisualIcon(mapped)
+
+    if (!portal && !override) {
       return <Classic ref={ref} {...props} />
     }
 

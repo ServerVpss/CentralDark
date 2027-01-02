@@ -1,5 +1,3 @@
-import '@xyflow/react/dist/style.css'
-import './flow.css'
 
 import { useI18n } from '@hermes/plugin-sdk'
 import { Background, type Connection, ConnectionLineType, Controls, type EdgeChange, MarkerType, type NodeChange, ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'

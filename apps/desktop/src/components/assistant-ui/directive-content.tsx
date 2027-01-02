@@ -1,3 +1,13 @@
+/* #OBSERVACOES#
+ * @owner: centraldark-jarvis
+ * @doc_ref: apps/desktop/src/plugins/centraldark-visual/README.md
+ * @last_updated: 2027-01-02T10:01:46.213Z
+ * @escopo: Chat, histórico, anexos e controles nativos
+ * @implementado: Sessão exata, resposta, anexo e imagem comprovados; projeção pública única.
+ * @pendente: Mudança real de modelo e decisão de aprovação ainda não homologadas.
+ * @estado: revisão do recorte comprovado; candidato local, sem publicação.
+ * @next_cursor: concluir regressão e conferir checkpoint HERMES-CORE.
+ */
 'use client'
 
 import type { Unstable_DirectiveSegment } from '@assistant-ui/core'
@@ -7,7 +17,7 @@ import type { FC } from 'react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
-import { MediaPlaybackAttachment, OpenMediaFailedNote, useOpenMediaFile } from '@/components/chat/media-attachment'
+import { MediaPlaybackAttachment, OpenMediaFailedNote, type ScopedMediaFileOrigin, useOpenMediaFile } from '@/components/chat/media-attachment'
 import { ZoomableImage } from '@/components/chat/zoomable-image'
 import { isReadFileErrorResult } from '@/lib/desktop-fs'
 import { extractEmbeddedImages } from '@/lib/embedded-images'
@@ -73,8 +83,11 @@ const ABSOLUTE_PATH_RE = /^(?:[a-z][a-z\d+.-]*:|\/|~|[a-z]:[\\/]|\\\\)/i
 
 /** `file.attach` refs are workspace-relative when the file sits inside the
  *  session's cwd; resolve them there before reading or opening them. */
-function useSessionFilePath(path: string): string {
-  const cwd = useStore(useSessionView().$cwd)
+export type DirectiveFileScope = ScopedMediaFileOrigin & { cwd: string }
+
+function useSessionFilePath(path: string, scope?: DirectiveFileScope): string {
+  const nativeCwd = useStore(useSessionView().$cwd)
+  const cwd = scope?.cwd ?? nativeCwd
 
   if (!path || ABSOLUTE_PATH_RE.test(path) || !cwd) {
     return path
@@ -87,7 +100,7 @@ function useSessionFilePath(path: string): string {
  * Renders text containing Hermes directives (`@file:...`, `@image:...`) as
  * inline chips. Embedded MEDIA images render below as a thumbnail row.
  */
-export function DirectiveContent({ text }: { text: string }) {
+export function DirectiveContent({ text, scope }: { text: string; scope?: DirectiveFileScope }) {
   const { cleanedText, images } = useMemo(() => safeEmbeddedImages(text ?? ''), [text])
   const segments = useMemo(() => safeDirectiveSegments(cleanedText), [cleanedText])
 
@@ -112,7 +125,7 @@ export function DirectiveContent({ text }: { text: string }) {
         ) : segment.type === 'skill' ? (
           <SlashChip key={`m-${index}-${segment.id}`} kind="skill" label={segment.label} value={segment.id} />
         ) : segment.type === 'file' ? (
-          <FileRefChip id={segment.id} key={`m-${index}-${segment.id}`} label={segment.label} />
+          <FileRefChip id={segment.id} key={`m-${index}-${segment.id}`} label={segment.label} scope={scope} />
         ) : (
           <DirectiveChip id={segment.id} key={`m-${index}-${segment.id}`} label={segment.label} type={segment.type} />
         )
@@ -121,7 +134,9 @@ export function DirectiveContent({ text }: { text: string }) {
         <span className="mt-2 flex flex-wrap gap-2" data-slot="aui_embedded-images">
           {mediaSegments.map((segment, index) =>
             mentionDisplay(segment) === 'image' ? (
-              <DirectiveImage id={segment.id} key={`img-ref-${index}-${segment.id}`} label={segment.label} />
+              <DirectiveImage id={segment.id} key={`img-ref-${index}-${segment.id}`} label={segment.label} scope={scope} />
+            ) : scope ? (
+              <FileRefChip id={segment.id} key={'scoped-media-'+index} label={segment.label} scope={scope} />
             ) : (
               <DirectivePlayback id={segment.id} key={`media-ref-${index}-${segment.id}`} />
             )
@@ -146,9 +161,9 @@ const DirectivePlayback: FC<{ id: string }> = ({ id }) => <MediaPlaybackAttachme
 
 /** A sent file reference: clicking it opens the file (the system handler
  *  locally, a download from a remote gateway), like a MEDIA file link. */
-const FileRefChip: FC<{ id: string; label: string; type?: string }> = ({ id, label, type = 'file' }) => {
-  const path = useSessionFilePath(id)
-  const { open, openFailed } = useOpenMediaFile(path)
+const FileRefChip: FC<{ id: string; label: string; type?: string; scope?: DirectiveFileScope }> = ({ id, label, type = 'file', scope }) => {
+  const path = useSessionFilePath(id,scope)
+  const { open, openFailed } = useOpenMediaFile(path,scope)
 
   return (
     <>
@@ -166,9 +181,9 @@ export const DirectiveText: TextMessagePartComponent = ({ text }: TextMessagePar
 /** Image refs render as a thumbnail rather than a chip — matches how persisted
  * messages render after the backend embeds the data URL, so the UX is stable
  * across initial send and refresh. */
-const DirectiveImage: FC<{ id: string; label: string }> = ({ id: refId, label }) => {
-  const id = useSessionFilePath(refId)
-  const deferRead = !isRemoteGateway() && deferNetworkPreview(id)
+const DirectiveImage: FC<{ id: string; label: string; scope?: DirectiveFileScope }> = ({ id: refId, label, scope }) => {
+  const id = useSessionFilePath(refId,scope)
+  const deferRead = !(scope ? scope.mode === 'remote' : isRemoteGateway()) && deferNetworkPreview(id)
   // `blob:` joins the direct-URL set: the object URL is already renderer-local
   // (the whole point of the OS-drop preview path), so painting it is free of
   // the IPC read the path branch would issue.
@@ -191,6 +206,7 @@ const DirectiveImage: FC<{ id: string; label: string }> = ({ id: refId, label })
     // Remote gateway: the image lives on the gateway's disk, not ours — fetch
     // it over the authenticated API. Local: read it straight off this disk.
     const load =
+      scope ? gatewayMediaDataUrl(id,{ owner:scope.owner,sessionId:scope.sessionId }) :
       window.hermesDesktop && isRemoteGateway()
         ? gatewayMediaDataUrl(id)
         : window.hermesDesktop?.readFileDataUrl(id, 'automatic')
@@ -226,11 +242,11 @@ const DirectiveImage: FC<{ id: string; label: string }> = ({ id: refId, label })
     return () => {
       alive = false
     }
-  }, [deferRead, id, isUrl])
+  }, [deferRead, id, isUrl, scope])
 
   if (failed || deferRead) {
     // The thumbnail's stand-in: an image ref's path is usually a gateway cache path, so name the file.
-    return <FileRefChip id={id} label={mediaName(id)} type="image" />
+    return <FileRefChip id={id} label={mediaName(id)} scope={scope} type="image" />
   }
 
   if (!src) {

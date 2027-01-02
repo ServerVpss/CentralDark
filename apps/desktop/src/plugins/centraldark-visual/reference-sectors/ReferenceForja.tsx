@@ -1,4 +1,3 @@
-import "./reference-forja.css"
 
 import { ArrowRight, Boxes, Download, Layers, Newspaper, RefreshCw } from "lucide-react"
 import { useState } from "react"

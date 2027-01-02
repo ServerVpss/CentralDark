@@ -1,4 +1,3 @@
-import "./constructor-page.css";
 
 import { Tip } from "@hermes/plugin-sdk";
 import {
