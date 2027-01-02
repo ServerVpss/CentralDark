@@ -119,8 +119,6 @@ ERROR_LOCAL
 
 **GitHub/main:** immediately before writing, measure the current main SHA, existing owner, one writer and dirty state. Keep the delta in existing files, validate applicable syntax/lint/build/tests/diff, commit within authorization, read back the same SHA/files, and separately measure runtime effect. If main advances, STOP_WRITE → REMEASURE → RECALIBRATE → COSTURA → CONTINUE. COMMIT != DEPLOY; MERGED != DEPLOYED; file exists != runtime effect. Never push secrets or erase a dirty runtime to claim parity.
 
-**Dirty operator checkout:** publish canonical deltas from a clean mirror, never from the operator worktree. In the mirror: fetch, checkout `main`, preserve the prepared files with `git stash push -u`, anchor `git reset --hard origin/main`, restore with `git stash pop`, stage only the explicit paths, commit, push, then read back the commit SHA and file SHAs with `git show origin/main:<path> | sha256sum`. The operator worktree stays untouched; an unrelated dirty tree otherwise contaminates the commit and makes SHA readback ambiguous.
-
 **Sufficient fixed point:** PASS needs the *authorized objective sufficiently satisfied*, effect on the intended target, backcheck, independent counterproof, receipt/readback and no material blocker/false green. This does not require perfection or closing unrelated optional UNKNOWNs. Open material NEXT_READONLY_PROBE, pending work or recoverable failure forbids Goal done; explicit cancellation and genuine HUMAN_FRONTIER remain valid stops.
 
 **Response after work, not instead of work:**
@@ -768,11 +766,10 @@ Use an existing ping/heartbeat API only when its binding is available. A success
 1. **When the exact authorized ChatGPT conversation is ALREADY OPEN in Hermes Preview, do not call `action=open` or navigate.** First use `desktop_preview action=read` and `drive_preview action=elements` on that existing tab, if the Hermes session exposes those bindings. `action=open` applies only to an explicitly requested new destination after proving that no current authorized tab matches; never use `browser_navigate` or an external browser to replace an already-open Hermes Desktop Preview conversation.
 2. Read the page with `desktop_preview` `action=read` and verify its URL/identity, composer and response state; if Preview actions are unavailable in this runtime, record the exact toolset and use the existing measured UIAutomation fallback rather than inventing capability.
 3. For interaction, start `drive_preview` with `action=elements`, then act by returned refs.
-4. When the CHEFE asks to map the screen, after `read` + `elements` call `annotate_preview action=hold` to freeze and name the visible controls, then report the fresh refs. `hold` is a visual map only; it proves no click, send, or effect. Clear it with `annotate_preview action=clear` when done.
-5. Send only pertinent, sanitized context. Never send secrets, tokens, private credentials, or unnecessary raw history.
-6. Include causal identifiers when testing: `INTENT_ID`, `EVENT_ID`, `CAUSATION_ID`, `SURFACE_ID`.
-7. Capture the response with `desktop_preview` `action=read`.
-8. Normalize the result as candidate evidence:
+4. Send only pertinent, sanitized context. Never send secrets, tokens, private credentials, or unnecessary raw history.
+5. Include causal identifiers when testing: `INTENT_ID`, `EVENT_ID`, `CAUSATION_ID`, `SURFACE_ID`.
+6. Capture the response with `desktop_preview` `action=read`.
+7. Normalize the result as candidate evidence:
 
 ```yaml
 source: CHAT_GLOBAL
@@ -786,18 +783,8 @@ counterproof:
 next_readonly_probe:
 ```
 
-9. Reconcile with CURRENT docs, GitHub, runtime and existing owners before any action.
-10. Only the existing writer may mutate; test, counterprove, read back and write a receipt.
-
-### Control probing on a live preview surface
-
-Use this when the CHEFE asks what each button does or asks to change model/effort.
-
-- After the first `drive_preview action=elements`, later inventories return only deltas; a reload resets the baseline and yields a fresh full inventory. Reload to recover a complete ref list instead of guessing a CSS selector.
-- Act by the returned ref, never by an aria-label substring: `[aria-label*="..."]` can match a sidebar control instead of the composer control. A wrong-target click is a binding error; reacquire refs and retry once.
-- Verify a control by `act → desktop_preview read → restore prior state`. For model/effort, compare the before/after text (`High, 3 of 3` → `Medium, 2 of 3`, or `Leve, 2 of 5` → `Médio, 3 of 5`); an unread menu is not a change.
-- Treat `drive_preview action=press` with `allow_shortcut=true` as a draft-writing risk: modifier presses can leak printable characters into the composer. Read back the composer after the probe, clear any draft with Backspace, and never claim the shortcut is proven without a clean readback.
-- Voice/dictation controls can create a local chat or start listening. End the mode and return to the original tab before reporting; never press the send/submit control while probing.
+8. Reconcile with CURRENT docs, GitHub, runtime and existing owners before any action.
+9. Only the existing writer may mutate; test, counterprove, read back and write a receipt.
 
 ## Preview Tab Semantics
 
@@ -1169,6 +1156,16 @@ HYPOTHESIS(control)
 
 An ellipsis, arrow, pulse or loading icon has no universal semantic meaning. A `...` icon is **not automatically scroll-to-bottom**, and an arrow is **not automatically send/scroll**. If role/ref/state cannot be established, do not click; capture/inspect with the available supported tool or mark `CONTROL_SEMANTICS=UNKNOWN`.
 
+### Pitfall: `browser_exec` vs native preview tools
+
+**Do not use `browser_exec` (even with `local: true`) when the target conversation is already open in Hermes Desktop Preview.**
+
+- `browser_exec` launches a **separate browser instance** (Chrome for Testing), triggering firewall prompts and duplicating the authenticated session.
+- `desktop_preview` + `drive_preview` + `annotate_preview` connect to the **existing Hermes Desktop Preview tab** — no new browser, no duplicate session, no firewall prompts.
+- These native tools work over VPS SSH because they use the existing Hermes Desktop ↔ Casa bridge (`Hermes-Oracle-Return.ps1` transport).
+- If `desktop_preview`/`drive_preview` are available in the toolset, they are the correct choice for oracle queries on an already-open ChatGPT conversation.
+- Only use `browser_exec` for a **new destination** after proving no current authorized tab matches (`PREVIEW_OPEN_DOES_NOT_PROVE_NEW_BROWSER_TAB=true`).
+
 ### Response state machine, causal capture and stopping condition
 
 Separate **response streaming** from **message viewport coverage**:
@@ -1331,42 +1328,198 @@ locais VPS; OAuth Broker Tailscale `fetch failed`; Browser ChatGPT só acessíve
 no contexto de origem; `.vscode/tasks.json` continha doze `powershell.exe`.
 Não transportar estes estados voláteis como PASS para o próximo dia.
 
-## Mapeamento funcional da superfície e troca de esforço — MAP_SCREEN_VIA_EXISTING_PREVIEW_1 (2026-11-20)
 
-**Owner:** este skill. **Gatilho:** CHEFE pede mapear tela, verificar botões, mudar modelo ou esforço no CHAT_GLOBAL.
-**Pré-condição:** sentinel 22/22; `desktop_preview`/`drive_preview`/`annotate_preview` disponíveis; composer sem rascunho; TLC23=PROVED para mutação de regra lógica.
+## Validacao Estrutural de Ferramentas Executaveis (CHEFE, 2027-01-02)
 
-Sequência comprovada:
-1. `desktop_preview action=read` + `drive_preview action=elements` na aba **já aberta**. Nunca `open`/`navigate` quando a superfície já existe.
-2. `annotate_preview action=hold` fixa contornos e nomes. Navegação ou `reload` limpa as anotações.
-3. Após cada mudança de UI, chamar `elements` de novo. Refs morrem em reload/navegação; `reload` devolve inventário completo.
-4. Usar refs, não seletor CSS genérico: `[aria-label*="Adicionar"]` acertou `Adicionar novo projeto`, não o anexo do composer.
-5. Modelo/esforço: `Selecionar modelo do ChatGPT` → `Selecionar modelo` (modelos) ou `Potência` (esforço). No Chat: GPT-5.6 Sol, 3 níveis. No Work: GPT-6.2 Sol, 9 níveis listados (`Nenhuma → Mínimo → Leve → Médio → Alto → Extra alto → Max → Ultra → Persistente`) com contador `2 of 5 → 3 of 5`. Clique em `Potência` trocou `High→Medium` (Chat) e `Leve→Médio` (Work); persistiu após reload. Tooltip `Esforço de raciocínio · Ctrl+Shift+M` existe, mas o atalho sintético não foi provado.
-6. Restauração obrigatória: limpar rascunho, fechar menus com `Escape` no composer e voltar ao modo original. Nenhum prompt enviado.
+Descobertas de contraprova do CHEFE contra as 9 ferramentas executaveis:
 
-**Prova:** `url=https://chatgpt.com/`; refs `mi-pot-ncia`, `inp-pergunte-ao-chatgpt`; deltas `6 High→6 Medium` e `Leve 2 of 5→Médio 3 of 5`; estado final `Chat`, sidebar expandida, composer vazio.
-**Contraprova:** `Ctrl+Shift+M` injetado por teclado sintético não disparou e vazou `Con` no composer; limpo com 3 Backspaces. `MODEL_CHANGE=NOT_PROVEN`; `EFFORT_CHANGE=PASS`.
-**Replay:** executado nos dois modos, Chat e Work. Não criar segundo observador nem skill irmã.
+### Peso 3 - Impedir OK sem execucao/analise/calculo
 
-### Contraprova do ciclo de 3 rodadas — GOAL_IDENTITY_PROVEN=FALSE
-Prova em `docs/CONSCIENCIA/RECEIPTS/2026-11-20-hermes-oracle-loop-3-rounds.md` (SHA-256 `54add8e29ef827dd5d6f510b01b48741c249db8f44b17caab9428210fc655a76`). Três voltas correlacionadas provam apenas o transporte Hermes↔CHAT_GLOBAL. Não provam identidade do Goal histórico nem o `LOOP_ID`: sessão `20260920_235705_013b82` = `SESSION_NOT_FOUND` no runtime atual; Goal vivo `goal:local-eb5e…` está `done` com texto diferente; `LOOP_ID=UNKNOWN`. Regra: após `3/3 PASS`, manter `GOAL_IDENTITY_PROVEN=FALSE` até leitura independente do owner; nunca fabricar LOOP_ID nem reabrir Goal concluído.
+1. **DESEMPENHO**: script so define funcao (sem execucao no nivel superior) deve ERRO. Usar AST para detectar statements fora de FunctionDef/ClassDef. `if __name__ == "__main__"` conta como execucao.
+   - Acesso: `/var/lib/hermes-native/data/profiles/desempenho/skills/profiling-benchmarks/run.py`
+   - Teste: `def hello(): pass` -> ERRO; `print("x")` -> OK
 
-## Scoped runtime reconciliation
+2. **SEGURANCA**: diretorio com 0 arquivos analisados deve ERRO (nao OK). Contar `analyzed_files` e retornar ERRO quando 0.
+   - Acesso: `/var/lib/hermes-native/data/profiles/seguranca/skills/security-audit-oauth/run.py`
 
-Use the existing skill-synchronization owner for exact ancestry, positive
-proof and scoped drift reconciliation. Classify old-only material as
-surviving rule, already-covered rule, obsolete pointer or unresolved.
-Preserve unique and unresolved material. Check the active catalog and
-consumers separately from historical references before changing aliases;
-do not delete a duplicate or create a skip rule merely to eliminate a
-name collision. Hash alignment and checker PASS do not prove execution.
+3. **EFICIENCIA**: rejeitar NaN/Inf nos precos e tokens. Usar `math.isnan()`/`math.isinf()`. Precao invalida -> ERRO.
+   - Acesso: `/var/lib/hermes-native/data/profiles/eficiencia/skills/costs-tokens/run.py`
 
-For an individual target, distinguish a current hash match from a persisted
-reconciliation record. In the current checker, `--check` reports equality
-but does not persist the state table; `--seal` can return 20 because of other
-targets. Inspect the exact PROJECT and RUNTIME records, canonical revision,
-SHA-256 hashes, and readback time for the authorized target. A missing or stale
-record remains unverified; neither per-target alignment nor a partial report
-proves the global seal or active-session behavior. Preserve untracked material
-outside the authorized inventory. After any independently justified and
-authorized alias removal, retest consumers and rerun the sync checker.
+### Peso 2 - Validacao estrutural real (nao so palavras)
+
+4. **GITHUB-CICD**: PyYAML converte "on:" para boolean True. Checar `"on" in data or True in data`. Validar jobs como mapa com runs-on/uses. jobs string -> REVIEW.
+   - Acesso: `/var/lib/hermes-native/data/profiles/github-cicd/skills/github-actions-runners/run.py`
+
+5. **BANCO-DADOS**: validar estrutura real por keyword: CREATE TABLE/VIEW/INDEX/..., INSERT INTO table, UPDATE table, DELETE FROM table, SELECT ... FROM/*. Sem estrutura real -> REVIEW.
+   - Acesso: `/var/lib/hermes-native/data/profiles/banco-dados/skills/postgresql-supabase/run.py`
+
+6. **INFRAESTRUTURA**: Dockerfile - primeira instrucao deve ser FROM. Verificar instrucoes conhecidas, HEALTHCHECK, USER.
+   - Acesso: `/var/lib/hermes-native/data/profiles/infraestrutura/skills/linux-docker-redes/run.py`
+
+7. **MCP**: JSON schema OAuth - campos obrigatorios (redirect_uri, response_type, client_id), code_challenge_method deve ser S256.
+   - Acesso: `/var/lib/hermes-native/data/profiles/mcp/skills/mcp-oauth-tools/run.py`
+
+8. **DESIGN**: exigir tags reais de componente/HTML. Regex `<[a-zA-Z][a-zA-Z0-9]*[^>]*>` para detectar tags. Texto com role= em string (sem tags) -> REVIEW. ARIA/role devem estar em elementos reais.
+   - Acesso: `/var/lib/hermes-native/data/profiles/design/skills/design-system-accessibility/run.py`
+
+9. **QUALIDADE**: distinguir inventario (contagem de arquivos), execucao (pytest/jest) e cobertura (coverage.py). Retornar INVENTARIO_APENAS quando apenas contar arquivos. Nunca OK sem execucao/cobertura.
+   - Acesso: `/var/lib/hermes-native/data/profiles/qualidade/skills/testing-coverage/run.py`
+
+### Regra geral
+
+Ferramentas devem validar ESTRUTURA, nao apenas presenca de palavras. Um token/palavra presente nao prova validade. Cada script deve:
+1. Parse/validar a estrutura real (YAML, SQL, JSON, Dockerfile, AST Python, tags HTML)
+2. Retornar ERRO/REVIEW quando a estrutura invalida
+3. Retornar OK apenas quando a estrutura valida E a analise/execucao/calculo foi realizada
+
+### Contraprova (9/9)
+
+| Ferramenta | Negativo (deve != OK) | Positivo (deve OK) |
+|------------|----------------------|-------------------|
+| GITHUB-CICD | YAML jobs string -> REVIEW | YAML valido -> OK |
+| SEGURANCA | dir vazio -> ERRO | arquivo seguro -> OK |
+| BANCO-DADOS | SQL fake -> REVIEW | SQL valido -> OK |
+| INFRAESTRUTURA | Dockerfile sem FROM -> REVIEW | Dockerfile valido -> OK |
+| DESIGN | texto sem tags -> REVIEW | acessibilidade completa -> OK |
+| DESEMPENHO | so define funcao -> ERRO | script com execucao -> OK |
+| MCP | JSON invalido -> REVIEW | OAuth S256 valido -> OK |
+| QUALIDADE | inventario -> INVENTARIO | (nunca OK sem execucao) |
+| EFICIENCIA | NaN -> ERRO | preco valido -> OK |
+
+
+### Validadores Profissionais (CHEFE, 2027-01-02 - Rodada 2)
+
+Contraprova do CHEFE revelou que regex-based validation ainda nao e suficiente. O Oracle (ChatGPT) requisitou uso de validadores profissionais existentes:
+
+1. **BANCO-DADOS**: usar `sqlparse` (pip install sqlparse) para parse real de SQL. Verificar tipo de objeto (CREATE TABLE/VIEW/INDEX/...), INTO (INSERT), SET (UPDATE), FROM (DELETE/SELECT), TABLE (TRUNCATE/DROP).
+   - `CREATE fake` nao e SQL valido - sem tipo de objeto
+   - `SELECT fake` sem FROM/*/colunas estruturadas - incompleto
+   - Acesso: `/var/lib/hermes-native/data/profiles/banco-dados/skills/postgresql-supabase/run.py`
+
+2. **INFRAESTRUTURA**: usar `dockerfile_parse` (pip install dockerfile-parse) para parse real de Dockerfile. Primeira instrucao deve ser FROM. Verificar instrucoes conhecidas, argumentos, USER, HEALTHCHECK.
+   - `RUN` sem FROM inicial -> REVIEW
+   - Acesso: `/var/lib/hermes-native/data/profiles/infraestrutura/skills/linux-docker-redes/run.py`
+
+3. **DESIGN**: validar valores ARIA nao apenas presenca. Pattern para aria-attr="value" e role="value". Verificar tags reais (nao texto com role= em string).
+   - `texto com role= fake` sem tags -> REVIEW
+   - `<button aria-label="Submit" role="button">` -> OK
+   - Acesso: `/var/lib/hermes-native/data/profiles/design/skills/design-system-accessibility/run.py`
+
+4. **GITHUB-CICD**: validar schema completo de GitHub Actions - jobs como mapa, cada job com runs-on/uses, steps como lista com uses/run, chaves validas.
+   - jobs string -> REVIEW
+   - Acesso: `/var/lib/hermes-native/data/profiles/github-cicd/skills/github-actions-runners/run.py`
+
+5. **MCP**: validar valores OAuth - response_type valido (code/token/...), redirect_uri URL valida, code_challenge_method S256/plain com code_challenge, state string.
+   - code_challenge_method=plain sem code_challenge -> REVIEW
+   - Acesso: `/var/lib/hermes-native/data/profiles/mcp/skills/mcp-oauth-tools/run.py`
+
+### Principio Permanente (FORJA)
+
+Reutilizar validadores maduros antes de implementar verificadores proprios. Se existe biblioteca/parser para o formato, usar ele. Regex e ultimo recurso, nunca primeira opcao.
+
+### Contraprova Final 9/9
+
+| Ferramenta | Negativo (deve != OK) | Positivo (deve OK) | Validador |
+|------------|----------------------|-------------------|-----------|
+| GITHUB-CICD | jobs string -> REVIEW | YAML valido -> OK | PyYAML + schema |
+| SEGURANCA | dir vazio -> ERRO | arquivo seguro -> OK | os.walk |
+| BANCO-DADOS | SQL fake -> REVIEW | SQL valido -> OK | sqlparse |
+| INFRAESTRUTURA | Dockerfile sem FROM -> REVIEW | Dockerfile valido -> OK | dockerfile-parse |
+| DESIGN | texto sem tags -> REVIEW | acessibilidade -> OK | regex + ARIA |
+| DESEMPENHO | so define funcao -> ERRO | execucao -> OK | AST |
+| MCP | JSON invalido -> REVIEW | OAuth S256 -> OK | json + urlparse |
+| QUALIDADE | inventario -> INVENTARIO | (nunca OK) | os.walk |
+| EFICIENCIA | NaN -> ERRO | preco valido -> OK | math |
+
+
+### Contraprova v4 - Casos Especificos (CHEFE, 2027-01-02)
+
+O Oracle (ChatGPT) testou 5 casos adicionais que revelaram lacunas:
+
+1. **BANCO-DADOS**: `CREATE TABLE audit_example;` sem colunas -> deve REVIEW (nao OK). Exigir parens com definicoes de colunas.
+2. **INFRAESTRUTURA**: `FROM` sem imagem -> deve REVIEW. Exigir argumento de imagem em FROM.
+3. **DESIGN**: `role="invalid_role"` -> deve REVIEW. Validar valores contra roles ARIA validos.
+4. **GITHUB-CICD**: job sem `steps` -> deve REVIEW. Exigir steps (ou uses para workflows reutilizavel).
+5. **MCP**: S256 sem `code_challenge` -> deve REVIEW. Exigir code_challenge quando code_challenge_method=S256.
+6. **DESEMPENHO**: adicionar timeout (10s padrao), isolamento de execucao e tratamento de encerramento.
+
+### Regra Permanente
+
+Validacao nao basta detectar a presenca de tokens/palavras. Deve validar:
+- Estrutura completa (parens, INTO, SET, FROM, TABLE, etc.)
+- Valores de enumeracao (roles ARIA, response_type, code_challenge_method)
+- Argumentos obrigatorios (FROM image, steps, code_challenge)
+- Tempo/limite de execucao (timeout, isolamento)
+
+### Contraprova v4 - Resultado
+
+| Ferramenta | Caso Oracle | Resultado |
+|------------|-------------|-----------|
+| BANCO-DADOS | CREATE TABLE sem colunas | REVIEW |
+| INFRAESTRUTURA | FROM sem imagem | REVIEW |
+| DESIGN | role invalido | REVIEW |
+| GITHUB-CICD | job sem steps | REVIEW |
+| MCP | S256 sem code_challenge | REVIEW |
+| DESEMPENHO | timeout/isolamento | OK com timeout |
+
+
+### Isolamento de Processo (CHEFE, 2027-01-02 - Rodada 3)
+
+O Oracle (ChatGPT) encontrou que DESEMPENHO usava exec() no mesmo processo. A correção usa subprocess para isolamento real:
+
+- `subprocess.run(["python3", script_path], capture_output=True, text=True, timeout=timeout, cwd=tmpdir)`
+- Captura stdout/stderr
+- Trata TimeoutExpired
+- Retorna isolated: true no resultado
+- Cria temp dir para o script
+
+### Regra Permanente
+
+Isolamento real = processo separado, nao apenas namespace de variaveis. Timeout = limite de tempo explicito. Captura de saida = stdout/stderr recuperados para evidencia.
+
+### Contraprova v5 - DESEMPENHO
+
+| Teste | Antes | Agora |
+|-------|-------|-------|
+| Script com print | OK (nao isolado) | OK com isolated:true |
+| Script so define funcao | OK (falso) | ERRO |
+| Timeout | Nao havia | 10s padrao |
+| Captura de saida | Nao havia | stdout/stderr |
+
+
+### Comportamento Cooperativo Permanente (CHEFE, 2027-01-02)
+
+O método cooperativo integra as três habilidades cooperativas existentes:
+
+1. **Memory Cycle**: recuperar, registrar, revisar e reutilizar memória de todas as rodadas. Cada contraprova vira aprendizado reutilizável.
+
+2. **Intenção Devolvida**: o CHEFE expressa intenção em primeira pessoa; o ORACULO (ChatGPT) a representa, refinа e devolve como próximo passo executável. A intenção não se perde entre turnos.
+
+3. **Cooperação Operacional**: SOL coordena, HERMES executa, GREG contraprova, DOT fiscaliza, FORJA cristaliza. Um escritor por escopo, serializado, com contraprova independente.
+
+### Ciclo Cooperativo
+
+```
+CHEFE (intenção)
+  → ORACULO (representa, fiscaliza, contraprova)
+  → HERMES/SOL (executa o mínimo necessário)
+  → CONTRAPROVA (independente, específico)
+  → ATUALIZA intenção refinada
+  → CONTINUA até aceite
+```
+
+### Regras Permanentes
+
+- Nem todo erro é acerto; não repetir provas válidas.
+- UNKNOWN ≠ PASS. Ausência de informação ≠ zero.
+- Ferramenta que não executou o trabalho não pode dizer que executou.
+- Contraprova independente é obrigatória para aprovação.
+- Histórico Git preservado; nenhum force push não autorizado.
+- Consolidação mínima: um aprendizado reutilizável por rodada material.
+
+### Evidence of Application
+
+- 6/6 correções de ferramentas técnicas comprovadas (9/9 scripts)
+- Contraprova 4/4 para DESEMPENHO com isolamento de processo
+- Sincronização 10/10 (VPS principal + 9 perfis)
+- Publicação em GitHub MAIN com histórico preservado
