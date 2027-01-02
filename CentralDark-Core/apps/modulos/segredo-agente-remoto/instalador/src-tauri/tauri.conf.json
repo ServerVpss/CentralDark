@@ -1,0 +1,54 @@
+{
+    "$schema":  "https://schema.tauri.app/config/2",
+    "productName":  "Segredo Agente Remoto",
+    "version":  "0.1.8",
+    "identifier":  "com.centraldark.segredo.installer",
+    "build":  {
+                  "frontendDist":  "../ui/dist"
+              },
+    "app":  {
+                "windows":  [
+                                {
+                                    "label":  "installer",
+                                    "title":  "Segredo Agente Remoto — Instalador",
+                                    "width":  820,
+                                    "height":  560,
+                                    "minWidth":  650,
+                                    "minHeight":  480,
+                                    "decorations":  false,
+                                    "transparent":  false,
+                                    "center":  true,
+                                    "resizable":  true,
+                                    "visible":  true,
+                                    "backgroundColor":  "#0c1017"
+                                }
+                            ],
+                "security":  {
+                                 "csp":  "default-src \u0027self\u0027; img-src \u0027self\u0027 data:; style-src \u0027self\u0027 \u0027unsafe-inline\u0027; script-src \u0027self\u0027; connect-src \u0027self\u0027 ipc: http://ipc.localhost",
+                                 "capabilities":  [
+                                                      {
+                                                          "identifier":  "installer-ui",
+                                                          "description":  "Local installer window controls; no generic command execution",
+                                                          "windows":  [
+                                                                          "installer"
+                                                                      ],
+                                                          "permissions":  [
+                                                                              "core:default",
+                                                                              "core:window:allow-close",
+                                                                              "core:window:allow-minimize",
+                                                                              "core:window:allow-toggle-maximize",
+                                                                              "core:window:allow-is-maximized",
+                                                                              "core:window:allow-start-dragging",
+                                                                              "core:window:allow-start-resize-dragging"
+                                                                          ]
+                                                      }
+                                                  ]
+                             }
+            },
+    "bundle":  {
+                   "active":  false,
+                   "icon":  [
+                                "icons/icon.ico"
+                            ]
+               }
+}
