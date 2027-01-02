@@ -17,7 +17,55 @@
 
 Histórico: a partir da raiz Git, `git log --follow -- CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md` e `git show <SHA-final>:CentralDark-Core/apps/modulos/checkpoint/segredo-agente-remoto.md`. Não usar reset destrutivo, force push ou apagar commits para iniciar outro ciclo.
 
-## Missão corrente — unificação e evolução da arquitetura
+## Missão corrente — candidato Windows escolhido pelo CHEFE para validação
+
+<!-- CD-SEGREDO-CANDIDATO-WINDOWS-20270102 -->
+#OBSERVACOES#
+@owner: Segredo Agente Remoto
+@doc_ref: ../segredo-agente-remoto/README.md; docs/ARCHITECTURE.md; docs/INSTALLATION.md; docs/RELEASE.md; instalador/README.md
+@last_updated: 2027-01-02 (Bahia)
+@escopo: checkpoint único do candidato atual; preservação integral do produto anterior, fontes, capacidades, dados, instalação e histórico; nenhuma promoção de código ou troca de instalação neste registro.
+@implementado: candidato atual identificado, documentação e recibos conferidos na Casa; missão anterior mantida somente como histórico, sem comandar o roteiro ativo.
+@pendente: aceite visual e testes do CHEFE, reconciliar dependências/arquivos de compilação faltantes, empacotar versão atualizada, teste em outro computador, contraprova, integração/publicação autorizada e faxina autorizada.
+@estado: CANDIDATO_ATUAL_EM_VALIDACAO; FIXED_POINT=PENDENTE.
+@next_cursor: preservar exatamente o candidato; continuar os testes do CHEFE a partir dos recibos existentes, sem recompilar por rotina nem substituir a instalação anterior.
+
+### Intenção vigente — decisão do CHEFE, 02/01/2027
+
+O candidato atual é a referência única desta missão e será mantido integralmente enquanto o CHEFE realiza seus testes. A aceitação definitiva será decidida por ele depois dos testes. Preservar as capacidades, o código funcional e o histórico do Agente Remoto anterior; não ressuscitar seus roteiros antigos como missões ativas, nem descartar arquivos da fonte oficial por ausência nesta bancada. Um escritor por escopo. Não substituir a instalação em uso, publicar o candidato como release aprovado, apagar candidatos/recibos ou iniciar faxina antes da autorização e das provas aplicáveis.
+
+### Referência exata do candidato e último PASS
+
+- Ambiente: Casa, dispositivo SEGREDO; bancada existente `F:/.tmp/segredo-installer-unified-20270102`; fonte em `app/`, recibos em `build/`, pacote em `dist/`. O caminho é localizador, não nova fonte canônica concorrente.
+- Base Git do recibo: `ea132e445661bc3ba10e7c81f391cefc05e00f65`. Owner fonte definitivo: `CentralDark-Core/apps/modulos/segredo-agente-remoto/`.
+- Recibo `build/documentation-review-receipt.json`, SHA-256 `79df8344adc3119706f3615e751a53911b91302eb77a068b1acf3a1d3f76c218`; estado DOCUMENTED_LOCAL_REVIEW_PENDING; 65 diferenças inventariadas, 54 fontes com rastro interno, 5 documentos, 55 caminhos exclusivos da MAIN não presentes na bancada. Esses 55 não são autorização de exclusão; reconciliar no owner antes de integrar.
+- Verificação `build/documentation-verification.json`, 2027-01-02T09:04:48.162Z, SHA-256 `fce0fa6e73bf31bd83a23a08f0f3c8f90590cbb0c157325aefbd6f5d16383e4e`: bytes originais de 54 arquivos verificados por remoção do comentário, 5 hashes de documentos, 65 referências de código, zero erros. Escopo: validateDiffCoverage/codeDocContext; CI integral e flow registry não executados.
+- Contraprova atual via Remote Desktop Commander: 59/59 hashes (54 fontes + 5 documentos) correspondem exatamente ao recibo; zero divergências. Testes focais registrados no processo 44360, exit 0: nativeContextMenu, liveMotorDiagnostics, pairingCollection e typecheck.
+- Documentos: `app/README.md`, `app/docs/ARCHITECTURE.md`, `app/docs/INSTALLATION.md`, `app/docs/RELEASE.md`, `app/instalador/README.md`.
+- Instalador anterior preservado, não confundir com build novo: `dist/Segredo Agente Remoto_0.1.8_x64-setup.exe`, 43.248.128 bytes, SHA-256 `237d693ab1b2074e10f66cb75f63dfc3ed3e7cb0d1185fb39ec42d015a0b88cb` conferido diretamente. Recibo correspondente `.exe.receipt.json`: INSTALLER_HOST_AND_NATIVE_PAYLOAD_VERIFIED_NOT_INSTALLED, NotSigned; instalação, runtime e pareamento desse pacote não comprovados. As alterações visuais posteriores não estão nesse pacote.
+- Receita existente `app/scripts/release/package-windows.ps1` e `verify-tauri-bundle-identity.mjs`: retomar artefato válido com prova da transformação NSIS do marcador Tauri, sem exigir igualdade indevida de hashes cru/empacotado nem repetir compilação sem alteração causal. A presença dos scripts não prova novo pacote.
+
+### Roadmap ativo / checklist cumulativo
+
+| Etapa | Estado |
+| --- | --- |
+| Documentação, inventário, rastreabilidade e testes focais | APROVADO_LOCAL — 65/54/5; zero erros; 59/59 hashes reconferidos |
+| Revisão visual e testes do CHEFE | EM_ANDAMENTO / decisão final pendente |
+| Reconciliar arquivos de compilação ausentes e preservar funcionalidades anteriores | PENDENTE |
+| Empacotar o candidato atualizado pela receita existente | PENDENTE |
+| Instalar/testar no outro computador, vínculo e contraprova | PENDENTE |
+| Aceite final do CHEFE; consolidar candidato no owner, publicar e reler MAIN | PENDENTE |
+| Faxina dos temporários autorizados, só depois de preservação e aceite | PENDENTE |
+
+LAST_PASS: documentação e hashes conferidos; instalador anterior intacto.
+NEXT_CURSOR: preservar a bancada e seus recibos, continuar validação do CHEFE, sem substituir a instalação funcional nem promover candidato ainda não aceito.
+FIXED_POINT: PENDENTE (produto). Este checkpoint não declara integração, instalação, release novo ou aceitação humana.
+
+### Histórico preservado
+
+Os registros anteriores abaixo permanecem para rastreabilidade, não constituem o roteiro ativo desta missão. Não remover capacidades válidas nem modificar a instalação anterior. O histórico Git permanece intacto.
+
+## Histórico — missão anterior: unificação e evolução da arquitetura
 
 ```yaml
 INTENT_ID: CENTRALDARK_REMOTE_AGENT_HALO_RADEON
