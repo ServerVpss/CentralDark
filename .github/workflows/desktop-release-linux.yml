@@ -65,7 +65,11 @@ jobs:
       linux-x64: ${{ steps.admission.outputs.linux-x64 }}
       linux-arm64: ${{ steps.admission.outputs.linux-arm64 }}
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -155,7 +159,11 @@ jobs:
           apt-get update -qq -o Acquire::Retries=5
           apt-get install -o Acquire::Retries=5 -y -qq --no-install-recommends git ca-certificates
 
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ needs.validate.outputs.sha }}
           fetch-depth: 0

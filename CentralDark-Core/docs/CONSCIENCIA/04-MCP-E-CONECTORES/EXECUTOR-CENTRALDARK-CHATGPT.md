@@ -26,6 +26,9 @@ trigger_registry: "docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/TRIGGERS.yml"
 bot_binding: "apps/bot-telegram/CENTRALDARK-MANDATORY-RULES.yml"
 reality_rule: "UNKNOWN != PASS"
 reuse_rule: "REUSE_BEFORE_CREATE"
+reconciliation_required: "REUSE_BEFORE_CREATE_REQUIRED"
+reconciliation_contract: "docs/CONSCIENCIA/CONTRATO-RECONCILIACAO-ANTES-DE-CRIAR.json"
+reconciliation_failure: "FALHA_DE_RECONCILIACAO_DE_CONTEXTO"
 one_system: true
 tags:
   - centraldark

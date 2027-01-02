@@ -86,7 +86,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           # Default to the exact candidate commit (github.sha); inputs.ref
           # remains an escape hatch for a focused manual reproduction.

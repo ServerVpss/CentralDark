@@ -134,7 +134,11 @@ jobs:
     # fails the launch before the app runs (rc.2-v1.0.4).
     runs-on: >-
       ${{ inputs.platform == 'darwin' && 'macos-15'
+<<<<<<< HEAD
           || inputs.platform == 'win32' && (inputs.arch == 'arm64' && 'windows-latest-32-arm-core' || 'windows-2025')
+=======
+          || inputs.platform == 'win32' && (inputs.arch == 'arm64' && 'windows-11-arm' || 'windows-2025')
+>>>>>>> origin/main
           || (inputs.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04') }}
     # windows-11-arm runners are much slower (the dependency install alone runs 12+ minutes and
     # the MSIX leg exceeds 30 total); x64 legs complete in ~14.
@@ -183,7 +187,11 @@ jobs:
             echo "SMOKE_ROOT=$RUNNER_TEMP/desktop-bundle-smoke" >> "$GITHUB_ENV"
           fi
 
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           # A dispatch tests the artifact of `sha` with the dispatched ref's scripts.
           # Channel and commit claims use the trusted controller's smoke driver so pre-PR

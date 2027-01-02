@@ -47,7 +47,11 @@ jobs:
       sha: ${{ steps.admission.outputs.sha }}
       archive-tag: ${{ steps.admission.outputs.archive-tag }}
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -85,7 +89,11 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ needs.validate.outputs.sha }}
       - uses: ./.github/actions/setup-pm
@@ -121,7 +129,11 @@ jobs:
       MS_STORE_CLIENT_SECRET: ${{ secrets.MS_STORE_CLIENT_SECRET }}
       MS_STORE_PRODUCT_ID: ${{ vars.MS_STORE_PRODUCT_ID }}
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ needs.validate.outputs.sha }}
       - uses: ./.github/actions/setup-pm
@@ -159,7 +171,11 @@ jobs:
     needs: [validate, stable-publish, stable-store]
     runs-on: ubuntu-24.04
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
       - name: Require publish verification

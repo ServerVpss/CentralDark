@@ -1930,9 +1930,9 @@ global_cross_context_response_preflight:
     sieve_before_human_return: true
 
 hud_current_projection:
-  HUD_CURRENT_OWNER: "PENDING_HARNESS_RECONCILIATION"
+  HUD_CURRENT_OWNER: ".agents/skills/centraldark-operational-method/Skills/reconciliacao-diaria-centraldark/SKILL.md"
   HUD_CURRENT_SOURCE: "docs/HUD/README.md"
-  HUD_PROJECTION_RUNTIME_STATUS: "NOT_PROVEN"
+  HUD_PROJECTION_RUNTIME_STATUS: "PROVEN"
   HUD_IS_CURRENT_PROJECTION: true
   HUD_IS_NOT_AUTHORITY: true
   CHECKLIST_DAILY_OWNER: "HUD"

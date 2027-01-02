@@ -20,24 +20,19 @@ CentralDark runs Hermes Agent with specific model/provider configurations. This 
 - **Models**: `google/gemini-3-flash-preview`, `google/gemini-2.0-flash`, `google/gemini-2.5-pro`
 - **Format**: `{"prompt": "...", "model": "..."}`
 
-### 2. CentralDark Omni Router (Port 8099)
-- **Process**: `centraldark_omni_router.py` (Python FastAPI)
-- **Providers**: antigravity, nous, hermes, google, claude-code, xai, abacus, openai
-- **Default engine**: `antigravity` (Gemini flash_lite)
-- **Config via env**: `CENTRALDARK_DEFAULT_ENGINE`, `CENTRALDARK_FALLBACK_CHAIN`
+### 2. CentralDark Omni Route (service `centraldark/omniroute`)
+- **Process**: container `centraldark/omniroute` in `infra/easypanel/omniroute/compose.yaml`
+- **URL**: `https://omni.centralldark.com`; health `/healthz`
+- **Providers**: managed by OmniRoute (0 providers at last verification)
+- **Verification**: `infra/easypanel/omniroute/verification.json`
 
 ### 3. Lovable Proxy (Port 3102) - TTS Bridge
-- **Process**: `lovable-proxy/index.mjs` (Node.js)
-- **Upstream**: `https://ai.gateway.lovable.dev/v1`
-- **Routes**: `/lovable/v1/*` and `/v1/audio/speech`
-- **Auth**: `LOVABLE_API_KEY` (must be raw key, not encrypted)
-- **Status**: Started but key validation failing (401 decrypt error)
+- **Status**: aposentado com o módulo `lovable-proxy`; não há bridge TTS local.
+- **Substituto**: OmniRoute para inferência e voz/estúdio externo quando necessário.
 
 ### 4. Arsenal Adapter (Port 8090)
-- **Process**: `arsenal-openai-adapter/server.mjs`
-- **Provider**: `https://routellm.abacus.ai/v1`
-- **Models**: `arsenal-router`, `arsenal-parallel`, `arsenal-debate`, `arsenal-hermes`
-- **Missing**: `/v1/audio/speech` handler (returns 404)
+- **Status**: aposentado com o módulo `arsenal-openai-adapter`.
+- **Substituto**: OmniRoute para roteamento; provedores externos ficam sob gestão do OmniRoute.
 
 ## Required API Keys for GPT-OSS-120B
 

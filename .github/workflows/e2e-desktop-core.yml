@@ -100,7 +100,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           # A saved app is tested by the dispatched ref's specs; `commit` names a build.
           ref: ${{ inputs.app_run_id == '' && inputs.commit || '' }}
@@ -262,7 +266,11 @@ jobs:
     # on one worker. Leave room for setup, packaging and runner variance.
     timeout-minutes: 90
     steps:
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
 

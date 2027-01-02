@@ -29,7 +29,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+<<<<<<< HEAD
         runner: [windows-2025, windows-latest-32-arm-core]
+=======
+        runner: [windows-2025, windows-11-arm]
+>>>>>>> origin/main
     steps:
       # Register exact workspace-local cache dependency; never execute.
       - name: Register pinned PM cache dependency (never runs)
@@ -38,7 +42,11 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-pm

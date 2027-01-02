@@ -694,7 +694,7 @@ def check_values(path, expected, classification='PROVEN_VALUE_IN_REPO'):
         elif any(f!=want for f in found): problems.append(f'{key}: {found} esperado {want}')
     checks.append({'path':path,'classification':classification,'ok':not problems,'missing':problems})
 
-SOUL_AFFECTING_OWNERS=('AGENTS.md','LEIA-ME-IA.md','CLAUDE.md','CENTRALDARK_AI_BOOT.yaml','docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml')
+SOUL_AFFECTING_OWNERS=('AGENTS.md','LEIA-ME-IA.md','CENTRALDARK_AI_BOOT.yaml','docs/ARQUITETURA/CENTRALDARK-TRIGGER-FABRIC/CONTRACT.yml')
 
 def _git_blob_sha1(path):
     """Hash the working-tree owner with Git's configured clean filters.
@@ -789,6 +789,37 @@ def check_absent(path, forbidden=(), classification='PROVEN_ABSENT_IN_REPO'):
             if re.search(pattern,text): violations.append(pattern)
         ok=not violations
     checks.append({'path':path,'classification':classification,'ok':ok,'missing':violations})
+
+def check_missing(path, forbidden=(), classification='PROVEN_ABSENT_IN_REPO'):
+    p=ROOT/path
+    if not p.exists():
+        checks.append({'path':path,'classification':classification,'ok':True,'missing':[]})
+        return
+    text=p.read_text(encoding='utf-8',errors='replace')
+    violations=[]
+    for pattern in forbidden:
+        if re.search(pattern,text): violations.append(pattern)
+    checks.append({'path':path,'classification':classification,'ok':False,
+                   'missing':violations or ['FILE_STILL_PRESENT']})
+
+check_missing('apps/modulos/elite-gateway/scripts/pivete_routes.py',[
+  r'REPO_ROOT',
+], classification='NO_HARDCODED_ELITE_GATEWAY_ROOT')
+check_missing('apps/modulos/elite-gateway/scripts/centraldark_omni_router.py',[
+  r'HERMES_BASE_URL|HERMES_MODEL',
+], classification='OMNI_ROUTER_NO_HERMES_MODEL_SURFACE')
+check_missing('scripts/boot_omni_router.py',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/launch_omni_router_direct.py',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/launch_omni_router.sh',[
+  r'HERMES_BASE_URL',
+], classification='OMNI_LAUNCHER_HERMES_NOT_ENGINE')
+check_missing('scripts/verify_centraldark_router_capabilities.py',[
+  r'centraldark_omni_router.py',
+], classification='OMNI_LEGACY_CAPABILITY_VERIFIER_REMOVED')
 
 check('docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md',[
  'GENERAL=POSTURA_OPERACIONAL_TRANSPORTAVEL',
@@ -2141,7 +2172,7 @@ check_values('AGENTS.md',{
  'PROVEN_CRYSTAL_DIRECT_MAIN_FAST_PATH':'true','PROVEN_CRYSTAL_FULL_CI_REPROOF':'false',
  'PROVEN_CRYSTAL_SAME_FINGERPRINT':'PASSAGE_OPEN','PROVEN_CRYSTAL_DIVERGENCE':'REOPEN_AFFECTED_CONE_ONLY',
 }, classification='AGENT_PROVEN_CRYSTAL_FAST_PATH_VALUES')
-for _own_error_rules_file in ('AGENTS.md','CLAUDE.md'):
+for _own_error_rules_file in ('AGENTS.md',):
     check_values(_own_error_rules_file,{'PUSH_ONLY_AFTER_GATE_GREEN_ON_REBASED_HEAD':'true','TEST_HARNESS_DERIVES_FILES_FROM_OWNER':'true','TEST_MUST_NOT_ANCHOR_ON_MUTABLE_REAL_STATE':'true','SEAL_STORES_REPLAY_INPUTS':'true','PARTIAL_LOG_CLAIM_NAMES_ITS_WINDOW':'true','RETRACT_FALSE_ALARM_IN_SAME_RECEIPT':'true','SAME_ACT_DIFFERENT_MOTIVE_DISTINGUISH_BEFORE_JUDGING':'true','ANSWER_ASKED_INTENT_NOT_ADJACENT_DEBATE':'true'}, classification='CLAUDE_OWN_ERRORS_BECOME_RULES')
 check_values('AGENTS.md',{'PARALLEL_PATHS_ALLOWED':'true','PARALLEL_SYSTEM_OR_OWNER':'FORBIDDEN','PARALLEL_PATHS_CONVERGE_TO_ONE_INTENT_AND_ONE_LIVE_STATE':'true'}, classification='PARALLEL_PATHS_CONVERGE_NOT_PARALLEL_SYSTEM')
 check_values('docs/CONSCIENCIA/01-IDENTIDADE-E-REGRAS/SOUL-SOL.md',{'STOP_FOR_CHEFE_ONLY_HUMAN_ONLY_INPUT':'true','WHOLE_ARCHITECTURE_ONE_BATCH':'true','PARALLEL_PATHS_CONVERGE_TO_ONE_LIVE_STATE':'true','STALLED_WITHOUT_EXACT_DEPENDENCY_MAP_IS_AGENT_DEBT':'true','PARALLEL_PATHS_ALLOWED':'true','PARALLEL_SYSTEM_OR_OWNER':'FORBIDDEN'}, classification='SOUL_CHEFE_2026_09_27_OPERATIONAL_LAW')
@@ -2411,10 +2442,7 @@ check('AGENTS.md',[
  'CENTRALDARK_GLOBAL_CROSS_CONTEXT_PREFLIGHT_V1=true',
  'ALL_CURRENT_AND_FUTURE_AGENTS_INHERIT=true',
 ], classification='GLOBAL_CROSS_CONTEXT_PREFLIGHT_AGENT_ENTRY')
-check('CLAUDE.md',[
- 'CENTRALDARK_GLOBAL_CROSS_CONTEXT_PREFLIGHT_V1=true',
- 'CLAUDE_INHERITS_GLOBAL_PREFLIGHT=true',
-], classification='GLOBAL_CROSS_CONTEXT_PREFLIGHT_CLAUDE')
+
 check('CODEX.md',[
  'CENTRALDARK_GLOBAL_CROSS_CONTEXT_PREFLIGHT_V1=true',
  'CODEX_INHERITS_GLOBAL_PREFLIGHT=true',

@@ -55,7 +55,7 @@ jobs:
           # The runner labels must match the consumers': the restore key carries
           # the runner image identity.
           - producer: desktop
-            runner: windows-latest-32-arm-core
+            runner: windows-11-arm
           - producer: payload-test
             runner: windows-latest-8-core-arm
     env:
@@ -83,7 +83,11 @@ jobs:
           }
           try { Set-MpPreference -DisableRealtimeMonitoring $true } catch { Write-Host 'Could not disable windows defender' }
 
+<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+=======
+      - uses: actions/checkout@v4  # v1
+>>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
