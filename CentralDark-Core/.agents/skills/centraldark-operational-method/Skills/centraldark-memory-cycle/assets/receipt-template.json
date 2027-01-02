@@ -1,0 +1,15 @@
+{
+  "operation": "remember",
+  "scope": "private",
+  "target": "topic-example",
+  "source_refs": [],
+  "authorized": false,
+  "claim_applied": false,
+  "commit_sha": null,
+  "evidence": {
+    "authorization": {"status": "PENDING", "ref": ""},
+    "write": {"status": "PENDING", "ref": ""},
+    "readback": {"status": "PENDING", "ref": ""}
+  },
+  "next_cursor": "Recuperar contexto, resolver destino e autorização real; depois registrar e conferir."
+}

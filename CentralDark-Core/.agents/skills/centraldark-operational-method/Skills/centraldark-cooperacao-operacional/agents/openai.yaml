@@ -1,0 +1,14 @@
+interface:
+  display_name: CentralDark · Cooperação Operacional
+  short_description: Investigue, devolva deltas e comprove o efeito
+  default_prompt: Use $centraldark-cooperacao-operacional para continuar a missão
+    do Jarvis e investigar o próximo bloqueio comprovado.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

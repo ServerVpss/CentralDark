@@ -1,0 +1,14 @@
+interface:
+  display_name: CentralDark Memory Cycle
+  short_description: Memória, recuperação e revisão com zero regressão e prova.
+  default_prompt: Recupere ou registre a memória pertinente, reconcilie as fontes
+    e preserve o conhecimento válido; mostre prova e próximo passo.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
