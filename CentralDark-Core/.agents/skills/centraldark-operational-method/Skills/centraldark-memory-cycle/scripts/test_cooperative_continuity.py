@@ -1,14 +1,15 @@
 import copy
 import unittest
+from typing import Any
 from memory_cycle import continuity
 
-def anchor():
+def anchor() -> dict[str, Any]:
     return {"mission_id":"m1","revision":"r1","source_ref":"decision-1","goal":"melhorar velocidade","scope":"produto","constraints":["preservar funções","sem excluir"],"acceptance":["efeito comprovado"],"authorized_actions":["read","measure"]}
 
 class ContinuityTests(unittest.TestCase):
     def setUp(self):
         a=anchor(); ctx={"environment":"casa","scope":"produto","revision":"sha1","dependencies":"dep1"}
-        self.d={"intent":a,"recovered_intent":copy.deepcopy(a),"source_verified":True,"checkpoint":{"intent":copy.deepcopy(a),"source_ref":"cp1","next_cursor":"measure"},"current_context":ctx,"current_context_verified":True,"proofs":[{"id":"p1","ref":"receipt1","verified":True,"intent_revision":"r1","context":copy.deepcopy(ctx)}]}
+        self.d: dict[str, Any] = {"intent":a,"recovered_intent":copy.deepcopy(a),"source_verified":True,"checkpoint":{"intent":copy.deepcopy(a),"source_ref":"cp1","next_cursor":"measure"},"current_context":ctx,"current_context_verified":True,"proofs":[{"id":"p1","ref":"receipt1","verified":True,"intent_revision":"r1","context":copy.deepcopy(ctx)}]}
     def test_reuse(self):
         x=continuity(self.d); self.assertEqual((x["status"],x["reuse"],x["recheck"],x["authority_granted"]),("READY",["p1"],[],False))
     def test_goal_drift(self):

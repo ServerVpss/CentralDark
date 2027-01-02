@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import unittest
+from typing import Any
 
 
 def cooperative_gate(d):
@@ -123,7 +124,7 @@ def classify(d):
 
 class TestClassifier(unittest.TestCase):
     def setUp(self):
-        self.d = {"mission_id":"m", "scope":"s", "intent_authorized":True, "scope_matches":True, "paused":False, "delta_key":"e", "writer_state":"active", "writer":"Hermes", "state":"blocked", "cause_proven":True, "evidence":[{"kind":"runtime","ref":"stat","observation":"UID","verified":True},{"kind":"log","ref":"journal","observation":"refused","verified":True}]}
+        self.d: dict[str, Any] = {"mission_id":"m", "scope":"s", "intent_authorized":True, "scope_matches":True, "paused":False, "delta_key":"e", "writer_state":"active", "writer":"Hermes", "state":"blocked", "cause_proven":True, "evidence":[{"kind":"runtime","ref":"stat","observation":"UID","verified":True},{"kind":"log","ref":"journal","observation":"refused","verified":True}]}
     def check(self, expected, **patch):
         self.assertEqual(classify(dict(self.d, **patch))["acao"], expected)
     def test_novo_delta(self): self.check("ENCAMINHAR_DELTA")
@@ -148,9 +149,9 @@ class TestClassifier(unittest.TestCase):
 
 class TestCooperativeMethod(unittest.TestCase):
     def setUp(self):
-        self.d={"mission_id":"m","scope":"s","intent_authorized":True,"scope_matches":True,"paused":False,"writer":"HERMES","writer_state":"idle","state":"working","cooperation":{"intent_check":"PASS","continuity":"READY","sources_verified":True,"intent_revision":"r1","checkpoint_ref":"cp1","guard_ref":"g1","guard_intent_fingerprint":"a"*64,"continuity_intent_fingerprint":"a"*64}}
-        self.cr={"authorized":True,"owner_inventory_verified":True,"owner":"existing","principle":"p","cases":[{"id":f"case{i}","context":f"ctx{i}","principle":"p","effect_ref":f"ref{i}","counterproof_ref":f"cp{i}","real_verified":True} for i in (1,2)]}
-        self.compare={"pairs":[{"comparability_verified":True,"baseline":{"run_id":"a","evidence_ref":"r-a","comparison_key":"k","real_verified":True,"duration_seconds":100,"human_interventions":3,"rework":2,"intent_deviations":1,"verified_outcome":True},"method":{"run_id":"b","evidence_ref":"r-b","comparison_key":"k","real_verified":True,"duration_seconds":60,"human_interventions":1,"rework":0,"intent_deviations":0,"verified_outcome":True}}]}
+        self.d: dict[str, Any] = {"mission_id":"m","scope":"s","intent_authorized":True,"scope_matches":True,"paused":False,"writer":"HERMES","writer_state":"idle","state":"working","cooperation":{"intent_check":"PASS","continuity":"READY","sources_verified":True,"intent_revision":"r1","checkpoint_ref":"cp1","guard_ref":"g1","guard_intent_fingerprint":"a"*64,"continuity_intent_fingerprint":"a"*64}}
+        self.cr: dict[str, Any] = {"authorized":True,"owner_inventory_verified":True,"owner":"existing","principle":"p","cases":[{"id":f"case{i}","context":f"ctx{i}","principle":"p","effect_ref":f"ref{i}","counterproof_ref":f"cp{i}","real_verified":True} for i in (1,2)]}
+        self.compare: dict[str, Any] = {"pairs":[{"comparability_verified":True,"baseline":{"run_id":"a","evidence_ref":"r-a","comparison_key":"k","real_verified":True,"duration_seconds":100,"human_interventions":3,"rework":2,"intent_deviations":1,"verified_outcome":True},"method":{"run_id":"b","evidence_ref":"r-b","comparison_key":"k","real_verified":True,"duration_seconds":60,"human_interventions":1,"rework":0,"intent_deviations":0,"verified_outcome":True}}]}
     def test_continue(self): self.assertEqual(classify(self.d)["acao"],"RETOMAR_MESMO_FIO")
     def test_gate_drift(self): self.d["cooperation"]["intent_check"]="FAIL"; self.assertEqual(classify(self.d)["acao"],"RECONCILIAR_INTENCAO")
     def test_team_choice(self): self.d["needs_human"]=True; self.d["cooperation"].update(human_reason="authorized_operational",operational_authority_verified=True); self.assertEqual(classify(self.d)["acao"],"RESOLVER_NA_EQUIPE")

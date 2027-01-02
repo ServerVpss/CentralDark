@@ -1,13 +1,14 @@
 import copy
 import unittest
+from typing import Any
 from intent_guard import check_cooperation
 
-def anchor():
+def anchor() -> dict[str, Any]:
     return {"mission_id":"m1","revision":"r1","source_ref":"decision-1","goal":"melhorar velocidade","scope":"produto","constraints":["preservar funções","sem excluir"],"acceptance":["efeito comprovado"],"authorized_actions":["read","measure"]}
 
 class CooperativeIntentTests(unittest.TestCase):
     def setUp(self):
-        a=anchor(); self.d={"intent":a,"carried_intent":copy.deepcopy(a),"source_verified":True,"roles":{"JARVIS":"representante","SOL":"gerente","HERMES":"executor","GREG":"fiscal"},"sender":"SOL","sender_role":"gerente","recipient":"HERMES","identity_verified":True,"kind":"direction","attribution":"representation","voice":"first_person","message":"Quero medir sem excluir.","semantic_review":True,"requested_actions":["measure"],"recipient_scope_verified":True,"sender_scope_verified":True,"delivery":"draft","draft_only":True,"send_authorized":False,"recipient_verified":False,"claims_human_decision":False}
+        a=anchor(); self.d: dict[str, Any] = {"intent":a,"carried_intent":copy.deepcopy(a),"source_verified":True,"roles":{"JARVIS":"representante","SOL":"gerente","HERMES":"executor","GREG":"fiscal"},"sender":"SOL","sender_role":"gerente","recipient":"HERMES","identity_verified":True,"kind":"direction","attribution":"representation","voice":"first_person","message":"Quero medir sem excluir.","semantic_review":True,"requested_actions":["measure"],"recipient_scope_verified":True,"sender_scope_verified":True,"delivery":"draft","draft_only":True,"send_authorized":False,"recipient_verified":False,"claims_human_decision":False}
     def test_valid(self): self.assertFalse(check_cooperation(self.d))
     def test_role_swap(self): self.d["sender_role"]="representante"; self.assertTrue(check_cooperation(self.d))
     def test_role_unverified(self): self.d["identity_verified"]=False; self.assertTrue(check_cooperation(self.d))
