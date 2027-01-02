@@ -1,0 +1,15 @@
+interface:
+  display_name: CentralDark · Intenção Devolvida
+  short_description: Refinar a intenção do CHEFE e escrevê-la na sua voz, sem engessar
+    o agente.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+  default_prompt: Devolva minha intenção na minha voz, respeitando o contexto e a
+    responsabilidade do agente.
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
