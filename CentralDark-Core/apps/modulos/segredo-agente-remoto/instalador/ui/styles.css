@@ -1,0 +1,233 @@
+/* Base da casca: CentralDark@155d65110916ea722a399c0ab639f98e45bd0014. */
+*{box-sizing:border-box} html,body,#root{width:100%;height:100%;margin:0;overflow:hidden;background:#0c1017;color:#e8ebef;font-family:"Segoe UI Variable","Segoe UI",Arial,sans-serif} button{font:inherit} button:focus-visible{outline:2px solid #d6ad57;outline-offset:3px} button:disabled{opacity:.55;cursor:default}
+.centraldark-native-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  min-width: 320px;
+  overflow: hidden;
+  border: 1px solid rgba(194, 151, 68, .3);
+  border-radius: 10px;
+  background: #0c1017;
+  color: #e8ebef;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .04);
+  font-family: "Segoe UI Variable", "Segoe UI", Arial, sans-serif;
+}
+
+.centraldark-native-titlebar {
+  height: 48px;
+  min-height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: linear-gradient(90deg, #151b23, #15171c 56%, #17191d);
+  border-bottom: 1px solid rgba(204, 162, 76, .24);
+  user-select: none;
+  z-index: 5;
+}
+
+.centraldark-titlebar-drag {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 14px;
+  cursor: default;
+}
+
+.centraldark-titlebar-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  pointer-events: none;
+}
+.centraldark-titlebar-icon {
+  box-sizing: border-box;
+  border: 1px solid color-mix(in oklab, #cfac62 40%, transparent);
+  border-radius: 11px;
+  background: oklch(0.12 0.012 260);
+  color: #cfac62;
+}
+.centraldark-titlebar-icon svg { width: 25px; height: 25px; }
+.centraldark-titlebar-icon .centraldark-rov-eye { width: 25px; height: 25px; }
+
+.centraldark-titlebar-wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.centraldark-titlebar-eyebrow {
+  color: #cfac62;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  line-height: 1.1;
+}
+.centraldark-titlebar-wordmark strong {
+  color: #f0eef0;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.centraldark-titlebar-error {
+  align-self: center;
+  max-width: 28%;
+  color: #ffc7a6;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.centraldark-titlebar-controls { display: flex; align-items: stretch; flex: 0 0 auto; }
+.centraldark-chrome-button {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #c5cbd2;
+  cursor: pointer;
+  outline-offset: -3px;
+}
+.centraldark-chrome-button:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(203, 162, 73, .12);
+}
+.centraldark-chrome-button:focus-visible { outline: 2px solid #d6ad57; }
+.centraldark-chrome-button:disabled { opacity: .55; cursor: default; }
+.centraldark-chrome-close:hover:not(:disabled) { color: #fff; background: #b93540; }
+.centraldark-native-body { position: relative; flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
+.centraldark-resize-handle { position: absolute; z-index: 20; }
+.centraldark-resize-handle.north { top: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+.centraldark-resize-handle.south { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }
+.centraldark-resize-handle.east { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.centraldark-resize-handle.west { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }
+.centraldark-resize-handle.north-east { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+.centraldark-resize-handle.north-west { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.centraldark-resize-handle.south-east { bottom: 0; right: 0; width: 12px; height: 12px; cursor: nwse-resize; }
+.centraldark-resize-handle.south-west { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }
+@media (max-width: 680px) {
+  .centraldark-chrome-button { width: 39px; }
+  .centraldark-titlebar-drag { gap: 7px; padding: 0 9px; }
+}
+
+:root{--cd-bg:#0c1017;--cd-panel:#13171e;--cd-line:rgba(214,173,87,.24);--cd-gold:#d6ad57;--cd-gold-muted:#cfac62;--cd-text:#e8ebef;--cd-muted:#aab2bd}
+.centraldark-native-shell{border:1px solid var(--cd-gold);border-radius:10px;background:var(--cd-bg)}
+.centraldark-native-titlebar{background:linear-gradient(90deg,#101216,#15171c 56%,#101216);border-bottom:1px solid var(--cd-line)}
+.centraldark-titlebar-icon img{width:28px;height:28px;object-fit:contain}
+.centraldark-titlebar-controls{align-items:center;gap:4px;padding:0 7px}
+.centraldark-chrome-button{width:38px;height:28px;border:1px solid #34373d;border-radius:5px;background:#17191d}
+.centraldark-chrome-close{background:#76252c;border-color:#8e3b40;color:white}
+.centraldark-chrome-close:hover:not(:disabled){background:#b93540}
+.installer-layout{display:grid;grid-template-columns:225px minmax(0,1fr);background:radial-gradient(ellipse at 96% 100%,rgba(214,173,87,.07),transparent 55%),var(--cd-bg)}
+.installer-brand{padding:28px 22px 18px;display:flex;flex-direction:column;align-items:center;min-height:0;border-right:1px solid var(--cd-line);background:linear-gradient(155deg,#151b23,#0b0f15 75%)}
+.brand-emblem{width:100px;height:100px;display:grid;place-items:center;border:1px solid rgba(207,172,98,.25);border-radius:24px;background:radial-gradient(circle,rgba(214,173,87,.11),transparent 70%);box-shadow:0 0 40px rgba(214,173,87,.045)}
+.brand-eye{display:grid;place-items:center;width:76px;height:76px}.brand-eye img{width:76px;height:76px;object-fit:contain}
+.eyebrow,.section-kicker,.footer-state{font-family:"Segoe UI",Arial,sans-serif;font-size:10px;letter-spacing:.16em;font-weight:700;color:var(--cd-gold-muted)}
+.eyebrow{margin:17px 0 9px}
+.installer-brand h2{margin:0;text-align:center;font-size:17px;line-height:1.35;font-weight:600;letter-spacing:.025em}
+.brand-divider{height:1px;width:100%;background:var(--cd-line);margin:22px 0 14px}
+.installer-brand nav{width:100%;display:grid;gap:9px}
+.step{display:flex;align-items:center;gap:9px;padding:7px 8px;color:#858c97;font-size:12px;border:1px solid transparent;border-radius:7px}
+.step.active{color:var(--cd-gold);border-color:var(--cd-line);background:rgba(214,173,87,.06)}
+.step.complete{color:var(--cd-text)}
+.step-number{width:23px;height:23px;display:grid;place-items:center;border:1px solid #373c43;border-radius:5px;font-size:10px;font-weight:600}
+.step.active .step-number{border-color:var(--cd-gold-muted)}
+.brand-version{display:flex;gap:9px;align-items:center;width:100%;margin-top:auto;padding-top:18px;font-size:10px;color:var(--cd-muted);line-height:1.5;letter-spacing:.04em}
+.brand-version svg{color:var(--cd-gold-muted)}.brand-version strong{font-size:11px;color:var(--cd-text);font-weight:500}
+.installer-content{padding:36px 35px 20px;min-width:0;overflow:auto}
+.section-kicker{display:flex;align-items:center;gap:8px}
+.status-dot{width:6px;height:6px;display:inline-block;background:var(--cd-gold);border-radius:50%;box-shadow:0 0 9px rgba(214,173,87,.25)}
+.installer-content h1{font-size:clamp(22px,3.8vw,31px);line-height:1.15;letter-spacing:-.03em;margin:16px 0;font-weight:650}
+.intro{font-size:14px;color:var(--cd-muted);line-height:1.6;max-width:450px;margin:0 0 24px}
+.info-panel{display:flex;align-items:flex-start;gap:13px;padding:17px;border:1px solid var(--cd-line);border-radius:10px;background:var(--cd-panel);max-width:470px}
+.info-panel>svg{color:var(--cd-gold);flex:none;margin-top:2px}
+.info-panel strong{font-size:13px;font-weight:650}.info-panel p{font-size:12px;line-height:1.65;color:var(--cd-muted);margin:5px 0 0}
+.hint{color:var(--cd-muted);font-size:12px;line-height:1.5;margin-top:21px}
+.choices{display:grid;gap:10px;max-width:470px}.choice{background:var(--cd-panel);border:1px solid #343941;border-radius:9px;padding:14px;display:flex;gap:12px;align-items:center;text-align:left;color:var(--cd-text);cursor:pointer}.choice.selected{border-color:var(--cd-gold);background:rgba(214,173,87,.07)}.choice>svg{color:var(--cd-gold);flex:none}.choice>span:nth-child(2){flex:1}.choice strong{font-size:13px;display:block}.choice small{font-size:11px;color:var(--cd-muted);display:block;margin-top:4px}.radio{width:16px;height:16px;border:1px solid var(--cd-gold-muted);border-radius:50%;display:grid;place-items:center}.radio span{width:8px;height:8px;border-radius:50%;background:var(--cd-gold)}
+.installer-footer{min-height:66px;padding:12px 20px;border-top:1px solid var(--cd-line);background:#10141b;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.footer-state{display:flex;align-items:center;gap:8px;color:var(--cd-muted);white-space:nowrap}
+.footer-actions{display:flex;gap:9px;align-items:center}
+.footer-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;min-height:36px;padding:0 18px;font-size:12px;font-weight:650;cursor:pointer}
+.primary{color:#15130d;background:var(--cd-gold);border:1px solid var(--cd-gold);box-shadow:inset 0 1px rgba(255,255,255,.22)}
+.primary:hover:not(:disabled){background:#e4c079}
+.secondary{background:#171b22;border:1px solid #343942;color:var(--cd-text)}.secondary:hover{border-color:var(--cd-gold-muted)}
+@media(max-width:700px){.installer-layout{grid-template-columns:185px minmax(0,1fr)}.installer-brand{padding:18px 14px}.installer-content{padding:24px}.brand-emblem{width:80px;height:80px}.brand-eye,.brand-eye img{width:62px;height:62px}.footer-actions button{padding:0 12px}}
+@media(max-height:490px){.installer-brand{padding-top:14px}.brand-emblem{width:64px;height:64px}.brand-eye,.brand-eye img{width:52px;height:52px}.brand-divider{margin:12px 0}.installer-content{padding-top:21px}.brand-version{padding-top:8px}.step{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation:none!important;transition:none!important}}
+
+/* Animated ROV: source 155d6511, brand-mark.tsx 18243bff and forja-shared.css 923f203d. Hero only; titlebar remains unchanged. */
+.brand-eye .centraldark-rov-mark {
+  display:grid; place-items:center; width:100%; height:100%; aspect-ratio:1;
+  color:var(--cd-gold); background:oklch(0.12 0.012 260);
+  border:2px solid color-mix(in oklab,currentColor 40%,transparent);
+  border-radius:25%; line-height:0; box-shadow:none;
+}
+.brand-eye .centraldark-rov-eye {
+  display: block;
+  width: 78%;
+  height: 78%;
+  overflow: visible;
+  color: var(--cd-gold);
+  transform: translateZ(0);
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--cd-gold) 35%, transparent));
+  animation: centraldark-eye-glow 2200ms ease-in-out infinite;
+}
+.brand-eye .centraldark-rov-reticle {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  animation: centraldark-eye-reticle 4200ms linear infinite;
+}
+.brand-eye .centraldark-rov-gaze {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  animation: centraldark-eye-gaze 2600ms ease-in-out infinite;
+}
+@keyframes centraldark-eye-reticle {
+  to { transform: rotate(360deg); }
+}
+@keyframes centraldark-eye-gaze {
+  0%, 100% { transform: translateX(-.7px); }
+  38% { transform: translateX(1.25px); }
+  72% { transform: translateX(.15px); }
+}
+/* Keep the existing fixed drop-shadow on the eye; only opacity pulses.
+ * Avoid interpolating blur and color on every SVG animation frame. */
+@keyframes centraldark-eye-glow {
+  0%, 100% { opacity: .82; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .brand-eye .centraldark-rov-eye,
+  .brand-eye .centraldark-rov-reticle,
+  .brand-eye .centraldark-rov-gaze {
+    animation: none;
+  }
+}
+
+/* ROV blink: animate the parent only; gaze, reticle and glow keep their original keyframes. */
+.brand-eye .centraldark-rov-blink {
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  animation: centraldark-eye-blink 5200ms ease-in-out infinite;
+}
+@keyframes centraldark-eye-blink {
+  0%, 91%, 96%, 100% { transform: scaleY(1); }
+  93.5% { transform: scaleY(.035); }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .brand-eye .centraldark-rov-blink { animation: none; transform: none; }
+}
