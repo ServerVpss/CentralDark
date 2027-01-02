@@ -64,11 +64,7 @@ jobs:
       shards: ${{ steps.plan.outputs.shards }}
     steps:
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
           # The clean-worktree step below loads its action from the checkout.
@@ -111,11 +107,7 @@ jobs:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
       - name: Checkout code
-<<<<<<< HEAD
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-        uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
           # serve.git is a bare clone of this checkout: the installer's treeless clone and

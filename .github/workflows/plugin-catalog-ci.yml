@@ -23,11 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           persist-credentials: false # this job is read-only
 
@@ -58,11 +54,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           # Full commit graph + tags, blobs on demand: the diff below needs the
           # merge commit's first parent, and Hermes resolves its own version

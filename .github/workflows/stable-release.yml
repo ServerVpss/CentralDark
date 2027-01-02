@@ -107,11 +107,7 @@ jobs:
       win32-bundle-receipt-url: ${{ steps.admit.outputs.win32-bundle-receipt-url }}
       win32-bundle-receipt-sha256: ${{ steps.admit.outputs.win32-bundle-receipt-sha256 }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -230,11 +226,7 @@ jobs:
     permissions:
       contents: read
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -525,11 +517,7 @@ jobs:
       macos: ${{ steps.plan.outputs.macos }}
       baseline: ${{ steps.plan.outputs.baseline }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -567,11 +555,7 @@ jobs:
       macos: ${{ steps.plan.outputs.macos }}
       baseline: ${{ steps.plan.outputs.baseline }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -621,11 +605,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -651,11 +631,7 @@ jobs:
       windows: ${{ steps.plan.outputs.windows }}
       baseline: ${{ steps.plan.outputs.baseline }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -771,11 +747,7 @@ jobs:
     if: fromJSON(needs.admit.outputs.jobs)['bootstrap-version']
     runs-on: ubuntu-24.04
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ needs.admit.outputs.commit }}
       - name: Stamp and verify the Cargo and Tauri release identity
@@ -821,11 +793,7 @@ jobs:
       contents: read
       actions: read
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
       - uses: ./.github/actions/setup-pm
@@ -914,11 +882,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # stable.complete reads the annotated claim tag, like complete's own checkout.
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -988,11 +952,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           # Custody reads the canary tag object and its ancestry on the default branch.
@@ -1059,11 +1019,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -1109,11 +1065,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -1153,11 +1105,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
       - uses: ./.github/actions/setup-pm
@@ -1176,11 +1124,7 @@ jobs:
     needs: [admit, acceptance, publish-docker, publish-bundles, publish-canary, publish-commit]
     runs-on: ubuntu-24.04
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
       - uses: ./.github/actions/setup-pm
@@ -1214,11 +1158,7 @@ jobs:
       contents: write
       actions: read
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -1404,11 +1344,7 @@ jobs:
       CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
       CLOUDFLARE_R2_PUBLIC_URL: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
@@ -1449,11 +1385,7 @@ jobs:
       actions: read
       issues: write
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.sha }}
           sparse-checkout: |

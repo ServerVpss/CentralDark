@@ -63,11 +63,7 @@ jobs:
       has-fixes: ${{ steps.produce-patch.outputs.has-fixes }}
     # No permissions override → inherits workflow-level contents: read.
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
 
       - name: Set up locked Node and pnpm
         id: node
@@ -147,11 +143,7 @@ jobs:
       contents: write # needed to push to bot/js-autofix
       pull-requests: write # needed for PR creation + auto-merge
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
 
       - name: Get GitHub App token
         id: app-token

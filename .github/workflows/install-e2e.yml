@@ -159,11 +159,7 @@ jobs:
       # checkout: no blobs (filter), no other files (sparse), but DO fetch
       # tags -- they are the whole input, and the default shallow checkout
       # has none.
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.tested-commit || inputs.commit }}
           filter: blob:none
@@ -174,11 +170,7 @@ jobs:
       # The sampling policy (which releases are still in support) comes from the
       # workflow's own revision, not the candidate: a rerun of an older candidate
       # must sample the same baselines, and its tree may predate this picker.
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ github.workflow_sha }}
           path: .release-picker
@@ -290,11 +282,7 @@ jobs:
       macos-legs: ${{ steps.gen.outputs.macos-legs }}
       macos-gui-legs: ${{ steps.gen.outputs.macos_gui-legs }}
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.tested-commit || inputs.commit }}
           sparse-checkout: scripts/sandbox/generate-e2e-matrix.mjs
@@ -366,11 +354,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.tested-commit || inputs.commit }}
       # The repo's engines require the locked Node (>=26); the runner's system Node is older.
@@ -657,11 +641,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.tested-commit || inputs.commit }}
           sparse-checkout: tests/install/e2e-assets/playback.html
@@ -727,11 +707,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.tested-commit || inputs.commit }}
           sparse-checkout: |

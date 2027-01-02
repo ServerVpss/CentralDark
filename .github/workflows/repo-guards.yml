@@ -66,11 +66,7 @@ jobs:
   guards:
     name: Repository guards
     runs-on: ubuntu-24.04
-<<<<<<< HEAD
     timeout-minutes: 30
-=======
-    timeout-minutes: 15
->>>>>>> origin/main
     steps:
       # Lock the remote cache dependency of workspace-local setup-pm.
       - name: Register pinned PM cache dependency (never runs)
@@ -79,11 +75,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/lockfile-registration-only
           key: lockfile-registration-only
-<<<<<<< HEAD
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
-=======
-      - uses: actions/checkout@v4  # v1
->>>>>>> origin/main
         with:
           ref: ${{ inputs.commit }}
           # Full history: merge bases (history, contributors, prompt surface, lockfile diff,
